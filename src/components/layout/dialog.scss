@@ -53,6 +53,9 @@
 
 .backdrop { position: fixed; inset: 0; @include velo(var(--iswc-dialog-backdrop-color), var(--iswc-dialog-backdrop-blur)); opacity: 0; pointer-events: auto; }
 
+/* `no-backdrop`: sin velo (ni captura del clic). Es la única forma de quitarlo; TODOS los modos lo llevan por defecto. */
+:host([no-backdrop]) .backdrop { display: none; }
+
 /* El estado abierto define el velo: la animación solo lo acompaña y puede no correr con movimiento reducido. */
 :host([open]) .backdrop {
   opacity: 1;

@@ -443,9 +443,26 @@ function depsDe(raiz: string, cat: string): Promise<DepsLoader | null> {
 }
 
 let precargados: Set<string> | null = null;
-/** `<link rel="modulepreload">` una vez por href; respeta los que la app ya puso en el HTML y lo ya importado. */
-function precargar(href: string): void {
+const precargadosFetch = new Set<string>();
+/**
+ * `<link rel="modulepreload">` una vez por href; respeta los que la app ya puso en el HTML y lo ya importado.
+ * Con `tipo: 'fetch'` inyecta `<link rel="preload" as="fetch" crossorigin>`: el JSON (paletas, manifiestos) llega en
+ * paralelo con el resto, sin un nivel de red extra.
+ */
+function precargar(href: string, tipo: 'module' | 'fetch' = 'module'): void {
   if (typeof document === 'undefined') return;
+  if (tipo === 'fetch') {
+    if (precargadosFetch.has(href)) return;
+    precargadosFetch.add(href);
+    const link = document.createElement('link');
+    link.rel = 'preload';
+    link.as = 'fetch';
+    link.crossOrigin = 'anonymous';
+    link.href = href;
+    link.setAttribute('data-iswc-precarga', '');
+    document.head.appendChild(link);
+    return;
+  }
   precargados ??= new Set([...document.querySelectorAll<HTMLLinkElement>('link[rel="modulepreload"][href]')].map((l) => l.href));
   if (precargados.has(href) || jsDone.has(href)) return;
   precargados.add(href);
@@ -959,11 +976,19 @@ export const iswcLoader: iswcLoaderShape = {
 
   /**
    * Plugin EXTERNO por usuario + repo + SHA (capa 2): rutas fijas `dist/cdn/plugin.json`, `<prefijo>Loader.min.mjs`,
-   * `palettes/<nombre>.json`. `tipo`: `componentes` | `paletas` | `herramientas` | `todo` (por defecto). Caché por SHA;
-   * las paletas quedan en el `<iswc-palette-selector>`. Contrato en ./loader.md.
+   * `palettes/<nombre>.json` (o la carpeta de `ruta`, para monorepos). `tipo`: `componentes` | `paletas` |
+   * `herramientas` | `todo` (por defecto). Caché por SHA (cache-first: un SHA no se revalida); el cierre del plugin se
+   * precarga en paralelo con su loader y las paletas quedan en el `<iswc-palette-selector>`. Contrato en ./loader.md.
    */
-  cargarPlugin(opts: { usuario: string; repo: string; sha: string; tipo?: TipoPlugin; tags?: string[]; paletaDefecto?: string; host?: string }): Promise<PluginExternoInfo> {
-    return pluginExterno().then((m) => m.cargarPluginExterno(opts, { loadPlugin: (o) => iswcLoader.loadPlugin(o), routeHref: ctx.routeHref }));
+  cargarPlugin(opts: { usuario: string; repo: string; sha: string; tipo?: TipoPlugin; tags?: string[]; paletaDefecto?: string; host?: string; ruta?: string }): Promise<PluginExternoInfo> {
+    return pluginExterno().then((m) =>
+      m.cargarPluginExterno(opts, {
+        loadPlugin: (o) => iswcLoader.loadPlugin(o),
+        routeHref: ctx.routeHref,
+        precargar: (href, tipo) => precargar(href, tipo),
+        configure: (o) => { iswcLoader.configure(o); },
+      })
+    );
   },
 
   /**
@@ -972,7 +997,14 @@ export const iswcLoader: iswcLoaderShape = {
    * resultado para que la app pueda esperarlo. Una entrada rota no tumba la página: queda en `errores`.
    */
   cargarDeclarativos(): Promise<DeclarativosResultado> {
-    return pluginExterno().then((m) => m.cargarDeclarativos({ loadPlugin: (o) => iswcLoader.loadPlugin(o), routeHref: ctx.routeHref }));
+    return pluginExterno().then((m) =>
+      m.cargarDeclarativos({
+        loadPlugin: (o) => iswcLoader.loadPlugin(o),
+        routeHref: ctx.routeHref,
+        precargar: (href, tipo) => precargar(href, tipo),
+        configure: (o) => { iswcLoader.configure(o); },
+      })
+    );
   },
 
   /** Plugins ya registrados con `loadPlugin`. */

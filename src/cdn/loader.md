@@ -125,6 +125,7 @@ const crm = await L.cargarPlugin({
   tipo: 'todo',                  // 'componentes' | 'paletas' | 'herramientas' | 'todo' (por defecto)
   tags: ['crm-chat'],            // opcional: cargar ya esos tags (solo con componentes)
   paletaDefecto: 'peligro-1',    // opcional: paleta inicial de la app (solo si el usuario no eligió otra)
+  ruta: 'front-crm/dist/cdn/',   // opcional: carpeta publicada dentro del repo (monorepos; por defecto `dist/cdn/`)
 });
 // → { usuario, repo, sha, nombre, version, prefijo, raiz, cargado: { componentes, paletas, herramientas },
 //     tags: [...], paletas: ['peligro-1', …], herramientas: { exportar: <módulo> }, manifiesto }
@@ -139,6 +140,8 @@ origen, para desarrollo y pruebas):
 | componentes | `<raíz>/<prefijo sin guion>Loader.min.mjs` (lo importa `loadPlugin`; registra sus tags) |
 | paletas | `<raíz>/palettes/<nombre>.json` (una paleta por archivo) |
 | herramientas | `<raíz>/<ruta declarada en plugin.json>` (módulos ESM) |
+
+Con `ruta` (monorepo) la raíz es otra: `<usuario>/<repo>@<sha40>/<ruta>/plugin.json`.
 
 Orden: valida la petición (Zod) → baja `plugin.json` y lo valida (`iswc-plugin/v1`; si no cumple, el error lista cada campo:
 `cargarPlugin(Jeff-Aporta/crm@abcdef01): plugin.json no cumple iswc-plugin/v1: loader: debe ser crmLoader.min.mjs; …`) → carga solo
@@ -174,7 +177,9 @@ La misma carga, sin una línea de JS: la página **declara** el plugin en el HTM
   "loader": "crmLoader.min.mjs",                       // siempre <prefijo sin guion>Loader.min.mjs
   "kit": { "repo": "Jeff-Aporta/is-webcomponents", "sha": "<pin con el que se construyó>" },
   "tags": { "crm-chat": "js/components/crm/crm-chat.min.mjs" },
-  "deps": { "crm-chat": ["_chunks/chunk-AAAA.mjs"] },
+  "deps": { "crm-chat": ["_chunks/chunk-AAAA.mjs"] },   // el cierre de CADA tag (array vacío si no tiene)
+  "chunks": ["_chunks/chunk-AAAA.mjs"],                  // TODOS los chunks (una ráfaga, no una cascada)
+  "hashes": { "crmLoader.min.mjs": "1dj4v0" },          // hash de contenido de lo que se publica
   "paletas": [ { "nombre": "peligro-1", "ruta": "palettes/peligro-1.json" }, { "nombre": "suspendida", "ruta": "palettes/suspendida.json" } ],
   "herramientas": [ { "nombre": "exportar", "ruta": "js/tools/exportar.min.mjs" } ]
 }
@@ -183,8 +188,8 @@ La misma carga, sin una línea de JS: la página **declara** el plugin en el HTM
 `construirApp({ …, plugin: { app, repo, titulo?, version?, paletas?, herramientas? } })` lo escribe: copia cada
 `src/palettes/<nombre>.json` (carpeta configurable con `plugin.paletas`) a `dist/cdn/palettes/` y la declara en `paletas`; las
 `herramientas` son módulos ya construidos (`ruta` relativa a `dist/cdn/`) y el build comprueba que existan. Un repo que
-publique `dist/cdn/` en una subcarpeta (monorepo) no cumple la ruta fija: usa `loadPlugin({ ruta })` o publica su `dist/cdn/`
-en la raíz.
+publique `dist/cdn/` en una subcarpeta (monorepo) no cumple la ruta fija: usa `loadPlugin({ ruta })`, `cargarPlugin({ ruta })`
+o publica su `dist/cdn/` en la raíz.
 
 ### Paletas de plugin (`palettes/<nombre>.json`)
 
@@ -216,6 +221,92 @@ paletasExternas();                          // las registradas por plugins
 
 Si el usuario había elegido una paleta de plugin en otra visita, `registrarPaletas` la restaura al llegar el plugin (`initApp` solo
 conoce las 25 del kit).
+
+## CONTRATO de rendimiento (apps y plugins)
+
+Este es el ÚNICO contrato de arranque y caché del kit: lo que cumple una app del kit tiene que cumplirlo un plugin
+externo que otra app carga con `cargarPlugin`. Lo vigila el guardián
+[`contrato-rendimiento.ts`](build/contrato-rendimiento.ts) (`tests/gobernanza/contrato-rendimiento.test.ts`); cualquier app
+puede correrlo sobre su `dist/cdn/`.
+
+### Las siete reglas
+
+| # | Regla | Cómo se cumple | Cómo se comprueba |
+| --- | --- | --- | --- |
+| R1 | **Un build, un conversor** | `construirApp` (el del kit, desde el pin): `.min.mjs`, splitting en `_chunks/chunk-<hash>.mjs`, `deps.json`, registrador `<prefijo>Loader.min.mjs` y el bloque `iswc:precarga` de cada HTML | el registrador y `deps.json` existen |
+| R2 | **Precarga cerrada** (sin cascadas) | el HTML precarga el cierre del shell crítico (kit y app) con `modulepreload`; el manifiesto declara el cierre de cada tag (`deps`) y la lista de chunks (`chunks`) | `html-precarga`, `manifiesto-precarga` |
+| R3 | **Hash de contenido** | `?v=<hash>` en origen mutable (`asset-hashes.json`); los chunks llevan el hash en el nombre y NUNCA llevan `?v=`; ningún `.mjs` lleva `?v=` dentro | `html-sello`, `manifiesto-hashes` |
+| R4 | **Caché inmutable por SHA** | sobre un SHA de 40 hex la URL no cambia: `cache-first` (`force-cache`), nunca se revalida; en origen mutable, `?v=` | `manifiesto-hashes` + el `fetch` con `force-cache` |
+| R5 | **Sin cascadas al cargar un plugin** | `cargarPlugin` pide el manifiesto, precarga el cierre del plugin (entradas y chunks) **en paralelo** con la importación de su loader, pide las paletas **en paralelo** y pasa el cierre al loader (`configure({ deps })`) | precarga antes de importar; paletas en paralelo |
+| R6 | **CSS sin bloquear y CSS dentro del componente** | `is-base.min.css` y `palettes.min.css` van como `preload`+`<noscript>`; el CSS del componente va incrustado (`import css from 'iswc:css'`) y el molde lo adopta; la app no pide la hoja hermana por red | `html-precarga` (sin `as="fetch"` de componentes) |
+| R7 | **Arranque mínimo y sin JS** | el primer pintado no depende de JS: splash/`boot.js` (IIFE) pinta tema y paleta antes; `data-app-ready` marca el final; los iconos son locales (`<html data-icons>`) | `html-cascada` |
+
+### Qué publica un plugin (`dist/cdn/plugin.json`)
+
+El manifiesto es el contrato entre la app que publica y la que carga. Además de lo que ya se leía (`schema`, `app`, `repo`,
+`prefijo`, `titulo`, `version`, `loader`, `kit`, `tags`, `paletas`, `herramientas`), un plugin que quiera el mismo arranque y
+caché que el kit **publica también**:
+
+```jsonc
+{
+  "schema": "iswc-plugin/v1",
+  "app": "crm", "repo": "Jeff-Aporta/crm", "prefijo": "crm-", "titulo": "CRM", "version": "1.0.0",
+  "loader": "crmLoader.min.mjs",
+  "kit": { "repo": "Jeff-Aporta/is-webcomponents", "sha": "<pin con el que se construyó>" },
+  "tags": { "crm-chat": "js/components/crm/crm-chat.min.mjs" },   // rutas relativas, con ?v= en origen mutable
+  "deps": { "crm-chat": ["_chunks/chunk-ABCD1234.mjs"] },        // R2: el cierre de CADA tag (array vacío si no tiene)
+  "chunks": ["_chunks/chunk-ABCD1234.mjs"],                       // R2: todos los chunks (una ráfaga, no una cascada)
+  "hashes": {                                                    // R3/R4: hash de contenido de lo que publica
+    "crmLoader.min.mjs": "1dj4v0",
+    "js/components/crm/crm-chat.min.mjs": "9f2a1c",
+    "palettes/peligro-1.json": "7c0b31"
+  },
+  "paletas": [ { "nombre": "peligro-1", "ruta": "palettes/peligro-1.json" } ],
+  "herramientas": [ { "nombre": "exportar", "ruta": "js/tools/exportar.min.mjs" } ]
+}
+```
+
+- `deps` se declara para **todos** los tags (array vacío si el tag no arrastra chunks): quien carga el plugin sabe de
+  antemano qué precargar, sin descubrirlo tag a tag.
+- `chunks` es la lista completa de `_chunks/`: quien carga el plugin los pide de una vez.
+- `hashes` es el hash de contenido (`?v=`) del registrador, de cada entrada, de cada chunk y de cada paleta. Sin hash no
+  hay caché invalidable en origen mutable, y el guardián lo rechaza.
+- **Las URLs del manifiesto se usan TAL CUAL** (con su `?v=` si lo tienen): quien carga el plugin no las reescribe, así
+  nunca hay dos URLs del mismo módulo (dos instancias). `hashes` sirve para comprobar que lo publicado no cambió y para
+  sellar en origen mutable.
+- `construirApp({ …, plugin: { … } })` escribe las tres cosas (`deps`, `chunks`, `hashes`) y comprueba que todo lo
+  declarado exista en `dist/cdn/`.
+
+### Cómo carga un plugin un consumidor (`cargarPlugin`)
+
+El núcleo (`core/loader-plugin-externo.min.mjs`) hace, en este orden y **sin cascadas**:
+
+1. Valida la petición (`usuario`, `repo`, `sha` de 40 hex) y baja `plugin.json` con **cache-first** (sobre un SHA la URL
+   es inmutable: `force-cache`, nunca se revalida).
+2. **Precarga el cierre del plugin**: `<link rel="modulepreload">` por cada entrada de `tags`, cada chunk de
+   `chunks`/`deps` y cada herramienta, resueltos contra la raíz publicada. Salen **en paralelo** con la importación
+   del loader.
+3. Importa el loader de la app (`<prefijo>Loader.min.mjs`), que registra sus tags con sus rutas propias.
+4. Pasa el cierre al loader (`configure({ deps })`): cuando se pida un tag, su entrada y sus chunks salen juntos.
+5. Pide las **paletas en paralelo** (`Promise.all`) y las registra; cada paleta también va precargada
+   (`<link rel="preload" as="fetch">`), con la misma caché inmutable que el resto.
+6. Importa las **herramientas en paralelo**.
+
+Todo lo que se pide una vez por `usuario/repo@sha` queda en la caché de la página: repetir la llamada no toca la red.
+
+> `L.loadPlugin()` (el enrutador antiguo) NO lee el manifiesto: solo importa el loader de la app. Para el arranque sin
+> cascadas (y para las paletas y las herramientas) usa `L.cargarPlugin()`, que sí lee el manifiesto y precarga el cierre.
+
+### Qué tiene que cumplir una app
+
+- `src/utils/build.ts` llama a `construirApp` del kit (desde la URL del pin) con **todo**: `tags`, `html` (una entrada por
+  página con su `kit` y su `app`), `planos` (el `boot.ts`), y `plugin` si la app se publica como plugin.
+- Cada HTML tiene las marcas `<!-- iswc:precarga:inicio -->` / `<!-- iswc:precarga:fin -->`: el bloque lo escribe el build,
+  no se edita a mano.
+- El primer pintado no depende de JS (splash o `boot.js` IIFE); `?v=` no se escribe a mano (lo pone el build).
+- La paleta de marca de la app se publica como **paleta de plugin** (`src/palettes/<nombre>.json` + `plugin.paletas`): se
+  cachea igual que el resto y llega al `<iswc-palette-selector>` del consumidor.
+- La app se registra en el kit (`scripts/plugins.json`) para que `deno task shas` la vigile.
 
 ## Bootstrap recomendado (apps)
 

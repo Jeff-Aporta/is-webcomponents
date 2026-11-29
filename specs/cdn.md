@@ -280,6 +280,14 @@ Qué hace, en orden:
    `<salida>`; `<base href>` se respeta (una base absoluta = la raíz de la app). Un import map fuera del bloque es error.
    Idempotente: sin cambios, ni el HTML ni `<salida>` cambian (salvo `build-stamp.json`).
 
+**Manifiesto de plugin (`plugin.json`).** Con `plugin: { app, repo, titulo?, version?, paletas?, herramientas? }` el build
+publica además el contrato `iswc-plugin/v1`: `tags` (entradas, con `?v=` en origen mutable), **`deps`** (el cierre de
+*cada* tag: array vacío si no arrastra chunks), **`chunks`** (la lista completa de `_chunks/`) y **`hashes`** (hash de
+contenido del registrador, de cada entrada, de cada chunk y de cada paleta). Con esas tres cosas, quien carga el plugin
+con `iswcLoader.cargarPlugin` lo precarga de una vez (ráfaga, no cascada) y puede cachearlo por SHA sin revalidar
+(`cache-first`). El contrato completo y sus reglas están en `src/cdn/loader.md` §CONTRATO de rendimiento; lo vigila
+`src/cdn/build/contrato-rendimiento.ts` (`tests/gobernanza/contrato-rendimiento.test.ts`).
+
 Medido en la portada de Avatar (6-nov-2026; HTTP/2 local con jsDelivr y el API simulados a 30 ms, Edge headless,
 `deno task medir`; 5 pares alternados build por archivo de F7b al pin `fb68221d` ↔ `construirApp` al pin `c91ebc82`,
 que incluye el aplanado F9a del kit; con el mismo pin `fb68221d` el conversor solo ya daba 209 → 200 peticiones y

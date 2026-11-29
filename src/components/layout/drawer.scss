@@ -35,6 +35,9 @@
 
 .backdrop { position: fixed; inset: 0; @include velo(var(--iswc-drawer-backdrop-color), var(--iswc-drawer-backdrop-blur)); opacity: 0; pointer-events: auto; }
 
+/* `no-backdrop`: sin velo. Es la única forma de quitarlo; TODAS las posiciones lo llevan por defecto. */
+:host([no-backdrop]) .backdrop { display: none; }
+
 :host([open]) .backdrop {
   opacity: 1;
 }

@@ -58,6 +58,16 @@ export const PluginManifestSchema = z.object({
   tags: z.record(z.string(), PluginTagSchema),
   /** Tag → cierre de chunks (rutas relativas al manifiesto) para `modulepreload`. */
   deps: z.record(z.string(), z.array(z.string())).optional(),
+  /**
+   * TODOS los chunks del plugin (`_chunks/chunk-<hash>.mjs`), en una lista: quien lo carga los precarga de una vez
+   * (una ráfaga) en vez de descubrirlos tag a tag (cascada). Es lo que el contrato de rendimiento exige.
+   */
+  chunks: z.array(z.string()).optional(),
+  /**
+   * Hash de contenido por ruta publicada (`<ruta>` → hash de 6): el consumidor sella `?v=` en origen mutable y
+   * comprueba que el plugin trae hash (sin hash, la caché no puede invalidarse).
+   */
+  hashes: z.record(z.string(), z.string()).optional(),
   /** Paletas que publica la app: cada una es `palettes/<nombre>.json` junto al manifiesto (`cargarPlugin`, tipo paletas). */
   paletas: z.array(z.object({ nombre: z.string(), ruta: z.string() })).optional(),
   /** Módulos de herramientas de la app (`cargarPlugin`, tipo herramientas): ruta relativa al manifiesto. */

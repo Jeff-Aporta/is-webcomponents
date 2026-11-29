@@ -39,6 +39,14 @@ export default {
     "json": "../../dist/previews/actions/fab.json",
     "category": "actions"
   },
+  "iswc-opcion": {
+    "json": "../../dist/previews/actions/opcion.json",
+    "category": "actions"
+  },
+  "iswc-opciones": {
+    "json": "../../dist/previews/actions/opciones.json",
+    "category": "actions"
+  },
   "iswc-share-button": {
     "json": "../../dist/previews/actions/share-button.json",
     "category": "actions"

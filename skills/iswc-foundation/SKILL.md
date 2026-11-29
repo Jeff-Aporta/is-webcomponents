@@ -99,6 +99,27 @@ verdad ejecutable: lo que dicen las referencias, las plantillas lo cumplen y `cr
 siembra. Al cambiar una regla: plantilla + referencia en el mismo commit, `deno run -A
 skills/iswc-foundation/tools/manifest.ts` y regenerar una app de prueba con `deno task test:all` en
 verde. Las apps existentes se alinean con [09-alinear-app.md](references/09-alinear-app.md).
+
+## 6. Contrato de rendimiento
+
+La app y los plugins que carga se arrancan igual: hay UN contrato de arranque y caché, y un guardián que lo hace
+cumplir. Contrato canónico (las siete reglas R1..R7 y el ejemplo del manifiesto):
+[`src/cdn/loader.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/cdn/loader.md)
+§ «CONTRATO de rendimiento». Aquí no se repite: se enlaza.
+
+| Qué | Cómo lo cumple la app |
+| --- | --- |
+| `construirApp` | Se llama con TODO: `tags`, `html` (una entrada por página con su `kit` y su `app`), `planos` (el `boot.ts`) y `plugin` si la app se publica como plugin |
+| Bloque `iswc:precarga` | Lo escribe el build entre `<!-- iswc:precarga:inicio -->` y `<!-- iswc:precarga:fin -->`: no se edita a mano |
+| `?v=` | No se escribe a mano: lo pone el build (solo en origen mutable) |
+| Primer pintado | No depende de JS: el splash o `boot.js` (IIFE) pinta tema y paleta antes; `data-app-ready` marca el final |
+| Paleta de marca | Se publica como paleta de plugin: `src/palettes/<nombre>.json` + `plugin.paletas`. Llega al `<iswc-palette-selector>` del consumidor y se cachea como el resto |
+| Manifiesto (`plugin.json`) | Publica `deps` (el cierre de CADA tag), `chunks` (la lista completa de `_chunks/`) y `hashes` (hash de contenido del registrador, de cada entrada, de cada chunk y de cada paleta) |
+| Guardián | `verificarContratoRendimiento` (el del kit) falla si falta un hash, falta la precarga o hay cascada. La app lo corre sobre su `dist/cdn/` |
+
+Detalle: [references/02-deno-y-build.md](references/02-deno-y-build.md) § «Contrato de rendimiento» ·
+[references/15-spa-y-paginas-sueltas.md](references/15-spa-y-paginas-sueltas.md) § 3.
+
 ## Scripts online (Deno, siempre `@main` con `--reload`)
 
 Regla (Jeff, 2026-10-13): los scripts de `tools/` de una skill y los CLI de `vendor-distributions/` (`vendor.ts`,

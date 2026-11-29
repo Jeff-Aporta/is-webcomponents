@@ -14,6 +14,8 @@ Botones y acciones: lo que el usuario pulsa para que pase algo.
 | `iswc-check-icon-button` | Check Icon Button | [check-icon-button.md](check-icon-button.md) |
 | `iswc-dropdown` | Dropdown | [dropdown.md](dropdown.md) |
 | `iswc-dropdown-item` | Dropdown Item | [dropdown-item.md](dropdown-item.md) |
+| `iswc-opciones` | Opciones | [opciones.md](opciones.md) |
+| `iswc-opcion` | Opción | [opcion.md](opcion.md) |
 | `iswc-fab` | Floating Action Button | [fab.md](fab.md) |
 | `iswc-context-menu` | Context Menu | [context-menu.md](context-menu.md) |
 | `iswc-speed-dial` | Speed Dial | [speed-dial.md](speed-dial.md) |

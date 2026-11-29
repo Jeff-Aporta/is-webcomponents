@@ -73,6 +73,8 @@ Skill general: [SKILL.md](SKILL.md) · Runtime sin tag: [tools/runtime.md](tools
 | `actions/check-icon-button.md` | `<iswc-check-icon-button>` |
 | `actions/dropdown.md` | `<iswc-dropdown>` |
 | `actions/dropdown-item.md` | `<iswc-dropdown-item>` |
+| `actions/opciones.md` | `<iswc-opciones>` |
+| `actions/opcion.md` | `<iswc-opcion>` |
 | `actions/fab.md` | `<iswc-fab>` |
 | `actions/context-menu.md` | `<iswc-context-menu>` |
 | `actions/speed-dial.md` | `<iswc-speed-dial>` |

@@ -169,12 +169,31 @@ const crm = await iswcLoader.cargarPlugin({
   usuario: 'Jeff-Aporta', repo: 'crm', sha: '<SHA de 40 hex>',   // nunca main, rama ni SHA corto
   tipo: 'todo',                 // 'componentes' | 'paletas' | 'herramientas' | 'todo'
   paletaDefecto: 'peligro-1',   // opcional; solo manda si el usuario no eligió otra
+  // ruta: 'front-crm/dist/cdn/',  // opcional; monorepo (por defecto 'dist/cdn/')
 });
 // manifiesto  https://cdn.jsdelivr.net/gh/<usuario>/<repo>@<sha>/dist/cdn/plugin.json
 // paletas     …/dist/cdn/palettes/<nombre>.json   → quedan en <iswc-palette-selector>
 ```
 
 Caché por SHA, manifiesto validado con Zod (error con el campo que falla). Paletas: `fijarPaletaDefecto(v)` y `cambiarPaleta(v)` de `styles/palette-registry.js`. Publicar el manifiesto y las paletas desde una app: [`iswc-foundation` ref. 15 §3.1–3.2](../iswc-foundation/references/15-spa-y-paginas-sueltas.md). Contrato completo: `src/cdn/loader.md` § «Plugins externos».
+
+**Para arrancar igual que el kit**, el plugin publica su manifiesto con `deps` (el cierre de cada tag), `chunks` (los
+`_chunks/` completos) y `hashes` (hash de contenido del registrador, de cada entrada, de cada chunk y de cada paleta).
+Con eso el loader precarga el cierre del plugin en paralelo con su loader (sin cascadas), pide las paletas y las
+herramientas en paralelo y usa la caché inmutable del SHA (`cache-first`: nunca revalida). Sin `deps`/`chunks` el cierre
+se descubre tag a tag; sin `hashes` la caché del consumidor no puede invalidarse. Detalle del contrato:
+`src/cdn/loader.md` § «CONTRATO de rendimiento».
+
+**Forma declarativa** (la misma carga, sin JS): el HTML declara el plugin y el loader lo carga al arrancar.
+
+```html
+<script type="application/json" data-iswc-plugin>
+{ "usuario": "Jeff-Aporta", "repo": "crm", "sha": "<SHA de 40 hex>", "tipo": "todo" }
+</script>
+```
+
+El bloque admite un objeto o una lista (varias apps). `iswcLoader.cargarDeclarativos()` devuelve `{ cargados, errores }`;
+una entrada rota no tumba la página.
 
 ## Bootstrap CDN (apps consumidoras)
 
@@ -401,6 +420,8 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | `<iswc-check-icon-button>` | Acciones, selección de comandos y menús interactivos. | [actions/check-icon-button.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/actions/check-icon-button.md) |
 | `<iswc-dropdown>` | actions/dropdown.md | [actions/dropdown.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/actions/dropdown.md) |
 | `<iswc-dropdown-item>` | actions/dropdown-item.md | [actions/dropdown-item.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/actions/dropdown-item.md) |
+| `<iswc-opciones>` | Panel de opciones o de confirmación que se adapta a la pantalla: hoja inferior en móvil, desplegable anclado al disparador o modal centrado en escritorio. | [actions/opciones.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/actions/opciones.md) |
+| `<iswc-opcion>` | Declaración de una opción del panel de <iswc-opciones>: valor, etiqueta, icono, tono y estado deshabilitado. | [actions/opcion.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/actions/opcion.md) |
 | `<iswc-fab>` | Acciones, selección de comandos y menús interactivos. | [actions/fab.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/actions/fab.md) |
 | `<iswc-context-menu>` | Acciones, selección de comandos y menús interactivos. | [actions/context-menu.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/actions/context-menu.md) |
 | `<iswc-speed-dial>` | Acciones, selección de comandos y menús interactivos. | [actions/speed-dial.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/actions/speed-dial.md) |

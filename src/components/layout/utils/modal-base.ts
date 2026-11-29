@@ -9,12 +9,13 @@
  *     página, trampa de Tab, foco inicial (autofocus → primer enfocable), Escape solo si es la
  *     capa de arriba (un select abierto dentro se cierra antes) y foco devuelto al cerrar
  *   - slot detection para header/footer/label
- *   - close-button (X) y backdrop (light-dismiss)
+ *   - close-button (X) y backdrop (light-dismiss). El velo está SIEMPRE (en todos los modos y
+ *     posiciones): `no-backdrop` es la única forma de quitarlo.
  *   - top layer mientras está abierto: un ancestro con transform, filter o contain no recorta
  *     el host ni deja el backdrop-filter sin nada que desenfocar. `--iswc-modal-capa: local`
  *     lo mantiene dentro de su contenedor (md-editor con fullscreen-scope="local").
  *   - data-attribute de close declarativo en descendientes (data-dialog / data-drawer)
- *   - atributos observados: open, label, without-header, light-dismiss
+ *   - atributos observados: open, label, without-header, light-dismiss, no-backdrop
  *   - eventos: iswc-show, iswc-after-show, iswc-hide (cancelable), iswc-after-hide
  *
  * Cada componente que usa el mixin sólo define:
@@ -56,7 +57,7 @@ import { IswcReactive } from '@jeff-aporta/iswc-base/core/iswc-reactive.js';
 import { abrirCapaModal } from '@jeff-aporta/iswc-base/core/position.js';
 import { cerrarCapaModal } from '@jeff-aporta/iswc-base/core/position.js';
 import type { ModalBaseCtor, ModalBaseEventos } from "@jeff-aporta/iswc-base/components/layout/schemas/modal-base.schemas.js";
-const BASE_OBSERVED: readonly string[] = ['open', 'label', 'without-header', 'light-dismiss'];
+const BASE_OBSERVED: readonly string[] = ['open', 'label', 'without-header', 'light-dismiss', 'no-backdrop'];
 
 const SOPORTA_POPOVER = 'showPopover' in HTMLElement.prototype;
 
@@ -173,10 +174,24 @@ export class ModalBase extends withStyleAttrs(IswcReactive) {
    * ¿El click en el velo cierra? Por defecto NO (hay que poner `light-dismiss`), salvo que la subclase
    * cambie `lightDismissPorDefecto` (el drawer: el velo siempre cierra). `light-dismiss="false"` lo desactiva
    * explícitamente incluso en esas subclases.
+   *
+   * Con `no-backdrop` no hay velo que pulsar, así que el clic fuera nunca cierra: el modal se queda
+   * abierto hasta que se cierre por Escape, por su API o por el botón de cerrar.
    */
   get lightDismissPorDefecto(): boolean { return false; }
 
+  /**
+   * Sin velo: el modal se abre sobre la página sin oscurecerla. Es la única forma de quitar el
+   * backdrop (el `backdrop-variant="none"` del dialog solo lo deja transparente, pero sigue capturando
+   * el clic). El resto del contrato del modal no cambia: foco atrapado, Escape y `data-*-="close"`.
+   */
+  get noBackdrop(): boolean { return this.hasAttribute('no-backdrop'); }
+  set noBackdrop(v: boolean) {
+    this.toggleAttribute('no-backdrop', !!v);
+  }
+
   cierraConVelo(): boolean {
+    if (this.noBackdrop) return false;
     const v = this.getAttribute('light-dismiss');
     if (v === null) return this.lightDismissPorDefecto;
     return v.trim().toLowerCase() !== 'false';

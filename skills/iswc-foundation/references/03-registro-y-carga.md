@@ -63,6 +63,10 @@ es la referencia que copian las apps existentes al re-pinear (F5b).
   en `<head>` frena los módulos que siguen). Sobre pin SHA todo es inmutable: sin `?v=`. Idempotente.
 - **Orden**: el `<script type="module">` del loader va ANTES del registrador (los módulos se ejecutan en orden de
   documento y el registrador necesita `globalThis.iswcLoader`).
+- **Sin cascadas**: el `import('./dist/cdn/js/kit-tags.min.mjs')` del arranque es un módulo de la app: si la página lo
+  precarga, ese `import()` no es un nivel de red. Se precarga poniendo `src/js/kit-tags.ts` en el `app` de la página
+  (`src/utils/build.ts`): el build lo mete en el build con splitting y emite su `modulepreload` en el bloque.
+  Igual con cualquier otro módulo que el HTML importe con `import()`.
 - `data-app-ready` es la marca común de «arranque terminado» (las pruebas e2e la esperan; `app.scss`
   oculta el body hasta entonces). El watchdog revela la página a los 6 s aunque algo falle.
 - Variante progresiva (apps grandes): revelar cuando el shell está **definido** (`await Promise.all(shell.map((t) =>

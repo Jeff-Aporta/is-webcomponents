@@ -1,4 +1,4 @@
-﻿---
+---
 tag: iswc-dialog
 tags:
   - iswc-dialog
@@ -56,6 +56,7 @@ Contenido.
 | `label` | string/segÃºn contrato | Fuente define default/restricciÃ³n. |
 | `without-header` | boolean | Fuente define default/restricciÃ³n. |
 | `light-dismiss` | boolean | Fuente define default/restricciÃ³n. |
+| `no-backdrop` | boolean | Sin velo: el diÃ¡logo se abre sin oscurecer la pÃ¡gina. Es la Ãºnica forma de quitar el backdrop. |
 | `backdrop-variant` | `none` | `basic` | `dim` | `blur` |\| `basic` | Default `basic` (oscuro + blur); `dim` solo oscuro, `blur` solo blur, `none` sin velo. `basic` = oscuridad + blur. Otros looks vÃ­a style/class. |
 
 #### Propiedades pÃºblicas
@@ -66,6 +67,7 @@ Contenido.
 | `label` | lectura/escritura | Declarada por clase. |
 | `withoutHeader` | lectura/escritura | Declarada por clase. |
 | `lightDismiss` | lectura/escritura | Declarada por clase. |
+| `noBackdrop` | lectura/escritura | Sin velo: quita el backdrop y el clic fuera deja de cerrar. |
 | `backdropVariant` | lectura/escritura | `none` \| `basic`. |
 
 ### Slots

@@ -36,8 +36,9 @@ tienen retención configurable. Referencia viva: el CRM (`Jeff-Aporta/crm`: `fro
 ## 3. Loader y plugin del kit (`iswc-plugin/v1`)
 
 - `deno task build` (`construirApp` → `plugin: { app, repo, titulo }`) publica en `dist/cdn/`: `plugin.json`
-  (manifiesto: prefijo, `loader`, kit, `tags` → módulo + `deps`), `<prefijo>Loader.min.mjs` (registrador con
-  `registerApp`, carga perezosa de `<prefijo>Loader.deps.json` y `<html data-icons>`) y cada componente.
+  (manifiesto: prefijo, `loader`, kit, `tags` → módulo, `deps` → cierre de cada tag, `chunks` → todos los chunks y
+  `hashes` → hash de contenido de lo publicado), `<prefijo>Loader.min.mjs` (registrador con `registerApp`, carga
+  perezosa de `<prefijo>Loader.deps.json` y `<html data-icons>`) y cada componente.
 - Otra app lo carga con `iswcLoader.loadPlugin({ app, repo, sha40, prefijo, tags? })`; el enrutador solo necesita
   repo + sha + prefijo. Pineado siempre a SHA de 40 hex.
 - El propio kit lo consume igual: **el plugin es el mecanismo de reuso entre apps**.
@@ -48,10 +49,16 @@ Todo repo de app publica su `dist/cdn/` **en la raíz del repo** (rutas fijas; u
 
 | Fichero | Origen |
 | --- | --- |
-| `dist/cdn/plugin.json` | `iswc-plugin/v1`: `app`, `repo`, `prefijo`, `version`, `loader`, `kit`, `tags`, `deps`, `paletas`, `herramientas` |
+| `dist/cdn/plugin.json` | `iswc-plugin/v1`: `app`, `repo`, `prefijo`, `version`, `loader`, `kit`, `tags`, `deps`, `chunks`, `hashes`, `paletas`, `herramientas` |
 | `dist/cdn/<prefijo>Loader.min.mjs` | registrador de los tags (siempre ese nombre) |
 | `dist/cdn/palettes/<nombre>.json` | una paleta por archivo, copiada de `src/palettes/<nombre>.json` (carpeta configurable con `plugin.paletas`) |
 | `dist/cdn/<ruta>` de cada herramienta | módulos ya construidos que declaras en `plugin.herramientas: [{ nombre, ruta }]` (el build falla si no existen) |
+
+`deps` se declara para TODOS los tags (array vacío si el tag no arrastra chunks), `chunks` es la lista completa de
+`_chunks/` y `hashes` el hash de contenido del registrador, de cada entrada, de cada chunk y de cada paleta. Con esas
+tres cosas, quien carga el plugin precarga el cierre de una vez (sin cascada) y puede invalidar la caché. Contrato
+canónico: [`src/cdn/loader.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/cdn/loader.md)
+§ «CONTRATO de rendimiento».
 
 Una paleta son las semillas del kit (`h` 0–360, `s` y `b` en %, opcionales `contrastH/S/L`, `tint`, `fontTint`, `label`, `family`, `mood`);
 `tint: 0` da superficies en grises (p. ej. `suspendida`). Cada app define las suyas (`peligro-1..5` de naranja a rojo, `suspendida`…): el kit no
@@ -67,6 +74,34 @@ Rutas fijas `https://cdn.jsdelivr.net/gh/<usuario>/<repo>@<sha>/dist/cdn/…` (`
 el consumidor solo cambia el SHA. `tipo` elige `componentes`, `paletas`, `herramientas` o `todo`; caché por SHA; las paletas aparecen en el
 `<iswc-palette-selector>` (y con varias apps, el usuario elige entre todas); `fijarPaletaDefecto` / `cambiarPaleta` (`styles/palette-registry.js`)
 fijan la inicial y cambian en caliente. Contrato: `src/cdn/loader.md` § «Plugins externos».
+
+**Monorepo**: un repo que publica su `dist/cdn/` en una subcarpeta declara `ruta` (relativa al repo, sin `..` ni barra
+inicial): `cargarPlugin({ usuario, repo, sha, ruta: 'front-crm/dist/cdn/' })`. Sin `ruta`, la carpeta es `dist/cdn/`.
+
+**Orden de carga (sin cascadas)**: manifiesto (cache-first) → precarga del cierre (`modulepreload` de los chunks y de las
+herramientas, en paralelo con la importación del loader) → loader de la app → `configure({ deps })`: al pedir un tag
+salen su entrada y sus chunks juntos → paletas en paralelo (`Promise.all`) → herramientas en paralelo.
+
+**Caché inmutable por SHA**: sobre un SHA de 40 hex la URL no cambia: todo se pide con `cache-first` (`force-cache`),
+nunca se revalida. Lo pedido queda en la caché de la página (repetir la llamada no toca la red). Para que esto sea
+posible, el plugin publica `deps`, `chunks` y `hashes` en su manifiesto.
+
+### 3.3 Consumir de forma declarativa (sin una línea de JS)
+
+La misma carga, pero la página **declara** el plugin en el HTML y el loader lo carga al arrancar:
+
+```html
+<script type="application/json" data-iswc-plugin>
+{ "usuario": "Jeff-Aporta", "repo": "crm", "sha": "<40 hex>", "tipo": "todo", "paletaDefecto": "peligro-1" }
+</script>
+```
+
+- El bloque admite **un objeto o una lista** (varias apps en la misma página).
+- `<script type="application/json" data-iswc-plugin>` trae el JSON en su texto; otro elemento con el atributo lo trae en el valor.
+- El núcleo los carga solo al arrancar; `iswcLoader.cargarDeclarativos()` devuelve `{ cargados, errores }` para esperarlo.
+- Una entrada rota (SHA malo, JSON inválido, repo caído) no tumba la página: queda en `errores` con su mensaje.
+
+Contrato: `src/cdn/loader.md` § «Forma declarativa».
 
 
 - Cada componente trae sus cuatro hermanos (.ts/.scss/.md/.json) y su línea en `view/demo/manifest.json`;

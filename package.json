@@ -37,6 +37,7 @@
     "./core/loader-hashes": "./dist/cdn/core/loader-hashes.min.mjs",
     "./core/loader-mirrors": "./dist/cdn/core/loader-mirrors.min.mjs",
     "./core/loader-pages": "./dist/cdn/core/loader-pages.min.mjs",
+    "./core/loader-plugin-externo": "./dist/cdn/core/loader-plugin-externo.min.mjs",
     "./core/loader-plugin": "./dist/cdn/core/loader-plugin.min.mjs",
     "./core/loader-ref": "./dist/cdn/core/loader-ref.min.mjs",
     "./core/loader-sheets": "./dist/cdn/core/loader-sheets.min.mjs",

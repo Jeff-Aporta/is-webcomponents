@@ -14,16 +14,24 @@ import { construirApp, vigilarApp } from 'https://cdn.jsdelivr.net/gh/__REPO__@_
 import { KIT_TAGS, mapaRutas, PREFIJO, SHELL_CRITICO, tagsArranque, VIEW_TAGS } from '../js/kit-tags.ts';
 
 const fuente = (rel: string) => (rel.startsWith('js/') ? `src/${rel}` : rel).replace(/\.js$/, '.ts');
-const hola = { kit: [...SHELL_CRITICO], app: [...VIEW_TAGS.hola] };
+// El módulo que el HTML importa al arrancar (`import('./dist/cdn/js/kit-tags.min.mjs')`). Si la página lo precarga
+// (aquí, con `app`), ese import() deja de ser un nivel de red: el módulo ya está en vuelo.
+const MODULO_ARRANQUE = 'src/js/kit-tags.ts';
+const hola = { kit: [...SHELL_CRITICO], app: [...VIEW_TAGS.hola, MODULO_ARRANQUE] };
 const raiz = join(import.meta.dirname!, '..', '..');
 const version = (JSON.parse(Deno.readTextFileSync(join(raiz, 'deno.json'))) as { version?: string }).version ?? '0.1.0';
 const opts = {
   raiz,
   prefijo: PREFIJO,
-  plugin: { app: '__APP__', repo: '__APP_REPO__', titulo: '__TITULO__', version },
+  plugin: { app: '__APP__', repo: '__APP_REPO__', titulo: '__TITULO__', version, paletas: 'src/palettes' },
   planos: ['src/js/boot.ts'],
   tags: Object.fromEntries(Object.entries(mapaRutas()).map(([t, r]) => [t, fuente(r)])),
-  html: [{ archivo: 'index.html', kit: [...SHELL_CRITICO], app: tagsArranque() }, { archivo: 'view/hola/index.html', ...hola }, { archivo: 'view/hola/demo/index.html', ...hola }, { archivo: 'view/demo/index.html', kit: [...KIT_TAGS], app: ['view/demo/components/__PREFIJO__-galeria.ts'] }],
+  html: [
+    { archivo: 'index.html', kit: [...SHELL_CRITICO], app: [...tagsArranque(), MODULO_ARRANQUE] },
+    { archivo: 'view/hola/index.html', ...hola },
+    { archivo: 'view/hola/demo/index.html', ...hola },
+    { archivo: 'view/demo/index.html', kit: [...KIT_TAGS], app: ['view/demo/components/__PREFIJO__-galeria.ts', MODULO_ARRANQUE] },
+  ],
 };
 await construirApp(opts);
 if (Deno.args.includes('--watch')) await vigilarApp(opts, () => new Deno.Command(Deno.execPath(), { args: ['task', 'build:scss'], cwd: opts.raiz }).output());

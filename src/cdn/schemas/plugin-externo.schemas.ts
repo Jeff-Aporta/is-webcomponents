@@ -37,6 +37,11 @@ export const PeticionExternaSchema = z.object({
   paletaDefecto: z.string().optional(),
   /** Raíz absoluta alterna de `dist/cdn/` (desarrollo y pruebas: `localhost`, Pages). Sustituye a jsDelivr y githack. */
   host: z.string().regex(/^https?:\/\//i, "host debe ser una URL http(s)").optional(),
+  /**
+   * Carpeta publicada dentro del repo, relativa (por defecto `dist/cdn/`). La usan los monorepos, que no pueden
+   * publicar `dist/cdn/` en la raíz del repo (misma regla que `loadPlugin({ ruta })`).
+   */
+  ruta: z.string().regex(/^(?!\/)(?!.*\.\.)[\w./-]+$/, "ruta relativa al repo, sin «..» ni barra inicial").optional(),
 });
 export type PeticionExterna = z.infer<typeof PeticionExternaSchema>;
 
@@ -145,4 +150,14 @@ export type PluginExternoDeps = {
   routeHref(href: string): string;
   fetchJson?(url: string): Promise<unknown>;
   importar?(url: string): Promise<unknown>;
+  /**
+   * Precarga un href sin esperar a que el loader llegue: `<link rel="modulepreload">` (módulos) o
+   * `<link rel="preload" as="fetch">` (JSON). Lo inyecta el núcleo, que ya deduplica. Sin ella, el plugin se carga
+   * en cascada (manifiesto → loader → entrada → chunk).
+   */
+  precargar?(href: string, tipo?: 'module' | 'fetch'): void;
+  /**
+   * Pasa el cierre de un plugin al loader (`configure({ deps })`): `load(tag)` precarga entrada + chunks de una vez.
+   */
+  configure?(opts: { deps?: Record<string, string[]> }): void;
 };

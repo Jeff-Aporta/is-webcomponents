@@ -42,6 +42,8 @@ const manifest: ComponentManifestItem[] = [
   { tag: 'iswc-check-icon-button', title: 'Check Icon Button', category: 'actions', script: 'components/actions/check-icon-button.js', style: 'components/actions/check-icon-button.css', page: 'components/actions/check-icon-button.json' },
   { tag: 'iswc-dropdown', title: 'Dropdown', category: 'actions', script: 'components/actions/dropdown.js', style: 'components/actions/dropdown.css', page: 'components/actions/dropdown.json' },
   { tag: 'iswc-dropdown-item', title: 'Dropdown Item', category: 'actions', script: 'components/actions/dropdown-item.js', style: 'components/actions/dropdown-item.css', page: 'components/actions/dropdown-item.json' },
+  { tag: 'iswc-opciones', title: 'Opciones', category: 'actions', script: 'components/actions/opciones.js', style: 'components/actions/opciones.css', page: 'components/actions/opciones.json' },
+  { tag: 'iswc-opcion', title: 'Opción', category: 'actions', script: 'components/actions/opciones.js', style: 'components/actions/opciones.css', page: 'components/actions/opcion.json' },
   { tag: 'iswc-icon', title: 'Icon', category: 'media', script: 'components/media/icon.js', style: 'components/media/icon.css', page: 'components/media/icon.json' },
   { tag: 'iswc-avatar', title: 'Avatar', category: 'media', script: 'components/media/avatar.js', style: 'components/media/avatar.css', page: 'components/media/avatar.json' },
   { tag: 'iswc-theme-img', title: 'Theme Img', category: 'media', script: 'components/media/theme-img.js', style: 'components/media/theme-img.css', page: 'components/media/theme-img.json' },

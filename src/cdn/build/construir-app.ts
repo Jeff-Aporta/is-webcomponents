@@ -354,11 +354,15 @@ export async function construirApp(opts: ConstruirAppOpts): Promise<InformeBuild
     // al manifiesto, con el mismo `?v=` del registrador; el cierre de chunks va tal cual (los chunks no llevan `?v=`).
     const pluginTags: Record<string, string> = {};
     const pluginDeps: Record<string, string[]> = {};
+    const chunksPlugin = new Set<string>();
     for (const t of Object.keys(pubTag).sort()) {
       if (!t.startsWith(`${opts.prefijo}-`)) throw new Error(`construirApp: plugin ${opts.plugin.app}: el tag ${t} no empieza por ${opts.prefijo}-`);
       pluginTags[t] = conV(pubTag[t]!);
       const chunksDe = deps.tags[t]!.filter((m) => esChunk(m));
-      if (chunksDe.length) pluginDeps[t] = chunksDe;
+      // El cierre se declara SIEMPRE (vacío si el tag no tiene chunks): quien carga el plugin sabe de antemano qué
+      // precargar, sin descubrirlo tag a tag (cascada).
+      pluginDeps[t] = chunksDe;
+      for (const c of chunksDe) chunksPlugin.add(c);
     }
     // Paletas (`palettes/<nombre>.json`, ruta fija que lee `iswcLoader.cargarPlugin`) y herramientas declaradas.
     const plug = opts.plugin;
@@ -378,11 +382,18 @@ export async function construirApp(opts: ConstruirAppOpts): Promise<InformeBuild
       if (!existsSync(join(OUT, h.ruta))) throw new Error(`construirApp: plugin ${plug.app}: la herramienta ${h.nombre} apunta a ${h.ruta}, que no existe en ${relative(raiz, OUT)}`);
       return h;
     });
+    // Hash de contenido de lo que el plugin publica (registrador, entradas, chunks y paletas): el manifiesto lleva su
+    // hash para que quien lo carga pueda sellar `?v=` y comprobar que el plugin trae hash (contrato de rendimiento).
+    const rutasConHash = [...new Set([registrador, ...Object.values(pubTag), ...[...chunksPlugin].sort(), ...paletas.map((p) => p.ruta)])].sort();
+    const pluginHashes: Record<string, string> = {};
+    for (const rel of rutasConHash) pluginHashes[rel] = await hashFile(join(OUT, rel), rel);
     const manifiesto = {
       schema: 'iswc-plugin/v1', app: opts.plugin.app, repo: opts.plugin.repo, prefijo: `${opts.prefijo}-`,
       ...(opts.plugin.titulo ? { titulo: opts.plugin.titulo } : {}), ...(opts.plugin.version ? { version: opts.plugin.version } : {}),
       loader: registrador, kit: { repo: opts.repo ?? REPO_KIT, sha: pin },
-      tags: pluginTags, ...(Object.keys(pluginDeps).length ? { deps: pluginDeps } : {}),
+      tags: pluginTags, deps: pluginDeps,
+      ...(chunksPlugin.size ? { chunks: [...chunksPlugin].sort() } : {}),
+      hashes: pluginHashes,
       ...(paletas.length ? { paletas } : {}), ...(herramientas.length ? { herramientas } : {}),
     };
     for (const p of paletas) archivos.push(p.ruta);

@@ -1,5 +1,6 @@
 // @contexto INDICE.md · src/components/layout/dialog.md
 import { ModalBase } from './utils/modal-base.js';
+import { bloquearScroll } from './utils/scroll-lock.js';
 import { define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
 import css from 'iswc:css';
 import type { DialogEventos } from './schemas/dialog.schemas.js';
@@ -19,6 +20,8 @@ import type { DialogEventos } from './schemas/dialog.schemas.js';
  *   label             string  — título en el header (a11y).
  *   without-header    boolean — oculta el header y el botón de cerrar.
  *   light-dismiss     boolean — cierra al hacer click fuera del diálogo.
+ *   no-backdrop       boolean — SIN velo: el diálogo se abre sobre la página sin oscurecerla. Es la
+ *                     única forma de quitar el backdrop (el resto de modos lo llevan).
  *   backdrop-variant  none | basic | dim | blur — basic (default): oscuro + blur; dim: solo oscuro; blur: solo blur; none: sin velo.
  *                     none  → sin oscuridad ni blur (sigue capturando clics si light-dismiss).
  *                     basic → oscuridad + blur. Otros looks: style/class del consumidor.
@@ -98,6 +101,24 @@ import type { DialogEventos } from './schemas/dialog.schemas.js';
     override get modalClass() { return '.dialog'; }
     override get closeAttr() { return 'data-dialog'; }
 
+    /** Este diálogo tiene bloqueado el scroll del documento (para no descontar de más). */
+    #bloqueaScroll = false;
+
+    override onConnected(): void {
+      this.#bloquearScroll(this.open);
+    }
+
+    override onDisconnected(): void {
+      this.#bloquearScroll(false);
+    }
+
+    /** Un solo bloqueo por diálogo: el documento se libera cuando sale el último. */
+    #bloquearScroll(bloquear: boolean): void {
+      if (this.#bloqueaScroll === bloquear) return;
+      this.#bloqueaScroll = bloquear;
+      bloquearScroll(bloquear);
+    }
+
 
     /** basic | dim | blur | none. Ausente o inválido → basic. */
     get backdropVariant() {
@@ -139,6 +160,7 @@ import type { DialogEventos } from './schemas/dialog.schemas.js';
     }
 
     override animateOpen(): Promise<void> {
+      this.#bloquearScroll(true);
       const dur = this.#readDur('--iswc-dialog-show-duration', 200);
       this.$modal.animate(
         [
@@ -167,7 +189,9 @@ import type { DialogEventos } from './schemas/dialog.schemas.js';
         [{ opacity: 1 }, { opacity: 0 }],
         { duration: dur, easing: 'ease-in', fill: 'forwards' },
       );
-      return new Promise((resolve) => setTimeout(resolve, dur));
+      return new Promise((resolve) => setTimeout(resolve, dur)).then(() => {
+        this.#bloquearScroll(false);
+      });
     }
 
     #readDur(propName: string, fallback: number): number {

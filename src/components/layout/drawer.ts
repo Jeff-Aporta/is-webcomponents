@@ -1,5 +1,6 @@
 // @contexto INDICE.md · src/components/layout/drawer.md
 import { ModalBase } from './utils/modal-base.js';
+import { bloquearScroll } from './utils/scroll-lock.js';
 import { define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
 import { registrarTerminos } from '@jeff-aporta/iswc-base/core/localize.js';
 import css from 'iswc:css';
@@ -25,6 +26,8 @@ registrarTerminos('es', { anchoPanel: 'Ancho del panel' });
  *   placement         start | end | top | bottom  (default 'end').
  *   without-header    boolean — oculta el header y el boton de cerrar.
  *   light-dismiss     boolean — cierra al hacer click en el velo (por defecto SI; "false" lo desactiva).
+ *   no-backdrop       boolean — SIN velo: el panel se abre sobre la pagina sin oscurecerla. Es la
+ *                     unica forma de quitar el backdrop (el resto de modos y posiciones lo llevan).
  *   closable          boolean — false esconde la X (el header y su titulo siguen).
  *   size              string  — tamano preferido (ancho o alto segun placement). Si viene
  *                     en unidades de ventana (vw/vh/vmin/vmax), en pantallas angostas
@@ -103,25 +106,6 @@ const MEDIO_ANGOSTO = '(max-width: 47.99rem)';
 /** Topes del ancho cuando se arrastra: ni mas estrecho que un panel ni mas ancho que la ventana. */
 const ANCHO_MIN = 280;
 const ANCHO_MAX_PORCENTAJE = 0.98;
-
-/** El scroll del documento se bloquea UNA vez, aunque haya varios paneles abiertos. */
-let bloqueosScroll = 0;
-let overflowPrevio = '';
-
-function fijarScrollBloqueado(bloquear: boolean): void {
-  if (typeof document === 'undefined') return;
-  if (bloquear) {
-    if (bloqueosScroll === 0) {
-      overflowPrevio = document.documentElement.style.overflow;
-      document.documentElement.style.overflow = 'hidden';
-    }
-    bloqueosScroll++;
-    return;
-  }
-  if (bloqueosScroll === 0) return;
-  bloqueosScroll--;
-  if (bloqueosScroll === 0) document.documentElement.style.overflow = overflowPrevio;
-}
 
 class IswcDrawer extends ModalBase {
   static override tag = 'iswc-drawer';
@@ -310,7 +294,7 @@ class IswcDrawer extends ModalBase {
   #bloquearScroll(bloquear: boolean): void {
     if (this.#bloqueaScroll === bloquear) return;
     this.#bloqueaScroll = bloquear;
-    fijarScrollBloqueado(bloquear);
+    bloquearScroll(bloquear);
   }
 
   /** Posicion fuera de pantalla, del lado del borde que ocupa el panel. */

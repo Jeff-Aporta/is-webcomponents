@@ -55,6 +55,7 @@ Contenido.
 | `placement` | `start` \| `end` \| `top` \| `bottom` | `end` | Borde del que sale el panel. |
 | `without-header` | boolean | – | Oculta el header y el botón de cerrar (el nombre accesible pasa a `aria-label`). |
 | `light-dismiss` | boolean | `true` | Cierra al hacer click en el velo (backdrop). `light-dismiss="false"` lo desactiva. |
+| `no-backdrop` | boolean | – | Sin velo: el panel se abre sobre la página sin oscurecerla. Es la única forma de quitar el backdrop (todas las posiciones lo llevan por defecto). |
 | `closable` | boolean | `true` | `closable="false"` esconde la X; el header y su título siguen. |
 | `size` | string | `23.75em` | Tamaño preferido (ancho o alto según placement). Con `vw`/`vh` en pantallas angostas (< 48rem) ocupa el 100% y no se redimensiona. |
 | `resize` | boolean | – | Muestra el tirador del borde: arrastrar cambia el ancho (teclado: flechas, Inicio y Fin). |
@@ -70,6 +71,7 @@ Contenido.
 | `placement` | lectura/escritura | Declarada por clase. |
 | `withoutHeader` | lectura/escritura | Declarada por clase. |
 | `lightDismiss` | lectura/escritura | Declarada por clase. |
+| `noBackdrop` | lectura/escritura | Sin velo: quita el backdrop y el clic fuera deja de cerrar. |
 | `closable` | lectura/escritura | `false` esconde el botón de cerrar. |
 | `size` | lectura/escritura | Tamaño preferido. |
 | `resize` | lectura/escritura | Muestra u oculta el tirador del borde. |
