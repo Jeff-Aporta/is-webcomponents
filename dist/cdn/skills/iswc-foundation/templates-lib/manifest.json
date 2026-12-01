@@ -1,0 +1,23 @@
+{
+  "archivos": [
+    ".github/workflows/avisar-vps.yml",
+    ".gitignore",
+    ".nojekyll",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "README.md",
+    "deno.json",
+    "index.html",
+    "labs/README.md",
+    "scripts/build/build-scss.mjs",
+    "scripts/vendor/vendor-scss.mjs",
+    "specs/foundation/30-galeria-y-estilos.md",
+    "src/js/kit-tags.ts",
+    "src/utils/build.ts",
+    "src/utils/iswc-css-kit.ts",
+    "tests/iconos/iconos.test.ts",
+    "tests/vistas/contrato-componentes.test.ts",
+    "view/demo/index.html",
+    "view/demo/manifest.json"
+  ]
+}
