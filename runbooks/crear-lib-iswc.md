@@ -1,6 +1,18 @@
 ---
 name: crear-lib-iswc
 description: Runbook para crear una LIB (plugin) ISWC con create-iswc-lib, moverle dominios del núcleo con migrar-a-plugin y calibrar con comparar-estructura. A prueba de Nemotron: pasos numerados, un comando por acción, verificación y qué hacer si falla.
+disparadores:
+  - crear una lib iswc
+  - nueva libreria iswc
+  - nueva lib iswc
+  - crear un plugin iswc
+  - nuevo plugin iswc
+  - sacar componentes de iswc-base
+  - separar componentes del nucleo
+  - migrar un dominio a un plugin
+  - migrar-a-plugin
+  - create-iswc-lib
+  - comparar-estructura
 ---
 
 # Runbook — crear una LIB (plugin) ISWC
@@ -8,17 +20,23 @@ description: Runbook para crear una LIB (plugin) ISWC con create-iswc-lib, mover
 > Cuándo usar esto: cuando el encargo dice «crear una lib iswc», «nueva librería iswc», «sacar componentes de
 > iswc-base a su propio repo», «migrar un dominio a un plugin» o «separar componentes del núcleo».
 > Para una APP con vistas, es otro runbook (`crear-app-iswc`).
+>
+> Ubicación: este runbook vive en el **repo del kit** (`iswc-base/runbooks/`), como permite el estándar
+> (`specs/estandar-agentes.md` §5). El perfil `dsh-iswc` lo enlaza desde `perfiles/dsh-iswc/runbooks/`.
 
 ## 0. Rutas por equipo
 
-Detecta el equipo: si existe `D:/VPS` (Windows, Git Bash: `/d/VPS`) estás en el **PC**; si existe `/root/work`
+Detecta el equipo: si existe la carpeta de trabajo del PC (Windows) estás en el **PC**; si existe `/root/work`
 estás en el **VPS**. Usa SOLO las rutas de tu columna.
+
+> La columna del PC lleva `<raiz-local>`: el guardián `W-HERM-01` prohíbe nombrar una carpeta local en lo
+> versionado, así que aquí va el marcador, no la ruta real.
 
 | Qué | PC | VPS |
 | --- | --- | --- |
-| iswc-base (núcleo) | `D:/VPS/transversales/iswc-base` | `/root/work/transversales/iswc-base` |
-| Carpeta de la LIB nueva (hermana del núcleo) | `D:/VPS/transversales/<repo-lib>` | `/root/work/transversales/<repo-lib>` |
-| Este runbook | `D:/VPS/transversales/iswc-base/skills/iswc-foundation/runbooks/crear-lib-iswc.md` | `/root/work/transversales/iswc-base/skills/iswc-foundation/runbooks/crear-lib-iswc.md` |
+| iswc-base (núcleo) | `<raiz-local>\transversales\iswc-base` | `/root/work/transversales/iswc-base` |
+| Carpeta de la LIB nueva (hermana del núcleo) | `<raiz-local>\transversales\<repo-lib>` | `/root/work/transversales/<repo-lib>` |
+| Este runbook | `<raiz-local>\transversales\iswc-base\runbooks\crear-lib-iswc.md` | `/root/work/transversales/iswc-base/runbooks/crear-lib-iswc.md` |
 
 **El trabajo pesado (crear la lib, migrar, correr el gate) se hace en el VPS.** En el PC, el sandbox de Windows
 no deja ejecutar `deno` ni `git push` de forma fiable: si te lo pide, responde
@@ -30,6 +48,9 @@ worktree limpio:
 ```bash
 cd <iswc-base> && git worktree add -b <rama> ../<carpeta-worktree> origin/main
 ```
+
+> El worktree va **fuera** del checkout del núcleo (una carpeta hermana): si vive dentro del repo, el barrido
+> del guardián de nomenclatura lo lee y marca las rutas de la rama como si fueran del núcleo.
 
 La LIB nueva es una CARPETA HERMANA de `iswc-base` (en `transversales/`), nunca dentro.
 
