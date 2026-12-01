@@ -11,22 +11,22 @@ description: Protocolo paso a paso para sacar un grupo de componentes de iswc-ba
 
 ## Rutas por equipo (haz el switch ANTES de cualquier paso)
 
-Detecta en qué equipo estás: si existe la carpeta `D:/VPS` (Windows, Git Bash: `/d/VPS`) estás en el **PC**; si existe
+Detecta en qué equipo estás: si existe la carpeta de trabajo del PC (Windows) estás en el **PC**; si existe
 `/root/work` estás en el **VPS**. Usa SOLO las rutas de la columna de tu equipo. Si una ruta de tu columna no existe,
 usa la de la fila «respaldo»; si tampoco existe, PARA y repórtalo (no inventes rutas).
 
 | Qué | PC | VPS |
 | --- | --- | --- |
-| iswc-base (núcleo) | `D:/VPS/transversales/iswc-base` | `/root/work/transversales/iswc-base` |
-| iswc-diagrams (ejemplo de plugin ya hecho) | `D:/VPS/transversales/iswc-diagrams` | `/root/work/transversales/iswc-diagrams` |
-| Carpeta de un plugin nuevo `<repo>` | `D:/VPS/transversales/<repo>` | `/root/work/transversales/<repo>` |
-| Este protocolo | `D:/VPS/transversales/iswc-base/skills/iswc-foundation/references/17-protocolo-plugins.md` | `/root/work/transversales/iswc-base/skills/iswc-foundation/references/17-protocolo-plugins.md` |
-| Skill del perfil (`iswc-migrar-plugin`) | `D:/VPS/dsh-perfil-iswc/perfiles/dsh-iswc/skills/iswc-migrar-plugin/SKILL.md` | `/root/.dsh/profiles/dsh-iswc/skills/iswc-migrar-plugin/SKILL.md` |
+| iswc-base (núcleo) | `<raiz-local>\transversales\iswc-base` | `/root/work/transversales/iswc-base` |
+| iswc-diagrams (ejemplo de plugin ya hecho) | `<raiz-local>\transversales\iswc-diagrams` | `/root/work/transversales/iswc-diagrams` |
+| Carpeta de un plugin nuevo `<repo>` | `<raiz-local>\transversales\<repo>` | `/root/work/transversales/<repo>` |
+| Este protocolo | `<raiz-local>\transversales\iswc-base\skills\iswc-foundation\references\17-protocolo-plugins.md` | `/root/work/transversales/iswc-base/skills/iswc-foundation/references/17-protocolo-plugins.md` |
+| Skill del perfil (`iswc-migrar-plugin`) | `<raiz-local>\dsh-perfil-iswc\perfiles\dsh-iswc\skills\iswc-migrar-plugin\SKILL.md` | `/root/.dsh/profiles/dsh-iswc/skills/iswc-migrar-plugin/SKILL.md` |
 | Respaldo del protocolo y la skill | `~/.dsh/profiles/dsh-iswc/skills/iswc-migrar-plugin/` | el texto completo va DENTRO del encargo (búscalo ahí) |
 
 Comandos de deno, gh y git son iguales en los dos equipos. En el PC usa rutas con `/` (no `\`).
 
-**Carpeta de trabajo (espacio de escritura)**: SIEMPRE la carpeta PADRE `transversales` (PC `D:/VPS/transversales`, VPS
+**Carpeta de trabajo (espacio de escritura)**: SIEMPRE la carpeta PADRE `transversales` (PC `<raiz-local>\transversales`, VPS
 `/root/work/transversales`), nunca `iswc-base` sola: el plugin es una carpeta HERMANA de iswc-base y, si el espacio de
 escritura es otra carpeta, el sandbox no deja crearla («falla por permisos»). Si aun así ves un error de permisos al
 crear la carpeta del plugin: PARA con `[[ENCARGO DETENIDO: permisos en <ruta>]]` (no pidas acceso total).
@@ -63,9 +63,9 @@ publicó el repo y pineó «main»). Desde entonces **ningún paso se marca hech
 
 | Orden | Repo (GitHub `Jeff-Aporta/…`) | Carpeta local | Dominios que se mueven desde `iswc-base/src/components/` | Depende de |
 | --- | --- | --- | --- | --- |
-| 1 | `iswc-graficos` | `D:/VPS/transversales/iswc-graficos` | `charts/`, `data-viz/` | iswc-base |
-| 2 | `iswc-datos` | `D:/VPS/transversales/iswc-datos` | `data/` | iswc-base, iswc-graficos |
-| 3 | `iswc-medios` | `D:/VPS/transversales/iswc-medios` | `media/` (MENOS `icon.*` e `icons.*`: el ícono es del núcleo), `files/`, `overlays/pdf-viewer.*` | iswc-base |
+| 1 | `iswc-graficos` | `<raiz-local>\transversales\iswc-graficos` | `charts/`, `data-viz/` | iswc-base |
+| 2 | `iswc-datos` | `<raiz-local>\transversales\iswc-datos` | `data/` | iswc-base, iswc-graficos |
+| 3 | `iswc-medios` | `<raiz-local>\transversales\iswc-medios` | `media/` (MENOS `icon.*` e `icons.*`: el ícono es del núcleo), `files/`, `overlays/pdf-viewer.*` | iswc-base |
 
 **Estado final del ecosistema** (autor, 1-dic-2026): iswc-base repartido ÚNICAMENTE en estos 3 repos de dominio (más
 iswc-diagrams, que ya existía). Toda carpeta o repo de prueba (pilotos, `*-piloto`, `iswc-diagrams2` de calibración) se borra al
@@ -154,7 +154,7 @@ Verificación: en la demo de iswc-base, un componente movido (p. ej. `iswc-bar-c
 de iswc-base en verde.
 
 ### Paso 8 — Consumidores
-Buscar en `D:/VPS` quién hace `L.load('<tag movido>')` o importa `@jeff-aporta/iswc-base/components/<dominio movido>/`
+Buscar en el checkout del núcleo quién hace `L.load('<tag movido>')` o importa `@jeff-aporta/iswc-base/components/<dominio movido>/`
 y anotarlo en el informe (NO cambiarlos aún: con el loader siguen funcionando). Solo los imports DIRECTOS a archivos movidos
 se cambian a `@jeff-aporta/<repo>/components/…`.
 
