@@ -34,7 +34,7 @@
  *     parciales compartidos. Hoy los fuentes son CSS plano.
  */
 import { readdirSync, existsSync } from 'node:fs';
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import { join, dirname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as sass from 'sass';
@@ -43,6 +43,15 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = dirname(here);
 const srcDir = join(root, 'src');
 const stagingDir = join(root, '.tmp-scss', 'src');
+/**
+ * Staging TEMPORAL: el CSS se compila aqui y se publica con un `rename` (atomico) sobre
+ * `.tmp-scss/src/`. Motivo: el staging se BORRA entero en cada build (full-regen) y tarda
+ * unos segundos en recompilarse. Si otro build corre a la vez (o si el conversor de esbuild
+ * lee mientras se recompila), se queda con un staging a medias y revienta con
+ * "Could not resolve .tmp-scss/src/<hoja>.css". Compilando aparte y publicando de golpe,
+ * quien lee ve SIEMPRE un staging completo (el viejo o el nuevo, nunca uno a medias).
+ */
+const tmpStagingDir = join(root, '.tmp-scss', `tmp-${process.pid}-${Date.now()}`);
 
 /** Recorre `dir` recursivamente y devuelve paths absolutos de `.scss`. */
 function walkScss(dir, out = []) {
@@ -71,9 +80,9 @@ function walkCss(dir, out = []) {
   return out;
 }
 
-function stagingPathFor(scssAbs) {
+function stagingPathFor(scssAbs, base = stagingDir) {
   const rel = relative(srcDir, scssAbs).split(sep).join('/');
-  return join(stagingDir, rel.replace(/\.scss$/, '.css'));
+  return join(base, rel.replace(/\.scss$/, '.css'));
 }
 
 function compileOne(scssAbs) {
@@ -94,11 +103,12 @@ function compileOne(scssAbs) {
 async function main() {
   const t0 = Date.now();
 
-  // Limpiar el staging por completo: cada build es full-regen, igual que
-  // `dist/cdn/` en build.mjs. Si un `.scss` se renombra o se borra, su
-  // `.css` previo no se queda colgado.
-  await rm(stagingDir, { recursive: true, force: true });
-  await mkdir(stagingDir, { recursive: true });
+  // Se compila en el staging TEMPORAL: el de publicacion (`stagingDir`) no se toca hasta
+  // que TODO ha compilado bien (ver `publicar()` al final). Cada build es full-regen,
+  // igual que `dist/cdn/` en build.mjs: si un `.scss` se renombra o se borra, su `.css`
+  // previo no se queda colgado.
+  await rm(tmpStagingDir, { recursive: true, force: true });
+  await mkdir(tmpStagingDir, { recursive: true });
 
   const scssFiles = walkScss(srcDir).sort();
   if (!scssFiles.length) {
@@ -111,7 +121,7 @@ async function main() {
   const failures = [];
   for (const scssAbs of scssFiles) {
     const scssRel = relative(root, scssAbs).split(sep).join('/');
-    const cssOut = stagingPathFor(scssAbs);
+    const cssOut = stagingPathFor(scssAbs, tmpStagingDir);
     try {
       const { css, bytes } = compileOne(scssAbs);
       await mkdir(dirname(cssOut), { recursive: true });
@@ -134,9 +144,19 @@ async function main() {
     const dt = Date.now() - t0;
     console.error(`build-scss: FAIL — ${failed} de ${scssFiles.length} fallaron en ${dt} ms`);
     for (const f of failures) console.error(`  - ${f.scssRel}: ${f.msg}`);
-    console.error('build-scss: staging parcial conservado; los .css viejos de src/ NO se borran.');
+    // El staging PUBLICO no se toca: sigue el anterior (completo). El temporal se borra.
+    await rm(tmpStagingDir, { recursive: true, force: true });
+    console.error('build-scss: staging anterior conservado (completo); los .css viejos de src/ NO se borran.');
     process.exit(1);
   }
+
+  // Publicar el staging: rename atomico (el viejo sale, el nuevo entra). Quien lea
+  // durante el cambio ve el viejo completo o el nuevo completo, nunca uno a medias.
+  const previo = join(root, '.tmp-scss', `prev-${process.pid}`);
+  await rm(previo, { recursive: true, force: true });
+  if (existsSync(stagingDir)) await rename(stagingDir, previo);
+  await rename(tmpStagingDir, stagingDir);
+  await rm(previo, { recursive: true, force: true });
 
   // Limpiar los `.css` en `src/` que tienen un `.scss` hermano. Como el
   // inventario (198 .css ↔ 198 .scss) lo confirma, son todos generados;
