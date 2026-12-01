@@ -40,6 +40,28 @@ provisional `0.0.0-<yyyymmdd>.<sha7>`, `exports` hacia `dist/cdn/`) y `deno task
 `.tmp/npm/` sin publicar nada. Hoy el kit se consume por CDN (import map a jsDelivr@sha); cuando se publique, el mismo
 especificador `@jeff-aporta/iswc-base/<ruta>` resolverá por `node_modules`. Detalle en `specs/cdn.md` §npm.
 
+## Scripts deterministas (apps y LIBs)
+
+El kit trae los COMANDOS con los que se fundan y se separan las apps y las LIBs (plugins): el agente ejecuta
+comandos y verifica; no arma el esqueleto a mano.
+
+```bash
+# Crear una APP (con vistas y su shell)
+deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/ https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/dist/cdn/skills/iswc-foundation/tools/create-iswc-app.mjs <carpeta> --prefijo=<p> --titulo="<t>"
+
+# Crear una LIB (plugin: publica componentes, sin vistas)
+deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/ https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/dist/cdn/skills/iswc-foundation/tools/create-iswc-lib.mjs <carpeta> --prefijo=<p> --titulo="<t>" --repo-lib=<dueño/repo>
+
+# Mover dominios del núcleo a una LIB (copia, borra del núcleo, reescribe imports, registra tags y galería)
+deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/ https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/dist/cdn/skills/iswc-foundation/tools/migrar-a-plugin.mjs --base <iswc-base> --plugin <carpeta> --dominios <a,b> [--sha-plugin <sha40>]
+
+# Calibrar: ¿la estructura de esta LIB es la misma que la de la referencia?
+deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/ https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/dist/cdn/skills/iswc-foundation/tools/comparar-estructura.mjs --referencia <dir> --candidato <dir>
+```
+
+Detalle: [`skills/iswc-foundation/references/18-crear-lib.md`](skills/iswc-foundation/references/18-crear-lib.md) (lib)
+y [`17-protocolo-plugins.md`](skills/iswc-foundation/references/17-protocolo-plugins.md) (separar componentes).
+
 ## Estructura
 
 | Ruta | Contenido |
@@ -49,6 +71,7 @@ especificador `@jeff-aporta/iswc-base/<ruta>` resolverá por `node_modules`. Det
 | `assets/iconify/` | Íconos Iconify que el kit usa (`deno task icons`); el resto, API de Iconify |
 | `dist/assets/` | Favicon, playlist y material de demos |
 | `skills/iswc-base/` | Guía para agentes IDE (CDN-first) — fuente en raíz, se copia a `dist/cdn/skills/` en el build |
+| `skills/iswc-foundation/` | El estándar de las apps y LIBs ISWC: plantillas (`templates/`, `templates-lib/`) y los scripts que las crean (`tools/`) |
 | `src/components/**/*.md` | Docs LLM por módulo / categoría — raw bajo `…/main/src/components/` |
 | `src/manifest.ts` | Índice de la galería |
 | `AGENTS.md` | Carta de leyes + guía para agentes (único diario en raíz) |

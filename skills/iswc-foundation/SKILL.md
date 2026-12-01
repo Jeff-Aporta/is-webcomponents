@@ -80,6 +80,8 @@ pin. Opciones: `--prefijo`, `--titulo`, `--puerto`, `--sha`, `--repo`. Detalle: 
 | Sync a entregable (mirror) | [08-sync-entregable.md](references/08-sync-entregable.md) |
 | Alinear una app existente al estándar | [09-alinear-app.md](references/09-alinear-app.md) |
 | `create-iswc-app` en detalle | [13-crear-app.md](references/13-crear-app.md) |
+| `create-iswc-lib` en detalle (crear una LIB/plugin) y la tabla app vs lib | [18-crear-lib.md](references/18-crear-lib.md) |
+| Separar componentes del núcleo en un plugin (migrar-a-plugin) | [17-protocolo-plugins.md](references/17-protocolo-plugins.md) |
 | SPA de verdad, páginas sueltas (legal y demos), loader/plugin y retención de datos | [15-spa-y-paginas-sueltas.md](references/15-spa-y-paginas-sueltas.md) |
 | Herramientas de test: qué usar y cuándo (guía única para agentes) | [14-herramientas-de-test.md](references/14-herramientas-de-test.md) |
 | Patrones de producto de una app real (adjuntos pendientes, cita, hover, presentador, splits, grupos, notificaciones) | [16-patrones-de-producto.md](references/16-patrones-de-producto.md) |
@@ -139,6 +141,39 @@ deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcompone
 - **Entradas**: argumento `<carpeta>` (se crea); flags de arriba (`--sha` default: el pin publicado del kit, `--repo` default `Jeff-Aporta/is-webcomponents`, `--host` default GitHub Pages del dueño). Lee `templates/manifest.json` y `templates/**` del kit por HTTPS; no lee nada del consumidor.
 - **Escribe**: el árbol completo de la app bajo `<carpeta>` (sin `deno install`); deja la app lista para `deno install` + `deno task build`.
 - **Salida y errores típicos**: 0 ok · lanza (exit 1) si la carpeta existe y no está vacía, si `--sha` no es un sha40 o si una plantilla no se puede bajar (sin red). Siguiente paso: `deno install && deno task build && deno task test:all`.
+
+### `create-iswc-lib` (online, desde `@main`)
+
+```bash
+deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/ https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/dist/cdn/skills/iswc-foundation/tools/create-iswc-lib.mjs <carpeta> [--prefijo=<p>] [--titulo=<t>] [--repo-lib=<o/n>] [--puerto=<n>] [--sha=<sha40>] [--repo=<o/n>] [--host=<url>]
+```
+
+- **Qué hace y cuándo**: crea una LIB (plugin) ISWC nueva con el estándar: registro de tags, base de componentes, Zod, SCSS, build con `?v=` y `plugin.json`, demo con el shell COMPARTIDO del kit (`<iswc-doc-demo>` + `montarGaleria`), gate de pruebas, sync, specs WHAT sembradas, `.gitignore`, `labs/` y el workflow `avisar-vps`. Al fundar un repo de componentes (no una app con vistas); para mover dominios del núcleo a una lib ver 18-crear-lib.
+- **Entradas**: argumento `<carpeta>` (se crea); flags de arriba. OJO: `--repo-lib` es el repo de la LIB NUEVA; `--repo` es el repo DEL KIT (del que se copian las herramientas). Lee `templates/manifest.json`, `templates-lib/manifest.json` y sus plantillas por HTTPS; no lee nada del consumidor.
+- **Escribe**: el árbol completo de la LIB bajo `<carpeta>` (sin `deno install`); deja la LIB lista para `deno install` + `deno task build`.
+- **Salida y errores típicos**: 0 ok · lanza (exit 2) si la carpeta existe y no está vacía, si `--prefijo` no es válido o si `--repo-lib` no es `dueño/repo` · lanza (exit 1) si una plantilla no se puede bajar (sin red). Siguiente paso: `deno install && deno task build && deno task test:all`.
+
+### `migrar-a-plugin` (online, desde `@main`)
+
+```bash
+deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/ https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/dist/cdn/skills/iswc-foundation/tools/migrar-a-plugin.mjs --base <iswc-base> --plugin <carpeta> --dominios <a,b> [--excluir media/icon,media/icons] [--sha-plugin <sha40>] [--repo-plugin <o/n>] [--simular]
+```
+
+- **Qué hace y cuándo**: mueve dominios de componentes de `iswc-base` a una LIB (plugin) y deja todo en su sitio: copia el dominio completo, lo borra del núcleo (`git rm -r`), reescribe los imports (en la lib, a relativos; en el núcleo, a carga por el loader con `static deps`), llena `APP_TAGS` y `RUTAS` de la lib, genera su `view/demo/manifest.json` y, con `--sha-plugin`, registra el plugin en `scripts/plugins.json` del núcleo y marca sus componentes como «Plugin» (con enlace al repo) en `src/manifest.ts`.
+- **Entradas**: `--base` (el checkout del núcleo), `--plugin` (la LIB), `--dominios` (lista separada por comas), `--excluir` (lo que NO se mueve), `--sha-plugin` (SHA de 40 hex del plugin: pinea el registro), `--repo-plugin` (`dueño/repo`), `--simular` (informa sin escribir nada).
+- **Escribe**: en la LIB, `src/js/components/<prefijo>/<dominio>/` + `src/js/kit-tags.ts` + `view/demo/manifest.json`; en el núcleo, el borrado del dominio, los imports y `static deps`, `deno.json`, `scripts/plugins.json`, `src/manifest.ts` y `src/manifest.schemas.ts`.
+- **Salida y errores típicos**: 0 ok · 1 si algún paso falla (el informe JSON dice cuál) · 2 si el uso está mal. Es IDEMPOTENTE: se puede volver a correr. Siempre imprime el informe JSON. Detalle: [18-crear-lib.md](references/18-crear-lib.md).
+
+### `comparar-estructura` (online, desde `@main`)
+
+```bash
+deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/ https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/dist/cdn/skills/iswc-foundation/tools/comparar-estructura.mjs --referencia <dir> --candidato <dir> [--dominio <rel> ...] [--json]
+```
+
+- **Qué hace y cuándo**: compara la ESTRUCTURA (carpetas, archivos y tareas de `deno.json`) de dos proyectos ISWC e ignora el DOMINIO (componentes, schemas, vistas, pruebas y herramientas propias) y lo generado. Es el CALIBRADOR: dice si una LIB nueva tiene la misma arquitectura que la de referencia (p. ej. `iswc-diagrams`).
+- **Entradas**: `--referencia` y `--candidato` (carpetas); `--dominio` (rutas extra a ignorar); `--json` (solo JSON).
+- **Escribe**: nada.
+- **Salida y errores típicos**: 0 si la arquitectura coincide · 1 si falta o sobra algo (la salida dice qué) · 2 si el uso está mal.
 
 ### `probar-foundation` (online, desde `@main`)
 

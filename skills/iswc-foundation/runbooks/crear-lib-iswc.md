@@ -1,0 +1,108 @@
+---
+name: crear-lib-iswc
+description: Runbook para crear una LIB (plugin) ISWC con create-iswc-lib, moverle dominios del núcleo con migrar-a-plugin y calibrar con comparar-estructura. A prueba de Nemotron: pasos numerados, un comando por acción, verificación y qué hacer si falla.
+---
+
+# Runbook — crear una LIB (plugin) ISWC
+
+> Cuándo usar esto: cuando el encargo dice «crear una lib iswc», «nueva librería iswc», «sacar componentes de
+> iswc-base a su propio repo», «migrar un dominio a un plugin» o «separar componentes del núcleo».
+> Para una APP con vistas, es otro runbook (`crear-app-iswc`).
+
+## 0. Rutas por equipo
+
+Detecta el equipo: si existe `D:/VPS` (Windows, Git Bash: `/d/VPS`) estás en el **PC**; si existe `/root/work`
+estás en el **VPS**. Usa SOLO las rutas de tu columna.
+
+| Qué | PC | VPS |
+| --- | --- | --- |
+| iswc-base (núcleo) | `D:/VPS/transversales/iswc-base` | `/root/work/transversales/iswc-base` |
+| Carpeta de la LIB nueva (hermana del núcleo) | `D:/VPS/transversales/<repo-lib>` | `/root/work/transversales/<repo-lib>` |
+| Este runbook | `D:/VPS/transversales/iswc-base/skills/iswc-foundation/runbooks/crear-lib-iswc.md` | `/root/work/transversales/iswc-base/skills/iswc-foundation/runbooks/crear-lib-iswc.md` |
+
+**El trabajo pesado (crear la lib, migrar, correr el gate) se hace en el VPS.** En el PC, el sandbox de Windows
+no deja ejecutar `deno` ni `git push` de forma fiable: si te lo pide, responde
+`[[ENCARGO DETENIDO: este runbook corre en el VPS]]`.
+
+**Antes de nada**: NO trabajes en el checkout de `iswc-base` que tenga cambios ajenos sin commitear. Crea un
+worktree limpio:
+
+```bash
+cd <iswc-base> && git worktree add -b <rama> ../<carpeta-worktree> origin/main
+```
+
+La LIB nueva es una CARPETA HERMANA de `iswc-base` (en `transversales/`), nunca dentro.
+
+## 1. Crear la LIB
+
+Un comando. Los flags que importan: `--prefijo` (el de sus tags) y `--repo-lib` (el repo de la LIB NUEVA;
+**no** es `--repo`, que es el repo DEL KIT).
+
+```bash
+deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/ https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/dist/cdn/skills/iswc-foundation/tools/create-iswc-lib.mjs <carpeta-lib> --prefijo=<prefijo> --titulo="<Título>" --repo-lib=<dueño/repo>
+```
+
+**Verificación**: la carpeta tiene `deno.json`, `src/js/kit-tags.ts`, `view/demo/manifest.json` (vacío `[]`),
+`index.html`, `scripts/` y `specs/`. Si el comando falla: lee su salida exacta y PARA con ella
+(`[[ENCARGO DETENIDO: <salida exacta>]]`). No armes el esqueleto a mano.
+
+## 2. Gate de la LIB
+
+```bash
+cd <carpeta-lib> && deno install && deno task build && deno task test:all
+```
+
+**Verificación**: el resumen del gate dice `peor exit = 0` (build · check · pin · test:health · test:e2e).
+Si falla:
+- `test:health` rojo por íconos → `deno task icons` (necesita red) y repite.
+- `build` rojo → copia el error de esbuild entero; suele ser un import sin resolver o un parcial SCSS.
+- `test:e2e` rojo por Stagehand → necesita red (API de LLM): no es un fallo del script; dilo en el informe.
+
+## 3. (Opcional) Mover dominios del núcleo a la LIB
+
+Solo si el encargo pide separar componentes. Un comando, con `--simular` primero para ver qué haría:
+
+```bash
+deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/ https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/dist/cdn/skills/iswc-foundation/tools/migrar-a-plugin.mjs --base <iswc-base> --plugin <carpeta-lib> --dominios <a,b> [--excluir media/icon,media/icons] [--sha-plugin <sha40>] [--repo-plugin <dueño/repo>] --simular
+```
+
+**Verificación**: el informe JSON (copiarlo al informe del encargo) tiene `ok: true`, `errores: []` y avisa de
+lo que hay que mirar a mano: `subcomponentes` (tags sin módulo propio) y `avisos` (imports estáticos).
+
+Luego, sin `--simular`, y después:
+
+```bash
+cd <iswc-base> && deno task typecheck     # el núcleo sigue compilando
+cd <carpeta-lib> && deno task test:all    # la LIB sigue en verde
+```
+
+**Verificación**: el typecheck del núcleo dice `typecheck: PASS` (misma línea base) y el gate de la LIB dice
+`peor exit = 0`.
+
+Si el núcleo NO compila tras la migración: mira el informe. Un import estático a un componente movido NO se
+puede convertir solo (el núcleo no puede importar un plugin): se avisa y se revisa a mano.
+
+## 4. Calibrar la estructura
+
+```bash
+deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/ https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/dist/cdn/skills/iswc-foundation/tools/comparar-estructura.mjs --referencia <dir-de-referencia> --candidato <carpeta-lib>
+```
+
+**Verificación**: sale `VERDE: la arquitectura coincide` (código 0). Si no: la salida lista lo que falta o
+sobra (carpetas, archivos y tareas de `deno.json`).
+
+## 5. Limpieza
+
+Borra lo que creaste para la prueba (carpetas temporales, copias de trabajo). NO borres la LIB ni el worktree
+con trabajo sin commitear. En el núcleo, `git status` debe quedar limpio (o con lo que el encargo pida).
+
+## 6. Informe (formato fijo)
+
+- LIB creada: ruta, prefijo, repo, pin del kit.
+- Gate de la LIB: `peor exit = N` (y el fallo exacto si no es 0).
+- Migración (si la hubo): dominios, nº de componentes movidos, tags, subcomponentes, avisos, errores.
+- Typecheck del núcleo tras la migración: `PASS`/`FAIL` (y el nº de errores nuevos).
+- Comparación de estructura: `VERDE`/`ROJO` (y la lista).
+- Lo que no se pudo hacer y el motivo exacto.
+
+[[ENCARGO TERMINADO]]
