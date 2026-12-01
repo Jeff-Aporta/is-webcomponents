@@ -115,6 +115,12 @@ async function startDevServer(env = {}) {
 }
 
 before(async () => {
+  // Sin Edge del sistema NO se puede arrancar: el repo exige Edge (nunca el Chromium de Playwright) y el
+  // `localBrowser` de Stagehand no encuentra otro. Es del ENTORNO, no del código: la prueba se salta con su
+  // motivo, como las demás de navegador (el runner marca `SIN_EDGE`; aquí el mensaje lo dice claro).
+  if (!rutaEdge()) {
+    throw new Error("Chromium distribution 'msedge' is not found: no hay Edge en esta maquina (haria falta `npx playwright install msedge`)");
+  }
   const res = await startDevServer({ SERVE_ROOT });
   server = res.proc;
   serverPort = res.port;
