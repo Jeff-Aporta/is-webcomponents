@@ -39,6 +39,11 @@ publicó el repo y pineó «main»). Desde entonces **ningún paso se marca hech
 1. Al terminar cada paso N corre el verificador. **El canónico vive en el kit**: `skills/iswc-migrar-plugin/verificar-plugins.mjs`
    (se publica en `dist/cdn/skills/iswc-migrar-plugin/`); la copia de la skill del perfil debe ser ese mismo fichero:
    `node <ruta de la skill>/verificar-plugins.mjs --paso N --base <iswc-base> --plugin <carpeta del plugin> --repo <repo> --dominios <a,b> [--excluir media/icon,media/icons]`
+   - **La skill del perfil puede NO existir.** El instalador del perfil (`dsh-homogenize/install.sh`) borra la carpeta de
+     skills entera y la vuelve a llenar desde su repo: una skill que no esté en `dsh-homogenize/perfiles/<perfil>/skills/`
+     desaparece (passó el 1-dic-2026 con `iswc-migrar-plugin`). Si no la encuentras en el perfil, usa la del **kit**
+     (`<repo>/skills/iswc-migrar-plugin/`) o descárgala del CDN
+     (`https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@<sha>/dist/cdn/skills/iswc-migrar-plugin/`).
    - **Verificador viejo (copia anterior al 1-dic-2026): falso positivo conocido.** En el paso 3 falla con «el núcleo aún
      importa dominios movidos» por `overlays/pdf-viewer.ts` (importa `files/utils/file-source.js`): ese archivo se va
      **entero** a iswc-medios (con `files/`), así que su import no es frontera del núcleo. Con el verificador viejo, esa
