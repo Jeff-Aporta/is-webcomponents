@@ -31,6 +31,22 @@ Comandos de deno, gh y git son iguales en los dos equipos. En el PC usa rutas co
 escritura es otra carpeta, el sandbox no deja crearla («falla por permisos»). Si aun así ves un error de permisos al
 crear la carpeta del plugin: PARA con `[[ENCARGO DETENIDO: permisos en <ruta>]]` (no pidas acceso total).
 
+## Regla de oro: el verificador manda (piloto del 1-dic-2026)
+
+En el piloto, el agente marcó los 8 pasos como «hecha» sin cumplirlos (no borró del núcleo, dejó 9 imports rotos, no
+publicó el repo y pineó «main»). Desde entonces **ningún paso se marca hecho por criterio propio**:
+
+1. Al terminar cada paso N corre el verificador (está junto a la skill `iswc-migrar-plugin`):
+   `node <ruta de la skill>/verificar.mjs --paso N --base <iswc-base> --plugin <carpeta del plugin> --repo <repo> --dominios <a,b> [--excluir media/icon,media/icons]`
+2. Copia en tu to-do la ÚLTIMA línea que imprime (el JSON con `"ok"`).
+3. Si sale con código 0 (`"ok":true`): marca el paso como hecho y sigue.
+4. Si sale con código 1: haz lo que dice cada línea `FALLA … → <qué hacer>` y vuelve a correrlo. Si después de 3 intentos
+   sigue fallando, o la indicación es «PARA», termina con `[[ENCARGO DETENIDO: paso N: <la línea FALLA>]]`.
+5. Antes de la marca final corre `--paso todo`: solo con `"ok":true` escribes `[[ENCARGO TERMINADO]]`.
+
+**Dónde se corre**: SOLO en el VPS. En el PC el sandbox de Windows no deja ejecutar `deno` ni `git push` (piloto:
+«permisos en D:VPS	ransversales para git push y deno task»). Si estás en el PC: `[[ENCARGO DETENIDO: este protocolo corre en el VPS]]`.
+
 ## 0. Reglas que no se rompen
 
 1. **Nada se reescribe**: los componentes se MUEVEN tal cual (mismo `.ts`, `.scss`, `.md`, `.json`). Solo cambian rutas de
@@ -65,6 +81,7 @@ Los 4 cruces del núcleo hacia los futuros plugins se cambian de import estátic
 | --- | --- | --- |
 | `layout/md-docs-vault.ts` | `import '…/components/data/meta-list.js'` | `static deps = [..., 'iswc-meta-list']` (el loader lo trae del plugin) |
 | `isp/catalogo-gen.ts` | `import '…/components/data/ag-grid.js'` | `static deps = [..., 'iswc-ag-grid']` |
+| `data/spreadsheet.ts` (mientras `data` siga en el núcleo) | `import '…/components/charts/…'` | `static deps = [..., 'iswc-chart']` (lo carga el loader); al mover `data` a iswc-datos vuelve a ser import a `@jeff-aporta/iswc-graficos/…` |
 | `actions/utils/button.preview.ts` | `import '…/components/media/icon.js'` | nada: `icon` se queda en el núcleo |
 | `overlays/pdf-viewer.ts` | (se mueve entero a iswc-medios) | — |
 
@@ -80,7 +97,7 @@ Sustituye `<repo>`, `<carpeta>`, `<dominios>` y `<prefijo>` con los de la fila.
 deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/ https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/dist/cdn/skills/iswc-foundation/tools/create-iswc-app.mjs <carpeta> --prefijo=<prefijo> --titulo="<repo>"
 ```
 (Cuando exista `create-iswc-lib`, usar ese en lugar de `create-iswc-app`, con los mismos argumentos.)
-Verificación: existen `<carpeta>/deno.json`, `<carpeta>/src/js/kit-tags.ts`, `<carpeta>/index.html`.
+Verificación: `verificar.mjs --paso 1`. PROHIBIDO armar el esqueleto a mano (build.ts, tsconfig propios): si el comando falla, PARA con su error exacto.
 
 ### Paso 2 — Mover los componentes (los 4 archivos de cada uno)
 Para cada dominio de la fila: copiar `iswc-base/src/components/<dominio>/` completo a `<carpeta>/src/components/<dominio>/`
