@@ -129,6 +129,34 @@ git push origin <rama>
 **Si falla**: lee el mensaje del guardián rojo. `dist/` va en **su propio commit** (regla del kit). Antes de pushear:
 `git log --format=%B <rango> | grep -i '^co-authored-by:'` no debe salir (los commits no llevan co-autores).
 
+### Paso 7 — El gate se mira en el CHECKOUT PRINCIPAL, no solo en el worktree
+
+El gate del encargo se corre en la carpeta del repo (`/root/work/transversales/iswc-base`), no en el worktree: si el
+trabajo queda solo en la rama, el gate principal no lo ve (y el encargo parece "sin commitear").
+
+```bash
+cd <ruta del repo> && git merge --ff-only <rama> && git push origin main:main
+```
+
+**Verificación**: `git log --oneline origin/main -1` es tu commit y el gate del checkout principal sale en verde.
+**Si falla**: `git status` del checkout principal debe estar limpio (si tiene cambios de otro agente, NO los toques:
+espera o haz el merge en otro momento).
+
+### Paso 8 — Si el push da «CONNECT tunnel failed, response 403»
+
+El proxy del entorno puede bloquear GitHub mientras la red directa funciona. Se comprueba y se pushea sin proxy:
+
+```bash
+curl -sS -o /dev/null -w "%{http_code}\n" https://api.github.com/repos/<dueño>/<repo>          # con proxy: 000
+env -u https_proxy -u HTTPS_PROXY -u http_proxy -u HTTP_PROXY -u all_proxy -u ALL_PROXY \
+  curl -sS -o /dev/null -w "%{http_code}\n" https://api.github.com/repos/<dueño>/<repo>       # sin proxy: 200
+env -u https_proxy -u HTTPS_PROXY -u http_proxy -u HTTP_PROXY -u all_proxy -u ALL_PROXY \
+  git push origin main:main
+```
+
+**Verificación**: el push responde «main -> main» (no «Everything up-to-date» si había commits nuevos).
+**Si falla** con el proxy ya quitado: no hay red; deja la rama lista y lo dice en el informe.
+
 ## Limpieza
 
 - Borra los worktrees (`git worktree remove WT/<nombre>`) y los temporales que creaste.
@@ -142,6 +170,6 @@ git push origin <rama>
 - Cruces del núcleo que se cambiaron: archivo → tag declarado en static deps.
 - Registro del kit: plugin, SHA y nº de tags.
 - Verificaciones: script/salida (código 0/1) de cada paso.
-- deno task test:all: verde/rojo (fallos exactos si rojo).
+- deno task test:all: verde/rojo (fallos exactos si rojo), en el checkout principal.
 - Lo que no se pudo hacer y el error exacto.
 ```
