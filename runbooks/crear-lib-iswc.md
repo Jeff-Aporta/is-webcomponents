@@ -2,11 +2,11 @@
 name: crear-lib-iswc
 description: Runbook para crear una LIB (plugin) ISWC con create-iswc-lib, moverle dominios del núcleo con migrar-a-plugin y calibrar con comparar-estructura. A prueba de Nemotron: pasos numerados, un comando por acción, verificación y qué hacer si falla.
 disparadores:
-  - crear una lib iswc
-  - nueva libreria iswc
-  - nueva lib iswc
-  - crear un plugin iswc
-  - nuevo plugin iswc
+  - crear una lib ISWC
+  - nueva libreria ISWC
+  - nueva lib ISWC
+  - crear un plugin ISWC
+  - nuevo plugin ISWC
   - sacar componentes de iswc-base
   - separar componentes del nucleo
   - migrar un dominio a un plugin
@@ -17,7 +17,7 @@ disparadores:
 
 # Runbook — crear una LIB (plugin) ISWC
 
-> Cuándo usar esto: cuando el encargo dice «crear una lib iswc», «nueva librería iswc», «sacar componentes de
+> Cuándo usar esto: cuando el encargo dice «crear una lib ISWC», «nueva librería ISWC», «sacar componentes de
 > iswc-base a su propio repo», «migrar un dominio a un plugin» o «separar componentes del núcleo».
 > Para una APP con vistas, es otro runbook (`crear-app-iswc`).
 >
