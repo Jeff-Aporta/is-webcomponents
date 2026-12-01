@@ -1,0 +1,121 @@
+---
+name: protocolo-plugins
+description: Protocolo paso a paso para sacar un grupo de componentes de iswc-base a su propio repo-plugin (lib ISWC) y volver a consumirlo por el loader. Escrito para agentes de razonamiento bajo (Nemotron): sin decisiones de diseño, solo pasos y verificaciones.
+---
+
+# 17 — Protocolo: separar componentes de iswc-base en un plugin
+
+> Para quién: un agente que EJECUTA, no diseña. Cada paso dice QUÉ hacer, CÓMO comprobarlo y QUÉ hacer si falla.
+> Si un paso falla y aquí no dice cómo arreglarlo: PARA, escribe el error exacto y no inventes una solución.
+> Las decisiones (qué dominio va a qué plugin, el nombre, el prefijo) ya están tomadas en la tabla de la sección 1.
+
+## 0. Reglas que no se rompen
+
+1. **Nada se reescribe**: los componentes se MUEVEN tal cual (mismo `.ts`, `.scss`, `.md`, `.json`). Solo cambian rutas de
+   import y registros. Si sientes que hay que cambiar lógica de un componente, PARA y repórtalo.
+2. **Los tags no cambian de nombre**: `iswc-bar-chart` sigue siendo `iswc-bar-chart`. Un consumidor que hace
+   `L.load('iswc-bar-chart')` debe seguir funcionando igual.
+3. **El grafo es un árbol hacia iswc-base**: un plugin puede importar del núcleo (`@jeff-aporta/iswc-base/…`) y de un plugin
+   que esté ANTES en la tabla (por ejemplo `iswc-datos` usa `iswc-graficos`). El núcleo NUNCA importa un plugin.
+4. **Un componente = 4 archivos hermanos** (`.ts` `.scss` `.md` `.json`). Se mueven los 4 juntos, siempre.
+5. **Todo pin es un SHA de 40 hex**. Nunca `@main`, `@latest` ni SHA corto.
+6. **Nada en rojo**: cada paso termina con su verificación en verde antes de pasar al siguiente.
+
+## 1. Los plugins (decidido)
+
+| Orden | Repo (GitHub `Jeff-Aporta/…`) | Carpeta local | Dominios que se mueven desde `iswc-base/src/components/` | Depende de |
+| --- | --- | --- | --- | --- |
+| 1 | `iswc-graficos` | `D:/VPS/transversales/iswc-graficos` | `charts/`, `data-viz/` | iswc-base |
+| 2 | `iswc-datos` | `D:/VPS/transversales/iswc-datos` | `data/` | iswc-base, iswc-graficos |
+| 3 | `iswc-medios` | `D:/VPS/transversales/iswc-medios` | `media/` (MENOS `icon.*` e `icons.*`: el ícono es del núcleo), `files/`, `overlays/pdf-viewer.*` | iswc-base |
+
+Se queda en el núcleo (`iswc-base`): `actions`, `code`, `feedback`, `forms`, `helpers`, `isp`, `layout`, `navigation`,
+`overlays` (menos `pdf-viewer`), `preview`, y `media/icon*`.
+
+Prefijo de tags: **sigue siendo `iswc-`** (no se renombra nada). Prefijo del registrador del plugin: `iswg` (graficos),
+`iswdt` (datos), `iswm` (medios).
+
+## 2. Antes de empezar (una vez, lo hace el encargo de preparación)
+
+Los 4 cruces del núcleo hacia los futuros plugins se cambian de import estático a carga por el loader:
+
+| Archivo del núcleo | Import que se quita | Lo que queda |
+| --- | --- | --- |
+| `layout/md-docs-vault.ts` | `import '…/components/data/meta-list.js'` | `static deps = [..., 'iswc-meta-list']` (el loader lo trae del plugin) |
+| `isp/catalogo-gen.ts` | `import '…/components/data/ag-grid.js'` | `static deps = [..., 'iswc-ag-grid']` |
+| `actions/utils/button.preview.ts` | `import '…/components/media/icon.js'` | nada: `icon` se queda en el núcleo |
+| `overlays/pdf-viewer.ts` | (se mueve entero a iswc-medios) | — |
+
+Verificación: `grep -rn "iswc-base/components/\(charts\|data-viz\|data\|files\)/" src/components/{actions,code,feedback,forms,helpers,isp,layout,navigation,overlays,preview}`
+no devuelve nada, y `grep -rn "components/media/" …` solo devuelve imports de `media/icon`.
+
+## 3. Pasos para UN plugin (repetir por cada fila de la tabla, en orden)
+
+Sustituye `<repo>`, `<carpeta>`, `<dominios>` y `<prefijo>` con los de la fila.
+
+### Paso 1 — Crear el repo con la plantilla
+```bash
+deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/ https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/dist/cdn/skills/iswc-foundation/tools/create-iswc-app.mjs <carpeta> --prefijo=<prefijo> --titulo="<repo>"
+```
+(Cuando exista `create-iswc-lib`, usar ese en lugar de `create-iswc-app`, con los mismos argumentos.)
+Verificación: existen `<carpeta>/deno.json`, `<carpeta>/src/js/kit-tags.ts`, `<carpeta>/index.html`.
+
+### Paso 2 — Mover los componentes (los 4 archivos de cada uno)
+Para cada dominio de la fila: copiar `iswc-base/src/components/<dominio>/` completo a `<carpeta>/src/components/<dominio>/`
+(incluye `schemas/`, `utils/`, `README.md`). Después BORRARLO de iswc-base con `git rm -r`.
+Verificación: `ls <carpeta>/src/components/<dominio>/*.md | wc -l` = el número que había en iswc-base; en iswc-base ya no está.
+
+### Paso 3 — Ajustar las rutas de import (solo texto, sin lógica)
+En `<carpeta>/src/components/**`:
+- Import a un archivo del MISMO plugin: queda relativo (`./x.js`, `../schemas/x.js`). No cambia.
+- Import al núcleo: `@jeff-aporta/iswc-base/<ruta>.js` (igual que antes). No cambia.
+- Import a otro dominio que se movió al MISMO plugin: `@jeff-aporta/iswc-base/components/<dominio>/x.js` → `../<dominio>/x.js`.
+- Import a un dominio de OTRO plugin (solo iswc-datos → iswc-graficos): `@jeff-aporta/iswc-base/components/charts/x.js` →
+  `@jeff-aporta/iswc-graficos/components/charts/x.js`, y en `deno.json` → `imports` agregar
+  `"@jeff-aporta/iswc-graficos/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/iswc-graficos@<sha40>/dist/cdn/"`.
+Verificación: `deno task check` sin errores.
+
+### Paso 4 — Registrar los tags del plugin
+En `<carpeta>/src/js/kit-tags.ts`: `APP_TAGS` = la lista de TODOS los tags movidos (un `iswc-*` por componente, el valor de
+`static tag` de cada `.ts`). `KIT_TAGS` = los tags del núcleo que esos componentes piden en `static deps`.
+Verificación: `deno task build` termina con `[construirApp] … <prefijo>Loader.min.mjs · N tags` y N = número de componentes.
+
+### Paso 5 — Demos y galería
+`<carpeta>/view/demo/manifest.json` = una entrada `{ "tag": "<tag>", "file": "../../src/components/<dominio>/<archivo>.json" }`
+por cada componente. El `index.html` de la raíz del plugin es la demo con el shell del kit, IGUAL que
+`iswc-diagrams/index.html` (copiarlo y cambiar marca, manifest y SHA). No se escribe UI propia.
+Verificación: `deno task test:all` en verde, y abrir la demo: cada componente aparece en el menú con su playground.
+
+### Paso 6 — Publicar el repo
+```bash
+cd <carpeta> && git add -A && git commit -m "<repo>: componentes <dominios> separados de iswc-base (protocolo 17)"
+gh repo create Jeff-Aporta/<repo> --public --source . --push
+gh api -X POST repos/Jeff-Aporta/<repo>/pages -f "source[branch]=main" -f "source[path]=/"
+```
+Verificación: `gh repo view Jeff-Aporta/<repo>` responde; a los ~2 min `https://jeff-aporta.github.io/<repo>/` carga la demo.
+Anotar el SHA del commit (`git rev-parse HEAD`): es el pin.
+
+### Paso 7 — iswc-base consume el plugin por el loader
+En `iswc-base`:
+1. `src/cdn/plugins.json` (o donde el loader registra plugins, igual que `iswc-diagrams`): agregar
+   `{ "app": "<repo sin iswc->", "repo": "Jeff-Aporta/<repo>", "sha": "<sha40>", "prefijo": "<prefijo>" }`.
+2. La galería del kit (`src/manifest.ts`) lista los componentes del plugin con la marca **Plugin** y el enlace al repo del
+   plugin (`https://github.com/Jeff-Aporta/<repo>`) en el presentador de demos.
+3. `INDICE.md` y `skills/iswc-base/catalog.md`: los componentes movidos se marcan «plugin `<repo>`» con enlace a su `.md` en
+   el repo del plugin.
+Verificación: en la demo de iswc-base, un componente movido (p. ej. `iswc-bar-chart`) carga y funciona; `deno task test:all`
+de iswc-base en verde.
+
+### Paso 8 — Consumidores
+Buscar en `D:/VPS` quién hace `L.load('<tag movido>')` o importa `@jeff-aporta/iswc-base/components/<dominio movido>/`
+y anotarlo en el informe (NO cambiarlos aún: con el loader siguen funcionando). Solo los imports DIRECTOS a archivos movidos
+se cambian a `@jeff-aporta/<repo>/components/…`.
+
+## 4. Informe al terminar (formato fijo)
+- Repo creado y URL de GitHub Pages.
+- SHA del pin.
+- Componentes movidos: N (lista de tags).
+- `deno task test:all` del plugin: verde/rojo (y fallos exactos si rojo).
+- `deno task test:all` de iswc-base: verde/rojo.
+- Consumidores encontrados (paso 8).
+- Lo que no se pudo hacer y el error exacto.
