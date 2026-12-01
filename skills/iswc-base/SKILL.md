@@ -103,9 +103,17 @@ Si no hay tag exacto, usar el más cercano. Si no hay ninguno, se **crea un comp
 
 **Todo es componente.** Toda estructura de UI, por pequeña que sea (figura con pie, fila de
 metadatos, paginador, fila de acciones, caja vacía), es un web component. No se arma HTML suelto
-en renders (`renderers` de `iswc-md-render`, plantillas, `innerHTML`), vistas, `index.html` ni
+in renders (`renderers` de `iswc-md-render`, plantillas, `innerHTML`), vistas, `index.html` ni
 visores; solo el markup interno mínimo dentro del shadow de un componente. Cada componente, de
 cualquier app, tiene su demo con playground en la galería de esa app (y en la del kit si es `iswc-*`).
+
+**La demo de las apps la arma el kit.** La demo de referencia es la del kit (`index.html`); toda app
+ISWC forma la suya **exactamente igual**: el shell `<iswc-doc-demo>`, la galería compartida
+(`montarGaleria` / `montarDemoCompartida`, publicadas en `dist/cdn/preview/`) y el playground
+`iswc-preview/v1`. **Solo cambia el catálogo** de la app (`view/demo/manifest.json`). Nada de nav,
+layout o playground reimplementados: el guardián `W-DEMO-01..04` lo comprueba
+(`src/vendor-distributions/shared/tools/demo-compartida.ts`). Detalle:
+[17-demo-compartida.md](../iswc-foundation/references/17-demo-compartida.md).
 
 **iswc-base es el sistema de reuso entre apps.** Las apps (`paty-*`, `tk-*`…) tienen componentes
 propios, muchos de dominio; los **generales** se marcan en su `.json` `iswc-preview/v1` con
@@ -157,6 +165,8 @@ await iswcLoader.loadPlugin({
 ```
 
 Cada diagrama tiene visor y editor como app del plugin, con el mismo parámetro (`?kind=<kind>&json=<base64url>`): `kind` es `flowchart`, `sequence`, `class`, `state`, `er`, `block`, `component`, `mindmap`, `gantt`, `timeline`, `org-chart`, `sankey`, `quadrant`, `venn`, `usecase`, `swimlane` o `journey`; `json` es el documento completo en base64url.
+
+El estilo visual de los diagramas se llama **`paradigm`** (el de Visual Paradigm): `diagram-style="paradigm"`, o el atributo heredado `theme="paradigm"`. El nombre viejo `insoft` sigue valiendo por alias, pero avisa: está deprecado y se retira en la próxima mayor.
 
 Galería del plugin: <https://jeff-aporta.github.io/iswc-diagrams/view/demo/>.
 
@@ -352,6 +362,7 @@ Detalle operativo: [`tools/runtime.md`](tools/runtime.md).
 | `ai/vector-local` | `lib/ai/vector-local.min.mjs` | vectorLocal, cargarCorpus, ordenarPorSentido: buscar por significado con el modelo multilingüe; null si no está. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/ai/ai.md) |
 | `ai/orden` | `lib/ai/orden.min.mjs` | ordenarAplanado: exactas primero, luego embeddings y léxico tolerante. Puro. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/ai/ai.md) |
 | `ai/aplanado` | `lib/ai/aplanado.min.mjs` | Reducción de vectores: aplanar, abrirCorpus, empacar; ajustar (PCA/LDA) en aplanado-ajuste para el build. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/ai/ai.md) |
+| `url-corta` | `core/url-corta.min.mjs` | initUrlCorta, detectarUrlCorta, resolverUrlCorta: al abrir la app con un enlace corto (#u-<codigo>), pregunta al server de la app y lleva al destino; si no sirve, muestra el estado con <iswc-empty-state>. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/specs/urls-cortas/spec.md) |
 | `sync-pins` | `scripts/sync-pins.mjs (repo)` | Tras commit del kit: propaga SHA a kit-pin / ISS / PIN (deno task sync:pins). | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/scripts/sync-pins.mjs) |
 
 <!-- apis:fin -->

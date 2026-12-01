@@ -3,7 +3,7 @@
 **Inicio:** 2026-10-06
 **Fuente:** `PatyIA/_experimental/ISS-AyudasCPIA/docs-experimental/gen/diagrams/iswc/html/der.html` (cfg → `payload.json`)
 **Destino:** `ISS-AyudasCPIA/docs/010-General/999-Adjuntos/010-Diagramas/der.svg`
-**Kit:** `<iswc-er-diagram theme="insoft">`
+**Kit:** `<iswc-er-diagram theme="paradigm">`
 
 ## Cómo regenerar
 
@@ -36,17 +36,17 @@ del extremo (pata de gallo en vez de `-(O-`):
   título centrado. Leyenda omitida cuando los grupos ya son cajones con título
   (antes se pintaba fuera del viewBox y reservaba ~1000 px vacíos).
 
-## Agrupadores y paleta (referencia InSoft / Visual Paradigm)
+## Agrupadores y paleta (referencia Visual Paradigm (el estilo `paradigm`))
 
 - Dominios raíz: **PatyIA** y **ClientesIS** (`#FFFFBA`; ClientesIS `external`).
 - Subdominios: Operativa, Config y SEG `#7ACFF4`. Anidado sin paleta propia alterna con su padre (turquesa ↔ azul): el cajón de tablas sin relaciones en `#00C3C4`.
 - Otro dominio con < 3 tablas (Terceros): `neutral` gris.
 - Tablas sin relaciones: cajón anidado automático dentro de su grupo, sin título; lo marca el icono `mdi:link-variant-off`.
-- Relaciones con trazo continuo (theme `insoft`: `edge.dasharray` vacío).
+- Relaciones con trazo continuo (theme `paradigm`: `edge.dasharray` vacío).
 - Payload de grupo: `parent`, `external: true`, `palette: "<clave theme.cluster.palettes>" | "#RRGGBB"`.
 - Títulos sin contadores ni sufijos de dominio (el padre ya lo dice).
 
 ## Pendiente
 
-- Etiquetas de relación ("1 a N") ocultas por el theme `insoft` (`edge.hideLabels: true`); decidir si se muestran.
+- Etiquetas de relación ("1 a N") ocultas por el theme `paradigm` (`edge.hideLabels: true`); decidir si se muestran.
 - La distribución interna de cada cajón sigue siendo el layout por capas + rejilla de sueltas.

@@ -6,7 +6,7 @@
 /** Contratos de `app-cfg.ts` (W54: los tipos viven en *.schemas.ts). */
 
 export type TemaApp = 'light' | 'dark';
-export type PaletaApp = 'delfin' | 'cardenal' | 'iguana' | 'rubi' | 'esmeralda' | 'zafiro' | 'citrino' | 'orquidea' | 'turquesa' | 'marte' | 'granate' | 'neptuno' | 'peridoto' | 'jade' | 'aguamarina' | 'amatista' | 'menta' | 'luna' | 'jupiter' | 'flamenco' | 'lapislazuli' | 'cobre' | 'tanzanita' | 'olivino' | 'ambar';
+export type PaletaApp = 'delfin' | 'cardenal' | 'iguana' | 'rubi' | 'esmeralda' | 'zafiro' | 'citrino' | 'orquidea' | 'turquesa' | 'marte' | 'granate' | 'neptuno' | 'peridoto' | 'jade' | 'aguamarina' | 'amatista' | 'menta' | 'luna' | 'jupiter' | 'flamenco' | 'lapislazuli' | 'cobre' | 'tanzanita' | 'olivino' | 'ambar' | 'whatsapp' | 'telegram';
 
 /** Valor simple de configuración (lo que cabe en el JSON de la llave). */
 export type ValorCfgApp = string | number | boolean;

@@ -342,14 +342,25 @@ await copyFile(palettesOut, join(dist, 'palettes.min.css'));
     plugins: [zodExterno()],
     banner: docsBanner([`md: ${GH_RAW}/src/components/layout/doc-demo.md`]),
   });
+  // Entrada única de la demo de una app: host + galería compartida + catálogo de la app.
+  await bundleMinJs({
+    entry: join(compRoot, 'layout', 'utils', 'demo-compartida.ts'),
+    outfile: join(previewDist, 'demo-compartida.min.mjs'),
+    format: 'esm',
+    target: 'es2022',
+    plugins: [zodExterno()],
+    banner: docsBanner([`md: ${GH_RAW}/src/components/layout/doc-demo.md`]),
+  });
   await bundleCss(join(cssRoot, 'styles', 'shell.css'), shellOut);
   await bundleCss(join(cssRoot, 'styles', 'presentation.css'), presentationOut);
 
-  const [b, h, sh, pr] = await Promise.all([
+  const [b, h, sh, pr, dc] = await Promise.all([
     stat(bootOut), stat(hostOut), stat(shellOut), stat(presentationOut),
+    stat(join(previewDist, 'demo-compartida.min.mjs')),
   ]);
   console.log(`  ${'doc-demo-boot'.padEnd(18)} js ${String(b.size).padStart(6)}  (module)`);
   console.log(`  ${'doc-demo-host'.padEnd(18)} js ${String(h.size).padStart(6)}  (module)`);
+  console.log(`  ${'demo-compartida'.padEnd(18)} js ${String(dc.size).padStart(6)}  (module)`);
   console.log(`  ${'doc-shell'.padEnd(18)} css ${String(sh.size).padStart(6)}`);
   console.log(`  ${'doc-presentation'.padEnd(18)} css ${String(pr.size).padStart(6)}`);
 }

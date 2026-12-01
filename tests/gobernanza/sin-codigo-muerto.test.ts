@@ -51,6 +51,14 @@ export const EXCEPCIONES_ARCHIVO: [string, string][] = [
   ['tests/.audit/', 'motor de deno task test/audit (CLI y adaptadores con contrato propio)'],
   ['scripts/codemods/', 'codemods reutilizables: CLI a mano (propuesta aplanar §4.1)'],
   ['scripts/sondas/sync-skill-catalog.mjs', 'regenera skills/iswc-base/catalog.md'],
+  // API pública que consume el PLUGIN de diagramas (repo `iswc-diagrams`): el kit ya no la usa,
+  // pero el plugin la importa desde dist/cdn (motores de rejilla, jerarquías, paleta de series,
+  // markdown en SVG y color).
+  ['src/core/diagram-grid.ts', 'API pública del motor de rejilla: la importa el plugin de diagramas'],
+  ['src/core/tree-layout.ts', 'API pública del motor de jerarquías: la importa el plugin de diagramas'],
+  ['src/core/tk-inline-md.ts', 'API pública del markdown en SVG: la importa el plugin de diagramas'],
+  ['src/core/color.ts', 'API pública de color: la importa el plugin de diagramas'],
+  ['src/components/charts/utils/chart-palette.ts', 'API pública de la paleta de series: la importa el plugin de diagramas'],
 ];
 
 /** Símbolos sueltos: los usan apps fuera del repo (grep en los consumidores y Avatar, 5-nov-2026) o una augmentation. */

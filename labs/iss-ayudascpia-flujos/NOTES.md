@@ -3,11 +3,11 @@
 **Inicio:** 2026-10-09
 **Proyecto destino:** `PatyIA/_experimental/ISS-AyudasCPIA` (editables en
 `docs-experimental/diagramas/`, publicados en `docs/<módulo>/999-Adjuntos/010-Diagramas/`)
-**Kit:** `<iswc-flowchart diagram-style="insoft">`
+**Kit:** `<iswc-flowchart diagram-style="paradigm">`
 
 ## Objetivo
 
-Diagramas de flujo / actividad con el estilo InSoft de referencia (actividad a
+Diagramas de flujo / actividad con el estilo `paradigm` (Visual Paradigm) de referencia (actividad a
 lo Visual Paradigm) y nodos especiales reutilizables (`kind`).
 
 | Payload | Qué prueba |
@@ -15,10 +15,10 @@ lo Visual Paradigm) y nodos especiales reutilizables (`kind`).
 | `ruta-<slug>` | Las 12 rutas ilustradas (diagramas combinados) de los procesos del ISS, generadas por `rutas-ricas.mjs` con piezas reales del ISS (ver abajo). |
 | `secuencia-subproceso` | Secuencia con `nested` en la llegada de un mensaje: self-loop → parche de datos (flujo, `maxW` 200) y POST del portal → turno de conversación (secuencia, tamaño por defecto). |
 
-## Estilo insoft del flowchart
+## Estilo paradigm del flowchart
 
-- Tema `themes/insoft-flow.json` (`kind: "flowchart"`), cargado con los otros
-  cuatro por `diagram-style="insoft"`. Bloque `flow` con **nombres de token**
+- Tema `themes/paradigm-flow.json` (`kind: "flowchart"`), cargado con los otros
+  cuatro por `diagram-style="paradigm"`. Bloque `flow` con **nombres de token**
   del propio tema: acciones y decisiones `primary` (`#7ACFF4`, el mismo celeste
   de DER/componentes), borde y aristas `slate` (`#334155`), texto `ink`. En
   oscuro, `primary` = `#3A8FB5` con texto `#0B1220` (contraste ≥ 4.5).
@@ -29,7 +29,7 @@ lo Visual Paradigm) y nodos especiales reutilizables (`kind`).
   (`rw/W + rh/H ≤ 1`). Si el rombo saldría aplanado (`H/W < 0.5`), se reparte:
   `H = 0.5·W`, `W = rw + rh/0.5` → más alto y angosto, vértices laterales
   ≈ 53° en vez de ~30° (pedido 2026-10-09).
-- **Un tono por símbolo** (`flow.hueRotate: true` en `insoft-flow.json`):
+- **Un tono por símbolo** (`flow.hueRotate: true` en `paradigm-flow.json`):
   cada acción/decisión rota el tono del celeste base en OKLCH por el ángulo
   áureo (137.5°), con la misma luminosidad y croma; el texto conserva el
   contraste. Hex en el SVG (`_shared/oklch.ts`). Inicio/fin y nodos
@@ -50,7 +50,7 @@ lo Visual Paradigm) y nodos especiales reutilizables (`kind`).
 
 `lanes: [{ id, label }]`, `laneDirection: "vertical"` (por defecto) u `"horizontal"`, y `lane` en cada
 nodo (sin él hereda el del antecesor). Sin `lanes`, flujo simple. Las capas salen del motor; cada
-carril mide lo que piden sus nodos; aristas entre carriles con el router insoft (recta / L / Z). A un
+carril mide lo que piden sus nodos; aristas entre carriles con el router paradigm (recta / L / Z). A un
 rombo se entra siempre por arriba (sus vértices laterales son salidas de rama). Con carriles, la rama
 principal de una decisión es la que sigue en su carril o, si ninguna, la del camino más largo. Si
 varias ramas comparten el primer tramo, cada etiqueta va junto al codo de su rama. Contrato y

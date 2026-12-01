@@ -18,6 +18,10 @@ el acceso al CDN. Si algo lo usan mas de un componente y no es un componente, vi
 - `color.ts`, `code.ts`, `code-highlight.ts` — color y resaltado de codigo.
 - `icon-loader.ts` — la carga de iconos.
 - `iswc-storage.ts` — el almacen con prefijo `iswc:` (llaves de la app).
+- `url-corta.ts` — los enlaces cortos (`#u-<código>`) que publica el acortador del server de la app:
+  al abrir la app se detecta el fragmento, se pregunta al server (`initUrlCorta`) y se lleva al
+  destino; si el enlace no sirve (anulado, usado, caducado, inexistente), se muestra el estado con
+  `<iswc-empty-state>`. Spec: [`specs/urls-cortas/spec.md`](../../specs/urls-cortas/spec.md).
 - `cdn-ref.ts` — el pin de `main` a SHA y los espejos del CDN. La fuente de `REPO_GITHUB`.
 
 ## Estilos
@@ -29,6 +33,11 @@ el acceso al CDN. Si algo lo usan mas de un componente y no es un componente, vi
 
 - Un molde no sabe de un componente concreto: si lo necesita, se lo pasan por atributo o propiedad.
 - Nada de estado global: lo compartido va por `@prop` o por una clase utilitaria.
+- **Un módulo del core no importa un componente**: al cargarlo, el componente toca el DOM
+  (`document.createElement('template')`, `customElements.define`) y el módulo deja de poder
+  importarse sin DOM (las pruebas en Deno, el SSR). Para pintarlo: `document.createElement(<tag>)`
+  y que el loader lo pida (`iswcLoader.ensure(<tag>)`). Ejemplo: `core/url-corta.ts` pintando
+  `<iswc-empty-state>`.
 - Lo que se exporta desde aqui es API publica: su forma no cambia sin avisar (ver las excepciones
   de `tests/gobernanza/sin-codigo-muerto.test.ts`).
 
@@ -37,3 +46,5 @@ el acceso al CDN. Si algo lo usan mas de un componente y no es un componente, vi
 - `tests/gobernanza/molde-iswc-element.test.ts` — los moldes tienen la forma que espera el kit.
 - `tests/gobernanza/reactivo.test.ts` — `@prop`/`@state`/`@watch` se usan como deben.
 - `tests/gobernanza/sin-codigo-muerto.test.ts` — API publica y archivos sin importador.
+- `tests/core/url-corta.test.ts` — los enlaces cortos (`#u-<código>`): detección, consulta al server,
+  redirección y estado.

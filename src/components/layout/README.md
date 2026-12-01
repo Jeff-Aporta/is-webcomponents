@@ -44,6 +44,7 @@ Diseno: dialogos, drawers, tarjetas, app-shell y.Documentacion.
 - `tests/gobernanza/componentes-contrato.test.ts` — props, eventos y slots contra el `.json`.
 - `tests/gobernanza/sin-codigo-muerto.test.ts` — nada sin importador ni export sin consumidor.
 - `tests/gobernanza/indice-md.test.ts` — cada tag tiene su md y el indice esta al dia.
+- `tests/gobernanza/demo-compartida.test.ts` — la demo de una app se arma con el armazon del kit (`W-DEMO-01..04`).
 
 ## Documentos relacionados
 

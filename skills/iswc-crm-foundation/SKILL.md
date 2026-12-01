@@ -37,7 +37,7 @@ prueba con `deno task test:all` en api-crm y en front-crm.
 
 | Capa | Que es | Quien la cambia | Donde vive |
 | --- | --- | --- | --- |
-| **Kit iswc** | Los `iswc-*` (botones, campos, dialogos, tablas, toasts, iconos), tokens y paletas | Nadie desde el CRM: se actualiza el pin | `is-webcomponents` (CDN con SHA) |
+| **Kit ISWC** | Los `iswc-*` (botones, campos, dialogos, tablas, toasts, iconos), tokens y paletas | Nadie desde el CRM: se actualiza el pin | `iswc-base` (CDN con SHA) |
 | **Nucleo CRM** | Conversacion multiagente, acceso (usuario/clave y WhatsApp OTP), contactos, panel, errores, salud, legal, tiempo real, adjuntos, IA | El equipo del producto, con `test:all` | `api-crm/` y `front-crm/` |
 | **Capa de la empresa** | Catalogo de tipos de tiquete, campos, flujos, textos, paleta, modulos visibles, usuarios/roles, canales, seed | El equipo de soporte, empresa por empresa | Filas de la empresa, `seed.ts`, extensiones propias del API y textos del front |
 

@@ -4,7 +4,7 @@
   "tag": "iswc-sequence-diagram",
   "script": "diagrams/sequence-diagram.min.mjs",
   "attrs": {
-    "diagram-style": "insoft"
+    "diagram-style": "paradigm"
   },
   "_fuente": "Derivado de ruta-captura-errores.json por docs-experimental/gen/tools/seq-de-vec.mjs. No editar a mano: se edita el vector.",
   "payload": {

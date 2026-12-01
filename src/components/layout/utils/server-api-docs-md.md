@@ -53,7 +53,7 @@ queda huérfano.
 | `esMaterializable(doc)` | `true` si tiene formato y `paths`: se puede pintar aunque traiga avisos. |
 | `normalizarDocumentoApi(doc)` | Modelo (`ServerApiDocsModelo`): endpoints con permiso y controller, grupos tag → subgrupo, auth, servidores, exportes. Las respuestas sin schema declarado lo deducen del ejemplo. Lanza si no es materializable. |
 | `schemaDeEjemplo(valor)` | JSON Schema deducido de un ejemplo. |
-| `secuenciaDeOperacion(op, server?)` | Payload de `<iswc-sequence-diagram>`: cliente → server → permiso → controller → respuestas (las fallas en un fragmento `alt`). El visor lo pinta con `diagram-style="iswc"`. |
+| `secuenciaDeOperacion(op, server?)` | Payload de `<iswc-sequence-diagram>`: cliente → server → permiso → controller → respuestas (las fallas en un fragmento `alt`). El visor lo pinta con `diagram-style="paradigm"`. |
 | `idDeOperacion(metodo, ruta, operationId?)` | Id estable del endpoint (va en `?s=`). |
 | `urlDeOperacion(base, op, { path, query })` | URL final con `{x}` sustituidos y query no vacía. |
 | `curlDe(base, op, { path, query, cuerpo, token, ocultarToken })` | cURL equivalente. |

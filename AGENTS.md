@@ -35,6 +35,7 @@ DOM, empaquetada con esbuild y servida por CDN jsDelivr.
 | [`skills/iswc-base/SKILL.md`](skills/iswc-base/SKILL.md) | La skill principal: consumo del kit |
 | [`skills/build-component/SKILL.md`](skills/build-component/SKILL.md) | Construir y documentar un componente |
 | [`skills/iswc-foundation/SKILL.md`](skills/iswc-foundation/SKILL.md) | El estandar de las apps |
+| [`runbooks/README.md`](runbooks/README.md) | Encargos repetibles ya resueltos (el gate en verde) |
 
 ## 3. Las reglas que no se rompen
 

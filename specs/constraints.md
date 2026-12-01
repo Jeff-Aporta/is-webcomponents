@@ -44,6 +44,9 @@ Prohibiciones y reglas transversales ya pagadas. Detalle por dominio: [`componen
 - No `await load('all')` en boot de galería; deps on-demand (`GALLERY_CHROME_TAGS`).
 - No asignar `.preview` como own-property antes del upgrade del CE (ver boot: `setHostPreview` = `delete` + `whenDefined`).
 - No usar `prefers-color-scheme` como selector de tema; el tema es por `data-theme`/`data-palette` en `<html>` (default paleta `delfin`).
+- **La demo de una app se arma con el armazón del kit** (`<iswc-doc-demo>` + `montarGaleria`/`montarDemoCompartida`): el shell, el layout, la navegación y el playground son los del kit; **solo cambia el catálogo** (`view/demo/manifest.json`). Nada de nav, layout o playground reimplementados en la app. Lo vigila `W-DEMO-01..04` (`src/vendor-distributions/shared/tools/demo-compartida.ts`).
+- La galería compartida pide al loader el tag del componente **y** los tags que aparecen en el markup de su demo, sea cual sea su prefijo (`iswd-`, `paty-`, …). Pedir un tag que el loader no conoce **tumba la carga** (`iswcLoader.load` lanza): por eso se filtran los que no sabe resolver.
+- El catálogo de una demo puede estar en **otro origen** (otra app, un plugin): se resuelve cada `file` contra la URL del manifiesto.
 
 ## Boot (galería)
 

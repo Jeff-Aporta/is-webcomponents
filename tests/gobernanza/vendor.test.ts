@@ -14,6 +14,7 @@
  */
 import { assert, assertEquals, assertThrows } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { bloqueoDePerfil, dependenciasDeNavegador, vendorizar as vendorizarConRed } from '../../src/vendor-distributions/shared/tools/vendor.ts';
@@ -480,8 +481,12 @@ denoTest('vendor: V18 la guarda de CLI reconoce el main local (ruta) y el remoto
   const url = 'https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/vendor-distributions/shared/tools/vendor.ts';
   assertEquals(esPrincipal(url, url), true, 'online: argv[1] es la URL');
   assertEquals(esPrincipal(url, 'C:\\x\\vendor.ts'), false);
-  assertEquals(esPrincipal('file:///C:/x/vendor.ts', 'C:\\x\\vendor.ts'), true, 'local: argv[1] es la ruta');
-  assertEquals(esPrincipal('file:///C:/x/vendor.ts', undefined), false);
+  // Local: `argv[1]` es la ruta del fichero. La forma depende del sistema (Windows: `C:\x\vendor.ts`;
+  // POSIX: `/x/vendor.ts`), así que se compara con la ruta de esta maquina.
+  const ruta = join(Deno.cwd(), 'vendor.ts');
+  const urlLocal = pathToFileURL(ruta).href;
+  assertEquals(esPrincipal(urlLocal, ruta), true, 'local: argv[1] es la ruta');
+  assertEquals(esPrincipal(urlLocal, undefined), false);
 });
 
 export default lista();

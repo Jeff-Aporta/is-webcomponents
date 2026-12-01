@@ -11,14 +11,14 @@
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
 
 const { test, lista } = coleccionPruebas({ categoria: 'how' });
 
 
-const __filename = new URL(import.meta.url).pathname.replace(/^\//, '');
-const RAIZ = join(__filename, '..', '..', '..');
+const RAIZ = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
 
 function extractArrayLiteral(src: string, name: string): string[] {
   // Busca `const NAME = [\n  'a',\n  'b',\n]` y captura cada string entre comillas.

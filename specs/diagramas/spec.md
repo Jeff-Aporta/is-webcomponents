@@ -71,6 +71,19 @@ arreglo, sistemas externos como un componente por API conectado por `-(O-`, aban
 compartidas, ningún riel sobre una caja ajena y clases resumidas (5 miembros + «N más»). La guía
 para agentes es el skill `skills/iswc-diagramas-enriquecidos/SKILL.md`.
 
+### S-D7 El estilo se llama `paradigm`
+
+El estilo visual de los diagramas (el de Visual Paradigm) se pide por su nombre: `paradigm`
+(`diagram-style="paradigm"`, o el atributo heredado `theme="paradigm"`). El nombre viejo `insoft`
+sigue funcionando como **alias deprecado**: resuelve al mismo estilo y avisa por consola, para no
+romper a los consumidores que lo piden (el DER). El alias se retira en la próxima mayor.
+
+El estilo vale para todo tipo de diagrama. En el DER pinta tablas con PK/FK y aristas de
+cardinalidad (pata de gallo), y el SVG exportado es estático (con el CSS del tema embebido): es lo
+que el DER publica en su build.
+
+> Los guardianes de los diagramas viven en el plugin de diagramas (repo `iswc-diagrams`, carpeta `tests/diagramas/`), no en este kit: el kit solo fija el QUÉ (esta tabla).
+
 ## HOW
 
 **HOW débil** (cómo se piensa hacer hoy; puede cambiar sin tocar el WHAT):
@@ -103,14 +116,16 @@ para agentes es el skill `skills/iswc-diagramas-enriquecidos/SKILL.md`.
 
 | Caso | Resultado | Verificación |
 |---|---|---|
-| Sentido del flujo por diagrama | S-D1 | `tests/diagramas/flow-anim-sentido.test.ts` |
-| Flujo activo por defecto | S-D1 | `tests/diagramas/flowchart-lanes.test.ts` (A1) |
-| Estilos sobre el mismo recorrido | S-D2 | `tests/diagramas/rieles-curvos.test.ts` |
-| Miembros como lista, nada fuera | S-D3 | `tests/diagramas/class-miembros.test.ts` |
+| Sentido del flujo por diagrama | S-D1 | `flow-anim-sentido.test.ts` (plugin `iswc-diagrams`) |
+| Flujo activo por defecto | S-D1 | `flowchart-lanes.test.ts` (plugin `iswc-diagrams`) (A1) |
+| Estilos sobre el mismo recorrido | S-D2 | `rieles-curvos.test.ts` (plugin `iswc-diagrams`) |
+| Miembros como lista, nada fuera | S-D3 | `class-miembros.test.ts` (plugin `iswc-diagrams`) |
 | Refs con null fallan | S-D4 | `tests/gobernanza/obj.test.ts` |
 | Lab visual de estilos | S-D2 | `labs/rieles-curvos/` (`render.mjs` + `index.html`) |
-| `-(O-` a componentes con interfaz | S-D6 | `tests/diagramas/flowchart-lanes.test.ts` (K1) |
-| Ningún riel sobre una caja ajena | S-D6 | `tests/diagramas/flowchart-lanes.test.ts` (X1) |
-| Vector estricto por columnas | S-D5b | `tests/diagramas/vector-flow.test.ts` |
-| Índices jerárquicos automáticos | S-D6 | `tests/diagramas/flowchart-indices.test.ts` |
-| Clases resumidas (N más) | S-D6 | `tests/diagramas/class-miembros.test.ts` (M5) |
+| `-(O-` a componentes con interfaz | S-D6 | `flowchart-lanes.test.ts` (plugin `iswc-diagrams`) (K1) |
+| Ningún riel sobre una caja ajena | S-D6 | `flowchart-lanes.test.ts` (plugin `iswc-diagrams`) (X1) |
+| Vector estricto por columnas | S-D5b | `vector-flow.test.ts` (plugin `iswc-diagrams`) |
+| Índices jerárquicos automáticos | S-D6 | `flowchart-indices.test.ts` (plugin `iswc-diagrams`) |
+| Clases resumidas (N más) | S-D6 | `class-miembros.test.ts` (plugin `iswc-diagrams`) (M5) |
+| El estilo se llama `paradigm` | S-D7 | `tests/gobernanza/nombre-estilo-diagrama.test.ts` (kit) · `theme-paradigm` (plugin `iswc-diagrams`) |
+| `insoft` es alias deprecado (avisa) | S-D7 | `theme-paradigm` (plugin `iswc-diagrams`) |

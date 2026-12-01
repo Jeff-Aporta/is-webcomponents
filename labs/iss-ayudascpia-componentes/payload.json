@@ -3,7 +3,7 @@
   "_fase": "v2-actual",
   "_doc": "Estado actual ISS-AyudasCPIA: @Azure anida API + PG; apps ISW; OpenAI; DSCLIENTES; R2. EPs desde Functions (app.http). Consolidación GET|PUT|CRUD en misma row. ISW colores: TestPatyIA #080 / ContaPyme #800.",
   "componentDiagram": {
-    "theme": "insoft-cd",
+    "theme": "paradigm-cd",
     "title": "ISS AyudasCPIA · Diagrama de componentes",
     "subtitle": "",
     "layout": {

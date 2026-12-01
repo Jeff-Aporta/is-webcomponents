@@ -1,8 +1,8 @@
 # Inventario de componentes ISWC
 
-Generado de los `.json` de `src/components`. Antes de crear algo, búscalo aquí. Total: 225.
+Generado de los `.json` de `src/components`. Antes de crear algo, búscalo aquí. Total: 227.
 
-## actions (11)
+## actions (13)
 
 | Tag | Para qué | Props principales | Archivo |
 | --- | --- | --- | --- |
@@ -14,6 +14,8 @@ Generado de los `.json` de `src/components`. Antes de crear algo, búscalo aquí
 | `iswc-dropdown` | Menú desplegable anclado a un botón disparador, con navegación por teclado y cierre al hacer clic fuera. | value, color, type, checked | `src/components/actions/dropdown.json` |
 | `iswc-dropdown-item` | Opción de un menú desplegable: texto, ícono y estado deshabilitado; al elegirla emite su selección al menú. | value, color, disabled | `src/components/actions/dropdown-item.json` |
 | `iswc-fab` | Botón de acción flotante (FAB) fijo en una esquina de la pantalla para la acción principal de la vista. | position, label, color, extended, pulse | `src/components/actions/fab.json` |
+| `iswc-opcion` | Declaración de una opción de <iswc-opciones>: valor, etiqueta, icono, tono y estado deshabilitado. | value, icon, tono, disabled | `src/components/actions/opcion.json` |
+| `iswc-opciones` | Panel de opciones o de confirmación que elige superficie según el ancho: hoja inferior en móvil, desplegable anclado al disparador o modal centrado en escritorio. | modo, label, placement, no-backdrop, titulo, mensaje, aceptar, cancelar, tono | `src/components/actions/opciones.json` |
 | `iswc-share-button` | Comparte título, texto y URL con las apps nativas (Web Share). Si no hay share, copia al portapapeles. |  | `src/components/actions/share-button.json` |
 | `iswc-speed-dial` | Botón flotante que al activarse despliega en abanico un grupo de acciones secundarias. | label, direction, open, data-wrapper, data-arc, data-start-angle, data-sweep | `src/components/actions/speed-dial.json` |
 | `iswc-speed-dial-action` | Acción individual del abanico de un iswc-speed-dial, con ícono y etiqueta. | label | `src/components/actions/speed-dial-action.json` |

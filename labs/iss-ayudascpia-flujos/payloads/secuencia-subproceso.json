@@ -4,7 +4,7 @@
   "tag": "iswc-sequence-diagram",
   "script": "diagrams/sequence-diagram.min.mjs",
   "attrs": {
-    "diagram-style": "insoft"
+    "diagram-style": "paradigm"
   },
   "_lab": "Secuencia con `nested` en la llegada de un mensaje: el arranque (self) inicia el parche de datos (flujo, por src, maxW 200) y el POST del portal inicia el turno de conversación (secuencia, por src, tamaño por defecto).",
   "payload": {

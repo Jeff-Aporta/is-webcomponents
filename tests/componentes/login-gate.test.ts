@@ -3,10 +3,11 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
 
 const { test, lista } = coleccionPruebas({ categoria: 'how' });
-const RAIZ = join(new URL('../../', import.meta.url).pathname.replace(/^\//, ''));
+const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
 const BASE = join(RAIZ, 'src', 'components', 'layout');
 const leer = (ruta: string) => readFileSync(ruta, 'utf8');
 

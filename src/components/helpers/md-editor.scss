@@ -1,4 +1,5 @@
 @use 'kit' as *;
+@use 'utils/md-kit' as *;
 /* <iswc-md-editor> — vista previa MD/HTML + editor en <iswc-dialog>. */
 
 :host {
@@ -191,8 +192,6 @@
 .ft-actions { display: flex; flex-wrap: wrap; gap: 0.5em; flex: 0 0 auto; margin-inline-start: auto; }
 .dlg-label-wrap { display: flex; flex-direction: column; gap: 0.15em; min-inline-size: 0; }
 .dlg-filename { font-size: 0.78em; font-weight: 500; color: var(--iswc-text-dim); @include truncar; &:empty { display: none; }; }
-
-@import 'utils/md-kit';
 
 /* Render híbrido MD + HTML + iswc-code / diagramas (alineado a iswc-md-render). */
 .prompt-md-preview {

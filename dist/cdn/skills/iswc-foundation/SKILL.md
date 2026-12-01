@@ -31,7 +31,8 @@ cd mi-app && deno install && deno task build && deno task serve
 
 Crea el esqueleto COMPLETO con un hola mundo vivo y el pin fijo: shell `<mia-app>`, vista `hola`
 con `<mia-hola>`, registro de tags, base de componentes, Zod, SCSS, build con `?v=<hash>`, galería
-de demos, gate de pruebas con Stagehand, sync a entregable, specs WHAT sembradas (`specs/` y
+de demos (la **compartida**: `<iswc-doc-demo>` + el catálogo de la app, ver [17](references/17-demo-compartida.md)),
+gate de pruebas con Stagehand, sync a entregable, specs WHAT sembradas (`specs/` y
 `specs/iswc/`), los casos base de prueba (e2e determinista del modal, e2e con `act()` de MiniMax
 si hay `dev-token.json`, dominio) y `.gitignore` con `node_modules/` y `dev-token.json`. Las herramientas del kit quedan vendorizadas al **mismo SHA** del
 pin. Opciones: `--prefijo`, `--titulo`, `--puerto`, `--sha`, `--repo`. Detalle: [references/13-crear-app.md](references/13-crear-app.md).
@@ -57,6 +58,8 @@ pin. Opciones: `--prefijo`, `--titulo`, `--puerto`, `--sha`, `--repo`. Detalle: 
 | 15 | **Todo componente tiene demo con playground**: su `.json` `iswc-preview/v1` trae ≥1 bloque `demo` con `controls` y está en la galería de la app (`view/demo/manifest.json`); un `iswc-*` además en la galería del kit (`src/manifest.ts`). Un guardián falla si un tag registrado no tiene demo |
 | 16 | **Candidatos a iswc-base**: un componente de app sin dominio (útil a otras apps) se marca en su `.json` con `"reuso": { "candidato": "iswc-base", "motivo": "…", "propuesta": "iswc-…" }` (validado por `ReusoCandidatoSchema`). Se revisan periódicamente y se suben al kit; el kit es el sistema de reuso entre apps |
 | 17 | **Tipografía**: la app define su fuente en `:root` (`--iswc-font-sans`), NUNCA dentro de `[data-palette="..."]` (la fuente no es una paleta: al cambiar de paleta el token caía, `font-family` quedaba inválido y la página salía en la serif por defecto del navegador). Pila recomendada: cuerpo `Inter` (UI), títulos `Plus Jakarta Sans`; la cola es el token del kit `var(--iswc-sans)`. Todo `font-family` se escribe `var(--iswc-font-sans, <pila>)`: una serif como resultado es un fallo. La webfont se carga sin bloquear (`preload` + `onload` + `display=swap`), nunca con `rel=stylesheet` plano |
+| 18 | **SPA de verdad**: rutas reales sin `#/`, `pushState` + evento propio, `popstate`, enlaces profundos por `404.html` + `sessionStorage`, y una prueba que demuestre que navegar NO recarga (contador en `window`). Las páginas legales y las demos van FUERA del layout (páginas sueltas). Detalle: [15](references/15-spa-y-paginas-sueltas.md) |
+| 19 | **La demo se arma con los componentes COMPARTIDOS del kit**: el shell `<iswc-doc-demo>` + la galería del kit (`montarDemoCompartida` / `montarGaleria`) + el catálogo de la app (`view/demo/manifest.json`). Igual que la del kit (`iswc-base/index.html`): mismos componentes, misma estructura, mismo layout, misma navegación; **solo cambia el catálogo**. Nada de UI propia (nav, layout o playground reimplementados). Lo verifica el guardián `W-DEMO-01..04` (`src/vendor/iswc-base/tools/demo-compartida.ts`). Detalle: [17](references/17-demo-compartida.md) |
 
 ## 3. Mapa de referencias
 
@@ -79,7 +82,10 @@ pin. Opciones: `--prefijo`, `--titulo`, `--puerto`, `--sha`, `--repo`. Detalle: 
 | Sync a entregable (mirror) | [08-sync-entregable.md](references/08-sync-entregable.md) |
 | Alinear una app existente al estándar | [09-alinear-app.md](references/09-alinear-app.md) |
 | `create-iswc-app` en detalle | [13-crear-app.md](references/13-crear-app.md) |
+| SPA de verdad, páginas sueltas (legal y demos), loader/plugin y retención de datos | [15-spa-y-paginas-sueltas.md](references/15-spa-y-paginas-sueltas.md) |
 | Herramientas de test: qué usar y cuándo (guía única para agentes) | [14-herramientas-de-test.md](references/14-herramientas-de-test.md) |
+| La demo de una app con el armazón compartido del kit (qué importa, qué manifest, `view/demo/`, ejemplo copiable) | [17-demo-compartida.md](references/17-demo-compartida.md) |
+| Patrones de producto de una app real (adjuntos pendientes, cita, hover, presentador, splits, grupos, notificaciones) | [16-patrones-de-producto.md](references/16-patrones-de-producto.md) |
 | Tipografía (fuente, pila, cómo se carga) | [04-estilos.md](references/04-estilos.md) |
 
 ## 4. Flujo de trabajo de un agente en una app ISWC
@@ -96,6 +102,40 @@ verdad ejecutable: lo que dicen las referencias, las plantillas lo cumplen y `cr
 siembra. Al cambiar una regla: plantilla + referencia en el mismo commit, `deno run -A
 skills/iswc-foundation/tools/manifest.ts` y regenerar una app de prueba con `deno task test:all` en
 verde. Las apps existentes se alinean con [09-alinear-app.md](references/09-alinear-app.md).
+
+## 6. Contrato de rendimiento
+
+La app y los plugins que carga se arrancan igual: hay UN contrato de arranque y caché, y un guardián que lo hace
+cumplir. Contrato canónico (las siete reglas R1..R7 y el ejemplo del manifiesto):
+[`src/cdn/loader.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/cdn/loader.md)
+§ «CONTRATO de rendimiento». Aquí no se repite: se enlaza.
+
+| Qué | Cómo lo cumple la app |
+| --- | --- |
+| `construirApp` | Se llama con TODO: `tags`, `html` (una entrada por página con su `kit` y su `app`), `planos` (el `boot.ts`) y `plugin` si la app se publica como plugin |
+| Bloque `iswc:precarga` | Lo escribe el build entre `<!-- iswc:precarga:inicio -->` y `<!-- iswc:precarga:fin -->`: no se edita a mano |
+| `?v=` | No se escribe a mano: lo pone el build (solo en origen mutable) |
+| Primer pintado | No depende de JS: el splash o `boot.js` (IIFE) pinta tema y paleta antes; `data-app-ready` marca el final |
+| Paleta de marca | Se publica como paleta de plugin: `src/palettes/<nombre>.json` + `plugin.paletas`. Llega al `<iswc-palette-selector>` del consumidor y se cachea como el resto |
+| Manifiesto (`plugin.json`) | Publica `deps` (el cierre de CADA tag), `chunks` (la lista completa de `_chunks/`) y `hashes` (hash de contenido del registrador, de cada entrada, de cada chunk y de cada paleta) |
+| Guardián | `verificarContratoRendimiento` (el del kit) falla si falta un hash, falta la precarga o hay cascada. La app lo corre sobre su `dist/cdn/` |
+
+Detalle: [references/02-deno-y-build.md](references/02-deno-y-build.md) § «Contrato de rendimiento» ·
+[references/15-spa-y-paginas-sueltas.md](references/15-spa-y-paginas-sueltas.md) § 3.
+
+## 6.1 Guardián de la demo compartida
+
+La demo de la app se arma con los componentes del kit (regla 19). El guardián lo comprueba sobre lo
+que la app publica (`src/vendor/iswc-base/tools/demo-compartida.ts`, vendorizado al pin):
+
+```bash
+deno run -A src/vendor/iswc-base/tools/demo-compartida.ts   # 0 verde · 1 rojo (W-DEMO-01..04)
+```
+
+En la app entra en el gate por `tests/vistas/demo-compartida.test.ts`; en el kit lo prueba
+`tests/gobernanza/demo-compartida.test.ts` (que además exige que la plantilla lo pase).
+Detalle: [references/17-demo-compartida.md](references/17-demo-compartida.md).
+
 ## Scripts online (Deno, siempre `@main` con `--reload`)
 
 Regla (Jeff, 2026-10-13): los scripts de `tools/` de una skill y los CLI de `vendor-distributions/` (`vendor.ts`,

@@ -11,6 +11,8 @@ Usar este mapa al elegir tag. API exacta: MD del módulo en el repo.
 | Grupo de acciones | `iswc-button-group` | flex + botones sueltos |
 | Copiar al portapapeles | `iswc-copy-button` | `navigator.clipboard` + UI propia |
 | Menú de comandos | `iswc-dropdown` + `iswc-dropdown-item` | menú CSS casero |
+| Menú que se adapta a la pantalla (hoja inferior en móvil, desplegable o modal en escritorio) | `iswc-opciones` + `iswc-opcion` | decidir el overlay a mano |
+| Confirmación (sí/no) con el estilo del kit | `confirmar()` de `iswc-opciones` | `window.confirm()` |
 | FAB | `iswc-fab` | botón fixed custom |
 | Texto corto / largo | `iswc-input` / `iswc-textarea` | `<input>` / `<textarea>` nativos |
 | Select simple | `iswc-select` | `<select>` estilado |

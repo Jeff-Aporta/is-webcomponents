@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="es" data-theme="dark" data-palette="delfin">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Enlaces cortos (#u-&lt;código&gt;) · iswc-base</title>
+<meta name="description" content="Demo de la utilidad url-corta del kit: al abrir una app con un fragmento #u-<código> se pregunta a su server y se lleva al destino; si el enlace ya no sirve, se muestra el estado con <iswc-empty-state>." />
+<link rel="stylesheet" href="../../../dist/cdn/is-base.min.css?v=ke50cw" />
+<link rel="stylesheet" href="../../../dist/cdn/palettes.min.css?v=0r385q" />
+<style>
+  html, body { margin: 0; padding: 0; min-height: 100%; }
+  body { font-family: ui-sans-serif, system-ui, sans-serif; display: grid; gap: 1.5rem; padding: 1.5rem; align-content: start; max-width: 60rem; }
+  header h1 { font-size: 1.25rem; margin: 0 0 0.25rem; }
+  header p { font-size: 0.875rem; margin: 0; opacity: 0.8; }
+  section { background: var(--iswc-bg-elev, #0f1620); border: 1px solid var(--iswc-border, rgba(255,255,255,0.08)); border-radius: 0.75rem; padding: 1.25rem; }
+  section h2 { font-size: 0.8125rem; margin: 0 0 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.7; }
+  ul.casos { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+  ul.casos li { display: grid; grid-template-columns: 1fr auto; gap: 0.75rem; align-items: baseline; font-size: 0.875rem; }
+  ul.casos a { color: inherit; }
+  ul.casos code { font-size: 0.8125rem; opacity: 0.75; }
+  pre { font-size: 0.8125rem; margin: 0; overflow-x: auto; }
+  #destino { border-color: var(--iswc-color-success, #3fb950); }
+  iswc-empty-state:not(:defined) { visibility: hidden; }
+</style>
+<script type="module">
+  // ── El "server" de la app ───────────────────────────────────────────────────
+  // La demo no tiene backend: se simula a sí misma. El server contesta con la
+  // tabla de enlaces y, cuando el kit redirige por el server, la demo hace de
+  // server y lleva al destino.
+  const ENLACES = {
+    '000007': { estado: 'activo', titulo: 'Pago #42 de la tienda' },
+    '000008': { estado: 'anulado', titulo: 'Pago #43 (se generó otro enlace)' },
+    '000009': { estado: 'usado', titulo: 'Acceso por WhatsApp (un solo uso)' },
+    '000010': { estado: 'vencido', titulo: 'Pago #44 (caducó)' },
+  };
+  const SERVER = `${location.origin}${location.pathname}?servidor`;
+
+  const pedirOriginal = window.fetch.bind(window);
+  window.fetch = async (entrada, opciones) => {
+    const url = String(entrada);
+    const m = /\/url\/([^?&/]+)/.exec(url);
+    if (!m) return await pedirOriginal(entrada, opciones);
+    const codigo = decodeURIComponent(m[1]);
+    const enlace = ENLACES[codigo];
+    const json = (cuerpo, status) =>
+      new Response(JSON.stringify(cuerpo), { status, headers: { 'content-type': 'application/json' } });
+    if (!enlace) return json({ error: 'No existe ese enlace' }, 404);
+    if (enlace.estado !== 'activo') return json({ codigo, estado: enlace.estado }, 410);
+    return json({ codigo, destino: `https://tienda.ejemplo/pago/${codigo}`, estado: 'activo', tipo: 'pago' }, 200);
+  };
+
+  // ¿La demo está haciendo de server? (el kit redirigió por el server)
+  const comoServer = /[?&]servidor\/url\/([^&]+)/.exec(location.search);
+  if (comoServer) {
+    const enlace = ENLACES[decodeURIComponent(comoServer[1])];
+    const destino = enlace && enlace.estado === 'activo' ? enlace.titulo : 'destino desconocido';
+    location.replace(`${location.pathname}?destino=${encodeURIComponent(destino)}`);
+  } else {
+    const { initUrlCorta } = await import('../../../dist/cdn/core/url-corta.min.mjs?v=2deed6');
+    await import('../../../dist/cdn/feedback/empty-state.min.mjs?v=l7crno');
+
+    const estado = document.querySelector('#estado-caja');
+    // Al cambiar de enlace, el estado anterior se va.
+    window.addEventListener('hashchange', () => { estado.replaceChildren(); });
+
+    // Si la demo volvió del server, enseña a dónde llevó el enlace.
+    const destino = new URLSearchParams(location.search).get('destino');
+    if (destino) {
+      document.querySelector('#destino').hidden = false;
+      document.querySelector('#destino-texto').textContent = `El enlace llevó a: ${destino}`;
+    }
+
+    initUrlCorta({ server: SERVER, contenedor: estado });
+    document.documentElement.dataset.urlCortaReady = '1';
+  }
+</script>
+</head>
+<body>
+<header>
+  <h1>Enlaces cortos (<code>#u-&lt;código&gt;</code>)</h1>
+  <p>Al abrir una app con un enlace corto, el kit pregunta a su server y lleva al destino. Si el enlace ya no sirve, muestra el estado.</p>
+</header>
+
+<section>
+  <h2>Casos</h2>
+  <ul class="casos">
+    <li><a href="#u-pago-000007">Pago activo</a> <code>#u-pago-000007</code></li>
+    <li><a href="#u-pago-000008">Pago anulado</a> <code>#u-pago-000008</code></li>
+    <li><a href="#u-login-000009">Acceso de un solo uso ya usado</a> <code>#u-login-000009</code></li>
+    <li><a href="#u-pago-000010">Pago caducado</a> <code>#u-pago-000010</code></li>
+    <li><a href="#u-pago-999999">Enlace que no existe</a> <code>#u-pago-999999</code></li>
+  </ul>
+</section>
+
+<section id="destino" hidden>
+  <h2>Destino alcanzado</h2>
+  <p id="destino-texto"></p>
+</section>
+
+<section>
+  <h2>Estado del enlace</h2>
+  <div id="estado-caja"></div>
+</section>
+
+<section>
+  <h2>Cómo lo declara la app</h2>
+  <pre>import { initUrlCorta } from '@jeff-aporta/iswc-base/core/url-corta.js';
+
+initUrlCorta({ server: 'https://api.miapp.com/api' });</pre>
+</section>
+
+<script>
+/* iswc-auto-rereload v2: backoff — polling client agnóstico del static server
+ * W17: backoff exponencial + readyState wait + giveup tras MAX_FAILS fallos
+ * consecutivos. Evita el loop infinito de reload-pin que vimos con Live
+ * Server 5505 cuando el endpoint no responde. */
+(function () {
+  var tries = [
+    'dist/cdn/reload-pin',
+    '../dist/cdn/reload-pin',
+    '../../dist/cdn/reload-pin',
+    '../../../dist/cdn/reload-pin',
+    '../../../../dist/cdn/reload-pin'
+  ];
+  var pinUrl = null;
+  var last = null;
+  var interval = 1500;          // arranca en 1.5s
+  var MAX_INTERVAL = 30000;     // tope: 30s
+  var MAX_FAILS = 6;            // tras 6 fallos consecutivos sin dev-server, dar up
+  var fails = 0;
+  var timer = 0;
+
+  function poll() {
+    if (!pinUrl) return;
+    fetch(pinUrl, { cache: 'no-store' })
+      .then(function (r) {
+        if (!r.ok) throw 0;
+        return r.text();
+      })
+      .then(function (pin) {
+        if (pin && pin !== last) {
+          last = pin;
+          if (fails) fails = 0;
+          location.reload();
+        } else {
+          fails = 0;
+          schedule();
+        }
+      })
+      .catch(function () {
+        fails++;
+        if (fails >= MAX_FAILS) return;
+        interval = Math.min(interval * 2, MAX_INTERVAL);
+        schedule();
+      });
+  }
+  function schedule() {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(poll, interval);
+  }
+  function probe(i) {
+    if (i >= tries.length) return; // sin dev-server activo, no hacer nada
+    fetch(tries[i], { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw 0;
+        pinUrl = tries[i];
+        last = null;
+        schedule();
+      })
+      .catch(function () { probe(i + 1); });
+  }
+  // Esperar a que la página esté lista antes de empezar (no quemar el
+  // primer frame de CPU + red en una página que aún no pintó).
+  function start() {
+    if (document.readyState === 'complete') probe(0);
+    else window.addEventListener('load', function () { probe(0); }, { once: true });
+  }
+  start();
+})();
+</script>
+</body>
+</html>

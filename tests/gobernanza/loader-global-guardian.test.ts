@@ -19,13 +19,14 @@
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
 
 const { test, lista } = coleccionPruebas({ categoria: 'how' });
 
 
-const RAIZ = join(new URL(import.meta.url).pathname.replace(/^\//, ''), '..', '..', '..');
+const RAIZ = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
 const LOADER_TS = join(RAIZ, 'src', 'cdn', 'loader.ts');
 
 test('loader.ts: el guardado `!globalThis.iswcLoader` sigue presente', () => {

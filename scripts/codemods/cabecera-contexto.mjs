@@ -81,6 +81,7 @@ export function mdDeContexto(ruta) {
   }
   if (ruta.startsWith('labs/')) return 'labs/README.md';
   if (ruta.startsWith('assets/')) return 'assets/README.md';
+  if (ruta.startsWith('runbooks/')) return 'runbooks/README.md';
   if (ruta.startsWith('.audit/')) return '.audit/README.md';
   // La raiz: el README del repo.
   if (!ruta.includes('/')) return 'README.md';

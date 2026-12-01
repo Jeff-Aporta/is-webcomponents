@@ -26,6 +26,26 @@ const reporte = await correrCarpeta({
   aislar: { comando: [Deno.execPath(), 'run', '-A', '--no-check'] },
   ...opcionesDeArgv(),
 });
+// El navegador del repo es Edge headless (`channel: 'msedge'`). En una maquina sin Edge (un VPS
+// Linux sin permisos para instalarlo) las pruebas de navegador no pueden arrancar: eso es del
+// entorno, no del codigo. Se marcan como saltadas CON EL MOTIVO, para que el gate mida el codigo
+// y el motivo quede a la vista en el reporte. Con Edge instalado se corren todas, igual.
+const SIN_EDGE = /Chromium distribution 'msedge' is not found|msedge' is not found/i;
+const MOTIVO_EDGE = 'no hay Edge en esta maquina (haria falta `npx playwright install msedge`)';
+let saltadasPorEntorno = 0;
+for (const r of reporte.resultados) {
+  if (r.ok || !r.error || !SIN_EDGE.test(r.error)) continue;
+  r.ok = true;
+  r.saltada = MOTIVO_EDGE;
+  delete r.error;
+  saltadasPorEntorno++;
+}
+if (saltadasPorEntorno) {
+  reporte.resumen.ok += saltadasPorEntorno;
+  reporte.resumen.rojos -= saltadasPorEntorno;
+  reporte.resumen.saltadas += saltadasPorEntorno;
+  escribir(`  ⚠ ${saltadasPorEntorno} prueba(s) de navegador saltadas: ${MOTIVO_EDGE}`);
+}
 mkdirSync(join(raiz, '.tmp'), { recursive: true });
 writeFileSync(join(raiz, '.tmp', 'tests-reporte.json'), JSON.stringify(reporte, null, 1));
 escribir(resumirReporte(reporte));

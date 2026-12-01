@@ -1,4 +1,4 @@
-// @contexto INDICE.md · src/cdn/loader.md
+// @contexto INDICE.md · src/components/layout/README.md
 /**
  * server-api-docs-plugin — el visor de secuencias del flujo de cada operación es del PLUGIN de diagramas (`iswd-`, repo
  * `Jeff-Aporta/iswc-diagrams`), no del kit: se carga con `iswcLoader.loadPlugin` fijado por SHA (`deno task shas` dice
@@ -6,7 +6,7 @@
  */
 import type { LoaderConPlugins } from '@jeff-aporta/iswc-base/components/layout/schemas/server-api-docs.schemas.js';
 
-export const PLUGIN_DIAGRAMAS = {
+const PLUGIN_DIAGRAMAS = {
   app: 'diagrams',
   repo: 'Jeff-Aporta/iswc-diagrams',
   sha: '0000000000000000000000000000000000000000',

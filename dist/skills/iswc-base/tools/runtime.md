@@ -85,6 +85,36 @@ Guía: [`helpers/utils/response-cache.md`](https://raw.githubusercontent.com/Jef
 
 Apps consumidoras **no** reimplementan esta capa; extienden vía `IswcUi.define` + tags.
 
+### Enlaces cortos (`core/url-corta.min.mjs`)
+
+Si la app publica enlaces cortos (`sitio.com#u-<codigo>`: un link de pago, un acceso de un solo
+uso…), el kit los resuelve solo: al cargar la app detecta el fragmento, pregunta a tu server
+dónde está el destino y lleva allí. Si el enlace ya no sirve (anulado, usado, caducado o
+inexistente) **no** redirige: muestra el estado con `<iswc-empty-state>`.
+
+```js
+import { initUrlCorta } from '<kit>/dist/cdn/core/url-corta.min.mjs';
+
+initUrlCorta({ server: 'https://api.miapp.com/api' });   // o <html data-url-server="…">
+```
+
+| API | Efecto |
+| --- | --- |
+| `initUrlCorta(opciones)` | Arranca la resolución: al cargar y en cada cambio de fragmento. |
+| `detectarUrlCorta(fragmento)` | El enlace corto del fragmento (`{ tipo, codigo }`) o `null`. |
+| `resolverUrlCorta(codigo, opciones)` | Pregunta al server: `{ estado, codigo, destino, url, unSoloUso }`. |
+
+| Opción | Qué es |
+| --- | --- |
+| `server` | URL base del server de la app (la que resuelve `<server>/url/<codigo>`). También vale `data-url-server` en el `<html>`. |
+| `headers` / `credentials` | Cabeceras y credenciales de la consulta al server. |
+| `contenedor` | Dónde se pinta el estado (por defecto, el `<body>`). |
+| `textos` | Textos del estado por estado (si no, los del kit traducidos). |
+
+Tu server debe permitir la consulta desde el origen de la app (CORS) o estar en el mismo origen.
+Si la app carga el kit por el loader, `<iswc-empty-state>` se pide solo; si no, llévalo en su
+HTML. Spec: [`specs/urls-cortas/spec.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/specs/urls-cortas/spec.md).
+
 ---
 
 ## 6. Build de apps (hashes)

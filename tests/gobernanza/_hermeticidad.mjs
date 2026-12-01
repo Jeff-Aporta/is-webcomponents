@@ -83,6 +83,9 @@ function revisarHermeticidad(raiz, ignorar = []) {
     if (ignorado(ruta)) continue;
     if (modo === '120000') { violaciones.push(ruta + ': symlink'); continue; }
     if (modo === '160000') continue; // submódulo: otro proyecto, se valida en su propio repo
+    // Un parche (diff) guarda las rutas del ÁRBOL QUE PATCHEA, que es otro proyecto: no son
+    // dependencias de este. Se salta el fichero entero (no se escanea su texto).
+    if (/\.(?:patch|diff)$/i.test(ruta)) continue;
     let buf;
     try {
       if (statSync(join(raiz, ruta)).size > 8 * 1024 * 1024) continue;

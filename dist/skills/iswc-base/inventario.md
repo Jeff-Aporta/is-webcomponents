@@ -1,8 +1,8 @@
 # Inventario de componentes ISWC
 
-Generado de los `.json` de `src/components`. Antes de crear algo, búscalo aquí. Total: 225.
+Generado de los `.json` de `src/components`. Antes de crear algo, búscalo aquí. Total: 227.
 
-## actions (11)
+## actions (13)
 
 | Tag | Para qué | Props principales | Archivo |
 | --- | --- | --- | --- |
@@ -14,6 +14,8 @@ Generado de los `.json` de `src/components`. Antes de crear algo, búscalo aquí
 | `iswc-dropdown` | Menú desplegable anclado a un botón disparador, con navegación por teclado y cierre al hacer clic fuera. | value, color, type, checked | `src/components/actions/dropdown.json` |
 | `iswc-dropdown-item` | Opción de un menú desplegable: texto, ícono y estado deshabilitado; al elegirla emite su selección al menú. | value, color, disabled | `src/components/actions/dropdown-item.json` |
 | `iswc-fab` | Botón de acción flotante (FAB) fijo en una esquina de la pantalla para la acción principal de la vista. | position, label, color, extended, pulse | `src/components/actions/fab.json` |
+| `iswc-opcion` | Declaración de una opción de <iswc-opciones>: valor, etiqueta, icono, tono y estado deshabilitado. | value, icon, tono, disabled | `src/components/actions/opcion.json` |
+| `iswc-opciones` | Panel de opciones o de confirmación que elige superficie según el ancho: hoja inferior en móvil, desplegable anclado al disparador o modal centrado en escritorio. | modo, label, placement, no-backdrop, titulo, mensaje, aceptar, cancelar, tono | `src/components/actions/opciones.json` |
 | `iswc-share-button` | Comparte título, texto y URL con las apps nativas (Web Share). Si no hay share, copia al portapapeles. |  | `src/components/actions/share-button.json` |
 | `iswc-speed-dial` | Botón flotante que al activarse despliega en abanico un grupo de acciones secundarias. | label, direction, open, data-wrapper, data-arc, data-start-angle, data-sweep | `src/components/actions/speed-dial.json` |
 | `iswc-speed-dial-action` | Acción individual del abanico de un iswc-speed-dial, con ícono y etiqueta. | label | `src/components/actions/speed-dial-action.json` |
@@ -179,7 +181,7 @@ Generado de los `.json` de `src/components`. Antes de crear algo, búscalo aquí
 | `iswc-format-date` | Muestra una fecha con el formato y la configuración regional indicados. | hour, minute, second, year, month, day, weekday, era, hour-format, time-zone | `src/components/helpers/format-date.json` |
 | `iswc-format-number` | Muestra un número con separadores, decimales, moneda o porcentaje según la configuración regional. | value, type, currency, minimum-fraction-digits, maximum-fraction-digits, pad-start, pad-length, minimum-integer-digits | `src/components/helpers/format-number.json` |
 | `iswc-intersection-observer` | Emite eventos cuando su contenido entra o sale de la vista (alias de iswc-observer type="intersection"). | root, intersect-class, threshold, once | `src/components/helpers/intersection-observer.json` |
-| `iswc-lightbox` | Visor a pantalla completa para imágenes u otro contenido, con navegación entre elementos. |  | `src/components/diagrams/lightbox.json` |
+| `iswc-lightbox` | Visor a pantalla completa para imágenes u otro contenido, con navegación entre elementos. |  | `src/components/helpers/lightbox.json` |
 | `iswc-md-editor` | Vista previa de markdown con diálogo a pantalla completa para editarlo y revisarlo. | label, filename, can-edit | `src/components/helpers/md-editor.json` |
 | `iswc-md-render` | Muestra markdown o HTML en línea con variables {{var}} como chips y edición en el sitio opcional. | can-edit, placeholder | `src/components/helpers/md-render.json` |
 | `iswc-mutation-observer` | Emite eventos cuando cambia el DOM de su contenido (alias de iswc-observer type="mutation"). | child-list, attr | `src/components/helpers/mutation-observer.json` |

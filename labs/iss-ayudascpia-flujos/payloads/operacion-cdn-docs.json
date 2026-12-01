@@ -4,7 +4,7 @@
   "tag": "iswc-sequence-diagram",
   "script": "diagrams/sequence-diagram.min.mjs",
   "attrs": {
-    "diagram-style": "insoft"
+    "diagram-style": "paradigm"
   },
   "payload": {
     "sequence": {

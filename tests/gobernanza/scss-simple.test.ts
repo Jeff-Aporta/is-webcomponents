@@ -228,9 +228,13 @@ test('gobernanza/scss-simple: los diagramas usan el lienzo del modulo, no una co
 });
 
 test('gobernanza/scss-simple: los diagramas usan el modulo del kit', () => {
-  const diagramas = readdirSync(join(SRC, 'components', 'diagrams')).filter((f) => f.endsWith('.scss'));
+  // Los diagramas viven en el plugin de diagramas (repo iswc-diagrams): si el kit no
+  // los tiene, no hay SCSS que vigilar aquí.
+  const dirDiagramas = join(SRC, 'components', 'diagrams');
+  if (!existsSync(dirDiagramas)) return;
+  const diagramas = readdirSync(dirDiagramas).filter((f) => f.endsWith('.scss'));
   const conKit = diagramas.filter((f) =>
-    readFileSync(join(SRC, 'components', 'diagrams', f), 'utf8').includes("@use 'kit' as *;"),
+    readFileSync(join(dirDiagramas, f), 'utf8').includes("@use 'kit' as *;"),
   );
   assert.ok(conKit.length >= 13, 'los 13 diagramas comparten el lienzo: deben usar el modulo (' + conKit.length + ' de ' + diagramas.length + ')');
 });

@@ -133,6 +133,9 @@ Lecciones pagadas, agrupadas por tema. Cada fila: síntoma → regla/fix → gua
 | `FlowLayoutOverrides \| null` pasado a `DiagramOverrides` | `(this.#overrides ?? {}) as DiagramOverrides` en el call-site | `diagram-overrides-null` |
 | `TreeNode` local (tree-view) ≠ `TreeNode` imported (tree-layout) | Importar `TreeNode as ImportedTreeNode` desde `_shared/tree-layout.ts` y usar cast | `tree-node-unified` |
 | `sidesFor(from, to)` recibía `{x,y,w,h}` pero `pickSides` pide `{layer}` | Cambiar firma de `sidesFor` a `{layer}` (StateLayoutNode.layer ya existe) | `sides-for-layer` |
+| El estilo visual se llamaba `insoft` (marca del cliente) y los consumidores lo piden por ese nombre: renombrarlo a `paradigm` (el de Visual Paradigm) los dejaba sin estilo | Nombre canónico `paradigm`; `insoft` queda como **alias deprecado** (resuelve al mismo estilo y avisa por consola) hasta la próxima mayor | `theme-paradigm` (plugin) · `nombre-estilo-diagrama` (kit) |
+| Renombrar un estilo sin alias: el DER (y los labs) pintaban sin tema, sin error visible | El nombre viejo se mantiene como alias mientras viva un consumidor que lo pida; el aviso va por consola | `theme-paradigm` |
+| Sin Edge en la máquina, las 22 pruebas de navegador ponían el gate en rojo por el entorno, no por el código | El runner marca saltadas (con motivo) las pruebas que no arrancan por falta de Edge; con Edge instalado se corren todas | `solo-edge` (canal) · S-T8.1 (spec) |
 
 ## Entorno (PowerShell, git, jsDelivr)
 
@@ -284,3 +287,20 @@ Detalles de **inventario por tag** (tablas de componentes de cada categoría), l
 | `git mv` con cambios sin commitear: el fichero aparece como `R` y no como `A+M` | Commitea lo pendiente antes de folderizar |
 | jsDelivr cachea 24 h despues del push | Espera 1-5 min o prueba `?v={timestamp}`; un 404 puntual no significa que el push rompio la distribucion |
 | Los 308k iconos de Iconify son 723 MB (limite de jsDelivr: 50 MB) | Solo los iconos usados en `assets/iconify/`; `dist/assets/icons/` esta en `.gitignore` |
+
+## Núcleo (`src/core`)
+
+| Lección | Regla | Guardián |
+|---|---|---|
+| Un módulo de `src/core/` que importa un componente (`import '.../components/feedback/empty-state.js'`) revienta al importarse sin DOM: el componente toca `document` y `customElements` al cargarse (`HTMLElement is not defined`) | El core no importa componentes: `document.createElement(<tag>)` y que el loader lo pida (`iswcLoader.ensure(<tag>)`). Ejemplo: `core/url-corta.ts` pintando `<iswc-empty-state>` | — (regla en `src/core/README.md`) |
+
+## Demos de las apps (armazón compartido, 2026-11-30)
+
+| Lección | Regla | Guardián |
+|---|---|---|
+| La galería compartida solo recogía tags `iswc-*`: el componente de una app (`iswd-flowchart`) salía **sin definir** en su propia demo | La galería pide el tag del componente (`def.tag`) y **todos** los tags del markup de su demo, sea cual sea su prefijo (`collectCustomTags`) | `demo-compartida` (W-DEMO-01..04) |
+| `iswcLoader.load` **lanza** si le pides un tag que no conoce: un solo tag raro tumba la demo entera | Filtrar antes por lo que el loader sabe resolver (catálogo del kit + `registerApp` de la app + plugins) y, si el lote falla, cargar tag a tag | `doc-demo-galeria` (`sabeResolver`, `cargarTags`) |
+| El registrador de la app (`<p>Loader.min.mjs`) y la galería son dos módulos: si el registro llega después, el componente no se puede pedir y la demo sale vacía | Esperar a que el loader conozca el tag (con tope de tiempo) antes de montar | `doc-demo-galeria` (`esperarTag`) |
+| La plantilla de la app traía su **propia** galería (nav + `<iswc-preview-component>` + grid): UI reinventada que se veía distinta a la del kit | La demo se arma con el kit: `<iswc-doc-demo>` + `montarDemoCompartida` + el catálogo de la app | `demo-compartida` (W-DEMO-01) |
+| `import` estático del `.min.mjs` del kit en un módulo de la app → `deno task check` baja el archivo (red) y puede fallar | Pedirlo en runtime por la ruta publicada del loader (`new URL('../', L.selfBase).href`), que ya va al pin correcto | — (regla en `references/17-demo-compartida.md`) |
+| El catálogo de una demo con `?v=<hash>` en el `file` lo rechazaba el schema de la app (`endsWith('.json')`) | El schema admite el sufijo de cache-busting (`/\.json(?:\?.*)?$/`) | `demo-compartida` (W-DEMO-04) |

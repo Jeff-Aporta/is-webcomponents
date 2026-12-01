@@ -2,12 +2,12 @@
 
 **Inicio:** 2026-10-05  
 **Proyecto destino:** `PatyIA/_experimental/ISS-AyudasCPIA` (docs `999-Adjuntos/010-Diagramas`)  
-**Kit:** `<iswc-component-diagram theme="insoft">`
+**Kit:** `<iswc-component-diagram theme="paradigm">`
 
 ## Objetivo
 
 Diagrama de componentes de servidores (API + apps ISW + DB + externos) con el
-theme InSoft **de componentes** (no el de ER): Poppins, cajas `#C1BFFF`,
+theme `paradigm` **de componentes** (no el de ER): Poppins, cajas `#C1BFFF`,
 agrupadores `#7ACFF4/#FFFFC1/#BCFFBB/#EAB6B0/#81FF81/#01C000`, O/C `#7ACFF4`.
 
 ## Fases
@@ -24,14 +24,14 @@ agrupadores `#7ACFF4/#FFFFC1/#BCFFBB/#EAB6B0/#81FF81/#01C000`, O/C `#7ACFF4`.
 - El render usa `src/vendor-distributions/client/tools` (vendor `dist/cdn/vendor-distributions/client/tools`, perfil client) + CDN **local**
   (`dist/cdn`). Playwright se inyecta; el lab solo arma payloads. Mismo
   contrato que puede consumir el ISS desde Deno/vendor.
-- Theme InSoft CD: `theme="insoft-cd"` (paleta CD + `invertAssembly`).
+- Theme CD: `theme="paradigm-cd"` (paleta CD + `invertAssembly`).
 - `@Azure` anida API + PG (`packages[].parent`).
 - EPs consolidados (`GET|PUT`, …) → una row; fondo transparente, borde blanco α.
-- InSoft: `-(`` expone / `-O` consume (`invertAssembly`); un `-(`` por expositor.
+- El estilo: `-(`` expone / `-O` consume (`invertAssembly`); un `-(`` por expositor.
 - Relleno de la O = `#7ACFF4` (expositor); aristas ortogonales oscuras (`#0F172A`).
 - `layout.allowDiagonal: false` — solo ortogonales.
 - Sin O/C huérfanos: solo interfaces cableadas.
-- Themes: `themes/insoft.json` (ER genérico) · `themes/insoft-cd.json` (componentes).
+- Themes: `themes/paradigm.json` (ER genérico) · `themes/paradigm-cd.json` (componentes).
 - SVG regenerados 2026-10-05: `out/componentes.svg`.
 
 ## Ajustes de kit tocados en este lab
@@ -39,7 +39,7 @@ agrupadores `#7ACFF4/#FFFFC1/#BCFFBB/#EAB6B0/#81FF81/#01C000`, O/C `#7ACFF4`.
 1. `component-diagram.ts` — theme, paletas, títulos sin bg, Poppins, O `#7ACFF4`.
 2. `component-spec.ts` — `allowDiagonal`, consolidate HTTP, prune ifaces, noTab rect.
 3. `component-pack.ts` — nesting parent/child; AABB en anidados (sin outline folder).
-4. `themes/insoft.json` — `component.*` + paletas api/db/openai/ds/r2/apps/azure.
+4. `themes/paradigm.json` — `component.*` + paletas api/db/openai/ds/r2/apps/azure.
 
 ## Cómo regenerar
 
@@ -58,7 +58,7 @@ import { createRequire } from 'node:module';
 import { renderDiagram, writeDiagramOutputs } from './vendor/iswc-tools/index.ts';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const r = await renderDiagram(
-  { scriptUrl: 'diagrams/component-diagram.min.mjs', payload, attrs: { theme: 'insoft-cd' } },
+  { scriptUrl: 'diagrams/component-diagram.min.mjs', payload, attrs: { theme: 'paradigm-cd' } },
   { chromium, serveRoot: pathToDistCdnParentOrKitRoot, timeoutMs: 900_000 },
 );
 await writeDiagramOutputs(r, 'out/componentes.svg');

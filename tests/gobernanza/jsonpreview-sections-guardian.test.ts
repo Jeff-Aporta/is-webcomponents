@@ -18,7 +18,8 @@
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { JsonPreview } from '../../src/previews/_kit/JsonPreview.js';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
@@ -26,8 +27,7 @@ import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/
 const { test, lista } = coleccionPruebas({ categoria: 'how' });
 
 
-const __filename = new URL(import.meta.url).pathname.replace(/^\//, '');
-const RAIZ = join(__filename, '..', '..', '..');
+const RAIZ = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
 
 test('JsonPreview preserva las sections del definition (runtime)', () => {
   const definition = {

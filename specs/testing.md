@@ -152,6 +152,25 @@ Un test nuevo se coloca en la suite que le corresponde y se registra en el runne
 (`tests/.audit/run.ts`). Los tests que dependen de un servidor lo dicen en su
 cabecera y usan `AbortSignal.timeout` para no colgarse.
 
+### S-T8.1 Sin Edge en la máquina: se saltan, no fallan
+
+El navegador del repo es **Edge headless** (`channel: 'msedge'`; lo vigila
+`tests/gobernanza/solo-edge.test.ts`). En una máquina sin Edge —un VPS Linux sin
+permisos para instalarlo— las pruebas de navegador no pueden ni arrancar. Eso es
+del entorno, no del código: si el gate las marcara en rojo, mediría el entorno y
+no el repositorio.
+
+| Qué | Cómo |
+|---|---|
+| Detección | el error de Playwright (`Chromium distribution 'msedge' is not found`) |
+| Qué hace el runner | la marca **saltada con el motivo** (`tests/.audit/run.ts`; el plugin, en `scripts/gate/test-health.mjs`) |
+| Qué ve el gate | `⚠ N prueba(s) de navegador saltadas: no hay Edge en esta maquina…` y `rojos=0` |
+| Con Edge instalado | nada cambia: se corren todas, con el mismo canal |
+
+El motivo queda escrito en el reporte (`.tmp/tests-reporte.json`, campo `saltada`),
+así que la salta nunca se confunde con una prueba verde: es visible en la salida
+del gate.
+
 ## Contratos
 
 | Pieza | Contrato |
@@ -171,6 +190,7 @@ cabecera y usan `AbortSignal.timeout` para no colgarse.
 | Gate completo | 🛑 0   🔴 0   🟡 0 | `deno task test:all` |
 | Estructura specs | mapa + links + citas tests | `tests/gobernanza/specs-sdd.test.ts` |
 | LLM contractual | secciones + guardianes en disco | `tests/gobernanza/llm-contract.test.ts` |
+| Demo de app con el armazón del kit | W-DEMO-01..04 en verde | `tests/gobernanza/demo-compartida.test.ts` |
 
 ## Guardianes recientes contra regresiones
 

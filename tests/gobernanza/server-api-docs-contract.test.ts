@@ -216,8 +216,8 @@ test('iswc-server-api-docs: hermanos .ts/.scss/.md/.json/.schemas.ts, ficha con 
 
 test('iswc-server-api-docs: se compone con piezas del kit sobre el layout documental (sin visor propio)', () => {
   const src = readFileSync(`${BASE}.ts`, 'utf8');
-  for (const tag of ['iswc-doc-layout', 'iswc-doc-index', 'iswc-code', 'iswc-pager', 'iswc-dialog', 'iswc-copy-button', 'iswc-input', 'iswc-sequence-diagram']) assert.ok(src.includes(`<${tag}`), `monta <${tag}>`);
-  assert.match(src, /data-theme="light"><iswc-sequence-diagram[^>]*diagram-style="iswc"/, 'los diagramas del visor van en estilo iswc (lienzo claro, como los adjuntos de docs)');
+  for (const tag of ['iswc-doc-layout', 'iswc-doc-index', 'iswc-code', 'iswc-pager', 'iswc-dialog', 'iswc-copy-button', 'iswc-input', 'iswd-sequence-diagram']) assert.ok(src.includes(`<${tag}`), `monta <${tag}>`);
+  assert.match(src, /data-theme="light"><iswd-sequence-diagram[^>]*diagram-style="paradigm"/, 'los diagramas del visor van en estilo paradigm (lienzo claro, como los adjuntos de docs)');
   assert.match(src, /<table class="tabla endpoints">/, 'la portada es la tabla de endpoints');
   assert.doesNotMatch(src, /iswc-md-render/, 'sin prosa documental: nada de markdown');
   assert.doesNotMatch(src, /isc-swagger|iswc-docs@|docs-viewer/, 'sin rastro del visor externo');

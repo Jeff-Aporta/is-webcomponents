@@ -9,4 +9,4 @@
  * cdn-install: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/is-cdn-install/SKILL.md
  * blob: https://github.com/Jeff-Aporta/is-webcomponents/blob/main/src/components/forms/date-field-core.js
  */
-import{a,b}from"../_chunks/chunk-AVA32RA7.mjs";import"../_chunks/chunk-2ZJPNDES.mjs";import"../_chunks/chunk-TPHMQPBF.mjs";import"../_chunks/chunk-CMZVHIC2.mjs";export{b as SectionField,a as sectionLayout};
+import{a,b}from"../_chunks/chunk-MAPOKESP.mjs";import"../_chunks/chunk-5M7SSUT4.mjs";import"../_chunks/chunk-GTH5CESO.mjs";import"../_chunks/chunk-CMZVHIC2.mjs";export{b as SectionField,a as sectionLayout};

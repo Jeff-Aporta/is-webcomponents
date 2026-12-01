@@ -33,6 +33,7 @@
     "test": "deno task build && deno run -A scripts/gate/test-health.mjs",
     "test:health": "deno run -A scripts/gate/test-health.mjs",
     "test:e2e": "deno run -A scripts/gate/e2e/run.ts",
+    "demo:verificar": "deno run -A src/vendor/iswc-base/tools/demo-compartida.ts",
     "test:all": "deno run -A scripts/gate/run-test-all.mjs",
     "test:all:halt": "deno run -A scripts/gate/run-test-all.mjs --halt",
     "sync:entregable": "deno run -A scripts/gate/sync-to-entregable.mjs"

@@ -1,6 +1,6 @@
 // labs/iss-ayudascpia-flujos/render.mjs
 // Renderiza los diagramas de flujo (actividad) del ISS-AyudasCPIA con el kit local (dist/cdn) y el
-// estilo InSoft. Cada payload de `payloads/` tiene el MISMO formato que el editable de
+// estilo `paradigm`. Cada payload de `payloads/` tiene el MISMO formato que el editable de
 // docs-experimental/diagramas del ISS: se copia tal cual cuando el diseño cierra. Las referencias
 // { path, query, actions } del payload se resuelven contra el editable.
 //

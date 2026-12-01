@@ -63,6 +63,10 @@ es la referencia que copian las apps existentes al re-pinear (F5b).
   en `<head>` frena los módulos que siguen). Sobre pin SHA todo es inmutable: sin `?v=`. Idempotente.
 - **Orden**: el `<script type="module">` del loader va ANTES del registrador (los módulos se ejecutan en orden de
   documento y el registrador necesita `globalThis.iswcLoader`).
+- **Sin cascadas**: el `import('./dist/cdn/js/kit-tags.min.mjs')` del arranque es un módulo de la app: si la página lo
+  precarga, ese `import()` no es un nivel de red. Se precarga poniendo `src/js/kit-tags.ts` en el `app` de la página
+  (`src/utils/build.ts`): el build lo mete en el build con splitting y emite su `modulepreload` en el bloque.
+  Igual con cualquier otro módulo que el HTML importe con `import()`.
 - `data-app-ready` es la marca común de «arranque terminado» (las pruebas e2e la esperan; `app.scss`
   oculta el body hasta entonces). El watchdog revela la página a los 6 s aunque algo falle.
 - Variante progresiva (apps grandes): revelar cuando el shell está **definido** (`await Promise.all(shell.map((t) =>
@@ -76,6 +80,26 @@ es la referencia que copian las apps existentes al re-pinear (F5b).
   consume por capas: el nucleo (`core/loader.min.mjs`) y, por cada tag que se use, su cierre y su CSS.
   Un host externo que quiera un solo `<script>` declara los tags que usa en su `deps.json` y deja que el
   loader los pida; el import map sigue siendo el mismo.
+
+## Enlaces cortos: el arranque los resuelve solo
+
+Si la app publica enlaces cortos (`sitio.com#u-<codigo>`: un link de pago, un acceso de un solo
+uso…), el arranque los resuelve: al cargar la app se detecta el fragmento, se pregunta al server
+de la app dónde está el destino y se lleva allí. Si el enlace ya no sirve (anulado, usado,
+caducado o inexistente) **no** redirige: se muestra el estado con `<iswc-empty-state>`.
+
+```ts
+import { initUrlCorta } from '@jeff-aporta/iswc-base/core/url-corta.min.mjs';
+
+initUrlCorta({ server: 'https://api.miapp.com/api' });   // o <html data-url-server="…">
+```
+
+- Es una llamada más en el arranque, al lado de `initApp`. No es un tag: no va en `KIT_TAGS`.
+- El server debe permitir la consulta desde el origen de la app (CORS) o estar en el mismo origen.
+- Si la app carga el kit por el loader, `<iswc-empty-state>` se pide solo; si no, llévalo en su
+  HTML (`KIT_TAGS`).
+- Los textos del estado se cambian con `textos: { anulado: { titulo, texto } }`.
+- Spec: [urls-cortas](../../../specs/urls-cortas/spec.md) del kit.
 
 ## Componentes: el molde del kit (`IswcElement`/`IswcReactive`) y la base `Componente`
 

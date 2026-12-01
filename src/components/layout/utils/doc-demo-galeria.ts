@@ -13,8 +13,12 @@
  * `manifest.json` es `[{ tag, file }]`, con `file` relativo al manifest. Cada `file` es la definición del componente:
  * el nav se agrupa por su `category` y el demo lo pinta `<iswc-preview-component>`. Un `props` en un bloque `demo` se
  * asigna a `target.props` al montar; sus `controls` los aplica `<iswc-playground>`. Lo que no cumple se avisa y no se lista.
+ *
+ * El manifest puede estar en OTRO origen (una app que publica el catálogo de otra, un plugin): se pasa su URL.
+ * Los tags de la app (los que no son `iswc-*`: `iswd-`, `paty-`…) los carga la propia galería: pide el tag del
+ * componente y los que aparecen en el markup de su demo, para que el playground se vea igual que en el kit.
  */
-import { collectIsTags, GALLERY_CHROME_TAGS } from '@jeff-aporta/iswc-base/cdn/collect-iswc-tags.js';
+import { collectCustomTags, collectIsTags, GALLERY_CHROME_TAGS } from '@jeff-aporta/iswc-base/cdn/collect-iswc-tags.js';
 import { montarAnatomia, resolverAnatomia } from '@jeff-aporta/iswc-base/previews/_kit/anatomia.js';
 import { codificarEstado, leerEstado, readPanelsCompactPref, writePanelsCompactPref } from './doc-demo-estado.js';
 import type { Definicion, HostPreview, Loader, Cajon, EstadoGaleria, OpcionesGaleria } from './doc-demo-galeria.schemas.js';
@@ -22,6 +26,9 @@ import type { Definicion, HostPreview, Loader, Cajon, EstadoGaleria, OpcionesGal
 
 
 const TAGS_PLAYGROUND = ['iswc-tab-group', 'iswc-playground', 'iswc-preview-controls', 'iswc-select', 'iswc-option', 'iswc-input', 'iswc-details'];
+
+/** Espera máxima a que el loader conozca un tag (el registrador de la app puede ir detrás). */
+const MS_ESPERA_TAG = 3000;
 
 /** Mismo `?s=` que la galería del kit: un enlace conserva el componente abierto. */
 function guardarEstado(cambio: EstadoGaleria): void {
@@ -51,12 +58,68 @@ async function leerDefiniciones(manifest: string | URL): Promise<Definicion[]> {
 /** Tags del kit que pinta el demo, sin los que el loader no resuelve (rechazarlos tumbaría toda la carga). */
 function tagsDe(def: Definicion, L: Loader): string[] {
   const conControles = def.sections.some((s) => s.blocks?.some((b) => b.target && b.controls?.length));
-  const tags = [...GALLERY_CHROME_TAGS, ...collectIsTags(def), ...(conControles ? TAGS_PLAYGROUND : [])];
-  return [...new Set<string>(tags)].filter((t) => L.catalog?.tags?.[t] || L.catalog?.categories?.[L.catalog?.aliases?.[t] ?? t]);
+  const tags = [
+    ...GALLERY_CHROME_TAGS,
+    ...collectIsTags(def),
+    ...collectCustomTags(def),
+    // El propio componente de la demo: sin él, el playground se ve vacío.
+    def.tag,
+    ...(conControles ? TAGS_PLAYGROUND : []),
+  ];
+  return [...new Set<string>(tags)].filter((t) => sabeResolver(L, t));
+}
+
+/**
+ * ¿El loader sabe traer este tag? Del kit (catálogo), de la app (`registerApp`) o de un plugin.
+ * Un tag desconocido NO se pide: el loader lanza si le piden algo que no conoce, y con él se cae
+ * toda la carga (y con ella, la demo entera).
+ */
+function sabeResolver(L: Loader, tag: string): boolean {
+  if (!tag) return false;
+  if (L.catalog?.tags?.[tag]) return true;
+  const alias = L.catalog?.aliases?.[tag] ?? tag;
+  if (L.catalog?.categories?.[alias]) return true;
+  if (L.getAppComponents?.()?.[tag]) return true;
+  for (const p of L.getPlugins?.() ?? []) {
+    if (p.tags?.includes(tag)) return true;
+  }
+  return false;
+}
+
+/**
+ * Espera a que el loader conozca el tag. El registrador de la app (`<prefijo>Loader.min.mjs`) y la
+ * galería son dos módulos: si el registro llega después, el componente aún no se puede pedir.
+ */
+async function esperarTag(L: Loader, tag: string, ms = MS_ESPERA_TAG): Promise<boolean> {
+  if (sabeResolver(L, tag)) return true;
+  const t0 = Date.now();
+  while (Date.now() - t0 < ms) {
+    await new Promise((r) => setTimeout(r, 100));
+    if (sabeResolver(L, tag)) return true;
+  }
+  console.warn(`[galería] el loader no conoce <${tag}> (¿falta registrarlo con registerApp?)`);
+  return false;
+}
+
+/** Carga los tags del demo. Si el lote falla, va tag a tag: un tag raro no tumba la demo. */
+async function cargarTags(L: Loader, tags: string[]): Promise<void> {
+  if (!tags.length) return;
+  try {
+    await L.load(...tags);
+  } catch (err) {
+    console.warn('[galería] la carga conjunta falló; se carga tag a tag', err);
+    for (const tag of tags) {
+      try {
+        await L.load(tag);
+      } catch (e) {
+        console.warn(`[galería] no se pudo cargar <${tag}>`, e);
+      }
+    }
+  }
 }
 
 /** Vuelca el shell como SPA: nav por categorías y selección en `?s=`; tema y paleta los pone el propio shell. */
-export async function montarGaleria({ manifest, categorias = {} }: OpcionesGaleria): Promise<void> {
+export async function montarGaleria({ manifest, categorias = {}, prefijo }: OpcionesGaleria): Promise<void> {
   const L = (globalThis as unknown as { iswcLoader: Loader }).iswcLoader;
   await customElements.whenDefined('iswc-doc-demo');
   const shell = document.querySelector('iswc-doc-demo') as HTMLElement & { whenReady(): Promise<unknown> };
@@ -76,9 +139,16 @@ export async function montarGaleria({ manifest, categorias = {} }: OpcionesGaler
   document.getElementById('fullscreenBtn')?.toggleAttribute('hidden', true);
 
   const defs = await leerDefiniciones(manifest);
+  const enElNav = prefijo ? defs.filter((d) => d.tag.startsWith(prefijo)) : defs;
   const seleccionar = async (def: Definicion): Promise<void> => {
     (document.getElementById('navDrawer') as Cajon | null)?.hide?.();
-    await L.load(...tagsDe(def, L));
+    // El componente de la demo y sus ayudantes: sin esperarlos, el playground sale vacío.
+    await esperarTag(L, def.tag);
+    await cargarTags(L, tagsDe(def, L));
+    await Promise.race([
+      customElements.whenDefined(def.tag),
+      new Promise<void>((r) => setTimeout(() => r(), 1000)),
+    ]);
     if (Object.prototype.hasOwnProperty.call(host, 'preview')) Reflect.deleteProperty(host, 'preview');
     host.preview = {
       definition: def,
@@ -100,7 +170,7 @@ export async function montarGaleria({ manifest, categorias = {} }: OpcionesGaler
   };
 
   const grupos = new Map<string, Definicion[]>();
-  for (const def of defs) grupos.set(def.category ?? '', [...(grupos.get(def.category ?? '') ?? []), def]);
+  for (const def of enElNav) grupos.set(def.category ?? '', [...(grupos.get(def.category ?? '') ?? []), def]);
   const conocidas = Object.keys(categorias).filter((c) => grupos.has(c));
   const resto = [...grupos.keys()].filter((c) => !conocidas.includes(c)).sort((a, b) => a.localeCompare(b, 'es'));
   for (const categoria of [...conocidas, ...resto]) {
@@ -134,7 +204,7 @@ export async function montarGaleria({ manifest, categorias = {} }: OpcionesGaler
 
   montarCompacto(nav);
   const pedido = leerEstado<EstadoGaleria>()?.component;
-  const inicial = defs.find((d) => d.tag === pedido) ?? defs[0];
+  const inicial = enElNav.find((d) => d.tag === pedido) ?? enElNav[0];
   if (inicial) await seleccionar(inicial);
   document.documentElement.setAttribute('data-app-ready', '');
 }

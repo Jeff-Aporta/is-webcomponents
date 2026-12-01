@@ -30,7 +30,8 @@ const opts = {
     { archivo: 'index.html', kit: [...SHELL_CRITICO], app: [...tagsArranque(), MODULO_ARRANQUE] },
     { archivo: 'view/hola/index.html', ...hola },
     { archivo: 'view/hola/demo/index.html', ...hola },
-    { archivo: 'view/demo/index.html', kit: [...KIT_TAGS], app: ['view/demo/components/__PREFIJO__-galeria.ts', MODULO_ARRANQUE] },
+    // La demo: el shell compartido del kit (`iswc-doc-demo`) + el catálogo de la app.
+    { archivo: 'view/demo/index.html', kit: ['iswc-doc-demo', ...KIT_TAGS], app: ['view/demo/components/__PREFIJO__-galeria.ts', MODULO_ARRANQUE] },
   ],
 };
 await construirApp(opts);

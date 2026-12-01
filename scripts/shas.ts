@@ -1,4 +1,4 @@
-// @contexto INDICE.md · src/cdn/loader.md
+// @contexto INDICE.md · scripts/README.md
 /**
  * shas.ts — SHA de HEAD del kit y de cada app plugin registrada, frente a los pines que usan los consumidores.
  *

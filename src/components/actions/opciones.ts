@@ -13,7 +13,7 @@ import {
 import { bloquearScroll } from '@jeff-aporta/iswc-base/components/layout/utils/scroll-lock.js';
 import type { Placement } from '@jeff-aporta/iswc-base/core/schemas/position.schemas.js';
 import css from 'iswc:css';
-import type { OpcionesEventos } from './schemas/opciones.schemas.js';
+import type { ModoOpciones, OpcionOpciones, OpcionesConfirmar, OpcionesEventos } from './schemas/opciones.schemas.js';
 
 registrarTerminos('es', { opciones: 'Opciones', confirmar: 'Confirmar' });
 
@@ -49,7 +49,7 @@ registrarTerminos('es', { opciones: 'Opciones', confirmar: 'Confirmar' });
  *   tono              string  — tono del boton de aceptar: neutro | marca | exito | aviso |
  *                     peligro | info (y sus alias en ingles). Defecto: neutro.
  *   value             string  — valor de la opcion elegida.
- *   placement         top | bottom | start | end | … (defecto 'bottom-start'): donde se abre el dropdown.
+ *   placement         top | top-start | top-end | bottom | bottom-start | bottom-end | left | left-start | left-end | right | right-start | right-end | auto (defecto 'bottom-start'): donde se abre el dropdown.
  *   no-backdrop       boolean — SIN velo (solo en modal y drawer).
  *
  * Propiedades
@@ -100,29 +100,6 @@ const TONO_CANONICO: Record<string, string> = {
   success: 'success',
   warning: 'warning',
   danger: 'danger',
-};
-
-/** Modos de presentación del panel. */
-export type ModoOpciones = (typeof MODOS)[number];
-
-/** Una opción del panel. */
-export type OpcionOpciones = {
-  value: string;
-  label?: string;
-  icon?: string;
-  tono?: string;
-  disabled?: boolean;
-  selected?: boolean;
-};
-
-/** Opciones de la confirmación (`confirmar`). */
-export type OpcionesConfirmar = {
-  titulo?: string;
-  mensaje?: string;
-  aceptar?: string;
-  cancelar?: string;
-  tono?: string;
-  modo?: ModoOpciones;
 };
 
 /**

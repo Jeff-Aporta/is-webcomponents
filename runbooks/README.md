@@ -1,0 +1,23 @@
+# runbooks — tareas aprendidas de este repo
+
+Runbooks = encargos repetibles ya resueltos, escritos para que **cualquier modelo** los ejecute igual
+(estándar de agentes, `specs/estandar-agentes.md` §5). Cada uno: pasos numerados, un script por acción,
+verificación explícita, qué hacer si falla, rutas PC/VPS e informe de formato fijo.
+
+| Runbook | Cuándo usarlo | Scripts |
+| --- | --- | --- |
+| [`gate-verde-iswc-base.md`](gate-verde-iswc-base.md) | El gate del kit sale rojo: **W54** marca `type`/`interface` top-level en `src/`, la **demo compartida** no se arma (W-DEMO-01/02), **W-HERM-01** encuentra una ruta local en lo versionado o el **cooldown** esconde un rojo. También resuelve el `localStorage` de Deno cuando su caché no es escribible. | [`scripts/gate-verde-iswc-base/w54.mjs`](scripts/gate-verde-iswc-base/w54.mjs) · [`scripts/gate-verde-iswc-base/demo-compartida.mjs`](scripts/gate-verde-iswc-base/demo-compartida.mjs) · [`scripts/gate-verde-iswc-base/hermeticidad.mjs`](scripts/gate-verde-iswc-base/hermeticidad.mjs) · [`scripts/gate-verde-iswc-base/cooldown.mjs`](scripts/gate-verde-iswc-base/cooldown.mjs) · [`scripts/gate-verde-iswc-base/deno-dir.mjs`](scripts/gate-verde-iswc-base/deno-dir.mjs) |
+
+## Reglas de todos los runbooks
+
+- Un script por acción, con salida JSON y códigos `0 ok / 1 error / 2 datos inválidos`.
+- Cada paso dice cómo se **verifica** y **qué hacer si falla**.
+- Rutas por equipo (PC / VPS) en una tabla.
+- Informe final con formato fijo y la última línea `[[ENCARGO TERMINADO]]`.
+- Limpieza al terminar: los temporales se borran; nunca se abren ventanas, el explorador ni carpetas.
+
+## Nota sobre la ubicación
+
+Este runbook vive en el repo del kit (`iswc-base/runbooks/`), como permite el estándar
+(`specs/estandar-agentes.md` §5: "si el proceso es de un repo de app, en `<repo>/runbooks/` y el perfil lo
+enlaza"). El perfil `dsh-iswc` lo enlaza desde `perfiles/dsh-iswc/runbooks/`.

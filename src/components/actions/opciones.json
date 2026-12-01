@@ -57,7 +57,7 @@
               "control": "select",
               "prop": "attr:placement",
               "label": "placement",
-              "options": ["bottom-start", "bottom-end", "top-start", "top-end", "start", "end"],
+              "options": ["top", "top-start", "top-end", "bottom", "bottom-start", "bottom-end", "left", "left-start", "left-end", "right", "right-start", "right-end", "auto"],
               "default": "bottom-start"
             },
             {
@@ -75,44 +75,10 @@
       "lede": "Sin opciones, el panel es una confirmación: título, mensaje y los botones de aceptar y cancelar. Nunca se presenta como desplegable.",
       "blocks": [
         {
-          "kind": "demo",
+          "kind": "html",
           "html": [
             "<iswc-button id=\"pg-confirmar-trigger\">Eliminar documento</iswc-button>",
             "<iswc-opciones id=\"pg-confirmar\" for=\"pg-confirmar-trigger\" titulo=\"¿Eliminar el documento?\" mensaje=\"Esta acción no se puede deshacer.\" aceptar=\"Sí, eliminar\" cancelar=\"Cancelar\" tono=\"peligro\"></iswc-opciones>"
-          ],
-          "target": "#pg-confirmar",
-          "controls": [
-            {
-              "control": "text",
-              "prop": "attr:titulo",
-              "label": "titulo",
-              "default": "¿Eliminar el documento?"
-            },
-            {
-              "control": "text",
-              "prop": "attr:mensaje",
-              "label": "mensaje",
-              "default": "Esta acción no se puede deshacer."
-            },
-            {
-              "control": "text",
-              "prop": "attr:aceptar",
-              "label": "aceptar",
-              "default": "Sí, eliminar"
-            },
-            {
-              "control": "text",
-              "prop": "attr:cancelar",
-              "label": "cancelar",
-              "default": "Cancelar"
-            },
-            {
-              "control": "select",
-              "prop": "attr:tono",
-              "label": "tono",
-              "options": ["neutro", "marca", "exito", "aviso", "peligro", "info"],
-              "default": "peligro"
-            }
           ]
         },
         {
@@ -158,7 +124,7 @@
       "lede": "En modal y drawer el host gestiona <code>data-state</code> (opening → open → closing). Sin este atributo el host está oculto (<code>visibility: hidden</code>), evitando que intercepte eventos. El backdrop usa tokens <code>--iswc-opciones-backdrop-color</code> y <code>--iswc-opciones-backdrop-blur</code> y se desactiva con <code>no-backdrop</code>.",
       "blocks": [
         {
-          "kind": "demo",
+          "kind": "html",
           "html": [
             "<iswc-button id=\"pg-modal-trigger\">Abrir modal</iswc-button>",
             "<iswc-opciones id=\"pg-modal\" for=\"pg-modal-trigger\" modo=\"modal\" label=\"Opciones modal\">",
@@ -171,14 +137,6 @@
             "  <iswc-opcion value=\"a\">Opción A</iswc-opcion>",
             "  <iswc-opcion value=\"b\">Opción B</iswc-opcion>",
             "</iswc-opciones>"
-          ],
-          "target": "#pg-modal",
-          "controls": [
-            {
-              "control": "boolean",
-              "prop": "attr:no-backdrop",
-              "label": "no-backdrop (ambos)"
-            }
           ]
         }
       ]

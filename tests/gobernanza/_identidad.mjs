@@ -37,6 +37,23 @@ export function sinCarpetasLabs(texto) {
   return texto.replace(CARPETAS_LABS, 'labs/<lab>');
 }
 
+/**
+ * Ficheros que SÍ pueden nombrar la marca vieja: documentan el ALIAS deprecado del
+ * estilo de diagrama (el nombre viejo del estilo → `paradigm`). Son los únicos sitios
+ * donde se escribe a propósito; en cualquier otro, la marca vieja no aparece.
+ *
+ * La marca se escribe aquí con trozos (arriba), como en el resto del fichero: este
+ * archivo se escanea a sí mismo.
+ */
+export const EXCEPTO_MARCA_VIEJA = new Set([
+  'specs/diagramas/spec.md',
+  'specs/lessons.md',
+  'skills/iswc-diagramas-enriquecidos/SKILL.md',
+  'skills/iswc-base/SKILL.md',
+  'src/cdn/loader.md',
+  'tests/gobernanza/nombre-estilo-diagrama.test.ts',
+]);
+
 /** ¿El texto trae alguna marca que el kit ya no tiene? (sin contar las rutas a labs) */
 export function traeMarcaVieja(texto) {
   return MARCA_VIEJA.test(sinCarpetasLabs(texto));

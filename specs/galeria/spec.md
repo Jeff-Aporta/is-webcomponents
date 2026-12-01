@@ -1,4 +1,4 @@
-﻿# Spec — Galería y previews
+# Spec — Galería y previews
 
 Shell de demostración, estado en URL y previews controlados por JSON.
 
@@ -36,6 +36,42 @@ La galería (`index.html` + `src/previews/`) es el laboratorio visual del kit. C
 - `setHostPreview`: borrar own-property `.preview` antes de asignar al CE.
 - Dev server oficial: `deno run -A --no-check scripts/serve.mjs` (puerto 8391, `Cache-Control: no-store`).
 
+## S-G5 Demo compartida de las apps (el armazón es del kit)
+
+Decisión del autor (2026-11-30): **la demo de referencia es la del kit** (`index.html`). Toda app ISWC
+forma su demo **exactamente igual**: el mismo shell `<iswc-doc-demo>`, el mismo layout, la misma
+navegación, el mismo playground `iswc-preview/v1`, el mismo tema y las mismas paletas. **Solo cambia
+el catálogo de componentes de la app.** Nada de UI propia reinventada.
+
+- **Shell**: `<iswc-doc-demo>` (`src/components/layout/doc-demo.ts`); el catálogo va en `#shellNav` y la
+  demo en `#previewHost`.
+- **Galería compartida**: `montarGaleria` (`src/components/layout/utils/doc-demo-galeria.ts`) y su
+  entrada única `montarDemoCompartida` (`…/utils/demo-compartida.ts`, publicada en
+  `dist/cdn/preview/demo-compartida.min.mjs`): host + galería + precarga de los tags de la app.
+- **Catálogo**: `view/demo/manifest.json` = `[{ tag, file }]`; `file` es la definición `iswc-preview/v1`
+  del componente, relativa al manifiesto (admite `?v=<hash>`). El manifiesto puede estar en **otro
+  origen** (el catálogo de otra app o de un plugin).
+- **Tags de la app**: la galería pide al loader el tag del propio componente (`def.tag`) y los que
+  aparecen en el markup de su demo, **sea cual sea su prefijo** (`iswd-`, `paty-`, …): sin eso, el
+  playground de un componente de la app saldría sin definir.
+- **Sin UI propia**: la app no pinta nav, layout ni playground. Un módulo local en `view/demo/components/`
+  solo puede ser el **puente** al módulo del kit.
+
+### Guardián
+
+`src/vendor-distributions/shared/tools/demo-compartida.ts` (lo vendorizan las apps):
+
+| Requisito | Qué mira |
+| --- | --- |
+| **W-DEMO-01** | la demo se monta con el armazón compartido (`<iswc-doc-demo>` + `doc-demo-galeria`/`demo-compartida`); una galería propia es un fallo |
+| **W-DEMO-02** | el catálogo existe y es `[{ tag, file }]` |
+| **W-DEMO-03** | todo componente registrado (`APP_TAGS` + `VIEW_TAGS`) está en el catálogo |
+| **W-DEMO-04** | cada entrada apunta a su definición `iswc-preview/v1`, del mismo tag, con ≥1 bloque `demo` |
+
+- En la app: `tests/vistas/demo-compartida.test.ts` (gate) y `deno run -A src/vendor/iswc-base/tools/demo-compartida.ts`.
+- En el kit: `tests/gobernanza/demo-compartida.test.ts` (además exige que la plantilla lo pase).
+- Doc del COMO: `skills/iswc-foundation/references/17-demo-compartida.md`.
+
 ## Contratos
 
 | Pieza | Contrato |
@@ -55,3 +91,4 @@ La galería (`index.html` + `src/previews/`) es el laboratorio visual del kit. C
 | Solo `?s=` en nav | sin query huérfanos | `tests/gobernanza/url-nav.test.ts` |
 | Boot sin FOUC crítico | shell + deps ordenadas | `tests/componentes/gallery-boot.test.ts` |
 | Invariantes UX galería | tabs, meta, fuentes | `tests/gobernanza/ux-gallery-invariants.test.ts` |
+| Demo de app con el armazón del kit | W-DEMO-01..04 en verde | `tests/gobernanza/demo-compartida.test.ts` |

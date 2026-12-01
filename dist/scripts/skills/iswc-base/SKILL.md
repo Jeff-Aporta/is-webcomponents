@@ -92,7 +92,7 @@ App de referencia: apps consumidoras vanilla (`tk-*` sobre `iswc-*`), por ejempl
 ## Regla de reuso
 
 **Nada se reimplementa si el kit ya lo resuelve.** Antes de escribir HTML, CSS o JS
-propio para botones, formularios, tablas, charts, toasts, diálogos, iconos, layouts o diagramas:
+propio para botones, formularios, tablas, charts, toasts, diálogos, iconos o layouts (los diagramas son del plugin `iswd-`):
 
 1. Clasificar la intención (categoría).
 2. Buscar el tag en el catálogo de esta skill.
@@ -142,20 +142,60 @@ apps lo hace `tests/vistas/contrato-componentes.test.ts`. Los contratos por carp
 **Un campo nuevo se compone sobre `<iswc-input>`** (así están `iswc-masked-input` e `iswc-mention`):
 reenvía `label`, `hint`, `error`, `variant`… y solo añade su comportamiento propio.
 
-## Diagramas por enlace
+## Diagramas (plugin `iswd-`)
 
-Cada diagrama tiene visor y editor como app, con el mismo parámetro.
+Los diagramas **no son del kit**: viven en el repo [`Jeff-Aporta/iswc-diagrams`](https://github.com/Jeff-Aporta/iswc-diagrams) con el prefijo `iswd-` y se cargan como **plugin**, fijados por SHA (el SHA vive en `demos/diagramas/_plugin.js`; `deno task shas` dice cuál es el último).
 
-| Modo | Página |
-| --- | --- |
-| Solo vista | `demos/diagramas/app/view.html?kind=<kind>&json=<base64url>` |
-| Edición | `demos/diagramas/app/edit.html?kind=<kind>&json=<base64url>` |
+```js
+await iswcLoader.loadPlugin({
+  app: 'diagrams',
+  repo: 'Jeff-Aporta/iswc-diagrams',
+  sha: '<SHA de 40 hex>',
+  prefijo: 'iswd-',
+  tags: ['iswd-flowchart'],
+});
+```
 
-`kind` es uno de: `flowchart`, `sequence`, `class`, `state`, `er`, `block`, `component`, `mindmap`, `gantt`, `timeline`, `org-chart`, `sankey`, `quadrant`, `venn`, `usecase`, `swimlane`, `journey`.
+Cada diagrama tiene visor y editor como app del plugin, con el mismo parámetro (`?kind=<kind>&json=<base64url>`): `kind` es `flowchart`, `sequence`, `class`, `state`, `er`, `block`, `component`, `mindmap`, `gantt`, `timeline`, `org-chart`, `sankey`, `quadrant`, `venn`, `usecase`, `swimlane` o `journey`; `json` es el documento completo en base64url.
 
-`json` es el documento completo del diagrama en base64url. Se lee al abrir. Editar no reescribe la dirección: **Compartir** copia un enlace nuevo con el JSON resultante, y **Recuperar JSON** devuelve el documento actual. El editor visual dedicado hoy es `<iswc-er-editor>`; el resto se edita con el JSON en vivo sobre el visor del mismo `kind`.
+El estilo visual de los diagramas se llama **`paradigm`** (el de Visual Paradigm): `diagram-style="paradigm"`, o el atributo heredado `theme="paradigm"`. El nombre viejo `insoft` sigue valiendo por alias, pero avisa: está deprecado y se retira en la próxima mayor.
 
-Guía: [`diagram-studio.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/diagrams/utils/diagram-studio.md).
+Galería del plugin: <https://jeff-aporta.github.io/iswc-diagrams/view/demo/>.
+
+## Apps externas por usuario + repo + SHA (`cargarPlugin`)
+
+Cualquier app de foundation (que publica `dist/cdn/plugin.json`) se consume sin saber nada de su estructura: las rutas son fijas y solo cambia el SHA.
+
+```js
+const crm = await iswcLoader.cargarPlugin({
+  usuario: 'Jeff-Aporta', repo: 'crm', sha: '<SHA de 40 hex>',   // nunca main, rama ni SHA corto
+  tipo: 'todo',                 // 'componentes' | 'paletas' | 'herramientas' | 'todo'
+  paletaDefecto: 'peligro-1',   // opcional; solo manda si el usuario no eligió otra
+  // ruta: 'front-crm/dist/cdn/',  // opcional; monorepo (por defecto 'dist/cdn/')
+});
+// manifiesto  https://cdn.jsdelivr.net/gh/<usuario>/<repo>@<sha>/dist/cdn/plugin.json
+// paletas     …/dist/cdn/palettes/<nombre>.json   → quedan en <iswc-palette-selector>
+```
+
+Caché por SHA, manifiesto validado con Zod (error con el campo que falla). Paletas: `fijarPaletaDefecto(v)` y `cambiarPaleta(v)` de `styles/palette-registry.js`. Publicar el manifiesto y las paletas desde una app: [`iswc-foundation` ref. 15 §3.1–3.2](../iswc-foundation/references/15-spa-y-paginas-sueltas.md). Contrato completo: `src/cdn/loader.md` § «Plugins externos».
+
+**Para arrancar igual que el kit**, el plugin publica su manifiesto con `deps` (el cierre de cada tag), `chunks` (los
+`_chunks/` completos) y `hashes` (hash de contenido del registrador, de cada entrada, de cada chunk y de cada paleta).
+Con eso el loader precarga el cierre del plugin en paralelo con su loader (sin cascadas), pide las paletas y las
+herramientas en paralelo y usa la caché inmutable del SHA (`cache-first`: nunca revalida). Sin `deps`/`chunks` el cierre
+se descubre tag a tag; sin `hashes` la caché del consumidor no puede invalidarse. Detalle del contrato:
+`src/cdn/loader.md` § «CONTRATO de rendimiento».
+
+**Forma declarativa** (la misma carga, sin JS): el HTML declara el plugin y el loader lo carga al arrancar.
+
+```html
+<script type="application/json" data-iswc-plugin>
+{ "usuario": "Jeff-Aporta", "repo": "crm", "sha": "<SHA de 40 hex>", "tipo": "todo" }
+</script>
+```
+
+El bloque admite un objeto o una lista (varias apps). `iswcLoader.cargarDeclarativos()` devuelve `{ cargados, errores }`;
+una entrada rota no tumba la página.
 
 ## Bootstrap CDN (apps consumidoras)
 
@@ -243,7 +283,7 @@ Base raw: `https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/s
 - Iconos: `<iswc-icon icon="familia:icono">` (por ejemplo `mdi:check`).
 - Formularios: form-associated del kit. No envolver `<input>` nativos si existe `iswc-input`.
 - Overlays posicionados: `<iswc-popover>` / `<iswc-tooltip>`. No reinventar floating UI ni usar `iswc-popup`.
-- Charts y diagramas: payloads declarativos de la guía del módulo. Para abrir uno ya armado, la app `?json=`.
+- Charts: payloads declarativos de la guía del módulo. Los diagramas no son del kit: son del plugin `iswd-` (ver «Diagramas» más abajo).
 - Listeners en `document` o `window`: solo en `connectedCallback`, y quitarlos en `disconnectedCallback`.
 - Estados por atributo del host en CSS propio: `:host([attr])` en el nivel superior (nunca `&[attr]` dentro de `:host { }`).
 
@@ -304,8 +344,8 @@ Detalle operativo: [`tools/runtime.md`](tools/runtime.md).
 | --- | --- | --- | --- |
 | `iswcLoader` | `core/loader.min.mjs` | Entry CDN: loadCSS*, load/ensure/has, pin, configure, espejos jsDelivr -> githack -> Pages, sheets, registerApp, SHA quemado. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/cdn/loader.md) |
 | `IswcUi / Ui` | `helpers/ui.min.mjs` | html, adoptCss, define, css, el: primitivas de apps dominio. No es CE. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/helpers/ui.md) |
-| `mdToHtml` | `helpers/md-lite.min.mjs` | Markdown -> HTML sin npm; fences codigo e iswc-* (diagramas). | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/helpers/utils/md-lite.md) |
-| `resolveIswcFenceTag` | `helpers/md-iswc-fences.min.mjs` | Lang fence iswc-* -> tag de diagrama (flowchart, er, sequence, ...). | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/helpers/utils/md-iswc-fences.md) |
+| `mdToHtml` | `helpers/md-lite.min.mjs` | Markdown -> HTML sin npm; fences codigo e iswc-* (y los diagramas del plugin `iswd-`). | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/helpers/utils/md-lite.md) |
+| `resolveIswcFenceTag` | `helpers/md-iswc-fences.min.mjs` | Lang fence iswc-<kind> -> tag del diagrama del plugin (iswd-flowchart, iswd-er-diagram, ...). | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/helpers/utils/md-iswc-fences.md) |
 | `hydrateMdEmbeds` | `helpers/md-hydrate.min.mjs` | Carga perezosa de los iswc-* que pusieron los renders por defecto del markdown. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/helpers/utils/md-hydrate.md) |
 | `md-editor-api` | `helpers/md-editor-api.min.mjs` | CRUD/normalizacion para iswc-md-editor (endpoints, fieldMap, token). | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/helpers/utils/md-editor-api.md) |
 | `IswcResponseCache` | `helpers/response-cache.min.mjs` | SWR IndexedDB: vivo/leer/guardar/invalidar; no bloquea el pintado. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/helpers/utils/response-cache.md) |
@@ -314,6 +354,7 @@ Detalle operativo: [`tools/runtime.md`](tools/runtime.md).
 | `ai/vector-local` | `lib/ai/vector-local.min.mjs` | vectorLocal, cargarCorpus, ordenarPorSentido: buscar por significado con el modelo multilingüe; null si no está. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/ai/ai.md) |
 | `ai/orden` | `lib/ai/orden.min.mjs` | ordenarAplanado: exactas primero, luego embeddings y léxico tolerante. Puro. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/ai/ai.md) |
 | `ai/aplanado` | `lib/ai/aplanado.min.mjs` | Reducción de vectores: aplanar, abrirCorpus, empacar; ajustar (PCA/LDA) en aplanado-ajuste para el build. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/ai/ai.md) |
+| `url-corta` | `core/url-corta.min.mjs` | initUrlCorta, detectarUrlCorta, resolverUrlCorta: al abrir la app con un enlace corto (#u-<codigo>), pregunta al server de la app y lleva al destino; si no sirve, muestra el estado con <iswc-empty-state>. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/specs/urls-cortas/spec.md) |
 | `sync-pins` | `scripts/sync-pins.mjs (repo)` | Tras commit del kit: propaga SHA a kit-pin / ISS / PIN (deno task sync:pins). | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/scripts/sync-pins.mjs) |
 
 <!-- apis:fin -->
@@ -382,6 +423,8 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | `<iswc-check-icon-button>` | Acciones, selección de comandos y menús interactivos. | [actions/check-icon-button.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/actions/check-icon-button.md) |
 | `<iswc-dropdown>` | actions/dropdown.md | [actions/dropdown.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/actions/dropdown.md) |
 | `<iswc-dropdown-item>` | actions/dropdown-item.md | [actions/dropdown-item.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/actions/dropdown-item.md) |
+| `<iswc-opciones>` | Panel de opciones o de confirmación que se adapta a la pantalla: hoja inferior en móvil, desplegable anclado al disparador o modal centrado en escritorio. | [actions/opciones.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/actions/opciones.md) |
+| `<iswc-opcion>` | Declaración de una opción del panel de <iswc-opciones>: valor, etiqueta, icono, tono y estado deshabilitado. | [actions/opcion.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/actions/opcion.md) |
 | `<iswc-fab>` | Acciones, selección de comandos y menús interactivos. | [actions/fab.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/actions/fab.md) |
 | `<iswc-context-menu>` | Acciones, selección de comandos y menús interactivos. | [actions/context-menu.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/actions/context-menu.md) |
 | `<iswc-speed-dial>` | Acciones, selección de comandos y menús interactivos. | [actions/speed-dial.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/actions/speed-dial.md) |
@@ -464,7 +507,7 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | --- | --- | --- |
 | `<iswc-popover>` | Formato, observación y posicionamiento reutilizable sobre APIs nativas. | [helpers/popover.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/helpers/popover.md) |
 | `<iswc-ui>` | Primitivas de render para apps consumidoras del kit. | [helpers/ui.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/helpers/ui.md) |
-| `<iswc-lightbox>` | Relaciones, flujos, estados, estructura o tiempo desde payloads declarativos. | [diagrams/lightbox.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/diagrams/lightbox.md) |
+| `<iswc-lightbox>` | Relaciones, flujos, estados, estructura o tiempo desde payloads declarativos. | [helpers/lightbox.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/helpers/lightbox.md) |
 | `<iswc-relative-time>` | Formato, observación y posicionamiento reutilizable sobre APIs nativas. | [helpers/relative-time.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/helpers/relative-time.md) |
 | `<iswc-format>` | Web Component genérico de formateo con Intl. | [helpers/format.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/helpers/format.md) |
 | `<iswc-observer>` | Web Component genérico que envuelve IntersectionObserver, MutationObserver y ResizeObserver vía type. | [helpers/observer.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/helpers/observer.md) |
@@ -589,32 +632,6 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | `<iswc-heatmap>` | Cuando hay que comparar una magnitud sobre dos dimensiones categóricas al | [data-viz/heatmap.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/data-viz/heatmap.md) |
 | `<iswc-maps>` | - Ubicar puntos propios sobre un lienzo ligero: sucursales, bodegas, | [data-viz/maps.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/data-viz/maps.md) |
 | `<iswc-map-marker>` | Marcador de <iswc-maps>. | [data-viz/map-marker.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/data-viz/map-marker.md) |
-
-### diagrams
-
-| Tag | Resumen | Guía |
-| --- | --- | --- |
-| `<iswc-flowchart>` | Relaciones, flujos, estados, estructura o tiempo desde payloads declarativos. | [diagrams/flowchart.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/diagrams/flowchart.md) |
-| `<iswc-sequence-diagram>` | Relaciones, flujos, estados, estructura o tiempo desde payloads declarativos. | [diagrams/sequence-diagram.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/diagrams/sequence-diagram.md) |
-| `<iswc-diagram-lightbox>` | Relaciones, flujos, estados, estructura o tiempo desde payloads declarativos. | [diagrams/diagram-lightbox.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/diagrams/diagram-lightbox.md) |
-| `<iswc-class-diagram>` | Relaciones, flujos, estados, estructura o tiempo desde payloads declarativos. | [diagrams/class-diagram.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/diagrams/class-diagram.md) |
-| `<iswc-state-diagram>` | Relaciones, flujos, estados, estructura o tiempo desde payloads declarativos. | [diagrams/state-diagram.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/diagrams/state-diagram.md) |
-| `<iswc-er-diagram>` | Relaciones, flujos, estados, estructura o tiempo desde payloads declarativos. | [diagrams/er-diagram.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/diagrams/er-diagram.md) |
-| `<iswc-er-editor>` | Editor visual del diagrama entidad-relación. | [diagrams/er-editor.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/diagrams/er-editor.md) |
-| `<iswc-diagram-view-app>` | Página que abre cualquier diagrama por enlace, sin editarlo: demos/diagramas/app/view.html?kind=<kind>&json=<base64url>. | [diagrams/diagram-view-app.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/diagrams/diagram-view-app.md) |
-| `<iswc-diagram-edit-app>` | Página para editar un diagrama por enlace: demos/diagramas/app/edit.html?kind=<kind>&json=<base64url>. | [diagrams/diagram-edit-app.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/diagrams/diagram-edit-app.md) |
-| `<iswc-block-diagram>` | Relaciones, flujos, estados, estructura o tiempo desde payloads declarativos. | [diagrams/block-diagram.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/diagrams/block-diagram.md) |
-| `<iswc-component-diagram>` | Cuando necesitas describir la arquitectura de un sistema (servicios, | [diagrams/component-diagram.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/diagrams/component-diagram.md) |
-| `<iswc-mindmap>` | Relaciones, flujos, estados, estructura o tiempo desde payloads declarativos. | [diagrams/mindmap.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/diagrams/mindmap.md) |
-| `<iswc-gantt>` | Relaciones, flujos, estados, estructura o tiempo desde payloads declarativos. | [diagrams/gantt.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/diagrams/gantt.md) |
-| `<iswc-timeline>` | Relaciones, flujos, estados, estructura o tiempo desde payloads declarativos. | [diagrams/timeline.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/diagrams/timeline.md) |
-| `<iswc-org-chart>` | Estructuras de mando o pertenencia: áreas de la empresa, jerarquía de cuentas, | [diagrams/org-chart.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/diagrams/org-chart.md) |
-| `<iswc-sankey-diagram>` | Cuando el mensaje es cuánto se reparte entre caminos: esfuerzo por | [diagrams/sankey-diagram.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/diagrams/sankey-diagram.md) |
-| `<iswc-quadrant-chart>` | Priorización y comparación de opciones: impacto contra esfuerzo, costo | [diagrams/quadrant-chart.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/diagrams/quadrant-chart.md) |
-| `<iswc-venn-diagram>` | Cuando el mensaje es solape: alcance pedido contra alcance entregado, | [diagrams/venn-diagram.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/diagrams/venn-diagram.md) |
-| `<iswc-use-case-diagram>` | Cuando la pregunta es de alcance: qué puede hacer cada rol dentro de un | [diagrams/use-case-diagram.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/diagrams/use-case-diagram.md) |
-| `<iswc-swimlane-diagram>` | Cuando el proceso cruza varias áreas y lo importante es quién hace cada | [diagrams/swimlane-diagram.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/diagrams/swimlane-diagram.md) |
-| `<iswc-journey-map>` | Cuando además del orden hay una medida por paso: dónde se cae la | [diagrams/journey-map.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/diagrams/journey-map.md) |
 
 ### overlays
 

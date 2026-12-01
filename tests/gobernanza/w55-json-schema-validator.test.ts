@@ -22,6 +22,7 @@
  * so the runner can enumerate it (see AGENTS.md §7.3).
  */
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -199,12 +200,15 @@ test('W55: al menos una JSON usa $schema: iswc-preview/v1', async () => {
 });
 
 test('W55: el theme JSON usa iswc-diagram-theme/v1 (excluido del validator)', async () => {
-  // El theme `iswc.json` debe seguir usando su propio $schema y NO
-  // iswc-preview/v1; si cambia a preview/v1, el validator anterior lo
-  // capturaría y fallaría porque su shape es distinto.
-  const themePath = join(SRC_COMPONENTS, 'diagrams', 'utils', 'themes', 'iswc.json');
-  const d = JSON.parse(await readFile(themePath, 'utf8'));
-  assert.equal(d.$schema, 'iswc-diagram-theme/v1', 'iswc.json debe mantener su $schema de diagram-theme');
+  // El theme `paradigm.json` (el estilo de Visual Paradigm) debe seguir usando su
+  // propio $schema y NO iswc-preview/v1; si cambia a preview/v1, el validator
+  // anterior lo capturaría y fallaría porque su shape es distinto.
+  // Los temas viven en el plugin de diagramas (repo iswc-diagrams): si el kit no los
+  // tiene, no hay nada que comprobar aquí.
+  const dirTemas = join(SRC_COMPONENTS, 'diagrams', 'utils', 'themes');
+  if (!existsSync(dirTemas)) return; // los estilos viven en el plugin
+  const d = JSON.parse(await readFile(join(dirTemas, 'paradigm.json'), 'utf8'));
+  assert.equal(d.$schema, 'iswc-diagram-theme/v1', 'paradigm.json debe mantener su $schema de diagram-theme');
 });
 
 test('W55: ComponentJsonSchema acepta un documento mínimo válido', () => {

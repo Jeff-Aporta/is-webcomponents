@@ -55,7 +55,7 @@ test('catalog: incluye los is-* de cada categoría', () => {
   const tags = new Set(cats.map((c) => c.tag));
   for (const esperado of [
     'iswc-button', 'iswc-button-group', 'iswc-bar-chart', 'iswc-line-chart',
-    'iswc-flowchart', 'iswc-tree-view', 'iswc-format-bytes', 'iswc-icon',
+    'iswc-tree-view', 'iswc-format-bytes', 'iswc-icon',
   ]) {
     assert.ok(tags.has(esperado), `catálogo debe incluir ${esperado}`);
   }

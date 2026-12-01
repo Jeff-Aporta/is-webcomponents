@@ -27,7 +27,7 @@ export const EXT_MODULO = '.mjs';
 export const CARPETA_CHUNKS = '_chunks';
 
 /** Módulos de capa 2 del loader (`src/cdn/loader-<x>.ts` → `core/loader-<x>.min.mjs`), plan D7 / F4. */
-export const CAPAS_LOADER = ['sheets', 'store', 'mirrors', 'pages', 'ref', 'hashes', 'autoload', 'plugin'];
+export const CAPAS_LOADER = ['sheets', 'store', 'mirrors', 'pages', 'ref', 'hashes', 'autoload', 'plugin', 'plugin-externo'];
 
 const barras = (p: string) => p.replaceAll('\\', '/');
 
@@ -36,7 +36,8 @@ function esPublicable(nombre: string): boolean {
   if (!/\.(ts|js)$/.test(nombre) || nombre.endsWith('.d.ts')) return false;
   if (/^index\.(ts|js)$/.test(nombre) || nombre.endsWith('.schemas.ts')) return false;
   if (nombre.includes('.selfcheck.') || nombre.includes('.preview.')) return false;
-  return !/^doc-demo-(boot|host|galeria|estado)\.(ts|js)$/.test(nombre);
+  // El armazón de las demos se publica en `preview/` (una sola vez): no en la carpeta del componente.
+  return !/^(demo-compartida|doc-demo-(boot|host|galeria|estado))\.(ts|js)$/.test(nombre);
 }
 
 async function recorrer(dir: string, out: string[] = []): Promise<string[]> {

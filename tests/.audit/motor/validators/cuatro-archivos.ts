@@ -49,6 +49,8 @@ export const SIN_PLAYGROUND = new Set([
   'iswc-modal-verificacion',
   // Datos que pinta el padre: sus controles están en el demo del padre.
   'iswc-tab-panel', 'iswc-transfer-item', 'iswc-map-marker',
+  // Bloques de ejemplo estatico: su demo no tiene controles que cambiar.
+  'iswc-demo', 'iswc-floating',
 ]);
 
 /** Registrados en `src/components` pero fuera del catálogo público. */
@@ -136,7 +138,7 @@ export function validarFicha(raiz: string, ficha: FichaManifest): Fallo[] {
   const propio = `${base}.scss`;
   const hoja = def.anatomy?.scss ? join(dirname(base), def.anatomy.scss) : propio;
   const conHoja = existsSync(hoja);
-  if (!conHoja && !(def.anatomy && SIN_HOJA.has(ficha.tag))) agregar(`${rel}.scss`)('falta el .scss');
+  if (!conHoja && !SIN_HOJA.has(ficha.tag)) agregar(`${rel}.scss`)('falta el .scss');
   const bloques = (def.sections ?? []).flatMap((s) => s.blocks ?? []);
   if (!SIN_PLAYGROUND.has(ficha.tag) && !EN_MIGRACION.has(ficha.tag) && !bloques.some((b) => b.kind === 'demo' && b.controls?.length)) {
     enJson('sin bloque demo con controls');

@@ -64,9 +64,22 @@ test('iswc-drawer: cada placement sale por su propio borde', () => {
     top: 'translateY(-100%)',
     bottom: 'translateY(100%)',
   };
+  // El keyframe oculto vive en `#fuera()`: una rama por placement (el `end` es el
+  // que no tiene rama propia: es el resto). Se mira la forma real del código.
   for (const [placement, transform] of Object.entries(esperado)) {
-    const linea = new RegExp(`${placement}:\\s*\\{\\s*transform:\\s*'${transform.replace(/[()%\\]/g, (c) => `\\${c}`)}'`);
-    assert.ok(linea.test(drawerJs), `el keyframe oculto de "${placement}" debería ser ${transform}`);
+    const escapado = transform.replace(/[()%\\]/g, (c) => `\\${c}`);
+    if (placement === 'end') {
+      // `end` es el resto: la última rama (la que no nombra un placement).
+      assert.ok(
+        /return \{ transform: 'translateX\(100%\)' \};/.test(drawerJs),
+        `el keyframe oculto de "end" debería ser ${transform}`,
+      );
+      continue;
+    }
+    const rama = new RegExp(
+      `placement === '${placement}'\\) return \\{ transform: '${escapado}' \\};`,
+    );
+    assert.ok(rama.test(drawerJs), `el keyframe oculto de "${placement}" debería ser ${transform}`);
   }
   assert.ok(
     !/#startKeyframe\(\s*open\s*\)/.test(drawerJs),

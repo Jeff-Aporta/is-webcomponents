@@ -50,6 +50,12 @@ const GUARDIANES = [
   '`tests/gobernanza/indice-md.test.ts` — cada tag tiene su md y el indice esta al dia.',
 ];
 
+/** Guardianes que solo tocan a una categoria (el armazon de la demo compartida vive en layout/preview). */
+const GUARDIANES_CATEGORIA = {
+  layout: ['`tests/gobernanza/demo-compartida.test.ts` — la demo de una app se arma con el armazon del kit (`W-DEMO-01..04`).'],
+  preview: ['`tests/gobernanza/demo-compartida.test.ts` — la demo de una app se arma con el armazon del kit (`W-DEMO-01..04`).'],
+};
+
 /** Los componentes de una categoria, desde el manifest. */
 function componentesDe(categoria) {
   const manifiesto = readFileSync(join(RAIZ, 'src', 'manifest.ts'), 'utf8');
@@ -86,7 +92,7 @@ function escribirReadmeCategoria(categoria) {
     '',
     '## Guardianes',
     '',
-    ...GUARDIANES.map((g) => '- ' + g),
+    ...[...GUARDIANES, ...(GUARDIANES_CATEGORIA[categoria] ?? [])].map((g) => '- ' + g),
     '',
     '## Documentos relacionados',
     '',

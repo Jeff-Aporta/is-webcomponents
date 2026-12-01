@@ -186,6 +186,8 @@ var EditableLoteSchema = z.object({
   /** Módulo relativo a `<kit>/dist/cdn/` (`diagrams/flowchart.min.mjs`). */
   script: z.string(),
   attrs: z.record(z.string(), z.string()).optional(),
+  /** Import map de la página host (componentes de plugin: alias del kit y `zod`). */
+  importMap: z.record(z.string(), z.string()).optional(),
   /** Payload declarativo; puede llevar referencias `{ path, query, actions }` relativas al editable. */
   payload: z.unknown(),
   oficial: z.boolean().optional()
@@ -744,7 +746,24 @@ var DIAGRAM_HOSTS = [
   "iswc-quadrant-chart",
   "iswc-venn-diagram",
   "iswc-mindmap",
-  "iswc-org-chart"
+  "iswc-org-chart",
+  // Plugin de diagramas (iswd-): mismos hosts con su prefijo.
+  "iswd-er-diagram",
+  "iswd-sequence-diagram",
+  "iswd-flowchart",
+  "iswd-state-diagram",
+  "iswd-class-diagram",
+  "iswd-block-diagram",
+  "iswd-component-diagram",
+  "iswd-swimlane-diagram",
+  "iswd-use-case-diagram",
+  "iswd-timeline",
+  "iswd-gantt",
+  "iswd-sankey-diagram",
+  "iswd-quadrant-chart",
+  "iswd-venn-diagram",
+  "iswd-mindmap",
+  "iswd-org-chart"
 ];
 function probeSvgExpression(hosts = DIAGRAM_HOSTS) {
   return `(() => {
@@ -763,6 +782,11 @@ function probeSvgExpression(hosts = DIAGRAM_HOSTS) {
     if (vale(s)) return s;
   }
   for (const s of document.querySelectorAll('svg')) if (vale(s)) return s;
+  // Plugins de otras apps: cualquier host con shadow root que pinte un <svg>.
+  for (const h of document.querySelectorAll('*')) {
+    const s = h.shadowRoot && h.shadowRoot.querySelector('svg');
+    if (vale(s)) return s;
+  }
   return null;
 })()`;
 }
@@ -830,6 +854,10 @@ function isPageJob(job) {
 function attrsToHtml(attrs = {}) {
   return Object.entries(attrs).map(([k, v]) => `${k}=${JSON.stringify(String(v))}`).join(" ");
 }
+function mapaDeImportacion(imports) {
+  return imports && Object.keys(imports).length ? `<script type="importmap">${JSON.stringify({ imports }).replace(/</g, "<")}</script>
+` : "";
+}
 function buildHostHtml(opts) {
   const tag = opts.tag || "iswc-component-diagram";
   const attrStr = attrsToHtml(opts.attrs);
@@ -838,7 +866,7 @@ function buildHostHtml(opts) {
   return `<!doctype html>
 <html lang="es" class="theme-light" data-theme="light">
 <head><meta charset="utf-8"/>
-<style>${css}</style>
+${mapaDeImportacion(opts.importMap)}<style>${css}</style>
 </head>
 <body>
 <${tag} id="d" ${attrStr}></${tag}>
@@ -1035,7 +1063,8 @@ async function renderDiagramBatch(jobs, opts) {
             tag: job.tag,
             payload: await payloadResuelto(job),
             attrs: job.attrs,
-            css: job.css
+            css: job.css,
+            importMap: job.importMap
           });
           const w = await writeServedHtml(opts.serveRoot, html, id);
           written.push(w.abs);
@@ -1136,9 +1165,10 @@ async function planificarLote(op) {
         tag: spec.tag,
         scriptUrl: `dist/cdn/${spec.script.replace(/^\/+/, "")}`,
         payload,
-        attrs: spec.attrs ?? {}
+        attrs: spec.attrs ?? {},
+        importMap: spec.importMap
       };
-      const huella = sha256(canonico({ version: VERSION, pinKit, module: spec.module ?? null, tag: job.tag, script: job.scriptUrl, attrs: job.attrs, payload }));
+      const huella = sha256(canonico({ version: VERSION, pinKit, module: spec.module ?? null, tag: job.tag, script: job.scriptUrl, attrs: job.attrs, importMap: job.importMap ?? null, payload }));
       const { svg, png: pngSalida } = salidas(slug);
       const antes = previo.diagramas[slug];
       const motivo = o.forzar ? "forzado" : !antes ? "sin cach\xE9" : antes.huella !== huella ? "huella distinta" : !existsSync2(svg) ? "falta el SVG" : pngSalida && !existsSync2(pngSalida) ? "falta el PNG" : "";

@@ -26,6 +26,14 @@ test('gobernanza/specs-sdd-carpeta', async () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
   const SPECS = join(root, 'specs');
   const TESTS = join(root, 'tests');
+
+/** La linea del texto que contiene la posicion `pos`. */
+function lineaDe(texto, pos) {
+  const antes = texto.slice(0, pos);
+  const i = antes.lastIndexOf('\n');
+  const j = texto.indexOf('\n', pos);
+  return texto.slice(i + 1, j === -1 ? texto.length : j);
+}
   const failures = [];
   
   // Los guardianes viven en tests/<carpeta>/ (antes src/utils/health/<sub>/). Buscar por basename.
@@ -111,7 +119,11 @@ test('gobernanza/specs-sdd-carpeta', async () => {
     const citados = [
       ...spec.matchAll(/`tests\/(?:[a-z0-9-]+\/)*([a-z0-9-]+\.test\.[a-z]+)`/gi),
       ...spec.matchAll(/`src\/utils\/health\/(?:meta|diagrams|domain|e2e)\/([a-z0-9-]+\.test\.[a-z]+)`/gi),
-    ].map((m) => m[1]);
+    ]
+      // Una cita en una linea anotada como del plugin de diagramas (`iswc-diagrams`) no vive en
+      // este kit: el guardián de ese repo es el que la corre.
+      .filter((m) => !lineaDe(spec, m.index).includes('(plugin'))
+      .map((m) => m[1]);
     if (citados.length === 0) {
       failures.push(`${d} no cita ningún tests/**/*.test.ts`);
       continue;

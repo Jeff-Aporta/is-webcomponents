@@ -156,7 +156,7 @@ Ninguno usa tokens `--iswc-*` para el chrome (ni siquiera parcial).
 
 Los 16 diagramas principales comparten un patrón:
 
-1. `await import('../../../dist/cdn/diagrams/<x>.min.js?h=<hash>')`.
+1. `await import('<plugin>/dist/cdn/diagrams/<x>.min.mjs')` — el módulo lo trae el PLUGIN de diagramas (`Jeff-Aporta/iswc-diagrams`), pineado por SHA en `demos/diagramas/_plugin.js`; ya no está en el núcleo.
 2. `await customElements.whenDefined('iswc-<x>')`.
 3. `document.createElement('iswc-<x>')` + algunos atributos (a veces `animation`, `node-width`, `node-height`).
 4. `el.payload = { ... }` con 3-8 nodos + aristas.

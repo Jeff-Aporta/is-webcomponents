@@ -1,9 +1,9 @@
 // @contexto INDICE.md · tests/gobernanza/README.md
 // tests/gobernanza/palettes-contrast.test.ts
 //
-// Contrato de las 25 paletas (src/styles/palettes.json):
+// Contrato de las 27 paletas (src/styles/palettes.json):
 //   1. palettes.scss es exactamente palettesScss() (lo escribe scripts/gen-palettes.mjs).
-//   2. Contraste AA: 25 paletas × claro/oscuro (con panda la página usa el juego contrario, ya cubierto), texto/fondo ≥ 4.5,
+//   2. Contraste AA: 27 paletas × claro/oscuro (con panda la página usa el juego contrario, ya cubierto), texto/fondo ≥ 4.5,
 //      on-brand/main ≥ 3 (UI y negrita). La matemática espeja las recetas CSS.
 //   3. Los nombres viejos de paleta (marcas) no vuelven al CSS ni al catálogo.
 import assert from 'node:assert/strict';
@@ -16,9 +16,9 @@ import { PALETTES, DEFAULT_PALETTE, palettesScss, checkPaletteContrast, PALETTE_
 const { test, lista } = coleccionPruebas({ categoria: 'what' });
 const root = join(import.meta.dirname ?? '.', '..', '..');
 
-test('palettes: 25 paletas con valores únicos, familia válida y delfin por defecto', () => {
-  assert.equal(PALETTES.length, 25);
-  assert.equal(new Set(PALETTES.map((p) => p.value)).size, 25);
+test('palettes: 27 paletas con valores únicos, familia válida y delfin por defecto', () => {
+  assert.equal(PALETTES.length, 27);
+  assert.equal(new Set(PALETTES.map((p) => p.value)).size, 27);
   const familias = new Set(PALETTE_FAMILIES.map((f) => f.value));
   for (const p of PALETTES) {
     assert.match(p.value, /^[a-z]+$/, `${p.value}: slug sin tildes`);
@@ -29,7 +29,7 @@ test('palettes: 25 paletas con valores únicos, familia válida y delfin por def
   assert.equal(PALETTES[0].value, 'delfin');
 });
 
-test('palettes: core/app-init conoce las mismas 25 paletas (sin importar styles/)', async () => {
+test('palettes: core/app-init conoce las mismas 27 paletas (sin importar styles/)', async () => {
   const { PALETAS } = await import('../../src/core/app-init.ts');
   assert.deepEqual([...PALETAS], PALETTES.map((p) => p.value));
 });
@@ -39,9 +39,9 @@ test('palettes: palettes.scss generado desde palettes.json', () => {
   assert.equal(actual, palettesScss(), 'palettes.scss desactualizado: deno run -A --no-check scripts/gen-palettes.mjs');
 });
 
-test('palettes: contraste AA en 25 paletas × claro/oscuro × panda', () => {
+test('palettes: contraste AA en 27 paletas × claro/oscuro × panda', () => {
   const { checked, failures } = checkPaletteContrast();
-  assert.equal(checked, 25 * 2 * 14);
+  assert.equal(checked, 27 * 2 * 14);
   assert.deepEqual(failures.map((f) => `${f.palette} ${f.theme}${f.panda ? '+panda' : ''} ${f.fg}/${f.bg} ${f.ratio}<${f.min}`), []);
 });
 
@@ -51,7 +51,7 @@ test('palettes: sin nombres de marca en el catálogo de paletas', () => {
   // marca: lo que se mira es el catálogo (id y etiqueta de cada paleta).
   const catalogo = readFileSync(join(root, 'src', 'styles', 'palettes.json'), 'utf8');
   const paletas = JSON.parse(catalogo) as Array<{ value: string; label: string }>;
-  assert.equal(paletas.length, 25);
+  assert.equal(paletas.length, 27);
   const conMarca = paletas.filter((p) => MARCA_VIEJA.test(p.value) || MARCA_VIEJA.test(p.label) || traeMarcaEjemplo(p.value) || traeMarcaEjemplo(p.label));
   assert.deepEqual(conMarca.map((p) => p.value), [], 'ninguna paleta se llama como una marca');
 });

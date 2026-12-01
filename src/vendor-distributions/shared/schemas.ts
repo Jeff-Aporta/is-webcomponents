@@ -984,7 +984,7 @@ export type SyntheticDiagramJob = {
    * un valor que no existe hace fallar el render con el error (ver `RefObj.resolver`).
    */
   payloadBase?: string;
-  /** Atributos del host (`theme="iswc-cd"`, `min-gap="72"`…). */
+  /** Atributos del host (`theme="paradigm-cd"`, `min-gap="72"`…). */
   attrs?: HostAttrs;
   /** CSS extra en el documento (opcional). */
   css?: string;
@@ -1255,3 +1255,32 @@ export interface RenderShellMeta {
   headExtra?: string;
 }
 // ===== @fin render-shell =====
+
+// ===== @seccion demo-compartida =====
+/**
+ * Contratos del guardián de la demo compartida (`demo-compartida.ts`): la demo de una app tiene que
+ * estar armada con los componentes del kit y su catálogo tiene que cubrir sus componentes.
+ * Doc: https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/skills/iswc-foundation/references/17-demo-compartida.md
+ */
+
+/** Qué mira el guardián de la demo compartida. */
+export interface OpcionesVerificarDemo {
+  /** Raíz de la app. */
+  raiz: string;
+  /** HTML de la demo (por defecto `view/demo/index.html`). */
+  html?: string;
+  /** Catálogo de la demo (por defecto `view/demo/manifest.json`). */
+  manifest?: string;
+  /** Módulo con el registro de tags (por defecto `src/js/kit-tags.ts`). */
+  registro?: string;
+}
+
+/** Lo que devuelve el guardián: fallas (rojo), avisos (informativos) y los tags sin demo. */
+export interface ResultadoVerificarDemo {
+  ok: boolean;
+  fallas: string[];
+  avisos: string[];
+  /** Tags registrados que no están en el catálogo (detalle de W-DEMO-03). */
+  faltantes: string[];
+}
+// ===== @fin demo-compartida =====

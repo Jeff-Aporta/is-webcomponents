@@ -6,7 +6,7 @@
 // Verifica que el contrato de tema/paleta se mantiene:
 //   1. <html> tiene data-theme y data-palette por defecto.
 //   2. is-base.scss + palettes.scss reaccionan a [data-theme=light|dark].
-//   3. palettes.scss declara las 25 paletas de palettes.json (delfin default) + data-panda.
+//   3. palettes.scss declara las 27 paletas de palettes.json (delfin default) + data-panda.
 //   4. No hay tokens con prefijo --pg- legacy.
 //   5. Componentes no usan <svg>/<use>/<symbol> inline.
 //   6. Componentes no usan size= hardcodeado (usar tokens em).
@@ -48,7 +48,7 @@ check(
   'palettes.scss: no usar :not([data-theme]) suelto (pisa dark en descendientes)',
 );
 const catalog = JSON.parse(await readFile(join(root, 'src', 'styles', 'palettes.json'), 'utf8'));
-check(catalog.length === 25, `palettes.json debe tener 25 paletas (tiene ${catalog.length})`);
+check(catalog.length === 27, `palettes.json debe tener 27 paletas (tiene ${catalog.length})`);
 for (const p of catalog) {
   check(styles.includes(`[data-palette="${p.value}"]`), `missing ${p.value} palette`);
 }
@@ -141,7 +141,7 @@ test('gobernanza/theme-contract', async () => {
     { const salida = 1; if (salida) throw new Error(`salida ${salida}`); return; }
   }
   
-  console.log(`theme-contract.test.ts: PASS — 2 temas, 25 paletas + panda, tokens --iswc-*, sin Web Awesome`);
+  console.log(`theme-contract.test.ts: PASS — 2 temas, 27 paletas + panda, tokens --iswc-*, sin Web Awesome`);
 });
 
 export default lista();

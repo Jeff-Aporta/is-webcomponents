@@ -22,7 +22,8 @@
 │   └── vendor/iswc-base/         ← tools del kit al SHA del pin (tools/, build/). NO se edita
 ├── view/
 │   ├── <vista>/                  ← index.html, README.md, demo/, components/, utils/ (ver nueva-vista)
-│   └── demo/                     ← galería: index.html, manifest.json, components/<p>-galeria.ts
+│   └── demo/                     ← LA DEMO (armazón compartido del kit): index.html, manifest.json,
+│                                   components/<p>-galeria.ts (opcional: el puente al módulo del kit)
 ├── scripts/
 │   ├── build/                    ← build-scss.mjs
 │   ├── gate/                     ← run-test-all, gate-cooldown, test-health, sync-*, e2e/{run,servidor,harness}

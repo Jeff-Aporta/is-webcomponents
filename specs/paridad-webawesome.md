@@ -433,7 +433,7 @@ class IswcToast extends IswcReactive {
   componente en su `schemas/<tag>.schemas.ts` (un tipo por línea).
 - La ficha `.json` gana `"events": [{ "name": "iswc-change", "detail": "{ value: string }", "cancelable": false }]`
   generado por el build desde `static events` (no a mano) y el `.md` una tabla «Eventos». El auditor de `anatomy`
-  (`tests/gobernanza/contrato-anatomia.test.ts`) se extiende: todo `emit('iswc-…')` del código está en `static events` y
+  (`tests/gobernanza/eventos.test.ts` y `tests/.audit/motor/validators/json-schema.ts`) se extienden: todo `emit('iswc-…')` del código está en `static events` y
   viceversa. De ahí salen también `vscode.html-custom-data.json` y `web-types.json` (P2).
 
 ### HOW-7. Accesibilidad

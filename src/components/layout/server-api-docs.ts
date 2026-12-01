@@ -417,7 +417,7 @@ class IswcServerApiDocs extends IswcElement {
       <h2 id="respuestas">Respuestas</h2>
       ${respuestas}
       <h2 id="flujo">Flujo</h2>
-      <div class="lienzo-iswc" data-theme="light"><iswd-sequence-diagram class="secuencia" diagram-style="iswc" open-on-click><script type="application/json">${secuencia}</script></iswd-sequence-diagram></div>
+      <div class="lienzo-iswc" data-theme="light"><iswd-sequence-diagram class="secuencia" diagram-style="paradigm" open-on-click><script type="application/json">${secuencia}</script></iswd-sequence-diagram></div>
       <h2 id="probar">Probar</h2>
       <form class="probar" onsubmit="return false">
         <iswc-input class="base" label="Servidor (base de la API)" value="${escapar(this.#base)}"></iswc-input>

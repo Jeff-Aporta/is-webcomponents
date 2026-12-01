@@ -1,6 +1,6 @@
 // labs/iss-ayudascpia-componentes/render.mjs
 // Renderiza los diagrama de componentes del ISS-AyudasCPIA con el kit local
-// (dist/cdn) y el estilo InSoft. Cada payload de `payloads/` tiene el MISMO
+// (dist/cdn) y el estilo `paradigm`. Cada payload de `payloads/` tiene el MISMO
 // formato que el editable de docs-experimental/diagramas del ISS: se copia
 // tal cual cuando el diseño cierra.
 //
@@ -34,7 +34,7 @@ for (const f of files) {
       tag: spec.tag || 'iswc-component-diagram',
       scriptUrl: `dist/cdn/${spec.script || 'diagrams/component-diagram.min.mjs'}`,
       payload: spec.payload,
-      attrs: spec.attrs || { 'diagram-style': 'insoft' },
+      attrs: spec.attrs || { 'diagram-style': 'paradigm' },
     },
   });
 }

@@ -33,7 +33,9 @@ function fuentes(): string[] {
   return execFileSync('git', ['ls-files', '*.ts', '*.mjs', '*.js'], { encoding: 'utf8' })
     .split('\n').map((s) => s.trim()).filter(Boolean)
     .filter((r) => !r.startsWith('dist/') && !r.startsWith('.tmp') && !r.includes('node_modules/'))
-    .filter((r) => !r.startsWith('labs/') && !r.startsWith('src/vendor-distributions/'));
+    .filter((r) => !r.startsWith('labs/') && !r.startsWith('src/vendor-distributions/'))
+    // Un fichero borrado en el arbol ya no esta: no hay cabecera que mirar.
+    .filter((r) => existsSync(join(ROOT, r)));
 }
 
 const cabeceraDe = (ruta: string): string | null => {
@@ -109,6 +111,8 @@ test('gobernanza/cabecera-contexto: K4 el build no duplica la cabecera en dist',
     .filter((r) => /\.(ts|mjs|js)$/.test(r));
   const con: string[] = [];
   for (const r of mod) {
+    // Un fichero borrado en el arbol (un chunk que el build renombro) ya no esta: no hay nada que mirar.
+    if (!existsSync(join(ROOT, r))) continue;
     const texto = readFileSync(join(ROOT, r), 'utf8');
     const n = (texto.match(/^\/\/ @contexto\b/gm) || []).length;
     if (n > 1) con.push(r + ' (' + n + ')');

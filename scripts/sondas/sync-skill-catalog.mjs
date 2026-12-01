@@ -261,6 +261,12 @@ const API_MODULES = [
     resumen: 'Reducción de vectores: aplanar, abrirCorpus, empacar; ajustar (PCA/LDA) en aplanado-ajuste para el build.',
   },
   {
+    id: 'url-corta',
+    cdn: 'core/url-corta.min.mjs',
+    guia: 'https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/specs/urls-cortas/spec.md',
+    resumen: 'initUrlCorta, detectarUrlCorta, resolverUrlCorta: al abrir la app con un enlace corto (#u-<codigo>), pregunta al server de la app y lleva al destino; si no sirve, muestra el estado con <iswc-empty-state>.',
+  },
+  {
     id: 'sync-pins',
     cdn: 'scripts/sync-pins.mjs (repo)',
     guia: 'https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/scripts/sync-pins.mjs',

@@ -1,4 +1,4 @@
-// @contexto INDICE.md · src/cdn/loader.md
+// @contexto INDICE.md · demos/README.md
 /**
  * _plugin.js — los demos de diagramas NO son del kit: los componentes `iswd-*` viven en el repo iswc-diagrams y se cargan
  * como PLUGIN con `iswcLoader.loadPlugin`, fijados por SHA (el SHA vive aquí, en un solo sitio; `deno task shas` dice

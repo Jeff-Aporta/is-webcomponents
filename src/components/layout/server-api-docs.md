@@ -130,7 +130,7 @@ Usa los tokens del kit (`--iswc-text`, `--iswc-text-dim`, `--iswc-border`, `--is
 - **Endpoint**: método y ruta, descripción de una línea, ficha de acceso (grupo, sesión, permiso,
   controller), parámetros, cuerpo (schema y ejemplo), respuestas expandidas de los templates ISWC (`ok`,
   `auth`, `authForbidden`, `authNotFound`, `deleteEnvelope`, `raw`) con su schema (el declarado o el deducido
-  del ejemplo) y su ejemplo, y el **flujo**: `<iswc-sequence-diagram diagram-style="iswc">` generado del
+  del ejemplo) y su ejemplo, y el **flujo**: `<iswc-sequence-diagram diagram-style="paradigm">` generado del
   propio endpoint (cliente → server → permiso → controller → respuestas; fallas en `alt`).
 - **Probar**: base editable (y los `viewer.servers` del documento como atajos), parámetros de ruta y
   query, cuerpo JSON editable (`iswc-code`), adjuntos `tryitAttachments` (imágenes/audios como data
@@ -179,7 +179,7 @@ visor.addEventListener('iswc-server-api-docs-page', (e) => { document.title = `$
 - La página de endpoints de la API de un server se arma con este componente y el documento del
   server; no se copia un visor propio ni se vuelve a pinear `isc-swagger`/`iswc-docs`.
 - Es Swagger-like: no se le agrega prosa documental (markdown largo, portadas, diagramas incrustados en el
-  documento). Los diagramas los genera el visor, siempre con `diagram-style="iswc"`.
+  documento). Los diagramas los genera el visor, siempre con `diagram-style="paradigm"`.
 - Es un componente de **server**: para la documentación en prosa de un proyecto usa `iswc-md-docs-vault`.
 - El contrato del documento es `server-api-docs-md.schemas.ts`: el server lo vendoriza y lo aplica al
   escribir; no lo redefine.

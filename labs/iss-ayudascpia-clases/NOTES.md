@@ -38,11 +38,11 @@ Un padre con 3 o más hijos en otra franja recibe un **conjunto de generalizaci�
 - Los valores del campo (radios, brillos, límites) salen de `routing-costs.ts` (publicado como `dist/cdn/diagrams/routing-costs.json`). Cualquier diagrama los sobreescribe desde su payload: `layout.routing = { share: { radius: 200 }, rail: { near: 10 } }`.
 - Pendiente: el `-(O-` de componentes todavía fija la posición del conector con `planPorts`/`wire` (el glifo y su hitbox dependen de ella). Evaluar todas sus posiciones exige recolocar el glifo tras el ruteo.
 
-## Estilo `vp` (Visual Paradigm / InSoft) — el del payload
+## Estilo `vp` (Visual Paradigm, el estilo `paradigm`) — el del payload
 
 Referencia: los diagramas de componentes de los servidores hechos en Visual Paradigm.
 
-- Paquetes: carpeta con pestaña corta a la izquierda, borde negro de 1 px, relleno de paleta InSoft (`#FFFFC1` contenedor, `#7ACFF4` subpaquete, `#81FF81` externo) y rótulo centrado. Si el rótulo centrado cae sobre la vertical de una clase directa, se corre junto a la pestaña para no obligar a rodearlo.
+- Paquetes: carpeta con pestaña corta a la izquierda, borde negro de 1 px, relleno de paleta `paradigm` (`#FFFFC1` contenedor, `#7ACFF4` subpaquete, `#81FF81` externo) y rótulo centrado. Si el rótulo centrado cae sobre la vertical de una clase directa, se corre junto a la pestaña para no obligar a rodearlo.
 - Clases: caja recta con relleno pastel por paquete (`classFill`: `#BCFFBB` controllers, `#EAB6B0` models), borde negro, «estereotipo» y nombre en negrita centrados, compartimentos con línea negra y visibilidad UML (`+ - # ~`) en el texto.
 - Remates 10 % más grandes y rellenos del color de la arista (nunca blancos).
 

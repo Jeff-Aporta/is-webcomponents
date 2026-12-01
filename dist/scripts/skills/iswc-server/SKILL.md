@@ -139,7 +139,7 @@ Un solo CDN: el kit, pineado por SHA de 40 (nunca `@main`). Nada de `isc-swagger
   (el visor los expande a 200/401/403/404 con el sobre `encabezado`/`respuesta`).
 - Nada documental en el documento: `info.description` es una línea; sin `catalog.docs` ni markdown por
   endpoint. Cada endpoint declara `permission` (con sesión) y `controller`; el visor genera su diagrama de
-  secuencia con `diagram-style="iswc"`.
+  secuencia con `diagram-style="paradigm"`.
 
 ### Migrar desde el visor viejo (`<docs-viewer>` de isc-swagger / iswc-docs)
 

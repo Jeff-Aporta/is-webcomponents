@@ -306,7 +306,7 @@ export type ServerApiDocsLayout = HTMLElement & {
 export type ServerApiDocsIndice = HTMLElement & { items: unknown[]; current: string; textos: Partial<{ placeholder: string; sinResultados: string; resumen: string }>; focusSearch(): void };
 export type ServerApiDocsCampo = HTMLElement & { value: string };
 
-/** Payload de `<iswd-sequence-diagram>` que arma `secuenciaDeOperacion` (el visor lo pinta con `diagram-style="iswc"`). */
+/** Payload de `<iswd-sequence-diagram>` que arma `secuenciaDeOperacion` (el visor lo pinta con `diagram-style="paradigm"`). */
 export type ServerApiDocsSecuencia = { sequence: { title: string; actors: SequenceActorSpec[]; messages: SequenceMessageSpec[]; fragments: SequenceFragmentSpec[] } };
 
 /** Eventos del componente (HOW-6): `declare static events` en la clase; los documenta scripts/sondas/eventos.ts. */

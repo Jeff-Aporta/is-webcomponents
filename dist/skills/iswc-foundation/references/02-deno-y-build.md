@@ -79,6 +79,51 @@ else await stop();
   `html` (import map, precarga del kit y de la app, `is-base`/`palettes` sin bloquear, loader y registrador; ver 03) y
   pone el `?v=` de las demás referencias a `dist/cdn/`. Idempotente.
 
+### Contrato de rendimiento (arranque y caché)
+
+La app tiene que arrancar igual que el kit y que cualquier plugin que otra app cargue. Contrato canónico (las siete
+reglas R1..R7 y el ejemplo del manifiesto): [`src/cdn/loader.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/cdn/loader.md)
+§ «CONTRATO de rendimiento». Resumen operativo:
+
+- **`construirApp` deja el `?v=` y la precarga**: el build sella las referencias a `dist/cdn/` (solo en origen mutable)
+  y escribe el bloque `iswc:precarga` de cada HTML. Ni el `?v=` ni el bloque se editan a mano.
+- **`plugin.json` publica el contrato**: `construirApp({ …, plugin: { … } })` escribe, además de `tags` y `paletas`,
+  `deps` (el cierre de CADA tag), `chunks` (la lista completa de `_chunks/`) y `hashes` (hash de contenido del
+  registrador, de cada entrada, de cada chunk y de cada paleta). Sin `hashes` el consumidor no puede invalidar la
+  caché; sin `deps`/`chunks` descubre los módulos tag a tag (cascada).
+- **El `app` de cada página declara su cierre**: si el HTML importa un módulo de la app con `import()` (por ejemplo
+  `src/js/kit-tags.ts`), ese módulo va en el `app` de esa página en `html`; el build lo precarga con `modulepreload` y
+  no hay cascada:
+
+  ```ts
+  html: [{ archivo: 'index.html', kit: [...SHELL_CRITICO], app: [...tagsArranque(), 'src/js/kit-tags.ts'] }],
+  ```
+
+**Cómo se comprueba**: el guardián del kit (`src/cdn/build/contrato-rendimiento.ts`) mira lo publicado (`dist/cdn/`) y
+los HTML de la app, y devuelve los incumplimientos (vacío = cumple). La app lo corre en su propio test:
+
+```ts
+// tests/gobernanza/contrato-rendimiento.test.ts
+import assert from 'node:assert/strict';
+import { join } from 'node:path';
+import { resumenContrato, verificarContratoRendimiento } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@<sha40>/dist/cdn/build/contrato-rendimiento.ts';
+import { PREFIJO } from '../../src/js/kit-tags.ts';
+
+test('la app cumple el contrato de rendimiento', async () => {
+  const fallos = await verificarContratoRendimiento({
+    raiz: join(import.meta.dirname!, '..', '..'),
+    salida: 'dist/cdn',
+    prefijo: PREFIJO,
+    plugin: true,
+    mutable: true,   // `false` si la app se publica con un SHA (origen inmutable)
+  });
+  assert.deepEqual(fallos, [], resumenContrato(fallos));
+});
+```
+
+Falla si falta un hash (`manifiesto-hashes`), falta la precarga (`manifiesto-precarga`, `html-precarga`), hay una
+cascada (`html-cascada`) o una referencia va sin `?v=` en origen mutable (`html-sello`).
+
 ## Convertir un proyecto Deno de `.ts` a `.mjs` optimizado
 
 1. **Pin**: `deno task pin --nuevo=<sha40|ultimo>` (verifica en jsDelivr y vendoriza `deps.json`), luego

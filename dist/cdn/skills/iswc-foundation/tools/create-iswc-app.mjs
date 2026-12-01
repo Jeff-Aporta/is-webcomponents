@@ -498,7 +498,9 @@ if (!/^https?:\/\/\S+$/.test(host)) {
   Deno.exit(2);
 }
 MARCAS.__HOST__ = host.endsWith("/") ? host : `${host}/`;
-var marcar = (s) => s.replace(/__(APP|PREFIJO|CLASE|TITULO|SHA|REPO|PUERTO|HOST)__/g, (m) => MARCAS[m] ?? m);
+var enPages = /^https:\/\/([^./]+)\.github\.io\/([^/]+)\//i.exec(MARCAS.__HOST__);
+MARCAS.__APP_REPO__ = enPages ? `${enPages[1]}/${enPages[2]}` : `${REPO_KIT.split("/")[0]}/${nombre}`;
+var marcar = (s) => s.replace(/__(APP_REPO|APP|PREFIJO|CLASE|TITULO|SHA|REPO|PUERTO|HOST)__/g, (m) => MARCAS[m] ?? m);
 var manifest = JSON.parse(await leer(new URL("../templates/manifest.json", AQUI)));
 for (const rel of manifest.archivos) {
   const texto = (await leer(new URL(`../templates/${rel}`, AQUI))).replace(/^[ \t]*(?:\/\/|<!--|#)[ \t]*@vendor \d{4}-\d\d-\d\dT[^\n]*\r?\n/m, "");

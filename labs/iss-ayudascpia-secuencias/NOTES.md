@@ -3,11 +3,11 @@
 **Inicio:** 2026-10-07
 **Proyecto destino:** `PatyIA/_experimental/ISS-AyudasCPIA` (editables en
 `docs-experimental/diagramas/`, publicados en `docs/<módulo>/999-Adjuntos/010-Diagramas/`)
-**Kit:** `<iswc-sequence-diagram diagram-style="insoft">`
+**Kit:** `<iswc-sequence-diagram diagram-style="paradigm">`
 
 ## Objetivo
 
-Los cinco diagramas de secuencia del ISS con el mismo estilo InSoft que el DER,
+Los cinco diagramas de secuencia del ISS con el mismo estilo `paradigm` que el DER,
 componentes y clases: Poppins, participantes `#C1BFFF` con borde negro, cajas
 de sistema `primary`/`group`, **aristas coloreadas por subproceso** (grupos con
 color por nombre) y **regiones horizontales** (`fragments`) para marcar lo que
@@ -54,7 +54,7 @@ deno run -A --no-check labs/iss-ayudascpia-secuencias/render.mjs conversacion-tu
 
 ## Ajustes de kit hechos en este lab (2026-10-07)
 
-1. `themes/insoft-seq.json` — tema `sequence` del estilo `insoft` (se carga con
+1. `themes/paradigm-seq.json` — tema `sequence` del estilo `paradigm` (se carga con
    los otros tres por `diagram-style`). Trae `lines` (colores saturados por
    nombre para trazos) además de las paletas de área.
 2. `sequence-spec.ts` — `groups[].color`, `fragments[]` (regiones por ids de

@@ -166,7 +166,14 @@ qué caso** se usa cada una (decisiones con la condición real del código: «¿
 ## 8. Animación y estilo
 
 - Rieles animados con el sentido del flujo (estándar en todos los diagramas; `reverse` por arista).
-- Estilo `ISWC` en documentación; `edgeStyle: "bezier"` o `look="sketch"` para bocetos.
+- Estilo `paradigm` en documentación (el de Visual Paradigm): `diagram-style="paradigm"`, o el
+  atributo heredado `theme="paradigm"`. `edgeStyle: "bezier"` o `look="sketch"` para bocetos.
+- El nombre viejo `insoft` sigue funcionando como **alias deprecado** de `paradigm`: resuelve al
+  mismo estilo y avisa por consola, para no romper a los consumidores que lo piden (el DER lo
+  pide en `diagram-style`). Se retira en la próxima mayor: lo nuevo pide `paradigm`.
+- El estilo `paradigm` sirve para todos los tipos de diagrama: DER (tablas con PK/FK y
+  cardinalidades de pata de gallo), componentes, clases, secuencia y flujo. El SVG que sale del
+  render es estático (con el CSS del tema embebido): es lo que el DER publica en su build.
 
 ## 9. Antes de publicar
 

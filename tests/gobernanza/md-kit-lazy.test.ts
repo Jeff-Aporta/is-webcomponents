@@ -80,10 +80,10 @@ test('K1 renders por defecto con componentes del kit', () => {
   assert.match(html, /<iswc-divider class="md-hr"/);
   assert.match(html, /<iswc-code class="md-code" readonly[^>]*lang="ts" value="const x = &quot;&lt;a&gt;&quot;;"><pre class="md-iswc-code"/);
   assert.match(html, /<iswc-copy-button class="md-copy" value="const x = &quot;&lt;a&gt;&quot;;"/);
-  assert.match(html, /<iswc-flowchart class="md-iswc-diagram"/);
+  assert.match(html, /<iswd-flowchart class="md-iswc-diagram"/);
   assert.deepEqual([...tags].sort(), [
     'iswc-callout', 'iswc-checkbox', 'iswc-code', 'iswc-copy-button', 'iswc-divider',
-    'iswc-flowchart', 'iswc-scroller', 'iswc-theme-img',
+    'iswc-scroller', 'iswc-theme-img', 'iswd-flowchart',
   ]);
 });
 
@@ -109,12 +109,12 @@ test('K2 los hooks del consumidor ganan y sus tags no se anotan', () => {
 test('K3 HTML plano para la superficie editable', () => {
   const tags = new Set<string>();
   const html = mdToHtml(MD, { componentes: false, tags });
-  assert.doesNotMatch(html.replace(/<iswc-flowchart[\s\S]*?<\/iswc-flowchart>/, ''), /<iswc-/);
+  assert.doesNotMatch(html.replace(/<iswd-flowchart[\s\S]*?<\/iswd-flowchart>/, ''), /<iswc-/);
   assert.match(html, /<div class="md-table-wrap"><table>/);
   assert.match(html, /<hr>/);
   assert.match(html, /<div class="md-callout md-callout--tip" role="note">/);
   assert.match(html, /<code class="md-iswc-code" data-mode="inline">codigo<\/code>/);
-  assert.deepEqual([...tags], ['iswc-flowchart'], 'solo el diagrama (siempre es componente)');
+  assert.deepEqual([...tags], ['iswd-flowchart'], 'solo el diagrama (siempre es componente)');
 });
 
 /** Árbol falso: un nodo por tag presente. */
@@ -128,9 +128,9 @@ function arbol(presentes: string[]): RaizMd<NodoMd> {
 
 test('K4 md-hydrate pide solo lo presente; livianos al pintar, pesados en vista', async () => {
   assert.deepEqual(tagsPresentes(arbol(['iswc-callout', 'iswc-code']), ['iswc-callout', 'iswc-code', 'iswc-divider', 'no-iswc']), ['iswc-callout', 'iswc-code']);
-  assert.deepEqual(planHidratacion(['iswc-callout', 'iswc-code', 'iswc-flowchart']), {
+  assert.deepEqual(planHidratacion(['iswc-callout', 'iswc-code', 'iswd-flowchart']), {
     alPintar: ['iswc-callout', 'iswc-icon'],
-    enVista: ['iswc-code', 'iswc-flowchart'],
+    enVista: ['iswc-code', 'iswd-flowchart'],
   });
 
   const pedidos: string[] = [];

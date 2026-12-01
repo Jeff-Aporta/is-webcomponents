@@ -628,9 +628,10 @@ Misma pieza para la galería ISWC y para **cualquier app** de docs/demos.
 
 Aliases CSS: `iswc-palettes-default`, `iswc-doc-shell`, `iswc-doc-presentation`.  
 Page modules: `type: 'module' | 'classic'` (`dev-reload` classic, **opt-in** con attr `dev`).
-Tema ER ISWC (sin CE nuevo): alias JS `iswc-diagram-theme` → `cdn:diagrams/theme.min.mjs`
-(`json2css`, `resolveErTheme`, `ISWC_THEME`); JSON editable en `dist/cdn/diagrams/themes/iswc.json`.
-Uso: `<iswc-er-diagram theme="iswc">` / `<iswc-er-editor theme="iswc">`.  
+Tema ER (sin CE nuevo): alias JS `iswc-diagram-theme` → `cdn:diagrams/theme.min.mjs`
+(`json2css`, `resolveErTheme`, `ISWC_THEME`); JSON editable en `dist/cdn/diagrams/themes/paradigm.json`.
+Uso: `<iswc-er-diagram theme="paradigm">` / `<iswc-er-editor theme="paradigm">`.
+El nombre viejo `insoft` sigue valiendo por alias (avisa: está deprecado).  
 Evento canónico: `iswc-doc-demo-ready` / `.whenReady()`.
 
 | Opción | Efecto |

@@ -20,7 +20,7 @@ const CARPETAS = ['actions', 'forms'];
 // El README de la categoria no es un componente: es el md del dominio.
 const AJENOS = /^(dropdown|dropdown-item|README)$/;
 /** Subcomponentes definidos en el .ts del padre. */
-const SUBCOMPONENTES: Record<string, string> = { 'speed-dial-action': 'speed-dial' };
+const SUBCOMPONENTES: Record<string, string> = { 'speed-dial-action': 'speed-dial', opcion: 'opciones' };
 const MOJIBAKE = /Ã[\u0080-¿¡-¿]|â€|â†|Â[¡-¿]/;
 
 const componentes = (carpeta: string): string[] => {
