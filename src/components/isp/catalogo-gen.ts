@@ -1,7 +1,6 @@
 // @contexto INDICE.md · src/components/isp/catalogo-gen.md
 import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
 import '@jeff-aporta/iswc-base/components/forms/input.js';
-import '@jeff-aporta/iswc-base/components/data/ag-grid.js';
 import '@jeff-aporta/iswc-base/components/layout/drawer.js';
 import '@jeff-aporta/iswc-base/components/layout/dialog.js';
 import './confirm-delete.js';
@@ -146,7 +145,7 @@ const OBSERVED = [
     static override tag = 'iswc-catalogo-gen';
     declare static events: CatalogoGenEventos;
     static override css = css;
-    static override deps = ['iswc-button', 'iswc-icon'];
+    static override deps = ['iswc-button', 'iswc-icon', 'iswc-ag-grid'];
     static override observed = [...OBSERVED];
 
     #mounted = false;

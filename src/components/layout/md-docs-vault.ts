@@ -16,7 +16,6 @@ import type {
 import './doc-layout.js';
 import '@jeff-aporta/iswc-base/components/navigation/doc-index.js';
 import '@jeff-aporta/iswc-base/components/navigation/pager.js';
-import '@jeff-aporta/iswc-base/components/data/meta-list.js';
 import '@jeff-aporta/iswc-base/components/helpers/md-render.js';
 import '@jeff-aporta/iswc-base/components/actions/button-group.js';
 import './dialog.js';
@@ -105,7 +104,7 @@ class IswcMdDocsVault extends IswcElement {
   static override tag = 'iswc-md-docs-vault';
   declare static events: MdDocsVaultEventos;
   static override css = css;
-  static override deps = ['iswc-figure', 'iswc-copy-button', 'iswc-button', 'iswc-icon', 'iswc-spinner'];
+  static override deps = ['iswc-figure', 'iswc-copy-button', 'iswc-button', 'iswc-icon', 'iswc-spinner', 'iswc-meta-list'];
   #raiz: ShadowRoot;
   #hojas: Hoja[] = [];
   #textos = new Map<string, string>();

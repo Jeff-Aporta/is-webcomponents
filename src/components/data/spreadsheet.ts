@@ -67,15 +67,27 @@ const ZOOMS = [0.5, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 2];
 const RESIZE_MIN = 1;
 const CHART_COLORS = { w: 26, h: 15 };
 
-/** iswc-chart solo pinta las marcas de los tipos cuyo módulo se cargó. */
+/**
+ * iswc-chart solo pinta las marcas de los tipos cuyo módulo se cargó. Los gráficos (base y variantes) viven en el
+ * plugin de diagramas: el núcleo no los importa, los pide por tag al loader (que sabe en qué repo están).
+ */
 const CHART_MODULES: Record<ChartDef['type'], () => Promise<unknown>> = {
-  bar: () => import('@jeff-aporta/iswc-base/components/charts/bar-chart.js'),
-  line: () => import('@jeff-aporta/iswc-base/components/charts/line-chart.js'),
-  pie: () => import('@jeff-aporta/iswc-base/components/charts/pie-chart.js'),
-  doughnut: () => import('@jeff-aporta/iswc-base/components/charts/doughnut-chart.js'),
-  scatter: () => import('@jeff-aporta/iswc-base/components/charts/scatter-chart.js'),
-  radar: () => import('@jeff-aporta/iswc-base/components/charts/radar-chart.js'),
+  bar: () => pedirPorTag('iswc-bar-chart'),
+  line: () => pedirPorTag('iswc-line-chart'),
+  pie: () => pedirPorTag('iswc-pie-chart'),
+  doughnut: () => pedirPorTag('iswc-doughnut-chart'),
+  scatter: () => pedirPorTag('iswc-scatter-chart'),
+  radar: () => pedirPorTag('iswc-radar-chart'),
 };
+
+/** Pide al loader un tag (los gráficos del plugin). Sin loader no hay gráfico: el aviso lo cuenta. */
+function pedirPorTag(tag: string): Promise<unknown> {
+  const loader = (globalThis as { iswcLoader?: { ensure?: (t: string) => Promise<boolean> } }).iswcLoader;
+  if (!loader || typeof loader.ensure !== 'function') return Promise.reject(new Error(`iswcLoader no disponible: no se puede cargar ${tag}`));
+  return loader.ensure(tag).then((ok) => {
+    if (!ok) throw new Error(`no se pudo cargar ${tag}`);
+  });
+}
 
 /** Dirección de cada flecha. */
 const ARROWS: Record<string, readonly [number, number]> = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
@@ -90,7 +102,7 @@ class IswcSpreadsheet extends IswcElement {
   static override tag = 'iswc-spreadsheet';
   declare static events: SpreadsheetEventos;
   static override css = css;
-  static override deps = ['iswc-button', 'iswc-icon'];
+  static override deps = ['iswc-button', 'iswc-icon', 'iswc-chart'];
   static override observed = OBSERVED;
 
   #doc = new SpreadsheetDoc(this.#initialLocale());
