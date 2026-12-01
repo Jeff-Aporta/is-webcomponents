@@ -18,11 +18,53 @@
  * Una página usa UNA versión por app: repetir la misma petición devuelve la misma promesa; otro SHA para la misma app
  * (o un prefijo ya tomado por otra) falla con un mensaje claro.
  */
-import type { PluginActivo, PluginCtx, PluginImportar, PluginInfo, PluginLoaderApi, PluginOpts } from './schemas/plugin.schemas.js';
+import type { PluginActivo, PluginCtx, PluginImportar, PluginInfo, PluginLoaderApi, PluginOpts, PluginRegistro } from './schemas/plugin.schemas.js';
+import { esUrlInmutable } from './build/asset-url.js';
 
 const RUTA_DEFECTO = 'dist/cdn/';
 
 const activos = new Map<string, PluginActivo>();
+
+/** El REGISTRO de plugins del ecosistema, una vez por página (`plugins.json` en la raíz del CDN del kit). */
+let registro: Promise<PluginRegistro[]> | null = null;
+
+const SHA40 = /^[0-9a-f]{40}$/;
+
+/**
+ * Lee el registro del kit (`{ plugins: [...] }`): solo se queda lo que cumple el contrato (app, repo, SHA de 40 hex,
+ * prefijo y al menos un tag). Una entrada rota no tumba la página: se descarta.
+ */
+export function leerRegistro(json: unknown): PluginRegistro[] {
+  const crudo = Array.isArray(json)
+    ? json
+    : Array.isArray((json as { plugins?: unknown } | null)?.plugins)
+    ? (json as { plugins: unknown[] }).plugins
+    : [];
+  const out: PluginRegistro[] = [];
+  for (const item of crudo) {
+    if (!item || typeof item !== 'object') continue;
+    const p = item as Record<string, unknown>;
+    const app = String(p.app ?? '');
+    const repo = String(p.repo ?? '');
+    const sha = String(p.sha ?? '').toLowerCase();
+    const prefijo = String(p.prefijo ?? '');
+    const tags = Array.isArray(p.tags) ? [...new Set(p.tags.filter((t): t is string => typeof t === 'string' && !!t))] : [];
+    if (!/^[a-z][a-z0-9-]*$/.test(app)) continue;
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) continue;
+    if (!SHA40.test(sha)) continue;
+    if (!/^[a-z][a-z0-9]*-$/.test(prefijo)) continue;
+    if (!tags.length) continue;
+    out.push({ app, repo, sha, prefijo, tags });
+  }
+  return out;
+}
+
+/** El plugin del registro que trae un tag (o `null` si el tag no es de ningún plugin). */
+export function pluginDeTag(registro: readonly PluginRegistro[], tag: string): PluginRegistro | null {
+  const t = String(tag ?? '').trim().toLowerCase();
+  if (!t) return null;
+  return registro.find((p) => p.tags.includes(t)) ?? null;
+}
 
 const conBarra = (u: string): string => (u.endsWith('/') ? u : `${u}/`);
 const esObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -30,18 +72,21 @@ const esObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 
 /** Valida y normaliza la petición; lanza `TypeError` con el campo que falla. */
 export function validarOpts(entrada: unknown): PluginOpts {
   if (!esObj(entrada)) throw new TypeError('loadPlugin: falta { app, repo, sha, prefijo }');
-  const { app, repo, sha, prefijo, tags, ruta, host } = entrada;
+  const { app, repo, sha, prefijo, tags, registra, ruta, host } = entrada;
   if (typeof app !== 'string' || !/^[a-z][a-z0-9-]*$/.test(app)) throw new TypeError(`loadPlugin: app inválida (${String(app)}): minúsculas, dígitos y guiones`);
   if (typeof repo !== 'string' || !/^[\w.-]+\/[\w.-]+$/.test(repo)) throw new TypeError(`loadPlugin(${app}): repo debe ser dueño/repo`);
   if (typeof sha !== 'string' || !/^[0-9a-f]{40}$/i.test(sha)) throw new TypeError(`loadPlugin(${app}): sha debe ser un commit de 40 hex (nunca main, rama ni SHA corto)`);
   if (typeof prefijo !== 'string' || !/^[a-z][a-z0-9]*-$/.test(prefijo)) throw new TypeError(`loadPlugin(${app}): prefijo con guion final (crm-, iswd-)`);
   if (prefijo === 'iswc-') throw new TypeError(`loadPlugin(${app}): iswc- es del kit; el plugin necesita su propio prefijo`);
-  if (tags !== undefined && (!Array.isArray(tags) || tags.some((t) => typeof t !== 'string' || !t.startsWith(prefijo)))) {
-    throw new TypeError(`loadPlugin(${app}): tags debe ser una lista de tags que empiecen por ${prefijo}`);
+  if (registra !== undefined && (!Array.isArray(registra) || !registra.length || registra.some((t) => typeof t !== 'string' || !t))) {
+    throw new TypeError(`loadPlugin(${app}): registra debe ser una lista de tags no vacíos (los tags que registra el plugin)`);
+  }
+  if (tags !== undefined && (!Array.isArray(tags) || tags.some((t) => typeof t !== 'string' || (!t.startsWith(prefijo) && !(registra ?? []).includes(t))))) {
+    throw new TypeError(`loadPlugin(${app}): tags debe ser una lista de tags que empiecen por ${prefijo} (o los declarados en registra)`);
   }
   if (ruta !== undefined && typeof ruta !== 'string') throw new TypeError(`loadPlugin(${app}): ruta debe ser texto`);
   if (host !== undefined && (typeof host !== 'string' || !/^https?:\/\//i.test(host))) throw new TypeError(`loadPlugin(${app}): host debe ser una URL http(s)`);
-  return { app, repo, sha: sha.toLowerCase(), prefijo, ...(tags ? { tags: [...tags] as string[] } : {}), ...(ruta ? { ruta } : {}), ...(host ? { host } : {}) };
+  return { app, repo, sha: sha.toLowerCase(), prefijo, ...(tags ? { tags: [...tags] as string[] } : {}), ...(registra ? { registra: [...registra] as string[] } : {}), ...(ruta ? { ruta } : {}), ...(host ? { host } : {}) };
 }
 
 /** Raíces candidatas (con barra final), en orden de fallback. Con `host` solo esa. */
@@ -97,7 +142,13 @@ export function cargarPlugin(api: PluginLoaderApi, ctx: PluginCtx, plugins: Plug
   if (ajeno) return Promise.reject(new Error(`loadPlugin(${o.app}): el prefijo ${o.prefijo} ya es de la app ${ajeno.opts.app}`));
   const promesa = (async (): Promise<PluginInfo> => {
     const raiz = await importarLoader(ctx, o, importar);
-    const tags = Object.keys(api.getAppComponents()).filter((t) => t.startsWith(o.prefijo)).sort();
+    const registrados = api.getAppComponents();
+    // Los tags del plugin: los que empiezan por su prefijo y los que declara (`registra`: los del ecosistema, `iswc-*`).
+    const porPrefijo = Object.keys(registrados).filter((t) => t.startsWith(o.prefijo));
+    const declarados = (o.registra ?? []).filter((t) => t in registrados);
+    const sinRegistrar = (o.registra ?? []).filter((t) => !(t in registrados));
+    if (sinRegistrar.length) throw new Error(`loadPlugin(${o.app}): ${loaderDe(o.prefijo)} no registró ${sinRegistrar.join(', ')} (los declara el registro del kit)`);
+    const tags = [...new Set([...porPrefijo, ...declarados])].sort();
     if (!tags.length) throw new Error(`loadPlugin(${o.app}): ${loaderDe(o.prefijo)} no registró ningún tag ${o.prefijo}*`);
     const info: PluginInfo = { app: o.app, repo: o.repo, sha: o.sha, prefijo: o.prefijo, raiz, tags, alias: { [`@${o.app}/`]: raiz } };
     plugins.push(info);
@@ -116,8 +167,40 @@ async function pedirTags(api: PluginLoaderApi, o: PluginOpts, info: PluginInfo):
   return info;
 }
 
-/** Solo pruebas: olvida los plugins activos. */
+/** Solo pruebas: olvida los plugins activos (y el registro del kit). */
 export function reiniciarPlugins(plugins?: PluginInfo[]): void {
   activos.clear();
+  registro = null;
   if (plugins) plugins.length = 0;
+}
+
+// ── El REGISTRO del kit: qué plugin trae cada tag ─────────────────────────────────────────────
+
+/**
+ * El registro del kit (`plugins.json` en la raíz de su CDN): qué plugin trae cada tag (repo, SHA y prefijo).
+ * Se pide UNA vez por página y solo cuando al loader le piden un tag que no está en su catálogo: el núcleo no
+ * conoce ningún plugin, pero el registro sí dice de qué repo y SHA sale cada tag.
+ */
+async function registroDelKit(ctx: PluginCtx): Promise<PluginRegistro[]> {
+  registro ??= (async () => {
+    const raiz = ctx.raizPrimaria?.() ?? ctx.cdnRoot;
+    if (!raiz) return [] as PluginRegistro[];
+    const href = ctx.assetHref ? ctx.assetHref(raiz, 'plugins.json') : `${raiz.replace(/\/?$/, '/')}plugins.json`;
+    const r = await fetch(href, { cache: esUrlInmutable(href) ? 'force-cache' : 'no-cache' });
+    if (!r.ok) return [] as PluginRegistro[];
+    return leerRegistro(await r.json());
+  })().catch(() => [] as PluginRegistro[]);
+  return registro;
+}
+
+/**
+ * Carga el plugin del ecosistema que trae un tag (lo dice el registro del kit) y lo deja registrado: a partir de
+ * ahí, `load(tag)`/`ensure(tag)` lo tratan como cualquier otro. `null` si el tag no es de ningún plugin del registro.
+ */
+export function cargarPluginDeTag(ctx: PluginCtx, api: PluginLoaderApi, plugins: PluginInfo[], tag: string, importar?: PluginImportar): Promise<PluginInfo | null> {
+  return registroDelKit(ctx).then(async (reg) => {
+    const p = pluginDeTag(reg, tag);
+    if (!p) return null;
+    return await cargarPlugin(api, ctx, plugins, { app: p.app, repo: p.repo, sha: p.sha, prefijo: p.prefijo, registra: p.tags }, importar);
+  });
 }

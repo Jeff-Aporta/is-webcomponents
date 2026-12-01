@@ -67,6 +67,8 @@ test('gobernanza/cdn-folders', async () => {
     // Grafo del build único (F3): tag → cierre de módulos (lo usa el loader en F4) y el `exports` de npm (F6).
     'deps.json',
     'exports.json',
+    // REGISTRO de plugins del ecosistema: qué plugin trae cada tag (lo usa el loader para resolver un tag de plugin).
+    'plugins.json',
   ]);
 
   // `loader.min.js` es la copia compat del loader (F5 la retira).

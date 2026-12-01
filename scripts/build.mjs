@@ -498,6 +498,18 @@ let tagsKit;
   console.log(`  ${'deps.json'.padEnd(18)} ${Object.keys(deps.tags).length} tags + ${Object.keys(deps.core).length} core · exports.json`);
 }
 
+// ── plugins.json: el REGISTRO de plugins del ecosistema (qué plugin trae cada tag) ─────────────────
+// El loader lo pide (perezosamente, una vez por página) cuando le piden un tag que no es del catálogo del kit:
+// el núcleo no importa plugins, pero el registro dice de qué repo y SHA sale cada tag. Fuente: scripts/plugins.json.
+{
+  const cfg = JSON.parse(await readFile(join(root, 'scripts', 'plugins.json'), 'utf8'));
+  const plugins = (cfg.plugins ?? [])
+    .filter((p) => /^[0-9a-f]{40}$/.test(p.sha ?? '') && Array.isArray(p.tags) && p.tags.length > 0)
+    .map((p) => ({ app: p.app, repo: p.repo, sha: p.sha, prefijo: p.prefijo, tags: p.tags }));
+  await writeJson(join(dist, 'plugins.json'), { plugins });
+  console.log(`  ${'plugins.json'.padEnd(18)} ${plugins.length} plugins del ecosistema (${plugins.map((p) => p.app).join(', ') || 'ninguno'})`);
+}
+
 // ── hashes: sellar imports relativos de dist/cdn y escribir el mapa (asset-hashes.json) ────────
 // Los chunks ya llevan hash en el nombre: no se sellan (`esChunk` en stamp-hashes), y su URL es la misma para todos
 // sus importadores y para el `modulepreload` del loader.

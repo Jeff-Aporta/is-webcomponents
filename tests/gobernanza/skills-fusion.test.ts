@@ -18,7 +18,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const RAIZ = dirname(dirname(here));
 const SKILLS = join(RAIZ, 'skills');
 
-/** Las 7 skills que se mantienen. */
+/** Las skills que se mantienen. */
 const VIGENTES = [
   'iswc-base',
   'build-component',
@@ -27,6 +27,7 @@ const VIGENTES = [
   'iswc-server',
   'iswc-diagramas-enriquecidos',
   'iswc-crm-foundation',
+  'iswc-migrar-plugin',
 ];
 
 /** Las absorbidas: alias -> skill que las absorbe. */

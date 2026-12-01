@@ -1,0 +1,147 @@
+---
+name: preparar-nucleo-para-plugins
+description: Preparar iswc-base para repartirse en plugins (protocolo 17): que el núcleo deje de importar los dominios que se van, que los pida por tag (static deps) y que el loader sepa de qué plugin sale cada tag (registro del kit).
+disparadores:
+  - separar componentes en un plugin
+  - preparar el núcleo para plugins
+  - mover dominios a un plugin
+  - sección 2 del protocolo 17
+  - el núcleo importa un dominio que se va
+  - static deps de un plugin
+  - registrar un plugin en el kit
+  - plugins.json del kit
+  - L.load de un tag de plugin
+  - iswc-datos
+  - iswc-medios
+---
+
+# Runbook: preparar-nucleo-para-plugins
+
+> Ubicación: este runbook vive en el **repo del kit** (`iswc-base/runbooks/`), como permite el estándar
+> (`specs/estandar-agentes.md` §5: "si el proceso es de un repo de app, en `<repo>/runbooks/` y el perfil lo
+> enlaza"). El perfil `dsh-iswc` lo enlaza desde `perfiles/dsh-iswc/runbooks/`.
+
+Encargo: dejar el **núcleo** de `iswc-base` sin ningún import hacia los dominios que se van a un plugin, y dejar el
+**loader** capaz de traer un tag de plugin por su nombre (`L.load('iswc-meta-list')`).
+
+Es la **sección 2 del protocolo 17** (`skills/iswc-foundation/references/17-protocolo-plugins.md`). Para `iswc-datos` e
+`iswc-medios` **ya está hecha** (1-dic-2026): el núcleo no importa `charts`, `data-viz`, `data`, `files` ni `media`
+(menos `icon`) y el loader resuelve los tags por el registro del kit. Este runbook sirve para (a) repetir la preparación
+si el reparto cambia, (b) **registrar un plugin nuevo** en el kit y (c) dejar el núcleo limpio cuando entra un dominio
+nuevo que se vaya.
+
+## Rutas por equipo
+
+| Recurso | PC (Windows) | VPS (Linux) |
+| --- | --- | --- |
+| Repo del kit | `<raiz-local>\transversales\iswc-base` | `/root/work/transversales/iswc-base` |
+| Carpeta hermana de un plugin | `<raiz-local>\transversales\<repo>` | `/root/work/transversales\<repo>` |
+| Protocolo 17 | `<repo>\skills\iswc-foundation\references\17-protocolo-plugins.md` | `<repo>/skills/iswc-foundation/references/17-protocolo-plugins.md` |
+| Skill + verificador | `<repo>\skills\iswc-migrar-plugin\` | `<repo>/skills/iswc-migrar-plugin/` |
+| Registro de plugins | `<repo>\scripts\plugins.json` | `<repo>/scripts/plugins.json` |
+| Registro publicado (CDN) | `<repo>\dist\cdn\plugins.json` | `<repo>/dist/cdn/plugins.json` |
+| Scripts de este runbook | `<repo>\runbooks\scripts\preparar-nucleo-para-plugins\` | `<repo>/runbooks/scripts/preparar-nucleo-para-plugins/` |
+
+## Reglas que no se rompen
+
+1. **El núcleo nunca importa un plugin.** Un componente del núcleo que necesite un tag de un plugin lo pide por
+   `static deps` (el loader lo trae al conectar) o por `iswcLoader.ensure(tag)` (perezoso). Nunca con `import`.
+2. **Los tags no cambian de nombre.** `iswc-bar-chart` sigue siendo `iswc-bar-chart`, aunque viva en un plugin.
+3. **Un plugin importa el núcleo y los plugins anteriores de la tabla**; el núcleo no importa a nadie.
+4. **El SHA de un plugin vive en un solo sitio**: el registro del kit (`scripts/plugins.json`).
+5. **Nada en rojo**: cada paso se verifica antes del siguiente.
+
+## To-do (los 6 pasos)
+
+### Paso 1 — Worktree limpio desde `origin/main`
+
+```bash
+cd <ruta del kit> && git fetch origin main && git worktree add WT/<nombre> -b <rama> origin/main
+```
+
+**Verificación**: `git -C WT/<nombre> status` sale limpio y `git -C WT/<nombre> log --oneline -1` es el HEAD de
+`origin/main`.
+**Si falla**: si `git fetch` no tiene red, usa el `origin/main` local (no el checkout de otro agente: lo tocan en
+paralelo) y anótalo en el informe.
+
+### Paso 2 — Localizar los cruces del núcleo
+
+```bash
+node runbooks/scripts/preparar-nucleo-para-plugins/cruces.mjs --base . [--dominios charts,data-viz,data,files,media]
+```
+
+**Verificación**: JSON con `"ok": true` y `"cruces": []` (código 0). Las **excepciones** que se listan son correctas y
+no se tocan: `media/icon` (el ícono se queda en el núcleo) y `overlays/pdf-viewer.*` (se va entero a `iswc-medios`).
+**Si falla** (código 1): por cada cruce, quita el `import` del dominio que se va y **declara el tag**:
+- si el componente usa ese tag en su plantilla → `static override deps = [..., '<tag>']` en la clase;
+- si lo usa perezoso (un `import()` dinámico) → `iswcLoader.ensure('<tag>')` y quita el `import()`;
+- **no reescribas lógica**: si hace falta más, PARA y repórtalo.
+
+### Paso 3 — Comprobar que el núcleo queda limpio (el guardián)
+
+```bash
+deno task test -- --solo=gobernanza/nucleo-fronteras
+```
+
+**Verificación**: las tres pruebas del guardián en verde (`nucleo-fronteras`).
+**Si falla**: el guardián lista el cruce que queda; vuelve al paso 2. Si el fallo es «el núcleo solo importa el
+núcleo», hay un import a otro repo: quítalo (el núcleo no conoce plugins).
+
+### Paso 4 — Registrar el plugin en el kit (el registro que usa el loader)
+
+En `scripts/plugins.json`, la entrada del plugin lleva `sha` (40 hex) y `tags` (los que trae):
+
+```jsonc
+{ "app": "datos", "repo": "Jeff-Aporta/iswc-datos", "rama": "main", "prefijo": "iswdt-",
+  "sha": "<40 hex>", "tags": ["iswc-meta-list", "iswc-ag-grid"] }
+```
+
+```bash
+node runbooks/scripts/preparar-nucleo-para-plugins/registro.mjs --base . [--plugin <carpeta>] [--repo <repo>]
+```
+
+**Verificación**: `"ok": true` (código 0): todo plugin con `sha` declara tags, lo publicado en `dist/cdn/plugins.json`
+sale del registro y los tags del plugin están dentro.
+**Si falla**: el mensaje dice qué falta (`falta: [...]`). Publica el registro con `deno task build` (el build escribe
+`dist/cdn/plugins.json`) y repite.
+
+### Paso 5 — Comprobar que el loader trae un tag de plugin
+
+```bash
+deno task test -- --solo=gobernanza/loader-plugin-tags
+```
+
+**Verificación**: las cuatro pruebas en verde (el registro mapea tag → plugin; `loadPlugin` acepta `registra`; pedir un
+tag de plugin carga su plugin; el registro es coherente con lo publicado).
+**Si falla**: `registra` es la lista de tags que registra el plugin (para los del ecosistema, que no empiezan por su
+prefijo). Si el plugin no registra lo que declara, la carga falla con el nombre del tag que falta: eso es lo correcto.
+
+### Paso 6 — Gate, commit y push
+
+```bash
+deno task build && deno task bundle && deno task test:all
+git -c core.safecrlf=false add <rutas>   # NUNCA `git add -A`
+git commit -F <archivo de mensaje>
+git push origin <rama>
+```
+
+**Verificación**: `deno task test:all` en verde (typecheck + pruebas + auditoría) y el push aceptado.
+**Si falla**: lee el mensaje del guardián rojo. `dist/` va en **su propio commit** (regla del kit). Antes de pushear:
+`git log --format=%B <rango> | grep -i '^co-authored-by:'` no debe salir (los commits no llevan co-autores).
+
+## Limpieza
+
+- Borra los worktrees (`git worktree remove WT/<nombre>`) y los temporales que creaste.
+- No dejes repos ni carpetas de prueba: el estado final son los plugins del protocolo (iswc-diagrams, iswc-datos,
+  iswc-medios) y nada más.
+
+## Informe (formato fijo)
+
+```
+- Qué se hizo (una línea por paso).
+- Cruces del núcleo que se cambiaron: archivo → tag declarado en static deps.
+- Registro del kit: plugin, SHA y nº de tags.
+- Verificaciones: script/salida (código 0/1) de cada paso.
+- deno task test:all: verde/rojo (fallos exactos si rojo).
+- Lo que no se pudo hacer y el error exacto.
+```

@@ -12,6 +12,7 @@ Las skills son lo que un agente lee para saber como usar el kit. La principal es
 | `iswc-server` | el perfil `server`: vendor, pines y la pagina `/api/docs` |
 | `iswc-diagramas-enriquecidos` | los diagramas con contenido real |
 | `iswc-crm-foundation` | adaptar el CRM a cada tipo de empresa (tenant, catalogo de tiquetes, campos, flujos, textos, paleta, modulos y onboarding) |
+| `iswc-migrar-plugin` | separar un grupo de componentes del kit a su propio plugin (protocolo 17), con su verificador por paso |
 
 ## Alias (skills absorbidas)
 

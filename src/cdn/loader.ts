@@ -905,6 +905,19 @@ export const iswcLoader: iswcLoaderShape = {
     const { ids } = parseArgs(...args);
     if (!ids.length) return { loaded: [], skipped: [] };
 
+    // Un tag que no es del catálogo del kit puede ser de un PLUGIN del ecosistema (el registro del kit dice de qué
+    // repo y SHA sale). Se carga el plugin antes de planificar: sus tags quedan registrados y se cargan como los demás.
+    for (const id of ids) {
+      if (id === 'all' || id === '*') continue;
+      const raw = normTag(id);
+      if (appComponents.has(raw) || esHref(id)) continue;
+      if (CATALOG.categories[CATALOG.aliases[raw] || raw]) continue;
+      if (resolveTagId(id, CATALOG)) continue;
+      await plugin().then((m) => m.cargarPluginDeTag(ctx, iswcLoader, plugins, raw)).catch((e: unknown) => {
+        console.warn(`[iswcLoader] no se pudo resolver el tag "${raw}"`, e);
+      });
+    }
+
     const kitIds: string[] = [];
     const appIds: string[] = [];
     const sueltos: string[] = [];
@@ -953,8 +966,13 @@ export const iswcLoader: iswcLoaderShape = {
         href: opts.href,
       });
     }
-    const href = opts.href;
-    return ensureElement(name, href ? { href, load: () => cargarHref(href) } : {});
+    // Puede ser un tag de un PLUGIN del ecosistema: el registro del kit dice cuál es. Se carga el plugin (que
+    // registra sus tags) y luego el tag; si no es de ningún plugin, responde `false` sin esperar.
+    return plugin().then((m) => m.cargarPluginDeTag(ctx, iswcLoader, plugins, name)).then(async (info) => {
+      if (!info) return ensureElement(name, opts.href ? { href: opts.href, load: () => cargarHref(opts.href!) } : {});
+      await this.load(name);
+      return ensureElement(name, { href: opts.href });
+    });
   },
 
   /**

@@ -1,7 +1,34 @@
 {
   "kit": { "repo": "Jeff-Aporta/is-webcomponents", "rama": "main" },
   "plugins": [
-    { "app": "diagrams", "repo": "Jeff-Aporta/iswc-diagrams", "rama": "main", "prefijo": "iswd-" },
+    {
+      "app": "diagrams",
+      "repo": "Jeff-Aporta/iswc-diagrams",
+      "rama": "main",
+      "prefijo": "iswd-",
+      "sha": "902ef7d442de2ab7503b575fb1ac917ab60faaef",
+      "tags": [
+        "iswd-block-diagram",
+        "iswd-class-diagram",
+        "iswd-component-diagram",
+        "iswd-diagram-lightbox",
+        "iswd-er-diagram",
+        "iswd-er-editor",
+        "iswd-flowchart",
+        "iswd-gantt",
+        "iswd-journey-map",
+        "iswd-mindmap",
+        "iswd-org-chart",
+        "iswd-quadrant-chart",
+        "iswd-sankey-diagram",
+        "iswd-sequence-diagram",
+        "iswd-state-diagram",
+        "iswd-swimlane-diagram",
+        "iswd-timeline",
+        "iswd-use-case-diagram",
+        "iswd-venn-diagram"
+      ]
+    },
     {
       "app": "crm",
       "repo": "Jeff-Aporta/crm",
@@ -17,6 +44,7 @@
   ],
   "consumidores": [
     { "repo": "Jeff-Aporta/iswc-diagrams", "archivo": "deno.json", "pinea": "kit", "comando": "deno task pin --nuevo=<sha>" },
-    { "repo": "Jeff-Aporta/is-webcomponents", "archivo": "demos/diagramas/_plugin.js", "pinea": "diagrams", "comando": "editar PLUGIN_SHA en demos/diagramas/_plugin.js" }
+    { "repo": "Jeff-Aporta/is-webcomponents", "archivo": "demos/diagramas/_plugin.js", "pinea": "diagrams", "comando": "editar PLUGIN_SHA en demos/diagramas/_plugin.js" },
+    { "repo": "Jeff-Aporta/is-webcomponents", "archivo": "scripts/plugins.json", "pinea": "diagrams", "comando": "editar el sha de diagrams en scripts/plugins.json" }
   ]
 }

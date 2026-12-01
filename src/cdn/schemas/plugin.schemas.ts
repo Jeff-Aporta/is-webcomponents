@@ -28,6 +28,11 @@ export const PluginOptsSchema = z.object({
   prefijo: z.string().regex(PREFIJO_PLUGIN),
   /** Tags a cargar de inmediato; sin él solo se registran (los pide `load`, `ensure` o el autoloader). */
   tags: z.array(z.string()).optional(),
+  /**
+   * Tags que REGISTRA el plugin cuando NO empiezan por su prefijo (los del ecosistema: `iswc-*`, que el kit no
+   * renombra). Con ellos el enrutador sabe qué tags son de este plugin; sin ellos, solo cuentan los del prefijo.
+   */
+  registra: z.array(z.string()).optional(),
   /** Carpeta publicada de la app dentro del repo (por defecto `dist/cdn/`). */
   ruta: z.string().optional(),
   /** Raíz absoluta alterna (desarrollo y pruebas: Pages de la app, `localhost`). Sustituye a jsDelivr y githack. */
@@ -96,8 +101,33 @@ export type PluginInfo = z.infer<typeof PluginInfoSchema>;
 /** Un plugin en curso o ya cargado (lo que recuerda la capa 2 por app). */
 export type PluginActivo = { opts: PluginOpts; promesa: Promise<PluginInfo> };
 
+/**
+ * Un plugin del ecosistema, tal como lo declara el REGISTRO del kit (`plugins.json`): qué plugin trae cada tag, de qué
+ * repo y con qué SHA. El núcleo lo valida a mano (la capa 1 no lleva Zod), pero el tipo vive aquí (W54).
+ */
+export type PluginRegistro = {
+  /** Nombre estable de la app (`datos`, `medios`): clave del plugin y alias de import map. */
+  app: string;
+  /** `dueño/repo` de GitHub. */
+  repo: string;
+  /** Commit de 40 hex que fija el plugin. */
+  sha: string;
+  /** Prefijo del registrador del plugin (`iswdt-`, `iswm-`). */
+  prefijo: string;
+  /** Tags que trae el plugin (los del ecosistema siguen el prefijo `iswc-`: el kit no renombra tags). */
+  tags: string[];
+};
+
 /** Contexto mínimo que la capa 2 recibe del núcleo (sin ciclo con `loader.ts`). */
-export type PluginCtx = { routeHref(href: string): string };
+export type PluginCtx = {
+  routeHref(href: string): string;
+  /** Raíz de carga del kit (el host del consumidor o la propia); `null` si no hay. */
+  raizPrimaria?: () => string | null;
+  /** Raíz propia del kit (`dist/cdn/`): el respaldo cuando no hay host. */
+  cdnRoot?: string;
+  /** URL de un asset del kit (raíz + ruta, con `?v=` si el origen es mutable). */
+  assetHref?: (base: string, rel: string) => string;
+};
 
 /** Importa el loader de la app (una raíz tras otra): lo inyecta el núcleo y las pruebas. */
 export type PluginImportar = (url: string) => Promise<unknown>;
