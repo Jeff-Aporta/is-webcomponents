@@ -9,6 +9,23 @@ description: Protocolo paso a paso para sacar un grupo de componentes de iswc-ba
 > Si un paso falla y aquí no dice cómo arreglarlo: PARA, escribe el error exacto y no inventes una solución.
 > Las decisiones (qué dominio va a qué plugin, el nombre, el prefijo) ya están tomadas en la tabla de la sección 1.
 
+## Rutas por equipo (haz el switch ANTES de cualquier paso)
+
+Detecta en qué equipo estás: si existe la carpeta `D:/VPS` (Windows, Git Bash: `/d/VPS`) estás en el **PC**; si existe
+`/root/work` estás en el **VPS**. Usa SOLO las rutas de la columna de tu equipo. Si una ruta de tu columna no existe,
+usa la de la fila «respaldo»; si tampoco existe, PARA y repórtalo (no inventes rutas).
+
+| Qué | PC | VPS |
+| --- | --- | --- |
+| iswc-base (núcleo) | `D:/VPS/transversales/iswc-base` | `/root/work/transversales/iswc-base` |
+| iswc-diagrams (ejemplo de plugin ya hecho) | `D:/VPS/transversales/iswc-diagrams` | `/root/work/transversales/iswc-diagrams` |
+| Carpeta de un plugin nuevo `<repo>` | `D:/VPS/transversales/<repo>` | `/root/work/transversales/<repo>` |
+| Este protocolo | `D:/VPS/transversales/iswc-base/skills/iswc-foundation/references/17-protocolo-plugins.md` | `/root/work/transversales/iswc-base/skills/iswc-foundation/references/17-protocolo-plugins.md` |
+| Skill del perfil (`iswc-migrar-plugin`) | `D:/VPS/dsh-perfil-iswc/perfiles/dsh-iswc/skills/iswc-migrar-plugin/SKILL.md` | `/root/.dsh/profiles/dsh-iswc/skills/iswc-migrar-plugin/SKILL.md` |
+| Respaldo del protocolo y la skill | `~/.dsh/profiles/dsh-iswc/skills/iswc-migrar-plugin/` | el texto completo va DENTRO del encargo (búscalo ahí) |
+
+Comandos de deno, gh y git son iguales en los dos equipos. En el PC usa rutas con `/` (no `\`).
+
 ## 0. Reglas que no se rompen
 
 1. **Nada se reescribe**: los componentes se MUEVEN tal cual (mismo `.ts`, `.scss`, `.md`, `.json`). Solo cambian rutas de
