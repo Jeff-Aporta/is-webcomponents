@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @contexto INDICE.md · runbooks/README.md
 // registro.mjs — el REGISTRO de plugins del kit (`scripts/plugins.json`): lo que hace que
 // `L.load('<tag de plugin>')` sepa de qué repo y SHA sale el tag.
 //

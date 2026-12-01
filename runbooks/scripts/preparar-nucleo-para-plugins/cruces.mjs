@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @contexto INDICE.md · runbooks/README.md
 // cruces.mjs — los CRUCES del núcleo: qué archivos del núcleo importan un dominio que se va a un plugin.
 // (Protocolo 17, sección 2: el núcleo nunca importa un plugin; el cruce se pide por tag al loader.)
 //
