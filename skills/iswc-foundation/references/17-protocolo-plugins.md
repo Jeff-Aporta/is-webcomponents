@@ -26,6 +26,11 @@ usa la de la fila «respaldo»; si tampoco existe, PARA y repórtalo (no invente
 
 Comandos de deno, gh y git son iguales en los dos equipos. En el PC usa rutas con `/` (no `\`).
 
+**Carpeta de trabajo (espacio de escritura)**: SIEMPRE la carpeta PADRE `transversales` (PC `D:/VPS/transversales`, VPS
+`/root/work/transversales`), nunca `iswc-base` sola: el plugin es una carpeta HERMANA de iswc-base y, si el espacio de
+escritura es otra carpeta, el sandbox no deja crearla («falla por permisos»). Si aun así ves un error de permisos al
+crear la carpeta del plugin: PARA con `[[ENCARGO DETENIDO: permisos en <ruta>]]` (no pidas acceso total).
+
 ## 0. Reglas que no se rompen
 
 1. **Nada se reescribe**: los componentes se MUEVEN tal cual (mismo `.ts`, `.scss`, `.md`, `.json`). Solo cambian rutas de
