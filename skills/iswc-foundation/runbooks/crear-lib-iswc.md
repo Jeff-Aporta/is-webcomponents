@@ -91,12 +91,20 @@ deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcompone
 **Verificación**: sale `VERDE: la arquitectura coincide` (código 0). Si no: la salida lista lo que falta o
 sobra (carpetas, archivos y tareas de `deno.json`).
 
-## 5. Limpieza
+## 5. Si el gate falla por el entorno (no por el código)
+
+| Síntoma | Causa | Qué hacer |
+| --- | --- | --- |
+| `attempt to write a readonly database` o `Permission denied (os error 13)` en pruebas | el sandbox no deja escribir en `~/.cache/deno/location_data/<hash>/` (la BD de Deno KV) | correr el gate con un `DENO_DIR` escribible: `DENO_DIR=<repo>/.tmp/deno-dir deno task test:all` (con symlinks a la cache real y `location_data` real) |
+| `Chromium distribution 'msedge' is not found` | esta maquina no tiene Edge (las pruebas de navegador se marcan SALTADAS, no rojas) | es del entorno: se informa y se sigue (no se puede instalar Edge sin red) |
+| `falta <ruta>/src/...` en pruebas de componentes | los tests asumen la ruta canonica del repo (`/root/work/transversales/iswc-base`): en un worktree fuera de ahi fallan | correr el gate en el checkout principal, o en un worktree DENTRO de `transversales/` |
+
+## 6. Limpieza
 
 Borra lo que creaste para la prueba (carpetas temporales, copias de trabajo). NO borres la LIB ni el worktree
 con trabajo sin commitear. En el núcleo, `git status` debe quedar limpio (o con lo que el encargo pida).
 
-## 6. Informe (formato fijo)
+## 7. Informe (formato fijo)
 
 - LIB creada: ruta, prefijo, repo, pin del kit.
 - Gate de la LIB: `peor exit = N` (y el fallo exacto si no es 0).
