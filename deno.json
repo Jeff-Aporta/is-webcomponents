@@ -27,7 +27,7 @@
     "previews:catalog": "deno run -A --no-check scripts/sondas/previews-catalog.ts",
     "readmes": "deno run -A --no-check scripts/readmes-componentes.mjs",
     "icons": "deno run -A --no-check assets/dl.js",
-    "build": "deno task icons ; deno task build:scss ; deno run -A --no-check scripts/build.mjs",
+    "build": "deno task icons ; deno task build:scss && deno run -A --no-check scripts/build.mjs",
     "npm:pack": "deno run -A --no-check scripts/npm-pack.mjs",
     "build:classic":"deno run -A --no-check scripts/build-classic.mjs",
     "build:lote": "deno run -A --no-check scripts/build-lote.mjs",

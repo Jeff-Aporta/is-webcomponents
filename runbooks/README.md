@@ -7,6 +7,7 @@ verificación explícita, qué hacer si falla, rutas PC/VPS e informe de formato
 | Runbook | Cuándo usarlo | Scripts |
 | --- | --- | --- |
 | [`gate-verde-iswc-base.md`](gate-verde-iswc-base.md) | El gate del kit sale rojo: **W54** marca `type`/`interface` top-level en `src/`, la **demo compartida** no se arma (W-DEMO-01/02), **W-HERM-01** encuentra una ruta local en lo versionado o el **cooldown** esconde un rojo. También resuelve el `localStorage` de Deno cuando su caché no es escribible. | [`scripts/gate-verde-iswc-base/w54.mjs`](scripts/gate-verde-iswc-base/w54.mjs) · [`scripts/gate-verde-iswc-base/demo-compartida.mjs`](scripts/gate-verde-iswc-base/demo-compartida.mjs) · [`scripts/gate-verde-iswc-base/hermeticidad.mjs`](scripts/gate-verde-iswc-base/hermeticidad.mjs) · [`scripts/gate-verde-iswc-base/cooldown.mjs`](scripts/gate-verde-iswc-base/cooldown.mjs) · [`scripts/gate-verde-iswc-base/deno-dir.mjs`](scripts/gate-verde-iswc-base/deno-dir.mjs) |
+| [`crear-lib-iswc.md`](crear-lib-iswc.md) | Crear una LIB (plugin) ISWC: `create-iswc-lib` la siembra, `migrar-a-plugin` le mueve dominios del núcleo (con `--simular` primero) y `comparar-estructura` la calibra contra la referencia. Incluye las diferencias lib vs app y los fallos por entorno (DENO_DIR, Stagehand, msedge). | — |
 
 ## Reglas de todos los runbooks
 

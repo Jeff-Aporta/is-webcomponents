@@ -133,6 +133,18 @@ cd <repo-del-kit> && DENO_DIR=<deno_dir_usar> npm_config_cache=<npm_cache_usar> 
 nombrarlas**. Se sustituye por un marcador (`<raiz-local>`) o por una ruta **dentro** del proyecto. Es lo
 que pasó con la tabla de rutas de este runbook: nombraba la carpeta del PC y el gate salió rojo.
 
+**Si lo que marca es un `.patch` o un `.diff`**: un parche guarda las rutas del **árbol que parchea**, que
+es otro proyecto: no son dependencias de este, así que el guardián ya lo salta entero (`_hermeticidad.mjs`).
+Si el parche está en el índice (staged) pero no versionado, el guardián tampoco lo ve (solo mira lo
+versionado). Si aun así estorba: `git rm --cached <fichero>` (sale del índice; **el fichero se queda en
+disco**) y, si no debe volver, una línea en `.gitignore`. **No se borra el fichero.**
+
+**Si lo que marca es una cita dentro de un `.md` de `.audit/`**: el diario de auditorías cita rutas de
+otros proyectos y también rutas que estaban rotas (es lo que se auditing). Si la cita quedó vieja porque
+el dominio se movió (p. ej. los diagramas, que estaban en `dist/cdn/diagrams/` del núcleo y ahora son el
+plugin `Jeff-Aporta/iswc-diagrams`, pineado por SHA en `demos/diagramas/_plugin.js`), se corrige **el
+texto** a la realidad: el guardián sigue mirándolo todo, no se lo salta.
+
 > **Aviso**: este guardián puede quedar **tapado por el cooldown** (si su última entrada es verde y aún no
 > expira, el gate lo salta sin mirarlo). Por eso el paso 2 fuerza el cooldown de los rojos **y** este paso
 > se ejecuta siempre: así no se vuelve a dar por verde algo que en realidad no se comprobó.
@@ -186,6 +198,16 @@ cd <repo-del-kit> && git status --short --ignored | grep "^!!"
 **Verificación**: solo queda material ignorado por el repo (`.tmp/`, `.tmp-scss/`, `node_modules/`).
 Los worktrees temporales (`git worktree list`), los scripts de sondeo y los temporales de `/tmp` se borran.
 **Nunca** se abren ventanas, el explorador ni carpetas reales al probar.
+
+## Otros rojos que NO son del código (no se persiguen)
+
+| Síntoma | Qué es | Qué hacer |
+| --- | --- | --- |
+| `Chromium distribution 'msedge' is not found` | esta máquina no tiene Edge | el runner las marca **saltadas** con motivo (`22 prueba(s) de navegador saltadas`): no es rojo. Se reporta como limitación del entorno |
+| `Stagehand initialization timed out after 60000ms` | Stagehand necesita la API del LLM (red) | sin red no hay Stagehand: se comprueba en `origin/main` puro (control) y, si también falla allí, es del entorno |
+| `attempt to write a readonly database` / `Permission denied (os error 13)` | la BD de Deno KV (`localStorage`) no puede escribirse en `~/.cache/deno/location_data` | `DENO_DIR` escribible (paso 1) |
+| `Could not resolve .tmp-scss/src/<hoja>.css` al compilar | el staging de SCSS se borra y se recompila en cada build: dos builds a la vez (o un `.scss` roto) lo dejan a medias | **un solo build a la vez por repo**. Con el kit actualizado (`build:scss` compila aparte y publica con `rename`, y `build` encadena con `&&`) ya no ocurre; si aun así sale, es que hay otro build corriendo |
+| `ENOTEMPTY: directory not empty, rm` en una prueba | la prueba borra un temporal que otro proceso (o el rerun del cooldown) tiene abierto | se borra el temporal y se repite la prueba |
 
 ## Informe (formato fijo)
 
