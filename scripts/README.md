@@ -6,6 +6,10 @@ Lo que construye, mide, sirve y vigila el kit. Ninguna de estas herramientas se 
 
 - `build.mjs` — el build: alias, bundles, hojas, sellos y el `dist/`.
 - `build-scss.mjs` — el SCSS a CSS (Dart Sass).
+- `staging.mjs` — el staging de SCSS→CSS (`.tmp-scss/src/`): compila la hoja que falte y publica
+  hoja a hoja (nunca deja el staging a medias).
+- `lock.mjs` — el cerrojo del repo (`.tmp/build.lock`): build y gate se esperan para que uno no
+  rehaga `dist/cdn/` mientras el otro lo lee.
 - `bundle-scripts.mjs` — los bundles de la galeria (paginas, fichas, scripts).
 - `build-classic.mjs`, `build-lote.mjs`, `build-online.mjs` — las otras salidas.
 - `gen-palettes.mjs` — genera `src/styles/palettes.scss`.

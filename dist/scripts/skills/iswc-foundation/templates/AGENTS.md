@@ -34,13 +34,16 @@ deno task sync:entregable    # solo si existe el par _entregable: gate en verde 
 3. Colores solo por tokens `--iswc-*`; estilos en `.scss` hermano del componente.
 4. Cada componente: `.ts` + `.scss` + `.md` + `.json`, registrado UNA vez en `src/js/kit-tags.ts` y en
    `view/demo/manifest.json`.
-5. Tipos con Zod en `src/js/consts/schemas/*.schemas.ts`; datos externos se parsean, nunca `as`.
-6. Pines fijos: un SHA de 40 hex del kit en toda la app; tools vendorizadas al mismo SHA. Nunca `@main`.
-7. `src/vendor/` no se edita: se cambia en el kit y se re-vendoriza (`deno task vendor:ISWC`).
-8. Specs WHAT primero; pruebas de caja negra en `tests/` con el formato común del kit.
-9. Íconos: `<iswc-icon icon="set:nombre">` con el id literal; viven en `assets/` (no se piden a mano a la
+5. **La demo es la del kit**: shell `<iswc-doc-demo>` + la galería compartida (`montarDemoCompartida`) +
+   el catálogo de la app. Nada de nav, layout ni playground propios (guardián `W-DEMO-01..04`:
+   `deno run -A src/vendor/iswc-base/tools/demo-compartida.ts`).
+6. Tipos con Zod en `src/js/consts/schemas/*.schemas.ts`; datos externos se parsean, nunca `as`.
+7. Pines fijos: un SHA de 40 hex del kit en toda la app; tools vendorizadas al mismo SHA. Nunca `@main`.
+8. `src/vendor/` no se edita: se cambia en el kit y se re-vendoriza (`deno task vendor:ISWC`).
+9. Specs WHAT primero; pruebas de caja negra en `tests/` con el formato común del kit.
+10. Íconos: `<iswc-icon icon="set:nombre">` con el id literal; viven en `assets/` (no se piden a mano a la
    API). Un id armado en ejecución va en `extra` de `assets/dl.js`. Detalle: `10-iconos.md` del estándar.
-10. Hecho = `deno task test:all` en verde.
+11. Hecho = `deno task test:all` en verde.
 
 ## Layout
 
@@ -62,7 +65,7 @@ __APP__/
 │   ├── utils/build.ts          ← build
 │   └── vendor/iswc-base/       ← tools del kit (no editar)
 ├── view/<vista>/               ← index.html, README.md, demo/, components/, utils/
-├── view/demo/                  ← galería de componentes (manifest.json)
+├── view/demo/                  ← LA DEMO (armazón del kit): index.html + manifest.json (catálogo)
 ├── scripts/{build,gate,vendor}/
 ├── tests/<area>/*.test.ts      ← pruebas (formato común del kit)
 ├── specs/                      ← FOUNDATION, W2H, especificar-what, foundation/, iswc/

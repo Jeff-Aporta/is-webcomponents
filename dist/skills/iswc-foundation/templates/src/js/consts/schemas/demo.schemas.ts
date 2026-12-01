@@ -52,7 +52,11 @@ export const DefinicionDemoSchema = z.object({
 }).passthrough();
 export type DefinicionDemo = z.infer<typeof DefinicionDemoSchema>;
 
-export const ManifestDemoSchema = z.array(z.object({ tag: z.string(), file: z.string().endsWith('.json') }));
+/**
+ * El índice de la galería: una línea por componente (`{ tag, file }`), con `file` relativo a
+ * `view/demo/`. Admite el sufijo de cache-busting (`?v=<hash>`) que usa el build.
+ */
+export const ManifestDemoSchema = z.array(z.object({ tag: z.string(), file: z.string().regex(/\.json(?:\?.*)?$/) }));
 export type ManifestDemo = z.infer<typeof ManifestDemoSchema>;
 
 /** Lo que la galería usa del loader del kit. */

@@ -19,6 +19,7 @@ ejemplo vivo en la galería.
 - [W-COMP-04] Los eventos de una pieza suben por el documento atravesando el shadow DOM.
 - [W-COMP-05] Todo color sale del tema activo (tokens del kit); con «reducir movimiento» nada anima.
 - [W-COMP-06] Cada pieza aparece en la galería (`view/demo/`) con un ejemplo vivo y «cuándo usarla / cuándo no».
+- [W-DEMO-01] La demo de la app se ve **exactamente igual** que la del kit (`iswc-base/index.html`): mismo shell, mismo layout, misma navegación, mismo playground. La app solo aporta su catálogo; nada de UI propia (`tests/vistas/demo-compartida.test.ts`).
 - [W-ICO-01] Todo ícono que la app pinta, y todo ícono de lo que consume (kit y otras apps), está en la propia app (`assets/`): se carga en local y se ve aunque la API de Iconify no responda.
 - [W-ICO-02] El mapa de íconos dice qué hay en local y dónde está publicada la app (`host`).
 - [W-ICO-03] `<iswc-icon>` carga en local lo que el mapa lista; todo lo demás (o si el archivo local falla) sale de la API de Iconify. No hay otras rutas.

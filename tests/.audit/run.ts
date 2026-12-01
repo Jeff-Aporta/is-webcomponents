@@ -9,15 +9,53 @@
 //   deno task test -- --categoria=what      # solo caja negra
 //   deno task test -- --solo=hash,vendor    # por id
 //
+// El `localStorage` de Deno es SQLite y vive en el `DENO_DIR`: si esa carpeta no se puede
+// escribir, las pruebas que guardan estado fallan con «attempt to write a readonly
+// database» (es del entorno, no del código). Antes de lanzar nada se deja un `DENO_DIR`
+// escribible: los archivos de pruebas corren en su propio proceso y heredan el entorno.
+//
+// La caché de npm también tiene que ser escribible (`npm pack` escribe en ella): si no,
+// la prueba del tarball sale en rojo con «npm error code EACCES».
+//
+// Y el cerrojo del repo (`.tmp/build.lock`): `dist/cdn/` se borra y se rehace en cada build,
+// y las pruebas leen ese dist. Si dos gates del mismo repo corren a la vez (el del gestor y
+// el de una sesion), el build del uno borra el dist mientras el otro lo esta leyendo: salen
+// rojos fantasma («dist/cdn/_chunks/ vacio», «ENOENT: deps/core.json») que no son fallos de
+// codigo. El cerrojo es UNO solo y exclusivo: el build lo toma para construir y el gate lo
+// toma para leer; quien llega segundo espera.
+//
 // category: "how"
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import process from 'node:process';
 import { codigoSalida, correrCarpeta, opcionesDeArgv, resumirReporte } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
+import { denoDirEscribible } from '../_shared/deno-dir.ts';
+import { npmCacheEscribible } from '../_shared/npm-cache.ts';
+import { soltarCerrojo, tomarCerrojo } from '../../scripts/lock.mjs';
 
 const raiz = join(import.meta.dirname ?? '.', '..', '..');
 // Un archivo de pruebas puede reemplazar console.log al importarse: el resumen sale por la copia original.
 const escribir = console.log.bind(console);
+// Las pruebas heredan el entorno: si el `DENO_DIR` no se puede escribir, se prepara uno
+// escribible (dentro de `.tmp/`) antes de lanzarlas.
+const denoDir = denoDirEscribible(raiz);
+if (denoDir && denoDir !== process.env['DENO_DIR']) {
+  process.env['DENO_DIR'] = denoDir;
+  escribir(`  · DENO_DIR escribible para las pruebas: ${denoDir}`);
+}
+const npmCache = npmCacheEscribible(raiz);
+if (npmCache && npmCache !== process.env['npm_config_cache']) {
+  process.env['npm_config_cache'] = npmCache;
+  escribir(`  · caché de npm escribible para las pruebas: ${npmCache}`);
+}
+// Cerrojo del repo: espera a que termine el build que este corriendo (si hay uno) y lo
+// retiene mientras se leen las hojas de `dist/cdn/`.
+const cerrojo = await tomarCerrojo({ ruta: join(raiz, '.tmp', 'build.lock'), nombre: 'gate' });
+if (!cerrojo.ok) {
+  escribir(`  · ${cerrojo.motivo}`);
+  process.exit(1);
+}
+process.on('exit', () => soltarCerrojo({ ruta: join(raiz, '.tmp', 'build.lock'), pid: cerrojo.pid }));
 const reporte = await correrCarpeta({
   carpeta: join(raiz, 'tests'),
   excluir: ['e2e', '_shared'],

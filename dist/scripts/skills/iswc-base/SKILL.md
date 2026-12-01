@@ -103,9 +103,17 @@ Si no hay tag exacto, usar el más cercano. Si no hay ninguno, se **crea un comp
 
 **Todo es componente.** Toda estructura de UI, por pequeña que sea (figura con pie, fila de
 metadatos, paginador, fila de acciones, caja vacía), es un web component. No se arma HTML suelto
-en renders (`renderers` de `iswc-md-render`, plantillas, `innerHTML`), vistas, `index.html` ni
+in renders (`renderers` de `iswc-md-render`, plantillas, `innerHTML`), vistas, `index.html` ni
 visores; solo el markup interno mínimo dentro del shadow de un componente. Cada componente, de
 cualquier app, tiene su demo con playground en la galería de esa app (y en la del kit si es `iswc-*`).
+
+**La demo de las apps la arma el kit.** La demo de referencia es la del kit (`index.html`); toda app
+ISWC forma la suya **exactamente igual**: el shell `<iswc-doc-demo>`, la galería compartida
+(`montarGaleria` / `montarDemoCompartida`, publicadas en `dist/cdn/preview/`) y el playground
+`iswc-preview/v1`. **Solo cambia el catálogo** de la app (`view/demo/manifest.json`). Nada de nav,
+layout o playground reimplementados: el guardián `W-DEMO-01..04` lo comprueba
+(`src/vendor-distributions/shared/tools/demo-compartida.ts`). Detalle:
+[17-demo-compartida.md](../iswc-foundation/references/17-demo-compartida.md).
 
 **iswc-base es el sistema de reuso entre apps.** Las apps (`paty-*`, `tk-*`…) tienen componentes
 propios, muchos de dominio; los **generales** se marcan en su `.json` `iswc-preview/v1` con

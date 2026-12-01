@@ -108,6 +108,9 @@ Contrato: `src/cdn/loader.md` § «Forma declarativa».
   `.md` es la skill (6 H2 exactos) y `.json` el meta/preview `iswc-preview/v1` con playground (`controls`).
 - **Demos folderizadas**: `/demo` lista todos los componentes y `/demo/<componente>` muestra el suyo (segmento sin
   el prefijo). Se sirven con un componente que lee el manifest y las definiciones: el contrato es el mismo del kit.
+- **La demo la arma el kit**: shell `<iswc-doc-demo>` + galería compartida + el catálogo de la app. El folderizado
+  (`/demo`, `/demo/<componente>`) es el mismo armazón con la selección en la URL. Detalle:
+  [17-demo-compartida.md](17-demo-compartida.md).
 - En GitHub Pages hay que publicar los `.json` de las definiciones (solo los `.json`): Pages no sirve `view/` del
   repo. Ver `scripts/build/pages.mjs`.
 

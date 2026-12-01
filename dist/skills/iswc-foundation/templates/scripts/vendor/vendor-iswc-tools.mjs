@@ -33,6 +33,8 @@ export const ARCHIVOS = [
   ['tools/pruebas.ts', 'vendor-distributions/shared/testing/pruebas.ts'],
   ['tools/sync-entregable.ts', 'vendor-distributions/shared/tools/sync-entregable.ts'],
   ['tools/pin-update.mjs', 'vendor-distributions/shared/tools/pin-update.mjs'],
+  // Guardián de la demo compartida (W-DEMO-01..04): la demo de la app, con el armazón del kit.
+  ['tools/demo-compartida.ts', 'vendor-distributions/shared/tools/demo-compartida.ts'],
 ];
 const fuenteEnKit = (kit) => `src/${kit}`;
 /** `tools/*` queda plano junto a `schemas.ts`: el `../schemas.ts` de testing/ o tools/ del kit pasa a `./schemas.ts`. */

@@ -14,6 +14,8 @@ import { aliasKit, ALIAS_KIT, reescribirAlias } from '@jeff-aporta/iswc-base/cdn
 import { cssVirtual } from '@jeff-aporta/iswc-base/cdn/build/css-virtual.ts';
 import { bundleMinJs, bundleMinCss, docsBanner } from '@jeff-aporta/iswc-base/cdn/build/bundle-min.ts';
 import { bundleKit, entradasKit, catalogoLoader, zodExterno } from '@jeff-aporta/iswc-base/cdn/build/bundle-kit.ts';
+import { completarStaging } from './staging.mjs';
+import { soltarCerrojo, tomarCerrojo } from './lock.mjs';
 import { conVersiones, depsJson, exportsJson, partirDeps } from '@jeff-aporta/iswc-base/cdn/build/graph.ts';
 import { packageJson } from '@jeff-aporta/iswc-base/cdn/build/npm.ts';
 import { barrerHashes } from '@jeff-aporta/iswc-base/cdn/build/sync-hashes.ts';
@@ -89,6 +91,17 @@ const PRESERVAR = new Set();
 const hashesPath = join(dist, ASSET_HASHES_NAME);
 const hashesPrevios = existsSync(hashesPath) ? JSON.parse(await readFile(hashesPath, 'utf8')).files : {};
 
+// Cerrojo del repo: `dist/cdn/` se borra y se rehace en cada build, y las pruebas del gate
+// leen ese dist. Si dos gates del mismo repo corren a la vez, uno borra el dist mientras el
+// otro lo lee (rojos fantasma: «dist/cdn/_chunks/ vacío», «ENOENT: deps/core.json»).
+// Quien llega segundo espera a que el primero suelte el cerrojo.
+const cerrojo = await tomarCerrojo({ ruta: join(root, '.tmp', 'build.lock'), nombre: 'build' });
+if (!cerrojo.ok) {
+  console.error(`build: ${cerrojo.motivo}`);
+  process.exit(1);
+}
+process.on('exit', () => soltarCerrojo({ ruta: join(root, '.tmp', 'build.lock'), pid: cerrojo.pid }));
+
 await mkdir(dist, { recursive: true });
 for (const entry of await readdir(dist, { withFileTypes: true })) {
   if (PRESERVAR.has(entry.name)) continue;
@@ -149,7 +162,27 @@ const loaderBanner = docsBanner([
   `cdn-install: ${CDN_SKILL}`,
 ]);
 
-const bundleCss = (entry, outfile) => bundleMinCss(entry, outfile);
+/**
+ * Empaqueta una hoja del staging (`.tmp-scss/src/…`) al `.min.css` de `dist/`.
+ * Si la hoja no está, el aviso dice qué hacer (antes esbuild soltaba un
+ * «Could not resolve …» sin decir de dónde venía).
+ */
+const bundleCss = (entry, outfile) => {
+  if (!existsSync(entry)) {
+    throw new Error(
+      `build: falta la hoja ${relative(root, entry)} — el staging de SCSS no está completo. ` +
+        `Corre «deno task build:scss» (o «deno task build») antes de este build.`,
+    );
+  }
+  return bundleMinCss(entry, outfile);
+};
+
+// El staging puede estar a medias si otro build del mismo repo lo está tocando:
+// lo que falte se compila aquí (el build nunca se cae por una hoja que no está).
+const hojasCompletadas = await completarStaging({ srcDir: join(root, 'src'), cssRoot });
+if (hojasCompletadas > 0) {
+  console.log(`  staging              ${hojasCompletadas} hoja(s) compilada(s) aquí (faltaban en .tmp-scss)`);
+}
 
 // Componentes por categoria segun manifest.js (single source of truth).
 const manifestMod = await import('@jeff-aporta/iswc-base/manifest.js');

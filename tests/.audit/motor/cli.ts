@@ -29,8 +29,9 @@
 
 import type { ArgSpec } from "./schemas/cli.schemas.js";
 import { writeFileSync } from 'node:fs';
-import { resolve, dirname } from 'node:path';
+import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { soltarCerrojo, tomarCerrojo } from '../../../scripts/lock.mjs';
 import { crearEstado, auditarCatalogo, MOTOR_VERSION, prepararSesionBrowser } from './auditor.js';
 import type { OpcionesRunner } from './schemas/types.schemas.js';
 import { aJson, aMarkdown, imprimirConsola, imprimirResumenUnaLinea } from './reporter.js';
@@ -119,6 +120,16 @@ async function main(): Promise<number> {
     mostrarAyuda();
     return 0;
   }
+
+  // Cerrojo del repo: el audit lee `dist/cdn/` (las hojas y los modulos publicados). Si un
+  // build esta corriendo, ese dist se esta rehaciendo: el audit esperaria a leer un dist a
+  // medias. El cerrojo es el mismo que usa el build y el gate (uno solo, exclusivo).
+  const cerrojo = await tomarCerrojo({ ruta: join(raizProyecto, '.tmp', 'build.lock'), nombre: 'audit' });
+  if (!cerrojo.ok) {
+    console.error(`audit: ${cerrojo.motivo}`);
+    return 2;
+  }
+  process.on('exit', () => soltarCerrojo({ ruta: join(raizProyecto, '.tmp', 'build.lock'), pid: cerrojo.pid }));
 
   const opciones: OpcionesRunner = {
     solo: typeof args['solo'] === 'string' && args['solo']

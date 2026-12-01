@@ -34,22 +34,23 @@
  *     parciales compartidos. Hoy los fuentes son CSS plano.
  */
 import { readdirSync, existsSync } from 'node:fs';
-import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join, dirname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as sass from 'sass';
+import { publicarStaging } from './staging.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = dirname(here);
 const srcDir = join(root, 'src');
 const stagingDir = join(root, '.tmp-scss', 'src');
 /**
- * Staging TEMPORAL: el CSS se compila aqui y se publica con un `rename` (atomico) sobre
- * `.tmp-scss/src/`. Motivo: el staging se BORRA entero en cada build (full-regen) y tarda
- * unos segundos en recompilarse. Si otro build corre a la vez (o si el conversor de esbuild
- * lee mientras se recompila), se queda con un staging a medias y revienta con
- * "Could not resolve .tmp-scss/src/<hoja>.css". Compilando aparte y publicando de golpe,
- * quien lee ve SIEMPRE un staging completo (el viejo o el nuevo, nunca uno a medias).
+ * Staging TEMPORAL de compilacion: el CSS sale aqui y se publica despues hoja a hoja
+ * (rename atomico) sobre `.tmp-scss/src/`, que es el staging PUBLICO y vivo.
+ * Motivo: si un `.scss` falla, el staging publico no se toca (sigue el set anterior,
+ * completo); y al publicar, el staging publico nunca desaparece (antes se renegaba el
+ * directorio entero y habia una ventana sin `.tmp-scss/src`, que reventaba al que leia:
+ * «Could not resolve .tmp-scss/src/<hoja>.css»).
  */
 const tmpStagingDir = join(root, '.tmp-scss', `tmp-${process.pid}-${Date.now()}`);
 
@@ -150,13 +151,12 @@ async function main() {
     process.exit(1);
   }
 
-  // Publicar el staging: rename atomico (el viejo sale, el nuevo entra). Quien lea
-  // durante el cambio ve el viejo completo o el nuevo completo, nunca uno a medias.
-  const previo = join(root, '.tmp-scss', `prev-${process.pid}`);
-  await rm(previo, { recursive: true, force: true });
-  if (existsSync(stagingDir)) await rename(stagingDir, previo);
-  await rename(tmpStagingDir, stagingDir);
-  await rm(previo, { recursive: true, force: true });
+  // Publicar el staging: hoja a hoja y por `rename` ATOMICO sobre el staging vivo.
+  // (El detalle de por que —la ventana sin `.tmp-scss/src` que tumbaba al que leia— esta
+  // en `scripts/staging.mjs`.)
+  const { publicadas, retiradas } = await publicarStaging({ tmpStagingDir, stagingDir });
+  await rm(tmpStagingDir, { recursive: true, force: true });
+  console.log(`  staging             ${publicadas} hoja(s) publicada(s)${retiradas ? `, ${retiradas} retirada(s)` : ''}`);
 
   // Limpiar los `.css` en `src/` que tienen un `.scss` hermano. Como el
   // inventario (198 .css ↔ 198 .scss) lo confirma, son todos generados;

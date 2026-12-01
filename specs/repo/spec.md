@@ -82,6 +82,62 @@ nombre de la prueba). El cooldown es obligatorio: no se salta con
 > mapea specifiers `.js` -> `.ts`, asi que cualquier import de `*.ts` da 404 y la
 > galeria se queda en loading eterno.
 
+## R3.1 El build termina en verde siempre
+
+> Guardián: [`tests/gobernanza/staging-build.test.ts`](../../tests/gobernanza/staging-build.test.ts) (S-ST1…S-ST3).
+
+El build (`deno task build`) lee las hojas del staging de SCSS (`.tmp-scss/src/`), un
+artefacto **local** que `deno task build:scss` publica. El gate puede correr dos builds a
+la vez en el mismo repo (el del gate y el del sync) y antes eso tumbaba el build con
+«Could not resolve .tmp-scss/src/<hoja>.css».
+
+### S-ST1 El build no se cae por una hoja que falta
+
+Si al empaquetar falta alguna hoja del staging, el build la compila y sigue: el resultado
+del build (los `.min.mjs` y los `.min.css` de `dist/cdn/`) sale igual, con sus hojas.
+
+### S-ST2 Quien lee el staging lo encuentra siempre
+
+Mientras se publica, el staging no desaparece: quien lo lee (otro build, el dev server)
+siempre encuentra las hojas, nuevas o viejas.
+
+### S-ST3 Lo que ya no tiene fuente se retira
+
+Una hoja del staging cuyo `.scss` ya no existe (se renombro o se borro) desaparece del
+staging en el build siguiente.
+
+### S-ST4 Las pruebas del gate corren con un `DENO_DIR` escribible
+
+> Guardián: [`tests/gobernanza/deno-dir.test.ts`](../../tests/gobernanza/deno-dir.test.ts) (S-DD1…S-DD2).
+
+El `localStorage` de Deno es una base SQLite en el `DENO_DIR`. Si esa carpeta no se puede
+escribir (en un VPS la cache del usuario puede ser de solo lectura), las pruebas que
+guardan estado fallan con «attempt to write a readonly database»: es del entorno, no del
+codigo. El runner (`tests/.audit/run.ts`) deja un `DENO_DIR` escribible antes de lanzar
+los archivos de pruebas (que heredan el entorno), y no toca nada cuando el actual ya
+sirve.
+
+### S-ST5 La cache de npm del gate tambien es escribible
+
+> Guardián: [`tests/gobernanza/npm-cache.test.ts`](../../tests/gobernanza/npm-cache.test.ts) (S-NP1…S-NP2).
+
+La prueba del tarball (`npm pack` + `npm i`) escribe en la cache de npm. Si esa carpeta no se
+puede escribir, npm falla con «npm error code EACCES» y la prueba sale en rojo: es del
+entorno, no del codigo. El runner deja una cache escribible antes de lanzar las pruebas.
+
+### S-ST6 El build y el gate no se pisan
+
+> Guardián: [`tests/gobernanza/cerrojo-build.test.ts`](../../tests/gobernanza/cerrojo-build.test.ts) (S-CER1…S-CER3).
+
+`dist/cdn/` se borra y se rehace en cada build, y las pruebas del gate leen ese dist. Si dos
+gates del mismo repo corren a la vez (el del gestor y el de una sesion), el build del uno
+borra el dist mientras el otro lo esta leyendo: aparecen rojos que no son fallos de codigo
+(«dist/cdn/_chunks/ vacio», «ENOENT: deps/core.json»).
+
+Hay un **cerrojo** (exclusivo) en `.tmp/build.lock`: el build lo retiene mientras construye y
+el gate (las pruebas y el audit) lo retiene mientras leen el dist. Quien llega segundo
+espera; un cerrojo de un proceso que ya no existe no bloquea a nadie.
+
 ## R4 Convenciones del repo
 
 ### R4.1 Nombres y categorias

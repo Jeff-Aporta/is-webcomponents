@@ -38,6 +38,7 @@ Los jueces opcionales (semántica local, JEV, LLM): [12-jueces.md](12-jueces.md)
 | UI | Stagehand determinista: `scripts/gate/e2e/harness.ts` |
 | Estructura (anatomía, pines, tokens) | guardianes de fuente declarados como tales (`categoria: 'how'`) |
 | Los cuatro archivos de cada componente | `tests/vistas/contrato-componentes.test.ts`, que nace con la app y lee `kit-tags.ts` |
+| La demo de la app con el armazón del kit | `tests/vistas/demo-compartida.test.ts` (nace con la app): `W-DEMO-01..04`; también `deno task demo:verificar` |
 
 ## E2E con Stagehand (`scripts/gate/e2e/`)
 
