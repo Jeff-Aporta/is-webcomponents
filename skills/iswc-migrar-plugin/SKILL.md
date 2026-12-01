@@ -11,23 +11,24 @@ description: Separar un grupo de componentes de iswc-base a su propio repo-plugi
 
 ## Rutas por equipo (haz el switch ANTES de cualquier paso)
 
-Detecta en qué equipo estás: si existe la carpeta `D:/VPS` (Windows, Git Bash: `/d/VPS`) estás en el **PC**; si existe
+Detecta en qué equipo estás: si existe la carpeta de trabajo del PC (`<raiz-local>`, la del protocolo 17) estás en el
+**PC**; si existe
 `/root/work` estás en el **VPS**. Usa SOLO las rutas de la columna de tu equipo. Si una ruta de tu columna no existe,
 usa la de la fila «respaldo»; si tampoco existe, PARA y repórtalo (no inventes rutas).
 
 | Qué | PC | VPS |
 | --- | --- | --- |
-| iswc-base (núcleo) | `D:/VPS/transversales/iswc-base` | `/root/work/transversales/iswc-base` |
-| iswc-diagrams (ejemplo de plugin ya hecho) | `D:/VPS/transversales/iswc-diagrams` | `/root/work/transversales/iswc-diagrams` |
-| Carpeta de un plugin nuevo `<repo>` | `D:/VPS/transversales/<repo>` | `/root/work/transversales/<repo>` |
-| Este protocolo | `D:/VPS/transversales/iswc-base/skills/iswc-foundation/references/17-protocolo-plugins.md` | `/root/work/transversales/iswc-base/skills/iswc-foundation/references/17-protocolo-plugins.md` |
-| Esta skill y su verificador | `D:/VPS/transversales/iswc-base/skills/iswc-migrar-plugin/` | `/root/work/transversales/iswc-base/skills/iswc-migrar-plugin/` |
-| Skill del perfil (copia) | `D:/VPS/dsh-perfil-iswc/perfiles/dsh-iswc/skills/iswc-migrar-plugin/SKILL.md` | `/root/.dsh/profiles/dsh-iswc/skills/iswc-migrar-plugin/SKILL.md` |
+| iswc-base (núcleo) | `<raiz-local>\transversales\iswc-base` | `/root/work/transversales/iswc-base` |
+| iswc-diagrams (ejemplo de plugin ya hecho) | `<raiz-local>\transversales\iswc-diagrams` | `/root/work/transversales/iswc-diagrams` |
+| Carpeta de un plugin nuevo `<repo>` | `<raiz-local>\transversales\<repo>` | `/root/work/transversales/<repo>` |
+| Este protocolo | `<raiz-local>\transversales\iswc-base\skills\iswc-foundation\references\17-protocolo-plugins.md` | `/root/work/transversales/iswc-base/skills/iswc-foundation/references/17-protocolo-plugins.md` |
+| Esta skill y su verificador | `<raiz-local>\transversales\iswc-base\skills\iswc-migrar-plugin\` | `/root/work/transversales/iswc-base/skills/iswc-migrar-plugin/` |
+| Skill del perfil (copia) | `<raiz-local>\dsh-perfil-iswc\perfiles\dsh-iswc\skills\iswc-migrar-plugin\SKILL.md` | `/root/.dsh/profiles/dsh-iswc/skills/iswc-migrar-plugin/SKILL.md` |
 | Respaldo del protocolo y la skill | `~/.dsh/profiles/dsh-iswc/skills/iswc-migrar-plugin/` | el texto completo va DENTRO del encargo (búscalo ahí) |
 
 Comandos de deno, gh y git son iguales en los dos equipos. En el PC usa rutas con `/` (no `\`).
 
-**Carpeta de trabajo (espacio de escritura)**: SIEMPRE la carpeta PADRE `transversales` (PC `D:/VPS/transversales`, VPS
+**Carpeta de trabajo (espacio de escritura)**: SIEMPRE la carpeta PADRE `transversales` (PC `<raiz-local>\transversales`, VPS
 `/root/work/transversales`), nunca `iswc-base` sola: el plugin es una carpeta HERMANA de iswc-base y, si el espacio de
 escritura es otra carpeta, el sandbox no deja crearla («falla por permisos»). Si aun así ves un error de permisos al
 crear la carpeta del plugin: PARA con `[[ENCARGO DETENIDO: permisos en <ruta>]]` (no pidas acceso total).
