@@ -30,7 +30,29 @@ function fakeStorage() {
     getItem: (k) => (data.has(k) ? data.get(k) : null),
     setItem: (k, v) => data.set(k, String(v)),
     removeItem: (k) => data.delete(k),
+    key: (i) => [...data.keys()][i] ?? null,
+    get length() {
+      return data.size;
+    },
+    clear: () => data.clear(),
   };
+}
+
+/**
+ * Instala el localStorage de juguete de verdad.
+ *
+ * `globalThis.localStorage = fake` NO sirve: en Deno el `localStorage` es un accesor con un setter
+ * que **ignora** la asignación (Deno ≥ 2.9), así que la prueba acababa escribiendo en el
+ * `localStorage` REAL de la máquina (SQLite): el estado se leía de otros procesos y de otras
+ * pruebas, y la de «F5 no restaura una lectura vencida» fallaba de forma intermitente.
+ * `Object.defineProperty` sí lo sustituye (la propiedad es configurable).
+ */
+function instalarAlmacenFalso(): void {
+  Object.defineProperty(globalThis, 'localStorage', {
+    value: fakeStorage(),
+    configurable: true,
+    writable: true,
+  });
 }
 
 /** HTMLElement mínimo: atributos, listeners, scroll con clamp y upgrade. */
@@ -96,7 +118,7 @@ class FakeElement {
 /** Carga iswc-main con el entorno pedido y devuelve un main ya conectado. */
 async function mountMain({ navType, saved }) {
   globalThis.HTMLElement = FakeElement;
-  globalThis.localStorage = fakeStorage();
+  instalarAlmacenFalso();
   globalThis.customElements = { get: () => undefined, define: () => {} };
   globalThis.window = globalThis;
   globalThis.performance.getEntriesByType = (kind) =>

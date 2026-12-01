@@ -14,17 +14,21 @@
  */
 import assert from 'node:assert/strict';
 import { execSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { basename, dirname, join } from 'node:path';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join, relative } from 'node:path';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
 import { empaquetar } from '../../scripts/npm-pack.mjs';
 import { leerDeps } from '../_shared/deps.ts';
 
-const { test, prueba, lista } = coleccionPruebas({ categoria: 'how' });
+const { test, prueba, lista, after } = coleccionPruebas({ categoria: 'how' });
 
 const RAIZ = join(import.meta.dirname ?? '.', '..', '..');
 const PKG = join(RAIZ, 'package.json');
-const PRUEBA = join(RAIZ, '.tmp', 'npm-test');
+// Temporal PROPIO de esta corrida: una ruta fija se la pisan dos gates a la vez (el tarball que se
+// borra mientras el otro lo instala → «ENOENT» al instalar).
+mkdirSync(join(RAIZ, '.tmp'), { recursive: true });
+const BASE = mkdtempSync(join(RAIZ, '.tmp', 'npm-test-'));
+const PRUEBA = BASE;
 
 type Pkg = { name: string; version: string; exports: Record<string, string>; sideEffects: string[]; files: string[] };
 const leerPkg = (): Pkg => JSON.parse(readFileSync(PKG, 'utf8'));
@@ -125,7 +129,8 @@ prueba({
     if (!existsSync(PKG)) ctx.saltar('falta package.json (corre `deno task build`)');
     rmSync(PRUEBA, { recursive: true, force: true });
     mkdirSync(PRUEBA, { recursive: true });
-    const r = empaquetar({ raiz: RAIZ, destino: '.tmp/npm-test/pack' });
+    // `empaquetar` resuelve el destino RELATIVO a la raíz del repo.
+    const r = empaquetar({ raiz: RAIZ, destino: relative(RAIZ, join(PRUEBA, 'pack')).replaceAll('\\', '/') });
     ctx.diag(`tarball ${basename(r.tarball)}: ${r.bytes} B, ${r.archivos.length} archivos`);
     ctx.expect('tarball < 5 MB', r.bytes < 5 * 1024 * 1024, `${r.bytes} B`);
     ctx.expect('tarball sin labs/demos/tests/.tmp', !r.archivos.some((f: string) => /^(labs|demos|tests|\.tmp)/.test(f)), r.archivos.filter((f: string) => !f.startsWith('dist/cdn/')).join(', '));
@@ -151,6 +156,11 @@ prueba({
     ctx.diag(`import('…/actions/button'): ${res.importButton}`);
     ctx.expect('import() del loader evalúa sin DOM', res.importLoader.startsWith('ok'), res.importLoader);
   },
+});
+
+// El temporal es de esta corrida: se borra al terminar (si no, `.tmp/` acumula fixtures).
+after(() => {
+  rmSync(BASE, { recursive: true, force: true });
 });
 
 export default lista();

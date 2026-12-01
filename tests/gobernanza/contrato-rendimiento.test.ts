@@ -12,17 +12,21 @@
  * Sin red: el manifiesto, las paletas y el `fetch` son dobles inyectados.
  */
 import assert from 'node:assert/strict';
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
 import { resumenContrato, verificarContratoRendimiento } from '../../src/cdn/build/contrato-rendimiento.ts';
 import type { Incumplimiento } from '../../src/cdn/build/contrato-rendimiento.schemas.ts';
 import type { PluginExternoDeps } from '../../src/cdn/schemas/plugin-externo.schemas.ts';
 
-const { test, lista } = coleccionPruebas({ categoria: 'how' });
+const { test, lista, after } = coleccionPruebas({ categoria: 'how' });
 
 const RAIZ = join(import.meta.dirname ?? '.', '..', '..');
-const APP = join(RAIZ, '.tmp', 'contrato-rendimiento', 'app');
+// Temporal PROPIO de esta corrida: una ruta fija se la pisan dos gates a la vez (una app que se borra
+// mientras la otra la lee → «Unexpected end of JSON input» / «ENOTEMPTY: directory not empty»).
+mkdirSync(join(RAIZ, '.tmp'), { recursive: true });
+const BASE = mkdtempSync(join(RAIZ, '.tmp', 'contrato-rendimiento-'));
+const APP = join(BASE, 'app');
 const SALIDA = join(APP, 'dist', 'cdn');
 
 const PREFIJO = 'xx';
@@ -299,6 +303,11 @@ test('gobernanza/contrato-rendimiento: un SHA de 40 hex se pide con cache-first 
     if (original === undefined) delete g.fetch;
     else g.fetch = original;
   }
+});
+
+// El temporal es de esta corrida: se borra al terminar (si no, `.tmp/` acumula fixtures).
+after(() => {
+  rmSync(BASE, { recursive: true, force: true });
 });
 
 export default lista();

@@ -17,6 +17,7 @@
 //   N6 el codemod corre sobre un consumidor con `--raiz=<ruta>` (F5): reescribe su texto (el `candidato` de `reuso`
 //      queda en `iswc-base`, que es lo único que acepta el schema), mueve `src/vendor/iswc-root/` a
 //      `src/vendor/iswc-base/` y no reescribe el texto de lo vendorizado (copias del kit).
+import { execFileSync } from 'node:child_process';
 import { assert, assertEquals } from 'jsr:@std/assert@1';
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
@@ -189,6 +190,29 @@ denoTest('nomenclatura: N8 en un consumidor scripts/**/*.mjs se barre (también 
   assertEquals(readFileSync(join(app, 'scripts/otro.mjs'), 'utf8'), nuevo);
   assertEquals(readFileSync(join(app, 'scripts/vendor/copia.json'), 'utf8'), viejo, 'solo los .mjs de scripts/');
   assertEquals(readFileSync(join(app, 'src/vendor/x.mjs'), 'utf8'), viejo, 'lo vendorizado no se reescribe');
+});
+
+denoTest('nomenclatura: N9 el barrido salta lo que git ignora (worktrees, copias y artefactos)', () => {
+  // Un worktree de trabajo (`WT/`, ignorado en `.gitignore`) no es fuente del kit: si el barrido entra en
+  // él, el guardián reproba por el código de OTRO árbol (y el rojo aparece y desaparece según quién esté
+  // trabajando en ese momento).
+  const app = Deno.makeTempDirSync({ prefix: 'nomenclatura-ignora-' });
+  const escribir = (rel: string, texto: string) => {
+    mkdirSync(dirname(join(app, rel)), { recursive: true });
+    writeFileSync(join(app, rel), texto);
+  };
+  const viejo = "const REPO = 'is-webcomponents';\n";
+  escribir('src/propio.mjs', viejo);
+  escribir('WT/copia/src/otro.mjs', viejo);
+  escribir('artefactos/bueno.mjs', viejo);
+  // Repo git de mentira: `WT/` y `artefactos/` ignorados, `src/` versionado.
+  execFileSync('git', ['init', '-q'], { cwd: app, stdio: 'ignore' });
+  writeFileSync(join(app, '.gitignore'), 'WT/\nartefactos/\n');
+  execFileSync('git', ['add', '.gitignore'], { cwd: app, stdio: 'ignore' });
+  codemodEn(app);
+  assertEquals(readFileSync(join(app, 'src', 'propio.mjs'), 'utf8'), "const REPO = 'iswc-base';\n", 'lo versionado sí se barre');
+  assertEquals(readFileSync(join(app, 'WT', 'copia', 'src', 'otro.mjs'), 'utf8'), viejo, 'lo ignorado no se barre');
+  assertEquals(readFileSync(join(app, 'artefactos', 'bueno.mjs'), 'utf8'), viejo, 'lo ignorado no se barre');
 });
 
 export default lista();

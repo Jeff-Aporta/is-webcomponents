@@ -202,15 +202,49 @@ export function esVendorDeConsumidor(rel) {
   return /(?:^|\/)vendor\//.test(rel);
 }
 
+/** Ignorados por git, cacheados por raíz (una consulta al repo, no una por directorio). */
+const IGNORADOS = new Map();
+
+/**
+ * Rutas (relativas a la raíz) que GIT IGNORA (`.gitignore`: `WT/`, `dist/`, `node_modules/`…).
+ *
+ * El barrido solo mira lo versionado: un worktree de trabajo (`WT/`), una copia de otro repo o un `.gitignore`
+ * del consumidor no son fuente del kit y no pueden reprobar al guardián.
+ *
+ * UNA consulta al repo (`git ls-files --others --ignored --exclude-standard --directory`, con las carpetas
+ * ignoradas plegadas): preguntar carpeta por carpeta tardaba 7 s en el barrido del kit. Si no hay git (o no es
+ * un repo), no se ignora nada: se barre todo.
+ */
+export function ignoradasPorGit(raiz = RAIZ) {
+  if (IGNORADOS.has(raiz)) return IGNORADOS.get(raiz);
+  let set = new Set();
+  try {
+    const salida = execFileSync('git', ['ls-files', '--others', '--ignored', '--exclude-standard', '--directory'], {
+      cwd: raiz,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      maxBuffer: 32 * 1024 * 1024,
+    });
+    set = new Set(salida.split('\n').map((s) => s.trim()).filter(Boolean));
+  } catch {
+    set = new Set(); // sin git: no se ignora nada.
+  }
+  IGNORADOS.set(raiz, set);
+  return set;
+}
+
 /**
  * Archivos de texto a barrer (rutas absolutas). `raiz` es la raíz del proyecto barrido (default: el kit); en otra
  * raíz (consumidor) se saltan los archivos bajo `vendor/`.
  */
 export function listar(dir = RAIZ, salida = [], raiz = RAIZ) {
   const consumidor = resolve(raiz) !== RAIZ;
+  const ignoradas = ignoradasPorGit(raiz);
   for (const nombre of readdirSync(dir)) {
     const ruta = join(dir, nombre);
     const rel = barras(relative(raiz, ruta));
+    // ¿La ruta (o alguna carpeta que la contiene) está en la lista de ignoradas?
+    if (ignoradas.has(rel) || ignoradas.has(`${rel}/`)) continue;
     const st = statSync(ruta);
     if (st.isDirectory()) {
       if (!saltarCarpeta(nombre) && !esExcepcion(`${rel}/`)) listar(ruta, salida, raiz);

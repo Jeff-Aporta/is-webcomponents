@@ -18,7 +18,7 @@
  *      los cierres del registrador (`xxLoader.deps.json`) se piden una vez con la primera interacción, no al cargar.
  */
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
 import { construirApp } from '../../src/cdn/build/construir-app.ts';
@@ -27,12 +27,18 @@ import type { PluginInfo, PluginLoaderApi } from '../../src/cdn/schemas/plugin.s
 import { cerrarChromium, lanzarChromium } from '../_shared/navegador.ts';
 import { servirEstatico } from '../../scripts/medir-carga.mjs';
 
-const { test, lista } = coleccionPruebas({ categoria: 'how', timeoutMs: 240000 });
+const { test, lista, after } = coleccionPruebas({ categoria: 'how', timeoutMs: 240000 });
 
 const RAIZ = join(import.meta.dirname ?? '.', '..', '..');
-const APP = join(RAIZ, '.tmp', 'construir-app', 'app');
+// Temporal PROPIO de esta corrida: una ruta fija se la pisan dos gates a la vez (una app que se borra
+// mientras la otra la construye → «ENOENT» / «ENOTEMPTY»).
+mkdirSync(join(RAIZ, '.tmp'), { recursive: true });
+const BASE = mkdtempSync(join(RAIZ, '.tmp', 'construir-app-'));
+const APP = join(BASE, 'app');
 const DIST = join(APP, 'dist', 'cdn');
 const VISTA = 'view/hola/index.html';
+/** Ruta de la app dentro del repo, con `/` (la sirve el servidor estático de la raíz). */
+const APP_REL = relative(RAIZ, APP).replaceAll('\\', '/');
 
 /** De `view/hola/components/` a la raíz de la app de fixture (armado: el guardián de hermeticidad lee este archivo). */
 const DESDE_VISTA = '../'.repeat(3);
@@ -235,7 +241,7 @@ test('gobernanza/construir-app: A1–A5 conversor sobre una app de fixture', asy
     if (r.url().includes('xxLoader.deps.json')) pedidosDeps.push(r.url());
   });
   pagina.on('pageerror', (e) => errores.push(String(e)));
-  await pagina.goto(`${srv.origen}/.tmp/construir-app/app/${VISTA}`);
+  await pagina.goto(`${srv.origen}/${APP_REL}/${VISTA}`);
   await pagina.waitForSelector('html[data-app-ready]', { timeout: 30000 });
   // Texto (no función): se evalúa en la página y el test no necesita los tipos del DOM.
   const estado = await pagina.evaluate(`['xx-a', 'xx-b'].map((tag) => ({
@@ -257,6 +263,11 @@ test('gobernanza/construir-app: A1–A5 conversor sobre una app de fixture', asy
   await pagina.mouse.move(20, 20);
   await pagina.waitForResponse((r) => r.url().includes('xxLoader.deps.json'), { timeout: 10000 });
   assert.equal(pedidosDeps.length, 1, 'A5 los deps no se pidieron una vez al interactuar');
+});
+
+// El temporal es de esta corrida: se borra al terminar (si no, `.tmp/` acumula fixtures).
+after(() => {
+  rmSync(BASE, { recursive: true, force: true });
 });
 
 export default lista();
