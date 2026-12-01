@@ -1,0 +1,101 @@
+---
+name: iswc-migrar-plugin
+description: Separar un grupo de componentes de iswc-base a su propio repo-plugin y volver a consumirlo por el loader, siguiendo el protocolo 17 al pie de la letra. Usar en cualquier encargo que diga «plugin», «separar», «mover componentes a», «iswc-datos» o «iswc-medios». Pasos fijos, sin decisiones de diseño.
+---
+
+# iswc-migrar-plugin
+
+**El protocolo completo y canónico** es `17-protocolo-plugins.md` (ruta según tu equipo en la tabla de abajo). **Léelo entero antes de tocar nada.** Esta skill repite las reglas a propósito, para que no se pierdan.
+
+> **Dónde vive esta skill (1-dic-2026):** el canónico está en el **kit**: `iswc-base/skills/iswc-migrar-plugin/` (SKILL.md + `verificar-plugins.mjs`), que el build publica en `dist/cdn/skills/iswc-migrar-plugin/`. La copia del perfil (`~/.dsh/profiles/dsh-iswc/skills/iswc-migrar-plugin/`) se **borra** cada vez que se reinstala el perfil (el instalador rehace la carpeta de skills entera): si no está en el repo, se pierde. **Usa la del kit** (o copia la del kit sobre la del perfil).
+
+## Rutas por equipo (haz el switch ANTES de cualquier paso)
+
+Detecta en qué equipo estás: si existe la carpeta de trabajo del PC (`<raiz-local>`, la del protocolo 17) estás en el
+**PC**; si existe
+`/root/work` estás en el **VPS**. Usa SOLO las rutas de la columna de tu equipo. Si una ruta de tu columna no existe,
+usa la de la fila «respaldo»; si tampoco existe, PARA y repórtalo (no inventes rutas).
+
+| Qué | PC | VPS |
+| --- | --- | --- |
+| iswc-base (núcleo) | `<raiz-local>\transversales\iswc-base` | `/root/work/transversales/iswc-base` |
+| iswc-diagrams (ejemplo de plugin ya hecho) | `<raiz-local>\transversales\iswc-diagrams` | `/root/work/transversales/iswc-diagrams` |
+| Carpeta de un plugin nuevo `<repo>` | `<raiz-local>\transversales\<repo>` | `/root/work/transversales/<repo>` |
+| Este protocolo | `<raiz-local>\transversales\iswc-base\skills\iswc-foundation\references\17-protocolo-plugins.md` | `/root/work/transversales/iswc-base/skills/iswc-foundation/references/17-protocolo-plugins.md` |
+| Esta skill y su verificador | `<raiz-local>\transversales\iswc-base\skills\iswc-migrar-plugin\` | `/root/work/transversales/iswc-base/skills/iswc-migrar-plugin/` |
+| Skill del perfil (copia) | `<raiz-local>\dsh-perfil-iswc\perfiles\dsh-iswc\skills\iswc-migrar-plugin\SKILL.md` | `/root/.dsh/profiles/dsh-iswc/skills/iswc-migrar-plugin/SKILL.md` |
+| Respaldo del protocolo y la skill | `~/.dsh/profiles/dsh-iswc/skills/iswc-migrar-plugin/` | el texto completo va DENTRO del encargo (búscalo ahí) |
+
+Comandos de deno, gh y git son iguales en los dos equipos. En el PC usa rutas con `/` (no `\`).
+
+**Carpeta de trabajo (espacio de escritura)**: SIEMPRE la carpeta PADRE `transversales` (PC `<raiz-local>\transversales`, VPS
+`/root/work/transversales`), nunca `iswc-base` sola: el plugin es una carpeta HERMANA de iswc-base y, si el espacio de
+escritura es otra carpeta, el sandbox no deja crearla («falla por permisos»). Si aun así ves un error de permisos al
+crear la carpeta del plugin: PARA con `[[ENCARGO DETENIDO: permisos en <ruta>]]` (no pidas acceso total).
+
+**Trabaja en un worktree limpio**: `git worktree add WT/<nombre> -b <rama> origin/main` (la carpeta `WT/` del repo está
+en `.gitignore`). Los checkouts del VPS los tocan otros agentes: no los edites.
+
+## Regla de oro: el verificador manda
+
+Después de CADA paso: `node <ruta de esta skill>/verificar-plugins.mjs --paso N --base <iswc-base> --plugin <carpeta del plugin> --repo <repo> --dominios <a,b> [--excluir media/icon,media/icons]`
+(está en esta misma carpeta de la skill). Solo con código 0 marcas el paso como hecho, y copias su última línea (JSON) en el to-do. Con código 1 haces lo que dice cada `FALLA → …`; a los 3 intentos, o si dice PARA: `[[ENCARGO DETENIDO: paso N: <línea FALLA>]]`. Antes de terminar: `--paso todo` en verde.
+**Solo en el VPS** (en el PC el sandbox no deja correr deno ni git push).
+
+> **Verificador viejo (el de la copia del perfil, anterior al 1-dic-2026): tiene un falso positivo.** En el paso 3 falla con
+> «el núcleo aún importa dominios movidos» por `overlays/pdf-viewer.ts` (importa `files/utils/file-source.js`): ese archivo
+> se va **entero** a iswc-medios (con `files/`), así que su import no es una frontera del núcleo. Si usas el verificador viejo,
+> esa FALLA se acepta (es la única excepción); el canónico (el de esta skill, en el kit) ya la tiene en cuenta.
+
+## Antes de empezar, escribe tu to-do con ESTOS 8 pasos (uno por tarea)
+1. Crear el repo con la plantilla (`create-iswc-lib`, o `create-iswc-app` si aún no existe). Nunca a mano.
+2. Mover los componentes (los 4 archivos de cada uno) y borrarlos de iswc-base con `git rm -r`.
+3. Ajustar las rutas de import (solo texto).
+4. Registrar los tags en `kit-tags.ts` del plugin.
+5. Demo y galería (copiar `iswc-diagrams/index.html`, manifest con todos los componentes).
+6. Publicar: commit, `gh repo create … --public --push`, GitHub Pages; anotar el SHA.
+7. **iswc-base consume el plugin por el loader**: la entrada en `scripts/plugins.json` del kit (con `sha` y `tags`; es el
+   registro que publica `dist/cdn/plugins.json` y usa el loader), la marca «Plugin» en `src/manifest.ts`, `INDICE.md` y el catálogo.
+8. Buscar consumidores y escribir el informe con el formato fijo.
+
+## La sección 2 del protocolo YA ESTÁ HECHA (1-dic-2026): no la repitas
+
+El núcleo **ya no importa** los dominios que se van: `md-docs-vault` pide `iswc-meta-list`, `catalogo-gen` pide
+`iswc-ag-grid` y `spreadsheet` pide `iswc-chart` por `static deps` (lo trae el loader). El guardián
+`tests/gobernanza/nucleo-fronteras.test.ts` lo vigila. **No toques esos imports**: si un componente del núcleo necesita un
+tag de un plugin, se pide por `static deps` (o por `iswcLoader.ensure(tag)`), nunca importándolo.
+
+El loader ya resuelve un **tag de plugin** por su nombre (`L.load('iswc-meta-list')`): busca el tag en el **registro del
+kit** (`dist/cdn/plugins.json`, que sale de `scripts/plugins.json`), carga ese plugin y su tag. Por eso el paso 7 mete en
+`scripts/plugins.json` la entrada del plugin con su `sha` (40 hex) y la lista de `tags` que trae.
+
+## Las 6 reglas (si dudas, vuelve aquí)
+1. **No reescribes lógica.** Solo MUEVES archivos y cambias texto de rutas y registros. Si algo pide cambiar lógica: PARA y repórtalo.
+2. **Los tags NO cambian de nombre.** `iswc-bar-chart` sigue siendo `iswc-bar-chart`.
+3. **El núcleo nunca importa un plugin.** El plugin puede importar el núcleo y los plugins que van ANTES en la tabla.
+4. **Un componente = 4 archivos** (`.ts` `.scss` `.md` `.json`): se mueven los 4 juntos.
+5. **Pines = SHA de 40 hex.** Nunca `@main`, `@latest` ni SHA corto.
+6. **Nada en rojo.** Cada paso termina con su verificación en verde antes del siguiente. Si un paso falla y el protocolo no
+   dice cómo arreglarlo: PARA, copia el error exacto en el informe y no inventes.
+
+## Qué va a dónde (decidido: no lo cambies)
+| Repo | Dominios | Depende de |
+| --- | --- | --- |
+| `iswc-diagrams` (ya existe) | `charts/`, `data-viz/` | iswc-base |
+| `iswc-datos` | `data/` | iswc-base, iswc-diagrams |
+| `iswc-medios` | `media/` (menos `icon*`), `files/`, `overlays/pdf-viewer*` | iswc-base |
+
+**Bloqueo conocido (1-dic-2026):** `construirApp` (`src/cdn/build/construir-app.ts`) solo publica tags que empiezan por el
+prefijo del plugin (`if (!t.startsWith(\`${opts.prefijo}-\`)) throw …`). Los plugins del ecosistema publican tags `iswc-*`
+con prefijo `iswdt-`/`iswm-`: hay que permitir que el plugin declare sus tags (los mismos que van en `registra`) y relajar
+ese check. `loadPlugin` ya lo soporta (`registra`); el conversor, todavía no.
+
+## Comandos de verificación que vas a usar
+- `deno task check` → tipos sin errores.
+- `deno task build` → debe decir `[construirApp] … N tags` con N = componentes movidos.
+- `deno task test:all` → todo en verde.
+- `git status` → solo cambios de este encargo.
+
+## Al terminar
+Marca TODAS las tareas del to-do como hechas (o explica por qué una no se hizo) y entrega el informe con el formato fijo
+de la sección 4 del protocolo.

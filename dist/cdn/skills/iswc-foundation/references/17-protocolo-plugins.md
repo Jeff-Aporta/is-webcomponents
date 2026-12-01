@@ -36,8 +36,13 @@ crear la carpeta del plugin: PARA con `[[ENCARGO DETENIDO: permisos en <ruta>]]`
 En el piloto, el agente marcó los 8 pasos como «hecha» sin cumplirlos (no borró del núcleo, dejó 9 imports rotos, no
 publicó el repo y pineó «main»). Desde entonces **ningún paso se marca hecho por criterio propio**:
 
-1. Al terminar cada paso N corre el verificador (está junto a la skill `iswc-migrar-plugin`):
-   `node <ruta de la skill>/verificar.mjs --paso N --base <iswc-base> --plugin <carpeta del plugin> --repo <repo> --dominios <a,b> [--excluir media/icon,media/icons]`
+1. Al terminar cada paso N corre el verificador. **El canónico vive en el kit**: `skills/iswc-migrar-plugin/verificar-plugins.mjs`
+   (se publica en `dist/cdn/skills/iswc-migrar-plugin/`); la copia de la skill del perfil debe ser ese mismo fichero:
+   `node <ruta de la skill>/verificar-plugins.mjs --paso N --base <iswc-base> --plugin <carpeta del plugin> --repo <repo> --dominios <a,b> [--excluir media/icon,media/icons]`
+   - **Verificador viejo (copia anterior al 1-dic-2026): falso positivo conocido.** En el paso 3 falla con «el núcleo aún
+     importa dominios movidos» por `overlays/pdf-viewer.ts` (importa `files/utils/file-source.js`): ese archivo se va
+     **entero** a iswc-medios (con `files/`), así que su import no es frontera del núcleo. Con el verificador viejo, esa
+     FALLA es la única excepción admitida; el canónico ya la tiene en cuenta.
 2. Copia en tu to-do la ÚLTIMA línea que imprime (el JSON con `"ok"`).
 3. Si sale con código 0 (`"ok":true`): marca el paso como hecho y sigue.
 4. Si sale con código 1: haz lo que dice cada línea `FALLA … → <qué hacer>` y vuelve a correrlo. Si después de 3 intentos
@@ -78,20 +83,52 @@ Se queda en el núcleo (`iswc-base`): `actions`, `code`, `feedback`, `forms`, `h
 Prefijo de tags: **sigue siendo `iswc-`** (no se renombra nada). Prefijo del registrador del plugin: `iswg` (graficos),
 `iswdt` (datos), `iswm` (medios).
 
-## 2. Antes de empezar (una vez, lo hace el encargo de preparación)
+## 2. Antes de empezar (una vez, lo hace el encargo de preparación) — **YA HECHO (1-dic-2026)**
 
-Los 4 cruces del núcleo hacia los futuros plugins se cambian de import estático a carga por el loader:
+Los cruces del núcleo hacia los futuros plugins se cambiaron de import estático a **carga por el loader** (el núcleo nunca
+importa un plugin):
 
 | Archivo del núcleo | Import que se quita | Lo que queda |
 | --- | --- | --- |
-| `layout/md-docs-vault.ts` | `import '…/components/data/meta-list.js'` | `static deps = [..., 'iswc-meta-list']` (el loader lo trae del plugin) |
-| `isp/catalogo-gen.ts` | `import '…/components/data/ag-grid.js'` | `static deps = [..., 'iswc-ag-grid']` |
-| `data/spreadsheet.ts` (mientras `data` siga en el núcleo) | `import '…/components/charts/…'` | `static deps = [..., 'iswc-chart']` (lo carga el loader); al mover `data` a iswc-datos vuelve a ser import a `@jeff-aporta/iswc-diagrams/…` |
+| `layout/md-docs-vault.ts` | `import '…/components/data/meta-list.js'` | `static deps = […, 'iswc-meta-list']` (el loader lo trae del plugin) |
+| `isp/catalogo-gen.ts` | `import '…/components/data/ag-grid.js'` | `static deps = […, 'iswc-ag-grid']` |
+| `data/spreadsheet.ts` (mientras `data` siga en el núcleo) | `import(…)` de los seis `charts/*-chart.js` | `static deps = […, 'iswc-chart']`; las variantes (`iswc-bar-chart`…) se piden **por tag** al loader (`pedirPorTag`) |
 | `actions/utils/button.preview.ts` | `import '…/components/media/icon.js'` | nada: `icon` se queda en el núcleo |
-| `overlays/pdf-viewer.ts` | (se mueve entero a iswc-medios) | — |
+| `overlays/pdf-viewer.ts` | (se mueve entero a iswc-medios) | nada: se va con `files/`, que usa |
 
-Verificación: `grep -rn "iswc-base/components/\(charts\|data-viz\|data\|files\)/" src/components/{actions,code,feedback,forms,helpers,isp,layout,navigation,overlays,preview}`
-no devuelve nada, y `grep -rn "components/media/" …` solo devuelve imports de `media/icon`.
+**Excepción (decidida):** `overlays/pdf-viewer.*` se va ENTERO a `iswc-medios` (con `files/`, que usa): sus imports de
+`files/` no son frontera del núcleo y no se tocan. `media/icon` se queda en el núcleo: el ícono no se va.
+
+Verificación (la manda el guardián `tests/gobernanza/nucleo-fronteras.test.ts`, no a mano):
+
+- ningún archivo del núcleo importa `@jeff-aporta/iswc-base/components/{charts,data-viz,data,files,media}/` (salvo
+  `media/icon` y lo que se va entero con su dominio);
+- el núcleo solo importa el núcleo (ninguna referencia a otro repo);
+- los tres cruces de la tabla declaran su tag en `static deps`.
+
+### 2.1 El REGISTRO de plugins del kit (de aquí en adelante, quien cree un plugin lo registra)
+
+El loader resuelve un **tag de plugin** (`iswc-meta-list`, `iswc-chart`…) por el **registro del kit**: qué plugin trae
+cada tag, de qué repo y con qué SHA. El registro vive en `scripts/plugins.json` (la misma lista que vigila
+`deno task shas`) y el build publica su parte pública en `dist/cdn/plugins.json`; el loader lo pide **una vez por página**
+y solo cuando le piden un tag que no está en su catálogo.
+
+```jsonc
+{ "app": "datos", "repo": "Jeff-Aporta/iswc-datos", "rama": "main", "prefijo": "iswdt-",
+  "sha": "<40 hex>",            // el pin con el que el kit carga el plugin (UN solo sitio)
+  "tags": ["iswc-meta-list", "iswc-ag-grid"] }   // los tags que trae (para que el loader sepa de quién son)
+```
+
+`loadPlugin` acepta `registra` (los tags que registra el plugin) porque los tags del ecosistema **no empiezan por el
+prefijo del registrador** (`iswc-*` con prefijo `iswdt-`): el kit no renombra tags. Si el plugin no registra lo que
+declara, la carga falla con el nombre del tag que falta.
+
+### 2.2 Lo que falta para crear un plugin (bloqueo conocido: no es de la sección 2)
+
+`construirApp` (`src/cdn/build/construir-app.ts`) **solo publica tags que empiezan por el prefijo del plugin**
+(`if (!t.startsWith(\`${opts.prefijo}-\`)) throw …`). Los plugins del ecosistema publican tags `iswc-*` con prefijo
+`iswdt-`/`iswm-`: hay que permitir que el plugin declare sus tags (los mismos que van en `registra`) y quitar/relajar ese
+check. Sin ese cambio, el paso 1 (crear el repo) y el build del plugin no pueden terminar.
 
 ## 3. Pasos para UN plugin (repetir por cada fila de la tabla, en orden)
 

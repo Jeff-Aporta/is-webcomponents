@@ -30,7 +30,7 @@ Nombre: el kit es **`iswc-base`**; en las URLs va el nombre real del repo en Git
 | 2 | `core/loader-ref.min.mjs` | `resolveRef` (API de GitHub) | solo sin pin y con espejos que lo necesiten; con pin, `BOOT_HOST` o `self` nunca |
 | 2 | `core/loader-hashes.min.mjs` | `asset-hashes.json` en diferido (`?v=`) | solo en orígenes mutables (Pages/local), en `loadPageModules`/`loadPageStyles`/`assetUrl` |
 | 2 | `core/loader-autoload.min.mjs` | autoloader opcional: `observar()` (MutationObserver) y `listos(raiz)` (`allDefined`) | `observar`/`listos` |
-| 2 | `core/loader-plugin.min.mjs` | enrutador de plugins: `loadPlugin()` (componentes de OTRA app por repo + SHA + prefijo) | `loadPlugin` |
+| 2 | `core/loader-plugin.min.mjs` | enrutador de plugins: `loadPlugin()` (componentes de OTRA app por repo + SHA + prefijo) y el REGISTRO del kit (`plugins.json`: qué plugin trae cada tag) | `loadPlugin`, un tag de plugin |
 | 2 | `core/loader-plugin-externo.min.mjs` | `cargarPlugin()`: app externa por usuario + repo + SHA (componentes, paletas, herramientas); rutas fijas, caché por SHA; su forma declarativa (`[data-iswc-plugin]`) | `cargarPlugin`, `cargarDeclarativos` |
 
 La API pública (`iswcLoaderShape`) no cambia de forma: cada método de capa 2 es un envoltorio `async` que hace
@@ -70,13 +70,47 @@ Qué hace, en orden: (1) valida la petición (`TypeError` con el campo que falla
 `<prefijo sin guion>Loader.min.mjs` (`iswd-` → `iswdLoader.min.mjs`), de `gh/<repo>@<sha>/dist/cdn/`: jsDelivr → githack con el
 mismo SHA (con `host` alterno, solo ese origen: desarrollo y pruebas); (3) ese loader, generado por el build de la app con
 las mismas optimizaciones del kit (chunks, `.min.mjs`, hashes, `?v=`, espejos), resuelve **sus propias rutas** respecto a su
-`import.meta.url` y se registra con `iswcLoader.registerApp`; (4) `loadPlugin` lee de `getAppComponents()` los tags que quedaron
-con el prefijo y se lo enseña al autoloader (`observar()` pide los `<prefijo>*` al verlos); (5) si hay `tags`, los carga ya.
+`import.meta.url` y se registra con `iswcLoader.registerApp`; (4) `loadPlugin` lee de `getAppComponents()` los tags que quedaroncon el prefijo y se lo enseña al autoloader (`observar()` pide los `<prefijo>*` al verlos); (5) si hay `tags`, los carga ya.
 **El kit solo enruta**: no conoce rutas, manifiestos ni archivos de la app, y la versión de la app no depende de la del kit.
 
 Reglas: una página usa **una versión por app** (misma petición = misma promesa; otro SHA para la misma app, un prefijo ya
 tomado o un tag ya registrado por otro módulo fallan con mensaje claro); un fallo deja la app libre para reintentar. Un
 plugin importa el kit por el alias `@jeff-aporta/iswc-base/` del import map de la **página** (una sola instancia del kit).
+
+### Plugins del ecosistema: un tag de plugin se pide como uno del kit (`L.load('iswc-meta-list')`)
+
+El kit reparte sus dominios en plugins (`iswc-diagrams`, `iswc-datos`, `iswc-medios`) y **los tags no cambian de nombre**:
+`iswc-meta-list` sigue siendo `iswc-meta-list`, aunque viva en el plugin de datos. Como el núcleo no puede importar un
+plugin, el loader resuelve esos tags por el **REGISTRO del kit** (`dist/cdn/plugins.json`): qué plugin trae cada tag, de qué
+repo y con qué SHA. El registro se pide **una vez por página y solo cuando hace falta** (un tag que no está en el catálogo
+del kit); el resto de la página no lo nota.
+
+```js
+await L.load('iswc-meta-list');    // el loader ve el tag en el registro, carga el plugin y su tag
+await L.ensure('iswc-ag-grid');     // lo mismo con `ensure` (define el elemento y espera)
+```
+
+Qué hace: (1) el tag no está en el catálogo del kit ni entre los tags ya registrados → se pide `plugins.json` (en la raíz
+del CDN del kit, con su `?v=` si el origen es mutable); (2) el registro dice de qué plugin es (repo, SHA de 40 hex y
+prefijo) → el enrutador importa el loader de ese plugin (`loadPlugin`), que registra sus tags; (3) el tag se carga como
+cualquier otro. Un tag que no está en el registro responde como siempre (`load` falla con «desconocido»; `ensure` responde
+`false`).
+
+**Tags que no empiezan por el prefijo del plugin.** Los plugins del ecosistema registran tags `iswc-*` (el kit no renombra
+tags) pero su registrador tiene su propio prefijo (`iswdtLoader.min.mjs`). Por eso `loadPlugin` acepta `registra`: la lista
+de tags que registra el plugin. Sin ella, el enrutador solo reconoce los tags que empiezan por el prefijo.
+
+```js
+await L.loadPlugin({
+  app: 'datos', repo: 'Jeff-Aporta/iswc-datos', sha: '<40 hex>', prefijo: 'iswdt-',
+  registra: ['iswc-meta-list', 'iswc-ag-grid'],   // los tags que registra (no empiezan por `iswdt-`)
+});
+```
+
+Si el plugin no registra lo que declara, `loadPlugin` falla con el nombre del tag que falta (no deja tags mudos).
+
+El registro del kit vive en `scripts/plugins.json` (la misma lista que vigila `deno task shas`) y el build publica su parte
+pública en `dist/cdn/plugins.json`. **El SHA de cada plugin vive en un solo sitio**: el registro.
 
 ### Contrato que cada app expone (`iswc-plugin/v1`)
 
