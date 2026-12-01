@@ -54,7 +54,7 @@ publicó el repo y pineó «main»). Desde entonces **ningún paso se marca hech
 2. **Los tags no cambian de nombre**: `iswc-bar-chart` sigue siendo `iswc-bar-chart`. Un consumidor que hace
    `L.load('iswc-bar-chart')` debe seguir funcionando igual.
 3. **El grafo es un árbol hacia iswc-base**: un plugin puede importar del núcleo (`@jeff-aporta/iswc-base/…`) y de un plugin
-   que esté ANTES en la tabla (por ejemplo `iswc-datos` usa `iswc-graficos`). El núcleo NUNCA importa un plugin.
+   que esté ANTES en la tabla (por ejemplo `iswc-datos` usa los gráficos de `iswc-diagrams`). El núcleo NUNCA importa un plugin.
 4. **Un componente = 4 archivos hermanos** (`.ts` `.scss` `.md` `.json`). Se mueven los 4 juntos, siempre.
 5. **Todo pin es un SHA de 40 hex**. Nunca `@main`, `@latest` ni SHA corto.
 6. **Nada en rojo**: cada paso termina con su verificación en verde antes de pasar al siguiente.
@@ -63,12 +63,13 @@ publicó el repo y pineó «main»). Desde entonces **ningún paso se marca hech
 
 | Orden | Repo (GitHub `Jeff-Aporta/…`) | Carpeta local | Dominios que se mueven desde `iswc-base/src/components/` | Depende de |
 | --- | --- | --- | --- | --- |
-| 1 | `iswc-graficos` | `D:/VPS/transversales/iswc-graficos` | `charts/`, `data-viz/` | iswc-base |
-| 2 | `iswc-datos` | `D:/VPS/transversales/iswc-datos` | `data/` | iswc-base, iswc-graficos |
+| 1 | `iswc-diagrams` (YA EXISTE: recibe los gráficos) | `D:/VPS/transversales/iswc-diagrams` | `charts/`, `data-viz/` | iswc-base |
+| 2 | `iswc-datos` | `D:/VPS/transversales/iswc-datos` | `data/` | iswc-base, iswc-diagrams |
 | 3 | `iswc-medios` | `D:/VPS/transversales/iswc-medios` | `media/` (MENOS `icon.*` e `icons.*`: el ícono es del núcleo), `files/`, `overlays/pdf-viewer.*` | iswc-base |
 
-**Estado final del ecosistema** (autor, 1-dic-2026): iswc-base repartido ÚNICAMENTE en estos 3 repos de dominio (más
-iswc-diagrams, que ya existía). Toda carpeta o repo de prueba (pilotos, `*-piloto`, `iswc-diagrams2` de calibración) se borra al
+**Estado final del ecosistema** (autor, 1-dic-2026): iswc-base repartido ÚNICAMENTE en 3 repos de dominio: iswc-diagrams
+(diagramas + gráficos), iswc-datos e iswc-medios. **Lo ejecutan sub-agentes MiniMax** (Nemotron quedó retirado: en las
+pruebas no completó el runbook). Toda carpeta o repo de prueba (pilotos, `*-piloto`, `iswc-diagrams2` de calibración) se borra al
 terminar la prueba; nunca quedan duplicados.
 
 Se queda en el núcleo (`iswc-base`): `actions`, `code`, `feedback`, `forms`, `helpers`, `isp`, `layout`, `navigation`,
@@ -85,7 +86,7 @@ Los 4 cruces del núcleo hacia los futuros plugins se cambian de import estátic
 | --- | --- | --- |
 | `layout/md-docs-vault.ts` | `import '…/components/data/meta-list.js'` | `static deps = [..., 'iswc-meta-list']` (el loader lo trae del plugin) |
 | `isp/catalogo-gen.ts` | `import '…/components/data/ag-grid.js'` | `static deps = [..., 'iswc-ag-grid']` |
-| `data/spreadsheet.ts` (mientras `data` siga en el núcleo) | `import '…/components/charts/…'` | `static deps = [..., 'iswc-chart']` (lo carga el loader); al mover `data` a iswc-datos vuelve a ser import a `@jeff-aporta/iswc-graficos/…` |
+| `data/spreadsheet.ts` (mientras `data` siga en el núcleo) | `import '…/components/charts/…'` | `static deps = [..., 'iswc-chart']` (lo carga el loader); al mover `data` a iswc-datos vuelve a ser import a `@jeff-aporta/iswc-diagrams/…` |
 | `actions/utils/button.preview.ts` | `import '…/components/media/icon.js'` | nada: `icon` se queda en el núcleo |
 | `overlays/pdf-viewer.ts` | (se mueve entero a iswc-medios) | — |
 
@@ -113,9 +114,9 @@ En `<carpeta>/src/components/**`:
 - Import a un archivo del MISMO plugin: queda relativo (`./x.js`, `../schemas/x.js`). No cambia.
 - Import al núcleo: `@jeff-aporta/iswc-base/<ruta>.js` (igual que antes). No cambia.
 - Import a otro dominio que se movió al MISMO plugin: `@jeff-aporta/iswc-base/components/<dominio>/x.js` → `../<dominio>/x.js`.
-- Import a un dominio de OTRO plugin (solo iswc-datos → iswc-graficos): `@jeff-aporta/iswc-base/components/charts/x.js` →
-  `@jeff-aporta/iswc-graficos/components/charts/x.js`, y en `deno.json` → `imports` agregar
-  `"@jeff-aporta/iswc-graficos/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/iswc-graficos@<sha40>/dist/cdn/"`.
+- Import a un dominio de OTRO plugin (solo iswc-datos → iswc-diagrams): `@jeff-aporta/iswc-base/components/charts/x.js` →
+  `@jeff-aporta/iswc-diagrams/components/charts/x.js`, y en `deno.json` → `imports` agregar
+  `"@jeff-aporta/iswc-diagrams/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/iswc-diagrams@<sha40>/dist/cdn/"`.
 Verificación: `deno task check` sin errores.
 
 ### Paso 4 — Registrar los tags del plugin
