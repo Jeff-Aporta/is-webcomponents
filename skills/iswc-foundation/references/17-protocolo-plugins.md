@@ -67,6 +67,10 @@ publicó el repo y pineó «main»). Desde entonces **ningún paso se marca hech
 | 2 | `iswc-datos` | `D:/VPS/transversales/iswc-datos` | `data/` | iswc-base, iswc-graficos |
 | 3 | `iswc-medios` | `D:/VPS/transversales/iswc-medios` | `media/` (MENOS `icon.*` e `icons.*`: el ícono es del núcleo), `files/`, `overlays/pdf-viewer.*` | iswc-base |
 
+**Estado final del ecosistema** (autor, 1-dic-2026): iswc-base repartido ÚNICAMENTE en estos 3 repos de dominio (más
+iswc-diagrams, que ya existía). Toda carpeta o repo de prueba (pilotos, `*-piloto`, `iswc-diagrams2` de calibración) se borra al
+terminar la prueba; nunca quedan duplicados.
+
 Se queda en el núcleo (`iswc-base`): `actions`, `code`, `feedback`, `forms`, `helpers`, `isp`, `layout`, `navigation`,
 `overlays` (menos `pdf-viewer`), `preview`, y `media/icon*`.
 
