@@ -35,11 +35,15 @@ prueba, cuando los fallos son de **fixtures que se pisan entre sí** o de **alma
 
 ## Rutas por equipo
 
+> Las rutas de la columna PC llevan `<raiz-local>`: la carpeta de trabajo del equipo es distinta en cada
+> máquina y el guardián `W-HERM-01` prohíbe nombrar una carpeta local en lo versionado. El agente detecta
+> en qué equipo está y usa su columna.
+
 | | PC | VPS (este sandbox) |
 | --- | --- | --- |
-| Repo del kit | `D:/VPS/transversales/iswc-base` | `/root/work/transversales/iswc-base` |
-| `DENO_DIR` | `C:\Users\<user>\AppData\Local\deno` (escribible) | `/root/.cache/deno` (**solo lectura**: usa `deno-dir.mjs`) |
-| Caché de npm | `%LocalAppData%\npm-cache` (escribible) | `~/.npm` (**con ficheros root**: usa `/tmp/npm-cache-iswc`) |
+| Repo del kit | `<raiz-local>\transversales\iswc-base` | `/root/work/transversales/iswc-base` |
+| `DENO_DIR` | `%LOCALAPPDATA%\deno` (escribible) | `/root/.cache/deno` (**solo lectura**: usa `deno-dir.mjs`) |
+| Caché de npm | `%LOCALAPPDATA%\npm-cache` (escribible) | `~/.npm` (**con ficheros root**: usa `/tmp/npm-cache-iswc`) |
 | `.tmp/` del repo | `<repo>\.tmp` | `<repo>/.tmp` |
 
 ## Reglas que no se rompen
