@@ -54,9 +54,10 @@ test('cada fila del catálogo tiene resumen y una guía que existe (o «—» si
     if (!resumen.trim()) problemas.push(`${tag}: sin resumen`);
     // Guía: celda propia `[ruta](url)`, «—» si no hay ficha, o enlaces dentro del resumen (fila de 2 celdas).
     const enlaces = [...`${resumen} ${guia}`.matchAll(/\[([^\]]+\.md)\]\((https?:\/\/[^)]+)\)/g)];
-    const locales = enlaces.filter((m) => !/github\.com\/[^/]+\/[^/]+\/blob\//.test(m[2]!)).map((m) => m[1]!);
     // La guía de un componente de PLUGIN es la de su repo (una URL a otro repo): no se busca en el kit.
-    if (!locales.length && guia.trim() !== '—') problemas.push(`${tag}: sin guía «${guia}»`);
+    const externas = enlaces.filter((m) => /github\.com\/[^/]+\/[^/]+\/blob\//.test(m[2]!));
+    const locales = enlaces.filter((m) => !externas.includes(m)).map((m) => m[1]!);
+    if (!locales.length && !externas.length && guia.trim() !== '—') problemas.push(`${tag}: sin guía «${guia}»`);
     for (const rel of locales) if (!existsSync(join(RAIZ, 'src', 'components', rel))) problemas.push(`${tag}: guía inexistente ${rel}`);
   }
   assert.deepEqual(problemas, []);
