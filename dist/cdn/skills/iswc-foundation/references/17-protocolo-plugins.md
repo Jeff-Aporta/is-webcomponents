@@ -202,9 +202,9 @@ Qué hace (todo en un comando, y avisa por si algo no se puede hacer):
 
 El script imprime siempre un INFORME JSON: cópialo al informe del encargo. Lo que hay que leer:
 
-- `subcomponentes`: tags sin módulo propio (variantes de una fábrica, p. ej. `iswc-bar-chart` dentro de
-  `chart.ts`). No entran en `APP_TAGS` ni en la galería: el kit los genera con su propio conversor. Si la
-  LIB los necesita, hay que hacer el equivalente allí (y PARAR si no está claro).
+- `subcomponentes`: tags sin módulo propio (variantes de una fábrica, p. ej. `iswc-kanban-card`, que vive
+  dentro de `kanban.ts`). **La LIB también los publica**: tienen ficha y demo propias, así que entran en
+  `APP_TAGS`, en `RUTAS` (con la ruta del módulo de su padre) y en la galería. El script los deja ya puestos.
 - `avisos`: p. ej. un import ESTÁTICO de un componente movido (el núcleo no puede importar un plugin): se
   revisa a mano.
 - `errores`: un paso falló → el script sale con código 1.
@@ -212,10 +212,30 @@ El script imprime siempre un INFORME JSON: cópialo al informe del encargo. Lo q
 Si el script falla: lee su salida exacta, corrige (NO edites el resultado a mano: vuelve a correrlo) y repite.
 El script es idempotente: correrlo dos veces no rompe nada.
 
+**Lo que hay que ajustar en el NÚCLEO** (el script mueve los ficheros; esto lo toca el agente):
+1. `scripts/plugins.json`: la entrada del plugin con su SHA publicado y **su lista de `tags`** (lo hace el
+   script con `--sha-plugin <sha40>`; el SHA es el del commit publicado del plugin, no uno local).
+2. `src/manifest.ts`: cada componente movido se marca como **«Plugin»** y **pierde** `script`/`style`/`page`
+   (sus ficheros no están en el kit: el schema lo prohibe). Lo hace el script con `--sha-plugin`.
+3. `manifest.js` (el de la raíz) y `src/previews/catalog.ts`: quitar las entradas de los componentes movidos
+   (el kit ya no los publica).
+4. `skills/iswc-base/SKILL.md` (bloque `<!-- catalogo:inicio -->`) y `skills/iswc-base/catalog.md`: la fila de
+   cada componente movido pasa a enlazar **su `.md` en el repo del plugin**
+   (`https://github.com/<repo>/blob/main/<ruta>.md`). El generador (`scripts/sondas/sync-skill-catalog.mjs`)
+   **conserva** esas filas (no puede saber el nombre del fichero dentro del plugin).
+5. `specs/componentes.md`: la sección del dominio dice que ya no vive en el kit.
+6. **Los tests de los componentes movidos se BORRAN del kit** (prueban algo que ya no está) y la LIB siembra los
+   suyos mínimos (los cuatro archivos, la ficha y su línea en la galería). Los guardianes del kit que miran
+   «los componentes del kit» (umbrales de cantidad, catálogos, smoke de un componente) se adaptan.
+7. `deno task build` + `deno task bundle` **antes** del gate: el gate NO rebuildea, así que `dist/cdn/plugins.json`
+   (el registro que ve el loader) se quedaría viejo.
+
 **Lo que NO hace el script** (toca a mano, y avisa):
 - el pin del plugin que se importa (p. ej. `iswc-datos` → `iswc-diagrams`): se añade a `deno.json` → `imports`
   como `"@jeff-aporta/iswc-diagrams/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/iswc-diagrams@<sha40>/dist/cdn/"`
-  (SHA de 40 hex, y **publicado**: jsDelivr da 404 a un SHA que no esté en GitHub);
+  (SHA de 40 hex, y **publicado**: jsDelivr da 404 a un SHA que no esté en GitHub). OJO: el proxy del entorno
+  bloquea el CDN ("CONNECT tunnel failed, response 403"): `deno`, `git`, `gh` y `curl` se corren **sin proxy**
+  (`env -u https_proxy -u HTTPS_PROXY -u http_proxy -u HTTP_PROXY -u all_proxy -u ALL_PROXY <comando>`);
 - el `index.html` de la raíz de la LIB (la demo con el shell del kit): se copia el de `iswc-diagrams` y se cambian
   marca, manifest y SHA. No se escribe UI propia.
 

@@ -98,6 +98,16 @@ el REGISTRO del kit (`scripts/plugins.json`) lista **los mismos tags** en su ent
 > **El verificador mira la carpeta real de una LIB:** `src/js/components/<prefijo>/<dominio>/` (el prefijo lo saca del
 > `PREFIJO` de `kit-tags.ts` del plugin). Si el plugin no usa esa carpeta, el verificador dice que faltan los componentes.
 
+## La LIB y el SCSS del kit (dos trampas que rompen el build)
+
+1. **Los parciales SCSS del kit se vendorizan**: un componente del kit usa `@use 'kit'` y `@use 'mixins'` (los
+   mixins de superficie: `papel`, `reset-boton`…). En la LIB esos parciales NO están: los baja `deno task
+   vendor:scss` (del CDN, al SHA del pin) a `.cache/iswc-base/scss/`. Por eso el build de la LIB tiene que
+   hacer `deno task vendor:scss` ANTES de `deno task build:scss` (si no, sass falla con «Undefined mixin»).
+2. **El nombre `mixins` es el del kit**: los mixins DE LA APP (los del estándar `iswc-foundation`) se renombran a
+   `app-mixins` en una LIB, para que el loadPath no los ponga delante de los del kit. `create-iswc-lib` ya lo
+   hace al crear la LIB.
+
 ## Comandos de verificación que vas a usar
 - `deno task check` → tipos sin errores.
 - `deno task build` → debe decir `[construirApp] … N tags` con N = componentes movidos.
