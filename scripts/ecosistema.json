@@ -106,7 +106,9 @@
         "skills/iswc-foundation/references/16-patrones-de-producto.md",
         "skills/iswc-foundation/references/17-demo-compartida.md",
         "skills/iswc-foundation/references/17-protocolo-plugins.md"
-      ],
+      ,
+        "skills/iswc-foundation/references/19-triggers-testall.md",
+        "skills/iswc-foundation/TRIAJE-REFACTOR.md"],
       "componentes": "ninguno",
       "nota": "Cubre la maqueta de una app: estructura, build, registro, tokens, pines, gate, demo compartida y el protocolo de plugins."
     },
