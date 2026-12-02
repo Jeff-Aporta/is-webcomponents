@@ -12,7 +12,9 @@
  *   deno task sync:pins
  *
  * Lista de destinos: scripts/pin-targets
- * También escribe PIN y dist/cdn/PIN.
+ * También escribe PIN (la raiz del repo: lo leen las apps y las herramientas; en `dist/cdn/` no
+ * se copia porque la raiz de dist/cdn es una lista cerrada de artefactos, lo vigila el guardián
+ * `cdn-folders`).
  */
 import { readFileSync, writeFileSync, mkdirSync, existsSync, chmodSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -111,7 +113,6 @@ function writePin(path) {
 }
 
 writePin(join(ROOT, 'PIN'));
-writePin(join(ROOT, 'dist', 'cdn', 'PIN'));
 
 function patchFile(kind, file) {
   if (!existsSync(file)) {
