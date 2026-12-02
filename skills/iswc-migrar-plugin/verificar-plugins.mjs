@@ -49,7 +49,14 @@ function paso1() {
 function paso2() {
   for (const dom of DOMINIOS) {
     const esperados = enHead(dom).filter((p) => p.endsWith('.md') && !p.endsWith('README.md'));
-    if (!esperados.length) { falla(`${dom}: no hay componentes de ese dominio en HEAD de iswc-base`, 'revisa --dominios y --base'); continue; }
+    if (!esperados.length) {
+      // El dominio ya no esta en el HEAD del nucleo: o se movio (esta en el plugin) o nunca existio.
+      const enElPlugin = archivos(join(PLUG, CARPETA_COMPONENTES, dom), '.md').filter((p) => !p.endsWith('README.md')).length;
+      enElPlugin
+        ? ok(`${dom}: ya no esta en iswc-base y esta en el plugin (${enElPlugin} componentes)`)
+        : falla(`${dom}: no hay componentes de ese dominio en HEAD de iswc-base ni en el plugin`, 'revisa --dominios y --base');
+      continue;
+    }
     const faltan = esperados.filter((p) => !existsSync(join(PLUG, CARPETA_COMPONENTES, p)));
     faltan.length ? falla(`${dom}: faltan en el plugin ${faltan.length} de ${esperados.length} componentes (${faltan.slice(0, 5).join(', ')})`, `copia la carpeta COMPLETA del dominio (los 4 archivos de cada componente, schemas/, utils/) a ${CARPETA_COMPONENTES}/${dom}/`) : ok(`${dom}: los ${esperados.length} componentes están en el plugin`);
     for (const p of esperados) { const b = p.slice(0, -3); for (const ext of ['.ts', '.scss', '.json']) if (enHead(dom).includes(b + ext) && !existsSync(join(PLUG, CARPETA_COMPONENTES, b + ext))) falla(`${b}: falta ${ext} en el plugin`, 'un componente = 4 archivos: muévelos juntos'); }
@@ -64,8 +71,18 @@ function paso3() {
   const nucleo = [];
   for (const f of archivos(join(BASE, 'src/components'), '.ts')) { const rel = f.slice(BASE.length + 1); if (DOMINIOS.some((d) => rel.startsWith(`src/components/${d}/`) && !excluido(rel.slice('src/components/'.length)))) continue; if (seVaEntero(rel.slice('src/components/'.length))) continue; for (const dom of DOMINIOS) if ((leer(f) ?? '').includes(`iswc-base/components/${dom}/`)) nucleo.push(rel); }
   nucleo.length ? falla(`el núcleo aún importa dominios movidos: ${nucleo.slice(0, 4).join(', ')}`, 'esto lo arregla el encargo plugins-preparar (sección 2): PARA y repórtalo') : ok('núcleo: no importa ningún dominio movido');
-  try { execFileSync('deno', ['task', 'check'], { cwd: PLUG, stdio: 'ignore', timeout: 300e3 }); ok('deno task check del plugin: sin errores'); }
-  catch (e) { falla(`deno task check del plugin falla (código ${e.status ?? '?'})`, 'corre «deno task check» y corrige SOLO rutas de import; si el error no es de rutas, PARA con el error exacto'); }
+  try {
+    execFileSync('deno', ['task', 'check'], { cwd: PLUG, stdio: ['ignore', 'pipe', 'pipe'], timeout: 300e3 });
+    ok('deno task check del plugin: sin errores');
+  } catch (e) {
+    const salida = `${e.stdout ?? ''}${e.stderr ?? ''}`;
+    // Sin red (el kit aun no publicado) el typecheck no puede bajar sus fuentes: no es un fallo de rutas.
+    if (/unsuccessful tunnel|error sending request|Connect/i.test(salida)) {
+      falla('deno task check del plugin: no se pudo SIN RED (el kit del pin aun no responde)', 'sin red no se puede typecheck: publicalo (o usa el espejo local) y vuelve a correr el verificador');
+    } else {
+      falla(`deno task check del plugin falla (código ${e.status ?? '?'})`, 'corre «deno task check» y corrige SOLO rutas de import; si el error no es de rutas, PARA con el error exacto');
+    }
+  }
 }
 function paso4() {
   const kt = leer(join(PLUG, 'src/js/kit-tags.ts')) ?? '';
@@ -84,7 +101,7 @@ function paso5() {
   if (!m) return falla('no existe view/demo/manifest.json', 'créalo según el paso 5');
   let lista = []; try { const j = JSON.parse(m); lista = Array.isArray(j) ? j : (j.componentes ?? j.items ?? []); } catch { return falla('view/demo/manifest.json no es JSON válido', 'corrígelo'); }
   const jsons = DOMINIOS.flatMap((dom) => archivos(join(PLUG, CARPETA_COMPONENTES, dom), '.json').filter((f) => !/schemas|utils|\.schemas\./.test(f)));
-  const sin = jsons.filter((f) => !lista.some((e) => String(e.file ?? '').endsWith(f.split('/src/js/components/')[1])));
+  const sin = jsons.filter((f) => !lista.some((e) => String(e.file ?? '').split('?')[0].endsWith(f.split('/src/js/components/')[1])));
   sin.length ? falla(`manifest sin demo para ${sin.length} componentes: ${sin.slice(0, 5).map((f) => f.split('/').pop()).join(', ')}`, 'una entrada {tag, file} por componente') : ok(`manifest: ${jsons.length} demos`);
 }
 function paso6() {
