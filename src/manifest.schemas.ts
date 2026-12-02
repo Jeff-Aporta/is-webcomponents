@@ -16,6 +16,11 @@ const ComponentManifestItemSchema = z.object({
   style: z.string().optional(),
   page: z.string().optional(),
   module: z.boolean().optional(),
+  /**
+   * Marca «Plugin»: el componente vive en OTRO repo (una LIB del ecosistema) y el kit lo carga por el loader.
+   * Sus ficheros no están en el kit: la galería lo marca y enlaza a su repo.
+   */
+  plugin: z.object({ repo: z.string(), url: z.string().optional() }).optional(),
 });
 export type ComponentManifestItem = z.infer<typeof ComponentManifestItemSchema>;
 

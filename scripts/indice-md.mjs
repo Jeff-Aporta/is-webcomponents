@@ -19,6 +19,21 @@ import { join } from 'node:path';
 
 const RAIZ = process.cwd();
 
+/**
+ * Plugins del ecosistema (`scripts/plugins.json`): los componentes que viven en otra LIB. Se listan aquí
+ * para que un agente sepa que el tag NO es del kit (y de qué repo sale).
+ */
+function pluginsDelEcosistema() {
+  const ruta = join(RAIZ, 'scripts', 'plugins.json');
+  if (!existsSync(ruta)) return [];
+  try {
+    const cfg = JSON.parse(readFileSync(ruta, 'utf8'));
+    return (cfg.plugins ?? [])
+      .filter((p) => p && typeof p.repo === 'string' && Array.isArray(p.tags) && p.tags.length)
+      .map((p) => ({ app: String(p.app ?? p.repo), repo: String(p.repo), tags: p.tags.map(String) }));
+  } catch { return []; }
+}
+
 /** Repo de GitHub: se lee del fuente, nunca a mano. */
 const REPO = 'Jeff-Aporta/is-webcomponents';
 /** Prefijo de las URL raw de un md del repo. */
@@ -128,6 +143,21 @@ export function escribirIndice() {
     for (const r of items) {
       const t = tituloDe(r).replace(/\|/g, '\\|');
       salida.push('| ' + t + ' | [' + r + '](' + r + ') | ' + URL_RAW + r + ' |');
+    }
+    salida.push('');
+  }
+  // Plugins del ecosistema: los componentes que viven en OTRO repo (una LIB). El kit los carga por el loader
+  // y el REGISTRO (scripts/plugins.json) dice de qué repo y SHA sale cada tag.
+  const plugins = pluginsDelEcosistema();
+  if (plugins.length) {
+    salida.push('## Plugins del ecosistema');
+    salida.push('');
+    salida.push('Componentes que ya NO viven en el kit: los publica otra LIB (el kit los carga por el loader).');
+    salida.push('');
+    salida.push('| Plugin | Repo | Tags |');
+    salida.push('|---|---|---|');
+    for (const p of plugins) {
+      salida.push(`| \`${p.app}\` | [${p.repo}](https://github.com/${p.repo}) | ${p.tags.map((t) => `\`${t}\``).join(', ')} |`);
     }
     salida.push('');
   }

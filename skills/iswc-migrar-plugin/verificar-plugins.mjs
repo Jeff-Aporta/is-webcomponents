@@ -32,6 +32,10 @@ const res = []; const ok = (m) => res.push({ ok: true, m }); const falla = (m, h
 const git = (cwd, ...a) => { try { return execFileSync('git', a, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return null; } };
 const leer = (f) => { try { return readFileSync(f, 'utf8'); } catch { return null; } };
 const archivos = (d, ext = null) => { const r = []; if (!existsSync(d)) return r; for (const f of readdirSync(d)) { const p = join(d, f).replace(/\\/g, '/'); if (statSync(p).isDirectory()) r.push(...archivos(p, ext)); else if (!ext || p.endsWith(ext)) r.push(p); } return r; };
+/** Prefijo de tags del plugin: lo declara su `src/js/kit-tags.ts` (`export const PREFIJO = 'iswd'`). */
+const PREFIJO = (leer(join(PLUG, 'src/js/kit-tags.ts')) ?? '').match(/export const PREFIJO\s*=\s*'([^']+)'/)?.[1] ?? 'iswd';
+/** Carpeta de los componentes del plugin: `src/js/components/<prefijo>/<dominio>/` (el estándar de las LIBs). */
+const CARPETA_COMPONENTES = `src/js/components/${PREFIJO}`;
 const excluido = (rel) => EXCLUIR.some((e) => rel.startsWith(e));
 const seVaEntero = (rel) => SE_VAN_ENTEROS.some((e) => rel.startsWith(e));
 // Componentes del dominio según la HISTORIA de iswc-base (HEAD), no según lo que haya en disco: así no se puede «perder» uno.
@@ -46,9 +50,9 @@ function paso2() {
   for (const dom of DOMINIOS) {
     const esperados = enHead(dom).filter((p) => p.endsWith('.md') && !p.endsWith('README.md'));
     if (!esperados.length) { falla(`${dom}: no hay componentes de ese dominio en HEAD de iswc-base`, 'revisa --dominios y --base'); continue; }
-    const faltan = esperados.filter((p) => !existsSync(join(PLUG, 'src/components', p)));
-    faltan.length ? falla(`${dom}: faltan en el plugin ${faltan.length} de ${esperados.length} componentes (${faltan.slice(0, 5).join(', ')})`, 'copia la carpeta COMPLETA del dominio (los 4 archivos de cada componente, schemas/, utils/)') : ok(`${dom}: los ${esperados.length} componentes están en el plugin`);
-    for (const p of esperados) { const b = p.slice(0, -3); for (const ext of ['.ts', '.scss', '.json']) if (enHead(dom).includes(b + ext) && !existsSync(join(PLUG, 'src/components', b + ext))) falla(`${b}: falta ${ext} en el plugin`, 'un componente = 4 archivos: muévelos juntos'); }
+    const faltan = esperados.filter((p) => !existsSync(join(PLUG, CARPETA_COMPONENTES, p)));
+    faltan.length ? falla(`${dom}: faltan en el plugin ${faltan.length} de ${esperados.length} componentes (${faltan.slice(0, 5).join(', ')})`, `copia la carpeta COMPLETA del dominio (los 4 archivos de cada componente, schemas/, utils/) a ${CARPETA_COMPONENTES}/${dom}/`) : ok(`${dom}: los ${esperados.length} componentes están en el plugin`);
+    for (const p of esperados) { const b = p.slice(0, -3); for (const ext of ['.ts', '.scss', '.json']) if (enHead(dom).includes(b + ext) && !existsSync(join(PLUG, CARPETA_COMPONENTES, b + ext))) falla(`${b}: falta ${ext} en el plugin`, 'un componente = 4 archivos: muévelos juntos'); }
     const quedan = enHead(dom).filter((p) => existsSync(join(BASE, 'src/components', p)));
     quedan.length ? falla(`${dom}: siguen en iswc-base ${quedan.length} archivos`, `en iswc-base: git rm -r src/components/${dom}` + (EXCLUIR.length ? ` (menos ${EXCLUIR.join(', ')})` : '')) : ok(`${dom}: ya no está en iswc-base`);
   }
@@ -65,18 +69,22 @@ function paso3() {
 }
 function paso4() {
   const kt = leer(join(PLUG, 'src/js/kit-tags.ts')) ?? '';
-  const app = (kt.match(/APP_TAGS[^=]*=\s*\[([\s\S]*?)\]/) ?? [, ''])[1];
+  const app = (kt.match(/export const APP_TAGS[^=]*=\s*\[([\s\S]*?)\]/) ?? [, ''])[1];
   const tags = new Set();
-  for (const dom of DOMINIOS) for (const f of archivos(join(PLUG, 'src/components', dom), '.json')) { try { const j = JSON.parse(leer(f) ?? ''); if (typeof j.tag === 'string' && j.tag.startsWith('iswc-')) tags.add(j.tag); } catch { /* no es demo */ } }
+  for (const dom of DOMINIOS) for (const f of archivos(join(PLUG, CARPETA_COMPONENTES, dom), '.json')) { try { const j = JSON.parse(leer(f) ?? ''); if (typeof j.tag === 'string' && j.tag.startsWith('iswc-')) tags.add(j.tag); } catch { /* no es demo */ } }
   const faltan = [...tags].filter((t) => !app.includes(`'${t}'`) && !app.includes(`"${t}"`));
   !tags.size ? falla('no se encontró ningún tag en los .json de demo de los componentes movidos', 'revisa el paso 2') : faltan.length ? falla(`APP_TAGS no tiene ${faltan.length} tags: ${faltan.join(', ')}`, 'agrégalos a APP_TAGS en src/js/kit-tags.ts') : ok(`APP_TAGS tiene los ${tags.size} tags movidos`);
+  // El plugin declara sus tags en `registra` (los que NO llevan su prefijo): sin eso, el build no los publica.
+  const build = leer(join(PLUG, 'src/utils/build.ts')) ?? '';
+  const sinRegistra = [...tags].filter((t) => !t.startsWith(`${PREFIJO}-`) && !/registra\s*:/.test(build));
+  sinRegistra.length ? falla(`el build del plugin no declara «registra» con ${sinRegistra.length} tags: ${sinRegistra.join(', ')}`, `en src/utils/build.ts: plugin: { …, registra: [${sinRegistra.map((t) => `'${t}'`).join(', ')}] }`) : ok('el build declara los tags ajenos al prefijo en «registra»');
 }
 function paso5() {
   const m = leer(join(PLUG, 'view/demo/manifest.json'));
   if (!m) return falla('no existe view/demo/manifest.json', 'créalo según el paso 5');
   let lista = []; try { const j = JSON.parse(m); lista = Array.isArray(j) ? j : (j.componentes ?? j.items ?? []); } catch { return falla('view/demo/manifest.json no es JSON válido', 'corrígelo'); }
-  const jsons = DOMINIOS.flatMap((dom) => archivos(join(PLUG, 'src/components', dom), '.json').filter((f) => !/schemas|utils|\.schemas\./.test(f)));
-  const sin = jsons.filter((f) => !lista.some((e) => String(e.file ?? '').endsWith(f.split('/src/components/')[1])));
+  const jsons = DOMINIOS.flatMap((dom) => archivos(join(PLUG, CARPETA_COMPONENTES, dom), '.json').filter((f) => !/schemas|utils|\.schemas\./.test(f)));
+  const sin = jsons.filter((f) => !lista.some((e) => String(e.file ?? '').endsWith(f.split('/src/js/components/')[1])));
   sin.length ? falla(`manifest sin demo para ${sin.length} componentes: ${sin.slice(0, 5).map((f) => f.split('/').pop()).join(', ')}`, 'una entrada {tag, file} por componente') : ok(`manifest: ${jsons.length} demos`);
 }
 function paso6() {

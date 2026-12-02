@@ -59,7 +59,17 @@ test('gobernanza/manifest-paths', async () => {
       failures.push(`falta script en ${item.tag}`);
       continue;
     }
-  
+
+    // Un componente con la marca «Plugin» vive en OTRO repo (una LIB del ecosistema): sus ficheros no están
+    // en el kit, así que no hay rutas locales que validar. La galería lo marca y lleva a su repo.
+    if (item.plugin) {
+      if (!item.plugin.repo) failures.push(`${item.tag}: plugin sin repo`);
+      if (seenTags.has(item.tag)) failures.push(`tag duplicado en manifest: ${item.tag} (plugin)`);
+      else seenTags.set(item.tag, item.script);
+      ok++;
+      continue;
+    }
+
     // Consolidación 2026-09-07: los paths del manifest (`script`, `style`) son
     // relativos a <root>/src/previews/<categoria>/ (antes) — tras la consolidación
     // los previews viven en components/ y pages/. `page` es relativo a src/.

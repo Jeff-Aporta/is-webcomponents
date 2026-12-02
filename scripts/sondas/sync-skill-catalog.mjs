@@ -7,12 +7,26 @@ const root = join(import.meta.dirname, '..', '..');
 const comp = join(root, 'src', 'components');
 const gh = 'https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components';
 
+/**
+ * Plugins del ecosistema (`scripts/plugins.json`): los componentes que viven en otra LIB (no en el kit).
+ * El REGISTRO dice qué tags publica cada plugin y de qué repo sale cada uno.
+ */
+function pluginsDelEcosistema() {
+  const ruta = join(root, 'scripts', 'plugins.json');
+  if (!existsSync(ruta)) return [];
+  try {
+    const cfg = JSON.parse(readFileSync(ruta, 'utf8'));
+    return (cfg.plugins ?? [])
+      .filter((p) => p && typeof p.repo === 'string' && Array.isArray(p.tags) && p.tags.length)
+      .map((p) => ({ app: String(p.app ?? p.repo), repo: String(p.repo), docs: p.docs ? String(p.docs) : '', tags: p.tags.map(String) }));
+  } catch { return []; }
+}
+
 const faltantes = [
   ['actions/speed-dial-action.md', 'iswc-speed-dial-action', 'actions', 'Acción hija de `<iswc-speed-dial>`. No se usa sola: vive dentro del speed dial y dispara su comando.'],
   ['data/kanban-column.md', 'iswc-kanban-column', 'data', 'Columna de `<iswc-kanban>`. Declara el estado del tablero; las tarjetas van dentro.'],
   ['data/kanban-card.md', 'iswc-kanban-card', 'data', 'Tarjeta de `<iswc-kanban>`. Representa un ítem movible dentro de una columna.'],
   ['data/transfer-item.md', 'iswc-transfer-item', 'data', 'Ítem de `<iswc-transfer>`. Es una opción de la lista origen o destino, no un control suelto.'],
-  ['data-viz/map-marker.md', 'iswc-map-marker', 'data-viz', 'Marcador de `<iswc-maps>`. Señala un punto; el mapa lo posiciona.'],
   ['layout/dock-item.md', 'iswc-dock-item', 'layout', 'Ítem de `<iswc-dock>`. Un acceso del dock, con icono y acción.'],
   ['layout/demo.md', 'iswc-demo', 'layout', 'Caja de demostración de la galería. Envuelve un ejemplo y ofrece ver código y fuentes.'],
   ['layout/preview-component.md', 'iswc-preview-component', 'preview', 'Shell de la galería. Pinta una definición JSON de preview; no es un control de producto.'],
@@ -349,13 +363,28 @@ for (const [category, items] of grupos) {
   const byRel = new Map();
   for (const item of items) {
     const key = item.rel || item.tag;
-    if (!byRel.has(key)) byRel.set(key, []);
-    byRel.get(key).push(`\`<${item.tag}>\``);
+    if (!byRel.has(key)) byRel.set(key, []);    byRel.get(key).push(`\`<${item.tag}>\``);
   }
   for (const [rel, tags] of byRel) {
     catOut.push(`| \`${rel || '—'}\` | ${tags.join(', ')} |`);
   }
   catOut.push('');
 }
+// Plugins del ecosistema: los componentes que viven en OTRA LIB (no en el kit). El REGISTRO
+// (scripts/plugins.json) dice qué tags publica cada plugin; su .md, en el repo del plugin.
+const plugins = pluginsDelEcosistema();
+if (plugins.length) {
+  catOut.push('## Plugins del ecosistema', '');
+  catOut.push('Componentes que ya NO viven en el kit: los publica otra LIB y el kit los carga por el loader.');
+  catOut.push('');
+  catOut.push('| Plugin | Repo | Tags |');
+  catOut.push('| --- | --- | --- |');
+  for (const p of plugins) {
+    const docs = p.docs ? ` ([docs](https://github.com/${p.repo}/tree/main/${p.docs}))` : '';
+    catOut.push(`| \`${p.app}\` | [${p.repo}](https://github.com/${p.repo})${docs} | ${p.tags.map((t) => `\`${t}\``).join(', ')} |`);
+  }
+  catOut.push('');
+}
+
 writeFileSync(catPath, `${catOut.join('\n')}\n`, 'utf8');
 console.log('catalog.md', orden.length, 'tags');

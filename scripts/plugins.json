@@ -6,6 +6,7 @@
       "repo": "Jeff-Aporta/iswc-diagrams",
       "rama": "main",
       "prefijo": "iswd-",
+      "docs": "src/js/components/iswd",
       "sha": "902ef7d442de2ab7503b575fb1ac917ab60faaef",
       "tags": [
         "iswd-block-diagram",
