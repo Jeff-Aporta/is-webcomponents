@@ -149,22 +149,30 @@ function relativa(desde: string, hasta: string): string {
 const movidos = new Set(DOMINIOS);
 /** Todos los tags movidos (para las dependencias). */
 const tagsPorDominio = new Map<string, string[]>();
+/** Tags de los SUBCOMPONENTES (viven en el módulo de su padre): la LIB tambien los publica. */
+const subTags: string[] = [];
 /** Ruta publicada (relativa a `dist/cdn/`) de cada tag movido. */
 const rutaPorTag = new Map<string, string>();
 /** Ficheros copiados de cada dominio (para el manifiesto de la galería, aunque el dominio ya no esté en la base). */
 const copiadosPorDominio = new Map<string, string[]>();
 /** Dominio → (tag → ficha `<tag>.json`) de cada componente con módulo propio. */
 const fichaPorDominio = new Map<string, Map<string, string>>();
+/** Lo mismo, para los SUBCOMPONENTES (ficha propia, módulo del padre). */
+const fichaSubPorDominio = new Map<string, Map<string, string>>();
 
 // ── (a) Copia de cada dominio ────────────────────────────────────────────────
 for (const dominio of DOMINIOS) {
   const origen = join(BASE, 'src', 'components', dominio);
   const destino = join(PLUGIN, 'src', 'js', 'components', PREFIJO, dominio);
-  if (!existsSync(origen)) {
-    avisos.push(`el dominio "${dominio}" no está en ${join('src', 'components', dominio)} de la base (¿ya movido?): se salta`);
-    continue;
+  // El dominio puede estar YA movido (la herramienta es idempotente: se puede volver a correr para
+  // registrar el plugin). En ese caso los tags se leen de la copia que hay en el plugin.
+  const yaMovido = !existsSync(origen);
+  if (yaMovido) {
+    avisos.push(`el dominio "${dominio}" no está en ${join('src', 'components', dominio)} de la base (ya movido): se leen sus tags de la copia del plugin`);
   }
-  const ficheros = listarDominio(origen);
+  const ficheros = yaMovido ? listarDominio(destino) : listarDominio(origen);
+  /** De dónde se leen las fichas: del núcleo (al copiar) o del plugin (si ya estaba movido). */
+  const raizLectura = yaMovido ? destino : origen;
   const copiados: string[] = [];
   const excluidos: string[] = [];
   for (const rel of ficheros) {
@@ -174,7 +182,7 @@ for (const dominio of DOMINIOS) {
     }
     const de = join(origen, rel);
     const a = join(destino, rel);
-    if (!SIMULAR) {
+    if (!SIMULAR && !yaMovido) {
       mkdirSync(dirname(a), { recursive: true });
       writeFileSync(a, readFileSync(de));
     }
@@ -189,11 +197,19 @@ for (const dominio of DOMINIOS) {
   const subcomponentes: { tag: string; ficha: string }[] = [];
   for (const rel of copiados) {
     if (!rel.endsWith('.json')) continue;
-    const t = tagDe(join(origen, rel), join(origen, rel.replace(/\.json$/, '.ts')));
+    const t = tagDe(join(raizLectura, rel), join(raizLectura, rel.replace(/\.json$/, '.ts')));
     if (!t) continue;
-    const propio = tsDelDominio.find((r) => tagDe(join(origen, r), join(origen, r)) === t);
+    const propio = tsDelDominio.find((r) => tagDe(join(raizLectura, r), join(raizLectura, r)) === t);
     if (!propio) {
       subcomponentes.push({ tag: t, ficha: rel });
+      if (!fichaSubPorDominio.has(dominio)) fichaSubPorDominio.set(dominio, new Map());
+      fichaSubPorDominio.get(dominio)!.set(t, rel);
+      // El subcomponente comparte el módulo de su padre: lo dice el front matter de su .md (`source: ./kanban.ts`).
+      try {
+        const md = readFileSync(join(raizLectura, rel.replace(/\.json$/, '.md')), 'utf8');
+        const src = md.match(/^source:\s*\.\/([^\s]+?)\.ts\s*$/m)?.[1];
+        if (src) rutaPorTag.set(t, `js/components/${PREFIJO}/${dominio}/${src}`);
+      } catch { /* sin .md: la ruta se deja a mano */ }
       continue;
     }
     tags.push(t);
@@ -202,6 +218,7 @@ for (const dominio of DOMINIOS) {
     fichaPorDominio.get(dominio)!.set(t, rel);
   }
   tagsPorDominio.set(dominio, tags);
+  for (const s of subcomponentes) subTags.push(s.tag);
   copiadosPorDominio.set(dominio, copiados);
   if (subcomponentes.length) {
     (informe.subcomponentes as unknown[]).push(...subcomponentes.map((s) => ({ dominio, ...s })));
@@ -378,18 +395,28 @@ if (tagsPorDominio.size) {
   // kit-tags.ts del plugin: APP_TAGS + RUTAS (se regeneran, es idempotente).
   const rutaTags = join(PLUGIN, 'src', 'js', 'kit-tags.ts');
   const textoTags = readFileSync(rutaTags, 'utf8');
-  const listaTags = todosTags.map((t) => `'${t}'`).join(', ');
+  const listaTags = [...todosTags, ...subTags].map((t) => `'${t}'`).join(', ');
   const rutas = [...rutaPorTag.entries()].map(([t, r]) => `  '${t}': '${r}',`).join('\n');
   let nuevo = textoTags
     .replace(/export const APP_TAGS: readonly string\[\] = \[[^\]]*\];/, `export const APP_TAGS: readonly string[] = [${listaTags}];`)
     .replace(/export const RUTAS: Record<string, string> = \{[^}]*\};/, `export const RUTAS: Record<string, string> = {\n${rutas}\n};`);
-  if (nuevo === textoTags) avisos.push('el kit-tags.ts del plugin no tenía APP_TAGS/RUTAS con la forma esperada: revisa a mano');
+  // El aviso es solo si el fichero NO tiene la forma que el script regenera (idempotencia: si ya estaba igual, no pasa nada).
+  if (!/export const APP_TAGS: readonly string\[\] = \[[^\]]*\];/.test(textoTags) || !/export const RUTAS: Record<string, string> = \{[^}]*\};/.test(textoTags)) {
+    avisos.push('el kit-tags.ts del plugin no tenía APP_TAGS/RUTAS con la forma esperada: revisa a mano');
+  }
   if (!SIMULAR) writeFileSync(rutaTags, nuevo);
 
   // view/demo/manifest.json del plugin: una entrada por componente.
   const rutaManifest = join(PLUGIN, 'view', 'demo', 'manifest.json');
   const entradas: { tag: string; file: string }[] = [];
   for (const [dominio, fichas] of fichaPorDominio) {
+    for (const [t, ficha] of fichas) {
+      if (!rutaPorTag.has(t)) continue;
+      entradas.push({ tag: t, file: `../../src/js/components/${PREFIJO}/${dominio}/${ficha}` });
+    }
+  }
+  // Los SUBCOMPONENTES (que comparten el módulo de su padre) también entran en la galería: tienen ficha y demo propias.
+  for (const [dominio, fichas] of fichaSubPorDominio) {
     for (const [t, ficha] of fichas) {
       if (!rutaPorTag.has(t)) continue;
       entradas.push({ tag: t, file: `../../src/js/components/${PREFIJO}/${dominio}/${ficha}` });
@@ -409,7 +436,9 @@ if (SHA_PLUGIN) {
   const rutaReg = join(BASE, 'scripts', 'plugins.json');
   if (existsSync(rutaReg)) {
     const textoReg = readFileSync(rutaReg, 'utf8');
-    const entrada = `{ "app": "${APP}", "repo": "${repo}", "rama": "main", "prefijo": "${PREFIJO}-", "sha": "${SHA_PLUGIN}" }`;
+    // La lista de tags es OBLIGATORIA: es lo que el enrutador del kit usa para saber a qué plugin pedir un
+    // tag que no lleva el prefijo de la app (loadPlugin falla si el plugin no registra lo que el registro declara).
+    const entrada = `{ "app": "${APP}", "repo": "${repo}", "rama": "main", "prefijo": "${PREFIJO}-", "sha": "${SHA_PLUGIN}", "tags": ${JSON.stringify([...todosTags, ...subTags])} }`;
     if (!textoReg.includes(`"app": "${APP}"`)) {
       const nuevo = insertarLinea(textoReg, /("plugins"\s*:\s*\[)/, `${entrada},`);
       if (nuevo) {
@@ -422,12 +451,17 @@ if (SHA_PLUGIN) {
   if (existsSync(rutaMan)) {
     const textoMan = readFileSync(rutaMan, 'utf8');
     let nuevoMan = textoMan;
-    for (const t of todosTags) {
+    for (const t of [...todosTags, ...subTags]) {
       // La entrada del componente se MARCA como «Plugin» (con el enlace al repo del plugin). Conserva sus rutas
       // locales (el schema las exige): el guardian del kit no las valida cuando la entrada trae `plugin`.
       const re = new RegExp(`(\\{ tag: '${t}',[^\\n]*?)(\\s*\\},)`);
       if (!re.test(nuevoMan)) continue;
-      nuevoMan = nuevoMan.replace(re, `$1, plugin: { repo: '${repo}', url: 'https://github.com/${repo}' }$2`);
+      // Idempotente: si la entrada ya lleva la marca «Plugin», no se vuelve a poner (el script se puede re-correr).
+      const actual = re.exec(nuevoMan)?.[1] ?? '';
+      if (actual.includes('plugin:')) continue;
+      // Un componente de plugin NO lleva script/style/page: sus ficheros estan en su repo (el schema lo prohibe).
+      const limpio = actual.replace(/,?\s*(script|style|page): '[^']*'/g, '');
+      nuevoMan = nuevoMan.replace(re, `${limpio}, plugin: { repo: '${repo}', url: 'https://github.com/${repo}' }$2`);
     }
     if (nuevoMan !== textoMan) {
       if (!SIMULAR) writeFileSync(rutaMan, nuevoMan);
@@ -437,7 +471,7 @@ if (SHA_PLUGIN) {
   const rutaSchema = join(BASE, 'src', 'manifest.schemas.ts');
   if (existsSync(rutaSchema)) {
     const textoSchema = readFileSync(rutaSchema, 'utf8');
-    if (!textoSchema.includes('plugin?:')) {
+    if (!/^\s*plugin:\s*z\.object/m.test(textoSchema)) {
       const nuevoSchema = textoSchema.replace(
         /(\n\s*module: z\.boolean\(\)\.optional\(\),)/,
         `\n  /** Marca «Plugin»: el componente vive en otro repo (con su enlace). */\n  plugin: z.object({ repo: z.string(), url: z.string().optional() }).optional(),$1`,

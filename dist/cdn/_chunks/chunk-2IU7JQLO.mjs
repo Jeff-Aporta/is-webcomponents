@@ -1,1 +1,0 @@
-import{a as s}from"./chunk-JBYV2NQ6.mjs";import{b as i}from"./chunk-2JMIDH24.mjs";import{b as r}from"./chunk-X62RT5TP.mjs";import{a}from"./chunk-CT2ZG4ZV.mjs";var m=[{nombre:"celdas",instalar:a},{nombre:"filtros",instalar:s},{nombre:"edicion",instalar:r},{nombre:"filas",instalar:i}];export{m as a};

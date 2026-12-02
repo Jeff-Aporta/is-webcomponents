@@ -85,6 +85,8 @@ pin. Opciones: `--prefijo`, `--titulo`, `--puerto`, `--sha`, `--repo`. Detalle: 
 | Sync a entregable (mirror) | [[08-sync-entregable|08-sync-entregable.md]] |
 | Alinear una app existente al estándar | [[09-alinear-app|09-alinear-app.md]] |
 | `create-iswc-app` en detalle | [[13-crear-app|13-crear-app.md]] |
+| `create-iswc-lib` en detalle (crear una LIB/plugin) y la tabla app vs lib | [[18-crear-lib|18-crear-lib.md]] |
+| Separar componentes del núcleo en un plugin (`migrar-a-plugin`, protocolo 17) | [[17-protocolo-plugins|17-protocolo-plugins.md]] |
 | SPA de verdad, páginas sueltas (legal y demos), loader/plugin y retención de datos | [[15-spa-y-paginas-sueltas|15-spa-y-paginas-sueltas.md]] |
 | Herramientas de test: qué usar y cuándo (guía única para agentes) | [[14-herramientas-de-test|14-herramientas-de-test.md]] |
 | La demo de una app con el armazón compartido del kit (qué importa, qué manifest, `view/demo/`, ejemplo copiable) | [[17-demo-compartida|17-demo-compartida.md]] |
@@ -180,3 +182,15 @@ deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcompone
 - **Entradas**: la carpeta `templates/` junto al script (`new URL("../templates/", import.meta.url)`).
 - **Escribe**: `templates/manifest.json`.
 - **Salida y errores típicos**: 0 ok · 1 con `--check` si está desactualizado (mensaje con el comando para regenerarlo).
+
+<!-- eco:inicio -->
+## Los md que cubre esta skill
+
+Que documentos hay que leer cuando el encargo es de este dominio. La lista sale de
+`scripts/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
+
+- **En este repo**: [[transversales/iswc-base/specs/app-shell/spec|specs/app-shell/spec.md]] · [[transversales/iswc-base/specs/galeria/spec|specs/galeria/spec.md]] · [[preview-cdn|specs/galeria/preview-cdn.md]] · [[documentacion|specs/documentacion.md]] · [[transversales/iswc-base/specs/repo/spec|specs/repo/spec.md]] · [[transversales/iswc-base/specs/typescript/spec|specs/typescript/spec.md]] · [[01-estructura|skills/iswc-foundation/references/01-estructura.md]] · [[02-deno-y-build|skills/iswc-foundation/references/02-deno-y-build.md]] · [[03-registro-y-carga|skills/iswc-foundation/references/03-registro-y-carga.md]] · [[04-estilos|skills/iswc-foundation/references/04-estilos.md]] · [[05-zod-y-tipos|skills/iswc-foundation/references/05-zod-y-tipos.md]] · [[06-pines-y-vendor|skills/iswc-foundation/references/06-pines-y-vendor.md]] · [[07-pruebas-y-gate|skills/iswc-foundation/references/07-pruebas-y-gate.md]] · [[08-sync-entregable|skills/iswc-foundation/references/08-sync-entregable.md]] · [[09-alinear-app|skills/iswc-foundation/references/09-alinear-app.md]] · [[10-iconos|skills/iswc-foundation/references/10-iconos.md]] · [[11-stagehand|skills/iswc-foundation/references/11-stagehand.md]] · [[12-jueces|skills/iswc-foundation/references/12-jueces.md]] · [[13-crear-app|skills/iswc-foundation/references/13-crear-app.md]] · [[14-herramientas-de-test|skills/iswc-foundation/references/14-herramientas-de-test.md]] · [[15-spa-y-paginas-sueltas|skills/iswc-foundation/references/15-spa-y-paginas-sueltas.md]] · [[16-patrones-de-producto|skills/iswc-foundation/references/16-patrones-de-producto.md]] · [[17-demo-compartida|skills/iswc-foundation/references/17-demo-compartida.md]] · [[17-protocolo-plugins|skills/iswc-foundation/references/17-protocolo-plugins.md]]
+- **En el repo de Muestralo**: [specs/README.md](https://github.com/Jeff-Aporta/muestralo-v2/blob/main/specs/README.md) · [specs/FOUNDATION.md](https://github.com/Jeff-Aporta/muestralo-v2/blob/main/specs/FOUNDATION.md) · [specs/foundation/80-demo-compartida.md](https://github.com/Jeff-Aporta/muestralo-v2/blob/main/specs/foundation/80-demo-compartida.md)
+- **En el repo de CRM**: [front-crm/specs/README.md](https://github.com/Jeff-Aporta/crm/blob/main/front-crm/specs/README.md) · [front-crm/specs/FOUNDATION.md](https://github.com/Jeff-Aporta/crm/blob/main/front-crm/specs/FOUNDATION.md) · [front-crm/specs/foundation/10-plataforma.md](https://github.com/Jeff-Aporta/crm/blob/main/front-crm/specs/foundation/10-plataforma.md)
+- Cubre la maqueta de una app: estructura, build, registro, tokens, pines, gate, demo compartida y el protocolo de plugins.
+<!-- eco:fin -->

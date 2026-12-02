@@ -930,3 +930,13 @@ Antes de abrir PR con un componente nuevo, verifica:
 - Para los errores a evitar al modificar el repo, ver
   [`specs/lessons.md`](../../specs/lessons.md) (PowerShell, git, CSS warnings,
   etc.).
+
+<!-- eco:inicio -->
+## Los md que cubre esta skill
+
+Que documentos hay que leer cuando el encargo es de este dominio. La lista sale de
+`scripts/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
+
+- **En este repo**: [specs/componentes.md](../../specs/componentes.md) · [specs/testing.md](../../specs/testing.md) · [specs/iconos.md](../../specs/iconos.md) · [specs/typescript/spec.md](../../specs/typescript/spec.md) · [specs/repo/spec.md](../../specs/repo/spec.md) · [specs/lessons.md](../../specs/lessons.md) · [src/components/README.md](../../src/components/README.md) · [skills/build-component/references/accessibility.md](../../skills/build-component/references/accessibility.md) · [skills/build-component/references/anatomy-section.md](../../skills/build-component/references/anatomy-section.md) · [skills/build-component/references/code-blocks.md](../../skills/build-component/references/code-blocks.md) · [skills/build-component/references/css-tokens.md](../../skills/build-component/references/css-tokens.md) · [skills/build-component/references/custom-states.md](../../skills/build-component/references/custom-states.md) · [skills/build-component/references/lifecycle.md](../../skills/build-component/references/lifecycle.md) · [skills/build-component/references/parts-slots.md](../../skills/build-component/references/parts-slots.md) · [skills/build-component/references/props-events.md](../../skills/build-component/references/props-events.md) · [skills/build-component/references/states.md](../../skills/build-component/references/states.md) · [skills/build-component/references/visual-style.md](../../skills/build-component/references/visual-style.md)
+- Cubre el COMO se construye un componente: la forma de la ficha, el molde reactivo y el gate.
+<!-- eco:fin -->

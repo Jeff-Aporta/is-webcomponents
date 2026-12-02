@@ -109,17 +109,20 @@ function relativa(desde, hasta) {
 }
 var movidos = new Set(DOMINIOS);
 var tagsPorDominio = /* @__PURE__ */ new Map();
+var subTags = [];
 var rutaPorTag = /* @__PURE__ */ new Map();
 var copiadosPorDominio = /* @__PURE__ */ new Map();
 var fichaPorDominio = /* @__PURE__ */ new Map();
+var fichaSubPorDominio = /* @__PURE__ */ new Map();
 for (const dominio of DOMINIOS) {
   const origen = join(BASE, "src", "components", dominio);
   const destino = join(PLUGIN, "src", "js", "components", PREFIJO, dominio);
-  if (!existsSync(origen)) {
-    avisos.push(`el dominio "${dominio}" no est\xE1 en ${join("src", "components", dominio)} de la base (\xBFya movido?): se salta`);
-    continue;
+  const yaMovido = !existsSync(origen);
+  if (yaMovido) {
+    avisos.push(`el dominio "${dominio}" no est\xE1 en ${join("src", "components", dominio)} de la base (ya movido): se leen sus tags de la copia del plugin`);
   }
-  const ficheros = listarDominio(origen);
+  const ficheros = yaMovido ? listarDominio(destino) : listarDominio(origen);
+  const raizLectura = yaMovido ? destino : origen;
   const copiados = [];
   const excluidos = [];
   for (const rel of ficheros) {
@@ -129,7 +132,7 @@ for (const dominio of DOMINIOS) {
     }
     const de = join(origen, rel);
     const a = join(destino, rel);
-    if (!SIMULAR) {
+    if (!SIMULAR && !yaMovido) {
       mkdirSync(dirname(a), { recursive: true });
       writeFileSync(a, readFileSync(de));
     }
@@ -141,11 +144,19 @@ for (const dominio of DOMINIOS) {
   const subcomponentes = [];
   for (const rel of copiados) {
     if (!rel.endsWith(".json")) continue;
-    const t = tagDe(join(origen, rel), join(origen, rel.replace(/\.json$/, ".ts")));
+    const t = tagDe(join(raizLectura, rel), join(raizLectura, rel.replace(/\.json$/, ".ts")));
     if (!t) continue;
-    const propio = tsDelDominio.find((r) => tagDe(join(origen, r), join(origen, r)) === t);
+    const propio = tsDelDominio.find((r) => tagDe(join(raizLectura, r), join(raizLectura, r)) === t);
     if (!propio) {
       subcomponentes.push({ tag: t, ficha: rel });
+      if (!fichaSubPorDominio.has(dominio)) fichaSubPorDominio.set(dominio, /* @__PURE__ */ new Map());
+      fichaSubPorDominio.get(dominio).set(t, rel);
+      try {
+        const md = readFileSync(join(raizLectura, rel.replace(/\.json$/, ".md")), "utf8");
+        const src = md.match(/^source:\s*\.\/([^\s]+?)\.ts\s*$/m)?.[1];
+        if (src) rutaPorTag.set(t, `js/components/${PREFIJO}/${dominio}/${src}`);
+      } catch {
+      }
       continue;
     }
     tags.push(t);
@@ -154,6 +165,7 @@ for (const dominio of DOMINIOS) {
     fichaPorDominio.get(dominio).set(t, rel);
   }
   tagsPorDominio.set(dominio, tags);
+  for (const s of subcomponentes) subTags.push(s.tag);
   copiadosPorDominio.set(dominio, copiados);
   if (subcomponentes.length) {
     informe.subcomponentes.push(...subcomponentes.map((s) => ({ dominio, ...s })));
@@ -304,16 +316,24 @@ informe.tags.push(...todosTags);
 if (tagsPorDominio.size) {
   const rutaTags = join(PLUGIN, "src", "js", "kit-tags.ts");
   const textoTags = readFileSync(rutaTags, "utf8");
-  const listaTags = todosTags.map((t) => `'${t}'`).join(", ");
+  const listaTags = [...todosTags, ...subTags].map((t) => `'${t}'`).join(", ");
   const rutas = [...rutaPorTag.entries()].map(([t, r]) => `  '${t}': '${r}',`).join("\n");
   let nuevo = textoTags.replace(/export const APP_TAGS: readonly string\[\] = \[[^\]]*\];/, `export const APP_TAGS: readonly string[] = [${listaTags}];`).replace(/export const RUTAS: Record<string, string> = \{[^}]*\};/, `export const RUTAS: Record<string, string> = {
 ${rutas}
 };`);
-  if (nuevo === textoTags) avisos.push("el kit-tags.ts del plugin no ten\xEDa APP_TAGS/RUTAS con la forma esperada: revisa a mano");
+  if (!/export const APP_TAGS: readonly string\[\] = \[[^\]]*\];/.test(textoTags) || !/export const RUTAS: Record<string, string> = \{[^}]*\};/.test(textoTags)) {
+    avisos.push("el kit-tags.ts del plugin no ten\xEDa APP_TAGS/RUTAS con la forma esperada: revisa a mano");
+  }
   if (!SIMULAR) writeFileSync(rutaTags, nuevo);
   const rutaManifest = join(PLUGIN, "view", "demo", "manifest.json");
   const entradas = [];
   for (const [dominio, fichas] of fichaPorDominio) {
+    for (const [t, ficha] of fichas) {
+      if (!rutaPorTag.has(t)) continue;
+      entradas.push({ tag: t, file: `../../src/js/components/${PREFIJO}/${dominio}/${ficha}` });
+    }
+  }
+  for (const [dominio, fichas] of fichaSubPorDominio) {
     for (const [t, ficha] of fichas) {
       if (!rutaPorTag.has(t)) continue;
       entradas.push({ tag: t, file: `../../src/js/components/${PREFIJO}/${dominio}/${ficha}` });
@@ -331,7 +351,7 @@ if (SHA_PLUGIN) {
   const rutaReg = join(BASE, "scripts", "plugins.json");
   if (existsSync(rutaReg)) {
     const textoReg = readFileSync(rutaReg, "utf8");
-    const entrada = `{ "app": "${APP}", "repo": "${repo}", "rama": "main", "prefijo": "${PREFIJO}-", "sha": "${SHA_PLUGIN}" }`;
+    const entrada = `{ "app": "${APP}", "repo": "${repo}", "rama": "main", "prefijo": "${PREFIJO}-", "sha": "${SHA_PLUGIN}", "tags": ${JSON.stringify([...todosTags, ...subTags])} }`;
     if (!textoReg.includes(`"app": "${APP}"`)) {
       const nuevo = insertarLinea(textoReg, /("plugins"\s*:\s*\[)/, `${entrada},`);
       if (nuevo) {
@@ -343,10 +363,13 @@ if (SHA_PLUGIN) {
   if (existsSync(rutaMan)) {
     const textoMan = readFileSync(rutaMan, "utf8");
     let nuevoMan = textoMan;
-    for (const t of todosTags) {
+    for (const t of [...todosTags, ...subTags]) {
       const re = new RegExp(`(\\{ tag: '${t}',[^\\n]*?)(\\s*\\},)`);
       if (!re.test(nuevoMan)) continue;
-      nuevoMan = nuevoMan.replace(re, `$1, plugin: { repo: '${repo}', url: 'https://github.com/${repo}' }$2`);
+      const actual = re.exec(nuevoMan)?.[1] ?? "";
+      if (actual.includes("plugin:")) continue;
+      const limpio = actual.replace(/,?\s*(script|style|page): '[^']*'/g, "");
+      nuevoMan = nuevoMan.replace(re, `${limpio}, plugin: { repo: '${repo}', url: 'https://github.com/${repo}' }$2`);
     }
     if (nuevoMan !== textoMan) {
       if (!SIMULAR) writeFileSync(rutaMan, nuevoMan);
@@ -355,7 +378,7 @@ if (SHA_PLUGIN) {
   const rutaSchema = join(BASE, "src", "manifest.schemas.ts");
   if (existsSync(rutaSchema)) {
     const textoSchema = readFileSync(rutaSchema, "utf8");
-    if (!textoSchema.includes("plugin?:")) {
+    if (!/^\s*plugin:\s*z\.object/m.test(textoSchema)) {
       const nuevoSchema = textoSchema.replace(
         /(\n\s*module: z\.boolean\(\)\.optional\(\),)/,
         `

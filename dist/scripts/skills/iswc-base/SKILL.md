@@ -608,19 +608,19 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 
 | Tag | Resumen | Guía |
 | --- | --- | --- |
-| `<iswc-data-grid>` | data/data-grid.md | [data/data-grid.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/data/data-grid.md) |
-| `<iswc-stat>` | Presentación, comparación, movimiento u organización de datos estructurados. | [data/stat.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/data/stat.md) |
-| `<iswc-trace-log>` | Log de un proceso: cabecera plegable con el resumen y, desplegada, cada paso con su tiempo, nivel, etapa, mensaje, duración y datos. | [data/trace-log.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/data/trace-log.md) |
-| `<iswc-stat-group>` | Fila de indicadores: iswc-stat en una rejilla que se acomoda al ancho. | [data/stat-group.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/data/stat-group.md) |
-| `<iswc-meta-list>` | Lista de metadatos clave → valor, agrupada por secciones con título (ubicación, autor, estado, etiquetas, ruta…). | [data/meta-list.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/data/meta-list.md) |
-| `<iswc-transfer>` | Presentación, comparación, movimiento u organización de datos estructurados. | [data/transfer.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/data/transfer.md) |
-| `<iswc-transfer-item>` | Ítem de <iswc-transfer>. | [data/transfer-item.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/data/transfer-item.md) |
-| `<iswc-kanban>` | Presentación, comparación, movimiento u organización de datos estructurados. | [data/kanban.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/data/kanban.md) |
-| `<iswc-kanban-column>` | Columna de <iswc-kanban>. | [data/kanban-column.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/data/kanban-column.md) |
-| `<iswc-kanban-card>` | Tarjeta de <iswc-kanban>. | [data/kanban-card.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/data/kanban-card.md) |
-| `<iswc-pivot-table>` | - Cruzar dos dimensiones de un mismo conjunto de datos (ventas por vendedor × | [data/pivot-table.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/data/pivot-table.md) |
-| `<iswc-spreadsheet>` | - El usuario necesita calcular y dar formato como en Excel: presupuestos, cuadres, simuladores. | [data/spreadsheet.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/data/spreadsheet.md) |
-| `<iswc-ag-grid>` | Grillas densas con reorder/resize/pin/hide, filtros por columna, sidebar de columnas y estado | [data/ag-grid.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/data/ag-grid.md) |
+| `<iswc-data-grid>` | data/data-grid.md | [data/data-grid.md](https://github.com/Jeff-Aporta/iswc-datos/blob/main/src/js/components/iswdt/data/data-grid.md) |
+| `<iswc-stat>` | Presentación, comparación, movimiento u organización de datos estructurados. | [data/stat.md](https://github.com/Jeff-Aporta/iswc-datos/blob/main/src/js/components/iswdt/data/stat.md) |
+| `<iswc-trace-log>` | Log de un proceso: cabecera plegable con el resumen y, desplegada, cada paso con su tiempo, nivel, etapa, mensaje, duración y datos. | [data/trace-log.md](https://github.com/Jeff-Aporta/iswc-datos/blob/main/src/js/components/iswdt/data/trace-log.md) |
+| `<iswc-stat-group>` | Fila de indicadores: iswc-stat en una rejilla que se acomoda al ancho. | [data/stat-group.md](https://github.com/Jeff-Aporta/iswc-datos/blob/main/src/js/components/iswdt/data/stat-group.md) |
+| `<iswc-meta-list>` | Lista de metadatos clave → valor, agrupada por secciones con título (ubicación, autor, estado, etiquetas, ruta…). | [data/meta-list.md](https://github.com/Jeff-Aporta/iswc-datos/blob/main/src/js/components/iswdt/data/meta-list.md) |
+| `<iswc-transfer>` | Presentación, comparación, movimiento u organización de datos estructurados. | [data/transfer.md](https://github.com/Jeff-Aporta/iswc-datos/blob/main/src/js/components/iswdt/data/transfer.md) |
+| `<iswc-transfer-item>` | Ítem de <iswc-transfer>. | [data/transfer-item.md](https://github.com/Jeff-Aporta/iswc-datos/blob/main/src/js/components/iswdt/data/transfer-item.md) |
+| `<iswc-kanban>` | Presentación, comparación, movimiento u organización de datos estructurados. | [data/kanban.md](https://github.com/Jeff-Aporta/iswc-datos/blob/main/src/js/components/iswdt/data/kanban.md) |
+| `<iswc-kanban-column>` | Columna de <iswc-kanban>. | [data/kanban-column.md](https://github.com/Jeff-Aporta/iswc-datos/blob/main/src/js/components/iswdt/data/kanban-column.md) |
+| `<iswc-kanban-card>` | Tarjeta de <iswc-kanban>. | [data/kanban-card.md](https://github.com/Jeff-Aporta/iswc-datos/blob/main/src/js/components/iswdt/data/kanban-card.md) |
+| `<iswc-pivot-table>` | - Cruzar dos dimensiones de un mismo conjunto de datos (ventas por vendedor × | [data/pivot-table.md](https://github.com/Jeff-Aporta/iswc-datos/blob/main/src/js/components/iswdt/data/pivot-table.md) |
+| `<iswc-spreadsheet>` | - El usuario necesita calcular y dar formato como en Excel: presupuestos, cuadres, simuladores. | [data/spreadsheet.md](https://github.com/Jeff-Aporta/iswc-datos/blob/main/src/js/components/iswdt/data/spreadsheet.md) |
+| `<iswc-ag-grid>` | Grillas densas con reorder/resize/pin/hide, filtros por columna, sidebar de columnas y estado | [data/ag-grid.md](https://github.com/Jeff-Aporta/iswc-datos/blob/main/src/js/components/iswdt/data/ag-grid.md) |
 
 ### data-viz
 
@@ -639,7 +639,7 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | `<iswc-waterfall-chart>` | Ver la guía del módulo antes de crear otro control. | [charts/waterfall-chart.md](https://github.com/Jeff-Aporta/iswc-diagrams/blob/main/src/js/components/iswd/charts/waterfall-chart.md) |
 | `<iswc-funnel-chart>` | Ver la guía del módulo antes de crear otro control. | [charts/funnel-chart.md](https://github.com/Jeff-Aporta/iswc-diagrams/blob/main/src/js/components/iswd/charts/funnel-chart.md) |
 | `<iswc-treemap>` | Ver la guía del módulo antes de crear otro control. | [charts/treemap.md](https://github.com/Jeff-Aporta/iswc-diagrams/blob/main/src/js/components/iswd/charts/treemap.md) |
-| `<iswc-gauge>` | Presentación, comparación, movimiento u organización de datos estructurados. | [data/gauge.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/data/gauge.md) |
+| `<iswc-gauge>` | Presentación, comparación, movimiento u organización de datos estructurados. | [data/gauge.md](https://github.com/Jeff-Aporta/iswc-datos/blob/main/src/js/components/iswdt/data/gauge.md) |
 | `<iswc-heatmap>` | Ver la guía del módulo antes de crear otro control. | [data-viz/heatmap.md](https://github.com/Jeff-Aporta/iswc-diagrams/blob/main/src/js/components/iswd/data-viz/heatmap.md) |
 | `<iswc-maps>` | Ver la guía del módulo antes de crear otro control. | [data-viz/maps.md](https://github.com/Jeff-Aporta/iswc-diagrams/blob/main/src/js/components/iswd/data-viz/maps.md) |
 | `<iswc-map-marker>` | Marcador de <iswc-maps>. | [data-viz/map-marker.md](https://github.com/Jeff-Aporta/iswc-diagrams/blob/main/src/js/components/iswd/data-viz/map-marker.md) |
@@ -680,3 +680,14 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | `<iswc-demo-section>` | Sección homogénea de un demo: el título y el lede flotan a ancho completo y el resto del contenido va dentro de una card. | [preview/demo-section.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/preview/demo-section.md) |
 
 <!-- catalogo:fin -->
+
+<!-- eco:inicio -->
+## Los md que cubre esta skill
+
+Que documentos hay que leer cuando el encargo es de este dominio. La lista sale de
+`scripts/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
+
+- **En este repo**: [[transversales/iswc-base/src/components/README|src/components/README.md]] · [[transversales/iswc-base/src/core/README|src/core/README.md]] · [[transversales/iswc-base/src/cdn/README|src/cdn/README.md]] · [[loader|src/cdn/loader.md]] · [[transversales/iswc-base/README|src/cdn/build/README.md]] · [[transversales/iswc-base/src/styles/README|src/styles/README.md]] · [[transversales/iswc-base/src/utils/README|src/utils/README.md]] · [[transversales/iswc-base/src/app/README|src/app/README.md]] · [[transversales/iswc-base/src/pages/README|src/pages/README.md]] · [[transversales/iswc-base/src/previews/README|src/previews/README.md]] · [[transversales/iswc-base/src/ai/README|src/ai/README.md]] · [[transversales/iswc-base/skills/iswc-base/catalog|skills/iswc-base/catalog.md]] · [[transversales/iswc-base/skills/iswc-base/inventario|skills/iswc-base/inventario.md]] · [[transversales/iswc-base/skills/iswc-base/reference|skills/iswc-base/reference.md]] · [[transversales/iswc-base/skills/iswc-base/tools/build|skills/iswc-base/tools/build.md]] · [[transversales/iswc-base/skills/iswc-base/tools/local|skills/iswc-base/tools/local.md]] · [[transversales/iswc-base/skills/iswc-base/tools/migrate|skills/iswc-base/tools/migrate.md]] · [[transversales/iswc-base/skills/iswc-base/tools/runtime|skills/iswc-base/tools/runtime.md]] · [[componentes|specs/componentes.md]] · [[documentacion|specs/documentacion.md]] · [[iconos|specs/iconos.md]] · [[transversales/iswc-base/specs/repo/spec|specs/repo/spec.md]]
+- **Las fichas de cada componente** (`src/components/<categoria>/<tag>.md`): las lista una a una el [[transversales/iswc-base/skills/iswc-base/catalog|catalogo]].
+- Cubre el kit entero: el catalogo de componentes, el loader y el runtime.
+<!-- eco:fin -->

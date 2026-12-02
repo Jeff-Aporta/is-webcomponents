@@ -107,3 +107,28 @@ el REGISTRO del kit (`scripts/plugins.json`) lista **los mismos tags** en su ent
 ## Al terminar
 Marca TODAS las tareas del to-do como hechas (o explica por qué una no se hizo) y entrega el informe con el formato fijo
 de la sección 4 del protocolo.
+
+## Lo que el NÚCLEO hay que ajustar cuando un dominio sale (no se te olvida)
+Sacar un dominio del kit **no es solo borrar la carpeta**: el núcleo tiene fichas, catálogos y guardianes que dan por
+hecho que ese dominio está aquí. La lista exacta de lo que hay que tocar (manifest, app, `manifest.js` de la raíz, el
+barril `src/components/index.ts`, el catálogo de previews, la SKILL, las specs y **los guardianes que hay que enseñar a
+reconocer los plugins**) está en el protocolo 17, §3.1.
+
+> **Los tests del componente movido se BORRAN del kit** (prueban componentes que ya no son del núcleo) y se **siembran
+> mínimos en la LIB** (al QUÉ, no al CÓMO). El guardián de estilo de las gráficas (`chart-tokens`) también se va con ellas.
+
+## Si el kit del pin todavía NO está publicado (o no hay red)
+La LIB se construye contra un **espejo local** del kit (el árbol local en vez de jsDelivr). El runbook del perfil
+`dsh-iswc` (`runbooks/migrar-dominio-a-plugin.md`) trae el script: `scripts/migrar-dominio-a-plugin/espejo-local.mjs`.
+Reglas: el alias `@jeff-aporta/iswc-base/` **no se toca** (sigue siendo la URL del CDN), el `dist/` publicado **no puede
+llevar ninguna ruta `file://`**, y el grafo de módulos (`deps.json` + `deps/<cat>.json`) hay que unirlo a mano.
+
+<!-- eco:inicio -->
+## Los md que cubre esta skill
+
+Que documentos hay que leer cuando el encargo es de este dominio. La lista sale de
+`scripts/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
+
+- **En este repo**: [[17-protocolo-plugins|skills/iswc-foundation/references/17-protocolo-plugins.md]] · [[loader|src/cdn/loader.md]] · [[transversales/iswc-base/specs/cdn|specs/cdn.md]] · [[crear-lib-iswc|runbooks/crear-lib-iswc.md]] · [[preparar-nucleo-para-plugins|runbooks/preparar-nucleo-para-plugins.md]]
+- El protocolo canonico esta en la referencia 17 de iswc-foundation.
+<!-- eco:fin -->

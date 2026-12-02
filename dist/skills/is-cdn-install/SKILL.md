@@ -258,3 +258,13 @@ deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcompone
 deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/ https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/dist/cdn/vendor-distributions/shared/tools/pin-update.mjs --raices=index.html,src,view
 deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/ assets/dl.js   # importa https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/dist/cdn/vendor-distributions/client/tools/download-iconify.mjs
 ```
+
+<!-- eco:inicio -->
+## Los md que cubre esta skill
+
+Que documentos hay que leer cuando el encargo es de este dominio. La lista sale de
+`scripts/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
+
+- **En este repo**: [[transversales/iswc-base/specs/cdn|specs/cdn.md]] · [[loader|src/cdn/loader.md]] · [[transversales/iswc-base/src/cdn/README|src/cdn/README.md]] · [[transversales/iswc-base/README|src/cdn/build/README.md]] · [[transversales/iswc-base/skills/is-cdn-install/reference|skills/is-cdn-install/reference.md]] · [[06-pines-y-vendor|skills/iswc-foundation/references/06-pines-y-vendor.md]] · [[02-deno-y-build|skills/iswc-foundation/references/02-deno-y-build.md]]
+- Cubre la distribucion por CDN (jsDelivr / GitHub Pages), el pin por SHA y el bootstrap.
+<!-- eco:fin -->

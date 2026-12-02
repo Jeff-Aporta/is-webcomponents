@@ -551,6 +551,19 @@ async function copiarCapa(capa, excluir) {
 }
 var nApp = await copiarCapa("templates", (rel) => EXCLUIDOS_LIB.some((x) => rel === x || rel.startsWith(x)));
 var nLib = await copiarCapa("templates-lib", () => false);
+var mixinsApp = join2(destino, "src", "styles", "_mixins.scss");
+if (existsSync2(mixinsApp)) {
+  const destinoMixins = join2(destino, "src", "styles", "_app-mixins.scss");
+  const texto = await Deno.readTextFile(mixinsApp);
+  await Deno.writeTextFile(
+    destinoMixins,
+    `// _app-mixins.scss \u2014 los mixins DE LA APP (no los del kit).
+// Los componentes que vienen de iswc-base usan \`@use 'mixins'\`: ese nombre es el de los mixins del KIT
+// (vendorizados en .cache/iswc-base/scss/mixins.scss). Los de la app se renombran para no taparlos.
+` + texto.replace(/^\/\/ _mixins\.scss[^\n]*\n/m, "")
+  );
+  await Deno.remove(mixinsApp);
+}
 if (kitLocal) {
   vendorLocal(kitLocal, sha);
 } else {

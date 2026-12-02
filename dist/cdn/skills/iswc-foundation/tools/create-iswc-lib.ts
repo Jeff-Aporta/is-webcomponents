@@ -182,6 +182,23 @@ async function copiarCapa(capa: string, excluir: (rel: string) => boolean): Prom
 const nApp = await copiarCapa('templates', (rel) => EXCLUIDOS_LIB.some((x) => rel === x || rel.startsWith(x)));
 const nLib = await copiarCapa('templates-lib', () => false);
 
+// Los `mixins` de una LIB: los componentes que vienen del kit usan `@use 'mixins'` (los mixins del kit: `papel`,
+// `reset-boton`…), y el vendor los deja en `.cache/iswc-base/scss/mixins.scss`. Los mixins DE LA APP (los del
+// estándar, que el kit no trae) se renombran a `app-mixins` para que no tapen a los del kit en el loadPath.
+const mixinsApp = join(destino, 'src', 'styles', '_mixins.scss');
+if (existsSync(mixinsApp)) {
+  const destinoMixins = join(destino, 'src', 'styles', '_app-mixins.scss');
+  const texto = await Deno.readTextFile(mixinsApp);
+  await Deno.writeTextFile(
+    destinoMixins,
+    `// _app-mixins.scss — los mixins DE LA APP (no los del kit).\n` +
+      `// Los componentes que vienen de iswc-base usan \`@use 'mixins'\`: ese nombre es el de los mixins del KIT\n` +
+      `// (vendorizados en .cache/iswc-base/scss/mixins.scss). Los de la app se renombran para no taparlos.\n` +
+      texto.replace(/^\/\/ _mixins\.scss[^\n]*\n/m, ''),
+  );
+  await Deno.remove(mixinsApp);
+}
+
 // 2) Vendor del kit: al MISMO SHA del pin. En modo local se copia del checkout (sin red); si no, lo baja el
 //    propio `scripts/vendor/vendor-iswc-tools.mjs` de la LIB (una sola lista de archivos), siempre del CDN/raw
 //    fijado al SHA publicado: la LIB nace hermética.
