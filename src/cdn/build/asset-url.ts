@@ -36,7 +36,9 @@ export function lookupHash(files: Record<string, string>, href: string): string 
   let bestLen = -1;
   for (const key of Object.keys(files)) {
     if (path.endsWith('/' + key) && key.length > bestLen) {
-      best = files[key];
+      const hash = files[key];
+      if (hash === undefined) continue;
+      best = hash;
       bestLen = key.length;
     }
   }
