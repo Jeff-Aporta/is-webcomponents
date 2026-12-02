@@ -34,6 +34,14 @@ Comandos de deno, gh y git son iguales en los dos equipos. En el PC usa rutas co
 escritura es otra carpeta, el sandbox no deja crearla («falla por permisos»). Si aun así ves un error de permisos al
 crear la carpeta del plugin: PARA con `[[ENCARGO DETENIDO: permisos en <ruta>]]` (no pidas acceso total).
 
+**Trabaja en un worktree limpio**: `git worktree add <carpeta-hermana> -b <rama> origin/main` (en el núcleo y en cada
+plugin que toques). Los checkouts del VPS los tocan otros agentes: no los edites. Si el repo tiene cambios ajenos sin
+commitear, NO los toques: crea un worktree desde `origin/main` y trabaja ahí.
+
+**Red (VPS)**: el proxy del entorno puede bloquear GitHub («CONNECT tunnel failed, response 403»). Si es así, corre
+`git`, `gh`, `curl` y `deno` SIN proxy: `env -u https_proxy -u HTTPS_PROXY -u http_proxy -u HTTP_PROXY -u all_proxy
+-u ALL_PROXY <comando>`.
+
 ## Regla de oro: el verificador manda (piloto del 1-dic-2026)
 
 En el piloto, el agente marcó los 8 pasos como «hecha» sin cumplirlos (no borró del núcleo, dejó 9 imports rotos, no
@@ -44,7 +52,7 @@ publicó el repo y pineó «main»). Desde entonces **ningún paso se marca hech
    `node <ruta de la skill>/verificar-plugins.mjs --paso N --base <iswc-base> --plugin <carpeta del plugin> --repo <repo> --dominios <a,b> [--excluir media/icon,media/icons]`
    - **La skill del perfil puede NO existir.** El instalador del perfil (`dsh-homogenize/install.sh`) borra la carpeta de
      skills entera y la vuelve a llenar desde su repo: una skill que no esté en `dsh-homogenize/perfiles/<perfil>/skills/`
-     desaparece (passó el 1-dic-2026 con `iswc-migrar-plugin`). Si no la encuentras en el perfil, usa la del **kit**
+     desaparece (pasó el 1-dic-2026 con `iswc-migrar-plugin`). Si no la encuentras en el perfil, usa la del **kit**
      (`<repo>/skills/iswc-migrar-plugin/`) o descárgala del CDN
      (`https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@<sha>/dist/cdn/skills/iswc-migrar-plugin/`).
    - **Verificador viejo (copia anterior al 1-dic-2026): falso positivo conocido.** En el paso 3 falla con «el núcleo aún
@@ -76,7 +84,7 @@ publicó el repo y pineó «main»). Desde entonces **ningún paso se marca hech
 
 | Orden | Repo (GitHub `Jeff-Aporta/…`) | Carpeta local | Dominios que se mueven desde `iswc-base/src/components/` | Depende de |
 | --- | --- | --- | --- | --- |
-| 1 | `iswc-diagrams` (YA EXISTE: recibe los gráficos) | `<raiz-local>\transversales\iswc-diagrams` | `charts/`, `data-viz/` | iswc-base |
+| 1 | `iswc-diagrams` (YA EXISTE y ya publica los gráficos) | `<raiz-local>\transversales\iswc-diagrams` | `charts/`, `data-viz/` | iswc-base |
 | 2 | `iswc-datos` | `<raiz-local>\transversales\iswc-datos` | `data/` | iswc-base, iswc-diagrams |
 | 3 | `iswc-medios` | `<raiz-local>\transversales\iswc-medios` | `media/` (MENOS `icon.*` e `icons.*`: el ícono es del núcleo), `files/`, `overlays/pdf-viewer.*` | iswc-base |
 
@@ -88,7 +96,7 @@ terminar la prueba; nunca quedan duplicados.
 Se queda en el núcleo (`iswc-base`): `actions`, `code`, `feedback`, `forms`, `helpers`, `isp`, `layout`, `navigation`,
 `overlays` (menos `pdf-viewer`), `preview`, y `media/icon*`.
 
-Prefijo de tags: **sigue siendo `iswc-`** (no se renombra nada). Prefijo del registrador del plugin: `iswg` (graficos),
+Prefijo de tags: **sigue siendo `iswc-`** (no se renombra nada). Prefijo del registrador del plugin: `iswd` (iswc-diagrams),
 `iswdt` (datos), `iswm` (medios).
 
 ## 2. Antes de empezar (una vez, lo hace el encargo de preparación) — **YA HECHO (1-dic-2026)**
@@ -131,53 +139,75 @@ y solo cuando le piden un tag que no está en su catálogo.
 prefijo del registrador** (`iswc-*` con prefijo `iswdt-`): el kit no renombra tags. Si el plugin no registra lo que
 declara, la carga falla con el nombre del tag que falta.
 
-### 2.2 Lo que falta para crear un plugin (bloqueo conocido: no es de la sección 2)
+### 2.2 El bloqueo de `construirApp` — **RESUELTO (1-dic-2026)**
 
-`construirApp` (`src/cdn/build/construir-app.ts`) **solo publica tags que empiezan por el prefijo del plugin**
-(`if (!t.startsWith(\`${opts.prefijo}-\`)) throw …`). Los plugins del ecosistema publican tags `iswc-*` con prefijo
-`iswdt-`/`iswm-`: hay que permitir que el plugin declare sus tags (los mismos que van en `registra`) y quitar/relajar ese
-check. Sin ese cambio, el paso 1 (crear el repo) y el build del plugin no pueden terminar.
+`construirApp` (`src/cdn/build/construir-app.ts`) solo publica tags que empiezan por el prefijo del plugin
+(`if (!t.startsWith(\`${opts.prefijo}-\`) throw …`). Los plugins del ecosistema publican tags `iswc-*` con prefijo
+`iswdt-`/`iswm-`. **Arreglado**: el check ahora admite los tags que el plugin declara en `registra`
+(`const declarados = new Set(opts.plugin.registra ?? [])`), y el `plugin.json` publicado incluye `registra`. Sin este
+cambio, el paso 1 y el build del plugin no pueden terminar.
+
+### 2.3 Dónde viven los componentes de un plugin (OJO: no es `src/components/`)
+
+Una LIB (plugin) **no** usa el arbol de componentes del núcleo. Sus componentes van en
+`<lib>/src/js/components/<prefijo>/<dominio>/` (por ejemplo `iswc-diagrams/src/js/components/iswd/charts/`) y el build
+los publica en `dist/cdn/js/components/<prefijo>/<dominio>/`. El `kit-tags.ts` de la LIB declara `APP_TAGS` (los tags
+`iswc-*` que publica) y `RUTAS` (la ruta publicada de cada tag, cuando no coincide con el nombre del tag).
+
+El verificador (`verificar-plugins.mjs`) mira **las dos** rutas: `src/components/<dominio>/` (núcleo) y
+`src/js/components/<prefijo>/<dominio>/` (LIB). Si usas otra, el verificador da FALLA aunque el trabajo esté bien.
 
 ## 3. Pasos para UN plugin (repetir por cada fila de la tabla, en orden)
 
 Sustituye `<repo>`, `<carpeta>`, `<dominios>` y `<prefijo>` con los de la fila.
 
-### Paso 1 — Crear el repo con la plantilla
+### Paso 1 — Crear el repo (LIB) con la plantilla
 ```bash
-deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/ https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/dist/cdn/skills/iswc-foundation/tools/create-iswc-app.mjs <carpeta> --prefijo=<prefijo> --titulo="<repo>"
+deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/ https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/dist/cdn/skills/iswc-foundation/tools/create-iswc-lib.mjs <carpeta> --prefijo=<prefijo> --titulo="<repo>" --repo-lib=<dueño/repo>
 ```
-(Cuando exista `create-iswc-lib`, usar ese en lugar de `create-iswc-app`, con los mismos argumentos.)
-Verificación: `verificar.mjs --paso 1`. PROHIBIDO armar el esqueleto a mano (build.ts, tsconfig propios): si el comando falla, PARA con su error exacto.
+OJO: `--repo-lib` es el repo de la LIB NUEVA (`--repo` sería el repo DEL KIT: no se usa aquí).
+Verificación: `verificar-plugins.mjs --paso 1`. PROHIBIDO armar el esqueleto a mano (build.ts, tsconfig propios): si el comando falla, PARA con su error exacto.
 
-### Paso 2 — Mover los componentes (los 4 archivos de cada uno)
-Para cada dominio de la fila: copiar `iswc-base/src/components/<dominio>/` completo a `<carpeta>/src/components/<dominio>/`
-(incluye `schemas/`, `utils/`, `README.md`). Después BORRARLO de iswc-base con `git rm -r`.
-Verificación: `ls <carpeta>/src/components/<dominio>/*.md | wc -l` = el número que había en iswc-base; en iswc-base ya no está.
+### Pasos 2 a 5 — Mover los componentes, ajustar imports, registrar tags y generar la galería
 
-### Paso 3 — Ajustar las rutas de import (solo texto, sin lógica)
-En `<carpeta>/src/components/**`:
-- Import a un archivo del MISMO plugin: queda relativo (`./x.js`, `../schemas/x.js`). No cambia.
-- Import al núcleo: `@jeff-aporta/iswc-base/<ruta>.js` (igual que antes). No cambia.
-- Import a otro dominio que se movió al MISMO plugin: `@jeff-aporta/iswc-base/components/<dominio>/x.js` → `../<dominio>/x.js`.
-- Import a un dominio de OTRO plugin (solo iswc-datos → iswc-diagrams): `@jeff-aporta/iswc-base/components/charts/x.js` →
-  `@jeff-aporta/iswc-diagrams/components/charts/x.js`, y en `deno.json` → `imports` agregar
-  `"@jeff-aporta/iswc-diagrams/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/iswc-diagrams@<sha40>/dist/cdn/"`.
-Verificación: `deno task check` sin errores.
+**Los cuatro pasos los HACE el script** `migrar-a-plugin` (determinista e idempotente). El agente NO copia
+ficheros ni reescribe imports a mano:
 
-### Paso 4 — Registrar los tags del plugin
-En `<carpeta>/src/js/kit-tags.ts`: `APP_TAGS` = la lista de TODOS los tags movidos (un `iswc-*` por componente, el valor de
-`static tag` de cada `.ts`). `KIT_TAGS` = los tags del núcleo que esos componentes piden en `static deps`.
-Verificación: `deno task build` termina con `[construirApp] … <prefijo>Loader.min.mjs · N tags` y N = número de componentes.
+```bash
+deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/ https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/dist/cdn/skills/iswc-foundation/tools/migrar-a-plugin.mjs --base <iswc-base> --plugin <carpeta> --dominios <a,b> [--excluir media/icon,media/icons] [--sha-plugin <sha40>] [--repo-plugin <dueño/repo>]
+```
 
-### Paso 5 — Demos y galería
-`<carpeta>/view/demo/manifest.json` = una entrada `{ "tag": "<tag>", "file": "../../src/components/<dominio>/<archivo>.json" }`
-por cada componente. El `index.html` de la raíz del plugin es la demo con el shell del kit, IGUAL que
-`iswc-diagrams/index.html` (copiarlo y cambiar marca, manifest y SHA). No se escribe UI propia.
-Verificación: `deno task test:all` en verde, y abrir la demo: cada componente aparece en el menú con su playground.
+Qué hace (todo en un comando, y avisa por si algo no se puede hacer):
+
+| Paso | Qué hace el script | Qué comprueba el agente |
+| --- | --- | --- |
+| 2 | copia el dominio COMPLETO (los 4 archivos de cada componente + `schemas/` + `utils/` + `README.md`) a `<lib>/src/js/components/<prefijo>/<dominio>/` y lo BORRA del núcleo (`git rm -r`) | `verificar-plugins.mjs --paso 2` |
+| 3 | reescribe los imports: en la lib, `@jeff-aporta/iswc-base/components/<dominio movido>/…` → relativo; en el núcleo, el import dinámico de un componente movido → `customElements.whenDefined('<tag>')` y el tag a `static deps`; los `@use` de SCSS del núcleo → parciales vendorizados | `verificar-plugins.mjs --paso 3` |
+| 4 | llena `APP_TAGS` y `RUTAS` de `<lib>/src/js/kit-tags.ts` con los tags movidos | `verificar-plugins.mjs --paso 4` |
+| 5 | genera `<lib>/view/demo/manifest.json` (una entrada por componente con módulo propio) | `verificar-plugins.mjs --paso 5` |
+
+El script imprime siempre un INFORME JSON: cópialo al informe del encargo. Lo que hay que leer:
+
+- `subcomponentes`: tags sin módulo propio (variantes de una fábrica, p. ej. `iswc-bar-chart` dentro de
+  `chart.ts`). No entran en `APP_TAGS` ni en la galería: el kit los genera con su propio conversor. Si la
+  LIB los necesita, hay que hacer el equivalente allí (y PARAR si no está claro).
+- `avisos`: p. ej. un import ESTÁTICO de un componente movido (el núcleo no puede importar un plugin): se
+  revisa a mano.
+- `errores`: un paso falló → el script sale con código 1.
+
+Si el script falla: lee su salida exacta, corrige (NO edites el resultado a mano: vuelve a correrlo) y repite.
+El script es idempotente: correrlo dos veces no rompe nada.
+
+**Lo que NO hace el script** (toca a mano, y avisa):
+- el pin del plugin que se importa (p. ej. `iswc-datos` → `iswc-diagrams`): se añade a `deno.json` → `imports`
+  como `"@jeff-aporta/iswc-diagrams/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/iswc-diagrams@<sha40>/dist/cdn/"`
+  (SHA de 40 hex, y **publicado**: jsDelivr da 404 a un SHA que no esté en GitHub);
+- el `index.html` de la raíz de la LIB (la demo con el shell del kit): se copia el de `iswc-diagrams` y se cambian
+  marca, manifest y SHA. No se escribe UI propia.
 
 ### Paso 6 — Publicar el repo
 ```bash
-cd <carpeta> && git add -A && git commit -m "<repo>: componentes <dominios> separados de iswc-base (protocolo 17)"
+cd <carpeta> && git add -A && git status --short && git commit -m "<repo>: componentes <dominios> separados de iswc-base (protocolo 17)"
 gh repo create Jeff-Aporta/<repo> --public --source . --push
 gh api -X POST repos/Jeff-Aporta/<repo>/pages -f "source[branch]=main" -f "source[path]=/"
 ```
@@ -185,13 +215,13 @@ Verificación: `gh repo view Jeff-Aporta/<repo>` responde; a los ~2 min `https:/
 Anotar el SHA del commit (`git rev-parse HEAD`): es el pin.
 
 ### Paso 7 — iswc-base consume el plugin por el loader
-En `iswc-base`:
-1. `src/cdn/plugins.json` (o donde el loader registra plugins, igual que `iswc-diagrams`): agregar
-   `{ "app": "<repo sin iswc->", "repo": "Jeff-Aporta/<repo>", "sha": "<sha40>", "prefijo": "<prefijo>" }`.
-2. La galería del kit (`src/manifest.ts`) lista los componentes del plugin con la marca **Plugin** y el enlace al repo del
-   plugin (`https://github.com/Jeff-Aporta/<repo>`) en el presentador de demos.
-3. `INDICE.md` y `skills/iswc-base/catalog.md`: los componentes movidos se marcan «plugin `<repo>`» con enlace a su `.md` en
-   el repo del plugin.
+En `iswc-base` (lo hace `migrar-a-plugin` con `--sha-plugin <sha40>`, o a mano si el plugin ya estaba publicado):
+1. `scripts/plugins.json` (el registro de plugins del kit, el mismo donde está `iswc-diagrams`): la entrada del
+   plugin pineada a ese SHA, con su lista de `tags`.
+2. La galería del kit (`src/manifest.ts`): los componentes movidos quedan marcados como **Plugin**, con el enlace
+   al repo del plugin (`https://github.com/Jeff-Aporta/<repo>`).
+3. `INDICE.md` y `skills/iswc-base/catalog.md`: los componentes movidos se marcan «plugin `<repo>`» con enlace a su
+   `.md` en el repo del plugin.
 Verificación: en la demo de iswc-base, un componente movido (p. ej. `iswc-bar-chart`) carga y funciona; `deno task test:all`
 de iswc-base en verde.
 

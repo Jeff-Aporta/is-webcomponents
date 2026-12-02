@@ -50,9 +50,24 @@ cd <carpeta> && deno install && deno task build && deno task test:all
 deno task serve   # /  ·  /view/demo/  ·  /view/hola/
 ```
 
+## ¿App o LIB?
+
+Una **app** tiene vistas y su shell. Una **LIB** (plugin) publica COMPONENTES para otras apps: se crea con
+`create-iswc-lib` y los dominios del núcleo se mudan a ella con `migrar-a-plugin`. La tabla completa de las
+diferencias está en [18-crear-lib.md](18-crear-lib.md); el protocolo de la migración, en
+[17-protocolo-plugins.md](17-protocolo-plugins.md).
+
+```bash
+deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/ https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/dist/cdn/skills/iswc-foundation/tools/create-iswc-lib.mjs <carpeta> --prefijo=<p> --repo-lib=<dueño/repo>
+```
+
+OJO: `--repo-lib` es el repo de la LIB NUEVA; `--repo` (que aquí no se usa) es el repo DEL KIT.
+
 ## Mantener las plantillas (en el kit)
 
-Las plantillas usan marcas `__APP__`, `__PREFIJO__`, `__CLASE__`, `__TITULO__`, `__SHA__`, `__REPO__`,
-`__PUERTO__`, `__APP_REPO__` (`usuario/repo` de la app, sale del host de Pages) y `__HOST__` (también en nombres de archivo). Tras cambiar una: `deno run -A
-skills/iswc-foundation/tools/manifest.ts`, generar una app de prueba y `deno task test:all` en verde
+Hay dos capas de plantillas: `templates/` (la app) y `templates-lib/` (la LIB, que sobrescribe a la anterior).
+Las marcas son `__APP__`, `__APP_ID__`, `__PREFIJO__`, `__CLASE__`, `__TITULO__`, `__SHA__`, `__REPO__`,
+`__REPO_LIB__`, `__PUERTO__`, `__APP_REPO__` (`usuario/repo` de la app, sale del host de Pages) y `__HOST__`
+(también en nombres de archivo). Tras cambiar una: `deno run -A skills/iswc-foundation/tools/manifest.ts`
+(genera los DOS manifiestos), generar una app y una LIB de prueba y `deno task test:all` en verde
 (el guardián del kit `iswc-foundation` lo exige).

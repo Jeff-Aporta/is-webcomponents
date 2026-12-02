@@ -38,8 +38,14 @@ import { fileURLToPath } from 'node:url';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-/** Carpetas que no se barren (por nombre, en cualquier nivel). */
-export const SALTAR_CARPETAS = new Set(['node_modules', '.git', 'dist', '.shots', '.iswc-render-tmp']);
+/**
+ * Carpetas que no se barren (por nombre, en cualquier nivel).
+ * `WT` y `.workspaces`: los worktrees scratch del repo (estrategia admin-is-dsh). Son copia local de otra
+ *rama: el `.gitignore` ya los declara "nunca versionar", y el barrido tiene que saltarlos igual que
+ * salta `dist/` (si no, el codemod y el guardián de otra rama se tachan a si mismos por citar los
+ * nombres viejos a propósito).
+ */
+export const SALTAR_CARPETAS = new Set(['node_modules', '.git', 'dist', '.shots', '.iswc-render-tmp', 'WT', '.workspaces']);
 
 /** Archivos o carpetas (ruta desde la raíz, con `/`) que citan los nombres viejos a propósito. */
 export const EXCEPCIONES = {

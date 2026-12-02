@@ -85,6 +85,8 @@ pin. Opciones: `--prefijo`, `--titulo`, `--puerto`, `--sha`, `--repo`. Detalle: 
 | Sync a entregable (mirror) | [[08-sync-entregable|08-sync-entregable.md]] |
 | Alinear una app existente al estándar | [[09-alinear-app|09-alinear-app.md]] |
 | `create-iswc-app` en detalle | [[13-crear-app|13-crear-app.md]] |
+| `create-iswc-lib` en detalle (crear una LIB/plugin) y la tabla app vs lib | [[18-crear-lib|18-crear-lib.md]] |
+| Separar componentes del núcleo en un plugin (`migrar-a-plugin`, protocolo 17) | [[17-protocolo-plugins|17-protocolo-plugins.md]] |
 | SPA de verdad, páginas sueltas (legal y demos), loader/plugin y retención de datos | [[15-spa-y-paginas-sueltas|15-spa-y-paginas-sueltas.md]] |
 | Herramientas de test: qué usar y cuándo (guía única para agentes) | [[14-herramientas-de-test|14-herramientas-de-test.md]] |
 | La demo de una app con el armazón compartido del kit (qué importa, qué manifest, `view/demo/`, ejemplo copiable) | [[17-demo-compartida|17-demo-compartida.md]] |

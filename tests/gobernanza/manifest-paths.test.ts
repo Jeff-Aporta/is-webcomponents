@@ -19,6 +19,7 @@
 //   3. Cada `style` debe apuntar a un CSS que existe (relativo a src/),
 //      o no estar.
 //   4. Los tags duplicados fallan.
+//   5. Una entrada con `plugin` (el componente vive en otra LIB) no se valida: no tiene rutas locales.
 //
 // Uso:  node tests/manifest-paths.test.ts
 
@@ -55,7 +56,9 @@ test('gobernanza/manifest-paths', async () => {
       failures.push(`falta category en ${item.tag}`);
       continue;
     }
-    if (!item.script) {
+    // Una entrada marcada como «Plugin» (el componente vive en otro repo) no trae rutas locales:
+    // no se le exige `script` ni se le validan (el guardian de su repo es el de esa LIB).
+    if (!item.script && !item.plugin) {
       failures.push(`falta script en ${item.tag}`);
       continue;
     }
@@ -93,7 +96,7 @@ test('gobernanza/manifest-paths', async () => {
       return false;
     };
   
-    if (!(await existe(item.script))) {
+    if (item.script && !(await existe(item.script))) {
       failures.push(`${item.tag}: script no existe -> ${item.script} (desde ${baseDir.replace(root + '\\', '').replace(/\\/g, '/')})`);
     }
   
@@ -101,7 +104,7 @@ test('gobernanza/manifest-paths', async () => {
       failures.push(`${item.tag}: style no existe -> ${item.style} (desde ${baseDir.replace(root + '\\', '').replace(/\\/g, '/')})`);
     }
   
-    if (item.page) {
+    if (item.page && !item.plugin) {
       // page es relativo a src/ (components/<cat>/<tag>.json o pages/<tag>.json).
       const pagePath = join(srcRoot, item.page);
       try {
@@ -120,7 +123,7 @@ test('gobernanza/manifest-paths', async () => {
     if (seenTags.has(item.tag)) {
       failures.push(`tag duplicado en manifest: ${item.tag} (definido en script="${seenTags.get(item.tag)}" y en script="${item.script}")`);
     } else {
-      seenTags.set(item.tag, item.script);
+      seenTags.set(item.tag, item.script ?? '');
     }
   
     ok++;

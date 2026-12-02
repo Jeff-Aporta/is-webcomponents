@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark" data-palette="delfin" data-icons="https://cdn.jsdelivr.net/gh/__REPO__@__SHA__/assets/iconify/">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>__TITULO__</title>
+  <meta name="description" content="Galería de los componentes __PREFIJO__-* (plugin del kit ISWC).">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="__TITULO__">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:title" content="__TITULO__">
+  <meta property="og:description" content="Galería de los componentes __PREFIJO__-* (plugin del kit ISWC).">
+  <!-- Misma demo que la del kit (iswc-base/index.html): shell <iswc-doc-demo> + galería compartida (montarGaleria), SPA con
+       la selección en ?s=. La lib solo aporta su catálogo: view/demo/manifest.json → definiciones iswc-preview/v1. -->
+  <link rel="icon" href="https://cdn.jsdelivr.net/gh/__REPO__@__SHA__/dist/assets/favicon.svg" type="image/svg+xml">
+  <!-- La precarga (import map, modulepreload y el registrador) la escribe `deno task build` entre las marcas: no editar a mano. -->
+  <!-- iswc:precarga:inicio -->
+  <!-- iswc:precarga:fin -->
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/__REPO__@__SHA__/dist/cdn/core/loader.min.mjs">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/__REPO__@__SHA__/dist/cdn/preview/doc-demo-host.min.mjs">
+  <script type="module">
+    const kit = 'https://cdn.jsdelivr.net/gh/__REPO__@__SHA__/dist/cdn/';
+    // 1. Host del kit: configura el loader, tema/paleta y el shell <iswc-doc-demo> (igual que la demo del kit).
+    await import(kit + 'preview/doc-demo-host.min.mjs');
+    const { iswcLoader: L } = await import(kit + 'core/loader.min.mjs');
+    // 2. El registrador del plugin: registra sus tags en el loader del kit.
+    await import('./dist/cdn/__PREFIJO__Loader.min.mjs');
+    // 3. El catálogo de la lib (el manifiesto de las fichas).
+    const manifest = new URL('view/demo/manifest.json', location.href);
+    // Los tags del plugin cargan EN PARALELO (cada uno se activa al llegar): la galería se monta sin esperar a todos.
+    fetch(manifest).then((r) => r.json()).then((m) => L.load(...m.map((x) => x.tag))).catch((e) => console.warn('__PREFIJO__:', e));
+    await customElements.whenDefined('iswc-doc-demo');
+    await document.querySelector('iswc-doc-demo').whenReady();
+    // 4. La galería compartida con el catálogo de la lib.
+    const { montarGaleria } = await import(kit + 'preview/doc-demo-galeria.min.mjs');
+    await montarGaleria({ manifest, categorias: {} });
+  </script>
+</head>
+<body>
+  <iswc-doc-demo
+    brand="__TITULO__"
+    brand-icon="mdi:package-variant-closed"
+    brand-href="./"
+    sheets-cache="__PREFIJO__-gallery-sheets"
+    storage-key-nav="__PREFIJO__-gallery-nav"
+  ></iswc-doc-demo>
+</body>
+</html>
