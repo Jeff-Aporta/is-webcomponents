@@ -1,3 +1,9 @@
+---
+title: 03 — Registro y carga de componentes
+tags: [iswc-base, skills]
+aliases: [registro-y-carga]
+---
+
 <!-- @vendor 2026-10-14T16:13:19.844Z Jeff-Aporta/is-webcomponents@main skills/iswc-foundation/references/03-registro-y-carga.md -->
 # 03 — Registro y carga de componentes
 
@@ -99,7 +105,7 @@ initUrlCorta({ server: 'https://api.miapp.com/api' });   // o <html data-url-ser
 - Si la app carga el kit por el loader, `<iswc-empty-state>` se pide solo; si no, llévalo en su
   HTML (`KIT_TAGS`).
 - Los textos del estado se cambian con `textos: { anulado: { titulo, texto } }`.
-- Spec: [urls-cortas](../../../specs/urls-cortas/spec.md) del kit.
+- Spec: [[transversales/iswc-base/specs/urls-cortas/spec|urls-cortas]] del kit.
 
 ## Componentes: el molde del kit (`IswcElement`/`IswcReactive`) y la base `Componente`
 
@@ -130,4 +136,4 @@ define(MiaX);
 - `Componente` (`src/js/base/componente.ts`) pone `props` (mezcla, `revisarProps`, repintado), `parcial`, el rescate
   de props tardías, `html`/`raw`/`el` y `avisar`. Eventos: `this.emit(nombre, detail)` del molde (bubbles + composed).
 - Nada de `adoptCss`, `<link>` a la hoja hermana ni `static get observedAttributes` a mano. Los estáticos van sin
-  `override` (el molde llega como JS publicado). Detalle: [nuevo-componente.md](../templates/specs/iswc/nuevo-componente.md).
+  `override` (el molde llega como JS publicado). Detalle: [[transversales/iswc-base/skills/iswc-foundation/templates/specs/iswc/nuevo-componente|nuevo-componente.md]].

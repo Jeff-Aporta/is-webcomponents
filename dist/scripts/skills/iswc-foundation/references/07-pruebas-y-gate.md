@@ -1,7 +1,13 @@
+---
+title: 07 — Pruebas, Stagehand y gate
+tags: [iswc-base, skills]
+aliases: [pruebas-y-gate]
+---
+
 <!-- @vendor 2026-10-14T01:16:34.698Z Jeff-Aporta/is-webcomponents@main skills/iswc-foundation/references/07-pruebas-y-gate.md -->
 # 07 — Pruebas, Stagehand y gate
 
-Cómo se escriben specs y pruebas WHAT: [especificar-what.md](../templates/specs/especificar-what.md).
+Cómo se escriben specs y pruebas WHAT: [[transversales/iswc-base/skills/iswc-foundation/templates/specs/especificar-what|especificar-what.md]].
 
 ## Sistema común del kit (`shared/testing/pruebas.ts`)
 
@@ -9,8 +15,8 @@ Todo lo de esta referencia se vendoriza desde `dist/cdn/vendor-distributions/sha
 baja un server o un client): `pruebas.ts` (incluye el modo hijo `--hijo <json>` que antes era `pruebas-hijo.ts`),
 `test-cooldown.ts` (incluye la cola estándar `runQueue`/`testConcurrency` que antes era `test-queue.ts`), `deno-test.ts`,
 y sus contratos en el `shared/schemas.ts` único (secciones `pruebas`, `test-cooldown`, `deno-test`; `vendor.ts` lo poda).
-El LLM de Stagehand (proveedores en orden, barrido, fallback) y el destino por protocolo: [11-stagehand.md](11-stagehand.md).
-Los jueces opcionales (semántica local, JEV, LLM): [12-jueces.md](12-jueces.md).
+El LLM de Stagehand (proveedores en orden, barrido, fallback) y el destino por protocolo: [[11-stagehand|11-stagehand.md]].
+Los jueces opcionales (semántica local, JEV, LLM): [[12-jueces|12-jueces.md]].
 
 - Todas las pruebas en `tests/<area>/*.test.ts`; cada archivo `export default definirPruebas([...], hooks?)`.
 - Prueba: `{ nombre (id único, incluye su [W-*]), categoria: 'what'|'how', correr(ctx), timeoutMs?, nivel?: 'error'|'aviso', saltar? }`.

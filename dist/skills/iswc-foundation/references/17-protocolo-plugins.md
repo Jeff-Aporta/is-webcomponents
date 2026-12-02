@@ -1,6 +1,9 @@
 ---
 name: protocolo-plugins
 description: Protocolo paso a paso para sacar un grupo de componentes de iswc-base a su propio repo-plugin (lib ISWC) y volver a consumirlo por el loader. Escrito para agentes de razonamiento bajo (Nemotron): sin decisiones de diseño, solo pasos y verificaciones.
+title: "17 — Protocolo: separar componentes de iswc-base en un plugin"
+tags: [iswc-base, skills]
+aliases: [protocolo-plugins]
 ---
 
 # 17 — Protocolo: separar componentes de iswc-base en un plugin
@@ -128,12 +131,26 @@ y solo cuando le piden un tag que no está en su catálogo.
 prefijo del registrador** (`iswc-*` con prefijo `iswdt-`): el kit no renombra tags. Si el plugin no registra lo que
 declara, la carga falla con el nombre del tag que falta.
 
-### 2.2 Lo que falta para crear un plugin (bloqueo conocido: no es de la sección 2)
+### 2.2 Un plugin puede publicar tags que NO llevan su prefijo (`registra`) — RESUELTO (2-dic-2026)
 
-`construirApp` (`src/cdn/build/construir-app.ts`) **solo publica tags que empiezan por el prefijo del plugin**
-(`if (!t.startsWith(\`${opts.prefijo}-\`)) throw …`). Los plugins del ecosistema publican tags `iswc-*` con prefijo
-`iswdt-`/`iswm-`: hay que permitir que el plugin declare sus tags (los mismos que van en `registra`) y quitar/relajar ese
-check. Sin ese cambio, el paso 1 (crear el repo) y el build del plugin no pueden terminar.
+`construirApp` solo publica tags que empiezan por el prefijo del plugin (`if (!t.startsWith(\`${opts.prefijo}-\`)) throw …`).
+Los plugins del ecosistema publican tags `iswc-*` (el kit **no** renombra tags), así que el build fallaba.
+
+**Cómo se resuelve (ya está en el kit):** la app declara los tags ajenos a su prefijo en `plugin.registra`:
+
+```ts
+// src/utils/build.ts (de la LIB)
+plugin: { app: 'diagrams', repo: 'Jeff-Aporta/iswc-diagrams', titulo: 'Diagramas ISWC',
+          registra: ['iswc-chart', 'iswc-bar-chart', …] },
+```
+
+- el **build** acepta esos tags (sin la lista, falla: un tag ajeno al prefijo no se publica a escondidas);
+- el **manifiesto** (`plugin.json`) los publica en `registra` y el validador del cargador externo los acepta;
+- el **registro del kit** (`scripts/plugins.json`) lista esos mismos tags: es lo que el enrutador usa para saber a qué
+  plugin pedir un tag (`loadPlugin` exige que el plugin registre lo que declara).
+
+La lista `registra` del build y la lista `tags` del registro tienen que ser **las mismas**: si no, el enrutador pide un
+tag que el plugin no registra y la carga falla (`loadPlugin: … no registró <tag>`).
 
 ## 3. Pasos para UN plugin (repetir por cada fila de la tabla, en orden)
 
@@ -144,15 +161,28 @@ Sustituye `<repo>`, `<carpeta>`, `<dominios>` y `<prefijo>` con los de la fila.
 deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/ https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/dist/cdn/skills/iswc-foundation/tools/create-iswc-app.mjs <carpeta> --prefijo=<prefijo> --titulo="<repo>"
 ```
 (Cuando exista `create-iswc-lib`, usar ese en lugar de `create-iswc-app`, con los mismos argumentos.)
-Verificación: `verificar.mjs --paso 1`. PROHIBIDO armar el esqueleto a mano (build.ts, tsconfig propios): si el comando falla, PARA con su error exacto.
+Verificación: `verificar-plugins.mjs --paso 1`. PROHIBIDO armar el esqueleto a mano (build.ts, tsconfig propios): si el comando falla, PARA con su error exacto.
 
 ### Paso 2 — Mover los componentes (los 4 archivos de cada uno)
-Para cada dominio de la fila: copiar `iswc-base/src/components/<dominio>/` completo a `<carpeta>/src/components/<dominio>/`
-(incluye `schemas/`, `utils/`, `README.md`). Después BORRARLO de iswc-base con `git rm -r`.
-Verificación: `ls <carpeta>/src/components/<dominio>/*.md | wc -l` = el número que había en iswc-base; en iswc-base ya no está.
+Para cada dominio de la fila: copiar `iswc-base/src/components/<dominio>/` completo a
+`<carpeta>/src/js/components/<prefijo>/<dominio>/` (incluye `schemas/`, `utils/`, `README.md`). Después BORRARLO de
+iswc-base con `git rm -r`.
+Verificación: `ls <carpeta>/src/js/components/<prefijo>/<dominio>/*.md | wc -l` = el número que había en iswc-base; en
+iswc-base ya no está.
+
+> **La carpeta de los componentes es `src/js/components/<prefijo>/<dominio>/`** (el estándar de las LIBs: `iswc-diagrams`
+> los tiene en `src/js/components/iswd/charts/`). El módulo conserva su nombre (`chart.ts`, `maps.ts`) y su ficha
+> (`chart.json`): no se renumeran al moverse.
+
+> **Herramienta (2-dic-2026):** la rama `create-iswc` del kit trae `skills/iswc-foundation/tools/migrar-a-plugin.ts`
+> (bundle en `dist/cdn/skills/iswc-foundation/tools/migrar-a-plugin.mjs`): copia el dominio, lo borra del núcleo,
+> reescribe los imports, llena `APP_TAGS`/`RUTAS` y genera `view/demo/manifest.json`. Úsala si está integrada; si no,
+> los pasos de aquí valen. **Dos fallos conocidos:** (a) su `--simular` se rompe (lee ficheros que no ha copiado):
+> úsalo sin `--simular`; (b) **sobrescribe** `view/demo/manifest.json` en vez de añadir entradas: guarda el manifiesto
+> antes de correrlo y vuelve a unir las entradas.
 
 ### Paso 3 — Ajustar las rutas de import (solo texto, sin lógica)
-En `<carpeta>/src/components/**`:
+En `<carpeta>/src/js/components/**`:
 - Import a un archivo del MISMO plugin: queda relativo (`./x.js`, `../schemas/x.js`). No cambia.
 - Import al núcleo: `@jeff-aporta/iswc-base/<ruta>.js` (igual que antes). No cambia.
 - Import a otro dominio que se movió al MISMO plugin: `@jeff-aporta/iswc-base/components/<dominio>/x.js` → `../<dominio>/x.js`.
@@ -162,12 +192,16 @@ En `<carpeta>/src/components/**`:
 Verificación: `deno task check` sin errores.
 
 ### Paso 4 — Registrar los tags del plugin
-En `<carpeta>/src/js/kit-tags.ts`: `APP_TAGS` = la lista de TODOS los tags movidos (un `iswc-*` por componente, el valor de
-`static tag` de cada `.ts`). `KIT_TAGS` = los tags del núcleo que esos componentes piden en `static deps`.
+En `<carpeta>/src/js/kit-tags.ts`: `APP_TAGS` = la lista de TODOS los tags movidos (el `tag` de cada ficha `.json`; ojo: las
+variantes tipadas —`iswc-bar-chart`— no tienen `static tag`, se registran solas: su tag está en su `.json`).
+`RUTAS` = la ruta publicada del módulo de cada tag (`js/components/<prefijo>/<dominio>/<módulo>.js`): el módulo NO se
+llama como el tag (`chart.ts`, no `iswc-chart.ts`), así que su ruta se declara.
+`KIT_TAGS` = los tags del núcleo que esos componentes piden en `static deps`.
+Y en `<carpeta>/src/utils/build.ts`: `plugin.registra` = los tags que NO llevan el prefijo de la app (sección 2.2).
 Verificación: `deno task build` termina con `[construirApp] … <prefijo>Loader.min.mjs · N tags` y N = número de componentes.
 
 ### Paso 5 — Demos y galería
-`<carpeta>/view/demo/manifest.json` = una entrada `{ "tag": "<tag>", "file": "../../src/components/<dominio>/<archivo>.json" }`
+`<carpeta>/view/demo/manifest.json` = una entrada `{ "tag": "<tag>", "file": "../../src/js/components/<prefijo>/<dominio>/<archivo>.json" }`
 por cada componente. El `index.html` de la raíz del plugin es la demo con el shell del kit, IGUAL que
 `iswc-diagrams/index.html` (copiarlo y cambiar marca, manifest y SHA). No se escribe UI propia.
 Verificación: `deno task test:all` en verde, y abrir la demo: cada componente aparece en el menú con su playground.
@@ -183,10 +217,14 @@ Anotar el SHA del commit (`git rev-parse HEAD`): es el pin.
 
 ### Paso 7 — iswc-base consume el plugin por el loader
 En `iswc-base`:
-1. `src/cdn/plugins.json` (o donde el loader registra plugins, igual que `iswc-diagrams`): agregar
-   `{ "app": "<repo sin iswc->", "repo": "Jeff-Aporta/<repo>", "sha": "<sha40>", "prefijo": "<prefijo>" }`.
-2. La galería del kit (`src/manifest.ts`) lista los componentes del plugin con la marca **Plugin** y el enlace al repo del
-   plugin (`https://github.com/Jeff-Aporta/<repo>`) en el presentador de demos.
+1. `scripts/plugins.json` (el REGISTRO del kit: el mismo donde está `iswc-diagrams`): la entrada del plugin con
+   `{ "app": "<app>", "repo": "Jeff-Aporta/<repo>", "sha": "<sha40>", "prefijo": "<prefijo>", "tags": [<los mismos que
+   `registra` del build>] }`. **La lista `tags` es obligatoria**: es lo que el enrutador usa para saber a qué plugin
+   pedir un tag, y `loadPlugin` falla si el plugin no registra lo que el registro declara.
+2. La galería del kit (`src/manifest.ts`): los componentes del plugin llevan la marca **Plugin** y el enlace a su repo
+   (`plugin: { repo: 'Jeff-Aporta/<repo>', url: 'https://github.com/Jeff-Aporta/<repo>' }`; el schema lo acepta en
+   `src/manifest.schemas.ts`). El presentador de demos muestra la insignia «Plugin» y lleva a su repo: la ficha de un
+   componente de plugin no está en el kit (vive en el plugin), así que el kit no finge una vista.
 3. `INDICE.md` y `skills/iswc-base/catalog.md`: los componentes movidos se marcan «plugin `<repo>`» con enlace a su `.md` en
    el repo del plugin.
 Verificación: en la demo de iswc-base, un componente movido (p. ej. `iswc-bar-chart`) carga y funciona; `deno task test:all`

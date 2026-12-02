@@ -1,3 +1,9 @@
+---
+title: <iswc-foo>
+tags: [iswc-base, skills]
+aliases: [anatomy-section]
+---
+
 <!-- @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main skills/document-component/references/anatomy-section.md -->
 ﻿# Anatomía de la ficha de un componente ISWC
 

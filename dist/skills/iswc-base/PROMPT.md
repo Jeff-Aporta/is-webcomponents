@@ -1,3 +1,9 @@
+---
+title: ISWC (Instrucciones para LLM)
+tags: [iswc-base, skills]
+aliases: [PROMPT, prompt]
+---
+
 <!-- @vendor 2026-10-14T16:13:19.844Z Jeff-Aporta/is-webcomponents@main skills/iswc-base/PROMPT.md -->
 # ISWC (Instrucciones para LLM)
 

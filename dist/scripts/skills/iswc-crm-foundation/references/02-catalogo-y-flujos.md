@@ -1,3 +1,9 @@
+---
+title: 02 — Catalogo de tipos de tiquete, campos y flujos
+tags: [iswc-base, skills]
+aliases: [catalogo-y-flujos]
+---
+
 # 02 — Catalogo de tipos de tiquete, campos y flujos
 
 El **tipo de tiquete** es lo que la empresa cambia de verdad: un pedido no es una reserva ni una
@@ -14,7 +20,7 @@ catalogo y obedecerlo.
 
 **(PENDIENTE)** hoy el unico nivel que ya existe en codigo es la entidad `tks` de DER; leer el
 catalogo de `jdata` y pintar el tablero en el front esta pendiente (ver la tabla de pendientes de la
-[SKILL.md](../SKILL.md#5-tiquetes-el-centro-de-la-capa-empresa)). El objeto de abajo es el contrato que se
+[[transversales/iswc-base/skills/iswc-crm-foundation/SKILL|SKILL.md]]). El objeto de abajo es el contrato que se
 implementa, no una funcionalidad terminada.
 
 Orden de preferencia al montar una empresa:
@@ -118,4 +124,4 @@ Reglas:
 ```
 
 Los otros tres verticales (restaurante, hotel, tienda) estan completos en
-[04-verticales.md](04-verticales.md).
+[[04-verticales|04-verticales.md]].

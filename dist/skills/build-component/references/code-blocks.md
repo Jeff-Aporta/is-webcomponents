@@ -1,3 +1,9 @@
+---
+title: Bloques de código en las fichas ISWC
+tags: [iswc-base, skills]
+aliases: [code-blocks]
+---
+
 <!-- @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main skills/document-component/references/code-blocks.md -->
 # Bloques de código en las fichas ISWC
 

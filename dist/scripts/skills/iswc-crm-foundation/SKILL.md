@@ -8,6 +8,9 @@ description: >-
   no usa tal cosa", "necesita estos estados") y al decidir si un cambio vive en la capa de
   la empresa o sube al nucleo del producto. No es la skill del estandar de apps (esa es
   iswc-foundation) ni la del catalogo de componentes del kit (esa es iswc-base).
+title: iswc-crm-foundation — el CRM por tipo de empresa
+tags: [iswc-base, skills]
+aliases: [iswc-crm-foundation]
 ---
 
 # iswc-crm-foundation — el CRM por tipo de empresa
@@ -25,11 +28,11 @@ prueba con `deno task test:all` en api-crm y en front-crm.
 
 | Situacion | Usar |
 | --- | --- |
-| Montar el CRM en una empresa nueva (onboarding) | esta skill, seccion 7 + [checklist](references/06-onboarding-checklist.md) |
-| Cambiar el catalogo de tipos de tiquete, sus campos o su flujo | [02-catalogo-y-flujos.md](references/02-catalogo-y-flujos.md) |
-| Cambiar textos, paleta, marca o modulos visibles de una empresa | [03-ui-textos-paleta-modulos.md](references/03-ui-textos-paleta-modulos.md) |
-| Un ejemplo completo por vertical (restaurante, hotel, clinica, tienda) | [04-verticales.md](references/04-verticales.md) |
-| Montar el CRM como plugin dentro de OTRA app (script + tag + JSON) | [05-consumo-como-plugin.md](references/05-consumo-como-plugin.md) |
+| Montar el CRM en una empresa nueva (onboarding) | esta skill, seccion 7 + [[06-onboarding-checklist|checklist]] |
+| Cambiar el catalogo de tipos de tiquete, sus campos o su flujo | [[02-catalogo-y-flujos|02-catalogo-y-flujos.md]] |
+| Cambiar textos, paleta, marca o modulos visibles de una empresa | [[03-ui-textos-paleta-modulos|03-ui-textos-paleta-modulos.md]] |
+| Un ejemplo completo por vertical (restaurante, hotel, clinica, tienda) | [[04-verticales|04-verticales.md]] |
+| Montar el CRM como plugin dentro de OTRA app (script + tag + JSON) | [[05-consumo-como-plugin|05-consumo-como-plugin.md]] |
 | Crear componentes, vistas, demos o tocar pines del kit | skill `iswc-foundation` |
 | Elegir un componente `iswc-*` en vez de reinventarlo | skill `iswc-base` (catalogo) |
 
@@ -45,12 +48,12 @@ prueba con `deno task test:all` en api-crm y en front-crm.
 
 | # | Punto | Donde vive hoy | Como se cambia |
 | --- | --- | --- | --- |
-| 1 | **Empresa (tenant), canales y roles** | `api-crm/src/seed.ts` (`EMPRESA_BASE`, `empresasDe`, `canalesDe`, `DEMO_USUARIOS`); `crm_empresas.jdata`; `crm_miembros.rol` (`lector`, `auditor`, `agente`, `admin`, `propietario`) | Se da de alta la empresa y sus miembros; lo propio del negocio va en `jdata` (JSON sin esquema fijo). Detalle: [01-modelo-tenant.md](references/01-modelo-tenant.md) |
-| 2 | **Catalogo de tipos de tiquete** | `crm_empresas.jdata.catalogo` (o tabla de extension, patron `api-crm/src/extensiones.ts`); entidad generica de DER `tks` si el tablero es el mismo | Se declaran los tipos con su codigo, nombre, campos y flujo. Detalle: [02](references/02-catalogo-y-flujos.md) |
+| 1 | **Empresa (tenant), canales y roles** | `api-crm/src/seed.ts` (`EMPRESA_BASE`, `empresasDe`, `canalesDe`, `DEMO_USUARIOS`); `crm_empresas.jdata`; `crm_miembros.rol` (`lector`, `auditor`, `agente`, `admin`, `propietario`) | Se da de alta la empresa y sus miembros; lo propio del negocio va en `jdata` (JSON sin esquema fijo). Detalle: [[01-modelo-tenant|01-modelo-tenant.md]] |
+| 2 | **Catalogo de tipos de tiquete** | `crm_empresas.jdata.catalogo` (o tabla de extension, patron `api-crm/src/extensiones.ts`); entidad generica de DER `tks` si el tablero es el mismo | Se declaran los tipos con su codigo, nombre, campos y flujo. Detalle: [[02-catalogo-y-flujos|02]] |
 | 3 | **Campos** (por vertical y por tipo) | `catalogo[].campos` en `jdata`; `crm_contactos.jetiquetas` y `jdata` para lo del cliente | Zod del contexto de la empresa en `api-crm/src/schemas.ts` y render en el componente de la vista |
 | 4 | **Flujos** (estados, transiciones, cierre, tiempos) | `catalogo[].estados` y `catalogo[].transiciones`; en el nucleo, `bfinalizado` del tiquete (DER `tks`) | Estados como datos de la empresa; quien puede mover cada transicion lo decide el rol |
 | 5 | **Textos** | `front-crm/src/js/core/rutas.ts` (titulo/descripcion de cada vista), textos de cada componente en `view/<vista>/components/*.ts`, legal en `view/legal/utils/documentos.ts`, prompt del bot en `api-crm/src/bot.ts` | Se cambian las cadenas; si una empresa necesita otro idioma o otro nombre de modulo, va aqui, no en el kit |
-| 6 | **Paleta y marca** | `front-crm/src/js/core/palette.ts` (paleta por canal), tokens `--iswc-*` en `src/styles/_tokens.scss`, marca en `index.html` + `manifest.webmanifest` + `deno.json` -> `iswc.host` | La paleta de canal es del producto; la marca de la empresa es del despliegue. Detalle: [03](references/03-ui-textos-paleta-modulos.md) |
+| 6 | **Paleta y marca** | `front-crm/src/js/core/palette.ts` (paleta por canal), tokens `--iswc-*` en `src/styles/_tokens.scss`, marca en `index.html` + `manifest.webmanifest` + `deno.json` -> `iswc.host` | La paleta de canal es del producto; la marca de la empresa es del despliegue. Detalle: [[03-ui-textos-paleta-modulos|03]] |
 | 7 | **Modulos visibles** | `front-crm/src/js/core/rutas.ts` (`VISTAS`: `enPanel`, `soloAuditor`, `soloEscritura`) | Una empresa que no usa un modulo lo oculta ahi; si el "que se ve" tiene que ser dato por tenant, se mueve a `jdata.modulos` (pendiente) |
 | 8 | **Seed y datos de ejemplo** | `api-crm/src/seed.ts` (`sembrarBase`, `sembrarDemo`), `DEMO=1` en `api-crm/main.ts` | El seed base crea empresa, canales, dueno y tablas; el demo crea casos de ejemplo por vertical |
 | 9 | **Perfil del negocio (Meta)** | `api-crm/src/perfil-empresa.ts` y `VERTICALES_META` en `api-crm/src/schemas.ts` | Categoria/vertical del numero, about, direccion, sitios: se edita por API, no en codigo |
@@ -88,8 +91,8 @@ cambian los DATOS (campos, estados, textos, tiempos), no el codigo.
 | Tienda | **entrega** (guia, transportadora, franja, direccion) | flujo ALISTAMIENTO -> DESPACHADA -> EN_REPARTO -> ENTREGADA / DEVUELTA |
 
 Como se adapta cada uno (catalogo completo, campos, flujos, textos y seed) esta en
-[04-verticales.md](references/04-verticales.md). La forma del objeto y donde se valida, en
-[02-catalogo-y-flujos.md](references/02-catalogo-y-flujos.md). Lo que todavia no existe en el codigo va marcado
+[[04-verticales|04-verticales.md]]. La forma del objeto y donde se valida, en
+[[02-catalogo-y-flujos|02-catalogo-y-flujos.md]]. Lo que todavia no existe en el codigo va marcado
 como **(PENDIENTE)** y no se presenta como hecho.
 
 La forma del tiquete:
@@ -148,7 +151,7 @@ La forma del tiquete:
 Cada vertical es una **configuracion completa**, no un fork: catalogo, campos, flujo, textos, paleta,
 modulos visibles, roles y seed. Los cuatro ejemplos completos (restaurante con pedidos, hotel con
 reservas de habitaciones, clinica con citas, tienda con entregas) estan en
-[04-verticales.md](references/04-verticales.md).
+[[04-verticales|04-verticales.md]].
 
 ## 7. Montar el CRM en una empresa nueva (resumen)
 
@@ -159,10 +162,10 @@ reservas de habitaciones, clinica con citas, tienda con entregas) estan en
 5. **Textos y marca**: nombres de los modulos, mensajes, paleta, titulo e icono.
 6. **Modulos visibles**: que vistas entran al riel para esa empresa.
 7. **Seed**: datos de ejemplo del vertical (`DEMO=1` solo en pruebas) y seed base para produccion.
-8. **Verificacion**: [checklist](references/06-onboarding-checklist.md) + `deno task test:all` en api-crm y front-crm.
+8. **Verificacion**: [[06-onboarding-checklist|checklist]] + `deno task test:all` en api-crm y front-crm.
 
 La lista de verificacion detallada, con el criterio de "esta listo", esta en
-[references/06-onboarding-checklist.md](references/06-onboarding-checklist.md).
+[[06-onboarding-checklist|references/06-onboarding-checklist.md]].
 
 ## 8. Consumo como plugin del kit (para montar el CRM dentro de otra app)
 
@@ -170,7 +173,7 @@ El front del CRM publica su contrato `iswc-plugin/v1` en `front-crm/dist/cdn/plu
 (manifiesto con `tags`, `deps`, `version` y `vistas`) y su registrador
 `crmLoader.min.mjs`. Cualquier app que cargue el loader del kit puede montar los `crm-*` sin
 copiar codigo. Como se hace (script + tag + JSON), con un ejemplo minimo real y las limitaciones de
-un repo privado, esta en [05-consumo-como-plugin.md](references/05-consumo-como-plugin.md).
+un repo privado, esta en [[05-consumo-como-plugin|05-consumo-como-plugin.md]].
 
 ## 9. Verificacion (hecho = ...)
 
@@ -184,12 +187,12 @@ un repo privado, esta en [05-consumo-como-plugin.md](references/05-consumo-como-
 
 | Tema | Referencia |
 | --- | --- |
-| Tenant, canales, usuarios, roles, aislamiento, datos por empresa | [01-modelo-tenant.md](references/01-modelo-tenant.md) |
-| Catalogo de tipos de tiquete, campos, flujos y la entidad `tks` de DER | [02-catalogo-y-flujos.md](references/02-catalogo-y-flujos.md) |
-| Textos, paleta, marca y modulos visibles | [03-ui-textos-paleta-modulos.md](references/03-ui-textos-paleta-modulos.md) |
-| Un ejemplo completo por vertical: restaurante, hotel, clinica, tienda | [04-verticales.md](references/04-verticales.md) |
-| Consumo del CRM como plugin del kit desde una app externa | [05-consumo-como-plugin.md](references/05-consumo-como-plugin.md) |
-| Lista de verificacion de un onboarding nuevo | [06-onboarding-checklist.md](references/06-onboarding-checklist.md) |
+| Tenant, canales, usuarios, roles, aislamiento, datos por empresa | [[01-modelo-tenant|01-modelo-tenant.md]] |
+| Catalogo de tipos de tiquete, campos, flujos y la entidad `tks` de DER | [[02-catalogo-y-flujos|02-catalogo-y-flujos.md]] |
+| Textos, paleta, marca y modulos visibles | [[03-ui-textos-paleta-modulos|03-ui-textos-paleta-modulos.md]] |
+| Un ejemplo completo por vertical: restaurante, hotel, clinica, tienda | [[04-verticales|04-verticales.md]] |
+| Consumo del CRM como plugin del kit desde una app externa | [[05-consumo-como-plugin|05-consumo-como-plugin.md]] |
+| Lista de verificacion de un onboarding nuevo | [[06-onboarding-checklist|06-onboarding-checklist.md]] |
 
 Las reglas de este repositorio (componentes de 4 archivos, registro unico de tags, pines, gates)
 siguen siendo las de la skill `iswc-foundation`: esta skill solo anade la capa "por empresa".

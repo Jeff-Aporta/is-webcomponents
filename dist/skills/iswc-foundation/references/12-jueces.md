@@ -1,3 +1,9 @@
+---
+title: "Jueces de calidad: JEV y LLM (estándar entre apps)"
+tags: [iswc-base, skills]
+aliases: [jueces]
+---
+
 <!-- @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main skills/iswc-foundation/references/12-jueces.md -->
 # Jueces de calidad: JEV y LLM (estándar entre apps)
 

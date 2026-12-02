@@ -1,3 +1,9 @@
+---
+title: 08 — Sync a entregable (mirror → entregable)
+tags: [iswc-base, skills]
+aliases: [sync-entregable]
+---
+
 <!-- @vendor 2026-10-13T21:35:08.165Z Jeff-Aporta/is-webcomponents@main skills/iswc-foundation/references/08-sync-entregable.md -->
 # 08 — Sync a entregable (mirror → entregable)
 

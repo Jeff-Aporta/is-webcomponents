@@ -1,3 +1,9 @@
+---
+title: Props & Events
+tags: [iswc-base, skills]
+aliases: [props-events]
+---
+
 <!-- @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main skills/build-component/references/props-events.md -->
 # Props & Events
 

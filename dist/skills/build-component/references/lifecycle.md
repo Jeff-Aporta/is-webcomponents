@@ -1,3 +1,9 @@
+---
+title: Lifecycle
+tags: [iswc-base, skills]
+aliases: [lifecycle]
+---
+
 <!-- @vendor 2026-10-14T14:46:42.343Z Jeff-Aporta/is-webcomponents@main skills/build-component/references/lifecycle.md -->
 # Lifecycle
 

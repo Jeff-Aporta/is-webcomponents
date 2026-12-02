@@ -1,3 +1,9 @@
+---
+title: 05 — Consumir el CRM como plugin del kit
+tags: [iswc-base, skills]
+aliases: [consumo-como-plugin]
+---
+
 # 05 — Consumir el CRM como plugin del kit
 
 El front del CRM no se copia: se **carga**. Publica un contrato `iswc-plugin/v1` y su propio
