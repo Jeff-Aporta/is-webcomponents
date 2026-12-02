@@ -23,6 +23,21 @@ import { join } from 'node:path';
 
 const RAIZ = process.cwd();
 
+/**
+ * Plugins del ecosistema (`scripts/plugins.json`): los componentes que viven en otra LIB. Se listan aquí
+ * para que un agente sepa que el tag NO es del kit (y de qué repo sale).
+ */
+function pluginsDelEcosistema() {
+  const ruta = join(RAIZ, 'scripts', 'plugins.json');
+  if (!existsSync(ruta)) return [];
+  try {
+    const cfg = JSON.parse(readFileSync(ruta, 'utf8'));
+    return (cfg.plugins ?? [])
+      .filter((p) => p && typeof p.repo === 'string' && Array.isArray(p.tags) && p.tags.length)
+      .map((p) => ({ app: String(p.app ?? p.repo), repo: String(p.repo), tags: p.tags.map(String) }));
+  } catch { return []; }
+}
+
 /** Repo de GitHub: se lee del fuente, nunca a mano. */
 const REPO = 'Jeff-Aporta/is-webcomponents';
 /** Prefijo de las URL raw de un md del repo. */
