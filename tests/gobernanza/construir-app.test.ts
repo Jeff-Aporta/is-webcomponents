@@ -62,6 +62,12 @@ const FUENTES: Record<string, string> = {
     `define(XxB);`,
   ].join('\n'),
   'view/hola/components/xx-b.scss': `:host { display: block; color: rgb(4, 5, 6); }\n`,
+  // Componente de un tag del ECOSISTEMA (`iswc-*`): el kit no renombra tags, así que un plugin puede publicarlo.
+  'src/js/components/xx/xx-c.ts': [
+    `import { IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';`,
+    `class XxC extends IswcElement { static override tag = 'iswc-grafico'; onConnected() { this.shadowRoot!.textContent = 'c'; } }`,
+    `define(XxC);`,
+  ].join('\n'),
   'src/palettes/peligro-1.json': JSON.stringify({ label: 'Peligro 1', family: 'Estados', mood: 'Naranja de aviso.', h: 35, s: '95%', b: '52%', tint: 0.6 }, null, 2) + '\n',
   'src/palettes/suspendida.json': JSON.stringify({ label: 'Suspendida', family: 'Estados', mood: 'Gris neutro para estado suspendido.', h: 0, s: '0%', b: '50%', tint: 0 }, null, 2) + '\n',
   [VISTA]: `<!doctype html>
@@ -263,6 +269,30 @@ test('gobernanza/construir-app: A1–A5 conversor sobre una app de fixture', asy
   await pagina.mouse.move(20, 20);
   await pagina.waitForResponse((r) => r.url().includes('xxLoader.deps.json'), { timeout: 10000 });
   assert.equal(pedidosDeps.length, 1, 'A5 los deps no se pidieron una vez al interactuar');
+});
+
+test('gobernanza/construir-app: A7 un plugin publica tags que NO empiezan por su prefijo', async (t) => {
+  if (!existsSync(join(RAIZ, 'dist', 'cdn', 'core', 'loader.min.mjs'))) return t.skip('sin dist/cdn (corre deno task build)');
+  await fixture();
+  const srv = await servirEstatico(RAIZ);
+  t.after(() => srv.cerrar());
+  const cdn = `${srv.origen}/dist/cdn/`;
+  // Un plugin del ecosistema publica tags `iswc-*` (el kit no renombra tags): los declara en `registra`.
+  const opts = opciones(cdn, false);
+  await construirApp({
+    ...opts,
+    tags: { ...opts.tags, 'iswc-grafico': 'src/js/components/xx/xx-c.ts' },
+    plugin: { ...opts.plugin!, registra: ['iswc-grafico'] },
+  });
+  const man = JSON.parse(readFileSync(join(DIST, 'plugin.json'), 'utf8'));
+  assert.ok('iswc-grafico' in (man.tags as Record<string, string>), 'A7 el manifiesto no declara el tag ajeno al prefijo');
+  assert.deepEqual(man.registra, ['iswc-grafico'], 'A7 el manifiesto no declara «registra»');
+  // Sin declararlo, el build falla: un tag ajeno al prefijo es un error (no se publica a escondidas).
+  await assert.rejects(
+    () => construirApp({ ...opts, tags: { ...opts.tags, 'iswc-grafico': 'src/js/components/xx/xx-c.ts' } }),
+    /no empieza por xx-|ni está en «registra»/,
+    'A7 el build aceptó un tag ajeno al prefijo sin declararlo',
+  );
 });
 
 // El temporal es de esta corrida: se borra al terminar (si no, `.tmp/` acumula fixtures).

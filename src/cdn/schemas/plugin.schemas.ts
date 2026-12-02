@@ -59,8 +59,13 @@ export const PluginManifestSchema = z.object({
   loader: z.string().optional(),
   /** Kit con el que se construyó (informativo: el plugin importa el kit por alias del import map de la página). */
   kit: z.object({ repo: z.string(), sha: z.string() }).optional(),
-  /** Tag → módulo. Todo tag debe empezar por `prefijo`. */
+  /** Tag → módulo. Todo tag debe empezar por `prefijo`, salvo los que declara `registra`. */
   tags: z.record(z.string(), PluginTagSchema),
+  /**
+   * Tags que el plugin registra y NO empiezan por su prefijo (los del ecosistema: `iswc-*`, que el kit no
+   * renombra). Sin esta lista, un tag ajeno al prefijo es un error del manifiesto.
+   */
+  registra: z.array(z.string()).optional(),
   /** Tag → cierre de chunks (rutas relativas al manifiesto) para `modulepreload`. */
   deps: z.record(z.string(), z.array(z.string())).optional(),
   /**
