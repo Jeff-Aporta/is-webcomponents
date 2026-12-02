@@ -190,7 +190,7 @@ Los grids importan el `.min.css` explícitamente con `<link>` (no se inyecta aut
 ```js
 const cssLink = document.createElement('link');
 cssLink.rel = 'stylesheet';
-cssLink.href = '../../../dist/cdn/data/ag-grid.min.css';   // (antes de la mudanza a iswc-datos; ahora lo emite la LIB)
+cssLink.href = 'dist/cdn/data/ag-grid.min.css';   // (antes de la mudanza a iswc-datos; ahora lo emite la LIB)
 document.head.appendChild(cssLink);
 ```
 
