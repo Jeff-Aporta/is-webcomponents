@@ -132,6 +132,12 @@ Cada tag es un Custom Element con Shadow DOM. El inventario y rutas de build sal
 
 ### S-K9 data
 
+> **Los componentes de datos ya NO viven en el kit** (protocolo 17): el dominio `data/` se movió a la LIB
+> **`iswc-datos`** (`Jeff-Aporta/iswc-datos`, prefijo `iswdt-`), que los publica con los tags `iswc-*` que ya
+> existían (esos nombres no cambian). El núcleo los carga por el loader: el registro del kit
+> (`scripts/plugins.json` → `dist/cdn/plugins.json`) dice de qué repo y SHA sale cada tag.
+> Lo que sigue describe el contrato que **sigue vigente** (los guardiánes los vigilan en la LIB y aquí).
+
 - **`iswc-data-grid` toolbar:** `toolbar-tools` (bool) oculta Columnas/Filtros/Densidad/Exportar; `quick-filter` solo la búsqueda; `show-toolbar` fuerza la barra. Sin search y sin tools → la toolbar no se pinta. Para tablas de solo lectura (documentos embebidos, matrices, previews estáticas) pasar `toolbar-tools="false"` y **no** activar `quick-filter`/`show-toolbar`.
   - Prop JS: `el.toolbarTools = false` ↔ attr `toolbar-tools="false"`.
   - **No** ocultar con CSS del host (el shadow no es contrato estable). **No** inventar un segundo flag (`hide-tools`, `chrome=false`) — canónico `toolbar-tools`. `disable-column-menu` solo afecta al menú de columna.

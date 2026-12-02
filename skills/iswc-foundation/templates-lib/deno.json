@@ -1,13 +1,22 @@
 {
   "compilerOptions": {
-    "lib": ["ES2022", "DOM", "DOM.Iterable", "deno.ns"],
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable",
+      "deno.ns"
+    ],
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true
   },
-  "iswc": { "host": "__HOST__" },
+  "iswc": {
+    "host": "__HOST__"
+  },
   "nodeModulesDir": "auto",
-  "unstable": ["sloppy-imports"],
+  "unstable": [
+    "sloppy-imports"
+  ],
   "imports": {
     "@jeff-aporta/iswc-base/": "https://cdn.jsdelivr.net/gh/__REPO__@__SHA__/dist/cdn/",
     "iswc:css": "./src/utils/iswc-css-vacio.ts",
@@ -22,7 +31,7 @@
     "vendor:scss": "deno run -A scripts/vendor/vendor-scss.mjs",
     "build:scss": "deno run -A scripts/build/build-scss.mjs",
     "icons": "deno run -A --reload=https://raw.githubusercontent.com/__REPO__/ assets/dl.js",
-    "build": "deno task icons ; deno task build:scss && deno run -A src/utils/build.ts",
+    "build": "deno task icons ; deno task vendor:scss && deno task build:scss && deno run -A src/utils/build.ts",
     "dev": "deno run -A src/utils/build.ts --watch",
     "serve": "deno run -A jsr:@std/http@1/file-server -p __PUERTO__ --host 127.0.0.1",
     "check": "deno check src/js/kit-tags.ts src/js/base/ src/js/boot.ts src/js/consts/ view/",

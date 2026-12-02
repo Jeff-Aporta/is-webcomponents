@@ -48,12 +48,12 @@ test('gobernanza/dist-cdn-layout', async () => {
     }
   }
   
-  // Smoke: ag-grid vive en CDN, no en raíz
-  if (existsSync(join(dist, 'ag-grid.ts'))) {
-    failures.push('dist/ag-grid.ts huérfano — usar dist/cdn/data/ag-grid.min.mjs');
+  // Smoke: un componente vive en CDN, no en raíz (iswc-ag-grid se fue a la LIB iswc-datos: se mira otro)
+  if (existsSync(join(dist, 'input.ts'))) {
+    failures.push('dist/input.ts huérfano — usar dist/cdn/forms/input.min.mjs');
   }
-  if (!existsSync(join(dist, 'cdn', 'data', 'ag-grid.min.mjs'))) {
-    failures.push('falta dist/cdn/data/ag-grid.min.mjs (rebuild si acabas de clonar)');
+  if (!existsSync(join(dist, 'cdn', 'forms', 'input.min.mjs'))) {
+    failures.push('falta dist/cdn/forms/input.min.mjs (rebuild si acabas de clonar)');
   }
   
   if (failures.length) {

@@ -56,7 +56,7 @@ test('gobernanza/web-types: sale un tag por cada componente del manifest', () =>
   const webtypes = JSON.parse(readFileSync(WEBTYPES, 'utf8'));
   const tags = tagsDelManifiesto();
   // El umbral baja con cada dominio que sale a una LIB (los graficos se fueron a iswc-diagrams).
-  assert.ok(tags.length > 180, 'el manifiesto debe listar los componentes');
+  assert.ok(tags.length > 150, 'el manifiesto debe listar los componentes');
   const enVscode = new Set(vscode.tags.map((t) => t.name));
   const enWebtypes = new Set(webtypes.contributions.html.elements.map((e) => e.name));
   const faltan = tags.filter((t) => !enVscode.has(t) || !enWebtypes.has(t));

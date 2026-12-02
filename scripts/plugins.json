@@ -1,13 +1,14 @@
 {
   "kit": { "repo": "Jeff-Aporta/is-webcomponents", "rama": "main" },
   "plugins": [
+  { "app": "iswc-datos", "repo": "Jeff-Aporta/iswc-datos", "rama": "main", "prefijo": "iswdt-", "sha": "a3204de831737f0dec7b042715700656c9942c5c", "tags": ["iswc-ag-grid","iswc-data-grid","iswc-gauge","iswc-kanban","iswc-meta-list","iswc-pivot-table","iswc-spreadsheet","iswc-stat-group","iswc-stat","iswc-trace-log","iswc-transfer","iswc-kanban-card","iswc-kanban-column","iswc-transfer-item"] },
     {
       "app": "diagrams",
       "repo": "Jeff-Aporta/iswc-diagrams",
       "rama": "main",
       "prefijo": "iswd-",
       "docs": "src/js/components/iswd",
-      "sha": "7b6b4234a09f6653990ff52040a0a312f5458ed1",
+      "sha": "1d56c75e0b649046728e04ec0acde4d71659607b",
       "tags": [
         "iswc-bar-chart",
         "iswc-bubble-chart",

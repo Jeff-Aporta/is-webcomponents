@@ -83,11 +83,12 @@ test('gobernanza/nucleo-fronteras: el nucleo solo importa el nucleo (nunca un pl
   assert.deepEqual(malos, [], `el nucleo importa otro repo: ${malos.join('; ')}`);
 });
 
-test('gobernanza/nucleo-fronteras: los tres cruces de la seccion 2 declaran su tag en static deps', () => {
+test('gobernanza/nucleo-fronteras: los cruces de la seccion 2 declaran su tag en static deps', () => {
+  // El tercer cruce (data/spreadsheet.ts → iswc-chart) se fue con el dominio data a la LIB iswc-datos:
+  // ahora lo pide el plugin, no el nucleo.
   const cruces: [string, string][] = [
     ['layout/md-docs-vault.ts', 'iswc-meta-list'],
     ['isp/catalogo-gen.ts', 'iswc-ag-grid'],
-    ['data/spreadsheet.ts', 'iswc-chart'],
   ];
   const fallos: string[] = [];
   for (const [rel, tag] of cruces) {

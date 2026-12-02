@@ -187,10 +187,25 @@ for (const item of orden) {
   grupos.get(item.category).push({ ...item, ...info });
 }
 
+// Los componentes de un PLUGIN (otra LIB) no tienen su .md en el kit: su fila, con la URL a la ficha de su
+// repo, se CONSERVA (es a mano: el kit no sabe el nombre del fichero dentro del plugin).
+const pluginsRegistro = pluginsDelEcosistema();
+const tagsDePlugin = new Set(pluginsRegistro.flatMap((p) => p.tags));
+const skillPrevio = readFileSync(join(root, 'skills', 'iswc-base', 'SKILL.md'), 'utf8');
+const bloquePrevio = skillPrevio.match(/<!-- catalogo:inicio -->([\s\S]*)<!-- catalogo:fin -->/)?.[1] ?? '';
+const filaPrevia = new Map([...bloquePrevio.matchAll(/^\| \`<(iswc-[\w-]+)>\` \| .*$/gm)].map((m) => [m[1], m[0]]));
+
 const lineas = ['', 'Cada `.min.js` enlaza la guía de su fila y esta skill.', ''];
 for (const [category, items] of grupos) {
   lineas.push(`### ${category}`, '', '| Tag | Resumen | Guía |', '| --- | --- | --- |');
   for (const item of items) {
+    if (tagsDePlugin.has(item.tag)) {
+      const previa = filaPrevia.get(item.tag);
+      if (previa) {
+        lineas.push(previa);
+        continue;
+      }
+    }
     const guia = item.rel
       ? `[${item.rel}](${gh}/${item.rel})`
       : '—';
@@ -358,6 +373,10 @@ for (const m of API_MODULES) {
   catOut.push(`| \`${m.id}\` | \`${m.cdn}\` | ${m.resumen.replace(/\|/g, '/')} | ${guia} |`);
 }
 catOut.push('', '## Tags por categoría', '');
+// Los componentes de un PLUGIN (otra LIB) no tienen su .md en el kit: su fila, con el enlace a la ficha de su
+// repo, se CONSERVA (es a mano: el kit no sabe el nombre del fichero dentro del plugin).
+const catPrevio = existsSync(catPath) ? readFileSync(catPath, 'utf8') : '';
+const filaCatPrevia = new Map([...catPrevio.matchAll(/^\| .*· plugin .*\| .*<(iswc-[\w-]+)>`.*\|$/gm)].map((m) => [m[1], m[0]]));
 for (const [category, items] of grupos) {
   catOut.push(`### ${category}`, '', '| Doc | Tags |', '| --- | --- |');
   const byRel = new Map();
@@ -367,6 +386,11 @@ for (const [category, items] of grupos) {
   }
   for (const [rel, tags] of byRel) {
     catOut.push(`| \`${rel || '—'}\` | ${tags.join(', ')} |`);
+  }
+  // Las filas de los componentes de plugin de esta categoría (las del catálogo anterior).
+  for (const item of items) {
+    const previa = filaCatPrevia.get(item.tag);
+    if (previa) catOut.push(previa);
   }
   catOut.push('');
 }

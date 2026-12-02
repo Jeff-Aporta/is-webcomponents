@@ -78,7 +78,9 @@ function paso3() {
     const salida = `${e.stdout ?? ''}${e.stderr ?? ''}`;
     // Sin red (el kit aun no publicado) el typecheck no puede bajar sus fuentes: no es un fallo de rutas.
     if (/unsuccessful tunnel|error sending request|Connect/i.test(salida)) {
-      falla('deno task check del plugin: no se pudo SIN RED (el kit del pin aun no responde)', 'sin red no se puede typecheck: publicalo (o usa el espejo local) y vuelve a correr el verificador');
+      // OJO: en el VPS el proxy del entorno BLOQUEA el CDN ("CONNECT tunnel failed, response 403"). Sin proxy
+      // (env -u https_proxy -u HTTPS_PROXY -u http_proxy -u HTTP_PROXY -u all_proxy -u ALL_PROXY) suele funcionar.
+      falla('deno task check del plugin: no se pudo descargar el kit del pin (sin red o con el proxy del entorno)', 'prueba sin proxy: env -u https_proxy -u HTTPS_PROXY -u http_proxy -u HTTP_PROXY -u all_proxy -u ALL_PROXY node <verificador> ...; si el kit del pin no esta publicado, publicalo (o usa el espejo local) y vuelve a correr el verificador');
     } else {
       falla(`deno task check del plugin falla (código ${e.status ?? '?'})`, 'corre «deno task check» y corrige SOLO rutas de import; si el error no es de rutas, PARA con el error exacto');
     }

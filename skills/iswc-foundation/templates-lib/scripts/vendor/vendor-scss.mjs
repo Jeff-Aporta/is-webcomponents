@@ -16,6 +16,8 @@ const ARCHIVOS = {
   'src/styles/kit/_familias.scss': 'kit/_familias.scss',
   'src/styles/kit/_funciones.scss': 'kit/_funciones.scss',
   'src/styles/kit/_mixins.scss': 'kit/_mixins.scss',
+  // Los componentes de un dominio usan tambien '@use \'mixins\'' (los mixins de superficie, p. ej. 'papel').
+  'src/styles/_mixins.scss': 'mixins.scss',
   'src/core/diagram-kit.scss': 'diagram-kit.scss',
 };
 const sello = new Date().toISOString();

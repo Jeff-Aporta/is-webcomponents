@@ -65,66 +65,6 @@ export default {
     "behavior": "../../dist/previews/code/code.preview.min.js",
     "category": "code"
   },
-  "iswc-ag-grid": {
-    "json": "../../dist/previews/data/ag-grid.json",
-    "behavior": "../../dist/previews/data/ag-grid.preview.min.js",
-    "category": "data"
-  },
-  "iswc-data-grid": {
-    "json": "../../dist/previews/data/data-grid.json",
-    "behavior": "../../dist/previews/data/data-grid.preview.min.js",
-    "category": "data"
-  },
-  "iswc-gauge": {
-    "json": "../../dist/previews/data/gauge.json",
-    "behavior": "../../dist/previews/data/gauge.preview.min.js",
-    "category": "data-viz"
-  },
-  "iswc-kanban-card": {
-    "json": "../../dist/previews/data/kanban-card.json",
-    "category": "data"
-  },
-  "iswc-kanban-column": {
-    "json": "../../dist/previews/data/kanban-column.json",
-    "category": "data"
-  },
-  "iswc-kanban": {
-    "json": "../../dist/previews/data/kanban.json",
-    "category": "data"
-  },
-  "iswc-meta-list": {
-    "json": "../../dist/previews/data/meta-list.json",
-    "category": "data"
-  },
-  "iswc-pivot-table": {
-    "json": "../../dist/previews/data/pivot-table.json",
-    "behavior": "../../dist/previews/data/pivot-table.preview.min.js",
-    "category": "data"
-  },
-  "iswc-spreadsheet": {
-    "json": "../../dist/previews/data/spreadsheet.json",
-    "category": "data"
-  },
-  "iswc-stat-group": {
-    "json": "../../dist/previews/data/stat-group.json",
-    "category": "data"
-  },
-  "iswc-stat": {
-    "json": "../../dist/previews/data/stat.json",
-    "category": "data"
-  },
-  "iswc-trace-log": {
-    "json": "../../dist/previews/data/trace-log.json",
-    "category": "data"
-  },
-  "iswc-transfer-item": {
-    "json": "../../dist/previews/data/transfer-item.json",
-    "category": "data"
-  },
-  "iswc-transfer": {
-    "json": "../../dist/previews/data/transfer.json",
-    "category": "data"
-  },
   "iswc-badge": {
     "json": "../../dist/previews/feedback/badge.json",
     "category": "feedback"

@@ -16,14 +16,13 @@ const root = dirname(dirname(here));
    NO 'neutral'. Esto es por consistencia visual — neutral queda como
    opción para "informativo neutro" pero NO como el primer render que ve
    el usuario. Esta regla se aplica a todos los componentes con color:
-   button, tag, callout, toast-item, stat, badge. */
+   button, tag, callout, toast-item, badge. */
 
 const VARIANT_DEFAULTS = [
   { file: 'src/components/actions/button.ts', expected: 'brand' },
   { file: 'src/components/feedback/tag.ts', expected: 'brand' },
   { file: 'src/components/layout/callout.ts', expected: 'brand' },
   { file: 'src/components/feedback/toast-item.ts', expected: 'brand' },
-  { file: 'src/components/data/stat.ts', expected: 'brand' },
 ];
 
 test('Todos los componentes con color tienen default="brand" (no "neutral")', () => {

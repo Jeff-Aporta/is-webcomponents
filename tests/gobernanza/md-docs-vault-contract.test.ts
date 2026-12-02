@@ -54,7 +54,6 @@ for (const c of COMPONENTES) {
 /** Satélites del lector: los que monta la hoja y los que una app documental pone en la barra (`slot="actions"`). */
 const SATELITES = [
   { tag: 'iswc-figure', base: ['media', 'figure'], categoria: 'media' },
-  { tag: 'iswc-meta-list', base: ['data', 'meta-list'], categoria: 'data' },
   { tag: 'iswc-pager', base: ['navigation', 'pager'], categoria: 'navigation' },
   { tag: 'iswc-md-render', base: ['helpers', 'md-render'], categoria: 'helpers' },
   { tag: 'iswc-palette-selector', base: ['feedback', 'palette-selector'], categoria: 'feedback' },
@@ -88,7 +87,7 @@ test('vault: iswc-md-docs-vault: la hoja se compone con piezas del kit (índice,
   }
   // Las piezas se importan del kit (el bundle CDN las resuelve por el loader), no de copias locales.
   assert.doesNotMatch(lector, /from '\.\/lab\//, 'sin imports de docs/lab');
-  for (const ruta of ['./doc-layout.js', ...['navigation/doc-index.js', 'navigation/pager.js', 'media/figure.js', 'data/meta-list.js', 'helpers/md-render.js'].map((r) => `@jeff-aporta/iswc-base/components/${r}`)]) {
+  for (const ruta of ['./doc-layout.js', ...['navigation/doc-index.js', 'navigation/pager.js', 'media/figure.js', 'helpers/md-render.js'].map((r) => `@jeff-aporta/iswc-base/components/${r}`)]) {
     // Una pieza hoja puede ir en `static deps` (molde IswcElement: iswcLoader.ensure al conectar).
     const tag = `iswc-${ruta.split('/').pop()!.replace(/\.js$/, '')}`;
     const enDeps = new RegExp(`static (?:override )?deps = \\[[^\\]]*'${tag}'`).test(lector);

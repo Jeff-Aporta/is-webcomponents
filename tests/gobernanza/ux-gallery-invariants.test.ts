@@ -98,23 +98,6 @@ test('iswc-btn-ref / iswc-catalogo-gen behaviors asignan controller', () => {
   assert.match(catalog, /"iswc-catalogo-gen":\s*\{[^}]*"behavior":\s*"\.\.\/\.\.\/dist\/previews\/isp\/catalogo-gen\.preview\.min\.js"/);
 });
 
-test('iswc-ag-grid api facade no asume #api listo (getState/setRows)', () => {
-  const src = read('src/components/data/ag-grid.ts');
-  // Con anotación de retorno TS: `getState: (): GridState | null => self.#api?.getState() ?? null`.
-  assert.match(src, /getState:\s*\(\)(?::\s*[^=]+?)?\s*=>\s*self\.#api\?\.getState/);
-  assert.match(src, /#externalData/);
-  assert.match(src, /if\s*\(!self\.#api\)\s*return/);
-});
-
-test('iswc-data-grid page-size no usa .options nativo de iswc-select', () => {
-  const src = read('src/components/data/data-grid.ts');
-  assert.doesNotMatch(src, /#pageSizeSelect\.options/);
-  assert.match(src, /querySelectorAll(?:<[^>]+>)?\(['"]iswc-option, option['"]\)/);
-  const ui = read('src/components/data/utils/grid-ui.ts');
-  assert.doesNotMatch(ui, /iswc-select-option/);
-  assert.match(ui, /createElement\(['"]iswc-option['"]\)/);
-});
-
 test('iswc-speed-dial behavior garantiza #logTable o no querySelector-on-null', () => {
   const src = read('src/components/actions/utils/speed-dial.preview.ts');
   assert.match(src, /logTable/);

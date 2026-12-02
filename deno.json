@@ -4,6 +4,7 @@
   "compilerOptions": { "strict": true, "noImplicitOverride": true, "lib": ["dom", "dom.iterable", "esnext", "deno.ns"] },
   "unstable": ["sloppy-imports"],
   "imports": {
+  "@jeff-aporta/iswc-datos/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/iswc-datos@1fe02a7519138374e27b0c0bec63dc03ecd42eb9/dist/cdn/",
     "@jeff-aporta/iswc-base/": "./src/",
     "iswc:css": "./src/core/iswc-css-vacio.ts",
     "iswc:css/host-base": "./src/core/iswc-css-vacio.ts",
