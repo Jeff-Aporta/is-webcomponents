@@ -82,7 +82,7 @@ export function applyRectCost(g: CostGrid, x: number, y: number, w: number, h: n
     for (let c = c0; c <= c1; c++) {
       const i = r * g.cols + c;
       if (cost === COST_BLOCKED) g.cost[i] = COST_BLOCKED;
-      else if (add) g.cost[i] += cost;
+      else if (add) g.cost[i] = (g.cost[i] ?? 0) + cost;
       else g.cost[i] = cost;
     }
   }
