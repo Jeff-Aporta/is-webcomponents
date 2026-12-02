@@ -12,8 +12,8 @@
 // que el guardián vigila. Este helper resuelve un enlace a un fichero real del repo, sea
 // del formato que sea.
 
-import { readdirSync } from 'node:fs';
-import { basename, dirname, join, resolve } from 'node:path';
+import { readdirSync, statSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 
 /** Un enlace tal como sale del markdown, con su forma todavia sin resolver. */
 interface Enlace {
@@ -55,9 +55,11 @@ function relativa(abs: string, raiz: string): string | null {
  * (una URL, un ancla o un wikilink con solo el nombre).
  *
  * - Los enlaces markdown son relativos al fichero que los contiene.
- * - Los wikilinks son rutas del repo, y pueden venir con el prefijo del proyecto delante
- *   (`transversales/iswc-base/...`), que se quita. Un wikilink con solo el nombre
- *   (`[[playground]]`) no se puede resolver por ruta: lo resuelve el visor de docs.
+ * - Los wikilinks son rutas del repo. Pueden venir con el prefijo del proyecto delante
+ *   (`transversales/iswc-base/...`): se busca la parte de la ruta que exista en el repo,
+ *   de modo que el destino no depende de como se llame la carpeta del repo (un worktree
+ *   se llama distinto que el repo). Un wikilink con solo el nombre (`[[playground]]`) no
+ *   se puede resolver por ruta: lo resuelve el visor de docs.
  */
 export function normaliza(
   destino: string,
@@ -70,16 +72,34 @@ export function normaliza(
   if (!d) return null;
   if (forma === 'markdown') {
     // Relativo al fichero que contiene el enlace (o a la raiz del repo si es absoluto).
-    if (d.startsWith('/')) return relativa(resolve(raiz, d.slice(1)), raiz);
-    return relativa(resolve(dirname(desde), d), raiz);
+    const abs = d.startsWith('/') ? resolve(raiz, d.slice(1)) : resolve(dirname(desde), d);
+    return relativa(abs, raiz);
   }
   // Wikilink: ruta del repo, con el prefijo del proyecto delante si viene.
-  const marca = `${basename(raiz)}/`;
-  const i = d.lastIndexOf(marca);
-  if (i >= 0) d = d.slice(i + marca.length);
   if (!d.includes('/')) return null; // wikilink corto: se busca por nombre (ver `enlazaA`).
   if (d.startsWith('/')) d = d.slice(1);
-  return relativa(resolve(raiz, d), raiz);
+  const partes = d.split('/');
+  for (let i = 0; i < partes.length; i++) {
+    const abs = resolve(raiz, partes.slice(i).join('/'));
+    if (!existeEn(abs)) continue;
+    return relativa(abs, raiz);
+  }
+  return null;
+}
+
+/** ¿La ruta existe como fichero o como carpeta (con o sin `.md`)? */
+function existeEn(abs: string): boolean {
+  try {
+    if (statSync(abs).isFile()) return true;
+    if (statSync(abs).isDirectory()) return true;
+  } catch {
+    // sigue
+  }
+  try {
+    return statSync(`${abs}.md`).isFile();
+  } catch {
+    return false;
+  }
 }
 
 /**
