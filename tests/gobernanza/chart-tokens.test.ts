@@ -84,10 +84,9 @@ function archivosGuardados(): string[] {
   const de = (dir: string): string[] => readdirSync(join(ROOT, dir))
     .filter((f) => /\.(ts|scss)$/.test(f) && !/\.preview\.ts$/.test(f))
     .map((f) => `${dir}/${f}`);
+  // Los ficheros de las graficas (charts/, data-viz/) viven en la LIB iswc-diagrams: alli se vigilan.
+  // Aqui quedan los del nucleo que las graficas usan.
   return [
-    ...de('src/components/charts'),
-    ...de('src/components/charts/utils'),
-    ...de('src/components/data-viz'),
     'src/core/diagram-kit.scss',
     'src/core/svg-chart-engine.ts',
   ];

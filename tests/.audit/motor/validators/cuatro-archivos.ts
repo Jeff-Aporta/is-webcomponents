@@ -20,6 +20,7 @@ import { z } from 'zod';
 export const ZFichaManifest = z.object({
   tag: z.string(),
   category: z.string(),
+  /** Ruta del módulo: vacia en un componente de PLUGIN (sus ficheros estan en su repo). */
   script: z.string(),
   page: z.string(),
 });
@@ -75,6 +76,17 @@ export function leerManifest(raiz: string): FichaManifest[] {
     return ZFichaManifest.parse({ tag: m[1], category: campo('category'), script: campo('script'), page: campo('page') });
   });
 }
+
+/**
+ * Componentes de un PLUGIN (una LIB del ecosistema): sus ficheros NO estan en el kit (viven en su repo), asi que
+ * esta auditoria no los mira. Se sacan del manifest por la marca `plugin`.
+ */
+export function esDePlugin(raiz: string, tag: string): boolean {
+  const fuente = readFileSync(join(raiz, 'src', 'manifest.ts'), 'utf8');
+  const entrada = [...fuente.matchAll(/^\s*\{ tag: '([^']+)'([^\n]*)$/gm)].find((m) => m[1] === tag);
+  return Boolean(entrada && /plugin: \{/.test(entrada[2] ?? ''));
+}
+
 
 const recorrer = (dir: string, salida: string[] = []): string[] => {
   for (const nombre of readdirSync(dir)) {
@@ -157,7 +169,9 @@ export function validarFicha(raiz: string, ficha: FichaManifest): Fallo[] {
 export function auditarCuatroArchivos(raiz: string): Fallo[] {
   const fichas = leerManifest(raiz);
   const publicos = new Set(fichas.map((f) => f.tag));
-  const fallos = fichas.flatMap((f) => validarFicha(raiz, f));
+  // Los componentes de un PLUGIN no se auditan aqui: sus ficheros estan en el repo del plugin.
+  const delKit = fichas.filter((f) => !esDePlugin(raiz, f.tag));
+  const fallos = delKit.flatMap((f) => validarFicha(raiz, f));
   for (const tag of tagsRegistrados(raiz)) {
     if (!publicos.has(tag) && !INTERNOS.has(tag)) fallos.push({ tag, archivo: 'src/manifest.ts', mensaje: 'registrado y fuera del manifest' });
   }

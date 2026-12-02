@@ -190,8 +190,9 @@ const categoryOrder: string[] = Object.keys(categoryMeta);
   shellNav.appendChild(btn);
 }
 
-const navItems = components.filter((c): c is ComponentManifestItem & { page: string } =>
-  !navSkip.has(c.tag) && Boolean(c.page),
+// Un componente de PLUGIN no tiene ficha en el kit (vive en su repo): sale en el nav con su insignia y su enlace.
+const navItems = components.filter((c): c is ComponentManifestItem & { page?: string } =>
+  !navSkip.has(c.tag) && (Boolean(c.page) || Boolean(c.plugin)),
 );
 const byCategory = new Map<string, ComponentManifestItem[]>();
 for (const c of navItems) {
