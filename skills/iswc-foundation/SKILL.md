@@ -63,6 +63,7 @@ pin. Opciones: `--prefijo`, `--titulo`, `--puerto`, `--sha`, `--repo`. Detalle: 
 | 17 | **Tipografía**: la app define su fuente en `:root` (`--iswc-font-sans`), NUNCA dentro de `[data-palette="..."]` (la fuente no es una paleta: al cambiar de paleta el token caía, `font-family` quedaba inválido y la página salía en la serif por defecto del navegador). Pila recomendada: cuerpo `Inter` (UI), títulos `Plus Jakarta Sans`; la cola es el token del kit `var(--iswc-sans)`. Todo `font-family` se escribe `var(--iswc-font-sans, <pila>)`: una serif como resultado es un fallo. La webfont se carga sin bloquear (`preload` + `onload` + `display=swap`), nunca con `rel=stylesheet` plano |
 | 18 | **SPA de verdad**: rutas reales sin `#/`, `pushState` + evento propio, `popstate`, enlaces profundos por `404.html` + `sessionStorage`, y una prueba que demuestre que navegar NO recarga (contador en `window`). Las páginas legales y las demos van FUERA del layout (páginas sueltas). Detalle: [[15-spa-y-paginas-sueltas|15]] |
 | 19 | **La demo se arma con los componentes COMPARTIDOS del kit**: el shell `<iswc-doc-demo>` + la galería del kit (`montarDemoCompartida` / `montarGaleria`) + el catálogo de la app (`view/demo/manifest.json`). Igual que la del kit (`iswc-base/index.html`): mismos componentes, misma estructura, mismo layout, misma navegación; **solo cambia el catálogo**. Nada de UI propia (nav, layout o playground reimplementados). Lo verifica el guardián `W-DEMO-01..04` (`src/vendor/iswc-base/tools/demo-compartida.ts`). Detalle: [[17-demo-compartida|17]] |
+| 20 | **El gate sabe lanzar al agente que lo arregla**: `deno task test:all` (y sus variantes) aceptan `--trigger`. Si sale rojo, se escribe el contexto (`.tmp/trigger-tests.md`) y se llama a `dsh-trigger <repo> --origen test-all --huella tests-<app>-<sha8>`; si sale verde, se marca el último verde (`.tmp/ultimo-verde.json`). **Paso 0 obligatorio del agente: el triaje de refactor** ([[transversales/iswc-base/skills/iswc-foundation/TRIAJE-REFACTOR|TRIAJE-REFACTOR.md]]): más del 40 % de rojos **y** renombres/movidos de módulos públicos o más de 30 archivos de `src/` tocados = refactor masivo → protocolo de borrado. Detalle: [[19-triggers-testall|19]] |
 
 ## 3. Mapa de referencias
 
@@ -92,6 +93,7 @@ pin. Opciones: `--prefijo`, `--titulo`, `--puerto`, `--sha`, `--repo`. Detalle: 
 | La demo de una app con el armazón compartido del kit (qué importa, qué manifest, `view/demo/`, ejemplo copiable) | [[17-demo-compartida|17-demo-compartida.md]] |
 | Patrones de producto de una app real (adjuntos pendientes, cita, hover, presentador, splits, grupos, notificaciones) | [[16-patrones-de-producto|16-patrones-de-producto.md]] |
 | Tipografía (fuente, pila, cómo se carga) | [[04-estilos|04-estilos.md]] |
+| Triggers del gate (`test:all --trigger`), la plantilla del contexto y el triaje de refactor | [[19-triggers-testall|19-triggers-testall.md]] · [[transversales/iswc-base/skills/iswc-foundation/TRIAJE-REFACTOR|TRIAJE-REFACTOR.md]] |
 
 ## 4. Flujo de trabajo de un agente en una app ISWC
 

@@ -22,6 +22,7 @@ deno task dev                # build en vigilancia
 deno task serve              # http://127.0.0.1:__PUERTO__/
 deno task check              # typecheck
 deno task test:all           # build → check → pin → test:health → test:e2e (cooldown x600)
+deno task test:all --trigger # como el anterior; si sale rojo escribe el contexto y llama a dsh-trigger
 deno task pin                # inventario de pines (un SHA, sin refs mutables)
 deno task pin --nuevo=<sha40|ultimo> && deno task vendor:ISWC   # subir el kit
 deno task sync:entregable    # solo si existe el par _entregable: gate en verde → copia
@@ -44,6 +45,7 @@ deno task sync:entregable    # solo si existe el par _entregable: gate en verde 
 10. Íconos: `<iswc-icon icon="set:nombre">` con el id literal; viven en `assets/` (no se piden a mano a la
    API). Un id armado en ejecución va en `extra` de `assets/dl.js`. Detalle: `10-iconos.md` del estándar.
 11. Hecho = `deno task test:all` en verde.
+12. **Si el gate sale rojo y hay que corregirlo**: primero el triaje de refactor (`specs/TRIAJE-REFACTOR.md`): más del 40 % de rojos **y** (renombres/movidos de módulos públicos **o** más de 30 archivos de `src/` tocados) = refactor masivo → protocolo de borrado; si no, corregir el código o el test sin bajar la cobertura. Nunca se salta, desactiva ni pone en cuarentena una prueba.
 
 ## Layout
 

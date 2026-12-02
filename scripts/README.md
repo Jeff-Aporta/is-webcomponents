@@ -37,6 +37,17 @@ cubre» de cada `SKILL.md`: **no se escribe a mano**. Ver `specs/ecosistema/spec
 - `lab-componente.mjs` — monta un componente del kit en otro proyecto para verlo aislado
   (`deno task lab src/components/helpers/md-render.ts <carpeta>`).
 
+## El gate y sus triggers
+
+- `triggers/test-all.mjs` — el gate del kit (`deno task test:all` y sus variantes): los mismos pasos
+  que la antigua cadena `deno task typecheck && deno task test && deno task audit`, y con `--trigger`
+  escribe el contexto del agente (`.tmp/trigger-tests.md`) y llama a `dsh-trigger` cuando sale rojo.
+  Las piezas compartidas con las apps viven en
+  `skills/iswc-foundation/templates/scripts/gate/` (la plantilla `plantillaTestsDsh`, el umbral del
+  triaje `triaje-refactor.ts` y el IO `trigger-dsh.mjs`).
+  Detalle: `skills/iswc-foundation/TRIAJE-REFACTOR.md` y
+  `skills/iswc-foundation/references/19-triggers-testall.md`.
+
 ## Medir y servir
 
 - `medir-carga.mjs` — la cascada de carga de una pagina en Edge headless (`deno task medir`).

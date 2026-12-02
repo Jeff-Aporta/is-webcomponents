@@ -71,6 +71,7 @@ deno task bundle             # bundles de los scripts online
 deno task typecheck          # tsc --noEmit (baseline en deno.json)
 deno task test               # guardianes (runner tests/.audit/run.ts)
 deno task test:all           # typecheck + test + audit  <-- el gate
+deno task test:all --trigger # el gate; si sale rojo escribe el contexto y llama a dsh-trigger
 deno task audit              # auditor del repo (JSON)
 deno task icons              # baja a assets/iconify/ los iconos que el codigo usa
 deno task indice             # regenera INDICE.md

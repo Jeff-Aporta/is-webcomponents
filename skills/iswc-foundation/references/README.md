@@ -29,5 +29,6 @@ apunta aquí con `// @doc <URL jsDelivr por SHA>`.
 | [[15-spa-y-paginas-sueltas|15-spa-y-paginas-sueltas.md]] | SPA de verdad, páginas sueltas (legal y demos), loader/plugin y retención de datos |
 | [[16-patrones-de-producto|16-patrones-de-producto.md]] | Patrones de producto que salieron de una app real (adjuntos pendientes, cita, hover, presentador, splits, grupos, notificaciones) |
 | [[17-demo-compartida|17-demo-compartida.md]] | La demo de una app con el armazón compartido de iswc-base: qué importa, qué manifest, `view/demo/`, ejemplo mínimo copiable y guardián `W-DEMO-01..04` |
+| [[19-triggers-testall|19-triggers-testall.md]] | Triggers del gate: `test:all --trigger`, la plantilla del contexto (`plantillaTestsDsh`) y el triaje de refactor (el paso 0 del agente) |
 
 Índice de lo vendorizable: `src/vendor-distributions/README.md` (publicado en `dist/cdn/vendor-distributions/README.md`).

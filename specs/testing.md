@@ -32,6 +32,9 @@ deno task test:e2e          # necesita serve-demos.mjs corriendo
 # Gate completo (lo que el workflow corre)
 deno task test:all          # typecheck + test + audit
 deno task test:all:e2e      # test:all + test:e2e
+
+# Con trigger: si el gate sale rojo, escribe el contexto y llama a dsh-trigger
+deno task test:all --trigger
 ```
 
 `sloppy-imports` en `deno.json` resuelve imports `.js` → `.ts` sin build pipeline.
@@ -177,6 +180,30 @@ El motivo queda escrito en el reporte (`.tmp/tests-reporte.json`, campo `saltada
 así que la salta nunca se confunde con una prueba verde: es visible en la salida
 del gate.
 
+## S-T9 Triggers del gate (`--trigger`)
+
+`deno task test:all` y sus variantes (`test:all:e2e`, `test:all:demos`, `test:all:full`) aceptan
+`--trigger` (plan maestro «PLAN-TRIGGERS-AGENTES» §3.3):
+
+- **Verde** → se actualiza la marca del último verde (`.tmp/ultimo-verde.json`: SHA, rama y fecha).
+- **Rojo** → se escribe el contexto del agente (`.tmp/trigger-tests.md`) y se llama a
+  `dsh-trigger <repo> --origen test-all --huella tests-<app>-<sha8>` con el contexto por stdin.
+
+Sin `--trigger` el gate se comporta **igual que antes**: no escribe nada ni lanza nada.
+
+El contexto lo arma `plantillaTestsDsh(ctx)`
+(`skills/iswc-foundation/templates/scripts/gate/plantilla-tests-dsh.ts`): una **función pura** (la app
+la personaliza) que lleva app, repo, rama y SHA; los tests rojos **con su salida**; los archivos de
+spec y de test; los últimos commits; y el diff resumido desde el último verde.
+
+El **paso 0 del agente** es el triaje de refactor (`skills/iswc-foundation/TRIAJE-REFACTOR.md`): es
+refactor masivo si los rojos son **más del 40 %** del total **y** hay renombres o movidos de módulos
+públicos **o** más de **30** archivos de `src/` tocados; si es refactor, protocolo de borrado; si no,
+corregir el código o el test sin bajar la cobertura. El umbral, como **función pura**, está en
+`triaje-refactor.ts` (`esRefactorMasivo`): un fallo aislado no es refactor masivo.
+
+Guardián: [`tests/gobernanza/trigger-test-all.test.ts`](../tests/gobernanza/trigger-test-all.test.ts).
+
 ## Contratos
 
 | Pieza | Contrato |
@@ -187,6 +214,7 @@ del gate.
 | Meta SDD | `tests/gobernanza/specs-sdd.test.ts` |
 | Carta | `tests/gobernanza/llm-contract.test.ts` |
 | Auditor motor | `tests/.audit/motor/` |
+| Trigger del gate | `tests/gobernanza/trigger-test-all.test.ts` |
 
 ## Aceptación
 

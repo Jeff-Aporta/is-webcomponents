@@ -44,9 +44,11 @@ export function huella(raiz, entradas) {
 }
 
 /**
- * `crearGate({ raiz, log, err })` -> `paso({ id, label, cmd, args, env, entradas, cooldown })`.
+ * `crearGate({ raiz, log, err })` -> `paso({ id, label, cmd, args, env, entradas, cooldown, capturar })`.
  * Devuelve el exit code del paso (0 si verde o si se salto por cooldown).
  * `cooldown: false` para pasos que ya aplican cooldown por dentro (runners de tests).
+ * `capturar: true` ademas guarda la salida del paso en `paso.ultimaSalida` y en
+ * `.tmp/gate-<id>.log` (lo usa el trigger del gate: `deno task test:all --trigger`).
  */
 export function crearGate({ raiz, log, err }) {
   const cd = testCooldownFromEnv();
@@ -54,7 +56,7 @@ export function crearGate({ raiz, log, err }) {
   const leer = () => { try { return JSON.parse(readFileSync(rutaHuellas, "utf8")); } catch { return {}; } };
   const guardar = (o) => { mkdirSync(dirname(rutaHuellas), { recursive: true }); writeFileSync(rutaHuellas, JSON.stringify(o, null, 2) + "\n", "utf8"); };
 
-  return function paso({ id, label, cmd, args, env = {}, entradas, cooldown = true }) {
+  const paso = function ({ id, label, cmd, args, env = {}, entradas, cooldown = true, capturar = false }) {
     const clave = `gate::${id}`;
     const h = entradas ? huella(raiz, entradas) : "";
     if (cooldown) {
@@ -62,13 +64,28 @@ export function crearGate({ raiz, log, err }) {
       const huellaOk = (leer()[id] ?? "") === h;
       if (c.skip && huellaOk) {
         log(`STEP ${label}: SKIP por cooldown (verde hace poco; vuelve a correr en ${formatMs(c.remainingMs)})`);
+        paso.ultimaSalida = "";
         return 0;
       }
       if (c.skip && !huellaOk) log(`STEP ${label}: sus entradas cambiaron desde el ultimo verde; corre aunque este en cooldown`);
     }
     log(`STEP ${label}: ${cmd} ${args.join(" ")}`);
     const t0 = Date.now();
-    const r = spawnSync(cmd, args, { cwd: raiz, env: { ...process.env, ...env }, stdio: "inherit", shell: process.platform === "win32" });
+    const r = spawnSync(cmd, args, {
+      cwd: raiz,
+      env: { ...process.env, ...env },
+      stdio: capturar ? ["inherit", "pipe", "pipe"] : "inherit",
+      encoding: capturar ? "utf8" : undefined,
+      shell: process.platform === "win32",
+    });
+    const salida = `${r.stdout ?? ""}${r.stderr ?? ""}`;
+    if (capturar) {
+      if (r.stdout) process.stdout.write(r.stdout);
+      if (r.stderr) process.stderr.write(r.stderr);
+      mkdirSync(join(raiz, ".tmp"), { recursive: true });
+      writeFileSync(join(raiz, ".tmp", `gate-${id}.log`), salida, "utf8");
+    }
+    paso.ultimaSalida = capturar ? salida : "";
     const ms = Date.now() - t0;
     const code = r.status ?? 1;
     if (cooldown) {
@@ -79,4 +96,6 @@ export function crearGate({ raiz, log, err }) {
     else err(`STEP ${label} FALLO rc=${code} (${ms}ms)`);
     return code;
   };
+  paso.ultimaSalida = "";
+  return paso;
 }
