@@ -242,9 +242,10 @@ for (const key of categoryOrder) {
     tag.textContent = component.plugin ? 'Plugin' : `<${component.tag}>`;
     item.append(title, tag);
     if (component.plugin) {
-      item.href = component.plugin.url ?? `https://github.com/${component.plugin.repo}`;
-      item.target = '_blank';
-      item.rel = 'noopener noreferrer';
+      const enlace = item as HTMLAnchorElement;
+      enlace.href = component.plugin.url ?? `https://github.com/${component.plugin.repo}`;
+      enlace.target = '_blank';
+      enlace.rel = 'noopener noreferrer';
     } else {
       item.addEventListener('click', () => selectComponent(component.tag));
     }
