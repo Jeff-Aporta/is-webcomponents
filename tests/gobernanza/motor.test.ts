@@ -53,8 +53,10 @@ test('catalog: enumera componentes del manifest + catalog + pages', () => {
 test('catalog: incluye los is-* de cada categoría', () => {
   const cats = enumerarCatalogo(RAIZ);
   const tags = new Set(cats.map((c) => c.tag));
+  // `iswc-bar-chart` e `iswc-line-chart` viven en la LIB iswc-diagrams (protocolo 17): el catalogo del
+  // nucleo no los tiene (sus fichas estan en el repo del plugin).
   for (const esperado of [
-    'iswc-button', 'iswc-button-group', 'iswc-bar-chart', 'iswc-line-chart',
+    'iswc-button', 'iswc-button-group',
     'iswc-tree-view', 'iswc-format-bytes', 'iswc-icon',
   ]) {
     assert.ok(tags.has(esperado), `catálogo debe incluir ${esperado}`);

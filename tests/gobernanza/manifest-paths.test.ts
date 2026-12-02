@@ -55,18 +55,18 @@ test('gobernanza/manifest-paths', async () => {
       failures.push(`falta category en ${item.tag}`);
       continue;
     }
-    if (!item.script) {
-      failures.push(`falta script en ${item.tag}`);
-      continue;
-    }
-
     // Un componente con la marca «Plugin» vive en OTRO repo (una LIB del ecosistema): sus ficheros no están
     // en el kit, así que no hay rutas locales que validar. La galería lo marca y lleva a su repo.
     if (item.plugin) {
       if (!item.plugin.repo) failures.push(`${item.tag}: plugin sin repo`);
       if (seenTags.has(item.tag)) failures.push(`tag duplicado en manifest: ${item.tag} (plugin)`);
-      else seenTags.set(item.tag, item.script);
+      else seenTags.set(item.tag, item.script ?? '');
       ok++;
+      continue;
+    }
+
+    if (!item.script) {
+      failures.push(`falta script en ${item.tag}`);
       continue;
     }
 
