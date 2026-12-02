@@ -52,13 +52,14 @@ Después de CADA paso: `node <ruta de esta skill>/verificar-plugins.mjs --paso N
 
 ## Antes de empezar, escribe tu to-do con ESTOS 8 pasos (uno por tarea)
 1. Crear el repo con la plantilla (`create-iswc-lib`, o `create-iswc-app` si aún no existe). Nunca a mano.
-2. Mover los componentes (los 4 archivos de cada uno) y borrarlos de iswc-base con `git rm -r`.
+2. Mover los componentes (los 4 archivos de cada uno) a `src/js/components/<prefijo>/<dominio>/` y borrarlos de iswc-base con `git rm -r`.
 3. Ajustar las rutas de import (solo texto).
-4. Registrar los tags en `kit-tags.ts` del plugin.
+4. Registrar los tags en `kit-tags.ts` del plugin (`APP_TAGS` + `RUTAS`) y en `plugin.registra` (los que no llevan su prefijo).
 5. Demo y galería (copiar `iswc-diagrams/index.html`, manifest con todos los componentes).
 6. Publicar: commit, `gh repo create … --public --push`, GitHub Pages; anotar el SHA.
 7. **iswc-base consume el plugin por el loader**: la entrada en `scripts/plugins.json` del kit (con `sha` y `tags`; es el
-   registro que publica `dist/cdn/plugins.json` y usa el loader), la marca «Plugin» en `src/manifest.ts`, `INDICE.md` y el catálogo.
+   registro que publica `dist/cdn/plugins.json` y usa el loader), la marca «Plugin» en `src/manifest.ts` (+ su schema),
+   `INDICE.md` y el catálogo (`skills/iswc-base/catalog.md`: cada componente movido, con enlace a su `.md` en el repo del plugin).
 8. Buscar consumidores y escribir el informe con el formato fijo.
 
 ## La sección 2 del protocolo YA ESTÁ HECHA (1-dic-2026): no la repitas
@@ -88,10 +89,14 @@ kit** (`dist/cdn/plugins.json`, que sale de `scripts/plugins.json`), carga ese p
 | `iswc-datos` | `data/` | iswc-base, iswc-diagrams |
 | `iswc-medios` | `media/` (menos `icon*`), `files/`, `overlays/pdf-viewer*` | iswc-base |
 
-**Bloqueo conocido (1-dic-2026):** `construirApp` (`src/cdn/build/construir-app.ts`) solo publica tags que empiezan por el
-prefijo del plugin (`if (!t.startsWith(\`${opts.prefijo}-\`)) throw …`). Los plugins del ecosistema publican tags `iswc-*`
-con prefijo `iswdt-`/`iswm-`: hay que permitir que el plugin declare sus tags (los mismos que van en `registra`) y relajar
-ese check. `loadPlugin` ya lo soporta (`registra`); el conversor, todavía no.
+**Un plugin publica tags que NO llevan su prefijo (RESUELTO, 2-dic-2026):** los plugins del ecosistema publican tags
+`iswc-*` (el kit no renombra tags) con su propio prefijo (`iswd-`, `iswdt-`…). El build lo acepta si la app declara esos
+tags en `plugin.registra` (`src/utils/build.ts`): `registra: ['iswc-chart', …]`. El manifiesto los publica en `registra` y
+el REGISTRO del kit (`scripts/plugins.json`) lista **los mismos tags** en su entrada: si no, `loadPlugin` falla con
+«no registró <tag>».
+
+> **El verificador mira la carpeta real de una LIB:** `src/js/components/<prefijo>/<dominio>/` (el prefijo lo saca del
+> `PREFIJO` de `kit-tags.ts` del plugin). Si el plugin no usa esa carpeta, el verificador dice que faltan los componentes.
 
 ## Comandos de verificación que vas a usar
 - `deno task check` → tipos sin errores.
@@ -102,6 +107,21 @@ ese check. `loadPlugin` ya lo soporta (`registra`); el conversor, todavía no.
 ## Al terminar
 Marca TODAS las tareas del to-do como hechas (o explica por qué una no se hizo) y entrega el informe con el formato fijo
 de la sección 4 del protocolo.
+
+## Lo que el NÚCLEO hay que ajustar cuando un dominio sale (no se te olvida)
+Sacar un dominio del kit **no es solo borrar la carpeta**: el núcleo tiene fichas, catálogos y guardianes que dan por
+hecho que ese dominio está aquí. La lista exacta de lo que hay que tocar (manifest, app, `manifest.js` de la raíz, el
+barril `src/components/index.ts`, el catálogo de previews, la SKILL, las specs y **los guardianes que hay que enseñar a
+reconocer los plugins**) está en el protocolo 17, §3.1.
+
+> **Los tests del componente movido se BORRAN del kit** (prueban componentes que ya no son del núcleo) y se **siembran
+> mínimos en la LIB** (al QUÉ, no al CÓMO). El guardián de estilo de las gráficas (`chart-tokens`) también se va con ellas.
+
+## Si el kit del pin todavía NO está publicado (o no hay red)
+La LIB se construye contra un **espejo local** del kit (el árbol local en vez de jsDelivr). El runbook del perfil
+`dsh-iswc` (`runbooks/migrar-dominio-a-plugin.md`) trae el script: `scripts/migrar-dominio-a-plugin/espejo-local.mjs`.
+Reglas: el alias `@jeff-aporta/iswc-base/` **no se toca** (sigue siendo la URL del CDN), el `dist/` publicado **no puede
+llevar ninguna ruta `file://`**, y el grafo de módulos (`deps.json` + `deps/<cat>.json`) hay que unirlo a mano.
 
 <!-- eco:inicio -->
 ## Los md que cubre esta skill

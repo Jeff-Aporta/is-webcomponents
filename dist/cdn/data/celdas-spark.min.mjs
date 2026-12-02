@@ -9,4 +9,4 @@
  * cdn-install: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/is-cdn-install/SKILL.md
  * blob: https://github.com/Jeff-Aporta/is-webcomponents/blob/main/src/components/data/celdas-spark.js
  */
-import{a,b,c}from"../_chunks/chunk-NDUDUELQ.mjs";import"../_chunks/chunk-5R5VY55M.mjs";import"../_chunks/chunk-FKA7RWJD.mjs";import"../_chunks/chunk-CMZVHIC2.mjs";export{c as htmlSparkline,a as normalizarSerie,b as resumenSerie};
+import{a,b,c}from"../_chunks/chunk-NZSOZ52Q.mjs";import"../_chunks/chunk-SDBQYURR.mjs";import"../_chunks/chunk-5R5VY55M.mjs";import"../_chunks/chunk-CMZVHIC2.mjs";export{c as htmlSparkline,a as normalizarSerie,b as resumenSerie};

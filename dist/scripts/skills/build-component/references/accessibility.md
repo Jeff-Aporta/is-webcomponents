@@ -1,10 +1,16 @@
+---
+title: Accesibilidad
+tags: [iswc-base, skills]
+aliases: [accessibility]
+---
+
 <!-- @vendor 2026-10-14T14:46:42.343Z Jeff-Aporta/is-webcomponents@main skills/build-component/references/accessibility.md -->
 # Accesibilidad
 
 Cómo hacer que un componente del kit sea accesible: semántica,
 teclado, foco, ARIA, focus management, contraste. Esta guía aplica a
 todo `iswc-*` y se complementa con
-[`specs/lessons.md`](../../../specs/lessons.md)
+[[lessons|specs/lessons.md]]
 (reglas duras) y la sección "Accesibilidad" del `.md` del componente.
 
 ## 1. Semántica primero
@@ -187,7 +193,7 @@ onAttributeChanged(name: string) {
 ## 5. Form-associated
 
 Si el componente es form-associated (extiende `IswcFormControl`, ver
-[`lifecycle.md`](lifecycle.md)):
+[[lifecycle|lifecycle.md]]):
 
 - `name` y `value` deben funcionar como en un `<input>` nativo.
 - `disabled` y `readonly` se respetan.

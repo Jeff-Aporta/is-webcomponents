@@ -1,3 +1,9 @@
+---
+title: 13 — create-iswc-app en detalle
+tags: [iswc-base, skills]
+aliases: [crear-app]
+---
+
 <!-- @vendor 2026-10-13T15:02:33.985Z Jeff-Aporta/is-webcomponents@main skills/iswc-foundation/references/13-crear-app.md -->
 # 13 — `create-iswc-app` en detalle
 
@@ -26,7 +32,7 @@ de la misma versión, así la app nace con vendor = pin.
   eventos, dominio en `utils/`).
 - Galería `view/demo/` — la **compartida del kit** (`<iswc-doc-demo>` + `montarDemoCompartida`), con el
   catálogo de la app validado con Zod (manifest validado con Zod), vista aislada y demo de vista.
-  Detalle: [17-demo-compartida.md](17-demo-compartida.md).
+  Detalle: [[17-demo-compartida|17-demo-compartida.md]].
 - Build con `?v=<hash>`, registrador, `boot.js`, `app.css`.
 - Gate (`test:all`), e2e con Stagehand listo, sync a entregable, protocolo de pines.
 - Specs sembradas: `specs/{README,FOUNDATION,W2H,especificar-what}.md`, `specs/foundation/{10,20,70}`

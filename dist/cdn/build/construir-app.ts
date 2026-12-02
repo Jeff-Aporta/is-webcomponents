@@ -355,8 +355,11 @@ export async function construirApp(opts: ConstruirAppOpts): Promise<InformeBuild
     const pluginTags: Record<string, string> = {};
     const pluginDeps: Record<string, string[]> = {};
     const chunksPlugin = new Set<string>();
+    // Tags que la app publica y NO empiezan por su prefijo (los del ecosistema: `iswc-*`, que el kit no renombra).
+    // Los declara la app (`plugin.registra`): sin esta lista, un tag ajeno al prefijo es un error del build.
+    const declarados = new Set(opts.plugin.registra ?? []);
     for (const t of Object.keys(pubTag).sort()) {
-      if (!t.startsWith(`${opts.prefijo}-`)) throw new Error(`construirApp: plugin ${opts.plugin.app}: el tag ${t} no empieza por ${opts.prefijo}-`);
+      if (!t.startsWith(`${opts.prefijo}-`) && !declarados.has(t)) throw new Error(`construirApp: plugin ${opts.plugin.app}: el tag ${t} no empieza por ${opts.prefijo}- (ni está en «registra»)`);
       pluginTags[t] = conV(pubTag[t]!);
       const chunksDe = deps.tags[t]!.filter((m) => esChunk(m));
       // El cierre se declara SIEMPRE (vacío si el tag no tiene chunks): quien carga el plugin sabe de antemano qué
@@ -392,6 +395,7 @@ export async function construirApp(opts: ConstruirAppOpts): Promise<InformeBuild
       ...(opts.plugin.titulo ? { titulo: opts.plugin.titulo } : {}), ...(opts.plugin.version ? { version: opts.plugin.version } : {}),
       loader: registrador, kit: { repo: opts.repo ?? REPO_KIT, sha: pin },
       tags: pluginTags, deps: pluginDeps,
+      ...(declarados.size ? { registra: [...declarados].sort() } : {}),
       ...(chunksPlugin.size ? { chunks: [...chunksPlugin].sort() } : {}),
       hashes: pluginHashes,
       ...(paletas.length ? { paletas } : {}), ...(herramientas.length ? { herramientas } : {}),

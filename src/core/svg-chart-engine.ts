@@ -50,23 +50,29 @@ export function niceTicks(min: number, max: number, count = 5) {
 }
 
 function stepPath(points: Array<{ x: number; y: number }>) {
-  let d = `M${points[0].x},${points[0].y}`;
+  const primero = points[0];
+  if (!primero) return '';
+  let d = `M${primero.x},${primero.y}`;
   for (let i = 1; i < points.length; i++) {
     const prev = points[i - 1];
     const cur = points[i];
+    if (!prev || !cur) continue;
     d += ` L${cur.x},${prev.y} L${cur.x},${cur.y}`;
   }
   return d;
 }
 
 function catmullRomPath(points: Array<{ x: number; y: number }>, alpha: number = 0.5) {
-  let d = `M${points[0].x},${points[0].y}`;
+  const primero = points[0];
+  if (!primero) return '';
+  let d = `M${primero.x},${primero.y}`;
   const n = points.length;
   for (let i = 0; i < n - 1; i++) {
-    const p0 = points[i - 1] || points[i];
+    const p0 = points[i - 1] ?? points[i];
     const p1 = points[i];
     const p2 = points[i + 1];
-    const p3 = points[i + 2] || p2;
+    const p3 = points[i + 2] ?? p2;
+    if (!p0 || !p1 || !p2 || !p3) continue;
     const cp1x = p1.x + ((p2.x - p0.x) / 6) * alpha * 2;
     const cp1y = p1.y + ((p2.y - p0.y) / 6) * alpha * 2;
     const cp2x = p2.x - ((p3.x - p1.x) / 6) * alpha * 2;
@@ -78,7 +84,10 @@ function catmullRomPath(points: Array<{ x: number; y: number }>, alpha: number =
 
 export function pathLine(points: Array<{ x: number; y: number }>, { curve = 'linear' }: { curve?: 'linear' | 'natural' | 'step' } = {}): string {
   if (!points.length) return '';
-  if (points.length === 1) return `M${points[0].x},${points[0].y}`;
+  if (points.length === 1) {
+    const solo = points[0];
+    return solo ? `M${solo.x},${solo.y}` : '';
+  }
   if (curve === 'natural') return catmullRomPath(points);
   if (curve === 'step') return stepPath(points);
   return points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x},${p.y}`).join(' ');
@@ -89,6 +98,7 @@ export function pathArea(points: Array<{ x: number; y: number }>, baselineY: str
   const line = pathLine(points, opts);
   const last = points[points.length - 1];
   const first = points[0];
+  if (!last || !first) return line;
   return `${line} L${last.x},${baselineY} L${first.x},${baselineY} Z`;
 }
 

@@ -1,3 +1,9 @@
+---
+title: "17 — La demo de una app: el armazón compartido de iswc-base"
+tags: [iswc-base, skills]
+aliases: [demo-compartida]
+---
+
 <!-- @vendor 2026-11-30T00:00:00.000Z Jeff-Aporta/is-webcomponents@main skills/iswc-foundation/references/17-demo-compartida.md -->
 # 17 — La demo de una app: el armazón compartido de iswc-base
 
@@ -235,5 +241,5 @@ pase el guardián.
 | Guardián (lo vendorizan las apps) | `src/vendor-distributions/shared/tools/demo-compartida.ts` |
 | Spec del dominio | `specs/galeria/spec.md` (§S-G5) |
 
-Siguiente: [09-alinear-app.md](09-alinear-app.md) (si la app ya existe) ·
-[01-estructura.md](01-estructura.md) (dónde va cada cosa).
+Siguiente: [[09-alinear-app|09-alinear-app.md]] (si la app ya existe) ·
+[[01-estructura|01-estructura.md]] (dónde va cada cosa).

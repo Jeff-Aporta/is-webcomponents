@@ -9,4 +9,4 @@
  * cdn-install: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/is-cdn-install/SKILL.md
  * blob: https://github.com/Jeff-Aporta/is-webcomponents/blob/main/src/components/layout/drawer.js
  */
-import"../_chunks/chunk-X53FF4ML.mjs";import"../_chunks/chunk-KTIKUTZ6.mjs";import"../_chunks/chunk-COIJKEFE.mjs";import"../_chunks/chunk-PLGQDVOZ.mjs";import"../_chunks/chunk-GTH5CESO.mjs";import"../_chunks/chunk-UWQ36HTN.mjs";import"../_chunks/chunk-VNNEUB5D.mjs";import"../_chunks/chunk-LIWQRAZT.mjs";import"../_chunks/chunk-FZCPQKWI.mjs";import"../_chunks/chunk-5XFYD3KA.mjs";import"../_chunks/chunk-CMZVHIC2.mjs";
+import"../_chunks/chunk-PUB4CPKS.mjs";import"../_chunks/chunk-U7WYSDHP.mjs";import"../_chunks/chunk-COIJKEFE.mjs";import"../_chunks/chunk-VD34RRWY.mjs";import"../_chunks/chunk-GTH5CESO.mjs";import"../_chunks/chunk-UWQ36HTN.mjs";import"../_chunks/chunk-VNNEUB5D.mjs";import"../_chunks/chunk-N6BZRZPF.mjs";import"../_chunks/chunk-ZDW54QUG.mjs";import"../_chunks/chunk-5XFYD3KA.mjs";import"../_chunks/chunk-CMZVHIC2.mjs";

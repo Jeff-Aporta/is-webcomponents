@@ -1,3 +1,9 @@
+---
+title: SPA, páginas sueltas, loader/plugin y deberes transversales de una app SaaS
+tags: [iswc-base, skills]
+aliases: [spa-y-paginas-sueltas]
+---
+
 # SPA, páginas sueltas, loader/plugin y deberes transversales de una app SaaS
 
 Estándar de lo que una app ISWC debe cumplir cuando es un SaaS: la navegación es una SPA de verdad, las páginas
@@ -110,7 +116,7 @@ Contrato: `src/cdn/loader.md` § «Forma declarativa».
   el prefijo). Se sirven con un componente que lee el manifest y las definiciones: el contrato es el mismo del kit.
 - **La demo la arma el kit**: shell `<iswc-doc-demo>` + galería compartida + el catálogo de la app. El folderizado
   (`/demo`, `/demo/<componente>`) es el mismo armazón con la selección en la URL. Detalle:
-  [17-demo-compartida.md](17-demo-compartida.md).
+  [[17-demo-compartida|17-demo-compartida.md]].
 - En GitHub Pages hay que publicar los `.json` de las definiciones (solo los `.json`): Pages no sirve `view/` del
   repo. Ver `scripts/build/pages.mjs`.
 

@@ -22,10 +22,15 @@ const CDN = join(ROOT, 'dist', 'cdn');
 const VSCODE = join(CDN, 'vscode.html-custom-data.json');
 const WEBTYPES = join(CDN, 'web-types.json');
 
-/** Los tags del manifest. */
+/**
+ * Los tags del manifest. Un componente de PLUGIN no se publica por el kit (lo publica su LIB), asi que no
+ * tiene metadatos de editor aqui: se excluye (protocolo 17).
+ */
 function tagsDelManifiesto(): string[] {
   const texto = readFileSync(join(ROOT, 'src', 'manifest.ts'), 'utf8');
-  return [...texto.matchAll(/\{ tag: '(iswc-[a-z0-9-]+)'/g)].map((m) => m[1]);
+  return [...texto.matchAll(/^\s*\{ tag: '(iswc-[a-z0-9-]+)'([^\n]*)$/gm)]
+    .filter((m) => !/plugin: \{/.test(m[2] ?? ''))
+    .map((m) => m[1]!);
 }
 
 test('gobernanza/web-types: los dos archivos se publican', () => {
@@ -50,7 +55,8 @@ test('gobernanza/web-types: sale un tag por cada componente del manifest', () =>
   const vscode = JSON.parse(readFileSync(VSCODE, 'utf8'));
   const webtypes = JSON.parse(readFileSync(WEBTYPES, 'utf8'));
   const tags = tagsDelManifiesto();
-  assert.ok(tags.length > 200, 'el manifiesto debe listar los componentes');
+  // El umbral baja con cada dominio que sale a una LIB (los graficos se fueron a iswc-diagrams).
+  assert.ok(tags.length > 180, 'el manifiesto debe listar los componentes');
   const enVscode = new Set(vscode.tags.map((t) => t.name));
   const enWebtypes = new Set(webtypes.contributions.html.elements.map((e) => e.name));
   const faltan = tags.filter((t) => !enVscode.has(t) || !enWebtypes.has(t));

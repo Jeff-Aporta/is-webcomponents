@@ -60,61 +60,6 @@ export default {
     "behavior": "../../dist/previews/actions/speed-dial.preview.min.js",
     "category": "actions"
   },
-  "iswc-bar-chart": {
-    "json": "../../dist/previews/charts/bar-chart.json",
-    "category": "data-viz"
-  },
-  "iswc-bubble-chart": {
-    "json": "../../dist/previews/charts/bubble-chart.json",
-    "category": "data-viz"
-  },
-  "iswc-chart": {
-    "json": "../../dist/previews/charts/chart.json",
-    "behavior": "../../dist/previews/charts/chart.preview.min.js",
-    "category": "data-viz"
-  },
-  "iswc-doughnut-chart": {
-    "json": "../../dist/previews/charts/doughnut-chart.json",
-    "category": "data-viz"
-  },
-  "iswc-funnel-chart": {
-    "json": "../../dist/previews/charts/funnel-chart.json",
-    "category": "data-viz"
-  },
-  "iswc-line-chart": {
-    "json": "../../dist/previews/charts/line-chart.json",
-    "category": "data-viz"
-  },
-  "iswc-pie-chart": {
-    "json": "../../dist/previews/charts/pie-chart.json",
-    "category": "data-viz"
-  },
-  "iswc-polar-area-chart": {
-    "json": "../../dist/previews/charts/polar-area-chart.json",
-    "category": "data-viz"
-  },
-  "iswc-radar-chart": {
-    "json": "../../dist/previews/charts/radar-chart.json",
-    "behavior": "../../dist/previews/charts/radar-chart.preview.min.js",
-    "category": "data-viz"
-  },
-  "iswc-scatter-chart": {
-    "json": "../../dist/previews/charts/scatter-chart.json",
-    "behavior": "../../dist/previews/charts/scatter-chart.preview.min.js",
-    "category": "data-viz"
-  },
-  "iswc-sparkline": {
-    "json": "../../dist/previews/charts/sparkline.json",
-    "category": "data-viz"
-  },
-  "iswc-treemap": {
-    "json": "../../dist/previews/charts/treemap.json",
-    "category": "data-viz"
-  },
-  "iswc-waterfall-chart": {
-    "json": "../../dist/previews/charts/waterfall-chart.json",
-    "category": "data-viz"
-  },
   "iswc-code": {
     "json": "../../dist/previews/code/code.json",
     "behavior": "../../dist/previews/code/code.preview.min.js",
@@ -179,19 +124,6 @@ export default {
   "iswc-transfer": {
     "json": "../../dist/previews/data/transfer.json",
     "category": "data"
-  },
-  "iswc-heatmap": {
-    "json": "../../dist/previews/data-viz/heatmap.json",
-    "behavior": "../../dist/previews/data-viz/heatmap.preview.min.js",
-    "category": "data-viz"
-  },
-  "iswc-map-marker": {
-    "json": "../../dist/previews/data-viz/map-marker.json",
-    "category": "data-viz"
-  },
-  "iswc-maps": {
-    "json": "../../dist/previews/data-viz/maps.json",
-    "category": "data-viz"
   },
   "iswc-badge": {
     "json": "../../dist/previews/feedback/badge.json",

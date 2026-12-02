@@ -9,4 +9,4 @@
  * cdn-install: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/is-cdn-install/SKILL.md
  * blob: https://github.com/Jeff-Aporta/is-webcomponents/blob/main/src/components/layout/doc-layout.js
  */
-import{a}from"../_chunks/chunk-PXUMLODP.mjs";import"../_chunks/chunk-CRAQCNOJ.mjs";import"../_chunks/chunk-P6XCOQUR.mjs";import"../_chunks/chunk-7IBSWVMF.mjs";import"../_chunks/chunk-2GHB5Y6L.mjs";import"../_chunks/chunk-LIWQRAZT.mjs";import"../_chunks/chunk-FZCPQKWI.mjs";import"../_chunks/chunk-5XFYD3KA.mjs";import"../_chunks/chunk-CMZVHIC2.mjs";export{a as desplazarDentro};
+import{a}from"../_chunks/chunk-JSFY6YOQ.mjs";import"../_chunks/chunk-6MJL6K6A.mjs";import"../_chunks/chunk-P6XCOQUR.mjs";import"../_chunks/chunk-7IBSWVMF.mjs";import"../_chunks/chunk-2GHB5Y6L.mjs";import"../_chunks/chunk-N6BZRZPF.mjs";import"../_chunks/chunk-ZDW54QUG.mjs";import"../_chunks/chunk-5XFYD3KA.mjs";import"../_chunks/chunk-CMZVHIC2.mjs";export{a as desplazarDentro};

@@ -10,6 +10,9 @@ description: >-
   .json iswc-preview/v1. Usar cuando se vaya a crear un iswc-* nuevo,
   refactorizar uno existente para que cumpla el contrato, o revisar un PR que
   añade/renombra un componente del kit.
+title: Cómo construir un componente iswc-
+tags: [iswc-base, skills]
+aliases: [build-component]
 ---
 <!-- @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main skills/build-component/SKILL.md -->
 
@@ -30,7 +33,7 @@ leen a demanda según el área que estés tocando.
 
 Si lo que vas a hacer es **consumir** el kit (HTML con `<iswc-button>`,
 estilos con tokens `--iswc-*`, etc.), esta skill **no** aplica: usa
-[`../iswc-base/SKILL.md`](../iswc-base/SKILL.md).
+[[transversales/iswc-base/skills/iswc-base/SKILL|../iswc-base/SKILL.md]].
 
 ## 2. Los cuatro archivos y la anatomía del `.md`
 
@@ -232,7 +235,7 @@ Reglas duras:
   que existen: un subcomponente apunta al `.ts` y al `.scss` del padre, y `style` se
   omite solo si no hay hoja. En `src/` no hay `.css`: se compila el `.scss`.
 
-Detalle: [`references/lifecycle.md`](references/lifecycle.md).
+Detalle: [[lifecycle|references/lifecycle.md]].
 
 ## 3. Forma canónica del `.ts` y CSS custom states
 
@@ -303,7 +306,7 @@ lados, y el gate y el LSP deben coincidir. Para migrar código viejo:
 `deno run -A scripts/codemods/override.mjs` (es idempotente y añade el
 modificador donde falte).
 
-Detalle: [`references/states.md`](references/states.md).
+Detalle: [[states|references/states.md]].
 
 ## 4. CSS parts y slots
 
@@ -334,7 +337,7 @@ Detalle: [`references/states.md`](references/states.md).
   del `<slot></slot>` y estilízalo con `:slotted(*:not([slot]))` o
   similar.
 
-Detalle: [`references/parts-slots.md`](references/parts-slots.md).
+Detalle: [[parts-slots|references/parts-slots.md]].
 
 ## 5. Propiedades, `render()`, textos y eventos
 
@@ -376,7 +379,7 @@ Convenciones:
 - Control de formulario: `IswcFormControl` ya trae `name`, `disabled`,
   `required`, `readonly`, `label`, `hint`, `errorText`, `error` y la validez;
   tú das `valorFormulario()`, `restablecer()`, `get controlNativo()` y, si
-  hace falta, `validar()` (ver [`references/lifecycle.md`](references/lifecycle.md)).
+  hace falta, `validar()` (ver [[lifecycle|references/lifecycle.md]]).
 
 Patrón mínimo:
 
@@ -414,7 +417,7 @@ class IswcFoo extends IswcReactive {
 define(IswcFoo);
 ```
 
-Detalle: [`references/props-events.md`](references/props-events.md).
+Detalle: [[props-events|references/props-events.md]].
 
 ## 6. Tokens `--iswc-*` (no hex literales)
 
@@ -456,7 +459,7 @@ Patrón mínimo:
 .foo:hover { background: var(--_bg-hover); }
 ```
 
-Detalle: [`references/css-tokens.md`](references/css-tokens.md).
+Detalle: [[css-tokens|references/css-tokens.md]].
 
 ## 7. Accesibilidad (a11y)
 
@@ -493,11 +496,11 @@ Detalle: [`references/css-tokens.md`](references/css-tokens.md).
   temas. Si dudas, corre `tests/theme-contract.test.mjs` (verifica que
   los 2 temas y 3 paletas pasan el contrato).
 
-Detalle: [`references/accessibility.md`](references/accessibility.md).
+Detalle: [[transversales/iswc-base/skills/build-component/references/accessibility|references/accessibility.md]].
 
 ## 8. Tests (`*.test.ts` con `node:test` + `assert/strict`)
 
-Convenciones (ver [`specs/testing.md`](../../specs/testing.md), S-T1 y S-T3):
+Convenciones (ver [[testing|specs/testing.md]], S-T1 y S-T3):
 
 - Nombre: `tests/<area>.test.ts`. Patrón
   [`node:test`](https://nodejs.org/api/test.html) con
@@ -709,7 +712,7 @@ Orden de las tablas de API. Las opcionales se omiten si el componente no las usa
 #### 1. Anatomía (obligatoria)
 
 Frontmatter + identidad del componente. Ver
-[`references/anatomy-section.md`](references/anatomy-section.md).
+[[anatomy-section|references/anatomy-section.md]].
 
 - Frontmatter YAML (`tag`, `tags`, `category`, `status`, `source`, `style`,
   `preview`). UTF-8 sin BOM: el `---` es el primer byte. `category` es la del manifest;
@@ -743,7 +746,7 @@ Si el componente pinta por microtarea, decir que el shadow se lee tras
 Tabla con `Estado | Uso`: los que el código pone con `this.estado('x', …)`
 y los heredados (`IswcFormControl`: `user-invalid`, `user-valid`,
 `required`, `optional`, `disabled`, `readonly`). Ver
-[`references/custom-states.md`](references/custom-states.md). Si el
+[[custom-states|references/custom-states.md]]. Si el
 componente no expone custom states, **omitir la tabla entera**, no
 dejarla vacía.
 
@@ -775,14 +778,14 @@ Si el componente no usa slots, omitir.
 
 Tabla con `Part | Uso`. Solo las parts que el shadow expone con
 `exportparts` o `part=`. Ver
-[`references/visual-style.md`](references/visual-style.md) para
+[[visual-style|references/visual-style.md]] para
 convenciones de nombrado.
 
 #### 8. Ejemplos
 
 Bloques `html` con casos reales. **Siempre** un ejemplo mínimo primero,
 luego opcionalmente uno avanzado. Ver
-[`references/code-blocks.md`](references/code-blocks.md).
+[[code-blocks|references/code-blocks.md]].
 
 ### Convenciones
 
@@ -816,15 +819,15 @@ Los enlaces a guías hermanas deben usar la ruta **relativa** dentro de
 `src/components/`:
 
 ```md
-[`./button.scss`](./button.scss)
+[`./button.scss`](../../src/components/actions/button.scss)
 [`../_shared/adopt-css.js`](../_shared/adopt-css.js)
-[`../media/icon.md`](../media/icon.md)
+[[icon|../media/icon.md]]
 ```
 
 Los enlaces a la skill del kit van con la ruta desde `skills/`:
 
 ```md
-[Skill del kit](../iswc-base/SKILL.md)
+[[transversales/iswc-base/skills/iswc-base/SKILL|Skill del kit]]
 ```
 
 ### Validación

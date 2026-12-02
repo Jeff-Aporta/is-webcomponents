@@ -1,3 +1,9 @@
+---
+title: 06 — Lista de verificacion de un onboarding
+tags: [iswc-base, skills]
+aliases: [onboarding-checklist]
+---
+
 # 06 — Lista de verificacion de un onboarding
 
 Se corre entera antes de decir "montado". Cada punto dice **que** se comprueba y **como** se ve que
@@ -68,7 +74,7 @@ esta bien.
 - [ ] `deno task build` y `dist/cdn/plugin.json` con `version`, `ruta` y `vistas` (lo prueba
       `tests/plugin/plugin-manifiesto.test.ts`).
 - [ ] Si el CRM se monta en otra app: `loadPlugin` con `sha` de 40 hex y `ruta` o `host`
-      correctos (ver [05](05-consumo-como-plugin.md)).
+      correctos (ver [[05-consumo-como-plugin|05]]).
 - [ ] `window.CRM_API` del front apunta al API publico con TLS valido.
 - [ ] Pines del kit en un solo SHA de 40 hex (`deno task pin` limpio).
 
@@ -80,6 +86,6 @@ esta bien.
 - [ ] Un recorrido de punta a punta por el vertical: mensaje del cliente -> tiquete -> cambio de estado ->
       cierre, con un usuario de cada rol.
 - [ ] El diff del montaje NO toca ningun fichero de la lista "que NO se toca" de la
-      [SKILL.md](../SKILL.md#4-que-no-se-toca-el-nucleo).
+      [[transversales/iswc-base/skills/iswc-crm-foundation/SKILL|SKILL.md]].
 - [ ] Queda anotado, en la spec del area de la empresa, que configuraciones siguen en codigo (lo que
       todavia no se lee de `jdata`).

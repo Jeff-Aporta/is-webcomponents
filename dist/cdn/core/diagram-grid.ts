@@ -63,7 +63,7 @@ export function makeCostGrid(width: number, height: number, grid: number = TK_DI
 export function cellCost(g: CostGrid | null | undefined, col: number, row: number): number {
   if (!g?.cost || !Number.isFinite(g.cols) || !Number.isFinite(g.rows)) return COST_BLOCKED;
   if (col < 0 || row < 0 || col >= g.cols || row >= g.rows) return COST_BLOCKED;
-  return g.cost[row * g.cols + col];
+  return g.cost[row * g.cols + col] ?? COST_BLOCKED;
 }
 
 /** Aplica un costo a todas las celdas que tocan el rectángulo (px). `add=false` fija el valor. */
@@ -82,7 +82,7 @@ export function applyRectCost(g: CostGrid, x: number, y: number, w: number, h: n
     for (let c = c0; c <= c1; c++) {
       const i = r * g.cols + c;
       if (cost === COST_BLOCKED) g.cost[i] = COST_BLOCKED;
-      else if (add) g.cost[i] += cost;
+      else if (add) g.cost[i] = (g.cost[i] ?? 0) + cost;
       else g.cost[i] = cost;
     }
   }

@@ -1,3 +1,9 @@
+---
+title: 01 — El modelo de empresa (tenant)
+tags: [iswc-base, skills]
+aliases: [modelo-tenant]
+---
+
 # 01 — El modelo de empresa (tenant)
 
 ## 1. Quien es quien
@@ -42,7 +48,7 @@ tenant sin tocar el nucleo:
 - Quien escribe y valida ese JSON es el API (Zod en `api-crm/src/schemas.ts`), no el front: el front
   lo pinta.
 - Mientras un punto de configuracion no se lea de `jdata`, vive en codigo (ver
-  [03-ui-textos-paleta-modulos.md](03-ui-textos-paleta-modulos.md)). Anotarlo como pendiente en la
+  [[03-ui-textos-paleta-modulos|03-ui-textos-paleta-modulos.md]]). Anotarlo como pendiente en la
   spec del area antes de improvisar.
 
 ## 4. Canales y modo del bot

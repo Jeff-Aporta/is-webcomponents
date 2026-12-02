@@ -1,3 +1,9 @@
+---
+title: 05 — Zod y tipos
+tags: [iswc-base, skills]
+aliases: [zod-y-tipos]
+---
+
 <!-- @vendor 2026-10-13T19:16:35.461Z Jeff-Aporta/is-webcomponents@main skills/iswc-foundation/references/05-zod-y-tipos.md -->
 # 05 — Zod y tipos
 

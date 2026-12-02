@@ -1,3 +1,9 @@
+---
+title: 03 — Textos, paleta, marca y modulos visibles
+tags: [iswc-base, skills]
+aliases: [ui-textos-paleta-modulos]
+---
+
 # 03 — Textos, paleta, marca y modulos visibles
 
 ## 1. Textos
@@ -10,7 +16,7 @@
 | Documentos legales (version, fecha, contactos, textos) | `view/legal/utils/documentos.ts` (`VERSION_LEGAL`, `ACTUALIZADO_LEGAL`, `CONTACTO_LEGAL`, `CONTACTO_DATOS`, `DOCUMENTOS`) y `view/legal/components/crm-legal.ts` | Subir `VERSION_LEGAL` y `ACTUALIZADO_LEGAL` es parte del cierre de un montaje |
 | Nombre de la app en el manifiesto PWA y titulo del documento | `index.html` (`<title>`, `application-name`, `theme-color`) y `manifest.webmanifest` (`name`, `short_name`, `description`) | Cambia por despliegue, no por empresa dentro del mismo despliegue |
 | Prompt y tono del bot | `api-crm/src/bot.ts` | Es del nucleo; el tono por empresa se configura, no se hardcodea |
-| Mensajes que manda el bot al crear/mover un tiquete | `catalogo[].textos` (ver [02](02-catalogo-y-flujos.md)) | Aqui si es dato por empresa |
+| Mensajes que manda el bot al crear/mover un tiquete | `catalogo[].textos` (ver [[02-catalogo-y-flujos|02]]) | Aqui si es dato por empresa |
 
 ## 2. Paleta
 

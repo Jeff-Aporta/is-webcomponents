@@ -148,6 +148,8 @@ test('gobernanza/cdn-folders', async () => {
   };
   const manifestCategories = new Set();
   for (const c of manifest) {
+    // Un componente de PLUGIN no lo sirve el kit: lo carga el loader del plugin (protocolo 17).
+    if (c.plugin) continue;
     manifestCategories.add(c.category);
     const tag = c.tag.replace(/^iswc-/, '');
     const own = existsSync(join(dist, `${c.category}/${tag}.min.mjs`));

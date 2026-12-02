@@ -28,7 +28,7 @@ export function withAssetHash(href: string, hash: string): string {
 /** Busca el hash por ruta exacta o por el sufijo mas largo (`…/actions/button.min.mjs`). */
 export function lookupHash(files: Record<string, string>, href: string): string | null {
   if (!href || !files) return null;
-  const path = href.split(/[?#]/)[0].replace(/\\/g, '/');
+  const path = (href.split(/[?#]/)[0] ?? '').replace(/\\/g, '/');
   if (files[path]) return files[path];
   const bare = path.replace(/^\.\//, '');
   if (files[bare]) return files[bare];
@@ -36,7 +36,9 @@ export function lookupHash(files: Record<string, string>, href: string): string 
   let bestLen = -1;
   for (const key of Object.keys(files)) {
     if (path.endsWith('/' + key) && key.length > bestLen) {
-      best = files[key];
+      const hash = files[key];
+      if (hash === undefined) continue;
+      best = hash;
       bestLen = key.length;
     }
   }

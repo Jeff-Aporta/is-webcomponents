@@ -1,3 +1,9 @@
+---
+title: "10 — Íconos: localStorage, web publicada o API (sin mapa)"
+tags: [iswc-base, skills]
+aliases: [iconos]
+---
+
 <!-- @vendor 2026-10-13T16:24:33.496Z Jeff-Aporta/is-webcomponents@main skills/iswc-foundation/references/10-iconos.md -->
 # 10 — Íconos: localStorage, web publicada o API (sin mapa)
 
@@ -74,7 +80,7 @@ avisos dados); `listIswcKeys()` las lista. `<iswc-prefs-clear>` lo usa: un clic 
 | `deno.json` → `"iswc": { "host": "https://…/" }` | Sitio donde se publica la app (base de `data-icons`) | La persona (`create-iswc-app --host`) |
 
 `assets/dl.js` importa la herramienta del kit **online, siempre desde `@main`** (Jeff, 2026-10-13: es un CLI que corre
-Deno y cuyos tipos nadie importa; ver «Scripts online» en [06-pines-y-vendor.md](06-pines-y-vendor.md)). Como Deno
+Deno y cuyos tipos nadie importa; ver «Scripts online» en [[06-pines-y-vendor|06-pines-y-vendor.md]]). Como Deno
 cachea los módulos remotos para siempre, la tarea `icons` lleva `--reload` del origen; `deno task pin` no cuenta esa
 URL como ref mutable (es la forma canónica):
 

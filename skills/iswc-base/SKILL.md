@@ -349,7 +349,7 @@ Resumen de fundación: HTML con bootstrap CDN, `data-theme` y `data-palette`, sh
 <!-- apis:inicio -->
 
 APIs y módulos **sin** tag `iswc-*`. Misma obligación de reuso que el catálogo de componentes.
-Detalle operativo: [[transversales/iswc-base/skills/iswc-base/tools/runtime|tools/runtime.md]].
+Detalle operativo: [`tools/runtime.md`](tools/runtime.md).
 
 | API / módulo | CDN o ruta | Resumen | Guía |
 | --- | --- | --- | --- |
@@ -626,23 +626,23 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 
 | Tag | Resumen | Guía |
 | --- | --- | --- |
-| `<iswc-chart>` | Series, distribuciones, relaciones o jerarquías de datos. | [charts/chart.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/charts/chart.md) |
-| `<iswc-bar-chart>` | Series, distribuciones, relaciones o jerarquías de datos — cuando el tipo | [charts/bar-chart.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/charts/bar-chart.md) |
-| `<iswc-line-chart>` | Series, distribuciones, relaciones o jerarquías de datos — cuando el tipo | [charts/line-chart.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/charts/line-chart.md) |
-| `<iswc-pie-chart>` | Series, distribuciones, relaciones o jerarquías de datos — cuando el tipo | [charts/pie-chart.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/charts/pie-chart.md) |
-| `<iswc-doughnut-chart>` | Series, distribuciones, relaciones o jerarquías de datos — cuando el tipo | [charts/doughnut-chart.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/charts/doughnut-chart.md) |
-| `<iswc-radar-chart>` | Series, distribuciones, relaciones o jerarquías de datos — cuando el tipo | [charts/radar-chart.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/charts/radar-chart.md) |
-| `<iswc-polar-area-chart>` | Series, distribuciones, relaciones o jerarquías de datos — cuando el tipo | [charts/polar-area-chart.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/charts/polar-area-chart.md) |
-| `<iswc-scatter-chart>` | Series, distribuciones, relaciones o jerarquías de datos — cuando el tipo | [charts/scatter-chart.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/charts/scatter-chart.md) |
-| `<iswc-bubble-chart>` | Series, distribuciones, relaciones o jerarquías de datos — cuando el tipo | [charts/bubble-chart.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/charts/bubble-chart.md) |
-| `<iswc-sparkline>` | Series, distribuciones, relaciones o jerarquías de datos. | [charts/sparkline.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/charts/sparkline.md) |
-| `<iswc-waterfall-chart>` | Series, distribuciones, relaciones o jerarquías de datos — cuando el tipo | [charts/waterfall-chart.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/charts/waterfall-chart.md) |
-| `<iswc-funnel-chart>` | Series, distribuciones, relaciones o jerarquías de datos — cuando el tipo | [charts/funnel-chart.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/charts/funnel-chart.md) |
-| `<iswc-treemap>` | Series, distribuciones, relaciones o jerarquías de datos. | [charts/treemap.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/charts/treemap.md) |
+| `<iswc-chart>` | Ver la guía del módulo antes de crear otro control. | [charts/chart.md](https://github.com/Jeff-Aporta/iswc-diagrams/blob/main/src/js/components/iswd/charts/chart.md) |
+| `<iswc-bar-chart>` | Ver la guía del módulo antes de crear otro control. | [charts/bar-chart.md](https://github.com/Jeff-Aporta/iswc-diagrams/blob/main/src/js/components/iswd/charts/bar-chart.md) |
+| `<iswc-line-chart>` | Ver la guía del módulo antes de crear otro control. | [charts/line-chart.md](https://github.com/Jeff-Aporta/iswc-diagrams/blob/main/src/js/components/iswd/charts/line-chart.md) |
+| `<iswc-pie-chart>` | Ver la guía del módulo antes de crear otro control. | [charts/pie-chart.md](https://github.com/Jeff-Aporta/iswc-diagrams/blob/main/src/js/components/iswd/charts/pie-chart.md) |
+| `<iswc-doughnut-chart>` | Ver la guía del módulo antes de crear otro control. | [charts/doughnut-chart.md](https://github.com/Jeff-Aporta/iswc-diagrams/blob/main/src/js/components/iswd/charts/doughnut-chart.md) |
+| `<iswc-radar-chart>` | Ver la guía del módulo antes de crear otro control. | [charts/radar-chart.md](https://github.com/Jeff-Aporta/iswc-diagrams/blob/main/src/js/components/iswd/charts/radar-chart.md) |
+| `<iswc-polar-area-chart>` | Ver la guía del módulo antes de crear otro control. | [charts/polar-area-chart.md](https://github.com/Jeff-Aporta/iswc-diagrams/blob/main/src/js/components/iswd/charts/polar-area-chart.md) |
+| `<iswc-scatter-chart>` | Ver la guía del módulo antes de crear otro control. | [charts/scatter-chart.md](https://github.com/Jeff-Aporta/iswc-diagrams/blob/main/src/js/components/iswd/charts/scatter-chart.md) |
+| `<iswc-bubble-chart>` | Ver la guía del módulo antes de crear otro control. | [charts/bubble-chart.md](https://github.com/Jeff-Aporta/iswc-diagrams/blob/main/src/js/components/iswd/charts/bubble-chart.md) |
+| `<iswc-sparkline>` | Ver la guía del módulo antes de crear otro control. | [charts/sparkline.md](https://github.com/Jeff-Aporta/iswc-diagrams/blob/main/src/js/components/iswd/charts/sparkline.md) |
+| `<iswc-waterfall-chart>` | Ver la guía del módulo antes de crear otro control. | [charts/waterfall-chart.md](https://github.com/Jeff-Aporta/iswc-diagrams/blob/main/src/js/components/iswd/charts/waterfall-chart.md) |
+| `<iswc-funnel-chart>` | Ver la guía del módulo antes de crear otro control. | [charts/funnel-chart.md](https://github.com/Jeff-Aporta/iswc-diagrams/blob/main/src/js/components/iswd/charts/funnel-chart.md) |
+| `<iswc-treemap>` | Ver la guía del módulo antes de crear otro control. | [charts/treemap.md](https://github.com/Jeff-Aporta/iswc-diagrams/blob/main/src/js/components/iswd/charts/treemap.md) |
 | `<iswc-gauge>` | Presentación, comparación, movimiento u organización de datos estructurados. | [data/gauge.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/data/gauge.md) |
-| `<iswc-heatmap>` | Cuando hay que comparar una magnitud sobre dos dimensiones categóricas al | [data-viz/heatmap.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/data-viz/heatmap.md) |
-| `<iswc-maps>` | - Ubicar puntos propios sobre un lienzo ligero: sucursales, bodegas, | [data-viz/maps.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/data-viz/maps.md) |
-| `<iswc-map-marker>` | Marcador de <iswc-maps>. | [data-viz/map-marker.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/data-viz/map-marker.md) |
+| `<iswc-heatmap>` | Ver la guía del módulo antes de crear otro control. | [data-viz/heatmap.md](https://github.com/Jeff-Aporta/iswc-diagrams/blob/main/src/js/components/iswd/data-viz/heatmap.md) |
+| `<iswc-maps>` | Ver la guía del módulo antes de crear otro control. | [data-viz/maps.md](https://github.com/Jeff-Aporta/iswc-diagrams/blob/main/src/js/components/iswd/data-viz/maps.md) |
+| `<iswc-map-marker>` | Marcador de <iswc-maps>. | [data-viz/map-marker.md](https://github.com/Jeff-Aporta/iswc-diagrams/blob/main/src/js/components/iswd/data-viz/map-marker.md) |
 
 ### overlays
 

@@ -42,6 +42,7 @@ export const EXCEPCIONES_ARCHIVO: [string, string][] = [
   ['src/previews/', 'galería: la resuelve por nombre (registry, bundle-scripts)'],
   ['src/components/*.preview.ts', 'galería: bundle-scripts los busca por nombre'],
   ['src/components/diagrams/utils/theme.ts', 'entrada pública por URL (diagrams/theme)'],
+  ['src/core/path-turtle.ts', 'API publica del kit: la usan los plugins (las graficas de iswc-diagrams)'],
   ['src/components/helpers/utils/md-*', 'entrada pública por URL (helpers/md-*)'],
   ['src/components/isp/utils/customs-base.ts', 'entrada pública por URL (isp/customs-base)'],
   ['src/components/charts/utils/marks-*', 'entrada pública por URL (charts/marks-*)'],
@@ -68,6 +69,7 @@ export const EXCEPCIONES_SIMBOLO: [string, string, string][] = [
   // F8b: las piezas opt-in del nucleo son API publica para los que las usan.
   ['src/core/ranuras.ts', 'conectarRanuras', 'API publica de las ranuras reactivas (F8b): la llama el componente que declara static ranuras'],
   ['src/core/ranuras.ts', 'desconectarRanuras', 'API publica de las ranuras reactivas (F8b): la llama el componente al desconectarse'],
+  ['src/components/data/utils/ag-grid/celdas-renderers.ts', 'sparkline', 'el renderer de celda se registra por nombre (RENDERERS)'],
 ];
 
 const EXCEPCIONES: Excepciones = { archivo: EXCEPCIONES_ARCHIVO, simbolo: EXCEPCIONES_SIMBOLO };

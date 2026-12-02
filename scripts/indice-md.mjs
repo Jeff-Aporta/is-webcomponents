@@ -292,6 +292,21 @@ export function contenidoIndice() {
     salida.push('');
     if (d.clave === 'skills' && eco) seccionSkills(eco, salida);
   }
+  // Plugins del ecosistema: los componentes que viven en OTRO repo (una LIB). El kit los carga por el loader
+  // y el REGISTRO (scripts/plugins.json) dice de qué repo y SHA sale cada tag.
+  const plugins = pluginsDelEcosistema();
+  if (plugins.length) {
+    salida.push('## Plugins del ecosistema');
+    salida.push('');
+    salida.push('Componentes que ya NO viven en el kit: los publica otra LIB (el kit los carga por el loader).');
+    salida.push('');
+    salida.push('| Plugin | Repo | Tags |');
+    salida.push('|---|---|---|');
+    for (const p of plugins) {
+      salida.push(`| \`${p.app}\` | [${p.repo}](https://github.com/${p.repo}) | ${p.tags.map((t) => `\`${t}\``).join(', ')} |`);
+    }
+    salida.push('');
+  }
   return salida.join('\n');
 }
 

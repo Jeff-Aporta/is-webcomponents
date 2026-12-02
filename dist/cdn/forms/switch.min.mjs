@@ -9,4 +9,4 @@
  * cdn-install: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/is-cdn-install/SKILL.md
  * blob: https://github.com/Jeff-Aporta/is-webcomponents/blob/main/src/components/forms/switch.js
  */
-import"../_chunks/chunk-XFHHBPIK.mjs";import"../_chunks/chunk-K4QCRVP3.mjs";import"../_chunks/chunk-6STCG5RV.mjs";import"../_chunks/chunk-2GHB5Y6L.mjs";import"../_chunks/chunk-PLGQDVOZ.mjs";import"../_chunks/chunk-GTH5CESO.mjs";import"../_chunks/chunk-LIWQRAZT.mjs";import"../_chunks/chunk-FZCPQKWI.mjs";import"../_chunks/chunk-5XFYD3KA.mjs";import"../_chunks/chunk-CMZVHIC2.mjs";
+import"../_chunks/chunk-D6RN6GLS.mjs";import"../_chunks/chunk-NEM3J4HC.mjs";import"../_chunks/chunk-GWSOVV5D.mjs";import"../_chunks/chunk-2GHB5Y6L.mjs";import"../_chunks/chunk-VD34RRWY.mjs";import"../_chunks/chunk-GTH5CESO.mjs";import"../_chunks/chunk-N6BZRZPF.mjs";import"../_chunks/chunk-ZDW54QUG.mjs";import"../_chunks/chunk-5XFYD3KA.mjs";import"../_chunks/chunk-CMZVHIC2.mjs";

@@ -134,23 +134,8 @@ const CATALOG = {
   'iswc-pivot-table':       'data/pivot-table',
   'iswc-spreadsheet':       'data/spreadsheet',
   'iswc-ag-grid':           'data/ag-grid',
-  // charts
-  'iswc-chart':             'charts/chart',
-  'iswc-bar-chart':         'charts/bar-chart',
-  'iswc-line-chart':        'charts/line-chart',
-  'iswc-pie-chart':         'charts/pie-chart',
-  'iswc-doughnut-chart':    'charts/doughnut-chart',
-  'iswc-radar-chart':       'charts/radar-chart',
-  'iswc-polar-area-chart':  'charts/polar-area-chart',
-  'iswc-scatter-chart':     'charts/scatter-chart',
-  'iswc-bubble-chart':      'charts/bubble-chart',
-  'iswc-sparkline':         'charts/sparkline',
-  'iswc-funnel-chart':      'charts/funnel-chart',
-  'iswc-waterfall-chart':   'charts/waterfall-chart',
-  'iswc-treemap':           'charts/treemap',
-  // data-viz
-  'iswc-heatmap':           'data-viz/heatmap',
-  'iswc-maps':              'data-viz/maps',
+  // Las graficas (charts/ y data-viz/) viven en la LIB iswc-diagrams (protocolo 17): el kit las carga
+  // por el loader (el registro `plugins.json` dice de que repo y SHA salen), no por este barril.
   'iswc-lightbox':          'helpers/lightbox',
   // overlays
   'iswc-command-palette':   'overlays/command-palette',

@@ -65,13 +65,13 @@ test('componentes/palette-and-snippet-contract', async () => {
   );
   check(!/\|\|\s*['"]cardenal['"]/.test(previewChrome), 'preview-chrome.js: no debe quedar fallback cardenal');
   
-  // WHAT: se ejecuta el fallback real en vez de buscar su texto.
-  const { resolvePaletteKey } = await import(new URL('../../src/components/charts/utils/chart-palette.ts', import.meta.url).href);
+  // WHAT: se ejecuta el fallback real en vez de buscar su texto. La paleta por defecto la fija el kit
+  // (`palette-build.ts`); el helper de las graficas (`chart-palette.ts`) vive ya en la LIB iswc-diagrams.
+  const { PALETTES: PALETAS_KIT } = await import(new URL('../../src/styles/palette-build.ts', import.meta.url).href);
   check(
-    resolvePaletteKey(undefined) === 'delfin' && resolvePaletteKey('no-existe') === 'delfin',
-    'chart-palette.ts: resolvePaletteKey fallback = delfin',
+    PALETAS_KIT?.[0]?.value === 'delfin',
+    'palette-build.ts: la paleta por defecto es delfin',
   );
-  check(resolvePaletteKey('cardenal') === 'cardenal', 'chart-palette.ts: resolvePaletteKey respeta una paleta válida');
 
   // DEFAULT_PALETTES del selector = PALETTES de palette-build (mismo orden).
   check(

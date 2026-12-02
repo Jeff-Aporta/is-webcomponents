@@ -190,8 +190,9 @@ const categoryOrder: string[] = Object.keys(categoryMeta);
   shellNav.appendChild(btn);
 }
 
-const navItems = components.filter((c): c is ComponentManifestItem & { page: string } =>
-  !navSkip.has(c.tag) && Boolean(c.page),
+// Un componente de PLUGIN no tiene ficha en el kit (vive en su repo): sale en el nav con su insignia y su enlace.
+const navItems = components.filter((c): c is ComponentManifestItem & { page?: string } =>
+  !navSkip.has(c.tag) && (Boolean(c.page) || Boolean(c.plugin)),
 );
 const byCategory = new Map<string, ComponentManifestItem[]>();
 for (const c of navItems) {
@@ -218,8 +219,10 @@ for (const key of categoryOrder) {
   group.appendChild(heading);
 
   for (const component of list) {
-    const item = document.createElement('button');
-    item.type = 'button';
+    // Un componente de un PLUGIN (una LIB del ecosistema) no está en el kit: su ficha y su demo viven en su
+    // repo. La galería lo MARCA (la insignia dice «Plugin») y lleva a su repo, en vez de fingir una vista.
+    const item = document.createElement(component.plugin ? 'a' : 'button');
+    if (!component.plugin) item.type = 'button';
     item.className = 'shell-nav__item';
     item.dataset.tag = component.tag;
     item.setAttribute('aria-label', `${component.title} ${component.tag}`);
@@ -237,9 +240,16 @@ for (const key of categoryOrder) {
     }
     const tag = document.createElement('span');
     tag.className = 'shell-nav__tag';
-    tag.textContent = `<${component.tag}>`;
+    tag.textContent = component.plugin ? 'Plugin' : `<${component.tag}>`;
     item.append(title, tag);
-    item.addEventListener('click', () => selectComponent(component.tag));
+    if (component.plugin) {
+      const enlace = item as HTMLAnchorElement;
+      enlace.href = component.plugin.url ?? `https://github.com/${component.plugin.repo}`;
+      enlace.target = '_blank';
+      enlace.rel = 'noopener noreferrer';
+    } else {
+      item.addEventListener('click', () => selectComponent(component.tag));
+    }
     group.appendChild(item);
   }
   shellNav.appendChild(group);

@@ -139,13 +139,27 @@ y solo cuando le piden un tag que no está en su catálogo.
 prefijo del registrador** (`iswc-*` con prefijo `iswdt-`): el kit no renombra tags. Si el plugin no registra lo que
 declara, la carga falla con el nombre del tag que falta.
 
-### 2.2 El bloqueo de `construirApp` — **RESUELTO (1-dic-2026)**
+### 2.2 Un plugin puede publicar tags que NO llevan su prefijo (`registra`) — RESUELTO (2-dic-2026)
 
 `construirApp` (`src/cdn/build/construir-app.ts`) solo publica tags que empiezan por el prefijo del plugin
-(`if (!t.startsWith(\`${opts.prefijo}-\`) throw …`). Los plugins del ecosistema publican tags `iswc-*` con prefijo
-`iswdt-`/`iswm-`. **Arreglado**: el check ahora admite los tags que el plugin declara en `registra`
-(`const declarados = new Set(opts.plugin.registra ?? [])`), y el `plugin.json` publicado incluye `registra`. Sin este
-cambio, el paso 1 y el build del plugin no pueden terminar.
+(`if (!t.startsWith(\`${opts.prefijo}-\`) throw …`). Los plugins del ecosistema publican tags `iswc-*` (el kit **no**
+renombra tags), así que el build fallaba.
+
+**Cómo se resuelve (ya está en el kit):** la LIB declara los tags ajenos a su prefijo en `plugin.registra`:
+
+```ts
+// src/utils/build.ts (de la LIB)
+plugin: { app: 'datos', repo: 'Jeff-Aporta/iswc-datos', titulo: 'Datos ISWC',
+          registra: ['iswc-meta-list', 'iswc-ag-grid', …] },
+```
+
+- el **build** acepta esos tags (sin la lista, falla: un tag ajeno al prefijo no se publica a escondidas);
+- el **manifiesto** (`plugin.json`) los publica en `registra` y el validador del cargador externo los acepta;
+- el **registro del kit** (`scripts/plugins.json`) lista esos mismos tags: es lo que el enrutador usa para saber a qué
+  plugin pedir un tag (`loadPlugin` exige que el plugin registre lo que declara).
+
+La lista `registra` del build y la lista `tags` del registro tienen que ser **las mismas**: si no, el enrutador pide un
+tag que el plugin no registra y la carga falla (`loadPlugin: … no registró <tag>`).
 
 ### 2.3 Dónde viven los componentes de un plugin (OJO: no es `src/components/`)
 
@@ -216,10 +230,14 @@ Anotar el SHA del commit (`git rev-parse HEAD`): es el pin.
 
 ### Paso 7 — iswc-base consume el plugin por el loader
 En `iswc-base` (lo hace `migrar-a-plugin` con `--sha-plugin <sha40>`, o a mano si el plugin ya estaba publicado):
-1. `scripts/plugins.json` (el registro de plugins del kit, el mismo donde está `iswc-diagrams`): la entrada del
-   plugin pineada a ese SHA, con su lista de `tags`.
-2. La galería del kit (`src/manifest.ts`): los componentes movidos quedan marcados como **Plugin**, con el enlace
-   al repo del plugin (`https://github.com/Jeff-Aporta/<repo>`).
+1. `scripts/plugins.json` (el REGISTRO del kit: el mismo donde está `iswc-diagrams`): la entrada del plugin con
+   `{ "app": "<app>", "repo": "Jeff-Aporta/<repo>", "sha": "<sha40>", "prefijo": "<prefijo>", "tags": [<los mismos que
+   `registra` del build>] }`. **La lista `tags` es obligatoria**: es lo que el enrutador usa para saber a qué plugin
+   pedir un tag, y `loadPlugin` falla si el plugin no registra lo que el registro declara.
+2. La galería del kit (`src/manifest.ts`): los componentes del plugin llevan la marca **Plugin** y el enlace a su repo
+   (`plugin: { repo: 'Jeff-Aporta/<repo>', url: 'https://github.com/Jeff-Aporta/<repo>' }`; el schema lo acepta en
+   `src/manifest.schemas.ts`). El presentador de demos muestra la insignia «Plugin» y lleva a su repo: la ficha de un
+   componente de plugin no está en el kit (vive en el plugin), así que el kit no finge una vista.
 3. `INDICE.md` y `skills/iswc-base/catalog.md`: los componentes movidos se marcan «plugin `<repo>`» con enlace a su
    `.md` en el repo del plugin.
 Verificación: en la demo de iswc-base, un componente movido (p. ej. `iswc-bar-chart`) carga y funciona; `deno task test:all`

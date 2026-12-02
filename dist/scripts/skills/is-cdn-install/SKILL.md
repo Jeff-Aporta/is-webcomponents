@@ -6,6 +6,9 @@ description: >-
   SHA, boot con fallback, y lectura de docs vía iswc-cdn-snippet. Usar cuando el
   usuario pida instalar is-*, enlaces CDN, loader.min.mjs, L.load,
   mirrors, o copiar el panel Consumo por CDN.
+title: ISWC — instalación por CDN
+tags: [iswc-base, skills]
+aliases: [is-cdn-install]
 ---
 <!-- @vendor 2026-10-14T16:13:19.844Z Jeff-Aporta/is-webcomponents@main skills/is-cdn-install/SKILL.md -->
 
@@ -16,7 +19,7 @@ description: >-
 - **No** `npm install` / `npx` / `yarn` / `pnpm` / `bun` / bundler (`vite`, `webpack`, —) del kit (no hay canal npm; no hace falta build step para consumirlo).
 - **Un solo origen** por página: no mezclar jsDelivr + Pages en el mismo documento (rompe imports relativos).
 - En el `<head>` solo van **tema + paletas + JS**. El CSS de cada `is-*` lo carga el propio componente.
-- Si la app no puede depender de red en runtime: usar copia **local** en vez de CDN puro — ver [`/iswc-base:local`](../iswc-base/tools/local.md) en la skill del kit.
+- Si la app no puede depender de red en runtime: usar copia **local** en vez de CDN puro — ver [[transversales/iswc-base/skills/iswc-base/tools/local|/iswc-base:local]] en la skill del kit.
 
 ## Prompt LLM y herramientas
 
@@ -226,7 +229,7 @@ No inventar props/eventos que no están en el MD.
 
 - Prompt LLM completo: [`../iswc-base/PROMPT.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/iswc-base/PROMPT.md)
 - Herramientas `/iswc-base:build|migrate|local|runtime`: [`../iswc-base/tools/`](https://github.com/Jeff-Aporta/is-webcomponents/tree/main/skills/iswc-base/tools) (runtime = loader, IswcUi, MD, cache)
-- Espejos y resolución de ref: [reference.md](reference.md)
+- Espejos y resolución de ref: [[transversales/iswc-base/skills/is-cdn-install/reference|reference.md]]
 - Skill de reuso de tags: `../iswc-base/SKILL.md`
 
 ## App Deno con build propio: el conversor del kit

@@ -70,7 +70,10 @@ export const ManifiestoExternoSchema = PluginManifestSchema.extend({
   if (m.prefijo === "iswc-") ctx.addIssue({ code: "custom", path: ["prefijo"], message: "iswc- es del kit" });
   const esperado = `${m.prefijo.slice(0, -1)}Loader.min.mjs`;
   if (m.loader !== undefined && m.loader !== esperado) ctx.addIssue({ code: "custom", path: ["loader"], message: `debe ser ${esperado}` });
-  for (const t of Object.keys(m.tags)) if (!t.startsWith(m.prefijo)) ctx.addIssue({ code: "custom", path: ["tags", t], message: `el tag debe empezar por ${m.prefijo}` });
+  // Un tag ajeno al prefijo es un error, SALVO que el manifiesto lo declare en `registra` (los tags del ecosistema:
+  // `iswc-*`, que el kit no renombra; es el plugin el que los publica, no el kit).
+  const declarados = new Set(m.registra ?? []);
+  for (const t of Object.keys(m.tags)) if (!t.startsWith(m.prefijo) && !declarados.has(t)) ctx.addIssue({ code: "custom", path: ["tags", t], message: `el tag debe empezar por ${m.prefijo} (o estar en «registra»)` });
 });
 export type ManifiestoExterno = z.infer<typeof ManifiestoExternoSchema>;
 

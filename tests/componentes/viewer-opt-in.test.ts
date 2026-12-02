@@ -60,7 +60,9 @@ test('componentes/viewer-opt-in', async () => {
   // ── 2. Quien pueda abrir el visor debe exigir el opt-in ─────────────
   const conVisor = scanned.filter((f) => f.endsWith('.ts') && readFileSync(f, 'utf8').includes('#openOwnViewer'));
   
-  if (!conVisor.length) failures.push('ningun componente define #openOwnViewer — el escaneo no esta mirando donde debe');
+  // Los componentes con visor propio (`#openOwnViewer`) son los graficos, que viven en la LIB iswc-diagrams:
+  // en el nucleo ya no hay ninguno. El contrato se vigila alli (protocolo 17).
+  if (!conVisor.length) console.log('viewer-opt-in: sin componentes con visor propio en el nucleo (los graficos viven en iswc-diagrams)');
   
   for (const f of conVisor) {
     const src = readFileSync(f, 'utf8');

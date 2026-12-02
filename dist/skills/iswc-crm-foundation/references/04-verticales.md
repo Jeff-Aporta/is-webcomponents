@@ -1,3 +1,9 @@
+---
+title: 04 — Un ejemplo completo por vertical
+tags: [iswc-base, skills]
+aliases: [verticales]
+---
+
 # 04 — Un ejemplo completo por vertical
 
 Cada vertical de abajo es la **misma app** con otra configuracion: no hay ramas, ni repos por cliente,
@@ -6,12 +12,12 @@ ni componentes nuevos.
 > **(PENDIENTE)** los catalogos de estos ejemplos son la configuracion OBJETIVO (el contrato de la capa
 > empresa). La entidad de tiquetes de DER ya existe, pero el CRM todavia no lee el catalogo ni pinta el
 > tablero: al montar una empresa hoy se deja el catalogo escrito y validado, y el cableado se toma como
-> producto pendiente (ver [SKILL.md](../SKILL.md#5-tiquetes-el-centro-de-la-capa-empresa)). No se promete al
+> producto pendiente (ver [[transversales/iswc-base/skills/iswc-crm-foundation/SKILL|SKILL.md]]). No se promete al
 > cliente lo que aun no esta. Lo que cambia siempre es: catalogo de tipos de tiquete, campos, flujo, textos,
 paleta de marca, modulos visibles, roles y seed.
 
-Antes de empezar: [01-modelo-tenant.md](01-modelo-tenant.md) (tenant y roles) y
-[02-catalogo-y-flujos.md](02-catalogo-y-flujos.md) (forma del tipo de tiquete).
+Antes de empezar: [[01-modelo-tenant|01-modelo-tenant.md]] (tenant y roles) y
+[[02-catalogo-y-flujos|02-catalogo-y-flujos.md]] (forma del tipo de tiquete).
 
 Resumen comparado:
 
@@ -150,7 +156,7 @@ valida en la ruta del API (nucleo de la extension), no en el front.
 sede, todos de la misma empresa).
 
 **Catalogo**: tipo `cita` (ver el objeto completo en
-[02-catalogo-y-flujos.md](02-catalogo-y-flujos.md#6-ejemplo-minimo-clinica--el-objeto-completo)).
+[[02-catalogo-y-flujos|02-catalogo-y-flujos.md]]).
 
 **Modulos visibles**: `chat`, `contactos` (pacientes), `dashboard` (citas y asistencia), `errores`
 solo si la clinica contrata soporte.
@@ -223,5 +229,5 @@ solo si el cliente contrata monitoreo.
 - El catalogo va en `jdata`; los campos y el flujo son datos; los textos por empresa son datos.
 - Lo unico que puede necesitar codigo nuevo es una **tabla de extension** (patron `extensiones.ts`) o una
   **regla de negocio** en la ruta (ej. no doble reserva). Eso se trata como producto: spec + prueba.
-- La lista de verificacion de [06-onboarding-checklist.md](06-onboarding-checklist.md) se corre entera
+- La lista de verificacion de [[06-onboarding-checklist|06-onboarding-checklist.md]] se corre entera
   en cada vertical antes de decir "montado".
