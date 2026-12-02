@@ -509,6 +509,12 @@ for (const rel of manifest.archivos) {
   writeFileSync2(salida, marcar(texto));
 }
 {
+  const texto = (await leer(new URL("../TRIAJE-REFACTOR.md", AQUI))).replace(/^[ \t]*(?:\/\/|<!--|#)[ \t]*@vendor \d{4}-\d\d-\d\dT[^\n]*\r?\n/m, "");
+  const salida = join2(destino, "specs", "TRIAJE-REFACTOR.md");
+  mkdirSync(dirname(salida), { recursive: true });
+  writeFileSync2(salida, marcar(texto));
+}
+{
   const r = await new Deno.Command(Deno.execPath(), {
     args: ["run", "-A", join2("scripts", "vendor", "vendor-iswc-tools.mjs")],
     cwd: destino,
