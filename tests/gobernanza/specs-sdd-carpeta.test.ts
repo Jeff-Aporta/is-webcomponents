@@ -19,7 +19,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
-import { enlazaA, enlaces, normaliza } from '../_shared/enlaces.ts';
+import { destinosDe, enlazaA, enlaces, normaliza } from '../_shared/enlaces.ts';
 
 const { test, lista } = coleccionPruebas({ categoria: 'how' });
 
@@ -119,15 +119,17 @@ function lineaDe(texto, pos) {
   // enlace relativo (`[cdn.md](cdn.md)`) y el wikilink (`[[…/specs/cdn|cdn]]`, con o sin
   // el prefijo del proyecto delante).
   function nombreEnSpecs(e) {
-    const rel = normaliza(e.destino, readmePath, root, e.forma);
-    if (rel && rel.startsWith('specs/')) {
-      const dentro = rel.slice('specs/'.length);
-      if (dentro.endsWith('/spec')) return dentro.slice(0, -'/spec'.length) + '/spec.md';
-      return dentro.endsWith('.md') ? dentro : dentro + '.md';
-    }
-    if (e.forma === 'wikilink' && !e.destino.includes('/')) {
-      const cand = `specs/${e.destino}.md`;
-      if (existsSync(join(root, cand))) return e.destino + '.md';
+    for (const destino of destinosDe(e)) {
+      const rel = normaliza(destino, readmePath, root, e.forma);
+      if (rel && rel.startsWith('specs/')) {
+        const dentro = rel.slice('specs/'.length);
+        if (dentro.endsWith('/spec')) return dentro.slice(0, -'/spec'.length) + '/spec.md';
+        return dentro.endsWith('.md') ? dentro : dentro + '.md';
+      }
+      if (e.forma === 'wikilink' && !destino.includes('/')) {
+        const cand = `specs/${destino}.md`;
+        if (existsSync(join(root, cand))) return destino + '.md';
+      }
     }
     return null;
   }

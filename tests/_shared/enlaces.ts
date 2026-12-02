@@ -12,15 +12,17 @@
 // que el guardián vigila. Este helper resuelve un enlace a un fichero real del repo, sea
 // del formato que sea.
 
-import { readdirSync, statSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 
 /** Un enlace tal como sale del markdown, con su forma todavia sin resolver. */
-export interface Enlace {
+interface Enlace {
   /** El destino tal cual sale en el markdown. */
   destino: string;
   /** `markdown` para `[](...)`, `wikilink` para `[[...]]`. */
   forma: 'markdown' | 'wikilink';
+  /** El alias de un wikilink (`[[destino|alias]]`): a veces es la ruta que se ve. */
+  alias?: string;
 }
 
 /** Todos los enlaces de un markdown (los dos formatos), en orden de aparicion. */
@@ -33,10 +35,11 @@ export function enlaces(texto: string): Enlace[] {
     if (destino.startsWith('`') || destino.endsWith('`')) continue;
     salida.push({ destino, forma: 'markdown' });
   }
-  for (const m of texto.matchAll(/\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g)) {
+  for (const m of texto.matchAll(/\[\[([^\]|]+)(?:\|([^\]]*))?\]\]/g)) {
     const destino = m[1]!.trim();
     if (!destino || /^(https?:|#)/.test(destino)) continue;
-    salida.push({ destino, forma: 'wikilink' });
+    const alias = m[2]?.trim();
+    salida.push(alias ? { destino, forma: 'wikilink', alias } : { destino, forma: 'wikilink' });
   }
   return salida;
 }
@@ -89,23 +92,35 @@ export function enlazaA(texto: string, desde: string, raiz: string, relativo: st
   const objetivo = relativo.replace(/\.md$/, '');
   const conExt = `${objetivo}.md`;
   for (const e of enlaces(texto)) {
-    const rel = normaliza(e.destino, desde, raiz, e.forma);
-    if (rel !== null) {
-      if (rel === conExt || rel === objetivo) return true;
-      continue;
-    }
-    // Wikilink corto: el repo puede tener un solo fichero con ese nombre.
-    if (e.forma === 'wikilink' && !e.destino.includes('/')) {
-      const candidatos = buscaPorNombre(raiz, e.destino);
-      if (candidatos.length === 1 && candidatos[0] === conExt) return true;
+    // El alias de un wikilink puede ser la ruta que se ve (`[[constitution|specs/constitution.md]]`):
+    // se prueba como ruta antes que el destino.
+    for (const destino of destinosDe(e)) {
+      const rel = normaliza(destino, desde, raiz, e.forma);
+      if (rel !== null) {
+        if (rel === conExt || rel === objetivo) return true;
+        continue;
+      }
+      // Wikilink corto: el repo puede tener un solo fichero con ese nombre.
+      if (e.forma === 'wikilink' && !destino.includes('/')) {
+        const candidatos = buscaPorNombre(raiz, destino);
+        if (candidatos.length === 1 && candidatos[0] === conExt) return true;
+      }
     }
   }
   return false;
 }
 
+/** Los destinos a probar de un enlace: el alias (si lleva ruta) y el destino. */
+export function destinosDe(e: Enlace): string[] {
+  if (e.forma === 'wikilink' && e.alias && e.alias.includes('/')) return [e.alias, e.destino];
+  return [e.destino];
+}
+
 /** Los .md del repo cuyo nombre (sin extension) es `nombre`. */
 function buscaPorNombre(raiz: string, nombre: string): string[] {
   const salida: string[] = [];
+  // Carpetas que no son del repo: los worktrees, las caches y lo generado.
+  const fuera = new Set(['node_modules', '.git', 'dist', 'WT', 'worktrees', '.tmp']);
   const rec = (dir: string) => {
     let entradas;
     try {
@@ -114,7 +129,7 @@ function buscaPorNombre(raiz: string, nombre: string): string[] {
       return;
     }
     for (const e of entradas) {
-      if (e.name === 'node_modules' || e.name === '.git' || e.name === 'dist') continue;
+      if (fuera.has(e.name)) continue;
       const p = join(dir, e.name);
       if (e.isDirectory()) rec(p);
       else if (e.name === `${nombre}.md`) {
@@ -125,13 +140,4 @@ function buscaPorNombre(raiz: string, nombre: string): string[] {
   };
   rec(raiz);
   return salida;
-}
-
-/** ¿Existe el fichero (relativo al repo)? */
-export function existe(raiz: string, relativo: string): boolean {
-  try {
-    return statSync(join(raiz, relativo)).isFile();
-  } catch {
-    return false;
-  }
 }
