@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T02:48:03.587Z",
+  "generatedAt": "2026-12-02T03:34:10.803Z",
   "count": 33,
   "modules": [
     {
@@ -129,7 +129,7 @@
       "id": "color",
       "path": "src/core/color.ts",
       "summary": "Módulo compartido `color.ts`.",
-      "bytes": 5653,
+      "bytes": 6369,
       "exports": [
         "normalizeTkHue",
         "SERIE_HUES",
@@ -137,6 +137,7 @@
         "tkHueToCss",
         "tkHueToHex",
         "resolveTkHue",
+        "pastelColor",
         "contrastFontColor",
         "bg2fontColor"
       ]
@@ -146,7 +147,7 @@
       "id": "diagram-grid",
       "path": "src/core/diagram-grid.ts",
       "summary": "Módulo compartido `diagram-grid.ts`.",
-      "bytes": 14212,
+      "bytes": 14230,
       "exports": [
         "TK_DIAGRAM_GRID",
         "TK_DIAGRAM_RADIUS_PX",
@@ -434,7 +435,7 @@
       "id": "svg-chart-engine",
       "path": "src/core/svg-chart-engine.ts",
       "summary": "Módulo compartido `svg-chart-engine.ts`.",
-      "bytes": 6576,
+      "bytes": 6833,
       "exports": [
         "svgEl",
         "scaleLinear",

@@ -110,6 +110,21 @@ function srgbToLinear(c: number): number {
   return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
 }
 
+/**
+ * Versión pastel de un color: mezcla con blanco (`amount` 0..1, default 0.8).
+ * Para fondos de insignias y notas: parecido al color del texto, pero claro.
+ * Si el color no es hex, se devuelve tal cual.
+ */
+export function pastelColor(color: string, amount: number = 0.8): string {
+  const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(color ?? '').trim());
+  if (!m) return color;
+  let h = m[1]!;
+  if (h.length === 3) h = h.split('').map((c) => c + c).join('');
+  const ch = (i: number): number => parseInt(h.slice(i, i + 2), 16);
+  const mix = (v: number): string => Math.round(v + (255 - v) * amount).toString(16).padStart(2, '0');
+  return `#${mix(ch(0))}${mix(ch(2))}${mix(ch(4))}`.toUpperCase();
+}
+
 /** Lightness OKLCH (= L de OKLab) de un color, 0..1. */
 function oklchLightness(color: string | null | undefined): number {
   const rgb = toRgb(color);
