@@ -235,6 +235,62 @@ Buscar en el checkout del núcleo quién hace `L.load('<tag movido>')` o importa
 y anotarlo en el informe (NO cambiarlos aún: con el loader siguen funcionando). Solo los imports DIRECTOS a archivos movidos
 se cambian a `@jeff-aporta/<repo>/components/…`.
 
+## 3.1 Lo que hay que AJUSTAR en el núcleo cuando un dominio sale (2-dic-2026)
+
+Sacar un dominio del kit **no es solo borrar la carpeta**: el núcleo tiene fichas, catálogos y guardianes que dan por
+hecho que ese dominio está aquí. Si no se ajustan, el gate se pone en rojo porTests que ya no aplican. Esta es la lista
+de lo que hubo que tocar en la fila 1 (graficas → `iswc-diagrams`):
+
+**Fichas y catálogos del núcleo**
+- `src/manifest.ts`: la entrada del componente movido se queda, pero **sin `script`, `style` ni `page`** (sus ficheros
+  no están en el kit) y con la marca `plugin: { repo, url }`. El schema (`src/manifest.schemas.ts`) acepta `script`
+  opcional, pero **solo** si la entrada es de un plugin (un `superRefine` lo exige: sin `script` tiene que haber
+  `plugin`, y con `plugin` no puede haber `script`).
+- `src/app/app.ts`: el nav de la galería incluye los componentes de plugin (antes solo los que tenían `page`); el item
+  es un `<a>` con el enlace al repo y la etiqueta «Plugin» (no un `<button>`). Al tipar, `item` es
+  `HTMLElement`: hay que castear a `HTMLAnchorElement` para poner `href`/`target`/`rel` (si no, el typecheck sube).
+- `manifest.js` (el de la **raíz**, el «clásico»): fuera las entradas de los componentes movidos, como se hizo con los
+  diagramas en su día.
+- `src/components/index.ts` (el barril CDN-first): fuera los tags movidos (ya no hay `dist/cdn/<cat>/<tag>.min.mjs` que
+  cargar).
+- `src/previews/catalog.ts`: se regenera (`deno task previews:catalog`); el catálogo del núcleo ya no lista las demos
+  de los componentes movidos.
+- `skills/iswc-base/SKILL.md`: la fila de cada componente movido pasa a enlazar su `.md` **en el repo del plugin**
+  (`https://github.com/<owner>/<repo>/blob/main/src/js/components/<prefijo>/<dominio>/<archivo>.md`).
+- `specs/componentes.md`: la sección del dominio dice que ya vive en la LIB.
+
+**Guardianes que hay que enseñar a reconocer los plugins** (si no, el gate sale en rojo):
+`tests/gobernanza/cdn-folders.test.ts` (las entradas de plugin no las sirve el kit),
+`tests/gobernanza/manifest-paths.test.ts` (el `plugin` se mira **antes** de exigir `script`),
+`tests/gobernanza/preview-json-contract.test.ts`, `tests/gobernanza/contrato-cuatro-archivos.test.ts` (el validador
+`tests/.audit/motor/validators/cuatro-archivos.ts` salta las entradas de plugin),
+`tests/gobernanza/web-types.test.ts` (los metadatos del editor son del núcleo: los del plugin, en su repo),
+`tests/gobernanza/motor.test.ts` (el catálogo del núcleo no incluye los del plugin),
+`tests/gobernanza/skill-manifest-cruce.test.ts` (la guía de un componente de plugin es una URL a **otro** repo: cuenta
+como guía y no se busca en el kit), `tests/gobernanza/json-minificado.test.ts` (el umbral de fichas baja),
+`tests/gobernanza/chart-tokens.test.ts` (el guardián de colores fijos pasa a la LIB, si el dominio eran gráficas),
+`tests/componentes/viewer-opt-in.test.ts` y `tests/componentes/palette-and-snippet-contract.test.ts` (si el dominio movido
+era el que tenía el visor o la paleta).
+
+**Pruebas que se BORRAN (obsoletas)**: las del componente movido que están en el kit (`tests/exhaustivo/charts-*.test.ts`,
+`tests/componentes/chart-palette.test.ts`, `tests/componentes/marks-extra.test.ts`): prueban componentes que ya no son del
+núcleo. En su lugar, en la LIB, se siembran las **mínimas** (al QUÉ, no al CÓMO): que el módulo y su hoja existen, que la
+ficha es `iswc-preview/v1`, que está en la galería y que el `plugin.json` publicado declara `registra`.
+
+**El `dist/`**: se regenera y se commitea **aparte** (`deno task build` y `deno task bundle`, que es lo que produce
+`dist/previews/`), como siempre.
+
+## 3.2 Cuando el kit del pin aún NO está publicado (sin red) — el ESPEJO LOCAL
+
+Si la LIB se construye contra un kit que todavía no está en GitHub (o si el nodo no tiene salida a internet), el build
+falla al bajar el kit del CDN. La solución es un **espejo local**: el árbol del kit en local, y las fuentes del kit
+resueltas contra él en vez de contra jsDelivr.
+
+- El **alias `@jeff-aporta/iswc-base/` NO se toca**: sigue siendo la URL del CDN (es lo que sirven los artefactos).
+- El `dist/` construido **no debe llevar ninguna ruta `file://`**: se comprueba antes de commitearlo.
+- El **grafo de modulos** (`deps.json`) del kit es un *índice*: el grafo va en `deps/<cat>.json`. El vendorizado lo
+  une; con el espejo hay que unirlo a mano (`{ sha, tags, core, v }`) o el build del plugin revienta al leer `deps.core`.
+
 ## 4. Informe al terminar (formato fijo)
 - Repo creado y URL de GitHub Pages.
 - SHA del pin.
@@ -243,3 +299,6 @@ se cambian a `@jeff-aporta/<repo>/components/…`.
 - `deno task test:all` de iswc-base: verde/rojo.
 - Consumidores encontrados (paso 8).
 - Lo que no se pudo hacer y el error exacto.
+- Pruebas borradas (obsoletas) y pruebas sembradas (mínimas, al QUÉ).
+- Aprendizaje: qué del protocolo o del verificador no sirvió tal cual, y cómo se corrigió.
+- `RUNBOOK NUEVO: <perfil>/<nombre>` si el encargo se resolvió de forma repetible.
