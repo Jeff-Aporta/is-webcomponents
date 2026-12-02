@@ -6,6 +6,9 @@ description: >-
   DER y componentes). Usar al crear o modificar el editable JSON de un diagrama de un proyecto
   (ISS, ISW…), al agregar una ruta/EP a la documentación, al conectar un paso con una tabla, una
   clase o un sistema externo, o al revisar que un diagrama siga las convenciones homogéneas.
+title: Diagramas enriquecidos — convenciones homogéneas
+tags: [iswc-base, skills]
+aliases: [iswc-diagramas-enriquecidos]
 ---
 <!-- @vendor 2026-10-14T14:46:42.343Z Jeff-Aporta/is-webcomponents@main skills/iswc-diagramas-enriquecidos/SKILL.md -->
 

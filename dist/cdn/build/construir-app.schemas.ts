@@ -36,6 +36,12 @@ export const PluginAppSchema = z.object({
   paletas: z.string().optional(),
   /** Módulos de herramientas ya construidos (`ruta` relativa a `<salida>`, p. ej. `js/tools/x.min.mjs`) que `cargarPlugin` importa. */
   herramientas: z.array(z.object({ nombre: z.string(), ruta: z.string() })).optional(),
+  /**
+   * Tags que la app publica y NO empiezan por su prefijo (los del ecosistema: `iswc-*`, que el kit no renombra).
+   * Es la lista que el manifiesto declara en `registra` y la que el registro del kit (`plugins.json`) usa para saber
+   * qué tags trae el plugin. Sin ella, un tag ajeno al prefijo hace fallar el build.
+   */
+  registra: z.array(z.string()).optional(),
 });
 export type PluginApp = z.infer<typeof PluginAppSchema>;
 

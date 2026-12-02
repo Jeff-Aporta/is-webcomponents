@@ -119,7 +119,7 @@ Una app es plugin si publica, en `dist/cdn/` de su repo (los archivos viajan com
 | Archivo | Quién lo escribe | Para qué |
 | --- | --- | --- |
 | `<prefijo>Loader.min.mjs` | `construirApp` | **el contrato**: registrador de la app (`registerApp` de sus tags con rutas propias); lo importa `loadPlugin` |
-| `plugin.json` | `construirApp({ …, plugin: { app, repo, titulo? } })` | metadato para herramientas (catálogo, `deno task shas`, docs); el enrutador **no** lo lee |
+| `plugin.json` | `construirApp({ …, plugin: { app, repo, titulo?, registra? } })` | metadato para herramientas (catálogo, `deno task shas`, docs); el enrutador **no** lo lee |
 | `deps.json`, `_chunks/`, `*.min.mjs` | `construirApp` | los módulos y el cierre |
 
 ```jsonc
@@ -135,6 +135,15 @@ Una app es plugin si publica, en `dist/cdn/` de su repo (los archivos viajan com
 
 Rutas relativas al manifiesto (con `?v=` en origen mutable, igual que el registrador). Los tags de la app empiezan por
 `<prefijo>-` y el prefijo es único en el ecosistema (`iswc-` kit, `iswd-` diagramas, `crm-`, `peon-`).
+
+**Tags que no empiezan por el prefijo (`registra`).** Un plugin del ecosistema puede publicar tags `iswc-*` (el kit **no**
+renombra tags): el motor de gráficos de `iswc-diagrams` es `iswc-chart`, aunque su prefijo sea `iswd-`. Esos tags se declaran
+en `construirApp({ plugin: { …, registra: ['iswc-chart', …] } })` y el manifiesto los publica en `registra`:
+
+- el **build** acepta el tag (sin la lista, falla: un tag ajeno al prefijo no se publica a escondidas);
+- el **manifiesto** los declara en `registra` y el validador del cargador externo los acepta;
+- el **registro del kit** (`scripts/plugins.json`) lista esos mismos tags: es lo que el enrutador usa para saber a qué
+  plugin pedir un tag (`loadPlugin` exige que el plugin registre lo que declara).
 
 **Alias por app en el import map** (para diseñar con imports en la app que consume): `construirApp({ importMap: { '@diagrams/':
 'https://cdn.jsdelivr.net/gh/<repo>@<sha>/dist/cdn/' } })` lo escribe en el bloque `iswc:precarga`; en tiempo de ejecución

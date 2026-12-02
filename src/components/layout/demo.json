@@ -5,13 +5,6 @@
   "title": "&lt;iswc-demo&gt;",
   "titleHtml": false,
   "description": "Caja de los ejemplos de la galería.",
-  "events": [
-    {
-      "name": "iswc-demo-connected",
-      "detail": "undefined",
-      "cancelable": false
-    }
-  ],
   "sections": [
     {
       "id": "intro",

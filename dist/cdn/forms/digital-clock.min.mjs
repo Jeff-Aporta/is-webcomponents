@@ -9,4 +9,4 @@
  * cdn-install: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/is-cdn-install/SKILL.md
  * blob: https://github.com/Jeff-Aporta/is-webcomponents/blob/main/src/components/forms/digital-clock.js
  */
-import"../_chunks/chunk-4OZNQBFF.mjs";import"../_chunks/chunk-5M7SSUT4.mjs";import"../_chunks/chunk-GTH5CESO.mjs";import"../_chunks/chunk-XQAFDEW4.mjs";import"../_chunks/chunk-FZCPQKWI.mjs";import"../_chunks/chunk-5XFYD3KA.mjs";import"../_chunks/chunk-CMZVHIC2.mjs";
+import"../_chunks/chunk-N7OYK7TK.mjs";import"../_chunks/chunk-5M7SSUT4.mjs";import"../_chunks/chunk-GTH5CESO.mjs";import"../_chunks/chunk-WUZE3TSO.mjs";import"../_chunks/chunk-FZCPQKWI.mjs";import"../_chunks/chunk-5XFYD3KA.mjs";import"../_chunks/chunk-CMZVHIC2.mjs";

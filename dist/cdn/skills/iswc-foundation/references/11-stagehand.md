@@ -1,3 +1,9 @@
+---
+title: "11 — Stagehand compartido: proveedores LLM, generador con fallback y destino por protocolo"
+tags: [iswc-base, skills]
+aliases: [stagehand]
+---
+
 <!-- @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main skills/iswc-foundation/references/11-stagehand.md -->
 # 11 — Stagehand compartido: proveedores LLM, generador con fallback y destino por protocolo
 
@@ -146,4 +152,4 @@ protocolo y memo por proceso.
 
 ## Jueces opcionales y cooldown de llaves
 
-La pila de proveedores respeta el cooldown de 24 h por llave (`test-cooldown.ts`) y `elegirProveedorOpcional` no lanza: sin proveedor, el consumidor sigue en modo determinista. Los jueces de calidad (JEV y LLM) y su estándar están en [12-jueces.md](12-jueces.md).
+La pila de proveedores respeta el cooldown de 24 h por llave (`test-cooldown.ts`) y `elegirProveedorOpcional` no lanza: sin proveedor, el consumidor sigue en modo determinista. Los jueces de calidad (JEV y LLM) y su estándar están en [[12-jueces|12-jueces.md]].

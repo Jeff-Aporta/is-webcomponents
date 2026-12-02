@@ -1,6 +1,12 @@
+---
+title: 16 — Patrones de producto (lo que el CRM enseño al kit)
+tags: [iswc-base, skills]
+aliases: [patrones-de-producto]
+---
+
 # 16 — Patrones de producto (lo que el CRM enseño al kit)
 
-Referencia de la skill [`iswc-foundation`](../SKILL.md). No es doctrina del kit: son **patrones de UI que ya existen
+Referencia de la skill [[transversales/iswc-base/skills/iswc-foundation/SKILL|iswc-foundation]]. No es doctrina del kit: son **patrones de UI que ya existen
 en una app real** (el CRM del estudio, `Jeff-Aporta/crm`) y que se repiten en cualquier app de producto. Cada uno
 tiene su componente de referencia para copiar la forma, no para reinventarla.
 

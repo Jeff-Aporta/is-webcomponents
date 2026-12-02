@@ -1,3 +1,9 @@
+---
+title: skills — las skills del kit
+tags: [iswc-base, skills]
+aliases: [README, readme]
+---
+
 # skills — las skills del kit
 
 Las skills son lo que un agente lee para saber como usar el kit. La principal es
@@ -21,8 +27,8 @@ Estas carpetas ya no son skills: su contenido vive en otra skill. Se conservan c
 
 | Alias | Vive en |
 |---|---|
-| `document-component` | [`build-component`](build-component/SKILL.md), seccion «11. Documentar el componente» |
-| `iswc-server-api-docs` | [`iswc-server`](iswc-server/SKILL.md), seccion «La pagina de la API» |
+| `document-component` | [[transversales/iswc-base/skills/build-component/SKILL|build-component]], seccion «11. Documentar el componente» |
+| `iswc-server-api-docs` | [[transversales/iswc-base/skills/iswc-server/SKILL|iswc-server]], seccion «La pagina de la API» |
 
 ## Reglas
 

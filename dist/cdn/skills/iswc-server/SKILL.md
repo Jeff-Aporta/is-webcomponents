@@ -5,6 +5,9 @@ description: >-
   cooldown, jueces, sync al entregable, Zod y la guía de herramientas de test. Nada de componentes,
   estilos, íconos ni build de front. Usar al alinear o mantener una API/backend que trae piezas del kit
   por vendor (perfil `server`).
+title: iswc-server — el kit para un proyecto server (perfil server)
+tags: [iswc-base, skills]
+aliases: [iswc-server]
 ---
 <!-- @vendor 2026-10-14T00:24:49.822Z Jeff-Aporta/is-webcomponents@main skills/iswc-server/SKILL.md -->
 
@@ -21,12 +24,12 @@ vendoriza.
 
 | Tema | Referencia |
 | --- | --- |
-| Zod y tipos (W54: contratos en `schemas.ts`, `safeParse` para datos externos) | [05-zod-y-tipos.md](references/05-zod-y-tipos.md) |
-| Vendor por barrido (`vendor.ts` online desde `@main`), pines por SHA, protocolo de pines, `vendor.json` como bootstrap | [06-pines-y-vendor.md](references/06-pines-y-vendor.md) |
-| Pruebas: `pruebas.ts` (una por una, cooldown x1440, reintento, `--hijo`), gate | [07-pruebas-y-gate.md](references/07-pruebas-y-gate.md) |
-| Sync `_experimental` → `_entregable` (`sync-entregable.ts`: gate, bloqueados, checkpoint) | [08-sync-entregable.md](references/08-sync-entregable.md) |
-| Jueces opcionales: semántica local determinista (`semantica.ts`), JEV y LLM (`jueces.ts`), cooldown de llaves | [12-jueces.md](references/12-jueces.md) |
-| Herramientas de test: qué usar y cuándo (guía única para agentes) | [14-herramientas-de-test.md](references/14-herramientas-de-test.md) |
+| Zod y tipos (W54: contratos en `schemas.ts`, `safeParse` para datos externos) | [[05-zod-y-tipos|05-zod-y-tipos.md]] |
+| Vendor por barrido (`vendor.ts` online desde `@main`), pines por SHA, protocolo de pines, `vendor.json` como bootstrap | [[06-pines-y-vendor|06-pines-y-vendor.md]] |
+| Pruebas: `pruebas.ts` (una por una, cooldown x1440, reintento, `--hijo`), gate | [[07-pruebas-y-gate|07-pruebas-y-gate.md]] |
+| Sync `_experimental` → `_entregable` (`sync-entregable.ts`: gate, bloqueados, checkpoint) | [[08-sync-entregable|08-sync-entregable.md]] |
+| Jueces opcionales: semántica local determinista (`semantica.ts`), JEV y LLM (`jueces.ts`), cooldown de llaves | [[12-jueces|12-jueces.md]] |
+| Herramientas de test: qué usar y cuándo (guía única para agentes) | [[14-herramientas-de-test|14-herramientas-de-test.md]] |
 
 ## Qué vendoriza un server
 
@@ -78,9 +81,9 @@ deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcompone
 detalle con método, ruta, sesión, permiso, parámetros, cuerpo y respuestas con schema y ejemplo) y deja probar
 la API que el server expone. No es documentación en prosa. Vive en el kit (`src/components/layout/server-api-docs.*`) sobre el mismo layout documental
 (`iswc-doc-layout`) que los demos del kit y que `iswc-md-docs-vault` (la documentación en prosa de un proyecto).
-Ficha completa: [`src/components/layout/server-api-docs.md`](../../src/components/layout/server-api-docs.md).
+Ficha completa: [[server-api-docs|src/components/layout/server-api-docs.md]].
 Dominio puro y documento estricto (validar, parse estricto, normalizar, secuencia, cURL, login, OpenAPI):
-[`server-api-docs-md.md`](../../src/components/layout/utils/server-api-docs-md.md).
+[[server-api-docs-md|server-api-docs-md.md]].
 
 ### Qué distingue a cada componente documental
 

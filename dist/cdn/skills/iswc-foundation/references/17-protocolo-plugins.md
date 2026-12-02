@@ -1,6 +1,9 @@
 ---
 name: protocolo-plugins
 description: Protocolo paso a paso para sacar un grupo de componentes de iswc-base a su propio repo-plugin (lib ISWC) y volver a consumirlo por el loader. Escrito para agentes de razonamiento bajo (Nemotron): sin decisiones de diseño, solo pasos y verificaciones.
+title: "17 — Protocolo: separar componentes de iswc-base en un plugin"
+tags: [iswc-base, skills]
+aliases: [protocolo-plugins]
 ---
 
 # 17 — Protocolo: separar componentes de iswc-base en un plugin

@@ -1,3 +1,9 @@
+---
+title: Custom states en las fichas ISWC
+tags: [iswc-base, skills]
+aliases: [custom-states]
+---
+
 <!-- @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main skills/document-component/references/custom-states.md -->
 # Custom states en las fichas ISWC
 

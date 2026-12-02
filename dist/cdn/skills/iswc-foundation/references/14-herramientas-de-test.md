@@ -1,3 +1,9 @@
+---
+title: "14 — Herramientas de test: qué usar y cuándo (guía para agentes)"
+tags: [iswc-base, skills]
+aliases: [herramientas-de-test]
+---
+
 <!-- @vendor 2026-10-14T01:16:34.698Z Jeff-Aporta/is-webcomponents@main skills/iswc-foundation/references/14-herramientas-de-test.md -->
 # 14 — Herramientas de test: qué usar y cuándo (guía para agentes)
 
@@ -18,7 +24,7 @@ Fijado por Jeff el 2026-10-13.
    (o su equivalente: lista de QUÉ debe pasar y QUÉ no, por actor, por entrada y por error) sobre TODO lo
    testeable, y se cubre completo. Siempre más WHAT que HOW.
 4. **Todo con cooldown, por test atómico.** Ningún procedimiento de salud corre fuera del runner común
-   del kit ([07](07-pruebas-y-gate.md)): verde de 1 min = 24 h sin repetirse (x1440), un rojo corre
+   del kit ([[07-pruebas-y-gate|07]]): verde de 1 min = 24 h sin repetirse (x1440), un rojo corre
    siempre, memoria en `.tmp/test-cooldown.json` por id de test (nunca por lote ni por archivo). La
    Las que gastan tokens de OpenAI se penalizan con `factorCooldown: FACTOR_OPENAI` (x3: 1 min = 72 h);
    si el test puede inyectar el cliente, se migra a MiniMax (llave y base URL solo en el test) y queda x1.
@@ -51,8 +57,8 @@ Siempre de la más barata y determinista a la más cara:
    el test se salta con motivo. Orientaciones = textos PLAUSIBLES del asistente, nunca meta-descripciones.
    Calibración viva: ISS `tests/unit/74-semantica-what.test.ts`.
 3. **JEV** (TypeSafe): `noul` (sí/no con probabilidad), `choice`, `score`. Umbrales de
-   [12-jueces.md](12-jueces.md): p < 0,3 rechazo, 0,3–0,5 aviso, ≥ 0,5 cumple.
-4. **LLM** (MiniMax y la pila de [11-stagehand.md](11-stagehand.md)): misma lectura de probabilidad, mismo
+   [[12-jueces|12-jueces.md]]: p < 0,3 rechazo, 0,3–0,5 aviso, ≥ 0,5 cumple.
+4. **LLM** (MiniMax y la pila de [[11-stagehand|11-stagehand.md]]): misma lectura de probabilidad, mismo
    cooldown de 24 h por llave. `capaOpcional` nunca pone rojo por caída; `exigirJuez` solo en pruebas
    que son exclusivamente de juez (se saltan sin juez).
 
@@ -71,7 +77,7 @@ Zod, permisos, conteos, orden de listas, fechas.
 | `shared/testing/proveedores-llm.ts` | shared | pila de proveedores LLM con cooldown de llaves |
 | `client/testing/stagehand.ts` | client | Stagehand con generador y fallback, destino por protocolo |
 | `shared/schemas.ts` | shared | todos los Zod de lo anterior, por secciones; el vendor poda lo que la app no usa |
-| `shared/tools/vendor.ts`, `pin-update.mjs` | shared | distribución y pines ([06](06-pines-y-vendor.md)) |
+| `shared/tools/vendor.ts`, `pin-update.mjs` | shared | distribución y pines ([[06-pines-y-vendor|06]]) |
 
 Todo lo de jueces vive en `tests/` (o `src-experimental/`) de la app: nunca llega al entregable
 (guardián en cada app).
