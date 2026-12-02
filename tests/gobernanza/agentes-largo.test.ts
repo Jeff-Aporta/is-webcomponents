@@ -10,6 +10,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
+import { enlazaA } from '../_shared/enlaces.ts';
 
 const { test, lista } = coleccionPruebas({ categoria: 'how' });
 
@@ -53,7 +54,8 @@ test('gobernanza/agentes-largo: A2 los enlaces de AGENTS.md existen', () => {
 });
 
 test('gobernanza/agentes-largo: A3 AGENTS.md lleva a los documentos clave', () => {
-  const texto = readFileSync(join(RAIZ, 'AGENTS.md'), 'utf8');
+  const path = join(RAIZ, 'AGENTS.md');
+  const texto = readFileSync(path, 'utf8');
   for (const doc of [
     'specs/constitution.md',
     'specs/constraints.md',
@@ -61,15 +63,17 @@ test('gobernanza/agentes-largo: A3 AGENTS.md lleva a los documentos clave', () =
     'specs/testing.md',
     'specs/repo/spec.md',
   ]) {
-    assert.ok(texto.includes(doc), `AGENTS.md no enlaza ${doc}`);
+    // Se vigila el DESTINO del enlace, no su forma (relativo o wikilink).
+    assert.ok(enlazaA(texto, path, RAIZ, doc), `AGENTS.md no enlaza ${doc}`);
   }
 });
 
 test('gobernanza/agentes-largo: A4 el dominio repo esta en el mapa de specs', () => {
   const spec = join(RAIZ, 'specs', 'repo', 'spec.md');
   assert.ok(existsSync(spec), 'falta specs/repo/spec.md');
-  const mapa = readFileSync(join(RAIZ, 'specs', 'README.md'), 'utf8');
-  assert.ok(mapa.includes('repo/spec.md'), 'specs/README.md no lista el dominio repo');
+  const mapaPath = join(RAIZ, 'specs', 'README.md');
+  const mapa = readFileSync(mapaPath, 'utf8');
+  assert.ok(enlazaA(mapa, mapaPath, RAIZ, 'specs/repo/spec.md'), 'specs/README.md no lista el dominio repo');
 });
 
 test('gobernanza/agentes-largo: A5 nadie cita secciones de AGENTS.md', () => {

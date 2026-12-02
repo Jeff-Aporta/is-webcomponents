@@ -11,6 +11,7 @@ import { readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
+import { enlazaA } from '../_shared/enlaces.ts';
 
 const { test, lista } = coleccionPruebas({ categoria: 'how' });
 
@@ -62,7 +63,11 @@ test('S-PG1: preview-controls no clippea selects del panel', () => {
 
 test('S-PG2: specs documentan playground-first', () => {
   // La galería enlaza la doc del componente y fija que la sección playground va primera.
-  assert.ok(galeria.includes('(../../src/components/preview/playground.md)'), 'galeria enlaza playground.md');
+  // Se vigila el DESTINO de la doc, no la forma del enlace (relativo o wikilink).
+  assert.ok(
+    enlazaA(galeria, join(root, 'specs/galeria/spec.md'), root, 'src/components/preview/playground.md'),
+    'galeria enlaza playground.md',
+  );
   assert.match(galeria, /playground[^\n]*\n?[^\n]*\*\*primera\*\*/i, 'galeria: playground va primera');
   // La doc del componente declara su tag y el evento de los knobs.
   assert.match(pgDoc, /^tag:\s*iswc-playground\s*$/m);

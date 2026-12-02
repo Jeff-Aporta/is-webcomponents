@@ -13,6 +13,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
 import { denoTestCon } from '../_shared/deno-test.ts';
+import { enlazaA } from '../_shared/enlaces.ts';
 
 const { test, lista } = coleccionPruebas({ categoria: 'how' });
 
@@ -35,11 +36,16 @@ denoTest('specs: E1 obligatorios y sin spec-*.md sueltos', () => {
 });
 
 denoTest('specs: E2 cada dominio en el mapa y con guardián citado', () => {
-  const readme = readFileSync(join(SPECS, 'README.md'), 'utf8');
+  const readmePath = join(SPECS, 'README.md');
+  const readme = readFileSync(readmePath, 'utf8');
   const dominios = readdirSync(SPECS).filter((d) => existsSync(join(SPECS, d, 'spec.md')));
   const fallas: string[] = [];
   for (const d of dominios) {
-    if (!readme.includes(`(${d}/spec.md)`)) fallas.push(`${d}: no está en el mapa del README`);
+    // Se vigila el DESTINO (la fila del mapa apunta a este spec), no la forma del enlace:
+    // da igual si el README usa un enlace relativo o un wikilink.
+    if (!enlazaA(readme, readmePath, ROOT, `specs/${d}/spec.md`)) {
+      fallas.push(`${d}: no está en el mapa del README`);
+    }
     const texto = readFileSync(join(SPECS, d, 'spec.md'), 'utf8');
     const citas = [...texto.matchAll(/[\w./-]+\.test\.(?:ts|mjs)/g)].map((m) => m[0]);
     if (!citas.some((c) => existsSync(join(ROOT, c)))) fallas.push(`${d}: no cita un guardián existente (${citas.join(', ') || 'ninguno'})`);

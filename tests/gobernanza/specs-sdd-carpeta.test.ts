@@ -19,6 +19,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
+import { enlazaA, enlaces, normaliza } from '../_shared/enlaces.ts';
 
 const { test, lista } = coleccionPruebas({ categoria: 'how' });
 
@@ -95,11 +96,41 @@ function lineaDe(texto, pos) {
   const ESTRUCTURALES = new Set([
     'README.md', 'flujo-sdd.md', 'constitution.md', 'constraints.md', 'adr.md', 'lessons.md', 'plantillas',
   ]);
-  const readme = readFileSync(join(SPECS, 'README.md'), 'utf8');
-  // Capa de cada MD plano según el mapa del README: `| Spec | [x.md](x.md) | … |`.
-  const capaDe = new Map(
-    [...readme.matchAll(/^\|\s*([^|]+?)\s*\|\s*\[[^\]]*\]\(([^)\s]+)\)/gm)].map((m) => [m[2], m[1]]),
-  );
+  const readmePath = join(SPECS, 'README.md');
+  const readme = readFileSync(readmePath, 'utf8');
+  // Capa de cada doc según el mapa del README: `| Spec | [x.md](x.md) | … |` o su
+  // equivalente en wikilink (`| Spec | [[…/x|x]] | … |`). Se mira el DESTINO del enlace,
+  // no su forma: el mapa puede usar cualquiera de las dos.
+  const capaDe = new Map();
+  for (const linea of readme.split('\n')) {
+    // La primera celda es la capa. El resto de la linea lleva los enlaces: se toma el
+    // PRIMERO (la columna del destino). El wikilink usa `|` como separador, igual que la
+    // tabla, asi que la celda de la capa se corta en su primer `|` y el destino se busca
+    // entre los enlaces del resto.
+    const fila = /^\|\s*([^|]+?)\s*\|/.exec(linea);
+    if (!fila) continue;
+    const capa = fila[1].trim();
+    const primero = enlaces(linea.slice(fila[0].length))[0];
+    if (!primero) continue;
+    const nombre = nombreEnSpecs(primero);
+    if (nombre) capaDe.set(nombre, capa);
+  }
+  // El nombre (dentro de specs/) del doc al que apunta un enlace del mapa. Admite el
+  // enlace relativo (`[cdn.md](cdn.md)`) y el wikilink (`[[…/specs/cdn|cdn]]`, con o sin
+  // el prefijo del proyecto delante).
+  function nombreEnSpecs(e) {
+    const rel = normaliza(e.destino, readmePath, root, e.forma);
+    if (rel && rel.startsWith('specs/')) {
+      const dentro = rel.slice('specs/'.length);
+      if (dentro.endsWith('/spec')) return dentro.slice(0, -'/spec'.length) + '/spec.md';
+      return dentro.endsWith('.md') ? dentro : dentro + '.md';
+    }
+    if (e.forma === 'wikilink' && !e.destino.includes('/')) {
+      const cand = `specs/${e.destino}.md`;
+      if (existsSync(join(root, cand))) return e.destino + '.md';
+    }
+    return null;
+  }
   const dominios = [];
   for (const n of readdirSync(SPECS)) {
     const p = join(SPECS, n);
@@ -114,7 +145,8 @@ function lineaDe(texto, pos) {
   if (dominios.length === 0) failures.push('ningún dominio de spec bajo specs/');
   
   for (const d of dominios) {
-    if (!readme.includes(d)) failures.push(`README no enlaza ${d}`);
+    // Que el mapa apunte a este spec (con enlace relativo o con wikilink).
+    if (!enlazaA(readme, readmePath, root, `specs/${d}`)) failures.push(`README no enlaza ${d}`);
     const spec = readFileSync(join(SPECS, ...d.split('/')), 'utf8');
     const citados = [
       ...spec.matchAll(/`tests\/(?:[a-z0-9-]+\/)*([a-z0-9-]+\.test\.[a-z]+)`/gi),

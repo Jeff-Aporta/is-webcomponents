@@ -11,6 +11,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
+import { enlazaA } from '../_shared/enlaces.ts';
 
 const { test, lista } = coleccionPruebas({ categoria: 'how' });
 
@@ -80,13 +81,16 @@ test('gobernanza/skills-fusion: F1 las 7 skills vigentes estan completas', () =>
 test('gobernanza/skills-fusion: F2 los 2 alias apuntan a la skill que los absorbe', () => {
   for (const [nombre, destino] of Object.entries(ALIAS)) {
     const rel = join('skills', nombre, 'SKILL.md');
-    assert.ok(existsSync(join(RAIZ, rel)), `falta ${rel}`);
-    const texto = readFileSync(join(RAIZ, rel), 'utf8');
+    const abs = join(RAIZ, rel);
+    assert.ok(existsSync(abs), `falta ${rel}`);
+    const texto = readFileSync(abs, 'utf8');
     assert.match(texto, new RegExp(`^name:\\s*${nombre}\\s*$`, 'm'), `${rel}: name != ${nombre}`);
     assert.match(texto, /\n\s*Alias\./, `${rel}: la descripcion debe marcarlo como alias`);
+    // Se vigila el DESTINO (la skill que absorbe), no la forma del enlace: da igual si el
+    // markdown usa un enlace relativo o un wikilink.
     assert.ok(
-      texto.includes(`../${destino}/SKILL.md`),
-      `${rel}: no enlaza a ../${destino}/SKILL.md`,
+      enlazaA(texto, abs, RAIZ, `skills/${destino}/SKILL.md`),
+      `${rel}: no enlaza a skills/${destino}/SKILL.md`,
     );
     assert.ok(existsSync(join(RAIZ, 'skills', destino, 'SKILL.md')), `la skill destino ${destino} no existe`);
   }
