@@ -9,7 +9,7 @@ import { iswcLoader as L } from '../../dist/cdn/core/loader.min.mjs';
 export const PLUGIN = {
   app: 'diagrams',
   repo: 'Jeff-Aporta/iswc-diagrams',
-  sha: 'd61aa3844bf37606e54c585ddb7a09649acef0d0',
+  sha: '1d56c75e0b649046728e04ec0acde4d71659607b',
   prefijo: 'iswd-',
 };
 

@@ -39,7 +39,10 @@ const faltantes = [
   ['helpers/floating.md', 'iswc-floating', 'helpers', 'Posicionamiento anclado interno. No es API de producto: en apps se usa `<iswc-popover>` o `<iswc-tooltip>`.'],
 ];
 
+// Los tags que ya publica un PLUGIN (otra LIB) no se crean aqui: su ficha esta en el repo del plugin.
+const tagsDePlugin = new Set(pluginsDelEcosistema().flatMap((p) => p.tags));
 for (const [rel, tag, category, resumen] of faltantes) {
+  if (tagsDePlugin.has(tag)) continue;
   const file = join(comp, rel);
   if (existsSync(file)) continue;
   mkdirSync(dirname(file), { recursive: true });
@@ -190,7 +193,6 @@ for (const item of orden) {
 // Los componentes de un PLUGIN (otra LIB) no tienen su .md en el kit: su fila, con la URL a la ficha de su
 // repo, se CONSERVA (es a mano: el kit no sabe el nombre del fichero dentro del plugin).
 const pluginsRegistro = pluginsDelEcosistema();
-const tagsDePlugin = new Set(pluginsRegistro.flatMap((p) => p.tags));
 const skillPrevio = readFileSync(join(root, 'skills', 'iswc-base', 'SKILL.md'), 'utf8');
 const bloquePrevio = skillPrevio.match(/<!-- catalogo:inicio -->([\s\S]*)<!-- catalogo:fin -->/)?.[1] ?? '';
 const filaPrevia = new Map([...bloquePrevio.matchAll(/^\| \`<(iswc-[\w-]+)>\` \| .*$/gm)].map((m) => [m[1], m[0]]));
@@ -381,6 +383,8 @@ for (const [category, items] of grupos) {
   catOut.push(`### ${category}`, '', '| Doc | Tags |', '| --- | --- |');
   const byRel = new Map();
   for (const item of items) {
+    // Un componente de PLUGIN no genera fila propia: su .md no esta en el kit (la fila es la del plugin).
+    if (tagsDePlugin.has(item.tag)) continue;
     const key = item.rel || item.tag;
     if (!byRel.has(key)) byRel.set(key, []);    byRel.get(key).push(`\`<${item.tag}>\``);
   }

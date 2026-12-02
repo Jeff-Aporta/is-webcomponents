@@ -25,7 +25,9 @@
   await import('../../../dist/cdn/actions/button.min.mjs');
   await import('../../../dist/cdn/forms/input.min.mjs?v=mfsndc');
   await import('../../../dist/cdn/media/icon.min.mjs?v=fvsne3');
-  await import('../../../dist/cdn/data/ag-grid.min.mjs?v=w9gpuu');
+  // El <iswc-ag-grid> ya no esta en el kit: lo trae el plugin iswc-datos (por el loader).
+  const { cargarDatos } = await import('../../data/_plugin.js');
+  await cargarDatos(['iswc-ag-grid']);
   await import('../../../dist/cdn/layout/drawer.min.mjs?v=ugnax6');
   await import('../../../dist/cdn/layout/dialog.min.mjs');
   await import('../../../dist/cdn/isp/text.min.mjs?v=g7p3bo');
@@ -34,11 +36,7 @@
   await import('../../../dist/cdn/isp/modal-verificacion.min.mjs?v=j1w6a1');
   await import('../../../dist/cdn/isp/form.min.mjs?v=fyap82');
   await import('../../../dist/cdn/isp/isp-form.min.mjs?v=zba461');
-<<<<<<< Updated upstream
   await import('../../../dist/cdn/isp/catalogo-gen.min.mjs?v=35oya9');
-=======
-  await import('../../../dist/cdn/isp/catalogo-gen.min.mjs?v=35oya9');
->>>>>>> Stashed changes
   await customElements.whenDefined('iswc-catalogo-gen');
 
   // ── Datos fake en memoria ────────────────────────────────────────────

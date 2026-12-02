@@ -175,6 +175,10 @@ Esto es **uso válido del token** (es prop CSS del componente, no chrome del dem
 
 Verifiqué los bundles:
 
+> **Nota (protocolo 17):** el dominio `data/` ya no vive en el kit: lo publica la LIB `Jeff-Aporta/iswc-datos`
+> (prefijo `iswdt-`). Este informe describe como estaba ANTES de esa mudanza (los bundles `dist/cdn/data/…`
+> ya no los emite el kit).
+
 - **Data grids**: `dist/cdn/data/{ag-grid,data-grid,spreadsheet,pivot-table}.min.js` + `.min.css`.
 - **Tableros**: `dist/cdn/data/{kanban,transfer}.min.js` + `.min.css`.
 - **KPI**: `dist/cdn/data/{stat}.min.js` + `.min.css`.
@@ -186,7 +190,7 @@ Los grids importan el `.min.css` explícitamente con `<link>` (no se inyecta aut
 ```js
 const cssLink = document.createElement('link');
 cssLink.rel = 'stylesheet';
-cssLink.href = '../../../dist/cdn/data/ag-grid.min.css';
+cssLink.href = '../../../dist/cdn/data/ag-grid.min.css';   // (antes de la mudanza a iswc-datos; ahora lo emite la LIB)
 document.head.appendChild(cssLink);
 ```
 

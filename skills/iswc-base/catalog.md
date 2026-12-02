@@ -246,19 +246,6 @@ Skill general: [SKILL.md](SKILL.md) · Runtime sin tag: [tools/runtime.md](tools
 
 | Doc | Tags |
 | --- | --- |
-| `iswc-data-grid` | `<iswc-data-grid>` |
-| `iswc-stat` | `<iswc-stat>` |
-| `iswc-trace-log` | `<iswc-trace-log>` |
-| `iswc-stat-group` | `<iswc-stat-group>` |
-| `iswc-meta-list` | `<iswc-meta-list>` |
-| `iswc-transfer` | `<iswc-transfer>` |
-| `data/transfer-item.md` | `<iswc-transfer-item>` |
-| `iswc-kanban` | `<iswc-kanban>` |
-| `data/kanban-column.md` | `<iswc-kanban-column>` |
-| `data/kanban-card.md` | `<iswc-kanban-card>` |
-| `iswc-pivot-table` | `<iswc-pivot-table>` |
-| `iswc-spreadsheet` | `<iswc-spreadsheet>` |
-| `iswc-ag-grid` | `<iswc-ag-grid>` |
 | [data/data-grid.md](https://github.com/Jeff-Aporta/iswc-datos/blob/main/src/js/components/iswdt/data/data-grid.md) · plugin `Jeff-Aporta/iswc-datos` | `<iswc-data-grid>` |
 | [data/stat.md](https://github.com/Jeff-Aporta/iswc-datos/blob/main/src/js/components/iswdt/data/stat.md) · plugin `Jeff-Aporta/iswc-datos` | `<iswc-stat>` |
 | [data/trace-log.md](https://github.com/Jeff-Aporta/iswc-datos/blob/main/src/js/components/iswdt/data/trace-log.md) · plugin `Jeff-Aporta/iswc-datos` | `<iswc-trace-log>` |
@@ -277,23 +264,6 @@ Skill general: [SKILL.md](SKILL.md) · Runtime sin tag: [tools/runtime.md](tools
 
 | Doc | Tags |
 | --- | --- |
-| `iswc-chart` | `<iswc-chart>` |
-| `iswc-bar-chart` | `<iswc-bar-chart>` |
-| `iswc-line-chart` | `<iswc-line-chart>` |
-| `iswc-pie-chart` | `<iswc-pie-chart>` |
-| `iswc-doughnut-chart` | `<iswc-doughnut-chart>` |
-| `iswc-radar-chart` | `<iswc-radar-chart>` |
-| `iswc-polar-area-chart` | `<iswc-polar-area-chart>` |
-| `iswc-scatter-chart` | `<iswc-scatter-chart>` |
-| `iswc-bubble-chart` | `<iswc-bubble-chart>` |
-| `iswc-sparkline` | `<iswc-sparkline>` |
-| `iswc-waterfall-chart` | `<iswc-waterfall-chart>` |
-| `iswc-funnel-chart` | `<iswc-funnel-chart>` |
-| `iswc-treemap` | `<iswc-treemap>` |
-| `iswc-gauge` | `<iswc-gauge>` |
-| `iswc-heatmap` | `<iswc-heatmap>` |
-| `iswc-maps` | `<iswc-maps>` |
-| `iswc-map-marker` | `<iswc-map-marker>` |
 | [charts/chart.md](https://github.com/Jeff-Aporta/iswc-diagrams/blob/main/src/js/components/iswd/charts/chart.md) · plugin `Jeff-Aporta/iswc-diagrams` | `<iswc-chart>` |
 | [charts/bar-chart.md](https://github.com/Jeff-Aporta/iswc-diagrams/blob/main/src/js/components/iswd/charts/bar-chart.md) · plugin `Jeff-Aporta/iswc-diagrams` | `<iswc-bar-chart>` |
 | [charts/line-chart.md](https://github.com/Jeff-Aporta/iswc-diagrams/blob/main/src/js/components/iswd/charts/line-chart.md) · plugin `Jeff-Aporta/iswc-diagrams` | `<iswc-line-chart>` |
