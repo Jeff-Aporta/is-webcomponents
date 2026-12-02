@@ -265,6 +265,6 @@ deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcompone
 Que documentos hay que leer cuando el encargo es de este dominio. La lista sale de
 `scripts/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
 
-- **En este repo**: [specs/cdn.md](../../specs/cdn.md) · [src/cdn/loader.md](../../src/cdn/loader.md) · [src/cdn/README.md](../../src/cdn/README.md) · [src/cdn/build/README.md](../../src/cdn/build/README.md) · [skills/is-cdn-install/reference.md](../../skills/is-cdn-install/reference.md) · [skills/iswc-foundation/references/06-pines-y-vendor.md](../../skills/iswc-foundation/references/06-pines-y-vendor.md) · [skills/iswc-foundation/references/02-deno-y-build.md](../../skills/iswc-foundation/references/02-deno-y-build.md)
+- **En este repo**: [[transversales/iswc-base/specs/cdn|specs/cdn.md]] · [[loader|src/cdn/loader.md]] · [[transversales/iswc-base/src/cdn/README|src/cdn/README.md]] · [[transversales/iswc-base/README|src/cdn/build/README.md]] · [[transversales/iswc-base/skills/is-cdn-install/reference|skills/is-cdn-install/reference.md]] · [[06-pines-y-vendor|skills/iswc-foundation/references/06-pines-y-vendor.md]] · [[02-deno-y-build|skills/iswc-foundation/references/02-deno-y-build.md]]
 - Cubre la distribucion por CDN (jsDelivr / GitHub Pages), el pin por SHA y el bootstrap.
 <!-- eco:fin -->

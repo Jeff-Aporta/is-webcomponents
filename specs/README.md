@@ -37,7 +37,7 @@ Planes fechados de una sesión viven en `docs/superpowers/` (si existen). Al cer
 | Plan | [[iswc-refactor-plan|iswc-refactor-plan.md]] | Refactor ISWC 2026-09-08 (H1-H10 + S-PUERTO) |
 | Plan | [[transversales/iswc-base/specs/cdn|cdn.md]] (F3/F7, el plan vive aqui) | Carga modular perezosa del kit, alias `@jeff-aporta/iswc-base`, loader en capas y retiro de `iswc-graficas` (2026-11-04) |
 | Reporte | [[iswc-refactor-f6|iswc-refactor-f6.md]] | F6 del refactor ISWC 2026-09-08 (gates verdes) |
-| Plantillas | [[transversales/iswc-base/specs/plantillas|plantillas/]] | `spec.template.md`, `tasks.template.md` |
+| Plantillas | [[whatsapp-bot/tests/plantillas.test.ts|plantillas/]] | `spec.template.md`, `tasks.template.md` |
 | ADR | [[adr|adr.md]] | Decisiones cerradas |
 | Lesson | [[lessons|lessons.md]] | Índice del diario |
 

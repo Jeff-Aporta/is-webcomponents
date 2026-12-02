@@ -43,7 +43,7 @@ Toda lib y todo componente de app se distribuyen por `iswcLoader.loadPlugin`. El
 registro (`scripts/plugins.json` → `dist/cdn/plugins.json`); el loader resuelve el tag que pide la
 pagina y carga el plugin que lo trae. El pin es un **SHA de 40 hex** verificado, nunca `main`.
 
-Detalle del contrato: [[cdn|cdn.md]] y `src/cdn/loader.md`.
+Detalle del contrato: [[transversales/iswc-base/specs/cdn|cdn.md]] y `src/cdn/loader.md`.
 
 ### S-E3 Demos estandarizadas
 
