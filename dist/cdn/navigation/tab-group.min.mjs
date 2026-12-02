@@ -9,4 +9,4 @@
  * cdn-install: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/is-cdn-install/SKILL.md
  * blob: https://github.com/Jeff-Aporta/is-webcomponents/blob/main/src/components/navigation/tab-group.js
  */
-import"../_chunks/chunk-SXD6LPGF.mjs";import"../_chunks/chunk-IMDXNU6R.mjs";import"../_chunks/chunk-VD34RRWY.mjs";import"../_chunks/chunk-GTH5CESO.mjs";import"../_chunks/chunk-N6BZRZPF.mjs";import"../_chunks/chunk-ZDW54QUG.mjs";import"../_chunks/chunk-5XFYD3KA.mjs";import"../_chunks/chunk-CMZVHIC2.mjs";
+import"../_chunks/chunk-MTAB5G27.mjs";import"../_chunks/chunk-IMDXNU6R.mjs";import"../_chunks/chunk-4D2MTW43.mjs";import"../_chunks/chunk-GTH5CESO.mjs";import"../_chunks/chunk-W47BDGNZ.mjs";import"../_chunks/chunk-ZDW54QUG.mjs";import"../_chunks/chunk-5XFYD3KA.mjs";import"../_chunks/chunk-CMZVHIC2.mjs";

@@ -9,4 +9,4 @@
  * cdn-install: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/is-cdn-install/SKILL.md
  * blob: https://github.com/Jeff-Aporta/is-webcomponents/blob/main/src/components/layout/scrollspy.js
  */
-import"../_chunks/chunk-J3Z73C46.mjs";import"../_chunks/chunk-P6XCOQUR.mjs";import"../_chunks/chunk-7IBSWVMF.mjs";import"../_chunks/chunk-N6BZRZPF.mjs";import"../_chunks/chunk-ZDW54QUG.mjs";import"../_chunks/chunk-5XFYD3KA.mjs";import"../_chunks/chunk-CMZVHIC2.mjs";
+import"../_chunks/chunk-2OPOP6OF.mjs";import"../_chunks/chunk-P6XCOQUR.mjs";import"../_chunks/chunk-7IBSWVMF.mjs";import"../_chunks/chunk-W47BDGNZ.mjs";import"../_chunks/chunk-ZDW54QUG.mjs";import"../_chunks/chunk-5XFYD3KA.mjs";import"../_chunks/chunk-CMZVHIC2.mjs";

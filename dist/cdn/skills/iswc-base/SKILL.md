@@ -349,7 +349,7 @@ Resumen de fundación: HTML con bootstrap CDN, `data-theme` y `data-palette`, sh
 <!-- apis:inicio -->
 
 APIs y módulos **sin** tag `iswc-*`. Misma obligación de reuso que el catálogo de componentes.
-Detalle operativo: [[transversales/iswc-base/skills/iswc-base/tools/runtime|tools/runtime.md]].
+Detalle operativo: [`tools/runtime.md`](tools/runtime.md).
 
 | API / módulo | CDN o ruta | Resumen | Guía |
 | --- | --- | --- | --- |

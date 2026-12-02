@@ -9,4 +9,4 @@
  * cdn-install: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/is-cdn-install/SKILL.md
  * blob: https://github.com/Jeff-Aporta/is-webcomponents/blob/main/src/components/files/file-estado.js
  */
-import{a,b}from"../_chunks/chunk-NPXXAZGS.mjs";import"../_chunks/chunk-O7O5T6S5.mjs";import"../_chunks/chunk-RVPEC2EU.mjs";import"../_chunks/chunk-OVSSRY7D.mjs";import"../_chunks/chunk-2GHB5Y6L.mjs";import"../_chunks/chunk-VD34RRWY.mjs";import"../_chunks/chunk-GTH5CESO.mjs";import"../_chunks/chunk-N6BZRZPF.mjs";import"../_chunks/chunk-ZDW54QUG.mjs";import"../_chunks/chunk-5XFYD3KA.mjs";import"../_chunks/chunk-CMZVHIC2.mjs";export{b as pintarEstado,a as sincronizarAlto};
+import{a,b}from"../_chunks/chunk-NPXXAZGS.mjs";import"../_chunks/chunk-2GTAPVPR.mjs";import"../_chunks/chunk-S57Y526K.mjs";import"../_chunks/chunk-C4WEE4OZ.mjs";import"../_chunks/chunk-2GHB5Y6L.mjs";import"../_chunks/chunk-4D2MTW43.mjs";import"../_chunks/chunk-GTH5CESO.mjs";import"../_chunks/chunk-W47BDGNZ.mjs";import"../_chunks/chunk-ZDW54QUG.mjs";import"../_chunks/chunk-5XFYD3KA.mjs";import"../_chunks/chunk-CMZVHIC2.mjs";export{b as pintarEstado,a as sincronizarAlto};
