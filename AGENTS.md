@@ -25,6 +25,21 @@ DOM, empaquetada con esbuild y servida por CDN jsDelivr.
 - Repo: `Jeff-Aporta/is-webcomponents`; el nombre del kit es `iswc-base` en prosa, rutas y carpetas.
 - Las fuentes viven en `src/`; los contratos, en `specs/`; el diario, en `specs/lessons.md`.
 
+### 1.1 El ecosistema (LIB y APP)
+
+Este repo es una **LIB** (`iswc-base`). Alrededor hay mas LIBs y hay APPs, con folderizacion distinta:
+
+| Tipo | Proyectos | Distribucion |
+|---|---|---|
+| LIB | `iswc-base` (este), `iswc-diagrams` y los repos de dominio que salgan de aqui | **loader plugin** (`iswcLoader.loadPlugin`) |
+| APP | `crm`, `muestralo` | **loader plugin** (las apps base tambien) |
+
+- El mapa de TODO (componentes con su `.md` y la skill que los cubre, libs, apps y sus demos) esta en
+  `INDICE.md`; su fuente unica es `scripts/ecosistema.json`.
+- Se reusa al maximo: un componente que ya se distribuye en otra lib o app **no** se reimplementa.
+- Las demos son las estandarizadas (`iswc-doc-demo` + `montarGaleria` con el manifiesto de la app).
+- Las reglas: `specs/ecosistema/spec.md`.
+
 ## 2. Mapa de documentos (lee el que corresponda a lo que tocas)
 
 | Documento | Que responde |
@@ -37,6 +52,7 @@ DOM, empaquetada con esbuild y servida por CDN jsDelivr.
 | [[iconos|specs/iconos.md]] | Como se resuelven los iconos |
 | [[componentes|specs/componentes.md]] | La forma de un `iswc-*` |
 | [[transversales/iswc-base/specs/cdn|specs/cdn.md]] | Como se publica por CDN |
+| [[transversales/iswc-base/specs/ecosistema/spec|specs/ecosistema/spec.md]] | El ecosistema: LIBs y APPs, loader plugin, demos y que md cubre cada skill |
 | [[transversales/iswc-base/specs/README|specs/README.md]] | El indice de specs |
 | [[transversales/iswc-base/skills/iswc-base/SKILL|skills/iswc-base/SKILL.md]] | La skill principal: consumo del kit |
 | [[transversales/iswc-base/skills/build-component/SKILL|skills/build-component/SKILL.md]] | Construir y documentar un componente |
@@ -76,6 +92,7 @@ DOM, empaquetada con esbuild y servida por CDN jsDelivr.
 - Un cambio de comportamiento entra con su spec y su guardian (`specs/testing.md` S-T3).
 - Un cambio de SCSS se mide: `deno task css:equivalente` (0 archivos distintos).
 - `deno task indice` regenera `INDICE.md`; las cabeceras `@contexto` van al dia.
+- `deno task skills:ecosistema` escribe en cada `SKILL.md` los md que cubre; `deno task verificar:ecosistema` comprueba que el mapa (`scripts/ecosistema.json`) sigue siendo cierto.
 
 ### 3.5 Git y shell
 

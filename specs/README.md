@@ -21,6 +21,7 @@ Planes fechados de una sesión viven en `docs/superpowers/` (si existen). Al cer
 | Constraints | [[constraints|constraints.md]] | ¿Qué está prohibido? |
 | Spec | [[transversales/iswc-base/specs/galeria/spec|galeria/spec.md]] | ¿Cómo funciona la galería y los previews? ¿Cómo se arma la demo compartida de una app? |
 | Spec | [[transversales/iswc-base/specs/cdn|cdn.md]] | ¿Cómo se publica por CDN? |
+| Spec | [[transversales/iswc-base/specs/ecosistema/spec|ecosistema/spec.md]] | ¿Cómo se reparte el ecosistema ISWC (LIBs y APPs), cómo se distribuye por loader plugin, cómo son las demos y qué md cubre cada skill? |
 | Spec | [[componentes|componentes.md]] | ¿Qué forma tiene un `is-*`? |
 | Spec | [[iconos|iconos.md]] | ¿Cómo se resuelven los iconos? |
 | Spec | [[documentacion|documentacion.md]] | ¿Cómo se documenta para agentes? |

@@ -8,6 +8,12 @@ aliases: [README, readme]
 
 Lo que construye, mide, sirve y vigila el kit. Ninguna de estas herramientas se publica.
 
+## El mapa del ecosistema
+
+`scripts/ecosistema.json` es la fuente unica del mapa del ecosistema ISWC: que skill cubre cada md,
+que libs y que apps hay, y donde vive cada una. De ahi salen `INDICE.md` y el bloque «Los md que
+cubre» de cada `SKILL.md`: **no se escribe a mano**. Ver `specs/ecosistema/spec.md`.
+
 ## Construir
 
 - `build.mjs` — el build: alias, bundles, hojas, sellos y el `dist/`.
@@ -19,7 +25,12 @@ Lo que construye, mide, sirve y vigila el kit. Ninguna de estas herramientas se 
 - `bundle-scripts.mjs` — los bundles de la galeria (paginas, fichas, scripts).
 - `build-classic.mjs`, `build-lote.mjs`, `build-online.mjs` — las otras salidas.
 - `gen-palettes.mjs` — genera `src/styles/palettes.scss`.
-- `indice-md.mjs` — genera `INDICE.md`.
+- `indice-md.mjs` — genera `INDICE.md` (el inventario de md y el mapa del ecosistema).
+- `sincronizar-ecosistema.mjs` — escribe el bloque «Los md que cubre» en cada `SKILL.md` y el indice
+  de `skills/README.md` (`deno task skills:ecosistema`).
+- `verificar-ecosistema.mjs` — comprueba que el mapa (`scripts/ecosistema.json`) sigue siendo cierto:
+  que las rutas existen en el repo y en los repos hermanos, y que el indice y las skills estan al dia
+  (`deno task verificar:ecosistema`).
 - `readmes-componentes.mjs` — genera el README de cada categoria de componentes.
 - `watch.mjs` — rebuild incremental de `dist/` al tocar `src/`, y escribe `dist/cdn/reload-pin`
   para que el cliente de auto-reload (`dev-reload.js`) recargue el navegador (`deno task watch`).

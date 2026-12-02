@@ -102,3 +102,13 @@ ese check. `loadPlugin` ya lo soporta (`registra`); el conversor, todavía no.
 ## Al terminar
 Marca TODAS las tareas del to-do como hechas (o explica por qué una no se hizo) y entrega el informe con el formato fijo
 de la sección 4 del protocolo.
+
+<!-- eco:inicio -->
+## Los md que cubre esta skill
+
+Que documentos hay que leer cuando el encargo es de este dominio. La lista sale de
+`scripts/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
+
+- **En este repo**: [skills/iswc-foundation/references/17-protocolo-plugins.md](../../skills/iswc-foundation/references/17-protocolo-plugins.md) · [src/cdn/loader.md](../../src/cdn/loader.md) · [specs/cdn.md](../../specs/cdn.md) · [runbooks/crear-lib-iswc.md](../../runbooks/crear-lib-iswc.md) · [runbooks/preparar-nucleo-para-plugins.md](../../runbooks/preparar-nucleo-para-plugins.md)
+- El protocolo canonico esta en la referencia 17 de iswc-foundation.
+<!-- eco:fin -->

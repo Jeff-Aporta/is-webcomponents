@@ -204,3 +204,14 @@ deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcompone
 - **Entradas**: la carpeta de editables (`--carpeta`), `--pin=<sha40>` (recomendado: el pin del proyecto; entra en la huella y fija de dónde salen los bundles), el caché `diagramas-iswc.cache.json` junto a los editables. `--kit`/`ISWC_KIT` son OPCIONALES: sin checkout se sirve una carpeta temporal y `dist/cdn/…` se trae de raw al SHA del pin (o de `main` sin pin), con caché en disco solo si la ref es un SHA; Playwright sale del kit, del `node_modules` del proyecto o de `npm:playwright` (spec del kit: `specs/herramientas/spec.md` S-H2).
 - **Escribe**: `<slug>.svg` en `--svg`, `<slug>.png` en `--png` (default igual a `--svg`), y el caché atómico por diagrama OK.
 - **Salida y errores típicos**: 0 ok · 1 si algún diagrama falló (`lote · N renderizados · M sin cambios · K fallidos`) · un editable inválido o una referencia `{ path, query }` sin resolver sale como `error` con su motivo; Chromium que no arranca se reintenta 5 veces.
+
+<!-- eco:inicio -->
+## Los md que cubre esta skill
+
+Que documentos hay que leer cuando el encargo es de este dominio. La lista sale de
+`scripts/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
+
+- **En este repo**: [specs/diagramas/spec.md](../../specs/diagramas/spec.md) · [src/components/helpers/utils/md-iswc-fences.md](../../src/components/helpers/utils/md-iswc-fences.md)
+- **En el repo de ISWC Diagrams**: [specs/README.md](https://raw.githubusercontent.com/Jeff-Aporta/iswc-diagrams/main/specs/README.md) · [src/js/diagrams/utils/vector-flow.md](https://raw.githubusercontent.com/Jeff-Aporta/iswc-diagrams/main/src/js/diagrams/utils/vector-flow.md) · [src/js/diagrams/utils/diagram-flow.md](https://raw.githubusercontent.com/Jeff-Aporta/iswc-diagrams/main/src/js/diagrams/utils/diagram-flow.md) · [src/js/diagrams/README.md](https://raw.githubusercontent.com/Jeff-Aporta/iswc-diagrams/main/src/js/diagrams/README.md)
+- La lib de diagramas (iswc-diagrams) es su repo: ahi estan las fichas de cada iswd-*.
+<!-- eco:fin -->

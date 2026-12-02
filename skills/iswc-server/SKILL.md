@@ -158,3 +158,12 @@ Un solo CDN: el kit, pineado por SHA de 40 (nunca `@main`). Nada de `isc-swagger
 - Cambios del visor se hacen en el kit (componente + schemas + ficha + demo + pruebas
   `src/utils/health/meta/server-api-docs-*.test.ts`) y se publican con un nuevo SHA; el server solo actualiza su pin.
 
+<!-- eco:inicio -->
+## Los md que cubre esta skill
+
+Que documentos hay que leer cuando el encargo es de este dominio. La lista sale de
+`scripts/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
+
+- **En este repo**: [specs/urls-cortas/spec.md](../../specs/urls-cortas/spec.md) · [src/components/layout/server-api-docs.md](../../src/components/layout/server-api-docs.md) · [skills/iswc-foundation/references/05-zod-y-tipos.md](../../skills/iswc-foundation/references/05-zod-y-tipos.md) · [skills/iswc-foundation/references/06-pines-y-vendor.md](../../skills/iswc-foundation/references/06-pines-y-vendor.md) · [skills/iswc-foundation/references/07-pruebas-y-gate.md](../../skills/iswc-foundation/references/07-pruebas-y-gate.md) · [skills/iswc-foundation/references/12-jueces.md](../../skills/iswc-foundation/references/12-jueces.md)
+- Sus referencias propias se vendorizan al consumidor: no viven en este repo.
+<!-- eco:fin -->

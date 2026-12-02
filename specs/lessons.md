@@ -331,3 +331,10 @@ Detalles de **inventario por tag** (tablas de componentes de cada categoría), l
 | Un módulo de `scripts/` que el runner de pruebas importa resolvía `sass` (npm) al cargarse → con muchas pruebas importadas a la vez la resolución npm se intercala y el import falla: el fichero sale «no carga» | Los paquetes npm se cargan **de forma perezosa** (al usarlos, no al importar el módulo) | `staging-build` |
 | Dos gates del mismo repo a la vez: el build del uno rehace `dist/cdn/` mientras el otro lo lee → rojos fantasma («dist/cdn/_chunks/ vacío», «ENOENT: deps/core.json») | Cerrojo del repo (`.tmp/build.lock`): build y gate se esperan | `cerrojo-build` |
 | La caché de npm (`~/.npm`) no escribible → `npm pack` falla con «npm error code EACCES» y la prueba del tarball sale en rojo | El runner deja una caché de npm escribible antes de lanzar las pruebas | `npm-cache` |
+
+## Lo versionado no nombra la maquina, y la marca va en mayusculas (2026-12-02)
+
+| Lección | Regla | Guardián |
+|---|---|---|
+| Un script nuevo que busca los repos hermanos lleva las rutas de la maquina (la del PC y la del VPS) escritas en el codigo → rojo: «nada versionado referencia rutas fuera del proyecto» | Las rutas son **relativas** a una raiz deducida del propio repo (`dirname(dirname(RAIZ))`) o llegan del entorno (`RAIZ_ESTUDIO`); en los md, el marcador `<raiz-local>` | `hermeticidad` (W-HERM-01) |
+| En prosa la marca del kit va en MAYUSCULAS: escribirla suelta (sin el guion del prefijo ni la barra del repo) en un `.md` versionado → rojo: «la marca en prosa se escribe ISWC» | `ISWC` en prosa; la forma en minúscula solo dentro de identificadores (`iswc-button`, `--iswc-*`, `iswc-base`, `iswc:css`, `iswc-diagrams` como repo) | `identidad` (I5) |

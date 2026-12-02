@@ -680,3 +680,14 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | `<iswc-demo-section>` | Sección homogénea de un demo: el título y el lede flotan a ancho completo y el resto del contenido va dentro de una card. | [preview/demo-section.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/preview/demo-section.md) |
 
 <!-- catalogo:fin -->
+
+<!-- eco:inicio -->
+## Los md que cubre esta skill
+
+Que documentos hay que leer cuando el encargo es de este dominio. La lista sale de
+`scripts/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
+
+- **En este repo**: [src/components/README.md](../../src/components/README.md) · [src/core/README.md](../../src/core/README.md) · [src/cdn/README.md](../../src/cdn/README.md) · [src/cdn/loader.md](../../src/cdn/loader.md) · [src/cdn/build/README.md](../../src/cdn/build/README.md) · [src/styles/README.md](../../src/styles/README.md) · [src/utils/README.md](../../src/utils/README.md) · [src/app/README.md](../../src/app/README.md) · [src/pages/README.md](../../src/pages/README.md) · [src/previews/README.md](../../src/previews/README.md) · [src/ai/README.md](../../src/ai/README.md) · [skills/iswc-base/catalog.md](../../skills/iswc-base/catalog.md) · [skills/iswc-base/inventario.md](../../skills/iswc-base/inventario.md) · [skills/iswc-base/reference.md](../../skills/iswc-base/reference.md) · [skills/iswc-base/tools/build.md](../../skills/iswc-base/tools/build.md) · [skills/iswc-base/tools/local.md](../../skills/iswc-base/tools/local.md) · [skills/iswc-base/tools/migrate.md](../../skills/iswc-base/tools/migrate.md) · [skills/iswc-base/tools/runtime.md](../../skills/iswc-base/tools/runtime.md) · [specs/componentes.md](../../specs/componentes.md) · [specs/documentacion.md](../../specs/documentacion.md) · [specs/iconos.md](../../specs/iconos.md) · [specs/repo/spec.md](../../specs/repo/spec.md)
+- **Las fichas de cada componente** (`src/components/<categoria>/<tag>.md`): las lista una a una el [catalogo](../../skills/iswc-base/catalog.md).
+- Cubre el kit entero: el catalogo de componentes, el loader y el runtime.
+<!-- eco:fin -->

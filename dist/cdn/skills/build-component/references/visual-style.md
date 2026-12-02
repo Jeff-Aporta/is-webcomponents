@@ -1,3 +1,9 @@
+---
+title: Estilo visual y consistencia en las fichas ISWC
+tags: [iswc-base, skills]
+aliases: [visual-style]
+---
+
 <!-- @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main skills/document-component/references/visual-style.md -->
 # Estilo visual y consistencia en las fichas ISWC
 
@@ -142,7 +148,7 @@ luego tokens globales del kit (`--iswc-accent`, `--iswc-bg`, …).
 
 | ❌ | ✅ |
 | --- | --- |
-| `[aquí](`./button.md`)` | [`./button.md`](./button.md) |
+| `[aquí](`./button.md`)` | [[button|./button.md]] |
 | `[link](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/actions/button.md)` | [`./button.md`] (relativa) |
 
 ## Errores comunes

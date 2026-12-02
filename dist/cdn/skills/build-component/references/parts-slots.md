@@ -1,3 +1,9 @@
+---
+title: Parts & Slots
+tags: [iswc-base, skills]
+aliases: [parts-slots]
+---
+
 <!-- @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main skills/build-component/references/parts-slots.md -->
 # Parts & Slots
 

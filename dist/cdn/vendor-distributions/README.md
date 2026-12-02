@@ -1,3 +1,9 @@
+---
+title: vendor-distributions/ — todo lo que un consumidor trae del kit por vendor, separado por perfil
+tags: [iswc-base, src]
+aliases: [README, readme]
+---
+
 <!-- @vendor 2026-10-14T17:01:21.991Z Jeff-Aporta/is-webcomponents@main src/vendor-distributions/README.md -->
 # `vendor-distributions/` — todo lo que un consumidor trae del kit por vendor, separado por perfil
 

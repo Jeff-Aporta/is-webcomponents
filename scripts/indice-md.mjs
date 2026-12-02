@@ -12,6 +12,10 @@
 //
 // Y cada fuente lleva la cabecera `// @contexto INDICE.md · <md del dominio>`: las dos rutas que
 // hay que leer antes de tocar ese archivo.
+//
+// Ademas del inventario de md, el indice lleva el MAPA DEL ECOSISTEMA (que skill cubre cada
+// componente, que LIBs y que APPs hay y donde vive cada una). El mapa sale de
+// `scripts/ecosistema.json`: una sola fuente, para que el indice y las skills no se separen.
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -59,6 +63,41 @@ function mdsVersionados() {
     .filter((r) => !EXCLUIDOS.has(r));
 }
 
+/** Las demos versionadas. */
+function demosVersionadas() {
+  return execFileSync('git', ['ls-files', 'demos/*.html'], { encoding: 'utf8' })
+    .split('\n').map((s) => s.trim()).filter(Boolean);
+}
+
+/** El mapa del ecosistema: la fuente unica (scripts/ecosistema.json). */
+export function leerEcosistema() {
+  const ruta = join(RAIZ, 'scripts', 'ecosistema.json');
+  if (!existsSync(ruta)) return null;
+  return JSON.parse(readFileSync(ruta, 'utf8'));
+}
+
+/** La skill que cubre un componente del kit: la del componente, la de su categoria o la principal. */
+function skillDeComponente(eco, md) {
+  if (eco.skillsPorComponente?.[md]) return eco.skillsPorComponente[md];
+  const rel = md.replace(/^src\/components\//, '');
+  const categoria = rel.split('/')[0];
+  if (eco.skillsPorCategoria?.[categoria]) return eco.skillsPorCategoria[categoria];
+  return eco.principal ?? 'skills/iswc-base/SKILL.md';
+}
+
+/** La demo de un componente del kit (`demos/<categoria>/<carpeta>/<nombre>.html`), o null. */
+function demoDeComponente(demos, md) {
+  const rel = md.replace(/^src\/components\//, '');
+  const partes = rel.split('/');
+  if (partes.length !== 2) return null;
+  const categoria = partes[0];
+  const nombre = partes[1].replace(/\.md$/, '');
+  const candidatas = demos.filter(
+    (d) => d.startsWith('demos/' + categoria + '/') && d.split('/').pop() === nombre + '.html',
+  );
+  return candidatas.length ? candidatas[0] : null;
+}
+
 /** El titulo de un md: el primer encabezado de nivel 1. */
 function tituloDe(ruta) {
   const texto = readFileSync(join(RAIZ, ruta), 'utf8');
@@ -90,9 +129,112 @@ function dominioDe(ruta) {
   return 'historicos';
 }
 
-/** Escribe INDICE.md. Devuelve true si el archivo cambio. */
-export function escribirIndice() {
+/** La URL de un fichero de otro repo del ecosistema (raw si es publico, blob si es privado). */
+function urlDe(g, ruta) {
+  return g.raw
+    ? 'https://raw.githubusercontent.com/' + g.repo + '/' + g.rama + '/' + ruta
+    : 'https://github.com/' + g.repo + '/blob/' + g.rama + '/' + ruta;
+}
+
+/** Una lista de enlaces de md o de html de otro repo (el texto es la ruta completa: no se ambigua). */
+function enlacesDe(g, rutas) {
+  return rutas.map((r) => '[' + r + '](' + urlDe(g, r) + ')').join(' · ');
+}
+
+/** El mapa del ecosistema: una fila por LIB y por APP. */
+function seccionMapa(eco, salida) {
+  salida.push('## Mapa del ecosistema');
+  salida.push('');
+  salida.push('El kit (esta LIB) es el nucleo. Alrededor hay dos tipos de proyecto, con folderizacion distinta:');
+  salida.push('');
+  salida.push('- **LIB** (libreria de componentes): `iswc-base`, `iswc-diagrams` y los repos de dominio que salgan de `iswc-base`. Se distribuyen por **loader plugin** (`iswcLoader.loadPlugin`).');
+  salida.push('- **APP** (aplicativo funcional): `crm`, `muestralo`. Tambien se distribuyen por **loader plugin** y llevan la demo estandarizada (`iswc-doc-demo` + `montarGaleria` con el manifiesto de la app).');
+  salida.push('');
+  salida.push('Las reglas (que se reusa, que no se redefine, como se distribuye y como se documenta): [specs/ecosistema/spec.md](specs/ecosistema/spec.md).');
+  salida.push('');
+  salida.push('| Tipo | Proyecto | Repo | Prefijo | Componentes | Skill que lo cubre | Distribucion |');
+  salida.push('|---|---|---|---|---|---|---|');
+  for (const g of [...eco.libs, ...eco.apps]) {
+    salida.push('| ' + g.tipo + ' | ' + g.nombre + ' | [' + g.repo + '](' + g.url + ') | `' + g.prefijo + '` | ' + g.componentes.length + ' | [' + g.skill.split('/')[1] + '](' + g.skill + ') | loader plugin |');
+  }
+  salida.push('');
+}
+
+/** El detalle de cada LIB del ecosistema. */
+function seccionLibs(eco, salida) {
+  salida.push('## Librerias del ecosistema (LIB)');
+  salida.push('');
+  for (const g of eco.libs) {
+    salida.push('### ' + g.nombre + ' (`' + g.prefijo + '`)');
+    salida.push('');
+    salida.push('- **Repo**: [' + g.repo + '](' + g.url + ') · rama `' + g.rama + '`');
+    salida.push('- **Distribucion**: ' + g.distribucion + (g.sha ? ' · pin en el registro del kit: `' + g.sha + '`' : ''));
+    salida.push('- **Skill que lo cubre**: [' + g.skill.split('/')[1] + '](' + g.skill + ')');
+    if (g.nota) salida.push('- **Nota**: ' + g.nota);
+    salida.push('- **Componentes (' + g.componentes.length + ')**: ' + enlacesDe(g, g.componentes));
+    salida.push('- **Md (' + g.md.length + ')**: ' + enlacesDe(g, g.md));
+    salida.push('- **Demos (' + g.demos.length + ')**: ' + enlacesDe(g, g.demos));
+    salida.push('');
+  }
+}
+
+/** El detalle de cada APP del ecosistema. */
+function seccionApps(eco, salida) {
+  salida.push('## Aplicaciones del ecosistema (APP)');
+  salida.push('');
+  for (const g of eco.apps) {
+    salida.push('### ' + g.nombre + ' (`' + g.prefijo + '`)');
+    salida.push('');
+    salida.push('- **Repo**: [' + g.repo + '](' + g.url + ') · rama `' + g.rama + '`');
+    salida.push('- **Distribucion**: ' + g.distribucion);
+    salida.push('- **Skill que lo cubre**: [' + g.skill.split('/')[1] + '](' + g.skill + ')');
+    if (g.nota) salida.push('- **Nota**: ' + g.nota);
+    salida.push('- **Componentes (' + g.componentes.length + ')**: ' + enlacesDe(g, g.componentes));
+    salida.push('- **Md (' + g.md.length + ')**: ' + enlacesDe(g, g.md));
+    salida.push('- **Demos (' + g.demos.length + ')**: ' + enlacesDe(g, g.demos));
+    salida.push('');
+  }
+}
+
+/** Que md cubre cada skill: las vinetas con sus enlaces (las usa el indice y la propia skill). */
+export function bulletsMdDeSkill(eco, nombre, base = '') {
+  const d = eco.skills?.[nombre];
+  if (!d) return [];
+  const proyectos = new Map([...eco.libs, ...eco.apps].map((g) => [g.id, g]));
+  const lineas = [];
+  if (d.md.length) {
+    lineas.push('- **En este repo**: ' + d.md.map((m) => '[' + m + '](' + base + m + ')').join(' · '));
+  }
+  for (const ext of d.mdExternos ?? []) {
+    const g = proyectos.get(ext.proyecto);
+    if (!g) continue;
+    lineas.push('- **En el repo de ' + g.nombre + '**: ' + ext.rutas.map((r) => '[' + r + '](' + urlDe(g, r) + ')').join(' · '));
+  }
+  if (d.componentes === 'todas') {
+    lineas.push('- **Las fichas de cada componente** (`src/components/<categoria>/<tag>.md`): las lista una a una el [catalogo](' + base + 'skills/iswc-base/catalog.md).');
+  }
+  if (d.nota) lineas.push('- ' + d.nota);
+  return lineas;
+}
+
+/** Que md cubre cada skill: el indice de las skills hacia los documentos de su dominio. */
+function seccionSkills(eco, salida) {
+  salida.push('### Los md que cubre cada skill');
+  salida.push('');
+  salida.push('Si el encargo es de un dominio, su skill es la primera que se lee. El mapa sale de `scripts/ecosistema.json`.');
+  salida.push('');
+  for (const [nombre, d] of Object.entries(eco.skills)) {
+    salida.push('- **[' + nombre + '](skills/' + nombre + '/SKILL.md)** — ' + d.titulo);
+    for (const l of bulletsMdDeSkill(eco, nombre)) salida.push('  ' + l);
+    salida.push('');
+  }
+}
+
+/** El contenido que tendria INDICE.md (sin escribirlo): el indice se compara con el. */
+export function contenidoIndice() {
   const rutas = mdsVersionados().sort();
+  const demos = demosVersionadas();
+  const eco = leerEcosistema();
   const grupos = new Map();
   for (const r of rutas) {
     const d = dominioDe(r);
@@ -118,11 +260,29 @@ export function escribirIndice() {
   salida.push('// @contexto INDICE.md · src/components/forms/input.md');
   salida.push('```');
   salida.push('');
+  if (eco) {
+    seccionMapa(eco, salida);
+    seccionLibs(eco, salida);
+    seccionApps(eco, salida);
+  }
   for (const d of DOMINIOS) {
     const items = grupos.get(d.clave);
     if (!items || !items.length) continue;
     salida.push('## ' + d.titulo);
     salida.push('');
+    if (d.clave === 'componentes' && eco) {
+      // Cada componente: su ficha, la skill que lo cubre y su demo.
+      salida.push('| Componente | Ficha (.md) | Skill que lo cubre | Demo | URL |');
+      salida.push('|---|---|---|---|---|');
+      for (const r of items) {
+        const t = tituloDe(r).replace(/\|/g, '\\|');
+        const skill = skillDeComponente(eco, r);
+        const demo = demoDeComponente(demos, r);
+        salida.push('| ' + t + ' | [' + r + '](' + r + ') | [' + skill.split('/')[1] + '](' + skill + ') | ' + (demo ? '[' + demo + '](' + demo + ')' : '—') + ' | ' + URL_RAW + r + ' |');
+      }
+      salida.push('');
+      continue;
+    }
     salida.push('| Documento | Ruta | URL |');
     salida.push('|---|---|---|');
     for (const r of items) {
@@ -130,8 +290,14 @@ export function escribirIndice() {
       salida.push('| ' + t + ' | [' + r + '](' + r + ') | ' + URL_RAW + r + ' |');
     }
     salida.push('');
+    if (d.clave === 'skills' && eco) seccionSkills(eco, salida);
   }
-  const texto = salida.join('\n');
+  return salida.join('\n');
+}
+
+/** Escribe INDICE.md. Devuelve true si el archivo cambio. */
+export function escribirIndice() {
+  const texto = contenidoIndice();
   const ruta = join(RAIZ, 'INDICE.md');
   const antes = existsSync(ruta) ? readFileSync(ruta, 'utf8') : '';
   if (antes === texto) return false;

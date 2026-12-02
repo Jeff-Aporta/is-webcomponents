@@ -1,3 +1,9 @@
+---
+title: Inventario de componentes ISWC
+tags: [iswc-base, skills]
+aliases: [inventario]
+---
+
 # Inventario de componentes ISWC
 
 Generado de los `.json` de `src/components`. Antes de crear algo, búscalo aquí. Total: 227.
