@@ -1,8 +1,14 @@
+---
+title: Spec — herramientas online y pines
+tags: [iswc-base, specs]
+aliases: [spec]
+---
+
 # Spec — herramientas online y pines
 
 > Herramientas que las apps consumen del kit sin copiarlas (`render-lote`, `pin-update`) y el protocolo de pines
-> que gobierna lo que sí se vendoriza. No duplica [constitution.md](../constitution.md) ni la skill
-> [`06-pines-y-vendor.md`](../../skills/iswc-foundation/references/06-pines-y-vendor.md) (el CÓMO para consumidores).
+> que gobierna lo que sí se vendoriza. No duplica [[constitution|constitution.md]] ni la skill
+> [[06-pines-y-vendor|06-pines-y-vendor.md]] (el CÓMO para consumidores).
 
 ## Contexto
 

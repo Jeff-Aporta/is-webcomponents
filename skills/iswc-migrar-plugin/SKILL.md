@@ -1,6 +1,9 @@
 ---
 name: iswc-migrar-plugin
 description: Separar un grupo de componentes de iswc-base a su propio repo-plugin y volver a consumirlo por el loader, siguiendo el protocolo 17 al pie de la letra. Usar en cualquier encargo que diga «plugin», «separar», «mover componentes a», «iswc-datos» o «iswc-medios». Pasos fijos, sin decisiones de diseño.
+title: iswc-migrar-plugin
+tags: [iswc-base, skills]
+aliases: [iswc-migrar-plugin]
 ---
 
 # iswc-migrar-plugin

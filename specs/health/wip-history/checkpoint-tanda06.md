@@ -1,3 +1,9 @@
+---
+title: Checkpoint Tanda 6 — layout + catalog + code
+tags: [iswc-base, specs]
+aliases: [checkpoint-tanda06]
+---
+
 # Checkpoint Tanda 6 — layout + catalog + code
 
 **Estado**: CERRADA ✓

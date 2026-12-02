@@ -1,3 +1,9 @@
+---
+title: ISWC
+tags: [iswc-base, raiz]
+aliases: [README, readme]
+---
+
 # ISWC
 
 Galería de [Web Components](https://developer.mozilla.org/en-US/docs/Web/API/Web_components) vanilla de ISWC (`iswc-*`).
@@ -6,9 +12,9 @@ Nombre del kit: **`iswc-base`**. El repo de GitHub conserva por ahora su nombre 
 
 ## Para agentes
 
-- [`AGENTS.md`](AGENTS.md) — las reglas vigentes, en corto. Léelo antes de tocar nada.
-- [`INDICE.md`](INDICE.md) — el índice de todos los documentos del kit, generado.
-- [`specs/constitution.md`](specs/constitution.md) — lo que no se negocia.
+- [[transversales/iswc-base/AGENTS|AGENTS.md]] — las reglas vigentes, en corto. Léelo antes de tocar nada.
+- [[transversales/iswc-base/INDICE|INDICE.md]] — el índice de todos los documentos del kit, generado.
+- [[constitution|specs/constitution.md]] — lo que no se negocia.
 
 ## Demo (GitHub Pages)
 

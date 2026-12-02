@@ -1,3 +1,9 @@
+---
+title: Checkpoint Tanda 3 — diagrams/impl/ + lightbox
+tags: [iswc-base, specs]
+aliases: [checkpoint-tanda03]
+---
+
 # Checkpoint Tanda 3 — diagrams/impl/* + lightbox
 
 **Estado**: CERRADA ✓

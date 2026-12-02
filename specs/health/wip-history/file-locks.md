@@ -1,3 +1,9 @@
+---
+title: File locks — types-strong-2026
+tags: [iswc-base, specs]
+aliases: [file-locks]
+---
+
 # File locks — types-strong-2026
 
 ## Locks permanentes (T1 cerrado)

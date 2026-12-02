@@ -1,3 +1,9 @@
+---
+title: 06 — Pines y vendor del kit
+tags: [iswc-base, skills]
+aliases: [pines-y-vendor]
+---
+
 <!-- @vendor 2026-10-14T15:03:31.623Z Jeff-Aporta/is-webcomponents@main skills/iswc-foundation/references/06-pines-y-vendor.md -->
 # 06 — Pines y vendor del kit
 

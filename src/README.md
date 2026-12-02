@@ -1,3 +1,9 @@
+---
+title: src — el codigo del kit
+tags: [iswc-base, src]
+aliases: [README, readme]
+---
+
 # src — el codigo del kit
 
 | Ruta | Que es |

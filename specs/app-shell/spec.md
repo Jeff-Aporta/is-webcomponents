@@ -1,6 +1,12 @@
+---
+title: Spec — Armazón de aplicación (app-shell)
+tags: [iswc-base, specs]
+aliases: [spec]
+---
+
 # Spec — Armazón de aplicación (`app-shell`)
 
-> Plantilla: [`../plantillas/spec.template.md`](../plantillas/spec.template.md). Diario: [`../lessons.md`](../lessons.md).
+> Plantilla: [[spec.template|../plantillas/spec.template.md]]. Diario: [[lessons|../lessons.md]].
 
 ## Contexto
 

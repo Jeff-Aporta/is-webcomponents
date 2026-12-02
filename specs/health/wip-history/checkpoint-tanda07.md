@@ -1,3 +1,9 @@
+---
+title: Checkpoint Tanda 7 — forms
+tags: [iswc-base, specs]
+aliases: [checkpoint-tanda07]
+---
+
 # Checkpoint Tanda 7 — forms
 
 **Estado**: CERRADA ✓

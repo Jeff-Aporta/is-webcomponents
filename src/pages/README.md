@@ -1,3 +1,9 @@
+---
+title: src/pages — las paginas de la galeria
+tags: [iswc-base, src]
+aliases: [README, readme]
+---
+
 # src/pages — las paginas de la galeria
 
 Las paginas que no son la home: los iconos, los temas y el ecosistema. Cada una es un `.ts` (su

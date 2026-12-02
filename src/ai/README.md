@@ -1,3 +1,9 @@
+---
+title: src/ai — las herramientas de IA del kit
+tags: [iswc-base, src]
+aliases: [README, readme]
+---
+
 # src/ai — las herramientas de IA del kit
 
 Las herramientas que el kit expone para trabajar con imagenes, texto y audio: OCR, traduccion,

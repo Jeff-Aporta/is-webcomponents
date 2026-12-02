@@ -1,7 +1,13 @@
+---
+title: Catálogo iswc- (inventario completo)
+tags: [iswc-base, skills]
+aliases: [catalog]
+---
+
 # Catálogo iswc-* (inventario completo)
 
 Fuente viva: regenerar con `node scripts/sondas/sync-skill-catalog.mjs`.
-Skill general: [SKILL.md](SKILL.md) · Runtime sin tag: [tools/runtime.md](tools/runtime.md).
+Skill general: [[transversales/iswc-base/skills/iswc-base/SKILL|SKILL.md]] · Runtime sin tag: [[transversales/iswc-base/skills/iswc-base/tools/runtime|tools/runtime.md]].
 
 ## Categorías
 

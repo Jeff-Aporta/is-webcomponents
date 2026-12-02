@@ -1,3 +1,9 @@
+---
+title: tests/navegador — lo que pasa en el navegador
+tags: [iswc-base, tests]
+aliases: [README, readme]
+---
+
 # tests/navegador — lo que pasa en el navegador
 
 Las pruebas que necesitan un navegador de verdad: el DOM real, el foco, el teclado y el

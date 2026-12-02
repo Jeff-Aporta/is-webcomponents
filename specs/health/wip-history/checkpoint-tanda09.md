@@ -1,3 +1,9 @@
+---
+title: Checkpoint Tanda 9 — pages + utils + shared
+tags: [iswc-base, specs]
+aliases: [checkpoint-tanda09]
+---
+
 # Checkpoint Tanda 9 — pages + utils + shared
 
 **Estado**: CERRADA ✓

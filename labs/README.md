@@ -1,3 +1,9 @@
+---
+title: labs — las pruebas de campo
+tags: [iswc-base, labs]
+aliases: [README, readme]
+---
+
 # labs — las pruebas de campo
 
 Los labs son experimentos que no forman parte del kit: miden, comprueban o enseñan algo puntual.

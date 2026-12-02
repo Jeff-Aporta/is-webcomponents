@@ -1,3 +1,9 @@
+---
+title: tests/gobernanza — las reglas del repo
+tags: [iswc-base, tests]
+aliases: [README, readme]
+---
+
 # tests/gobernanza — las reglas del repo
 
 Cada archivo vigila una regla: lo que el repo no deja que se rompa. Un rojo aqui es un

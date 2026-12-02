@@ -1,8 +1,14 @@
+---
+title: Spec — Iconos
+tags: [iswc-base, specs]
+aliases: [iconos]
+---
+
 # Spec — Iconos
 
 Resolución de `<iswc-icon>`, íconos versionados del kit y catálogo Iconify.
 
-Diario (errores, entorno): [`lessons.md`](lessons.md) §Iconos · [`constraints.md`](constraints.md) §CDN e iconos.
+Diario (errores, entorno): [[lessons|lessons.md]] §Iconos · [[constraints|constraints.md]] §CDN e iconos.
 
 ## Contexto
 

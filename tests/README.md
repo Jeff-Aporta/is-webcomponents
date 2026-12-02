@@ -1,3 +1,9 @@
+---
+title: Pruebas del kit
+tags: [iswc-base, tests]
+aliases: [README, readme]
+---
+
 # Pruebas del kit
 
 Todas las pruebas del kit viven aquí y usan el sistema común que el kit publica para ISS e ISW

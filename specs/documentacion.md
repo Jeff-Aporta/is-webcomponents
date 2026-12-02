@@ -1,6 +1,12 @@
+---
+title: Spec — Documentación para agentes
+tags: [iswc-base, specs]
+aliases: [documentacion]
+---
+
 # Spec — Documentación para agentes
 
-[`constraints.md`](constraints.md) / [`lessons.md`](lessons.md), MD por tag y skills.
+[[constraints|constraints.md]] / [[lessons|lessons.md]], MD por tag y skills.
 
 ## Contexto
 
@@ -10,8 +16,8 @@ Humanos y agentes consumen el kit vía galería, CDN y markdown raw en GitHub. L
 
 | Capa | Archivo | Rol |
 |---|---|---|
-| Carta (DO/DON'T, errores) | [`constraints.md`](constraints.md) + [`lessons.md`](lessons.md) | Registro pagado |
-| SDD | [`specs/README.md`](README.md) | Contrato por dominio |
+| Carta (DO/DON'T, errores) | [[constraints|constraints.md]] + [[lessons|lessons.md]] | Registro pagado |
+| SDD | [[transversales/iswc-base/specs/README|specs/README.md]] | Contrato por dominio |
 | Inventario tags | [`manifest.ts`](../src/manifest.ts) | Mapa categorías → MD |
 | Por tag | `src/components/<cat>/<tag>.md` | API del componente |
 | Skills | `skills/iswc-base/` | Prompt + catálogo |
@@ -19,7 +25,7 @@ Humanos y agentes consumen el kit vía galería, CDN y markdown raw en GitHub. L
 ## S-D2 MD por componente
 
 - Un `.md` junto al `.js` del tag (mismo basename).
-- Enlazar la sección de grupo de [`componentes.md`](componentes.md); no repetir la carta entera.
+- Enlazar la sección de grupo de [[componentes|componentes.md]]; no repetir la carta entera.
 - URLs raw: `https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/...`
 - No presentar internos (`marks-*`, engines, `_shared` helpers) como tags públicos.
 

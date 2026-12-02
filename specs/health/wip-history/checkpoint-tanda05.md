@@ -1,3 +1,9 @@
+---
+title: Checkpoint Tanda 5 — tree-view + helpers
+tags: [iswc-base, specs]
+aliases: [checkpoint-tanda05]
+---
+
 # Checkpoint Tanda 5 — tree-view + helpers
 
 **Estado**: CERRADA ✓

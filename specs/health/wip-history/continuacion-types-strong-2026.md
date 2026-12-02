@@ -1,3 +1,9 @@
+---
+title: 🔄 HANDOFF — Continuación de types-strong-2026 + Lab de testing
+tags: [iswc-base, specs]
+aliases: [continuacion-types-strong-2026]
+---
+
 # 🔄 HANDOFF — Continuación de `types-strong-2026` + Lab de testing
 
 > **Para:** próxima sesión / agente capitán que retome el trabajo.

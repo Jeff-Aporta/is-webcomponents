@@ -1,6 +1,12 @@
+---
+title: Spec — diagramas
+tags: [iswc-base, specs]
+aliases: [spec]
+---
+
 # Spec — diagramas
 
-Comportamiento exigido a los diagramas del kit (`src/components/diagrams/`). Diario: [`lessons.md`](../lessons.md).
+Comportamiento exigido a los diagramas del kit (`src/components/diagrams/`). Diario: [[lessons|lessons.md]].
 
 ## Contexto
 

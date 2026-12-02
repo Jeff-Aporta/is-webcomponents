@@ -1,3 +1,9 @@
+---
+title: Auditoría recíproca — sistema feedback
+tags: [iswc-base, specs]
+aliases: [README, readme]
+---
+
 # Auditoría recíproca — sistema feedback
 
 Zona pactada entre el harness de auditoría y el agente que revisa los casos.
@@ -6,7 +12,7 @@ falta; nunca pisa contenido). El revisor alimenta el ciclo con observaciones.
 
 - **Corridas e informes**: `corpus/grupos/<grupo>/runs/<run_id>/` (cada corrida
   con su `informe-auditoria.md` y su `feedback.md` de cierre).
-- **Formato**: [plantilla-feedback.md](plantilla-feedback.md) — estable por
+- **Formato**: [[plantilla-feedback|plantilla-feedback.md]] — estable por
   hallazgo: id + `regla` + `archivo` + veredicto (`resuelto` | `improcedente` |
   `real`) + evidencia del repo + ajuste esperado del harness.
 - **Improcedente ≠ ignorar**: sin evidencia (guard de health, ADR, deviaciones,

@@ -1,3 +1,9 @@
+---
+title: tests/componentes — los componentes, uno a uno
+tags: [iswc-base, tests]
+aliases: [README, readme]
+---
+
 # tests/componentes — los componentes, uno a uno
 
 Las pruebas de cada componente: el contrato de sus props, sus eventos, sus slots y su CSS.

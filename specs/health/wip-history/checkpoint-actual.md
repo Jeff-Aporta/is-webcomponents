@@ -1,3 +1,9 @@
+---
+title: Checkpoint actual — types-strong-2026
+tags: [iswc-base, specs]
+aliases: [checkpoint-actual]
+---
+
 # Checkpoint actual — types-strong-2026
 
 ## Snapshot

@@ -1,3 +1,9 @@
+---
+title: Checkpoint Tanda 4 — data-grid family
+tags: [iswc-base, specs]
+aliases: [checkpoint-tanda04]
+---
+
 # Checkpoint Tanda 4 — data-grid family
 
 **Estado**: CERRADA ✓

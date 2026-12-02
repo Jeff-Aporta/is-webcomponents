@@ -1,3 +1,9 @@
+---
+title: tests/shared — los ayudantes de las pruebas
+tags: [iswc-base, tests]
+aliases: [README, readme]
+---
+
 # tests/_shared — los ayudantes de las pruebas
 
 Lo que se puede afirmar de cualquier componente: el contrato, el molde, el CSS compilado.

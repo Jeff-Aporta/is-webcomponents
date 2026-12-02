@@ -1,10 +1,16 @@
+---
+title: Spec — Testing y gate
+tags: [iswc-base, specs]
+aliases: [testing]
+---
+
 # Spec — Testing y gate
 
 Guardianes en `src/utils/health/**/*.test.ts`. El runner es `deno test` (los ficheros siguen en `node:test`, que Deno ejecuta).
 
 ## Contexto
 
-Todo el kit es TypeScript (ver [typescript/spec.md](typescript/spec.md)), pero no hay Vitest ni build de tests: guardianes que leen el árbol y fallan con exit ≠ 0. Deno los ejecuta directo con `deno test -A --no-check`. El typecheck aparte es `deno task typecheck`.
+Todo el kit es TypeScript (ver [[transversales/iswc-base/specs/typescript/spec|typescript/spec.md]]), pero no hay Vitest ni build de tests: guardianes que leen el árbol y fallan con exit ≠ 0. Deno los ejecuta directo con `deno test -A --no-check`. El typecheck aparte es `deno task typecheck`.
 
 ## S-T1 Ubicación
 

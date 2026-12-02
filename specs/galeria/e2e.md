@@ -1,3 +1,9 @@
+---
+title: E2E de la galería (Stagehand + MiniMax) — spec consolidada
+tags: [iswc-base, specs]
+aliases: [e2e]
+---
+
 # E2E de la galería (Stagehand + MiniMax) — spec consolidada
 
 La información operativa del e2e vive AQUÍ (no hay `README.md` en

@@ -1,4 +1,10 @@
-﻿# tests/core — el nucleo del kit
+---
+title: README
+tags: [iswc-base, tests]
+aliases: [README, readme]
+---
+
+# tests/core — el nucleo del kit
 
 Las pruebas de los modulos de src/core/: los moldes, las utilidades compartidas y las piezas
 opt-in (ranuras reactivas, reemitir, animar, el anunciador y las listas de Intl).

@@ -1,3 +1,9 @@
+---
+title: Spec — TypeScript
+tags: [iswc-base, specs]
+aliases: [spec]
+---
+
 # Spec — TypeScript
 
 Todo el fuente del kit es TypeScript en modo estricto. Esta spec fija las
@@ -215,5 +221,5 @@ Guardián: [`tests/gobernanza/no-reexports.test.ts`](../../tests/gobernanza/no-r
 
 ## Fuera de alcance
 
-- El pipeline de `dist/cdn/` (ver [`cdn/spec.md`](../cdn.md)).
+- El pipeline de `dist/cdn/` (ver [[transversales/iswc-base/specs/cdn|cdn/spec.md]]).
 - Migrar `scripts/build.mjs` y `scripts/serve.mjs`.

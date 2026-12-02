@@ -1,6 +1,12 @@
+---
+title: Spec — Enlaces cortos (#u-<código>)
+tags: [iswc-base, specs]
+aliases: [spec]
+---
+
 # Spec — Enlaces cortos (`#u-<código>`)
 
-> Plantilla: [`../plantillas/spec.template.md`](../plantillas/spec.template.md). Diario: [`../lessons.md`](../lessons.md).
+> Plantilla: [[spec.template|../plantillas/spec.template.md]]. Diario: [[lessons|../lessons.md]].
 
 ## Contexto
 

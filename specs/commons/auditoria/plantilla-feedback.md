@@ -1,3 +1,9 @@
+---
+title: Feedback — corrida <runid> (<proyecto>)
+tags: [iswc-base, specs]
+aliases: [plantilla-feedback]
+---
+
 # Feedback — corrida <run_id> (<proyecto>)
 
 Fecha: <fecha> · Proyecto: `<proyecto>` · Modo: <barrido|deep> · Autor: <revisor>

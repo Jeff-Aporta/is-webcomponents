@@ -1,3 +1,9 @@
+---
+title: File locks — iswc-editors
+tags: [iswc-base, specs]
+aliases: [file-locks-editors]
+---
+
 # File locks — iswc-editors
 
 ## Locks permanentes (T1 cerrado)

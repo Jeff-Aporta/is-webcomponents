@@ -1,3 +1,9 @@
+---
+title: Paridad con Web Awesome — F8 «nada que envidiarle» (2026-11-06)
+tags: [iswc-base, specs]
+aliases: [paridad-webawesome]
+---
+
 # Paridad con Web Awesome — F8 «nada que envidiarle» (2026-11-06)
 
 > **Estado:** diseño (paso 1) para revisión. No se ha tocado código del kit. Los prototipos que respaldan las cifras

@@ -1,3 +1,9 @@
+---
+title: Checkpoint Tanda 1 — In-progress surgical
+tags: [iswc-base, specs]
+aliases: [checkpoint-tanda01]
+---
+
 # Checkpoint Tanda 1 — In-progress surgical
 
 **Estado**: CERRADA ✓

@@ -1,11 +1,17 @@
+---
+title: Constraints — ISWC
+tags: [iswc-base, specs]
+aliases: [constraints]
+---
+
 # Constraints — ISWC
 
-Prohibiciones y reglas transversales ya pagadas. Detalle por dominio: [`componentes.md`](componentes.md), [`cdn.md`](cdn.md), [`iconos.md`](iconos.md). Historia de cada error: [`lessons.md`](lessons.md).
+Prohibiciones y reglas transversales ya pagadas. Detalle por dominio: [[componentes|componentes.md]], [[transversales/iswc-base/specs/cdn|cdn.md]], [[iconos|iconos.md]]. Historia de cada error: [[lessons|lessons.md]].
 
 ## Proceso
 
 - No implementar comportamiento nuevo sin spec en `specs/` (o sección en el dominio).
-- No cerrar un cambio sin `deno task test:all` verde (toda prueba corre dentro del cooldown: [testing.md](testing.md) S-T7).
+- No cerrar un cambio sin `deno task test:all` verde (toda prueba corre dentro del cooldown: [[testing|testing.md]] S-T7).
 - No aflojar un guardián para "que pase": se arregla código o spec.
 - No commitear `tests/` entero en gitignore — solo `*.tmp`, `coverage/`, `.cache/`.
 - **Reusar antes de inventar.** Si el kit ya tiene `is-*`, `IswcUi`, `_shared/*` o un preview controlado, úsalo. No rehacer la rueda (button/dialog/table/toast/icon).

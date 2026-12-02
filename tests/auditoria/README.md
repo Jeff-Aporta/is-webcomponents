@@ -1,3 +1,9 @@
+---
+title: tests/auditoria — la auditoria del repo
+tags: [iswc-base, tests]
+aliases: [README, readme]
+---
+
 # tests/auditoria — la auditoria del repo
 
 Las pruebas del informe de auditoria: que cada componente tenga su ficha, sus ejemplos y su

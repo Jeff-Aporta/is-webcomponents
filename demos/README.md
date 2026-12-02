@@ -1,3 +1,9 @@
+---
+title: demos — las demos
+tags: [iswc-base, demos]
+aliases: [README, readme]
+---
+
 # demos — las demos
 
 Una demo por componente o por familia. Cada `demos/<cat>/<nombre>/<nombre>.html` es una pagina

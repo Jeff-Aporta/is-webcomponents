@@ -1,8 +1,14 @@
+---
+title: Spec — Componentes is-
+tags: [iswc-base, specs]
+aliases: [componentes]
+---
+
 # Spec — Componentes `is-*`
 
 Forma de los custom elements, `_shared/` y convenciones de API.
 
-Diario completo (errores, entorno): [`lessons.md`](lessons.md).
+Diario completo (errores, entorno): [[lessons|lessons.md]].
 Inventario por tag: [`manifest.ts`](../src/manifest.ts) + `<categoría>/*.md`. Convenciones por grupo: §Convenciones por grupo, abajo.
 
 ## Contexto
@@ -19,7 +25,7 @@ Cada tag es un Custom Element con Shadow DOM. El inventario y rutas de build sal
 ## S-K2 Shadow DOM y estilos
 
 - Tokens `--iswc-*` desde light DOM (`is-base.css` / paletas). Default paleta: `delfin`. 25 paletas generales (`src/styles/palettes.json` → `scripts/gen-palettes.mjs` escribe `palettes.scss`) con main, contraste, bright, superficies y textos tintados; `data-panda` junto a `data-theme` invierte las superficies. Contrato AA 25 × claro/oscuro × panda: `tests/gobernanza/palettes-contrast.test.ts`.
-- **Forma canónica (molde reactivo, F8 — [`paridad-webawesome.md`](paridad-webawesome.md)).** Todo componente nuevo o migrado:
+- **Forma canónica (molde reactivo, F8 — [[paridad-webawesome|paridad-webawesome.md]]).** Todo componente nuevo o migrado:
   1. **Base.** Extiende `IswcReactive` (`src/core/iswc-reactive.ts`); si es control de formulario, `IswcFormControl` (`src/core/iswc-form-control.ts`, que ya es `IswcReactive`). `IswcElement` (`src/core/iswc-element.ts`) solo cuando el cierre lo exige: `iswc-button` volvió al molde con sus `internals` y estados propios para no pesar más que antes de F8. Las subclases del molde siguen valiendo (`PropsElement` ya es `IswcReactive`, `ModalBase`, `DiagramElementBase`, `BreakpointHost`, `withStyleAttrs(IswcReactive)`). Se registra con `define(Clase)`.
   2. **Propiedades con `@prop`** (`type: 'str' | 'bool' | 'num' | 'json'`, `enum`, `attr`, `reflect: false`, `vacio: true`); estado interno con `@state()`; reacciones con `@watch('prop')` `(anterior, nuevo)` antes de pintar. **Nunca** un par get/set que refleja a mano (`set x(v) { this.setAttribute(…) }`), ni el mismo atributo en `static observed` y en `@prop` (lo suma `IswcReactive` a `observedAttributes`).
   3. **DOM.** Si depende del estado, `render()` devuelve `` html`…` `` de `core/plantilla.ts` (partes hijo, `a=${x}`, `?a=${x}`, `.p=${x}`, `@e=${fn}`, listas con `repetir(items, clave, plantilla)`, `` svg`…` ``); si no, `static template` + sincronización en `actualizado(cambios)`. Repintado agrupado por microtarea, primer pintado síncrono al conectar; `actualizarAhora()` y `await el.actualizacionCompleta` para quien lea el shadow tras escribir. `value`/`validity` se actualizan en el setter, no en el pintado.
@@ -72,7 +78,7 @@ Cada tag es un Custom Element con Shadow DOM. El inventario y rutas de build sal
 
 ## S-K4 `_shared/` y bases
 
-- Reusar de `src/core/`: `iswc-element` (molde, `define`, `emit`), `iswc-reactive` (`IswcReactive`, `@prop`/`@state`/`@watch`), `plantilla` (`html`, `svg`, `repetir`), `iswc-form-control`, `localize` (`registrarTerminos`, `resolverLocale`, `formato`; `t()` es método de `IswcReactive`), `position` (`computePosition`, capas, `createPopupDismiss`), `attrs` (`INTENT`, `TONE`, `withStyleAttrs`, `normalizeIntent`), `dom`, `props-element`, `svg-chart-engine`, `tree-layout`, `icon-loader`, `prefs`; y de las categorías `layout/utils/modal-base`, `forms/utils/date-*`, `forms/utils/picker-element`, `data/utils/grid-*`, `charts/utils/chart-palette`, `diagrams/utils/diagram-layout`. Ya **no existen** `core/element-base`, `core/form-associated`, `core/form-control-mixin`, `core/resolve-locale` ni los decoradores `@attr*` de `core/attrs` (F8, [`cdn.md`](cdn.md) §Molde reactivo).
+- Reusar de `src/core/`: `iswc-element` (molde, `define`, `emit`), `iswc-reactive` (`IswcReactive`, `@prop`/`@state`/`@watch`), `plantilla` (`html`, `svg`, `repetir`), `iswc-form-control`, `localize` (`registrarTerminos`, `resolverLocale`, `formato`; `t()` es método de `IswcReactive`), `position` (`computePosition`, capas, `createPopupDismiss`), `attrs` (`INTENT`, `TONE`, `withStyleAttrs`, `normalizeIntent`), `dom`, `props-element`, `svg-chart-engine`, `tree-layout`, `icon-loader`, `prefs`; y de las categorías `layout/utils/modal-base`, `forms/utils/date-*`, `forms/utils/picker-element`, `data/utils/grid-*`, `charts/utils/chart-palette`, `diagrams/utils/diagram-layout`. Ya **no existen** `core/element-base`, `core/form-associated`, `core/form-control-mixin`, `core/resolve-locale` ni los decoradores `@attr*` de `core/attrs` (F8, [[transversales/iswc-base/specs/cdn|cdn.md]] §Molde reactivo).
 - Nuevo helper solo si ≥3 usos o lógica no trivial; si no, inline en el tag. Preferir `_shared/` a duplicar `escapeHtml`/`copyText` (había 9 copias de `escapeHtml`).
 - `helpers/` públicos = manifest + preview JSON + MD.
 - Barreras de alcance (CSS en shadow): NO `&[attr]` anidado dentro de `:host {}` (compila a `:host[attr]`, que nunca matchea el host — usar `:host([attr])` top-level en shadow root y hook de component). NO `mi-tag .algo` en la hoja adoptada por `mi-tag` (es CSS muerto: el host queda fuera del árbol; usar `:host(mi-tag) .algo` / `::slotted(mi-tag)`). NO estilar `otro-tag::part(x)` desde el shadow de un padre cuando el tag llega slotted.
@@ -193,7 +199,7 @@ Cada tag es un Custom Element con Shadow DOM. El inventario y rutas de build sal
 - **No** `iswc-split-panel` con % alto como sidebar fijo (deja hueco enorme): grid CSS con ancho fijo (`14.5rem`) o `position-in-pixels`.
 - **ModalBase** (`layout/utils/modal-base.ts`) centraliza el ciclo de vida de `iswc-dialog`/`iswc-drawer` sobre la pila de capas de `core/position.ts` (`abrirCapaModal`/`cerrarCapaModal`: `inert` alrededor, trampa de Tab con shadows, foco devuelto), Escape y light-dismiss por el mismo cierre, `iswc-hide` cancelable, `role="dialog"` + `aria-modal` + `aria-labelledby`/`aria-label`, eventos `iswc-show`/`iswc-hide`/`iswc-after-show`/`iswc-after-hide` (`ModalBaseEventos`). Subclase define `__TEMPLATE`, `modalClass`, `closeAttr`, `animateOpen/Close`, hooks; refs vía `$modal`/`$backdrop`.
 - **No** dejar un dialog "casi fullscreen" cuando el requisito es full page (padding del host + `max-height` del panel lo dejan a medias).
-- **Armazón de app** (barra + vista con scroll propio, pestañas, acceso y sesión): `<iswc-app-shell>` + `<iswc-app-nav>` + `<iswc-session-menu>`/`<iswc-login-dropdown>`. Su WHAT vive en [`app-shell/spec.md`](app-shell/spec.md). **No** reescribir ese armazón por app ni meter fetch/tokens dentro de los tags: emiten eventos y la app resuelve.
+- **Armazón de app** (barra + vista con scroll propio, pestañas, acceso y sesión): `<iswc-app-shell>` + `<iswc-app-nav>` + `<iswc-session-menu>`/`<iswc-login-dropdown>`. Su WHAT vive en [[transversales/iswc-base/specs/app-shell/spec|app-shell/spec.md]]. **No** reescribir ese armazón por app ni meter fetch/tokens dentro de los tags: emiten eventos y la app resuelve.
 
 ### S-K17 media
 

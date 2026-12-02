@@ -1,3 +1,9 @@
+---
+title: Fixture Kit (mínimo, versionado)
+tags: [iswc-base, tests]
+aliases: [README, readme]
+---
+
 # Fixture Kit (mínimo, versionado)
 
 Instantánea de los editables que los tests y los labs de diagramas leen como datos reales:

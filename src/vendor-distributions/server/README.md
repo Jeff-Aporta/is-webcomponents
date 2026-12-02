@@ -1,3 +1,9 @@
+---
+title: server/ — perfil server (APIs Deno)
+tags: [iswc-base, src]
+aliases: [README, readme]
+---
+
 # `server/` — perfil server (APIs Deno)
 
 Piezas exclusivas de proyectos server. Se consumen por vendor con `"perfil": "server"` en `vendor.json`.

@@ -1,3 +1,9 @@
+---
+title: scripts — las herramientas del repo
+tags: [iswc-base, scripts]
+aliases: [README, readme]
+---
+
 # scripts — las herramientas del repo
 
 Lo que construye, mide, sirve y vigila el kit. Ninguna de estas herramientas se publica.

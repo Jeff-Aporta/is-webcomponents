@@ -1,3 +1,9 @@
+---
+title: Reporte F6 — Refactor ISWC iswc-base (2026-09-08)
+tags: [iswc-base, specs]
+aliases: [iswc-refactor-f6]
+---
+
 # Reporte F6 — Refactor ISWC iswc-base (2026-09-08)
 
 > **Fecha:** 2026-09-08

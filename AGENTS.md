@@ -1,3 +1,9 @@
+---
+title: AGENTS.md — Cerebro de agentes para ISWC
+tags: [iswc-base, raiz]
+aliases: [AGENTS, agents]
+---
+
 # AGENTS.md — Cerebro de agentes para ISWC
 
 > **Norma única:** [ESTANDAR — ecosistema VPS](https://github.com/Jeff-Aporta/dev-vps/blob/main/ESTANDAR.md). Gana sobre este archivo si hay conflicto.
@@ -6,7 +12,7 @@
 > de errores. Si haces algo que esta en "Errores a NO repetir" y lo rompes de
 > nuevo, te vas a ganar un commit revertido.
 >
-> **Despues:** [`INDICE.md`](INDICE.md) es el mapa de todos los documentos del kit
+> **Despues:** [[transversales/iswc-base/INDICE|INDICE.md]] es el mapa de todos los documentos del kit
 > (generado). Cada fuente lleva en su cabecera las dos rutas que hay que leer
 > antes de editarla: `// @contexto INDICE.md · <md del dominio>`.
 
@@ -23,19 +29,19 @@ DOM, empaquetada con esbuild y servida por CDN jsDelivr.
 
 | Documento | Que responde |
 |---|---|
-| [`specs/constitution.md`](specs/constitution.md) | Los invariantes: lo que no se negocia |
-| [`specs/constraints.md`](specs/constraints.md) | Lo prohibido, con su guardian |
-| [`specs/lessons.md`](specs/lessons.md) | El diario: que paso, que se rompio y con que fix |
-| [`specs/repo/spec.md`](specs/repo/spec.md) | Estructura, comandos, convenciones y bases compartidas |
-| [`specs/testing.md`](specs/testing.md) | Que hace verde el gate y como se escribe un guardian |
-| [`specs/iconos.md`](specs/iconos.md) | Como se resuelven los iconos |
-| [`specs/componentes.md`](specs/componentes.md) | La forma de un `iswc-*` |
-| [`specs/cdn.md`](specs/cdn.md) | Como se publica por CDN |
-| [`specs/README.md`](specs/README.md) | El indice de specs |
-| [`skills/iswc-base/SKILL.md`](skills/iswc-base/SKILL.md) | La skill principal: consumo del kit |
-| [`skills/build-component/SKILL.md`](skills/build-component/SKILL.md) | Construir y documentar un componente |
-| [`skills/iswc-foundation/SKILL.md`](skills/iswc-foundation/SKILL.md) | El estandar de las apps |
-| [`runbooks/README.md`](runbooks/README.md) | Encargos repetibles ya resueltos (el gate en verde) |
+| [[constitution|specs/constitution.md]] | Los invariantes: lo que no se negocia |
+| [[constraints|specs/constraints.md]] | Lo prohibido, con su guardian |
+| [[lessons|specs/lessons.md]] | El diario: que paso, que se rompio y con que fix |
+| [[transversales/iswc-base/specs/repo/spec|specs/repo/spec.md]] | Estructura, comandos, convenciones y bases compartidas |
+| [[testing|specs/testing.md]] | Que hace verde el gate y como se escribe un guardian |
+| [[iconos|specs/iconos.md]] | Como se resuelven los iconos |
+| [[componentes|specs/componentes.md]] | La forma de un `iswc-*` |
+| [[transversales/iswc-base/specs/cdn|specs/cdn.md]] | Como se publica por CDN |
+| [[transversales/iswc-base/specs/README|specs/README.md]] | El indice de specs |
+| [[transversales/iswc-base/skills/iswc-base/SKILL|skills/iswc-base/SKILL.md]] | La skill principal: consumo del kit |
+| [[transversales/iswc-base/skills/build-component/SKILL|skills/build-component/SKILL.md]] | Construir y documentar un componente |
+| [[transversales/iswc-base/skills/iswc-foundation/SKILL|skills/iswc-foundation/SKILL.md]] | El estandar de las apps |
+| [[transversales/iswc-base/runbooks/README|runbooks/README.md]] | Encargos repetibles ya resueltos (el gate en verde) |
 
 ## 3. Las reglas que no se rompen
 
@@ -82,7 +88,7 @@ DOM, empaquetada con esbuild y servida por CDN jsDelivr.
 
 ## 4. Errores a NO repetir
 
-La bitacora completa esta en [`specs/lessons.md`](specs/lessons.md). Los que mas caro salen:
+La bitacora completa esta en [[lessons|specs/lessons.md]]. Los que mas caro salen:
 
 | Error | Fix |
 |---|---|

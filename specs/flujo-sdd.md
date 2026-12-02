@@ -1,3 +1,9 @@
+---
+title: Flujo SDD — ISWC
+tags: [iswc-base, specs]
+aliases: [flujo-sdd]
+---
+
 # Flujo SDD — ISWC
 
 Spec-Driven Development. Tres etapas, en orden.
@@ -11,10 +17,10 @@ spec (qué) → tasks (cómo) → ejecución en src/ → gate (tests/)
 Antes de tocar código. Salida: `specs/<dominio>/spec.md` con contexto, requerimientos (`S-Xn`), contratos y tabla de aceptación.
 
 - **Feature en dominio existente** → sección nueva en ese `spec.md`.
-- **Dominio nuevo** → carpeta `specs/<dominio>/spec.md` + fila en [README.md](README.md).
+- **Dominio nuevo** → carpeta `specs/<dominio>/spec.md` + fila en [[transversales/iswc-base/specs/README|README.md]].
 - **Sesión fechada** → `docs/superpowers/specs/AAAA-MM-DD-<tema>.md`. Al cerrar, fusionar al spec del dominio o ADR.
 
-Plantilla: [plantillas/spec.template.md](plantillas/spec.template.md).
+Plantilla: [[spec.template|plantillas/spec.template.md]].
 
 **Stop:** en esta etapa no se escribe código de producto.
 
@@ -34,13 +40,13 @@ dominio). Para idear qué probar: `/deep-test-proposals`.
 
 Con el spec: `tasks.md` en `docs/superpowers/plans/` (o junto al spec si es micro-cambio). Cada tarea tiene un comando que falla o pasa.
 
-Plantilla: [plantillas/tasks.template.md](plantillas/tasks.template.md).
+Plantilla: [[tasks.template|plantillas/tasks.template.md]].
 
 ## 3. Ejecución
 
 Por cada tarea:
 
-1. **Rojo primero.** Escribir o extender el guardián (caja negra, ver [testing.md](testing.md) S-T6) antes de la implementación.
+1. **Rojo primero.** Escribir o extender el guardián (caja negra, ver [[testing|testing.md]] S-T6) antes de la implementación.
 2. **Verde.** Diff mínimo en `src/` (o `src/manifest.ts` / `scripts/` si aplica).
 3. **Gate.** `deno task test:all` (y el guardián nuevo aislado: `deno test -A --no-check <archivo>`).
 4. **Diario.** Si el error fue nuevo, entrada en `specs/lessons.md`.

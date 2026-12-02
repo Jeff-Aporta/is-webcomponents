@@ -1,8 +1,14 @@
+---
+title: Spec — CDN y build
+tags: [iswc-base, specs]
+aliases: [cdn]
+---
+
 # Spec — CDN y build
 
 Empaquetado esbuild, layout `dist/cdn/` y loader de consumo.
 
-Diario completo (errores, entorno): [`lessons.md`](lessons.md).
+Diario completo (errores, entorno): [[lessons|lessons.md]].
 Publicación y loader: §Detalle operativo, abajo.
 
 ## Contexto
@@ -163,7 +169,7 @@ Los mapas exactos (origen → destino, rutas desde `src/`) están versionados en
 
 ### Molde reactivo (F8, 2026-11-07) — módulos de core que salen y entran
 
-F8 ([`paridad-webawesome.md`](paridad-webawesome.md), ADR «molde reactivo propio (F8), 2026-11-07») cambia la base de
+F8 ([[paridad-webawesome|paridad-webawesome.md]], ADR «molde reactivo propio (F8), 2026-11-07») cambia la base de
 los componentes. `src/core` sigue en 24 `.ts` (entran 4, salen 4) más la subcarpeta `core/i18n/`. Igual que en F9a: un
 pin por SHA anterior sigue funcionando; **al re-pinear**, quien importe uno de los módulos borrados cambia la ruta (sin
 alias ni reexports). En el repo no había usuarios de `element-base` ni de `form-control-mixin` (de

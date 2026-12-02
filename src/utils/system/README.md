@@ -1,3 +1,9 @@
+---
+title: src/utils/system — definiciones de sistema (toons, dev-only)
+tags: [iswc-base, src]
+aliases: [README, readme]
+---
+
 # src/utils/system — definiciones de sistema (toons, dev-only)
 
 Concentra las **definiciones de sistema** para que la galería, los demos y los

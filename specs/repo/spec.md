@@ -1,9 +1,15 @@
+---
+title: Spec — El repo y cómo se trabaja en él
+tags: [iswc-base, specs]
+aliases: [spec]
+---
+
 # Spec — El repo y cómo se trabaja en él
 
 Contrato operativo del kit: qué es, dónde vive cada cosa, cómo se compila y
 qué convenciones no se rompen. La carta de invariantes está en
-[`../constitution.md`](../constitution.md); el diario de errores, en
-[`../lessons.md`](../lessons.md).
+[[constitution|../constitution.md]]; el diario de errores, en
+[[lessons|../lessons.md]].
 
 Guardián de layout: [`tests/gobernanza/src-layout.test.ts`](../../tests/gobernanza/src-layout.test.ts).
 Guardián de nomenclatura: [`tests/gobernanza/nomenclatura.test.ts`](../../tests/gobernanza/nomenclatura.test.ts).

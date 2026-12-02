@@ -1,3 +1,9 @@
+---
+title: Plan de refactor ISWC — iswc-base (2026-09-08)
+tags: [iswc-base, specs]
+aliases: [iswc-refactor-plan]
+---
+
 # Plan de refactor ISWC — iswc-base (2026-09-08)
 
 > **Fecha:** 2026-09-08

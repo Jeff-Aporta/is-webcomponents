@@ -1,3 +1,9 @@
+---
+title: src/previews — las fichas de la galeria
+tags: [iswc-base, src]
+aliases: [README, readme]
+---
+
 # src/previews — las fichas de la galeria
 
 Como se monta cada componente en la galeria: el catalogo (que ficha existe, de donde sale), el

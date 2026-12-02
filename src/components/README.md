@@ -1,3 +1,9 @@
+---
+title: src/components — los componentes del kit
+tags: [iswc-base, src]
+aliases: [README, readme]
+---
+
 # src/components — los componentes del kit
 
 Un componente es un **tag** (`iswc-*`) y vive en su propia carpeta: el `.ts`, el `.scss`, el `.md`

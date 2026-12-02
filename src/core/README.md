@@ -1,3 +1,9 @@
+---
+title: src/core — el nucleo del kit
+tags: [iswc-base, src]
+aliases: [README, readme]
+---
+
 # src/core — el nucleo del kit
 
 Lo que todos los componentes comparten: los moldes, las utilidades de DOM, el foco, el color y
@@ -21,7 +27,7 @@ el acceso al CDN. Si algo lo usan mas de un componente y no es un componente, vi
 - `url-corta.ts` — los enlaces cortos (`#u-<código>`) que publica el acortador del server de la app:
   al abrir la app se detecta el fragmento, se pregunta al server (`initUrlCorta`) y se lleva al
   destino; si el enlace no sirve (anulado, usado, caducado, inexistente), se muestra el estado con
-  `<iswc-empty-state>`. Spec: [`specs/urls-cortas/spec.md`](../../specs/urls-cortas/spec.md).
+  `<iswc-empty-state>`. Spec: [[transversales/iswc-base/specs/urls-cortas/spec|specs/urls-cortas/spec.md]].
 - `cdn-ref.ts` — el pin de `main` a SHA y los espejos del CDN. La fuente de `REPO_GITHUB`.
 
 ## Estilos

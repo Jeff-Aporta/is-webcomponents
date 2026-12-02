@@ -1,3 +1,9 @@
+---
+title: tests/fixtures — los datos de ejemplo
+tags: [iswc-base, tests]
+aliases: [README, readme]
+---
+
 # tests/fixtures — los datos de ejemplo
 
 Los payloads y los documentos que usan las pruebas: diagramas, conversaciones, codigo.

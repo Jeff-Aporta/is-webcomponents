@@ -1,3 +1,9 @@
+---
+title: Checkpoint Tanda 8 — navigation + media
+tags: [iswc-base, specs]
+aliases: [checkpoint-tanda08]
+---
+
 # Checkpoint Tanda 8 — navigation + media
 
 **Estado**: CERRADA ✓

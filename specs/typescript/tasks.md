@@ -1,3 +1,9 @@
+---
+title: Tareas — TypeScript
+tags: [iswc-base, specs]
+aliases: [tasks]
+---
+
 # Tareas — TypeScript
 
 Estado de la migración a `.ts` y lo que queda. Se actualiza al cerrar cada
@@ -10,7 +16,7 @@ tanda, para que quien retome no tenga que volver a medirlo.
       compilar (`deno test -A --no-check`, sloppy-imports).
 - [x] Especificadores de import unificados en `.js` (S-TS2). Eran 816 en `.js`
       contra 76 que se habían pasado a `.ts` durante la migración.
-- [x] Convenciones escritas en [`spec.md`](spec.md) e indexadas en el RAG.
+- [x] Convenciones escritas en [[transversales/iswc-base/specs/typescript/spec|spec.md]] e indexadas en el RAG.
 - [x] Siete herramientas de migración en `scripts/` (S-TS8), con
       `ts-descartes.json` para que inferencia y reversión converjan.
 - [x] Contratos tipados de verdad: `_shared/grid-types.ts` y
@@ -81,7 +87,7 @@ Por causa:
 
 ## Otros proyectos
 
-Las convenciones de [`spec.md`](spec.md) valen para todo el monorepo, no solo
+Las convenciones de [[transversales/iswc-base/specs/typescript/spec|spec.md]] valen para todo el monorepo, no solo
 para este proyecto.
 
 - [x] **`isc-swagger` entero**, el 1-sep-2026: `src/` (2), `tests/` (17),

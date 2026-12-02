@@ -1,3 +1,9 @@
+---
+title: src/app — la galeria
+tags: [iswc-base, src]
+aliases: [README, readme]
+---
+
 # src/app — la galeria
 
 La aplicacion que ensexa el kit: la pagina de inicio, el buscador, el panel del CDN y el armazon

@@ -1,3 +1,9 @@
+---
+title: Plan activo — types-strong-2026
+tags: [iswc-base, specs]
+aliases: [plan-activo]
+---
+
 # Plan activo — types-strong-2026
 
 ## Tandas cerradas

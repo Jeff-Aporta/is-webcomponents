@@ -1,3 +1,9 @@
+---
+title: Checkpoint Tanda 10 — Sweep final + cierre residual
+tags: [iswc-base, specs]
+aliases: [checkpoint-tanda10]
+---
+
 # Checkpoint Tanda 10 — Sweep final + cierre residual
 
 **Estado**: CERRADA ✓ (con sweep residual WT-0106)

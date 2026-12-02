@@ -1,3 +1,9 @@
+---
+title: src/styles — los tokens y los estilos compartidos
+tags: [iswc-base, src]
+aliases: [README, readme]
+---
+
 # src/styles — los tokens y los estilos compartidos
 
 Los tokens del kit (los `--iswc-*`) y los estilos que se repiten en varios componentes.

@@ -1,3 +1,9 @@
+---
+title: Preview por CDN — contrato de consumo externo (apps ISWC)
+tags: [iswc-base, specs]
+aliases: [preview-cdn]
+---
+
 # Preview por CDN — contrato de consumo externo (apps ISWC)
 
 Cómo una app externa (p. ej. PatyIA/app, iswc-tkts/app) monta un

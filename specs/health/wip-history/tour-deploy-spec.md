@@ -1,3 +1,9 @@
+---
+title: tour-deploy — Spec del tour pre-push + post-push
+tags: [iswc-base, specs]
+aliases: [tour-deploy-spec]
+---
+
 # tour-deploy — Spec del tour pre-push + post-push
 
 **Fecha**: 2026-09-18

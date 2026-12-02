@@ -1,3 +1,9 @@
+---
+title: iswc-editors handoff — Resumen ejecutivo
+tags: [iswc-base, specs]
+aliases: [editors-handoff-summary]
+---
+
 # iswc-editors handoff — Resumen ejecutivo
 
 > **Origen**: `<home>/handoff-is-editors.md` (59KB, 1341 líneas, versión 1.0 final).

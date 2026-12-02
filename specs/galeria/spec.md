@@ -1,8 +1,14 @@
+---
+title: Spec — Galería y previews
+tags: [iswc-base, specs]
+aliases: [spec]
+---
+
 # Spec — Galería y previews
 
 Shell de demostración, estado en URL y previews controlados por JSON.
 
-Diario: [`lessons.md`](../../specs/lessons.md) · [`constraints.md`](../../specs/constraints.md) (previews, URL, boot).
+Diario: [[lessons|lessons.md]] · [[constraints|constraints.md]] (previews, URL, boot).
 
 ## Contexto
 
@@ -20,7 +26,7 @@ La galería (`index.html` + `src/previews/`) es el laboratorio visual del kit. C
 - Componente: `<iswc-preview-component>` (`src/components/layout/preview-component.js`).
 - Catálogo: `src/previews/catalog.ts` + `registry.loadPreview(tag)`.
 - Utilerías públicas en `helpers/`: tab en nav + JSON + MD (`tests/gobernanza/helpers-homogeneity.test.ts`).
-- Playground de producto: `<iswc-playground>` ([`playground.md`](../../src/components/preview/playground.md)).
+- Playground de producto: `<iswc-playground>` ([[playground|playground.md]]).
   Si el JSON trae seccion playground, va **primera**. Knobs = contrato `controls`;
   no HTML nativo de formularios en el chrome.
 

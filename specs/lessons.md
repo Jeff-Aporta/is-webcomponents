@@ -1,6 +1,12 @@
+---
+title: Lessons — catálogo de errores
+tags: [iswc-base, specs]
+aliases: [lessons]
+---
+
 # Lessons — catálogo de errores
 
-Lecciones pagadas, agrupadas por tema. Cada fila: síntoma → regla/fix → guardián. Era el "diario" del repo (raíz y por categoría); ahora consolidado aquí y en [`constraints.md`](constraints.md) / [`componentes.md`](componentes.md) / [`cdn.md`](cdn.md).
+Lecciones pagadas, agrupadas por tema. Cada fila: síntoma → regla/fix → guardián. Era el "diario" del repo (raíz y por categoría); ahora consolidado aquí y en [[constraints|constraints.md]] / [[componentes|componentes.md]] / [[transversales/iswc-base/specs/cdn|cdn.md]].
 
 ## Iconos
 
@@ -153,7 +159,7 @@ Lecciones pagadas, agrupadas por tema. Cada fila: síntoma → regla/fix → gua
 
 ## Contenido no consolidado
 
-Detalles de **inventario por tag** (tablas de componentes de cada categoría), listas de **dependencias compartidas** (`_shared/`, `../media/icon.js`, etc.) y textos repetidos de "Qué hacer"/"Que no hacer" genéricos no se transcriben aquí: viven en `manifest.ts`, en los `<categoría>/*.md` (que **no se borran**) y en [`componentes.md`](componentes.md) S-K6–S-K19. Tampoco se duplican los diagramas de "marca tipográfica / vídeo de otro repo" ni las notas operativas de un solo uso (ver reporte de consolidación).
+Detalles de **inventario por tag** (tablas de componentes de cada categoría), listas de **dependencias compartidas** (`_shared/`, `../media/icon.js`, etc.) y textos repetidos de "Qué hacer"/"Que no hacer" genéricos no se transcriben aquí: viven en `manifest.ts`, en los `<categoría>/*.md` (que **no se borran**) y en [[componentes|componentes.md]] S-K6–S-K19. Tampoco se duplican los diagramas de "marca tipográfica / vídeo de otro repo" ni las notas operativas de un solo uso (ver reporte de consolidación).
 
 ## Accesibilidad (a11y)
 

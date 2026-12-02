@@ -1,3 +1,9 @@
+---
+title: src/utils — ayudas de la galeria
+tags: [iswc-base, src]
+aliases: [README, readme]
+---
+
 # src/utils — ayudas de la galeria
 
 Utilidades que usa la galeria y sus páginas. No son API del kit: son de la app.

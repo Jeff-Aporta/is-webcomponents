@@ -1,3 +1,9 @@
+---
+title: src/cdn — el loader
+tags: [iswc-base, src]
+aliases: [README, readme]
+---
+
 # src/cdn — el loader
 
 El loader carga los componentes por demanda: uno que se pide, uno que baja. Vive en capas (hojas),
@@ -27,5 +33,5 @@ para que una app que usa tres componentes no baje los doscientos.
 
 ## Documentos
 
-- [loader.md](loader.md) — la ficha del loader.
-- [build/README.md](build/README.md) — las herramientas que construyen el kit.
+- [[loader|loader.md]] — la ficha del loader.
+- [[transversales/iswc-base/src/cdn/README|build/README.md]] — las herramientas que construyen el kit.

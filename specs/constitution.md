@@ -1,13 +1,19 @@
+---
+title: Constitution — ISWC
+tags: [iswc-base, specs]
+aliases: [constitution]
+---
+
 # Constitution — ISWC
 
 Invariantes del kit. Un cambio aquí es decisión de producto, no de una sesión.
 
-Flujo: [flujo-sdd.md](flujo-sdd.md).
+Flujo: [[flujo-sdd|flujo-sdd.md]].
 
 ## C-1 Un solo repo
 
 - Repo: `Jeff-Aporta/is-webcomponents`. Galería + CDN + fuentes en el mismo árbol.
-- Nombre canónico del kit: **`iswc-base`** en todo (prosa, rutas, carpetas, títulos, nombres); el nombre del repo en GitHub solo vive dentro de sus URLs (GitHub/jsDelivr/githack/raw/Pages) y en `REPO_GITHUB` hasta que se renombre ([ADR nomenclatura](adr.md#adr-nomenclatura-iswc-base-2026-11-04), guardián `nomenclatura`).
+- Nombre canónico del kit: **`iswc-base`** en todo (prosa, rutas, carpetas, títulos, nombres); el nombre del repo en GitHub solo vive dentro de sus URLs (GitHub/jsDelivr/githack/raw/Pages) y en `REPO_GITHUB` hasta que se renombre ([[adr|ADR nomenclatura]], guardián `nomenclatura`).
 - Commits: solo si el usuario lo pide. Autor **Jeff-Aporta**. Sin `Co-authored-by`.
 - Push: solo con pedido explícito.
 
@@ -21,7 +27,7 @@ Flujo: [flujo-sdd.md](flujo-sdd.md).
 | Estilos / tokens | `src/styles/` (`--iswc-*`) |
 | Artefactos CDN | `dist/cdn/` (generado; no editar a mano) |
 | Contrato SDD | `specs/` (esta carpeta) |
-| Diario operativo | [`lessons.md`](lessons.md) |
+| Diario operativo | [[lessons|lessons.md]] |
 | Docs por tag (agentes) | `src/components/**/*.md` |
 
 ## C-3 Layout `src/`
@@ -34,7 +40,7 @@ Flujo: [flujo-sdd.md](flujo-sdd.md).
 
 - Los tests viven en `tests/*.test.mjs` y **se commitean**.
 - Gate local: `deno task test` (guardianes con cooldown; `-- --sin-cooldown` corre todo) y `deno task test:all` (typecheck + test + audit).
-- Ningún cambio de comportamiento entra sin spec y sin guardián que lo verifique. Detalle: [testing.md](testing.md).
+- Ningún cambio de comportamiento entra sin spec y sin guardián que lo verifique. Detalle: [[testing|testing.md]].
 
 ## C-5 CDN
 

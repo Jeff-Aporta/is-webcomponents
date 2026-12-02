@@ -1,3 +1,9 @@
+---
+title: Checkpoint Tanda 2 — diagrams/spec/
+tags: [iswc-base, specs]
+aliases: [checkpoint-tanda02]
+---
+
 # Checkpoint Tanda 2 — diagrams/spec/*
 
 **Estado**: CERRADA ✓
