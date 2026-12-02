@@ -9,4 +9,4 @@
  * cdn-install: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/is-cdn-install/SKILL.md
  * blob: https://github.com/Jeff-Aporta/is-webcomponents/blob/main/src/components/layout/card.js
  */
-import"../_chunks/chunk-4FTUZN5O.mjs";import"../_chunks/chunk-RJTKYZ3U.mjs";import"../_chunks/chunk-DC3SG6OA.mjs";import"../_chunks/chunk-5XFYD3KA.mjs";import"../_chunks/chunk-CMZVHIC2.mjs";
+import"../_chunks/chunk-SIWVZ5MM.mjs";import"../_chunks/chunk-N6BZRZPF.mjs";import"../_chunks/chunk-ZDW54QUG.mjs";import"../_chunks/chunk-5XFYD3KA.mjs";import"../_chunks/chunk-CMZVHIC2.mjs";

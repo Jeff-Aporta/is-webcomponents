@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T03:34:10.803Z",
+  "generatedAt": "2026-12-02T03:40:28.656Z",
   "count": 33,
   "modules": [
     {
@@ -147,7 +147,7 @@
       "id": "diagram-grid",
       "path": "src/core/diagram-grid.ts",
       "summary": "Módulo compartido `diagram-grid.ts`.",
-      "bytes": 14230,
+      "bytes": 14246,
       "exports": [
         "TK_DIAGRAM_GRID",
         "TK_DIAGRAM_RADIUS_PX",
