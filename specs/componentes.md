@@ -78,7 +78,7 @@ Cada tag es un Custom Element con Shadow DOM. El inventario y rutas de build sal
 
 ## S-K4 `_shared/` y bases
 
-- Reusar de `src/core/`: `iswc-element` (molde, `define`, `emit`), `iswc-reactive` (`IswcReactive`, `@prop`/`@state`/`@watch`), `plantilla` (`html`, `svg`, `repetir`), `iswc-form-control`, `localize` (`registrarTerminos`, `resolverLocale`, `formato`; `t()` es método de `IswcReactive`), `position` (`computePosition`, capas, `createPopupDismiss`), `attrs` (`INTENT`, `TONE`, `withStyleAttrs`, `normalizeIntent`), `dom`, `props-element`, `svg-chart-engine`, `tree-layout`, `icon-loader`, `prefs`; y de las categorías `layout/utils/modal-base`, `forms/utils/date-*`, `forms/utils/picker-element`, `data/utils/grid-*`, `charts/utils/chart-palette`, `diagrams/utils/diagram-layout`. Ya **no existen** `core/element-base`, `core/form-associated`, `core/form-control-mixin`, `core/resolve-locale` ni los decoradores `@attr*` de `core/attrs` (F8, [[transversales/iswc-base/specs/cdn|cdn.md]] §Molde reactivo).
+- Reusar de `src/core/`: `iswc-element` (molde, `define`, `emit`), `iswc-reactive` (`IswcReactive`, `@prop`/`@state`/`@watch`), `plantilla` (`html`, `svg`, `repetir`), `iswc-form-control`, `localize` (`registrarTerminos`, `resolverLocale`, `formato`; `t()` es método de `IswcReactive`), `position` (`computePosition`, capas, `createPopupDismiss`), `attrs` (`INTENT`, `TONE`, `withStyleAttrs`, `normalizeIntent`), `dom`, `props-element`, `svg-chart-engine`, `tree-layout`, `icon-loader`, `prefs`; y de las categorías `layout/utils/modal-base`, `forms/utils/date-*`, `forms/utils/picker-element`, `data/utils/grid-*`, `diagrams/utils/diagram-layout` (las graficas y su paleta viven ya en la LIB `iswc-diagrams`). Ya **no existen** `core/element-base`, `core/form-associated`, `core/form-control-mixin`, `core/resolve-locale` ni los decoradores `@attr*` de `core/attrs` (F8, [[transversales/iswc-base/specs/cdn|cdn.md]] §Molde reactivo).
 - Nuevo helper solo si ≥3 usos o lógica no trivial; si no, inline en el tag. Preferir `_shared/` a duplicar `escapeHtml`/`copyText` (había 9 copias de `escapeHtml`).
 - `helpers/` públicos = manifest + preview JSON + MD.
 - Barreras de alcance (CSS en shadow): NO `&[attr]` anidado dentro de `:host {}` (compila a `:host[attr]`, que nunca matchea el host — usar `:host([attr])` top-level en shadow root y hook de component). NO `mi-tag .algo` en la hoja adoptada por `mi-tag` (es CSS muerto: el host queda fuera del árbol; usar `:host(mi-tag) .algo` / `::slotted(mi-tag)`). NO estilar `otro-tag::part(x)` desde el shadow de un padre cuando el tag llega slotted.
@@ -101,6 +101,12 @@ Cada tag es un Custom Element con Shadow DOM. El inventario y rutas de build sal
 - **Reusar:** `<iswc-copy-button>` (feedback de éxito/error), `<iswc-share-button>` (Web Share nativo, fallback copiar), `<iswc-tooltip>`/`<iswc-popover>`. **No** reimplementar clipboard ni overlays.
 
 ### S-K7 charts
+
+> **Las gráficas ya NO viven en el kit** (protocolo 17): `charts/` y `data-viz/` se movieron a la LIB
+> **`iswc-diagrams`** (`Jeff-Aporta/iswc-diagrams`, prefijo `iswd-`), que los publica como `iswd-*` **y** como
+> los tags `iswc-*` que ya existian (esos nombres no cambian). El nucleo los carga por el loader: el registro
+> del kit (`scripts/plugins.json` → `dist/cdn/plugins.json`) dice de que repo y SHA sale cada tag.
+> Lo que sigue describe el motor que **sigue en el kit** (`core/svg-chart-engine.js`, `core/path-turtle.js`).
 
 - **Comparten `svg-chart-engine.js` + `chart-palette.js`; marks** (`marks-cartesian.js`, `marks-radial.js`), `path-turtle.js`. **No** duplicar engine ni asumir config idéntica entre wrappers.
 - **`viewBox` 1:1 con píxeles** — el SVG NO escala: al crecer se re-maqueta. El `font-size` base del SVG se ata a su propia geometría con exponente < 1 (crecer lineal lo dispara). La leyenda es HTML fuera del SVG: hay que escalarla aparte y reaplicar `--chart-legend-size` (0.75).
@@ -136,7 +142,7 @@ Cada tag es un Custom Element con Shadow DOM. El inventario y rutas de build sal
 
 ### S-K10 data-viz
 
-- La categoría lógica `data-viz` del manifest se reparte en **dos carpetas**: la mayoría de las gráficas vive en `charts/`; aquí solo `iswc-heatmap` y `iswc-maps`/`iswc-map-marker`. Al buscar la doc de un tag, seguir su `script` en `src/manifest.ts`, **no** el nombre de la categoría.
+- Las gráficas (`iswc-chart`, `iswc-bar-chart`, … `iswc-heatmap`, `iswc-maps`) **ya no estan en el kit**: viven en la LIB `iswc-diagrams` (protocolo 17). En el manifest del nucleo aparecen con la marca `plugin` (sin `script`): la galeria los marca «Plugin» y lleva a su repo.
 - **Rampa de intensidad de heatmap** = valores de dato, no de tema: no sustituir por tokens `--iswc-*`.
 - `<iswc-map-marker>` solo tiene sentido dentro de `<iswc-maps>`: el padre proyecta los marcadores y los posiciona. `maps.js` registra ambos tags (un módulo, un doc).
 
