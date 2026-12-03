@@ -72,6 +72,26 @@ SHA al commit verificado funcional.
 El mapa del ecosistema (que skill cubre que md, que libs y que apps hay) vive en **un** sitio:
 `scripts/ecosistema.json`. El indice y las skills lo leen de ahi; nadie lo escribe a mano.
 
+### S-E10 El registro vigila los pines de todo el ecosistema
+
+`scripts/plugins.json` es el registro: que plugins hay (repo, rama, prefijo, SHA de 40 hex y los
+tags que trae), que apps los consumen (`consumidores[]`: quien, en que archivo esta su pin y con
+que comando se sube) y el pin del kit.
+
+Lo que se exige (guardián `tests/gobernanza/registro-consumidores.test.ts`):
+
+- **C1** todo plugin dice de donde viene y con que pin: repo `dueno/nombre`, rama, prefijo con
+  guion final y **SHA de 40 hex** (nunca `main`, ni un SHA corto);
+- **C2** todo consumidor declara a quien pinnea (`kit` o el `app` de un plugin del registro), en que
+  archivo vive ese pin y con que comando se sube;
+- **C3** el pin de un consumidor es un SHA de 40 hex del repo que pinnea, y es **el del registro**;
+- **C4** el `PIN` del kit no es huerfano (es un commit de este repo);
+- **C5** un tag lo trae un solo plugin.
+
+Un consumidor que no esta en `consumidores[]` no lo vigila nadie: por eso la lista tiene que
+incluir a todas las apps que consumen (las de cliente, las de backoffice, las de avatar...).
+Una fila que apunte a un fichero que ya no existe se **borra** (no se deja muerta).
+
 ## HOW
 
 ### S-E8 Los tres comandos
@@ -104,3 +124,4 @@ versionado esta indexado; I2: ningun enlace del indice esta roto; I5: el indice 
 - `tests/gobernanza/specs-sdd.test.ts` — este spec esta en el mapa de `specs/README.md` y cita su guardián.
 - `tests/gobernanza/skills-fusion.test.ts` — las skills vigentes y sus alias.
 - `tests/gobernanza/loader-plugin-tags.test.ts` — el registro de plugins del kit.
+- `tests/gobernanza/registro-consumidores.test.ts` — el registro vigila los pines de todo el ecosistema (C1..C5).
