@@ -64,3 +64,15 @@ Los jueces opcionales (semántica local, JEV, LLM): [[12-jueces|12-jueces.md]].
 PASS/FAIL por paso); `test:all:halt` corta en el primer rojo. `gate-cooldown.mjs`: los pasos con
 entradas (build, check, pin) se repiten si cambió la huella de sus archivos aunque estén en cooldown.
 Una app con backend añade su `preflight` (exit 2 = no se pudo probar) antes de la batería.
+
+### `--trigger`: el gate sabe llamar al agente que lo arregla
+
+`deno task test:all --trigger` (y `test:all:halt --trigger`): si el gate sale **rojo**, se escribe el
+contexto del agente en `.tmp/trigger-tests.md` y se llama a
+`dsh-trigger <repo> --origen test-all --huella tests-<app>-<sha8>`; si sale **verde**, se marca el
+último verde en `.tmp/ultimo-verde.json`. Sin `--trigger` el gate no cambia en nada.
+
+El contexto lo arma `plantillaTestsDsh(ctx)` (`scripts/gate/plantilla-tests-dsh.ts`, una función pura:
+la app la personaliza) y el **paso 0 del agente** es el triaje de refactor
+([[transversales/iswc-base/skills/iswc-foundation/TRIAJE-REFACTOR|TRIAJE-REFACTOR.md]]).
+Detalle: [[19-triggers-testall|19-triggers-testall.md]].

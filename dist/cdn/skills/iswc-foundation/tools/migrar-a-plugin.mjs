@@ -18,13 +18,14 @@ function parseArgs(argv) {
 var args = parseArgs(Deno.args);
 var lista = (v) => (typeof v === "string" ? v : "").split(",").map((s) => s.trim()).filter(Boolean);
 if (!args.base || !args.plugin || !args.dominios) {
-  console.error("uso: migrar-a-plugin --base <iswc-base> --plugin <carpeta> --dominios <a,b> [--excluir media/icon,media/icons] [--sha-plugin <sha40>] [--simular]");
+  console.error("uso: migrar-a-plugin --base <iswc-base> --plugin <carpeta> --dominios <a,b> [--excluir media/icon,media/icons] [--compartir overlays/utils/_surface-bar.scss] [--sha-plugin <sha40>] [--simular]");
   Deno.exit(2);
 }
 var BASE = resolve(String(args.base));
 var PLUGIN = resolve(String(args.plugin));
 var DOMINIOS = lista(args.dominios);
 var EXCLUIR = lista(args.excluir);
+var COMPARTIR = lista(args.compartir);
 var SHA_PLUGIN = args["sha-plugin"] ? String(args["sha-plugin"]) : null;
 var SIMULAR = Boolean(args.simular);
 var RENOMBRAR = Boolean(args["renombrar-tags"]);
@@ -76,8 +77,8 @@ function listarDominio(origen) {
   if (existsSync(origen)) visitar(origen, "");
   return out;
 }
-function excluido(dominio, rel) {
-  for (const ex of EXCLUIR) {
+function coincide(dominio, rel, lista2) {
+  for (const ex of lista2) {
     const [d, ...resto] = ex.split("/");
     if (d !== dominio) continue;
     const sub = resto.join("/");
@@ -87,6 +88,12 @@ function excluido(dominio, rel) {
     if (sinExt === sub) return true;
   }
   return false;
+}
+function excluido(dominio, rel) {
+  return coincide(dominio, rel, EXCLUIR);
+}
+function compartido(dominio, rel) {
+  return coincide(dominio, rel, COMPARTIR);
 }
 function tagDe(ficheroJson, ficheroTs) {
   if (existsSync(ficheroJson)) {
@@ -112,31 +119,35 @@ var tagsPorDominio = /* @__PURE__ */ new Map();
 var subTags = [];
 var rutaPorTag = /* @__PURE__ */ new Map();
 var copiadosPorDominio = /* @__PURE__ */ new Map();
+var compartidosPorDominio = /* @__PURE__ */ new Map();
 var fichaPorDominio = /* @__PURE__ */ new Map();
 var fichaSubPorDominio = /* @__PURE__ */ new Map();
 for (const dominio of DOMINIOS) {
   const origen = join(BASE, "src", "components", dominio);
   const destino = join(PLUGIN, "src", "js", "components", PREFIJO, dominio);
   const yaMovido = !existsSync(origen);
+  const copiaEnPlugin = listarDominio(destino).length > 0;
   if (yaMovido) {
     avisos.push(`el dominio "${dominio}" no est\xE1 en ${join("src", "components", dominio)} de la base (ya movido): se leen sus tags de la copia del plugin`);
   }
-  const ficheros = yaMovido ? listarDominio(destino) : listarDominio(origen);
-  const raizLectura = yaMovido ? destino : origen;
+  const raizLectura = yaMovido || copiaEnPlugin ? destino : origen;
+  const ficheros = listarDominio(raizLectura);
   const copiados = [];
   const excluidos = [];
+  const compartidos = [];
   for (const rel of ficheros) {
-    if (excluido(dominio, rel)) {
+    if (!compartido(dominio, rel) && excluido(dominio, rel)) {
       excluidos.push(rel);
       continue;
     }
-    const de = join(origen, rel);
+    const de = join(raizLectura, rel);
     const a = join(destino, rel);
     if (!SIMULAR && !yaMovido) {
       mkdirSync(dirname(a), { recursive: true });
       writeFileSync(a, readFileSync(de));
     }
     copiados.push(rel);
+    if (compartido(dominio, rel)) compartidos.push(rel);
     informe.ficherosCopiados++;
   }
   const tsDelDominio = copiados.filter((r) => r.endsWith(".ts"));
@@ -167,10 +178,11 @@ for (const dominio of DOMINIOS) {
   tagsPorDominio.set(dominio, tags);
   for (const s of subcomponentes) subTags.push(s.tag);
   copiadosPorDominio.set(dominio, copiados);
+  compartidosPorDominio.set(dominio, compartidos);
   if (subcomponentes.length) {
     informe.subcomponentes.push(...subcomponentes.map((s) => ({ dominio, ...s })));
   }
-  informe.dominios.push({ dominio, origen: relative(BASE, origen), destino: relative(PLUGIN, destino), ficheros: copiados.length, excluidos, tags });
+  informe.dominios.push({ dominio, origen: relative(BASE, origen), destino: relative(PLUGIN, destino), ficheros: copiados.length, excluidos, compartidos, tags });
 }
 for (const [dominio, tags] of tagsPorDominio) {
   const destino = join(PLUGIN, "src", "js", "components", PREFIJO, dominio);
@@ -185,7 +197,21 @@ for (const [dominio, tags] of tagsPorDominio) {
       const dom = partes[0];
       if (!movidos.has(dom)) return todo;
       const destinoRel = `js/components/${PREFIJO}/${rutaKit.replace(/\.js$/, "")}`;
+      const enPlugin = join(PLUGIN, "src", destinoRel);
+      if (!existsSync(`${enPlugin}.ts`) && !existsSync(enPlugin)) return todo;
       return `${q}${relativa(desde, `src/${destinoRel}`)}${q}`;
+    });
+    const raizPlugin = join(PLUGIN, "src", "js", "components", PREFIJO);
+    const raizNucleo = join(BASE, "src", "components");
+    texto = texto.replace(/(from\s*|import\s*\(\s*|import\s*)(['"])(\.\.?\/[^'"]+)\2/g, (todo, pre, q, rel2) => {
+      const dirFichero = dirname(join(raizPlugin, dominio, rel2));
+      const sinExt = rel2.replace(/\.[^./]+$/, "");
+      const candidatas = [rel2, `${sinExt}.ts`, `${sinExt}.mjs`].map((c) => resolve(dirFichero, c));
+      if (candidatas.some((p) => existsSync(p))) return todo;
+      const enNucleo = candidatas.map((p) => join(raizNucleo, relative(raizPlugin, p))).find((p) => existsSync(p));
+      if (!enNucleo) return todo;
+      const relCore = relative(raizNucleo, enNucleo).split("\\").join("/");
+      return `${pre}${q}@jeff-aporta/iswc-base/components/${relCore.replace(/\.ts$/, ".js")}${q}`;
     });
     if (texto !== original) {
       if (!SIMULAR) writeFileSync(ruta, texto);
@@ -222,18 +248,28 @@ for (const [dominio, tags] of tagsPorDominio) {
 for (const dominio of DOMINIOS) {
   const origen = join(BASE, "src", "components", dominio);
   if (!existsSync(origen)) continue;
+  const aBorrar = listarDominio(origen).filter((rel) => !excluido(dominio, rel) && !compartido(dominio, rel));
   if (SIMULAR) {
     informe.ficherosEliminados++;
     continue;
   }
-  const r = await new Deno.Command("git", {
-    args: ["-C", BASE, "rm", "-r", "--quiet", "--ignore-unmatch", `src/components/${dominio}`],
-    stdout: "inherit",
-    stderr: "inherit"
-  }).output();
-  if (r.code) {
-    errores.push(`git rm -r src/components/${dominio} fall\xF3 (rc=${r.code})`);
-    continue;
+  if (aBorrar.length) {
+    const r = await new Deno.Command("git", {
+      args: ["-C", BASE, "rm", "--quiet", "--ignore-unmatch", ...aBorrar.map((rel) => `src/components/${dominio}/${rel}`)],
+      stdout: "inherit",
+      stderr: "inherit"
+    }).output();
+    if (r.code) {
+      errores.push(`git rm de src/components/${dominio} fall\xF3 (rc=${r.code})`);
+      continue;
+    }
+    for (const rel of aBorrar) {
+      const dir = join(BASE, "src", "components", dominio, dirname(rel));
+      try {
+        Deno.removeSync(dir);
+      } catch {
+      }
+    }
   }
   informe.ficherosEliminados++;
 }

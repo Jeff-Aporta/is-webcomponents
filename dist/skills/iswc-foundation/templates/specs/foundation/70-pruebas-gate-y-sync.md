@@ -27,11 +27,14 @@ ejecutable: si `src/` y `view/` se reconstruyen, el catálogo de la sección 6 d
 - [HS-PRU-02] Pruebas en `tests/<area>/*.test.ts`, cada archivo `export default definirPruebas([...])`; `nombre` único (incluye el `[W-*]`), `categoria: 'what'|'how'`.
 - [HS-PRU-03] `test:all` = `scripts/gate/run-test-all.mjs` (build → check → pin → test:health → test:e2e) con `gate-cooldown.mjs` (huella de entradas en `.tmp/gate-huellas.json`).
 - [HS-PRU-04] E2E: `scripts/gate/e2e/run.ts` (autoservidor 8851+, reusa uno vivo) + `harness.ts` (Stagehand 4.1, atraviesa shadow roots, sin LLM en el gate).
+- [HS-PRU-05] El trigger del gate: `scripts/gate/trigger-dsh.mjs` (marca, contexto y llamada), `scripts/gate/plantilla-tests-dsh.ts` (la plantilla del contexto, una función pura que la app personaliza) y `scripts/gate/triaje-refactor.ts` (el umbral, como función pura). El texto del triaje: `specs/TRIAJE-REFACTOR.md`.
 - [HS-SYNC-01] `deno task sync:entregable` (`--check` drift, `--dry-run` plan) sobre `sync-entregable.ts`; gate `sync-protocolo.mjs`; checkpoint commit+push del mirror; el entregable nunca recibe commits automáticos.
 
 ## 5. Casos borde y errores
 
 - [W-GATE-04] Un archivo de pruebas que no carga o no exporta su lista es rojo; un id repetido aborta antes de correr nada.
+- [W-GATE-05] El gate acepta `--trigger`: si sale rojo escribe el contexto del agente (`.tmp/trigger-tests.md`: app, repo, rama y SHA, los rojos con su salida, los specs y tests implicados, los últimos commits y el diff desde el último verde) y llama a `dsh-trigger <repo> --origen test-all --huella tests-<app>-<sha8>`; si sale verde marca el último verde (`.tmp/ultimo-verde.json`). Sin `--trigger` el gate se comporta igual que antes.
+- [W-GATE-06] El agente que recibe el contexto hace **triaje de refactor** antes de corregir: más del 40 % de rojos **y** (renombres o movidos de módulos públicos **o** más de 30 archivos de `src/` tocados) = refactor masivo → protocolo de borrado; si no, corregir el código o el test sin bajar la cobertura. El protocolo vive en [`../TRIAJE-REFACTOR.md`](../TRIAJE-REFACTOR.md).
 
 ## 6. Pruebas (WHAT / HOW WEAK)
 

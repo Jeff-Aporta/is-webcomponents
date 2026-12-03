@@ -41,7 +41,7 @@ en `.gitignore`). Los checkouts del VPS los tocan otros agentes: no los edites.
 
 ## Regla de oro: el verificador manda
 
-Después de CADA paso: `node <ruta de esta skill>/verificar-plugins.mjs --paso N --base <iswc-base> --plugin <carpeta del plugin> --repo <repo> --dominios <a,b> [--excluir media/icon,media/icons]`
+Después de CADA paso: `node <ruta de esta skill>/verificar-plugins.mjs --paso N --base <iswc-base> --plugin <carpeta del plugin> --repo <repo> --dominios <a,b> [--excluir media/icon,media/icons] [--compartir <dominio/ruta,...>]`
 (está en esta misma carpeta de la skill). Solo con código 0 marcas el paso como hecho, y copias su última línea (JSON) en el to-do. Con código 1 haces lo que dice cada `FALLA → …`; a los 3 intentos, o si dice PARA: `[[ENCARGO DETENIDO: paso N: <línea FALLA>]]`. Antes de terminar: `--paso todo` en verde.
 **Solo en el VPS** (en el PC el sandbox no deja correr deno ni git push).
 
@@ -49,6 +49,31 @@ Después de CADA paso: `node <ruta de esta skill>/verificar-plugins.mjs --paso N
 > «el núcleo aún importa dominios movidos» por `overlays/pdf-viewer.ts` (importa `files/utils/file-source.js`): ese archivo
 > se va **entero** a iswc-medios (con `files/`), así que su import no es una frontera del núcleo. Si usas el verificador viejo,
 > esa FALLA se acepta (es la única excepción); el canónico (el de esta skill, en el kit) ya la tiene en cuenta.
+
+## Cuando el dominio se mueve PARTE (fila 3: `media` sin el ícono, `overlays` sin el resto)
+
+`migrar-a-plugin` mueve dominios enteros, pero un dominio puede quedar **partido**. Se dice con dos listas (por ruta
+relativa al dominio):
+
+- `--excluir <dominio/ruta,…>`: **no** se copia al plugin y **se queda** en el núcleo (el ícono es del núcleo);
+- `--compartir <dominio/ruta,…>`: se **copia** al plugin y **también se queda** (lo usan los dos: p. ej.
+  `overlays/utils/_surface-bar.scss`, que usan `pdf-viewer.scss` y `window.scss`).
+
+Lo que hace la herramienta (arreglado el 2-dic-2026, fila 3):
+
+- el `git rm` del núcleo borra **solo lo que se va** (antes borraba el dominio entero y se perdía el ícono);
+- un componente que se mueve e **importa a uno que se queda** lo pide por el **alias del kit**
+  (`@jeff-aporta/iswc-base/components/media/icon.js`): el núcleo no importa a un plugin, el plugin sí al núcleo;
+- el `README.md` del dominio se **regenera en el núcleo** (lo escribe el build): el núcleo lo necesita si queda
+  algún componente del dominio, y los de un plugin no se listan ahí.
+
+Y lo que hay que tener a mano (el verificador lo dice si falta):
+
+- el `registra` del plugin lo pone la **plantilla** de la LIB (`registra: [...APP_TAGS]`); si la LIB se creó con una
+  plantilla vieja, se añade a mano;
+- los **parciales SCSS del núcleo** que usa un componente (`@use '../../core/popover-panel'`) los baja
+  `deno task vendor:scss`: si el parcial no está en `scripts/vendor/vendor-scss.mjs`, el build falla;
+- las **fichas con `@main`** las vigila `deno task pin` de la LIB: se fijan al SHA del pin.
 
 ## Antes de empezar, escribe tu to-do con ESTOS 8 pasos (uno por tarea)
 1. Crear el repo con la plantilla (`create-iswc-lib`, o `create-iswc-app` si aún no existe). Nunca a mano.

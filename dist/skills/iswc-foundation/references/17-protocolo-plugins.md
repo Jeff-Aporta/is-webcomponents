@@ -239,6 +239,35 @@ El script es idempotente: correrlo dos veces no rompe nada.
 - el `index.html` de la raíz de la LIB (la demo con el shell del kit): se copia el de `iswc-diagrams` y se cambian
   marca, manifest y SHA. No se escribe UI propia.
 
+### 3.1 Un dominio que se mueve **PARTE** (fila 3: `media` sin el ícono, `overlays` sin el resto)
+
+`migrar-a-plugin` mueve dominios ENTEROS. Cuando solo una parte del dominio se va, hay que decirlo con dos listas
+(las dos son **por ruta relativa al dominio**, separadas por comas):
+
+| Lista | Qué hace | Ejemplo (fila 3) |
+| --- | --- | --- |
+| `--excluir <dominio/ruta,…>` | **NO** se copia al plugin y **SE QUEDA** en el núcleo (el ícono es del núcleo) | `media/icon`, `media/icon-explorer`, `media/utils/icon.preview.ts`, `overlays/command-palette`, `overlays/schemas/window.schemas.ts` |
+| `--compartir <dominio/ruta,…>` | Se **copia** al plugin y **TAMBIÉN se queda** en el núcleo (lo usan los dos) | `overlays/utils/_surface-bar.scss` (la usa `pdf-viewer.scss` y `window.scss`) |
+
+Lo que hace la herramienta con esas listas (arreglado el 2-dic-2026, fila 3):
+
+- el `git rm` del núcleo borra **solo lo que se va**: lo excluido y lo compartido se quedan (antes se borraba el
+  dominio entero y el ícono se perdía);
+- un componente que se mueve y **importa a uno que se queda** pasa a pedirlo por el **alias del kit**
+  (`@jeff-aporta/iswc-base/components/media/icon.js`): el núcleo no puede importar a un plugin, pero el plugin sí
+  puede importar al núcleo;
+- el `README.md` del dominio **se regenera en el núcleo** (lo escribe el build, `scripts/readmes-componentes.mjs`):
+  el núcleo lo necesita si queda algún componente del dominio (los de un plugin no se listan ahí).
+
+**Lo que hay que mirar al final (todo esto lo vigila el verificador)**:
+
+- el `registra` del plugin lo pone la **plantilla** de la LIB (`registra: [...APP_TAGS]` en `src/utils/build.ts`): si
+  la LIB se creó con una plantilla vieja, hay que añadirlo a mano (el verificador, paso 4, dice cómo);
+- los **parciales SCSS del núcleo** que usa un componente (`@use '../../core/popover-panel'`) los baja
+  `deno task vendor:scss`: si el parcial no está en la lista de `scripts/vendor/vendor-scss.mjs`, el build falla con
+  «Can't find stylesheet to import» (se añade a la plantilla de la LIB y a la LIB en curso);
+- las **fichas con refs mutables** (`@main` en una URL) las vigila `deno task pin` de la LIB: se fijan al SHA del pin.
+
 ### Paso 6 — Publicar el repo
 ```bash
 cd <carpeta> && git add -A && git status --short && git commit -m "<repo>: componentes <dominios> separados de iswc-base (protocolo 17)"

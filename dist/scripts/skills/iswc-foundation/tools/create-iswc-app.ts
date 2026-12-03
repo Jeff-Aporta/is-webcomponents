@@ -122,6 +122,17 @@ for (const rel of manifest.archivos) {
   writeFileSync(salida, marcar(texto));
 }
 
+// 1b) El texto del TRIAGE DE REFACTOR (el paso 0 del agente que arregla tests rojos): vive en el kit
+//     (`skills/iswc-foundation/TRIAJE-REFACTOR.md`) y la app lo recibe igual en `specs/`, para que el
+//     agente que arranque en la app tenga el protocolo a mano y `dsh-trigger` lo encuentre.
+{
+  const texto = (await leer(new URL('../TRIAJE-REFACTOR.md', AQUI)))
+    .replace(/^[ \t]*(?:\/\/|<!--|#)[ \t]*@vendor \d{4}-\d\d-\d\dT[^\n]*\r?\n/m, '');
+  const salida = join(destino, 'specs', 'TRIAJE-REFACTOR.md');
+  mkdirSync(dirname(salida), { recursive: true });
+  writeFileSync(salida, marcar(texto));
+}
+
 // 2) Tools del kit al MISMO SHA del pin: las baja el propio `scripts/vendor/vendor-iswc-tools.mjs` de la app
 //    (una sola lista de archivos), siempre del CDN/raw fijado al SHA publicado: la app nace hermética.
 {

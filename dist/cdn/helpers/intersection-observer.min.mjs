@@ -9,4 +9,4 @@
  * cdn-install: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/is-cdn-install/SKILL.md
  * blob: https://github.com/Jeff-Aporta/is-webcomponents/blob/main/src/components/helpers/intersection-observer.js
  */
-import{a as r}from"../_chunks/chunk-YJ4GTFUI.mjs";import{l as e}from"../_chunks/chunk-ZXHG7AE6.mjs";import"../_chunks/chunk-ZDW54QUG.mjs";import"../_chunks/chunk-5XFYD3KA.mjs";import"../_chunks/chunk-CMZVHIC2.mjs";e(r("intersection","iswc-intersection-observer"),"IswcIntersectionObserver");
+import{a as r}from"../_chunks/chunk-USSTLVDZ.mjs";import{l as e}from"../_chunks/chunk-BJLZDPJS.mjs";import"../_chunks/chunk-ZDW54QUG.mjs";import"../_chunks/chunk-5XFYD3KA.mjs";import"../_chunks/chunk-CMZVHIC2.mjs";e(r("intersection","iswc-intersection-observer"),"IswcIntersectionObserver");

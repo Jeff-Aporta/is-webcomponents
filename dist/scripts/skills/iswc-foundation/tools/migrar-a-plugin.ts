@@ -4,12 +4,14 @@
  *
  *   deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/ \
  *     https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/dist/cdn/skills/iswc-foundation/tools/migrar-a-plugin.mjs \
- *     --base <iswc-base> --plugin <carpeta> --dominios charts,data-viz [--excluir media/icon,media/icons] [--sha-plugin <sha40>] [--simular]
+ *     --base <iswc-base> --plugin <carpeta> --dominios charts,data-viz [--excluir media/icon,media/icons] [--compartir overlays/utils/_surface-bar.scss] [--sha-plugin <sha40>] [--simular]
  *
  * Qué hace (determinista e IDEMPOTENTE: se puede volver a correr sin romper nada):
  *   (a) copia cada dominio COMPLETO (los 4 archivos de cada componente + `schemas/` + `utils/` + `README.md`)
  *       de `<base>/src/components/<dominio>/` a `<plugin>/src/js/components/<prefijo>/<dominio>/`;
- *   (b) `git rm -r` del dominio en la base (lo que queda excluido se queda);
+ *       los EXCLUIDOS (`--excluir media/icon`) NO se copian y SE QUEDAN en el núcleo (el ícono es del núcleo);
+ *       los COMPARTIDOS (`--compartir overlays/utils/_surface-bar.scss`) se copian y TAMBIÉN se quedan (los usan los dos);
+ *   (b) `git rm` del dominio en la base (solo lo que se va: lo excluido y lo compartido se quedan);
  *   (c) reescribe los imports: dentro del plugin, `@jeff-aporta/iswc-base/components/<dominio movido>/…`
  *       → relativo; en la base, `@jeff-aporta/iswc-base/components/<dominio movido>/…` → el alias del plugin
  *       (`@<app>/…`), y el tag del componente movido pasa a `static deps` (lo carga el loader);
@@ -44,13 +46,15 @@ const args = parseArgs(Deno.args);
 const lista = (v: unknown): string[] => (typeof v === 'string' ? v : '').split(',').map((s) => s.trim()).filter(Boolean);
 
 if (!args.base || !args.plugin || !args.dominios) {
-  console.error('uso: migrar-a-plugin --base <iswc-base> --plugin <carpeta> --dominios <a,b> [--excluir media/icon,media/icons] [--sha-plugin <sha40>] [--simular]');
+  console.error('uso: migrar-a-plugin --base <iswc-base> --plugin <carpeta> --dominios <a,b> [--excluir media/icon,media/icons] [--compartir overlays/utils/_surface-bar.scss] [--sha-plugin <sha40>] [--simular]');
   Deno.exit(2);
 }
 const BASE = resolve(String(args.base));
 const PLUGIN = resolve(String(args.plugin));
 const DOMINIOS = lista(args.dominios);
 const EXCLUIR = lista(args.excluir);
+/** Ficheros que se COPIAN al plugin y SE QUEDAN en el núcleo (los usan los dos: `--compartir overlays/utils/_surface-bar.scss`). */
+const COMPARTIR = lista(args.compartir);
 const SHA_PLUGIN = args['sha-plugin'] ? String(args['sha-plugin']) : null;
 const SIMULAR = Boolean(args.simular);
 const RENOMBRAR = Boolean(args['renombrar-tags']);
@@ -110,9 +114,9 @@ function listarDominio(origen: string): string[] {
   return out;
 }
 
-/** ¿Está el fichero excluido? (`--excluir media/icon` → `icon.ts`, `icon.scss`…; `media/icons` → la carpeta `icons/`). */
-function excluido(dominio: string, rel: string): boolean {
-  for (const ex of EXCLUIR) {
+/** ¿Coincide el fichero con una de las rutas de la lista? (`media/icon` → `icon.ts`, `icon.scss`…; `media/icons` → la carpeta `icons/`). */
+function coincide(dominio: string, rel: string, lista: string[]): boolean {
+  for (const ex of lista) {
     const [d, ...resto] = ex.split('/');
     if (d !== dominio) continue;
     const sub = resto.join('/');
@@ -122,6 +126,18 @@ function excluido(dominio: string, rel: string): boolean {
     if (sinExt === sub) return true;
   }
   return false;
+}
+
+/** ¿Está el fichero excluido? (`--excluir media/icon` → `icon.ts`, `icon.scss`…; `media/icons` → la carpeta `icons/`).
+ *  Un fichero excluido NO se copia al plugin y SE QUEDA en el núcleo. */
+function excluido(dominio: string, rel: string): boolean {
+  return coincide(dominio, rel, EXCLUIR);
+}
+
+/** ¿Está el fichero compartido? (`--compartir overlays/utils/_surface-bar.scss`): se COPIA al plugin y SE QUEDA
+ *  en el núcleo (lo usan los dos: `pdf-viewer.scss` y `window.scss`). */
+function compartido(dominio: string, rel: string): boolean {
+  return coincide(dominio, rel, COMPARTIR);
 }
 
 /** Tag de un componente: el de su ficha `iswc-preview/v1` (o el `static tag` de su `.ts`). */
@@ -155,6 +171,8 @@ const subTags: string[] = [];
 const rutaPorTag = new Map<string, string>();
 /** Ficheros copiados de cada dominio (para el manifiesto de la galería, aunque el dominio ya no esté en la base). */
 const copiadosPorDominio = new Map<string, string[]>();
+/** Ficheros COMPARTIDOS de cada dominio (copiados al plugin, pero se quedan en el núcleo). */
+const compartidosPorDominio = new Map<string, string[]>();
 /** Dominio → (tag → ficha `<tag>.json`) de cada componente con módulo propio. */
 const fichaPorDominio = new Map<string, Map<string, string>>();
 /** Lo mismo, para los SUBCOMPONENTES (ficha propia, módulo del padre). */
@@ -167,26 +185,31 @@ for (const dominio of DOMINIOS) {
   // El dominio puede estar YA movido (la herramienta es idempotente: se puede volver a correr para
   // registrar el plugin). En ese caso los tags se leen de la copia que hay en el plugin.
   const yaMovido = !existsSync(origen);
+  // OJO: el dominio puede seguir en el núcleo CON PARTE (p. ej. `media` conserva el ícono): si el plugin ya
+  // tiene su copia, las fichas de verdad son las de la COPIA (en el núcleo ya no están los componentes).
+  const copiaEnPlugin = listarDominio(destino).length > 0;
   if (yaMovido) {
     avisos.push(`el dominio "${dominio}" no está en ${join('src', 'components', dominio)} de la base (ya movido): se leen sus tags de la copia del plugin`);
   }
-  const ficheros = yaMovido ? listarDominio(destino) : listarDominio(origen);
-  /** De dónde se leen las fichas: del núcleo (al copiar) o del plugin (si ya estaba movido). */
-  const raizLectura = yaMovido ? destino : origen;
+  const raizLectura = (yaMovido || copiaEnPlugin) ? destino : origen;
+  const ficheros = listarDominio(raizLectura);
   const copiados: string[] = [];
   const excluidos: string[] = [];
+  const compartidos: string[] = [];
   for (const rel of ficheros) {
-    if (excluido(dominio, rel)) {
+    // Un fichero COMPARTIDO se copia aunque su carpeta esté excluida (`--compartir` gana sobre `--excluir`).
+    if (!compartido(dominio, rel) && excluido(dominio, rel)) {
       excluidos.push(rel);
       continue;
     }
-    const de = join(origen, rel);
+    const de = join(raizLectura, rel);
     const a = join(destino, rel);
     if (!SIMULAR && !yaMovido) {
       mkdirSync(dirname(a), { recursive: true });
       writeFileSync(a, readFileSync(de));
     }
     copiados.push(rel);
+    if (compartido(dominio, rel)) compartidos.push(rel);
     (informe.ficherosCopiados as number)++;
   }
   // Los tags del dominio (de sus fichas iswc-preview/v1, leídos del ORIGEN: en simulación no hay copia).
@@ -220,10 +243,11 @@ for (const dominio of DOMINIOS) {
   tagsPorDominio.set(dominio, tags);
   for (const s of subcomponentes) subTags.push(s.tag);
   copiadosPorDominio.set(dominio, copiados);
+  compartidosPorDominio.set(dominio, compartidos);
   if (subcomponentes.length) {
     (informe.subcomponentes as unknown[]).push(...subcomponentes.map((s) => ({ dominio, ...s })));
   }
-  (informe.dominios as unknown[]).push({ dominio, origen: relative(BASE, origen), destino: relative(PLUGIN, destino), ficheros: copiados.length, excluidos, tags });
+  (informe.dominios as unknown[]).push({ dominio, origen: relative(BASE, origen), destino: relative(PLUGIN, destino), ficheros: copiados.length, excluidos, compartidos, tags });
 }
 
 // ── (c) Reescritura de imports DENTRO del plugin ────────────────────────────
@@ -242,7 +266,26 @@ for (const [dominio, tags] of tagsPorDominio) {
       const dom = partes[0]!;
       if (!movidos.has(dom)) return todo;
       const destinoRel = `js/components/${PREFIJO}/${rutaKit.replace(/\.js$/, '')}`;
+      // Si el fichero NO se movió (excluido: `media/icon`), su import sigue siendo al alias del kit.
+      const enPlugin = join(PLUGIN, 'src', destinoRel);
+      if (!existsSync(`${enPlugin}.ts`) && !existsSync(enPlugin)) return todo;
       return `${q}${relativa(desde, `src/${destinoRel}`)}${q}`;
+    });
+    // Imports RELATIVOS a un componente que NO se mueve (p. ej. `media/avatar.ts` → `./icon`: el ícono se
+    // queda en el núcleo). Se piden al ALIAS del kit, que es lo que el loader puede resolver.
+    const raizPlugin = join(PLUGIN, 'src', 'js', 'components', PREFIJO);
+    const raizNucleo = join(BASE, 'src', 'components');
+    texto = texto.replace(/(from\s*|import\s*\(\s*|import\s*)(['"])(\.\.?\/[^'"]+)\2/g, (todo, pre, q, rel) => {
+      const dirFichero = dirname(join(raizPlugin, dominio, rel));
+      const sinExt = rel.replace(/\.[^./]+$/, '');
+      const candidatas = [rel, `${sinExt}.ts`, `${sinExt}.mjs`].map((c) => resolve(dirFichero, c));
+      // ¿Se copió al plugin? Si sí, el import relativo sigue siendo valido.
+      if (candidatas.some((p) => existsSync(p))) return todo;
+      // ¿Sigue en el nucleo? Entonces se pide al alias del kit.
+      const enNucleo = candidatas.map((p) => join(raizNucleo, relative(raizPlugin, p))).find((p) => existsSync(p));
+      if (!enNucleo) return todo;
+      const relCore = relative(raizNucleo, enNucleo).split('\\').join('/');
+      return `${pre}${q}@jeff-aporta/iswc-base/components/${relCore.replace(/\.ts$/, '.js')}${q}`;
     });
     if (texto !== original) {
       if (!SIMULAR) writeFileSync(ruta, texto);
@@ -284,22 +327,35 @@ for (const [dominio, tags] of tagsPorDominio) {
   void tags;
 }
 
-// ── (b) Borrado del dominio en la base (`git rm -r`) ─────────────────────────
+// ── (b) Borrado del dominio en la base (`git rm`) ────────────────────────────
+// OJO: solo se borra lo que SE VA. Los ficheros EXCLUIDOS (`--excluir media/icon`) se quedan en el núcleo
+// (el ícono es del núcleo) y los COMPARTIDOS (`--compartir overlays/utils/_surface-bar.scss`) también:
+// se copiaron al plugin, pero el núcleo los sigue usando.
 for (const dominio of DOMINIOS) {
   const origen = join(BASE, 'src', 'components', dominio);
   if (!existsSync(origen)) continue;
+  const aBorrar = listarDominio(origen).filter((rel) => !excluido(dominio, rel) && !compartido(dominio, rel));
   if (SIMULAR) {
     (informe.ficherosEliminados as number)++;
     continue;
   }
-  const r = await new Deno.Command('git', {
-    args: ['-C', BASE, 'rm', '-r', '--quiet', '--ignore-unmatch', `src/components/${dominio}`],
-    stdout: 'inherit',
-    stderr: 'inherit',
-  }).output();
-  if (r.code) {
-    errores.push(`git rm -r src/components/${dominio} falló (rc=${r.code})`);
-    continue;
+  if (aBorrar.length) {
+    const r = await new Deno.Command('git', {
+      args: ['-C', BASE, 'rm', '--quiet', '--ignore-unmatch', ...aBorrar.map((rel) => `src/components/${dominio}/${rel}`)],
+      stdout: 'inherit',
+      stderr: 'inherit',
+    }).output();
+    if (r.code) {
+      errores.push(`git rm de src/components/${dominio} falló (rc=${r.code})`);
+      continue;
+    }
+    // Las carpetas que quedan vacías (p. ej. `media/schemas/`) se borran: git no las versiona.
+    for (const rel of aBorrar) {
+      const dir = join(BASE, 'src', 'components', dominio, dirname(rel));
+      try {
+        Deno.removeSync(dir);
+      } catch { /* la carpeta no está vacía (queda algo excluido o compartido) */ }
+    }
   }
   (informe.ficherosEliminados as number)++;
 }
