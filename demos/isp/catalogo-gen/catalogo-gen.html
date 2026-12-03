@@ -23,20 +23,20 @@
 <script type="module">
   // Dependencias transitivas de <iswc-catalogo-gen>.
   await import('../../../dist/cdn/actions/button.min.mjs');
-  await import('../../../dist/cdn/forms/input.min.mjs?v=j1nth1');
-  await import('../../../dist/cdn/media/icon.min.mjs?v=o8fb98');
+  await import('../../../dist/cdn/forms/input.min.mjs?v=vk2iv5');
+  await import('../../../dist/cdn/media/icon.min.mjs?v=wp2zbb');
   // El <iswc-ag-grid> ya no esta en el kit: lo trae el plugin iswc-datos (por el loader).
   const { cargarDatos } = await import('../../data/_plugin.js');
   await cargarDatos(['iswc-ag-grid']);
-  await import('../../../dist/cdn/layout/drawer.min.mjs?v=l5ckhs');
+  await import('../../../dist/cdn/layout/drawer.min.mjs?v=lwn3t6');
   await import('../../../dist/cdn/layout/dialog.min.mjs');
-  await import('../../../dist/cdn/isp/text.min.mjs?v=iu78b7');
-  await import('../../../dist/cdn/isp/heading.min.mjs?v=t892j2');
-  await import('../../../dist/cdn/isp/confirm-delete.min.mjs?v=3v47pf');
-  await import('../../../dist/cdn/isp/modal-verificacion.min.mjs?v=di1q0q');
-  await import('../../../dist/cdn/isp/form.min.mjs?v=qct9dl');
+  await import('../../../dist/cdn/isp/text.min.mjs?v=tx12d0');
+  await import('../../../dist/cdn/isp/heading.min.mjs?v=hiwjrx');
+  await import('../../../dist/cdn/isp/confirm-delete.min.mjs?v=1moss3');
+  await import('../../../dist/cdn/isp/modal-verificacion.min.mjs?v=0kl5au');
+  await import('../../../dist/cdn/isp/form.min.mjs?v=l49fet');
   await import('../../../dist/cdn/isp/isp-form.min.mjs?v=zba461');
-  await import('../../../dist/cdn/isp/catalogo-gen.min.mjs?v=jhkdhw');
+  await import('../../../dist/cdn/isp/catalogo-gen.min.mjs?v=zckgvs');
   await customElements.whenDefined('iswc-catalogo-gen');
 
   // ── Datos fake en memoria ────────────────────────────────────────────
