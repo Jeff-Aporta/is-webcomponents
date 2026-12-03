@@ -37,7 +37,7 @@ const RAIZ = join(import.meta.dirname ?? '.', '..', '..');
 const DIST = join(RAIZ, 'dist', 'cdn');
 
 /** Copia de `SHELL_CRITICO` de tests/gobernanza/deps-json.test.ts (arranque de frontend-avatar). */
-const SHELL_CRITICO = ['iswc-app-shell', 'iswc-doc-layout', 'iswc-doc-index', 'iswc-theme-toggle', 'iswc-icon', 'iswc-button', 'iswc-heading', 'iswc-spinner', 'iswc-skeleton', 'iswc-toast', 'iswc-avatar', 'iswc-tag', 'iswc-badge', 'iswc-card', 'iswc-dropdown', 'iswc-dropdown-item', 'iswc-session-menu'];
+const SHELL_CRITICO = ['iswc-app-shell', 'iswc-doc-layout', 'iswc-doc-index', 'iswc-theme-toggle', 'iswc-icon', 'iswc-button', 'iswc-heading', 'iswc-spinner', 'iswc-skeleton', 'iswc-toast', 'iswc-tag', 'iswc-badge', 'iswc-card', 'iswc-dropdown', 'iswc-dropdown-item', 'iswc-session-menu'];
 
 const MAX_LOADER_BR = 8 * 1024;
 const MAX_MEDIO_TAG_BR = 6 * 1024;

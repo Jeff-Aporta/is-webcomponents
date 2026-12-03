@@ -10,7 +10,6 @@ Superposiciones: ventanas, paleta de comandos, visor JSON y busqueda.
 | `iswc-json-dialog` | JSON Dialog | [json-dialog.md](json-dialog.md) |
 | `iswc-semantic-search` | Semantic Search | [semantic-search.md](semantic-search.md) |
 | `iswc-command-palette` | Command Palette | [command-palette.md](command-palette.md) |
-| `iswc-pdf-viewer` | PDF Viewer | [pdf-viewer.md](pdf-viewer.md) |
 | `iswc-window` | Window | [window.md](window.md) |
 <!-- /generado:componentes -->
 

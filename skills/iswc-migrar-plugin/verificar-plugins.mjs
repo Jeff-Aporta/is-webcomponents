@@ -18,12 +18,13 @@ import { execFileSync } from 'node:child_process';
 
 const args = Object.fromEntries(process.argv.slice(2).join(' ').split(/\s*--/).filter(Boolean).map((s) => { const [k, ...v] = s.split(/\s+/); return [k, v.join(' ')]; }));
 if (args.ayuda !== undefined || !args.paso || !args.base || !args.plugin || !args.repo || !args.dominios) {
-  console.error('uso: node verificar-plugins.mjs --paso <1..7|todo> --base <iswc-base> --plugin <carpeta> --repo <nombre> --dominios <a,b> [--excluir <dominio/prefijo,...>]');
+  console.error('uso: node verificar-plugins.mjs --paso <1..7|todo> --base <iswc-base> --plugin <carpeta> --repo <nombre> --dominios <a,b> [--excluir <dominio/prefijo,...>] [--compartir <dominio/ruta,...>]');
   process.exit(2);
 }
 const BASE = args.base.replace(/\\/g, '/'); const PLUG = args.plugin.replace(/\\/g, '/');
 const DOMINIOS = args.dominios.split(',').map((s) => s.trim()).filter(Boolean);
 const EXCLUIR = (args.excluir ?? '').split(',').map((s) => s.trim()).filter(Boolean); // p. ej. media/icon
+const COMPARTIR = (args.compartir ?? '').split(',').map((s) => s.trim()).filter(Boolean); // p. ej. overlays/utils/_surface-bar.scss
 const SHA40 = /^[0-9a-f]{40}$/;
 // Archivos que se van ENTEROS a un plugin (con el dominio que usan): no son frontera del núcleo y sus imports no cuentan.
 // Protocolo 17, sección 2: `overlays/pdf-viewer.*` va con `files/` a iswc-medios.
@@ -36,10 +37,14 @@ const archivos = (d, ext = null) => { const r = []; if (!existsSync(d)) return r
 const PREFIJO = (leer(join(PLUG, 'src/js/kit-tags.ts')) ?? '').match(/export const PREFIJO\s*=\s*'([^']+)'/)?.[1] ?? 'iswd';
 /** Carpeta de los componentes del plugin: `src/js/components/<prefijo>/<dominio>/` (el estándar de las LIBs). */
 const CARPETA_COMPONENTES = `src/js/components/${PREFIJO}`;
-const excluido = (rel) => EXCLUIR.some((e) => rel.startsWith(e));
+/** Sin extension: el import de un modulo es `.js` y el fichero del nucleo es `.ts`. */
+const sinExt = (p) => p.replace(/\.[^./]+$/, '');
+const excluido = (rel) => EXCLUIR.some((e) => rel.startsWith(e) || sinExt(rel).startsWith(sinExt(e)));
+/** Ficheros que se copiaron al plugin pero se quedan en el núcleo: no cuentan como «sin mover». */
+const compartido = (rel) => COMPARTIR.some((e) => rel.startsWith(e));
 const seVaEntero = (rel) => SE_VAN_ENTEROS.some((e) => rel.startsWith(e));
 // Componentes del dominio según la HISTORIA de iswc-base (HEAD), no según lo que haya en disco: así no se puede «perder» uno.
-const enHead = (dom) => (git(BASE, 'ls-tree', '-r', '--name-only', 'HEAD', `src/components/${dom}/`) ?? '').split('\n').filter(Boolean).map((p) => p.slice('src/components/'.length)).filter((p) => !excluido(p));
+const enHead = (dom) => (git(BASE, 'ls-tree', '-r', '--name-only', 'HEAD', `src/components/${dom}/`) ?? '').split('\n').filter(Boolean).map((p) => p.slice('src/components/'.length)).filter((p) => !excluido(p) && !p.endsWith('README.md'));
 const tagsDe = (ts) => [...(leer(ts) ?? '').matchAll(/static\s+(?:override\s+)?(?:readonly\s+)?tag\s*=\s*['"]([a-z0-9-]+)['"]/g)].map((m) => m[1]);
 
 function paso1() {
@@ -60,16 +65,16 @@ function paso2() {
     const faltan = esperados.filter((p) => !existsSync(join(PLUG, CARPETA_COMPONENTES, p)));
     faltan.length ? falla(`${dom}: faltan en el plugin ${faltan.length} de ${esperados.length} componentes (${faltan.slice(0, 5).join(', ')})`, `copia la carpeta COMPLETA del dominio (los 4 archivos de cada componente, schemas/, utils/) a ${CARPETA_COMPONENTES}/${dom}/`) : ok(`${dom}: los ${esperados.length} componentes están en el plugin`);
     for (const p of esperados) { const b = p.slice(0, -3); for (const ext of ['.ts', '.scss', '.json']) if (enHead(dom).includes(b + ext) && !existsSync(join(PLUG, CARPETA_COMPONENTES, b + ext))) falla(`${b}: falta ${ext} en el plugin`, 'un componente = 4 archivos: muévelos juntos'); }
-    const quedan = enHead(dom).filter((p) => existsSync(join(BASE, 'src/components', p)));
+    const quedan = enHead(dom).filter((p) => !compartido(p) && existsSync(join(BASE, 'src/components', p)));
     quedan.length ? falla(`${dom}: siguen en iswc-base ${quedan.length} archivos`, `en iswc-base: git rm -r src/components/${dom}` + (EXCLUIR.length ? ` (menos ${EXCLUIR.join(', ')})` : '')) : ok(`${dom}: ya no está en iswc-base`);
   }
 }
 function paso3() {
   const malos = [];
-  for (const f of archivos(join(PLUG, 'src'), '.ts')) for (const dom of DOMINIOS) if ((leer(f) ?? '').includes(`@jeff-aporta/iswc-base/components/${dom}/`)) malos.push(`${f.slice(PLUG.length + 1)} → ${dom}`);
+  for (const f of archivos(join(PLUG, 'src'), '.ts')) { const txt = leer(f) ?? ''; for (const m of txt.matchAll(/@jeff-aporta\/iswc-base\/components\/([^'"\s)]+)/g)) { const ruta = m[1]; const dom = ruta.split('/')[0]; if (!DOMINIOS.includes(dom)) continue; if (excluido(ruta)) continue; malos.push(`${f.slice(PLUG.length + 1)} → ${ruta}`); } }
   malos.length ? falla(`imports que aún apuntan al núcleo para dominios movidos: ${malos.length} (${malos.slice(0, 4).join('; ')})`, 'cámbialos a ruta relativa ../<dominio>/… (mismo plugin) según el paso 3') : ok('imports: ningún archivo del plugin pide al núcleo un dominio movido');
   const nucleo = [];
-  for (const f of archivos(join(BASE, 'src/components'), '.ts')) { const rel = f.slice(BASE.length + 1); if (DOMINIOS.some((d) => rel.startsWith(`src/components/${d}/`) && !excluido(rel.slice('src/components/'.length)))) continue; if (seVaEntero(rel.slice('src/components/'.length))) continue; for (const dom of DOMINIOS) if ((leer(f) ?? '').includes(`iswc-base/components/${dom}/`)) nucleo.push(rel); }
+  for (const f of archivos(join(BASE, 'src/components'), '.ts')) { const rel = f.slice(BASE.length + 1); if (DOMINIOS.some((d) => rel.startsWith(`src/components/${d}/`) && !excluido(rel.slice('src/components/'.length)))) continue; if (seVaEntero(rel.slice('src/components/'.length))) continue; const txt = leer(f) ?? ''; for (const m of txt.matchAll(/iswc-base\/components\/([^'"\s)]+)/g)) { const ruta = m[1]; const dom = ruta.split('/')[0]; if (!DOMINIOS.includes(dom)) continue; if (excluido(ruta)) continue; nucleo.push(`${rel} → ${ruta}`); } }
   nucleo.length ? falla(`el núcleo aún importa dominios movidos: ${nucleo.slice(0, 4).join(', ')}`, 'esto lo arregla el encargo plugins-preparar (sección 2): PARA y repórtalo') : ok('núcleo: no importa ningún dominio movido');
   try {
     execFileSync('deno', ['task', 'check'], { cwd: PLUG, stdio: ['ignore', 'pipe', 'pipe'], timeout: 300e3 });

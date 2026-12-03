@@ -53,7 +53,7 @@ for (const c of COMPONENTES) {
 
 /** Satélites del lector: los que monta la hoja y los que una app documental pone en la barra (`slot="actions"`). */
 const SATELITES = [
-  { tag: 'iswc-figure', base: ['media', 'figure'], categoria: 'media' },
+  // `iswc-figure` ya NO esta en el kit (protocolo 17: se movio a la LIB `iswc-medios`); el lector lo pide por el loader.
   { tag: 'iswc-pager', base: ['navigation', 'pager'], categoria: 'navigation' },
   { tag: 'iswc-md-render', base: ['helpers', 'md-render'], categoria: 'helpers' },
   { tag: 'iswc-palette-selector', base: ['feedback', 'palette-selector'], categoria: 'feedback' },

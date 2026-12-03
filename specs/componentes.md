@@ -215,6 +215,13 @@ Cada tag es un Custom Element con Shadow DOM. El inventario y rutas de build sal
 
 ### S-K17 media
 
+> **Los componentes de medios ya NO viven en el kit** (protocolo 17): el dominio `media/` (MENOS el ícono, que se
+> queda en el núcleo) y el dominio `files/` se movieron a la LIB **`iswc-medios`** (`Jeff-Aporta/iswc-medios`, prefijo
+> `iswm-`), que los publica con los tags `iswc-*` que ya existían (esos nombres no cambian). El núcleo los carga por
+> el loader: el registro del kit (`scripts/plugins.json` → `dist/cdn/plugins.json`) dice de qué repo y SHA sale cada
+> tag. Lo que sigue describe el contrato que **sigue vigente** (los guardianes los vigilan en la LIB y aquí).
+> El ícono (`iswc-icon`) y su explorador (`iswc-icon-explorer`) **siguen en el núcleo**.
+
 - **Iconos:** `<iswc-icon icon="prefix:name">`; sistema propio (`core/icon-loader`): los íconos que usa el kit en `assets/iconify/` (`deno task icons`), el resto desde la API de Iconify; ninguna colección completa viaja en el repo (4-nov-2026). `iswc-icon` inyecta el SVG **inline** (no `<img>`) para que `currentColor` funcione.
 - **Host de `iswc-icon`** es caja cuadrada 1em con `line-height:1`. Sin tamaño explícito la línea lo estira. `#normalizeInlineSvg()` fuerza `fill`/`stroke: currentColor` en hijos.
 - **Iconos con paleta propia** (banderas, logos, emoji) **no** se normalizan a `currentColor` (paths sin `fill` heredarían el color del host → a medio pintar). Detección **por icono, no por colección** (`logos` es mixta).
@@ -230,6 +237,10 @@ Cada tag es un Custom Element con Shadow DOM. El inventario y rutas de build sal
 - En el CSS del módulo, no estilar `iswc-tab`/`iswc-tree-item` desde el padre con `mi-tag .algo`/`::slotted` mal usado (ver S-K4): dejar el estilo en el shadow del propio elemento.
 
 ### S-K19 overlays
+
+> **El visor de PDF ya NO vive en el kit** (protocolo 17): `overlays/pdf-viewer` se movió (con `files/`, que usa) a la
+> LIB **`iswc-medios`**. El resto de overlays (ventana, paleta de comandos, diálogo JSON, búsqueda semántica) sigue
+> en el núcleo.
 
 - **Pila de capas única** (`core/position.ts`, sección «capas»): todo modal entra con `abrirCapaModal(host, { cerrar, inicial? })` y sale con `cerrarCapaModal(host)`; todo flotante (select, combobox, picker, dropdown, menú) con `createPopupDismiss`, que se apila sin `inert`. Escape y clic fuera son solo de la capa de arriba (`esCapaSuperior`): un `select` abierto dentro de un `dialog` se cierra primero. **No** trampas de foco ni listeners de Escape propios por componente. Una ventana no modal que convive con otras (`iswc-window`) pasa `inertizar: false`: no inertiza la página. Guardián `tests/navegador/overlays-f8.test.ts`.
 - **Listeners de `document`/`window`** en `connectedCallback`/`disconnectedCallback` (handler guardado en campo privado); **nunca** en el constructor (fuga, bug en 11 componentes). Un overlay que monta/desmonta seguido es donde más se notan.

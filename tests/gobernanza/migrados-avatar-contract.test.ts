@@ -14,7 +14,8 @@ const { test, lista } = coleccionPruebas({ categoria: 'how' });
 const RAIZ = join(import.meta.dirname, '..', '..');
 const COMPONENTES = [
   // data/stat-group y data/trace-log se fueron a la LIB iswc-datos (protocolo 17): alli los vigila su guardián.
-  'layout/page-header', 'feedback/empty-state', 'media/person', 'forms/tenant-selector', 'overlays/semantic-search',
+  // media/person se fue a la LIB iswc-medios (protocolo 17): alli lo vigila su guardián.
+  'layout/page-header', 'feedback/empty-state', 'forms/tenant-selector', 'overlays/semantic-search',
   'feedback/loading', 'feedback/status-pill', 'navigation/pagination', 'overlays/json-dialog', 'feedback/stream-bubble',
 ];
 const base = (ruta: string): string => join(RAIZ, 'src', 'components', ruta);

@@ -79,10 +79,8 @@ test('tooltip: tokens en vez de hex, Escape siempre y flecha del color del globo
   assert.match(ts, /WCAG 1\.4\.13/);
 });
 
-test('reuso: pdf-viewer usa iswc-button e iswc-empty-state; prefs-clear pregunta con iswc-confirm-modal', () => {
-  const pdf = leer('overlays/pdf-viewer.ts');
-  assert.ok(!/<button/.test(pdf));
-  assert.match(pdf, /<iswc-empty-state/);
+test('reuso: prefs-clear pregunta con iswc-confirm-modal', () => {
+  // El visor de PDF ya no esta en el kit (protocolo 17: se movio a la LIB `iswc-medios`).
   assert.ok(!/window\.confirm\(/.test(leer('feedback/prefs-clear.ts')));
 });
 
@@ -94,7 +92,7 @@ test('command-palette: sin coincidencias no inventa resultados y sin grupo no pi
 
 test('las guías de la parcela están en UTF-8 limpio', () => {
   for (const carpeta of ['feedback', 'overlays']) {
-    for (const nombre of ['toast', 'tooltip', 'popconfirm', 'badge', 'pdf-viewer', 'window', 'command-palette']) {
+    for (const nombre of ['toast', 'tooltip', 'popconfirm', 'badge', 'window', 'command-palette']) {
       let md: string;
       try { md = leer(`${carpeta}/${nombre}.md`); } catch { continue; }
       assert.ok(!/Ã[³¡©­º±]|â€/.test(md), `${carpeta}/${nombre}.md tiene doble codificación`);

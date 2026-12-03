@@ -60,8 +60,10 @@ const GUARDIANES_CATEGORIA = {
 function componentesDe(categoria) {
   const manifiesto = readFileSync(join(RAIZ, 'src', 'manifest.ts'), 'utf8');
   const out = [];
-  for (const m of manifiesto.matchAll(/\{ tag: '(iswc-[a-z0-9-]+)', title: '([^']*)', category: '([a-z0-9-]+)'/g)) {
+  for (const m of manifiesto.matchAll(/^.*\{ tag: '(iswc-[a-z0-9-]+)', title: '([^']*)', category: '([a-z0-9-]+)'.*$/gm)) {
     if (m[3] !== categoria) continue;
+    // Los componentes de un PLUGIN viven en otro repo: su .md no esta en el kit (la fila la pone el plugin).
+    if (m[0].includes('plugin:')) continue;
     out.push({ tag: m[1], titulo: m[2], nombre: m[1].replace(/^iswc-/, '') });
   }
   return out;

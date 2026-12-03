@@ -70,7 +70,9 @@ denoTest('alias-imports: L2 todo especificador con alias apunta a un archivo que
     }
   }
   // El umbral baja con cada dominio que sale a una LIB (los graficos se fueron a iswc-diagrams y los datos a iswc-datos).
-  assert(vistos > 800, `se esperaban los imports del codemod (más de 800), hay ${vistos}`);
+  // El umbral baja con cada dominio que sale a una LIB (graficos a iswc-diagrams, datos a iswc-datos y
+  // medios a iswc-medios).
+  assert(vistos > 750, `se esperaban los imports del codemod (más de 750), hay ${vistos}`);
   assertEquals(rotos, [], rotos.join('\n'));
 });
 

@@ -70,6 +70,12 @@ export const EXCEPCIONES_SIMBOLO: [string, string, string][] = [
   ['src/core/ranuras.ts', 'conectarRanuras', 'API publica de las ranuras reactivas (F8b): la llama el componente que declara static ranuras'],
   ['src/core/ranuras.ts', 'desconectarRanuras', 'API publica de las ranuras reactivas (F8b): la llama el componente al desconectarse'],
   ['src/components/data/utils/ag-grid/celdas-renderers.ts', 'sparkline', 'el renderer de celda se registra por nombre (RENDERERS)'],
+  // API publica que consume el PLUGIN de medios (repo `iswc-medios`): el kit ya no la usa, pero el plugin la
+  // importa desde dist/cdn (el tema del contenedor y los tipos de la herramienta de IA).
+  ['src/core/dom.ts', 'readTheme', 'API publica del tema: la importa el plugin de medios (theme-img)'],
+  ['src/core/dom.ts', 'watchThemeContainer', 'API publica del tema: la importa el plugin de medios (theme-img)'],
+  ['src/ai/schemas/ai.schemas.ts', 'Caja', 'tipos publicos de la herramienta de IA: los importa el plugin de medios (ai-tool)'],
+  ['src/ai/schemas/ai.schemas.ts', 'Opcion', 'tipos publicos de la herramienta de IA: los importa el plugin de medios (ai-tool)'],
 ];
 
 const EXCEPCIONES: Excepciones = { archivo: EXCEPCIONES_ARCHIVO, simbolo: EXCEPCIONES_SIMBOLO };

@@ -3,7 +3,6 @@
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ComponentJsonSchema } from '../../src/previews/_kit/schemas/component.schemas.ts';
 import { HerramientaSchema } from '../../src/ai/schemas/ai.schemas.ts';
 import { HERRAMIENTAS, herramienta, mbDe, MODELO_LOCAL, pesoDe } from '../../src/ai/herramientas.ts';
 import { abrirCorpus, aplanar, desempacar, empacar, empacarAplanado, empacarVectores } from '../../src/ai/aplanado.ts';
@@ -40,8 +39,8 @@ test('ai: el modelo de embeddings es el multilingüe, nunca el inglés de runonw
 });
 
 test('ai: los motores se piden por URL, fuera del componente y de los barriles', () => {
-  const componente = readFileSync(join(RAIZ, 'src', 'components', 'media', 'ai-tool.ts'), 'utf8');
-  assert.doesNotMatch(componente, /runonweb/);
+  // El componente `iswc-ai-tool` ya no vive en el kit (protocolo 17: se movió a la LIB `iswc-medios`); aquí se
+  // vigila que el NÚCLEO no los pida por URL de runonweb.
   assert.doesNotMatch(readFileSync(join(RAIZ, 'src', 'components', 'index.ts'), 'utf8'), /runonweb|ai\/motores/);
   for (const f of ['descarga', 'motores', 'vector-local', 'herramientas', 'orden', 'aplanado']) {
     assert.doesNotMatch(readFileSync(join(RAIZ, 'src', 'ai', `${f}.ts`), 'utf8'), /from 'runonweb/, f);
@@ -106,17 +105,6 @@ test('ai: sin vector ordena por palabra y aguanta errores de tecleo', () => {
   assert.equal(ordenarAplanado(corpus(), 'itaiana', null)[0]!.item.id, 'a');
   assert.equal(ordenarAplanado(corpus(), 'Mascotá', null, { ...ORDEN_DEFECTO, exacta: 'ninguna' })[0]!.lexico > 0, true);
   assert.equal(normalizar('  Árbol  Ñandú '), 'arbol ñandu'.normalize('NFD').replace(/[̀-ͯ]/g, ''));
-});
-
-test('iswc-ai-tool: cuatro archivos y demo con playground', () => {
-  const base = join(RAIZ, 'src', 'components', 'media', 'ai-tool');
-  for (const ext of ['.ts', '.scss', '.md', '.json']) assert.ok(existsSync(base + ext), ext);
-  const doc = ComponentJsonSchema.parse(JSON.parse(readFileSync(`${base}.json`, 'utf8')));
-  assert.equal(doc.tag, 'iswc-ai-tool');
-  assert.ok(doc.sections.flatMap((s) => s.blocks).some((b) => b.kind === 'demo' && (b.controls ?? []).length >= 3));
-  const scss = readFileSync(`${base}.scss`, 'utf8');
-  assert.doesNotMatch(scss, /\d(px|rem)\b/);
-  assert.doesNotMatch(scss, /#[0-9a-f]{3,8}\b/i);
 });
 
 export default lista();

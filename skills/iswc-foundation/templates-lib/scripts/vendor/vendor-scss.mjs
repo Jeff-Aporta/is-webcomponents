@@ -19,6 +19,11 @@ const ARCHIVOS = {
   // Los componentes de un dominio usan tambien '@use \'mixins\'' (los mixins de superficie, p. ej. 'papel').
   'src/styles/_mixins.scss': 'mixins.scss',
   'src/core/diagram-kit.scss': 'diagram-kit.scss',
+  // Los componentes que se mueven a una LIB usan tambien parciales del nucleo (`@use '../../core/popover-panel'`):
+  // el que se va a la LIB reescribe ese `@use` al nombre vendorizado (`@use 'popover-panel'`).
+  'src/core/popover-panel.scss': 'popover-panel.scss',
+  'src/core/modal-chrome.scss': 'modal-chrome.scss',
+  'src/core/focus-ring.scss': 'focus-ring.scss',
 };
 const sello = new Date().toISOString();
 for (const [origen, destino] of Object.entries(ARCHIVOS)) {

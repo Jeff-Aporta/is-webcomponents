@@ -19,12 +19,9 @@ test('componentes/browser-native-apis', async () => {
   const src = (...p) => readFileSync(join(root, 'src', 'components', ...p), 'utf8');
   
   const checks = [
-    ['media/speech.ts', ['SpeechRecognition', 'webkitSpeechRecognition', 'speechSynthesis', 'SpeechSynthesisUtterance']],
     ['forms/color-picker.ts', ['EyeDropper', 'sRGBHex']],
     ['actions/utils/web-share.ts', ['navigator.share', 'AbortError']],
     ['actions/share-button.ts', ['sharePayload', 'share-title']],
-    ['media/barcode-scanner.ts', ['BarcodeDetector', 'getUserMedia']],
-    ['media/media-recorder.ts', ['getDisplayMedia', 'MediaRecorder', 'getUserMedia']],
     ['forms/utils/input-tokens.ts', ['OTPCredential', "transport: ['sms']"]],
     ['forms/input.ts', ['listenWebOtp', 'iswc-otp']],
     ['forms/pin-input.ts', ['listenWebOtp', 'one-time-code']],
@@ -40,10 +37,8 @@ test('componentes/browser-native-apis', async () => {
     }
   }
   
-  const imageEditor = src('media', 'image-editor.ts');
-  if (imageEditor.includes('transferControlToOffscreen')) {
-    failures.push('media/image-editor.ts: no transferir el canvas (puntero + 2d en el hilo principal)');
-  }
+  // `media/media-recorder.ts` y `media/image-editor.ts` ya NO estan en el kit (protocolo 17: se movieron a la
+  // LIB `iswc-medios`); sus guardas viajan con el componente.
   
   assert.equal(failures.length, 0, failures.join('\n'));
   console.log(`browser-native-apis.test.ts: PASS — ${checks.length} módulos`);

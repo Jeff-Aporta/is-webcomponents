@@ -144,38 +144,6 @@ export default {
     "behavior": "../../dist/previews/feedback/tooltip.preview.min.js",
     "category": "feedback"
   },
-  "iswc-csv-edit": {
-    "json": "../../dist/previews/files/csv-edit.json",
-    "category": "files"
-  },
-  "iswc-csv-view": {
-    "json": "../../dist/previews/files/csv-view.json",
-    "category": "files"
-  },
-  "iswc-docx-view": {
-    "json": "../../dist/previews/files/docx-view.json",
-    "category": "files"
-  },
-  "iswc-file-edit": {
-    "json": "../../dist/previews/files/file-edit.json",
-    "category": "files"
-  },
-  "iswc-file-view": {
-    "json": "../../dist/previews/files/file-view.json",
-    "category": "files"
-  },
-  "iswc-pptx-view": {
-    "json": "../../dist/previews/files/pptx-view.json",
-    "category": "files"
-  },
-  "iswc-txt-edit": {
-    "json": "../../dist/previews/files/txt-edit.json",
-    "category": "files"
-  },
-  "iswc-txt-view": {
-    "json": "../../dist/previews/files/txt-view.json",
-    "category": "files"
-  },
   "iswc-checkbox": {
     "json": "../../dist/previews/forms/checkbox.json",
     "behavior": "../../dist/previews/forms/checkbox.preview.min.js",
@@ -585,26 +553,6 @@ export default {
     "json": "../../dist/previews/layout/split-panel.json",
     "category": "layout"
   },
-  "iswc-ai-tool": {
-    "json": "../../dist/previews/media/ai-tool.json",
-    "category": "media"
-  },
-  "iswc-avatar": {
-    "json": "../../dist/previews/media/avatar.json",
-    "category": "media"
-  },
-  "iswc-barcode-scanner": {
-    "json": "../../dist/previews/media/barcode-scanner.json",
-    "category": "media"
-  },
-  "iswc-barcode": {
-    "json": "../../dist/previews/media/barcode.json",
-    "category": "media"
-  },
-  "iswc-figure": {
-    "json": "../../dist/previews/media/figure.json",
-    "category": "media"
-  },
   "iswc-icon-explorer": {
     "json": "../../dist/previews/media/icon-explorer.json",
     "behavior": "../../dist/previews/media/icon-explorer.preview.min.js",
@@ -613,45 +561,6 @@ export default {
   "iswc-icon": {
     "json": "../../dist/previews/media/icon.json",
     "behavior": "../../dist/previews/media/icon.preview.min.js",
-    "category": "media"
-  },
-  "iswc-image-editor": {
-    "json": "../../dist/previews/media/image-editor.json",
-    "behavior": "../../dist/previews/media/image-editor.preview.min.js",
-    "category": "media"
-  },
-  "iswc-media-recorder": {
-    "json": "../../dist/previews/media/media-recorder.json",
-    "category": "media"
-  },
-  "iswc-parallax-collage": {
-    "json": "../../dist/previews/media/parallax-collage.json",
-    "category": "media"
-  },
-  "iswc-person": {
-    "json": "../../dist/previews/media/person.json",
-    "category": "media"
-  },
-  "iswc-qrcode": {
-    "json": "../../dist/previews/media/qrcode.json",
-    "category": "media"
-  },
-  "iswc-speech": {
-    "json": "../../dist/previews/media/speech.json",
-    "category": "media"
-  },
-  "iswc-theme-img": {
-    "json": "../../dist/previews/media/theme-img.json",
-    "category": "media"
-  },
-  "iswc-video-playlist": {
-    "json": "../../dist/previews/media/video-playlist.json",
-    "behavior": "../../dist/previews/media/video-playlist.preview.min.js",
-    "category": "media"
-  },
-  "iswc-video": {
-    "json": "../../dist/previews/media/video.json",
-    "behavior": "../../dist/previews/media/video.preview.min.js",
     "category": "media"
   },
   "iswc-app-nav": {
@@ -730,10 +639,6 @@ export default {
   },
   "iswc-json-dialog": {
     "json": "../../dist/previews/overlays/json-dialog.json",
-    "category": "overlays"
-  },
-  "iswc-pdf-viewer": {
-    "json": "../../dist/previews/overlays/pdf-viewer.json",
     "category": "overlays"
   },
   "iswc-semantic-search": {

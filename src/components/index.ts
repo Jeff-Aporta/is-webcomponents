@@ -35,14 +35,6 @@ const CATALOG = {
   'iswc-speed-dial':        'actions/speed-dial',
   // media
   'iswc-icon':              'media/icon',
-  'iswc-avatar':            'media/avatar',
-  'iswc-theme-img':         'media/theme-img',
-  'iswc-parallax-collage':  'media/parallax-collage',
-  'iswc-video':             'media/video',
-  'iswc-video-playlist':    'media/video-playlist',
-  'iswc-barcode':           'media/barcode',
-  'iswc-image-editor':      'media/image-editor',
-  'iswc-qrcode':            'media/qrcode',
   // feedback
   'iswc-spinner':           'feedback/spinner',
   'iswc-badge':             'feedback/badge',
@@ -139,7 +131,6 @@ const CATALOG = {
   'iswc-lightbox':          'helpers/lightbox',
   // overlays
   'iswc-command-palette':   'overlays/command-palette',
-  'iswc-pdf-viewer':        'overlays/pdf-viewer',
   'iswc-window':            'overlays/window',
 };
 
