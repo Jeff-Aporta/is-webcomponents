@@ -2,6 +2,10 @@
 
 ## Status: COMPLETED (audit only, no fixes applied)
 
+> **Nota (protocolo 17):** el dominio `files/` ya no vive en el kit: lo publica la LIB `iswc-medios`
+> (prefijo `iswm-`), junto con `media/` (menos el ícono) y el visor de PDF. Este informe describe como estaba
+> ANTES de esa mudanza (los bundles `dist/cdn/files/…` ya no los emite el kit).
+
 ## Scope
 
 Audit de los demos de la categoría `files`. Esta categoría se distribuye en dos estructuras distintas en el repo:
@@ -143,7 +147,7 @@ Bundles compilados, listos para usarse. Pero no hay HTML que los importe.
        /* chrome con tokens --iswc-* */
      </style>
      <script type="module">
-       await import('../../../dist/cdn/files/csv-edit.min.js?h=...');
+       await import('dist/cdn/files/csv-edit.min.js?h=...');   // (antes de la mudanza a iswc-medios; ahora lo emite la LIB)
        await customElements.whenDefined('iswc-csv-edit');
        const el = document.createElement('iswc-csv-edit');
        el.setAttribute('value', 'a,b,c\n1,2,4\n...');

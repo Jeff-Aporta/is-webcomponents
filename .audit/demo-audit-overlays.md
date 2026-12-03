@@ -2,6 +2,9 @@
 
 ## Status: COMPLETED (audit only, no fixes applied)
 
+> **Nota (protocolo 17):** el visor de PDF (`overlays/pdf-viewer`) ya no vive en el kit: lo publica la LIB
+> `iswc-medios` (prefijo `iswm-`). Este informe describe como estaba ANTES de esa mudanza.
+
 ## Scope
 
 Audit de los demos en `demos/overlays/<Componente>/<componente>.html` (las carpetas usan mayúsculas: `CommandPalette`, `PdfViewer`, `Window`). La categoría `overlays` agrupa:

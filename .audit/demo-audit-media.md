@@ -2,6 +2,10 @@
 
 ## Status: COMPLETED (audit only, no fixes applied)
 
+> **Nota (protocolo 17):** la categoría `media` ya NO vive entera en el kit: sus componentes (menos el
+> ícono y su explorador) los publica la LIB `iswc-medios` (prefijo `iswm-`). Este informe describe como estaba
+> ANTES de esa mudanza.
+
 ## Scope
 
 Audit de los demos en `demos/media/<Componente>/<componente>.html` (las carpetas usan mayúsculas: `Avatar`, `Barcode`, etc.). La categoría `media` agrupa:
