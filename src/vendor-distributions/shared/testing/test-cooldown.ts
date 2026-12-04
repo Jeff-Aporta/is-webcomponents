@@ -12,8 +12,10 @@
 // retrasaban los sync y el CI/CD): un verde es senal de que en un buen rato no hace falta repetirlo;
 // si un test cambio y hay que probarlo ya, se pone su `until` en -1 a mano.
 //
-// Transversal (Node y Deno): solo depende de `node:fs`/`node:path`/
-// `node:process`. Cada proyecto lo adapta con las opciones (ruta del JSON,
+// Transversal (Node y Deno): depende de `node:fs`/`node:path`/`node:process`
+// y del MÓDULO COMPARTIDO `deno-utils` (la escritura atómica vive allí, una sola
+// implementación: `vendor/deno-utils/ficheros/atomico.mjs`, pin por SHA en
+// `vendor/deno-utils/vendor.json`). Cada proyecto lo adapta con las opciones (ruta del JSON,
 // factor, desactivarlo, reloj).
 //
 // VARIAS INSTANCIAS SOBRE EL MISMO JSON (2026-10-13): `record()` y `entries()` releen el archivo justo
@@ -29,7 +31,7 @@
 //   const r = await cd.run("tests/x.test.ts::mi test", () => miTest());
 //   if (r.skipped) console.log(`skip ${formatMs(r.remainingMs)}`);
 //
-// Perfil: shared. Vendor: `dist/cdn/vendor-distributions/shared/testing/test-cooldown.ts` → carpeta `ISU/` del consumidor (`tools/vendor.ts`, pin por fecha ISO). Imports relativos que deben viajar con él: `../schemas.ts` (sección `test-cooldown`).
+// Perfil: shared. Vendor: `dist/cdn/vendor-distributions/shared/testing/test-cooldown.ts` → carpeta `ISU/` del consumidor (`tools/vendor.ts`, pin por fecha ISO). Imports relativos que deben viajar con él: `../schemas.ts` (sección `test-cooldown`) y `../../../../vendor/deno-utils/ficheros/atomico.mjs` (el módulo compartido `deno-utils`: el consumidor lo da de alta en su `vendor.json` con `vendor/deno-utils/ficheros/atomico.mjs` → `vendor/deno-utils/ficheros/atomico.mjs`, y lo saca del kit con el pin del `vendor/deno-utils/vendor.json` del kit).
 //
 // COOLDOWN DE LLAVES (jueces LLM y JEV, estándar entre apps): una llave que falla por saldo, key
 // rechazada o cuota queda 24 h fuera (`cooldownHasta` ISO en su entrada del archivo de llaves); el
@@ -38,10 +40,11 @@
 // Doc: https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/07-pruebas-y-gate.md
 // Doc (jueces): https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/12-jueces.md
 
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import process from "node:process";
 
+import { escribirAtomico } from "../../../../vendor/deno-utils/ficheros/atomico.mjs";
 import { ZEntradaLlave } from "../schemas.ts";
 import type { EstadoLlave, OpcionesCola, TEntradaLlave, TestCooldown, TestCooldownCheck, TestCooldownEntry, TestCooldownOptions, TestCooldownRun } from "../schemas.ts";
 
@@ -84,14 +87,12 @@ export function createTestCooldown(opts: TestCooldownOptions): TestCooldown {
     const load = (): Record<string, TestCooldownEntry> => (db ??= leer());
 
     // Escritura atómica de UNA entrada: se relee el archivo justo antes (otra instancia o proceso pudo
-    // grabar en medio), se aplica solo `id` y se escribe por tmp + rename. Nunca la caché completa.
+    // grabar en medio), se aplica solo `id` y se escribe por tmp + rename (el módulo compartido
+    // `deno-utils`, pin en `vendor/deno-utils/vendor.json`). Nunca la caché completa.
     const grabar = (id: string, entrada: TestCooldownEntry): void => {
         const fresco = leer();
         fresco[id] = entrada;
-        mkdirSync(dirname(opts.dbPath), { recursive: true });
-        const tmp = `${opts.dbPath}.${process.pid}.tmp`;
-        writeFileSync(tmp, JSON.stringify(fresco, null, 2) + "\n", "utf8");
-        renameSync(tmp, opts.dbPath);
+        escribirAtomico(opts.dbPath, JSON.stringify(fresco, null, 2) + "\n");
         if (db) db[id] = entrada;
     };
 

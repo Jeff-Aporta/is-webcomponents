@@ -268,6 +268,8 @@ denoTest('vendor: V11 el mismo schemas.ts en dos carpetas se poda a lo que cada 
       { desde: `${VDS}/testing/test-cooldown.ts`, hacia: 'tests/ISU/test-cooldown.ts' },
       { desde: `${VDS}/testing/deno-test.ts`, hacia: 'tests/ISU/deno-test.ts' },
       { desde: `${VDS}/schemas.ts`, hacia: 'tests/ISU/schemas.ts' },
+      // El módulo compartido `deno-utils` (la escritura atómica) viaja con el kit, pineado por SHA.
+      { desde: 'vendor/deno-utils/ficheros/atomico.mjs', hacia: 'vendor/deno-utils/ficheros/atomico.mjs' },
     ],
   });
   assert(res.every((r) => r.estado === 'actualizado' && !r.faltan), JSON.stringify(res));

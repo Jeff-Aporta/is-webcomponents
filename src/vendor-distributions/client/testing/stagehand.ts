@@ -30,12 +30,13 @@
  *   const ctx = await sh.obtener();
  *   const stagehand = await Stagehand.create({ browser, model: { generate: ctx.generate } });
  *
- * Perfil: client. Vendor: `dist/cdn/vendor-distributions/client/testing/stagehand.ts` → carpeta `ISU/` del consumidor (`tools/vendor.ts`, pin por fecha ISO). Imports relativos que deben viajar con él: `../../shared/schemas.ts` (secciones `stagehand`, `proveedores-llm`, `test-cooldown`), `../../shared/testing/proveedores-llm.ts`, `../../shared/testing/test-cooldown.ts` (vendor.ts reescribe las rutas al aplanar).
+ * Perfil: client. Vendor: `dist/cdn/vendor-distributions/client/testing/stagehand.ts` → carpeta `ISU/` del consumidor (`tools/vendor.ts`, pin por fecha ISO). Imports relativos que deben viajar con él: `../../shared/schemas.ts` (secciones `stagehand`, `proveedores-llm`, `test-cooldown`), `../../shared/testing/proveedores-llm.ts`, `../../shared/testing/test-cooldown.ts` y `../../../../vendor/deno-utils/reintentos/reintentar.mjs` (el MÓDULO COMPARTIDO `deno-utils`: el consumidor lo da de alta en su `vendor.json` con `vendor/deno-utils/reintentos/reintentar.mjs` → `vendor/deno-utils/reintentos/reintentar.mjs`, y lo saca del kit con el pin del `vendor/deno-utils/vendor.json` del kit) (vendor.ts reescribe las rutas al aplanar).
  * Skill: agents/skills/iswc-foundation/references/11-stagehand.md
  * Doc: https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/11-stagehand.md
  */
 import { contenidoDe, elegirProveedor, evaluarSondaLlm, normalizarJson } from '../../shared/testing/proveedores-llm.ts';
 import { marcarCooldown } from '../../shared/testing/test-cooldown.ts';
+import { reintentar } from '../../../../vendor/deno-utils/reintentos/reintentar.mjs';
 import type {
   BloqueStagehand,
   ContextoDestino,
@@ -143,6 +144,10 @@ async function generarCon(p: ProveedorLlm, params: ParamsGenerate, o: OpcionesGe
  * petición va al proveedor actual; ante 429/5xx o JSON no parseable reintenta (`reintentos`) y, si
  * el fallo es por saldo/key/cuota o persiste, lo marca caído (`reposoMs`) y pasa al siguiente sin
  * tumbar el test. Sin ninguno funcional, lanza con todas las causas.
+ *
+ * El reintento (espera creciente con azar y `Retry-After` si el error lo trae) lo hace el MÓDULO
+ * COMPARTIDO `deno-utils` (`reintentar`, pin por SHA en `vendor/deno-utils/vendor.json`): una sola
+ * implementación en todo el ecosistema. Un fallo DEFINITIVO (saldo, key, cuota) no se reintenta.
  */
 export function crearGenerador(proveedores: ProveedorLlm[], o: OpcionesGenerador = {}): ControlGenerador {
   if (!proveedores.length) throw new Error('crearGenerador: lista de proveedores vacía');
@@ -175,15 +180,27 @@ export function crearGenerador(proveedores: ProveedorLlm[], o: OpcionesGenerador
     for (const p of disponibles()) {
       indice = proveedores.indexOf(p);
       let ultima = '';
-      for (let intento = 1; intento <= reintentos; intento++) {
-        try {
-          return await generarCon(p, params, o);
-        } catch (e) {
-          if (e instanceof FalloProveedor && e.definitivo) { ultima = e.causa; intento = reintentos; log(`[llm] ${marcarCooldown(o.rutaLlaves, p.nombre, e.causa, { now: now() })}`); break; }
-          ultima = e instanceof Error ? e.message : String(e);
-          if (intento < reintentos) await esperar((e instanceof FalloProveedor ? 2000 : 1500) * intento);
-        }
+      let definitiva = false;
+      // El reintento vive en el MÓDULO COMPARTIDO `deno-utils` (espera creciente con azar y `Retry-After`
+      // si el error lo trae; pin por SHA en `vendor/deno-utils/vendor.json`): una sola implementación.
+      // Un fallo DEFINITIVO (saldo, key, cuota) NO se reintenta: se marca en cooldown y se pasa al
+      // siguiente proveedor; uno transitorio (429/5xx o JSON no parseable) se reintenta y, si agota los
+      // intentos, el proveedor cae y se pasa al siguiente sin tumbar la llamada.
+      try {
+        const r = await reintentar(async (): Promise<RespuestaGenerate | null> => {
+          try {
+            return await generarCon(p, params, o);
+          } catch (e) {
+            if (e instanceof FalloProveedor && e.definitivo) { ultima = e.causa; definitiva = true; return null; }
+            ultima = e instanceof Error ? e.message : String(e);
+            throw e;
+          }
+        }, { intentos: reintentos, esperaInicial: 1500, factor: 2, espera: (ms: number) => esperar(ms) });
+        if (r) return r;
+      } catch {
+        // Se agotaron los intentos: `ultima` ya guarda la causa del último fallo.
       }
+      if (definitiva) log(`[llm] ${marcarCooldown(o.rutaLlaves, p.nombre, ultima, { now: now() })}`);
       caer(p, ultima);
       causas.push(`${p.nombre}: ${ultima}`);
     }

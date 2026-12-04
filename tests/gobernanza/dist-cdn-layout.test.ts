@@ -28,9 +28,11 @@ test('gobernanza/dist-cdn-layout', async () => {
   // cdn/ (build.mjs) + assets/ (iconos) + lo que emite `deno task bundle`
   // (scripts/bundle-scripts.mjs): previews/ (catalog.ts los carga de
   // ../../dist/previews/), pages/, scripts/ y skills/ (hermanos de cdn-panel).
+  // vendor/ (el módulo compartido `deno-utils`, pinado por SHA): se publica al mismo
+  // nivel que en el source (`vendor/deno-utils/`) para que la ruta del import sea la misma.
   // Cualquier otra carpeta (p. ej. temporales de render como .render-tmp/)
   // sigue siendo un huérfano.
-  const allowedRootDirs = new Set(['cdn', 'assets', 'previews', 'pages', 'scripts', 'skills']);
+  const allowedRootDirs = new Set(['cdn', 'assets', 'previews', 'pages', 'scripts', 'skills', 'vendor']);
   
   if (existsSync(dist)) {
     for (const name of readdirSync(dist)) {

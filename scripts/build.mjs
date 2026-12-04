@@ -604,6 +604,29 @@ const copiarVendor = async (rel) => {
 };
 await copiarVendor('');
 console.log(`  ${'vendor-distrib./'.padEnd(18)} ${nVendor} archivos (shared, server, client) para vendorizar`);
+// El MÓDULO COMPARTIDO `deno-utils` (repo público `Jeff-Aporta/deno-utils`, pinado por SHA en
+// `vendor/deno-utils/vendor.json`): se publica en `dist/vendor/deno-utils/`, al MISMO nivel que en el
+// source (`vendor/deno-utils/`), para que la ruta relativa del import sea la misma en `src/` y en `dist/`:
+// lo que un consumidor importa o vendoriza resuelve sin imports rotos (guardián `no-reexports` X7).
+{
+  const modSrc = join(root, 'vendor', 'deno-utils');
+  if (existsSync(modSrc)) {
+    const modOut = join(root, 'dist', 'vendor', 'deno-utils');
+    await rm(modOut, { recursive: true, force: true });
+    await mkdir(modOut, { recursive: true });
+    let nMod = 0;
+    for (const e of await readdir(modSrc, { withFileTypes: true })) {
+      const sub = e.name;
+      if (e.isDirectory()) {
+        await mkdir(join(modOut, sub), { recursive: true });
+        for (const f of await readdir(join(modSrc, sub))) { await copyFile(join(modSrc, sub, f), join(modOut, sub, f)); nMod++; }
+      } else if (e.isFile()) { await copyFile(join(modSrc, sub), join(modOut, sub)); nMod++; }
+    }
+    console.log(`  ${'deno-utils'.padEnd(18)} ${nMod} ficheros del módulo compartido -> dist/vendor/deno-utils/`);
+    // Lo publicado va minificado (guardián `json-minificado`): el manifiesto también.
+    await minificarCarpetaJson(modOut);
+  }
+}
 // Bundles autocontenidos de los scripts ONLINE (vendor, pin-update, download-iconify, render-lote, agents/skills/*/tools).
 {
   const { construirOnline } = await import(pathToFileURL(join(root, 'scripts', 'build-online.mjs')).href);

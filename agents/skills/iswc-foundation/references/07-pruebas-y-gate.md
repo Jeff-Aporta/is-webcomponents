@@ -25,6 +25,9 @@ Los jueces opcionales (semántica local, JEV, LLM): [[12-jueces|12-jueces.md]].
 - **Cooldown x1440** (un día por minuto, 2026-10-12): verde de 1 min → 24 h sin repetirse, 30 s → 12 h; rojo corre siempre. `TEST_COOLDOWN=0` o
   `--sin-cooldown` solo para diagnóstico (nunca en el sync). Memoria en `.tmp/`. Varias instancias sobre el mismo
   JSON (el gate del sync y el runner como paso hijo) no se pisan: `record()` relee el archivo y fusiona solo su entrada.
+  La escritura de ese JSON es **atómica** (temporal + renombrar) con el **módulo compartido** `deno-utils`
+  (`escribirAtomico`, vendorizado en el kit con su pin por SHA en `vendor/deno-utils/vendor.json`): el consumidor
+  que vendorice `test-cooldown.ts` tiene que dar de alta ese módulo en su `vendor.json`.
 - **`factorCooldown`** (opcional en la `Prueba`, default 1, número > 0): multiplica la ventana del verde de ESA prueba.
   Con 3, 1 min verde = 72 h en vez de 24 h; la entrada del JSON anota `factorCooldown`. Uso estándar: las pruebas que
   gastan tokens de OpenAI (directo o a través del host) llevan `factorCooldown: FACTOR_OPENAI` (= 3, constante en
