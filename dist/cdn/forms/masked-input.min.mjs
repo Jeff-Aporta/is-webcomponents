@@ -1,12 +1,12 @@
 /*!
  * ISWC - docs (LLM)
  * component-skill: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/forms/masked-input.md
- * kit-skill: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/iswc-base/SKILL.md
+ * kit-skill: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/iswc-base/SKILL.md
  * component: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/forms/masked-input.md
- * category: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/specs/componentes.md
- * kit: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/specs/componentes.md
+ * category: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/specs/componentes.md
+ * kit: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/specs/componentes.md
  * loader: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/cdn/loader.md
- * cdn-install: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/is-cdn-install/SKILL.md
+ * cdn-install: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/is-cdn-install/SKILL.md
  * blob: https://github.com/Jeff-Aporta/is-webcomponents/blob/main/src/components/forms/masked-input.js
  */
 import"../_chunks/chunk-TBKLZ4HH.mjs";import{a as m,b as S}from"../_chunks/chunk-2UG6R2ZP.mjs";import{a as C}from"../_chunks/chunk-2KGZNGHX.mjs";import"../_chunks/chunk-NPGB6WKM.mjs";import"../_chunks/chunk-3EQ2MPD3.mjs";import"../_chunks/chunk-2GHB5Y6L.mjs";import"../_chunks/chunk-XLAGB6ZC.mjs";import"../_chunks/chunk-GTH5CESO.mjs";import{h as c,l as y}from"../_chunks/chunk-ZXHG7AE6.mjs";import"../_chunks/chunk-ZDW54QUG.mjs";import{i as x}from"../_chunks/chunk-5XFYD3KA.mjs";import{f as u,g as i,h as v,i as g,j as n}from"../_chunks/chunk-CMZVHIC2.mjs";var L='@charset "UTF-8";:host{display:inline-block;max-inline-size:100%;font:inherit;color:var(--iswc-text)}:host([full-width]){display:block}.field::part(input){letter-spacing:.03em;font-variant-numeric:tabular-nums}';(()=>{var a,s,e,l,f,k,b,A,E,d,F;let p=["label","hint","error-text","autocomplete","disabled","readonly","required","variant","label-placement","full-width","clearable"],M=[...p,"pattern","value","name","placeholder","maxlength","invalid","error"];class h extends C{constructor(){super();v(this,e);v(this,a,!1);v(this,s);let t=this.shadowRoot;g(this,s,document.createElement("iswc-input")),i(this,s).className="field",i(this,s).innerHTML=`

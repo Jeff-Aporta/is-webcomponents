@@ -1,27 +1,18 @@
 ---
 name: build-component
-description: >-
-  Cómo construir un componente nuevo del kit iswc-* desde cero: anatomía
-  obligatoria de su .md, molde reactivo (IswcReactive / IswcFormControl con
-  @prop, @state, @watch y render() con html), textos por t(), eventos tipados,
-  CSS custom states con this.estado(), CSS parts y slots semánticos, overlays
-  por la pila de capas, uso exclusivo de tokens --iswc-*, accesibilidad (aria +
-  teclado + foco), tests y los cuatro archivos obligatorios: .ts, .scss, .md y
-  .json iswc-preview/v1. Usar cuando se vaya a crear un iswc-* nuevo,
-  refactorizar uno existente para que cumpla el contrato, o revisar un PR que
-  añade/renombra un componente del kit.
+description: "Cómo construir un componente nuevo del kit iswc-* desde cero: anatomía obligatoria de su .md, molde reactivo (IswcReactive / IswcFormControl con @prop, @state, @watch y render() con html), textos por t(), eventos tipados, CSS custom states con this.estado(), CSS parts y slots semánticos, overlays por la pila de capas, uso exclusivo de tokens --iswc-*, accesibilidad (aria + teclado + foco), tests y los cuatro archivos obligatorios: .ts, .scss, .md y .json iswc-preview/v1. Usar cuando se vaya a crear un iswc-* nuevo, refactorizar uno existente para que cumpla el contrato, o revisar un PR que añade/renombra un componente del kit."
 title: Cómo construir un componente iswc-
 tags: [iswc-base, skills]
 aliases: [build-component]
 ---
-<!-- @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main skills/build-component/SKILL.md -->
+<!-- @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main agents/skills/build-component/SKILL.md -->
 
 # Cómo construir un componente `iswc-*`
 
 Convención obligatoria para cualquier **componente nuevo** del kit o para
 **revisar uno existente**. Cubre los 10 puntos que un agente debe cumplir
 antes de abrir PR. La forma canónica del `.ts` (molde reactivo, F8) es la de
-`specs/componentes.md` S-K2; aquí va resumida en §3 y §5. Las sub-guías viven en [`references/`](references/) y se
+`agents/specs/componentes.md` S-K2; aquí va resumida en §3 y §5. Las sub-guías viven en [`references/`](references/) y se
 leen a demanda según el área que estés tocando.
 
 ## 1. Cuándo usarla
@@ -33,7 +24,7 @@ leen a demanda según el área que estés tocando.
 
 Si lo que vas a hacer es **consumir** el kit (HTML con `<iswc-button>`,
 estilos con tokens `--iswc-*`, etc.), esta skill **no** aplica: usa
-[[transversales/iswc-base/skills/iswc-base/SKILL|../iswc-base/SKILL.md]].
+[[transversales/iswc-base/agents/skills/iswc-base/SKILL|../iswc-base/SKILL.md]].
 
 ## 2. Los cuatro archivos y la anatomía del `.md`
 
@@ -496,11 +487,11 @@ Detalle: [[css-tokens|references/css-tokens.md]].
   temas. Si dudas, corre `tests/theme-contract.test.mjs` (verifica que
   los 2 temas y 3 paletas pasan el contrato).
 
-Detalle: [[transversales/iswc-base/skills/build-component/references/accessibility|references/accessibility.md]].
+Detalle: [[transversales/iswc-base/agents/skills/build-component/references/accessibility|references/accessibility.md]].
 
 ## 8. Tests (`*.test.ts` con `node:test` + `assert/strict`)
 
-Convenciones (ver [[testing|specs/testing.md]], S-T1 y S-T3):
+Convenciones (ver [[testing|agents/specs/testing.md]], S-T1 y S-T3):
 
 - Nombre: `tests/<area>.test.ts`. Patrón
   [`node:test`](https://nodejs.org/api/test.html) con
@@ -819,7 +810,7 @@ Los enlaces a guías hermanas deben usar la ruta **relativa** dentro de
 `src/components/`:
 
 ```md
-[`./button.scss`](../../src/components/actions/button.scss)
+[`./button.scss`](../../../src/components/actions/button.scss)
 [`../_shared/adopt-css.js`](../_shared/adopt-css.js)
 [[icon|../media/icon.md]]
 ```
@@ -827,7 +818,7 @@ Los enlaces a guías hermanas deben usar la ruta **relativa** dentro de
 Los enlaces a la skill del kit van con la ruta desde `skills/`:
 
 ```md
-[[transversales/iswc-base/skills/iswc-base/SKILL|Skill del kit]]
+[[transversales/iswc-base/agents/skills/iswc-base/SKILL|Skill del kit]]
 ```
 
 ### Validación
@@ -896,7 +887,7 @@ Antes de abrir PR con un componente nuevo, verifica:
       `...: PASS — <resumen>`.
 - [ ] §9 `.json` `iswc-preview/v1` con playground (`target` y `controls`), y entrada en
       `src/manifest.ts` y `src/previews/catalog.ts`.
-- [ ] Fila en `skills/iswc-base/SKILL.md` y `skills/iswc-base/catalog.md`.
+- [ ] Fila en `agents/skills/iswc-base/SKILL.md` y `agents/skills/iswc-base/catalog.md`.
 - [ ] Ninguna estructura de UI del componente o de sus consumidores queda como HTML suelto
       fuera de un shadow (todo es componente).
 - [ ] §10 `.md` hermano con frontmatter, secciones y "Reglas para LLM".
@@ -923,12 +914,12 @@ Antes de abrir PR con un componente nuevo, verifica:
   cubre el **consumo** del kit desde apps externas. Esta cubre la
   **construcción** de un componente dentro del repo.
 - Para las bases compartidas (`IswcElement`, `IswcReactive`,
-  `IswcFormControl`, `ModalBase`) ver [`specs/repo/spec.md`](../../specs/repo/spec.md),
+  `IswcFormControl`, `ModalBase`) ver [`agents/specs/repo/spec.md`](../../specs/repo/spec.md),
   sección R5.
-- Para el sistema de iconos, ver [`specs/iconos.md`](../../specs/iconos.md) (la
+- Para el sistema de iconos, ver [`agents/specs/iconos.md`](../../specs/iconos.md) (la
   pieza más frágil del kit).
 - Para los errores a evitar al modificar el repo, ver
-  [`specs/lessons.md`](../../specs/lessons.md) (PowerShell, git, CSS warnings,
+  [`agents/specs/lessons.md`](../../specs/lessons.md) (PowerShell, git, CSS warnings,
   etc.).
 
 <!-- eco:inicio -->
@@ -937,6 +928,6 @@ Antes de abrir PR con un componente nuevo, verifica:
 Que documentos hay que leer cuando el encargo es de este dominio. La lista sale de
 `scripts/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
 
-- **En este repo**: [specs/componentes.md](../../specs/componentes.md) · [specs/testing.md](../../specs/testing.md) · [specs/iconos.md](../../specs/iconos.md) · [specs/typescript/spec.md](../../specs/typescript/spec.md) · [specs/repo/spec.md](../../specs/repo/spec.md) · [specs/lessons.md](../../specs/lessons.md) · [src/components/README.md](../../src/components/README.md) · [skills/build-component/references/accessibility.md](../../skills/build-component/references/accessibility.md) · [skills/build-component/references/anatomy-section.md](../../skills/build-component/references/anatomy-section.md) · [skills/build-component/references/code-blocks.md](../../skills/build-component/references/code-blocks.md) · [skills/build-component/references/css-tokens.md](../../skills/build-component/references/css-tokens.md) · [skills/build-component/references/custom-states.md](../../skills/build-component/references/custom-states.md) · [skills/build-component/references/lifecycle.md](../../skills/build-component/references/lifecycle.md) · [skills/build-component/references/parts-slots.md](../../skills/build-component/references/parts-slots.md) · [skills/build-component/references/props-events.md](../../skills/build-component/references/props-events.md) · [skills/build-component/references/states.md](../../skills/build-component/references/states.md) · [skills/build-component/references/visual-style.md](../../skills/build-component/references/visual-style.md)
+- **En este repo**: [agents/specs/componentes.md](../../specs/componentes.md) · [agents/specs/testing.md](../../specs/testing.md) · [agents/specs/iconos.md](../../specs/iconos.md) · [agents/specs/typescript/spec.md](../../specs/typescript/spec.md) · [agents/specs/repo/spec.md](../../specs/repo/spec.md) · [agents/specs/lessons.md](../../specs/lessons.md) · [src/components/README.md](../../../src/components/README.md) · [agents/skills/build-component/references/accessibility.md](./references/accessibility.md) · [agents/skills/build-component/references/anatomy-section.md](./references/anatomy-section.md) · [agents/skills/build-component/references/code-blocks.md](./references/code-blocks.md) · [agents/skills/build-component/references/css-tokens.md](./references/css-tokens.md) · [agents/skills/build-component/references/custom-states.md](./references/custom-states.md) · [agents/skills/build-component/references/lifecycle.md](./references/lifecycle.md) · [agents/skills/build-component/references/parts-slots.md](./references/parts-slots.md) · [agents/skills/build-component/references/props-events.md](./references/props-events.md) · [agents/skills/build-component/references/states.md](./references/states.md) · [agents/skills/build-component/references/visual-style.md](./references/visual-style.md)
 - Cubre el COMO se construye un componente: la forma de la ficha, el molde reactivo y el gate.
 <!-- eco:fin -->

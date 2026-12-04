@@ -1,6 +1,6 @@
-// Bundle autocontenido de skills/iswc-foundation/tools/manifest.ts (scripts/build-online.mjs): se ejecuta online con Deno desde @main. No editar: la fuente es skills/iswc-foundation/tools/manifest.ts.
+// Bundle autocontenido de agents/skills/iswc-foundation/tools/manifest.ts (scripts/build-online.mjs): se ejecuta online con Deno desde @main. No editar: la fuente es agents/skills/iswc-foundation/tools/manifest.ts.
 
-// skills/iswc-foundation/tools/manifest.ts
+// agents/skills/iswc-foundation/tools/manifest.ts
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -23,7 +23,7 @@ for (const capa of CAPAS) {
     } catch {
     }
     if (actual !== texto) {
-      console.error(`${capa}/manifest.json desactualizado: deno run -A skills/iswc-foundation/tools/manifest.ts`);
+      console.error(`${capa}/manifest.json desactualizado: deno run -A agents/skills/iswc-foundation/tools/manifest.ts`);
       desactualizado = true;
     } else console.log(`${capa}/manifest.json al d\xEDa (${archivos.length} archivos)`);
   } else {

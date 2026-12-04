@@ -11,7 +11,7 @@ Fuente: `src/vendor-distributions/`. Publicado por `deno task build` en `dist/cd
 (mismo árbol). Los consumidores (ISS, ISW…) lo bajan con `shared/tools/vendor.ts` a partir de su
 `vendor.json` (`perfil`, y por archivo `desde` = ruta en el repo, `hacia` = su carpeta `ISU/`, `doc` = ruta de la
 doc en el repo, que la cabecera `// @doc` convierte en URL jsDelivr fijada al SHA). Pin por fecha ISO: gana el
-más reciente; ver [06-pines-y-vendor.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/skills/iswc-foundation/references/06-pines-y-vendor.md).
+más reciente; ver [06-pines-y-vendor.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/06-pines-y-vendor.md).
 
 ## Perfiles (desde 2026-10-12)
 
@@ -35,7 +35,7 @@ perfiles (`../../shared/testing/x.ts`) se reescriben a la ruta entre destinos. G
 `shared/tools/vendor.ts`, `shared/tools/pin-update.mjs`, `client/tools/download-iconify.ts` y `client/tools/render-lote.ts`
 NO se vendorizan: son CLI que corre Deno y cuyos tipos nadie importa; los consumidores los ejecutan desde `@main` con
 `--reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/`. Ver «Scripts online» en
-[06-pines-y-vendor.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/skills/iswc-foundation/references/06-pines-y-vendor.md).
+[06-pines-y-vendor.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/06-pines-y-vendor.md).
 
 ## Un solo `schemas.ts` (desde 2026-10-13)
 
@@ -80,7 +80,7 @@ Sin barriles ni re-exports (regla ISWC): cada consumidor importa del archivo de 
 | `obj.ts` | `Obj`: operaciones VIRTUALES (en memoria) sobre objetos JSON (`insert`/`insertIgnore`/`update`/`replace`/`delete`/`get`/`getValue`/`aplicar`) |
 | `ref-obj.ts` | `RefObj`: operaciones FÍSICAS: referencias `{ path, query, actions }` a otros JSON (`resolver`, `esRef`, `resolverUrl`) |
 | `obj.md` | Documentación de `Obj` | — |
-| `zod.ts` | Reexporta Zod; es la fuente del bundle único `dist/cdn/lib/zod.min.mjs` que comparten los componentes | [05-zod-y-tipos.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/skills/iswc-foundation/references/05-zod-y-tipos.md) |
+| `zod.ts` | Reexporta Zod; es la fuente del bundle único `dist/cdn/lib/zod.min.mjs` que comparten los componentes | [05-zod-y-tipos.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/05-zod-y-tipos.md) |
 
 Bundles para el navegador (no vendor): `dist/cdn/lib/obj.min.mjs` y `dist/cdn/lib/ref-obj.min.mjs` (Zod incluido) y `dist/cdn/lib/zod.min.mjs`.
 
@@ -88,21 +88,21 @@ Bundles para el navegador (no vendor): `dist/cdn/lib/obj.min.mjs` y `dist/cdn/li
 
 | Archivo | Propósito | Doc |
 | --- | --- | --- |
-| `pruebas.ts` | `definirPruebas`, `correrCarpeta`, `correrPruebas`: pruebas una por una con cooldown, timeout, nivel y reporte JSON. Incluye el modo hijo de `correrPruebas({ aislar })`: el mismo archivo con `--hijo <json>` (antes `pruebas-hijo.ts`) | [07-pruebas-y-gate.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/skills/iswc-foundation/references/07-pruebas-y-gate.md) |
-| `test-cooldown.ts` | Cooldown proporcional (x1440: 1 min → 24 h) con memoria JSON; `record()` fusiona sobre el archivo fresco (varias instancias no se pisan). Incluye la cola estándar de N trabajadores (`runQueue`, `testConcurrency`, `TEST_CONCURRENCY`; antes `test-queue.ts`) y el cooldown de 24 h de las llaves de los jueces (LLM y JEV), con el mismo `-1` manual | [07-pruebas-y-gate.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/skills/iswc-foundation/references/07-pruebas-y-gate.md) |
-| `deno-test.ts` | `deno test` por archivo con cola + cooldown (lee JUnit) | [07-pruebas-y-gate.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/skills/iswc-foundation/references/07-pruebas-y-gate.md) |
-| `proveedores-llm.ts` | Pila de proveedores LLM OpenAI-compatible en orden: lectura de llaves (con cooldown), sonda, barrido + cache, `elegirProveedorOpcional`, `normalizarJson` | [11-stagehand.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/skills/iswc-foundation/references/11-stagehand.md) |
-| `jueces.ts` | Jueces OPCIONALES de las pruebas: JEV (TypeSafe, preguntas noul/choice/score) y juez LLM sobre la pila de proveedores; nunca lanzan (`{ evaluado:false, motivo }`), `capaOpcional` avisa y sigue, `exigirJuez` salta | [12-jueces.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/skills/iswc-foundation/references/12-jueces.md) |
-| `semantica.ts` | Juez semántico DETERMINISTA: embeddings locales `multilingual-e5-base` (`@huggingface/transformers`, devDependency del consumidor; modelo solo del cache local, nunca descarga): `semanticaDisponible`, `similitud`, `coincide`, `prefiere`, `masCercana`. Sin modelo lanza con motivo claro (la prueba se salta, nunca verde por omisión) | [12-jueces.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/skills/iswc-foundation/references/12-jueces.md) |
+| `pruebas.ts` | `definirPruebas`, `correrCarpeta`, `correrPruebas`: pruebas una por una con cooldown, timeout, nivel y reporte JSON. Incluye el modo hijo de `correrPruebas({ aislar })`: el mismo archivo con `--hijo <json>` (antes `pruebas-hijo.ts`) | [07-pruebas-y-gate.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/07-pruebas-y-gate.md) |
+| `test-cooldown.ts` | Cooldown proporcional (x1440: 1 min → 24 h) con memoria JSON; `record()` fusiona sobre el archivo fresco (varias instancias no se pisan). Incluye la cola estándar de N trabajadores (`runQueue`, `testConcurrency`, `TEST_CONCURRENCY`; antes `test-queue.ts`) y el cooldown de 24 h de las llaves de los jueces (LLM y JEV), con el mismo `-1` manual | [07-pruebas-y-gate.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/07-pruebas-y-gate.md) |
+| `deno-test.ts` | `deno test` por archivo con cola + cooldown (lee JUnit) | [07-pruebas-y-gate.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/07-pruebas-y-gate.md) |
+| `proveedores-llm.ts` | Pila de proveedores LLM OpenAI-compatible en orden: lectura de llaves (con cooldown), sonda, barrido + cache, `elegirProveedorOpcional`, `normalizarJson` | [11-stagehand.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/11-stagehand.md) |
+| `jueces.ts` | Jueces OPCIONALES de las pruebas: JEV (TypeSafe, preguntas noul/choice/score) y juez LLM sobre la pila de proveedores; nunca lanzan (`{ evaluado:false, motivo }`), `capaOpcional` avisa y sigue, `exigirJuez` salta | [12-jueces.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/12-jueces.md) |
+| `semantica.ts` | Juez semántico DETERMINISTA: embeddings locales `multilingual-e5-base` (`@huggingface/transformers`, devDependency del consumidor; modelo solo del cache local, nunca descarga): `semanticaDisponible`, `similitud`, `coincide`, `prefiere`, `masCercana`. Sin modelo lanza con motivo claro (la prueba se salta, nunca verde por omisión) | [12-jueces.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/12-jueces.md) |
 
 ### `shared/tools/` — vendor, pines y sync
 
 | Archivo | Propósito | Doc |
 | --- | --- | --- |
-| `vendor.ts` | Vendor por BARRIDO: recorre el consumidor, lee la cabecera `@vendor <ISO> <repo>@main <desde>` de cada archivo (ts/js/mjs/cjs/md/css/html/json) y lo actualiza desde el checkout local (si está) o la web (main y el pin del proyecto), gana la más reciente; `vendor.json` es solo bootstrap (altas, `carpeta: true` para skills). Perfiles, poda de `schemas.ts`, reescritura de relativos y de `Skill:`, guardián de imports, `skills/README.md` del consumidor y, antes de barrer, el protocolo de pines (`pin-update.mjs --nuevo=ultimo --local=…`) | [06-pines-y-vendor.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/skills/iswc-foundation/references/06-pines-y-vendor.md) |
-| `pin-update.mjs` | Inventario y actualización de pines por SHA del consumidor; `--nuevo=ultimo --local=<ruta>`: último SHA publicado de la rama (jsDelivr), checkout local solo informativo (si no es accesible se omite y se sigue). Va junto a `vendor.ts` | [06-pines-y-vendor.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/skills/iswc-foundation/references/06-pines-y-vendor.md) |
-| `sync-entregable.ts` | Sync `_experimental` → `_entregable` con gate, bloqueados y checkpoint | [08-sync-entregable.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/skills/iswc-foundation/references/08-sync-entregable.md) |
-| `demo-compartida.ts` | Guardián de la **demo compartida** de una app (`W-DEMO-01..04`): que la demo se arme con el armazón del kit (`<iswc-doc-demo>` + galería compartida) y que su catálogo cubra todos los componentes registrados, cada uno con su playground. También es CLI (`deno run -A …/demo-compartida.ts [raiz]`) | [17-demo-compartida.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/skills/iswc-foundation/references/17-demo-compartida.md) |
+| `vendor.ts` | Vendor por BARRIDO: recorre el consumidor, lee la cabecera `@vendor <ISO> <repo>@main <desde>` de cada archivo (ts/js/mjs/cjs/md/css/html/json) y lo actualiza desde el checkout local (si está) o la web (main y el pin del proyecto), gana la más reciente; `vendor.json` es solo bootstrap (altas, `carpeta: true` para skills). Perfiles, poda de `schemas.ts`, reescritura de relativos y de `Skill:`, guardián de imports, `agents/skills/README.md` del consumidor y, antes de barrer, el protocolo de pines (`pin-update.mjs --nuevo=ultimo --local=…`) | [06-pines-y-vendor.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/06-pines-y-vendor.md) |
+| `pin-update.mjs` | Inventario y actualización de pines por SHA del consumidor; `--nuevo=ultimo --local=<ruta>`: último SHA publicado de la rama (jsDelivr), checkout local solo informativo (si no es accesible se omite y se sigue). Va junto a `vendor.ts` | [06-pines-y-vendor.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/06-pines-y-vendor.md) |
+| `sync-entregable.ts` | Sync `_experimental` → `_entregable` con gate, bloqueados y checkpoint | [08-sync-entregable.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/08-sync-entregable.md) |
+| `demo-compartida.ts` | Guardián de la **demo compartida** de una app (`W-DEMO-01..04`): que la demo se arme con el armazón del kit (`<iswc-doc-demo>` + galería compartida) y que su catálogo cubra todos los componentes registrados, cada uno con su playground. También es CLI (`deno run -A …/demo-compartida.ts [raiz]`) | [17-demo-compartida.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/17-demo-compartida.md) |
 
 ## `server/` — exclusivo de proyectos server
 
@@ -111,7 +111,7 @@ necesite (BD, colas, Azure Functions…), sin navegador.
 
 | Archivo | Qué hace | Skill |
 |---|---|---|
-| `render-shell.ts` | `renderShell(meta, { s, resolverMeta })`: HTML del SPA de una API (servido en `/`) con el loader del kit pineado, tema antes del primer pintado y SEO/OG por `?s=`; escapa los datos. El `<script>` que emite corre en el navegador del cliente, no en el server | [14-herramientas-de-test.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/skills/iswc-foundation/references/14-herramientas-de-test.md) |
+| `render-shell.ts` | `renderShell(meta, { s, resolverMeta })`: HTML del SPA de una API (servido en `/`) con el loader del kit pineado, tema antes del primer pintado y SEO/OG por `?s=`; escapa los datos. El `<script>` que emite corre en el navegador del cliente, no en el server | [14-herramientas-de-test.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/14-herramientas-de-test.md) |
 
 ## `client/` — navegador, e2e y render visual
 
@@ -119,12 +119,12 @@ Sus contratos son secciones de `shared/schemas.ts` (se importan de ahí, no de l
 
 | Archivo | Propósito | Doc |
 | --- | --- | --- |
-| `testing/stagehand.ts` | Controlador de Stagehand: generador con fallback/round-robin para `Stagehand.create`, destino por protocolo, `prepararStagehand`, `unaVezPorProceso` (usa `shared/testing/proveedores-llm.ts`) | [11-stagehand.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/skills/iswc-foundation/references/11-stagehand.md) |
+| `testing/stagehand.ts` | Controlador de Stagehand: generador con fallback/round-robin para `Stagehand.create`, destino por protocolo, `prepararStagehand`, `unaVezPorProceso` (usa `shared/testing/proveedores-llm.ts`) | [11-stagehand.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/11-stagehand.md) |
 | `tools/render-diagram.ts` | Render headless de diagramas iswc-* → SVG/PNG (Playwright lo inyecta el consumidor) | [loader.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/src/cdn/loader.md) |
 | `tools/render-lab.ts` | Lo común de los `labs/*/render.mjs`: jobs desde editables + lote | [loader.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/src/cdn/loader.md) |
 | `tools/render-lote.ts` | Lote de editables `<slug>.json` con caché por hash (`diagramas-iswc.cache.json`): `planificarLote` (puro: huella sha256 del spec resuelto + pin del kit) y `renderizarLote` (un proceso hijo por diagrama con reintentos, caché atómico por diagrama OK). CLI para el `docs:diagramas` de ISS/ISW | [loader.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/src/cdn/loader.md) |
 | `tools/static-server.ts`, `tools/hosts.ts`, `tools/sanitize-svg.ts` | Dependencias de `render-diagram` (servidor estático, hosts de diagrama, limpieza del SVG) | [loader.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/src/cdn/loader.md) |
-| `tools/download-iconify.ts` | Descarga de íconos Iconify de la app a `assets/iconify/` (sin mapa) | [10-iconos.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/skills/iswc-foundation/references/10-iconos.md) |
+| `tools/download-iconify.ts` | Descarga de íconos Iconify de la app a `assets/iconify/` (sin mapa) | [10-iconos.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/10-iconos.md) |
 
 ## Mapa de rutas (anterior → actual)
 

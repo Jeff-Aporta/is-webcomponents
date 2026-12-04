@@ -10,7 +10,7 @@ La galería (`view/demo/index.html`) es la **compartida del kit** (el shell `<is
 galería del kit): la app no pinta nav, ni layout, ni playground. Solo aporta su catálogo
 (`view/demo/manifest.json`), que el kit valida (Zod: la forma canónica completa es
 `@iswc/component-schemas`) y monta con `<iswc-preview-component>`. Lo que no valida se avisa y no se
-muestra. Contrato y ejemplo: [17-demo-compartida.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/iswc-foundation/references/17-demo-compartida.md).
+muestra. Contrato y ejemplo: [17-demo-compartida.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/iswc-foundation/references/17-demo-compartida.md).
 
 ## Forma
 

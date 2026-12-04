@@ -1,12 +1,12 @@
 /*!
  * ISWC - docs (LLM)
  * component-skill: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/layout/login-gate.md
- * kit-skill: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/iswc-base/SKILL.md
+ * kit-skill: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/iswc-base/SKILL.md
  * component: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/layout/login-gate.md
- * category: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/specs/componentes.md
- * kit: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/specs/componentes.md
+ * category: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/specs/componentes.md
+ * kit: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/specs/componentes.md
  * loader: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/cdn/loader.md
- * cdn-install: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/is-cdn-install/SKILL.md
+ * cdn-install: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/is-cdn-install/SKILL.md
  * blob: https://github.com/Jeff-Aporta/is-webcomponents/blob/main/src/components/layout/login-gate.js
  */
 import"../_chunks/chunk-H7KMBGLA.mjs";import"../_chunks/chunk-UF3D73SR.mjs";import"../_chunks/chunk-DBZLY6YU.mjs";import"../_chunks/chunk-LJF6KKGI.mjs";import"../_chunks/chunk-XU4SWZWI.mjs";import"../_chunks/chunk-GLGJEP72.mjs";import"../_chunks/chunk-45LGIOFT.mjs";import"../_chunks/chunk-TBKLZ4HH.mjs";import"../_chunks/chunk-2UG6R2ZP.mjs";import"../_chunks/chunk-IZ6TJXXQ.mjs";import"../_chunks/chunk-2KGZNGHX.mjs";import"../_chunks/chunk-NPGB6WKM.mjs";import"../_chunks/chunk-COIJKEFE.mjs";import"../_chunks/chunk-3EQ2MPD3.mjs";import"../_chunks/chunk-2GHB5Y6L.mjs";import"../_chunks/chunk-ABZ2GNMV.mjs";import"../_chunks/chunk-UD6TS64X.mjs";import"../_chunks/chunk-XLAGB6ZC.mjs";import"../_chunks/chunk-GTH5CESO.mjs";import"../_chunks/chunk-UWQ36HTN.mjs";import"../_chunks/chunk-VNNEUB5D.mjs";import{k as u,l as b}from"../_chunks/chunk-ZXHG7AE6.mjs";import"../_chunks/chunk-ZDW54QUG.mjs";import"../_chunks/chunk-5XFYD3KA.mjs";import{f as l,g as i,h as r,i as a,j as p}from"../_chunks/chunk-CMZVHIC2.mjs";var v=":host{--iswc-gate-gap: var(--iswc-space-m, .75em);display:block;box-sizing:border-box}:host *{box-sizing:border-box}[hidden]{display:none!important}#curtain{display:flex;flex-direction:column;align-items:center;gap:var(--iswc-gate-gap);padding-block:calc(var(--iswc-space-l, 1em) * 1.35)}#protected{display:block}";var f=`

@@ -1,11 +1,11 @@
-// @contexto INDICE.md · skills/iswc-foundation/SKILL.md
+// @contexto INDICE.md · agents/skills/iswc-foundation/SKILL.md
 /**
  * create-iswc-lib — crea una LIB iswc (plugin del kit) nueva con el estándar iswc-foundation.
  *
  * Se ejecuta DIRECTO desde la URL (Deno no necesita descargar ni clonar nada) o desde un checkout local:
  *   deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/ \
  *     https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/dist/cdn/skills/iswc-foundation/tools/create-iswc-lib.mjs mi-lib --prefijo=iswg --repo-lib=Jeff-Aporta/iswc-graficos
- *   deno run -A skills/iswc-foundation/tools/create-iswc-lib.ts ../mi-lib --prefijo=iswg --repo-lib=Jeff-Aporta/iswc-graficos
+ *   deno run -A agents/skills/iswc-foundation/tools/create-iswc-lib.ts ../mi-lib --prefijo=iswg --repo-lib=Jeff-Aporta/iswc-graficos
  *
  * Opciones:
  *   --prefijo=<p>      prefijo de los tags del plugin (`<p>-…`). Default: primera palabra del nombre.
@@ -95,7 +95,7 @@ async function shaPorDefecto(): Promise<string> {
   }
   if (remoto) {
     // Online desde `@main`: el último commit PUBLICADO de la rama, como lo resuelven vendor y pin-update (jsDelivr).
-    const { opciones, ultimoPublicado } = await import('../../../src/vendor-distributions/shared/tools/pin-update.mjs');
+    const { opciones, ultimoPublicado } = await import('../../../../src/vendor-distributions/shared/tools/pin-update.mjs');
     const u = await ultimoPublicado(opciones({ repo: REPO_KIT, rama: 'main' }));
     if (u.sha) return u.sha;
     throw new Error(`create-iswc-lib: no pude resolver el último commit publicado de ${REPO_KIT}@main (¿sin red?); pasa --sha=<sha40>`);
@@ -275,7 +275,7 @@ function vendorLocal(kit: string, pin: string): void {
     if (!existsSync(origen)) continue;
     const destinoSkill = join(destino, 'specs', 'iswc', 'kit', rel);
     mkdirSync(dirname(destinoSkill), { recursive: true });
-    writeFileSync(destinoSkill, `<!-- Copia de skills/iswc-base/${rel} del kit ${REPO_KIT}@${pin}. No editar: se refresca con \`deno task vendor:iswc\`. -->\n${readFileSync(origen, 'utf8')}`);
+    writeFileSync(destinoSkill, `<!-- Copia de agents/skills/iswc-base/${rel} del kit ${REPO_KIT}@${pin}. No editar: se refresca con \`deno task vendor:iswc\`. -->\n${readFileSync(origen, 'utf8')}`);
   }
   // Parciales SCSS del kit (`@use 'kit'`): los baja `deno task vendor:scss`; en local, se copian de aquí.
   const parciales: [string, string][] = [
@@ -345,6 +345,6 @@ Siguiente:
   deno task serve        → http://127.0.0.1:${MARCAS.__PUERTO__}/  (galería en la raíz)
   deno task test:all
 
-Agentes: AGENTS.md → specs/README.md → specs/iswc/ (nuevo-componente, demo-componente, nueva-vista, actualizar-pin).
+Agentes: AGENTS.md → agents/specs/README.md → specs/iswc/ (nuevo-componente, demo-componente, nueva-vista, actualizar-pin).
 Para mover dominios del núcleo a esta LIB: migrar-a-plugin (ver references/18-crear-lib.md).
 `);

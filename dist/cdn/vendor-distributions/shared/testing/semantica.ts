@@ -1,5 +1,5 @@
 // @vendor 2026-10-13T19:16:35.461Z Jeff-Aporta/is-webcomponents@main src/vendor-distributions/shared/testing/semantica.ts
-// @doc https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/skills/iswc-foundation/references/12-jueces.md
+// @doc https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/12-jueces.md
 /**
  * semantica.ts — juez semántico DETERMINISTA de las pruebas (tercera capa, antes de JEV/LLM):
  * embeddings locales con `multilingual-e5-base` (ONNX cuantizado, Xenova) vía
@@ -27,8 +27,8 @@
  * meta-descripción que nombra el tema empata con la respuesta útil.
  *
  * Perfil: shared (sin navegador). Vendor: `dist/cdn/vendor-distributions/shared/testing/semantica.ts` → carpeta `ISU/` del consumidor (`tools/vendor.ts`, pin por fecha ISO). Imports relativos que deben viajar con él: `../schemas.ts` (sección `semantica`).
- * Skill: skills/iswc-foundation/references/12-jueces.md
- * Doc: https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/skills/iswc-foundation/references/12-jueces.md
+ * Skill: agents/skills/iswc-foundation/references/12-jueces.md
+ * Doc: https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/12-jueces.md
  */
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';

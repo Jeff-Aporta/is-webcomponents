@@ -1,12 +1,12 @@
 /*!
  * ISWC - docs (LLM)
  * component-skill: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/isp/accordion-group.md
- * kit-skill: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/iswc-base/SKILL.md
+ * kit-skill: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/iswc-base/SKILL.md
  * component: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/isp/accordion-group.md
- * category: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/specs/componentes.md
- * kit: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/specs/componentes.md
+ * category: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/specs/componentes.md
+ * kit: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/specs/componentes.md
  * loader: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/cdn/loader.md
- * cdn-install: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/is-cdn-install/SKILL.md
+ * cdn-install: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/is-cdn-install/SKILL.md
  * blob: https://github.com/Jeff-Aporta/is-webcomponents/blob/main/src/components/isp/accordion-group.js
  */
 import"../_chunks/chunk-XQRPKFFP.mjs";import{h as w,k as E,l as L}from"../_chunks/chunk-ZXHG7AE6.mjs";import"../_chunks/chunk-ZDW54QUG.mjs";import"../_chunks/chunk-5XFYD3KA.mjs";import{f as m,g as s,h as l,i as g,j as o}from"../_chunks/chunk-CMZVHIC2.mjs";var b='@charset "UTF-8";:host{display:block;inline-size:100%;box-sizing:border-box;font-family:var(--iswc-sans, inherit);color:var(--iswc-text, inherit)}:host .accordion{display:flex;flex-direction:column;gap:var(--iswc-accordion-gap);overflow:hidden}:host ::slotted(iswc-details){margin:0}';(()=>{var n,i,f,v,r,c,d,u;let p=document.createElement("template");p.innerHTML=`

@@ -1,4 +1,4 @@
-// Bundle autocontenido de skills/iswc-foundation/tools/create-iswc-app.ts (scripts/build-online.mjs): se ejecuta online con Deno desde @main. No editar: la fuente es skills/iswc-foundation/tools/create-iswc-app.ts.
+// Bundle autocontenido de agents/skills/iswc-foundation/tools/create-iswc-app.ts (scripts/build-online.mjs): se ejecuta online con Deno desde @main. No editar: la fuente es agents/skills/iswc-foundation/tools/create-iswc-app.ts.
 var __defProp = Object.defineProperty;
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __esm = (fn, res) => function __init() {
@@ -425,7 +425,7 @@ var init_pin_update = __esm({
   }
 });
 
-// skills/iswc-foundation/tools/create-iswc-app.ts
+// agents/skills/iswc-foundation/tools/create-iswc-app.ts
 import { existsSync as existsSync2, mkdirSync, readdirSync as readdirSync2, readFileSync as readFileSync2, writeFileSync as writeFileSync2 } from "node:fs";
 import { basename, dirname, join as join2, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -534,5 +534,5 @@ Siguiente:
   deno task serve        \u2192 http://127.0.0.1:${MARCAS.__PUERTO__}/  (galer\xEDa: /view/demo/)
   deno task test:all
 
-Agentes: AGENTS.md \u2192 specs/README.md \u2192 specs/iswc/ (nuevo-componente, demo-componente, nueva-vista, actualizar-pin).
+Agentes: AGENTS.md \u2192 agents/specs/README.md \u2192 specs/iswc/ (nuevo-componente, demo-componente, nueva-vista, actualizar-pin).
 `);

@@ -491,9 +491,9 @@ var ZCuerpoJev = z.object({ model: z.string().optional(), answers: z.record(z.st
 var PERFILES = ["shared", "server", "client"];
 var ZPerfilVendor = z.enum(["server", "client"]);
 var ZArchivoVendor = z.object({
-  /** Ruta en el repo (p. ej. `dist/cdn/vendor-distributions/shared/lib/obj.ts` o `skills/iswc-foundation`). */
+  /** Ruta en el repo (p. ej. `dist/cdn/vendor-distributions/shared/lib/obj.ts` o `agents/skills/iswc-foundation`). */
   desde: z.string().min(1),
-  /** Ruta en el consumidor, relativa a `raiz` (p. ej. `src/sources/000 Base/ISU/obj.ts` o `skills/iswc-foundation`). */
+  /** Ruta en el consumidor, relativa a `raiz` (p. ej. `src/sources/000 Base/ISU/obj.ts` o `agents/skills/iswc-foundation`). */
   hacia: z.string().min(1),
   /** Documentación del archivo en el repo (va como `@doc` en la cabecera). */
   doc: z.string().min(1).optional(),
@@ -788,7 +788,7 @@ function fechaCopia(archivo) {
 }
 var claveKit = (ruta) => posix.normalize(ruta.replaceAll("\\", "/")).replace(RE_CODIGO, "");
 var moduloDe = (ruta) => basename(ruta.replaceAll("\\", "/")).replace(RE_CODIGO, "");
-var esSkill = (ruta) => /^skills\//.test(ruta.replaceAll("\\", "/"));
+var esSkill = (ruta) => /^(agents\/)?skills\//.test(ruta.replaceAll("\\", "/"));
 var esSchemas = (ruta) => basename(ruta.replaceAll("\\", "/")) === SCHEMAS;
 function seccionesDeSchemas(texto) {
   const secciones = /* @__PURE__ */ new Map();
@@ -828,8 +828,9 @@ function reescribirRelativos(texto, desde, destino, destinos) {
   });
 }
 function reescribirSkill(texto, destino, raiz, altas, repo, ref) {
-  return texto.replace(/^(\s*(?:\*|\/\/)\s*Skill:\s*)(skills\/\S+)/m, (_, pre, ruta) => {
-    const local = join2(raiz, ruta);
+  return texto.replace(/^(\s*(?:\*|\/\/)\s*Skill:\s*)((?:agents\/)?skills\/\S+)/m, (_, pre, ruta) => {
+    const enConsumidor = ruta.startsWith("agents/skills/") ? "skills/" + ruta.slice("agents/skills/".length) : ruta;
+    const local = join2(raiz, enConsumidor);
     if (existsSync2(local) || altas.has(ruta)) {
       let rel = relative2(dirname(destino), local).replaceAll("\\", "/");
       if (!rel.startsWith(".")) rel = `./${rel}`;

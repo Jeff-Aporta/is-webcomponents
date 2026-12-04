@@ -1,6 +1,6 @@
-// Bundle autocontenido de skills/iswc-foundation/tools/migrar-a-plugin.ts (scripts/build-online.mjs): se ejecuta online con Deno desde @main. No editar: la fuente es skills/iswc-foundation/tools/migrar-a-plugin.ts.
+// Bundle autocontenido de agents/skills/iswc-foundation/tools/migrar-a-plugin.ts (scripts/build-online.mjs): se ejecuta online con Deno desde @main. No editar: la fuente es agents/skills/iswc-foundation/tools/migrar-a-plugin.ts.
 
-// skills/iswc-foundation/tools/migrar-a-plugin.ts
+// agents/skills/iswc-foundation/tools/migrar-a-plugin.ts
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
 function parseArgs(argv) {

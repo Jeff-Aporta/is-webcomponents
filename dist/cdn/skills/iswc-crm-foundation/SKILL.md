@@ -1,13 +1,6 @@
 ---
 name: iswc-crm-foundation
-description: >-
-  Como ADAPTAR el CRM (api-crm + front-crm sobre DER) a cada TIPO DE EMPRESA (tenant):
-  catalogo de tipos de tiquete, campos, flujos, textos, paleta, modulos visibles y seed.
-  Usar al montar el CRM en una empresa nueva (restaurante, hotel, clinica, tienda), al
-  cambiar lo particular de una empresa ya montada, al dar soporte particular ("esta empresa
-  no usa tal cosa", "necesita estos estados") y al decidir si un cambio vive en la capa de
-  la empresa o sube al nucleo del producto. No es la skill del estandar de apps (esa es
-  iswc-foundation) ni la del catalogo de componentes del kit (esa es iswc-base).
+description: "Como ADAPTAR el CRM (api-crm + front-crm sobre DER) a cada TIPO DE EMPRESA (tenant): catalogo de tipos de tiquete, campos, flujos, textos, paleta, modulos visibles y seed. Usar al montar el CRM en una empresa nueva (restaurante, hotel, clinica, tienda), al cambiar lo particular de una empresa ya montada, al dar soporte particular (\"esta empresa no usa tal cosa\", \"necesita estos estados\") y al decidir si un cambio vive en la capa de la empresa o sube al nucleo del producto. No es la skill del estandar de apps (esa es iswc-foundation) ni la del catalogo de componentes del kit (esa es iswc-base)."
 title: iswc-crm-foundation — el CRM por tipo de empresa
 tags: [iswc-base, skills]
 aliases: [iswc-crm-foundation]

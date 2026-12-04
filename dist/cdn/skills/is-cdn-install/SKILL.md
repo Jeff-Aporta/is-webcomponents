@@ -1,16 +1,11 @@
 ---
 name: is-cdn-install
-description: >-
-  Instala y consume el kit ISWC solo por CDN (jsDelivr / GitHub Pages),
-  sin npm ni npx. Cubre bootstrap (is-base + palettes + .min.js), espejos, pin por
-  SHA, boot con fallback, y lectura de docs vía iswc-cdn-snippet. Usar cuando el
-  usuario pida instalar is-*, enlaces CDN, loader.min.mjs, L.load,
-  mirrors, o copiar el panel Consumo por CDN.
+description: Instala y consume el kit ISWC solo por CDN (jsDelivr / GitHub Pages), sin npm ni npx. Cubre bootstrap (is-base + palettes + .min.js), espejos, pin por SHA, boot con fallback, y lectura de docs vía iswc-cdn-snippet. Usar cuando el usuario pida instalar is-*, enlaces CDN, loader.min.mjs, L.load, mirrors, o copiar el panel Consumo por CDN.
 title: ISWC — instalación por CDN
 tags: [iswc-base, skills]
 aliases: [is-cdn-install]
 ---
-<!-- @vendor 2026-10-14T16:13:19.844Z Jeff-Aporta/is-webcomponents@main skills/is-cdn-install/SKILL.md -->
+<!-- @vendor 2026-10-14T16:13:19.844Z Jeff-Aporta/is-webcomponents@main agents/skills/is-cdn-install/SKILL.md -->
 
 # ISWC — instalación por CDN
 
@@ -19,13 +14,13 @@ aliases: [is-cdn-install]
 - **No** `npm install` / `npx` / `yarn` / `pnpm` / `bun` / bundler (`vite`, `webpack`, —) del kit (no hay canal npm; no hace falta build step para consumirlo).
 - **Un solo origen** por página: no mezclar jsDelivr + Pages en el mismo documento (rompe imports relativos).
 - En el `<head>` solo van **tema + paletas + JS**. El CSS de cada `is-*` lo carga el propio componente.
-- Si la app no puede depender de red en runtime: usar copia **local** en vez de CDN puro — ver [[transversales/iswc-base/skills/iswc-base/tools/local|/iswc-base:local]] en la skill del kit.
+- Si la app no puede depender de red en runtime: usar copia **local** en vez de CDN puro — ver [[transversales/iswc-base/agents/skills/iswc-base/tools/local|/iswc-base:local]] en la skill del kit.
 
 ## Prompt LLM y herramientas
 
-Prompt completo listo para copiar: [`../iswc-base/PROMPT.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/iswc-base/PROMPT.md).
-Herramientas tipo slash del kit: [`../iswc-base/tools/`](https://github.com/Jeff-Aporta/is-webcomponents/tree/main/skills/iswc-base/tools) —
-en particular [`/iswc-base:local`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/iswc-base/tools/local.md) para vendorizar el kit y bootear local-first.
+Prompt completo listo para copiar: [`../iswc-base/PROMPT.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/iswc-base/PROMPT.md).
+Herramientas tipo slash del kit: [`../iswc-base/tools/`](https://github.com/Jeff-Aporta/is-webcomponents/tree/main/agents/skills/iswc-base/tools) —
+en particular [`/iswc-base:local`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/iswc-base/tools/local.md) para vendorizar el kit y bootear local-first.
 
 ## Skill publicada (léela primero)
 
@@ -33,12 +28,12 @@ Los agentes instalan/siguen mejor skills desde URLs de **repo de GitHub**. Usa r
 
 | Canal | URL |
 | --- | --- |
-| GitHub (preferido) | `https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/is-cdn-install/SKILL.md` |
-| Raw (texto plano) | `https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/is-cdn-install/SKILL.md` |
+| GitHub (preferido) | `https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/is-cdn-install/SKILL.md` |
+| Raw (texto plano) | `https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/is-cdn-install/SKILL.md` |
 | CDN jsDelivr | `https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/dist/cdn/skills/is-cdn-install/SKILL.md` |
 | Pages | `https://jeff-aporta.github.io/is-webcomponents/dist/cdn/skills/is-cdn-install/SKILL.md` |
 
-Skill general del kit (reuso de tags, arquitectura, prompt, herramientas): [`iswc-base/SKILL.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/iswc-base/SKILL.md) (misma carpeta en `dist/cdn/skills/`).
+Skill general del kit (reuso de tags, arquitectura, prompt, herramientas): [`iswc-base/SKILL.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/iswc-base/SKILL.md) (misma carpeta en `dist/cdn/skills/`).
 
 ## Espejos
 
@@ -199,8 +194,8 @@ Al instalar en otra app, **copia los mismos URLs** que muestra el panel (no inve
 
 ## Docs API (después del bootstrap)
 
-1. índice: `specs/componentes.md`
-2. Categoría: `specs/componentes.md`
+1. índice: `agents/specs/componentes.md`
+2. Categoría: `agents/specs/componentes.md`
 3. Módulo: `src/components/<carpeta>/<modulo>.md`
 
 Base raw: `https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/`
@@ -227,9 +222,9 @@ No inventar props/eventos que no están en el MD.
 
 ## Más detalle
 
-- Prompt LLM completo: [`../iswc-base/PROMPT.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/iswc-base/PROMPT.md)
-- Herramientas `/iswc-base:build|migrate|local|runtime`: [`../iswc-base/tools/`](https://github.com/Jeff-Aporta/is-webcomponents/tree/main/skills/iswc-base/tools) (runtime = loader, IswcUi, MD, cache)
-- Espejos y resolución de ref: [[transversales/iswc-base/skills/is-cdn-install/reference|reference.md]]
+- Prompt LLM completo: [`../iswc-base/PROMPT.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/iswc-base/PROMPT.md)
+- Herramientas `/iswc-base:build|migrate|local|runtime`: [`../iswc-base/tools/`](https://github.com/Jeff-Aporta/is-webcomponents/tree/main/agents/skills/iswc-base/tools) (runtime = loader, IswcUi, MD, cache)
+- Espejos y resolución de ref: [[transversales/iswc-base/agents/skills/is-cdn-install/reference|reference.md]]
 - Skill de reuso de tags: `../iswc-base/SKILL.md`
 
 ## App Deno con build propio: el conversor del kit
@@ -238,7 +233,7 @@ Si la app tiene componentes propios en TypeScript (estándar `iswc-foundation`),
 (import map, `modulepreload`, hojas base, loader y registrador) no se escribe a mano: lo escribe `construirApp`, que la
 app ejecuta desde el pin (`https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@<sha40>/dist/cdn/build/construir-app.ts`)
 entre las marcas `<!-- iswc:precarga:inicio -->` y `<!-- iswc:precarga:fin -->`. Guía:
-[02-deno-y-build.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/iswc-foundation/references/02-deno-y-build.md).
+[02-deno-y-build.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/iswc-foundation/references/02-deno-y-build.md).
 
 ## Scripts online (Deno, siempre `@main` con `--reload`)
 
@@ -250,8 +245,8 @@ es obligatorio (Deno cachea los módulos remotos para siempre). Nunca una ruta l
 comandos: el pin del proyecto gobierna lo vendorizado, no los scripts.
 
 Para una app que consume el kit por CDN los scripts que toca correr son `vendor.ts` y `pin-update.mjs` (ver
-`skills/iswc-server/SKILL.md` y [06-pines-y-vendor.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/iswc-foundation/references/06-pines-y-vendor.md))
-y `download-iconify.ts` desde `assets/dl.js` (ver [10-iconos.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/iswc-foundation/references/10-iconos.md)):
+`agents/skills/iswc-server/SKILL.md` y [06-pines-y-vendor.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/iswc-foundation/references/06-pines-y-vendor.md))
+y `download-iconify.ts` desde `assets/dl.js` (ver [10-iconos.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/iswc-foundation/references/10-iconos.md)):
 
 ```bash
 deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/ https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/dist/cdn/vendor-distributions/shared/tools/vendor.mjs scripts/vendor/vendor.json
@@ -265,6 +260,6 @@ deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcompone
 Que documentos hay que leer cuando el encargo es de este dominio. La lista sale de
 `scripts/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
 
-- **En este repo**: [specs/cdn.md](../../specs/cdn.md) · [src/cdn/loader.md](../../src/cdn/loader.md) · [src/cdn/README.md](../../src/cdn/README.md) · [src/cdn/build/README.md](../../src/cdn/build/README.md) · [skills/is-cdn-install/reference.md](../../skills/is-cdn-install/reference.md) · [skills/iswc-foundation/references/06-pines-y-vendor.md](../../skills/iswc-foundation/references/06-pines-y-vendor.md) · [skills/iswc-foundation/references/02-deno-y-build.md](../../skills/iswc-foundation/references/02-deno-y-build.md)
+- **En este repo**: [agents/specs/cdn.md](../../specs/cdn.md) · [src/cdn/loader.md](../../../src/cdn/loader.md) · [src/cdn/README.md](../../../src/cdn/README.md) · [src/cdn/build/README.md](../../../src/cdn/build/README.md) · [agents/skills/is-cdn-install/reference.md](./reference.md) · [agents/skills/iswc-foundation/references/06-pines-y-vendor.md](../iswc-foundation/references/06-pines-y-vendor.md) · [agents/skills/iswc-foundation/references/02-deno-y-build.md](../iswc-foundation/references/02-deno-y-build.md)
 - Cubre la distribucion por CDN (jsDelivr / GitHub Pages), el pin por SHA y el bootstrap.
 <!-- eco:fin -->

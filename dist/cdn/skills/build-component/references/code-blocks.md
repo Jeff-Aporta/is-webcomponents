@@ -4,7 +4,7 @@ tags: [iswc-base, skills]
 aliases: [code-blocks]
 ---
 
-<!-- @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main skills/document-component/references/code-blocks.md -->
+<!-- @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main agents/skills/document-component/references/code-blocks.md -->
 # Bloques de código en las fichas ISWC
 
 Los bloques de código son la **única** fuente de verdad operativa de

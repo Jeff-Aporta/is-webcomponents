@@ -1,12 +1,12 @@
 /*!
  * ISWC - docs (LLM)
  * component-skill: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/feedback/progress-bar.md
- * kit-skill: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/iswc-base/SKILL.md
+ * kit-skill: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/iswc-base/SKILL.md
  * component: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/feedback/progress-bar.md
- * category: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/specs/componentes.md
- * kit: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/specs/componentes.md
+ * category: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/specs/componentes.md
+ * kit: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/specs/componentes.md
  * loader: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/cdn/loader.md
- * cdn-install: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/is-cdn-install/SKILL.md
+ * cdn-install: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/is-cdn-install/SKILL.md
  * blob: https://github.com/Jeff-Aporta/is-webcomponents/blob/main/src/components/feedback/progress-bar.js
  */
 import{e as f}from"../_chunks/chunk-XLAGB6ZC.mjs";import{a as p}from"../_chunks/chunk-GTH5CESO.mjs";import{l as w}from"../_chunks/chunk-ZXHG7AE6.mjs";import"../_chunks/chunk-ZDW54QUG.mjs";import{i as v}from"../_chunks/chunk-5XFYD3KA.mjs";import{f as d,g as e,h as l,i as h,j as u}from"../_chunks/chunk-CMZVHIC2.mjs";var A='@charset "UTF-8";:host{--iswc-progress-bar-track-height: .5em;--iswc-progress-bar-track-color: var(--iswc-control-bg);--iswc-progress-bar-color: var(--iswc-color-brand);display:block;width:100%;font-family:var(--iswc-font-family);font-size:inherit}:host .track{position:relative;width:100%;height:var(--iswc-progress-bar-track-height);background:var(--iswc-progress-bar-track-color);border-radius:999em;overflow:hidden}:host .track .indicator{height:100%;background:var(--iswc-progress-bar-color);border-radius:inherit;transition:width .2s ease;min-width:0}:host .track .indicator.iswc-indeterminate{width:40%!important;animation:indeterminate 1.2s ease-in-out infinite}@media (prefers-reduced-motion: reduce){:host .track .indicator.iswc-indeterminate{animation-duration:3.6s}}:host .label{display:block;margin-top:.35em;color:var(--iswc-text-soft);font-size:.85em}:host .label[hidden]{display:none}:host([color=info]){--iswc-progress-bar-color: var(--iswc-color-info)}:host([color=success]){--iswc-progress-bar-color: var(--iswc-color-success)}:host([color=warning]){--iswc-progress-bar-color: var(--iswc-color-warning)}:host([color=danger]){--iswc-progress-bar-color: var(--iswc-color-danger)}@keyframes indeterminate{0%{transform:translate(-100%)}to{transform:translate(350%)}}';(()=>{var r,s,n,a,m;p("es",{estadoCargando:"Cargando"});let b=document.createElement("template");b.innerHTML=`

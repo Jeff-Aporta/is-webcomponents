@@ -21,7 +21,7 @@
  *   const r = await renderizarLote({ carpeta, salidaSvg, salidaPng, kit });        // hijos + caché
  *
  * Perfil: client. Vendor: NO se vendoriza (CLI online, Jeff 2026-10-13): el bundle `deno run -A --no-check --sloppy-imports --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/ https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/dist/cdn/vendor-distributions/client/tools/render-lote.mjs --kit=<checkout> …`; también importable por esa URL (`renderizarLote`). Antes: `dist/cdn/vendor-distributions/client/tools/render-lote.ts` → `ISU/`. Imports relativos que deben viajar con él: `./render-diagram.js` (y lo que este trae: `../../shared/lib/ref-obj.ts` + `obj.ts`, `./hosts.js`, `./sanitize-svg.js`, `./static-server.js`; vendor.ts reescribe las rutas al aplanar), `../../shared/schemas.ts` (secciones `render-lote`, `render-diagram`).
- * Skill: skills/iswc-diagramas-enriquecidos/SKILL.md
+ * Skill: agents/skills/iswc-diagramas-enriquecidos/SKILL.md
  * Doc: https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/src/cdn/loader.md
  */
 import { spawnSync } from 'node:child_process';

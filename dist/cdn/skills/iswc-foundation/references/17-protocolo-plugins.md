@@ -23,7 +23,7 @@ usa la de la fila «respaldo»; si tampoco existe, PARA y repórtalo (no invente
 | iswc-base (núcleo) | `<raiz-local>\transversales\iswc-base` | `/root/work/transversales/iswc-base` |
 | iswc-diagrams (ejemplo de plugin ya hecho) | `<raiz-local>\transversales\iswc-diagrams` | `/root/work/transversales/iswc-diagrams` |
 | Carpeta de un plugin nuevo `<repo>` | `<raiz-local>\transversales\<repo>` | `/root/work/transversales/<repo>` |
-| Este protocolo | `<raiz-local>\transversales\iswc-base\skills\iswc-foundation\references\17-protocolo-plugins.md` | `/root/work/transversales/iswc-base/skills/iswc-foundation/references/17-protocolo-plugins.md` |
+| Este protocolo | `<raiz-local>\transversales\iswc-base\skills\iswc-foundation\references\17-protocolo-plugins.md` | `/root/work/transversales/iswc-base/agents/skills/iswc-foundation/references/17-protocolo-plugins.md` |
 | Skill del perfil (`iswc-migrar-plugin`) | `<raiz-local>\dsh-perfil-iswc\perfiles\dsh-iswc\skills\iswc-migrar-plugin\SKILL.md` | `/root/.dsh/profiles/dsh-iswc/skills/iswc-migrar-plugin/SKILL.md` |
 | Respaldo del protocolo y la skill | `~/.dsh/profiles/dsh-iswc/skills/iswc-migrar-plugin/` | el texto completo va DENTRO del encargo (búscalo ahí) |
 
@@ -47,7 +47,7 @@ commitear, NO los toques: crea un worktree desde `origin/main` y trabaja ahí.
 En el piloto, el agente marcó los 8 pasos como «hecha» sin cumplirlos (no borró del núcleo, dejó 9 imports rotos, no
 publicó el repo y pineó «main»). Desde entonces **ningún paso se marca hecho por criterio propio**:
 
-1. Al terminar cada paso N corre el verificador. **El canónico vive en el kit**: `skills/iswc-migrar-plugin/verificar-plugins.mjs`
+1. Al terminar cada paso N corre el verificador. **El canónico vive en el kit**: `agents/skills/iswc-migrar-plugin/verificar-plugins.mjs`
    (se publica en `dist/cdn/skills/iswc-migrar-plugin/`); la copia de la skill del perfil debe ser ese mismo fichero:
    `node <ruta de la skill>/verificar-plugins.mjs --paso N --base <iswc-base> --plugin <carpeta del plugin> --repo <repo> --dominios <a,b> [--excluir media/icon,media/icons]`
    - **La skill del perfil puede NO existir.** El instalador del perfil (`dsh-homogenize/install.sh`) borra la carpeta de
@@ -219,11 +219,11 @@ El script es idempotente: correrlo dos veces no rompe nada.
    (sus ficheros no están en el kit: el schema lo prohibe). Lo hace el script con `--sha-plugin`.
 3. `manifest.js` (el de la raíz) y `src/previews/catalog.ts`: quitar las entradas de los componentes movidos
    (el kit ya no los publica).
-4. `skills/iswc-base/SKILL.md` (bloque `<!-- catalogo:inicio -->`) y `skills/iswc-base/catalog.md`: la fila de
+4. `agents/skills/iswc-base/SKILL.md` (bloque `<!-- catalogo:inicio -->`) y `agents/skills/iswc-base/catalog.md`: la fila de
    cada componente movido pasa a enlazar **su `.md` en el repo del plugin**
    (`https://github.com/<repo>/blob/main/<ruta>.md`). El generador (`scripts/sondas/sync-skill-catalog.mjs`)
    **conserva** esas filas (no puede saber el nombre del fichero dentro del plugin).
-5. `specs/componentes.md`: la sección del dominio dice que ya no vive en el kit.
+5. `agents/specs/componentes.md`: la sección del dominio dice que ya no vive en el kit.
 6. **Los tests de los componentes movidos se BORRAN del kit** (prueban algo que ya no está) y la LIB siembra los
    suyos mínimos (los cuatro archivos, la ficha y su línea en la galería). Los guardianes del kit que miran
    «los componentes del kit» (umbrales de cantidad, catálogos, smoke de un componente) se adaptan.
@@ -287,7 +287,7 @@ En `iswc-base` (lo hace `migrar-a-plugin` con `--sha-plugin <sha40>`, o a mano s
    (`plugin: { repo: 'Jeff-Aporta/<repo>', url: 'https://github.com/Jeff-Aporta/<repo>' }`; el schema lo acepta en
    `src/manifest.schemas.ts`). El presentador de demos muestra la insignia «Plugin» y lleva a su repo: la ficha de un
    componente de plugin no está en el kit (vive en el plugin), así que el kit no finge una vista.
-3. `INDICE.md` y `skills/iswc-base/catalog.md`: los componentes movidos se marcan «plugin `<repo>`» con enlace a su
+3. `INDICE.md` y `agents/skills/iswc-base/catalog.md`: los componentes movidos se marcan «plugin `<repo>`» con enlace a su
    `.md` en el repo del plugin.
 Verificación: en la demo de iswc-base, un componente movido (p. ej. `iswc-bar-chart`) carga y funciona; `deno task test:all`
 de iswc-base en verde.

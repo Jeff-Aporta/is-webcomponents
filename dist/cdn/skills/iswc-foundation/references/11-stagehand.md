@@ -4,7 +4,7 @@ tags: [iswc-base, skills]
 aliases: [stagehand]
 ---
 
-<!-- @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main skills/iswc-foundation/references/11-stagehand.md -->
+<!-- @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/references/11-stagehand.md -->
 # 11 — Stagehand compartido: proveedores LLM, generador con fallback y destino por protocolo
 
 Guía para agentes que escriben o corren e2e de UI en un front del kit (ISW, ISS y los que vengan).
@@ -29,7 +29,7 @@ El consumidor declara `"perfil": "client"`. `stagehand.ts` importa `../../shared
 `vendor.ts` reescribe esas rutas a `./…`. `stagehand.ts` reexporta la pila de proveedores (`leerProveedoresDeArchivo`,
 `elegirProveedor`, `elegirProveedorOpcional`, `evaluarSondaLlm`…); quien solo necesita la pila (sin generador ni
 destino) importa `proveedores-llm.ts` directamente y no vendoriza `stagehand.ts`.
-`doc` de todos en `vendor.json`: `skills/iswc-foundation/references/11-stagehand.md`. Necesita el `zod`
+`doc` de todos en `vendor.json`: `agents/skills/iswc-foundation/references/11-stagehand.md`. Necesita el `zod`
 del consumidor (como `obj.ts`).
 
 ## 1. Keys: array de proveedores FUERA del repo

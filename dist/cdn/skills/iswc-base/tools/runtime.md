@@ -4,14 +4,14 @@ tags: [iswc-base, skills]
 aliases: [runtime]
 ---
 
-<!-- @vendor 2026-10-14T16:13:19.844Z Jeff-Aporta/is-webcomponents@main skills/iswc-base/tools/runtime.md -->
+<!-- @vendor 2026-10-14T16:13:19.844Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-base/tools/runtime.md -->
 # `/iswc-base:runtime` — APIs sin custom element
 
 Herramientas del kit que **no** son tags `iswc-*`. Los agentes deben conocerlas
 igual que el catálogo de componentes: no reinventar loader, hydrate MD, caché ni `IswcUi`.
 
-Índice compacto (siempre en la skill): sección **Módulos API** de [[transversales/iswc-base/skills/iswc-base/SKILL|../SKILL.md]].  
-Inventario: [[transversales/iswc-base/skills/iswc-base/catalog|../catalog.md]] § Módulos API.
+Índice compacto (siempre en la skill): sección **Módulos API** de [[transversales/iswc-base/agents/skills/iswc-base/SKILL|../SKILL.md]].  
+Inventario: [[transversales/iswc-base/agents/skills/iswc-base/catalog|../catalog.md]] § Módulos API.
 
 ---
 
@@ -53,7 +53,7 @@ Guía: [`helpers/ui.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcom
 | `css` / `el` / `raw` / `esc` | Prototipos / DOM |
 | `crearComponente` / `jsonScript` / `fecha` / `rec` | Fábrica y utils |
 
-**No** sustituye tags del kit. Patrón dominio externo: `tk-*` + `.css` hermano + `adoptCss`. Componentes del propio kit: molde `IswcElement` (`static tag/css/observed/deps` + `define(Clase)`, ver `specs/componentes.md`).
+**No** sustituye tags del kit. Patrón dominio externo: `tk-*` + `.css` hermano + `adoptCss`. Componentes del propio kit: molde `IswcElement` (`static tag/css/observed/deps` + `define(Clase)`, ver `agents/specs/componentes.md`).
 
 ---
 
@@ -119,7 +119,7 @@ initUrlCorta({ server: 'https://api.miapp.com/api' });   // o <html data-url-ser
 
 Tu server debe permitir la consulta desde el origen de la app (CORS) o estar en el mismo origen.
 Si la app carga el kit por el loader, `<iswc-empty-state>` se pide solo; si no, llévalo en su
-HTML. Spec: [`specs/urls-cortas/spec.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/specs/urls-cortas/spec.md).
+HTML. Spec: [`agents/specs/urls-cortas/spec.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/specs/urls-cortas/spec.md).
 
 ---
 

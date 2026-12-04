@@ -4,7 +4,7 @@ tags: [iswc-base, skills]
 aliases: [triaje-refactor]
 ---
 
-<!-- @vendor 2026-12-02T22:55:00.000Z Jeff-Aporta/is-webcomponents@main skills/iswc-foundation/TRIAJE-REFACTOR.md -->
+<!-- @vendor 2026-12-02T22:55:00.000Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/TRIAJE-REFACTOR.md -->
 # Triaje de refactor — el paso 0 (obligatorio)
 
 > Para quién: el agente dsh al que `deno task test:all --trigger` lanza cuando el gate sale rojo.
@@ -15,7 +15,7 @@ aliases: [triaje-refactor]
 
 | Dónde | Ruta |
 | --- | --- |
-| En el kit (`iswc-base`) | `skills/iswc-foundation/TRIAJE-REFACTOR.md` |
+| En el kit (`iswc-base`) | `agents/skills/iswc-foundation/TRIAJE-REFACTOR.md` |
 | En una app creada con `create-iswc-app` | `specs/TRIAJE-REFACTOR.md` (lo deja la propia app; es este mismo texto) |
 
 `dsh-trigger` lo busca en este orden y antepone el primero que encuentre:
@@ -57,7 +57,7 @@ Corregir **el código o el test**, según el caso, **sin bajar la cobertura**. N
 
 Para que el agente y las pruebas decidan igual, el umbral vive en una función pura:
 
-`skills/iswc-foundation/templates/scripts/gate/triaje-refactor.ts` (en la app: `scripts/gate/triaje-refactor.ts`)
+`agents/skills/iswc-foundation/templates/scripts/gate/triaje-refactor.ts` (en la app: `scripts/gate/triaje-refactor.ts`)
 
 ```ts
 export const UMBRAL_PROPORCION_ROJOS = 0.4;  // más del 40 %

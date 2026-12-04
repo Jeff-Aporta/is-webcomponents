@@ -6,7 +6,7 @@
  * al exportar docs el fondo DEBE quedar en el markup (no solo CSS var).
  *
  * Perfil: client. Vendor: `dist/cdn/vendor-distributions/client/tools/sanitize-svg.ts` → carpeta `ISU/` del consumidor (`tools/vendor.ts`, pin por fecha ISO). Sin imports relativos.
- * Skill: skills/iswc-diagramas-enriquecidos/SKILL.md
+ * Skill: agents/skills/iswc-diagramas-enriquecidos/SKILL.md
  * Doc: https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/src/cdn/loader.md
  */
 export function sanitizeSvgRoot(svgOuter: string): {

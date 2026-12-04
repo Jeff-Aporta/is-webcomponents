@@ -7,7 +7,7 @@ aliases: [README, readme]
 # skills — las skills del kit
 
 Las skills son lo que un agente lee para saber como usar el kit. La principal es
-`skills/iswc-base/SKILL.md`; las demas cubren un caso concreto:
+`agents/skills/iswc-base/SKILL.md`; las demas cubren un caso concreto:
 
 | Skill | Cuando usarla |
 |---|---|
@@ -27,8 +27,8 @@ Estas carpetas ya no son skills: su contenido vive en otra skill. Se conservan c
 
 | Alias | Vive en |
 |---|---|
-| `document-component` | [[transversales/iswc-base/skills/build-component/SKILL|build-component]], seccion «11. Documentar el componente» |
-| `iswc-server-api-docs` | [[transversales/iswc-base/skills/iswc-server/SKILL|iswc-server]], seccion «La pagina de la API» |
+| `document-component` | [[transversales/iswc-base/agents/skills/build-component/SKILL|build-component]], seccion «11. Documentar el componente» |
+| `iswc-server-api-docs` | [[transversales/iswc-base/agents/skills/iswc-server/SKILL|iswc-server]], seccion «La pagina de la API» |
 
 ## Reglas
 
@@ -42,7 +42,7 @@ Estas carpetas ya no son skills: su contenido vive en otra skill. Se conservan c
 ## Los md que cubre cada skill
 
 Cada skill dice que md cubre en su propio `SKILL.md` (bloque «Los md que cubre esta skill»).
-El mapa completo del ecosistema esta en [INDICE.md](../INDICE.md) y su fuente de verdad es
+El mapa completo del ecosistema esta en [INDICE.md](../../INDICE.md) y su fuente de verdad es
 `scripts/ecosistema.json`.
 
 | Skill | Que cubre | Md que cubre |

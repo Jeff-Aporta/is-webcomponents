@@ -1,4 +1,4 @@
-// Bundle autocontenido de skills/iswc-foundation/tools/create-iswc-lib.ts (scripts/build-online.mjs): se ejecuta online con Deno desde @main. No editar: la fuente es skills/iswc-foundation/tools/create-iswc-lib.ts.
+// Bundle autocontenido de agents/skills/iswc-foundation/tools/create-iswc-lib.ts (scripts/build-online.mjs): se ejecuta online con Deno desde @main. No editar: la fuente es agents/skills/iswc-foundation/tools/create-iswc-lib.ts.
 var __defProp = Object.defineProperty;
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __esm = (fn, res) => function __init() {
@@ -425,7 +425,7 @@ var init_pin_update = __esm({
   }
 });
 
-// skills/iswc-foundation/tools/create-iswc-lib.ts
+// agents/skills/iswc-foundation/tools/create-iswc-lib.ts
 import { existsSync as existsSync2, mkdirSync, readdirSync as readdirSync2, readFileSync as readFileSync2, symlinkSync, writeFileSync as writeFileSync2 } from "node:fs";
 import { basename, dirname, join as join2, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -621,7 +621,7 @@ ${aplanar(rel, texto)}`);
     if (!existsSync2(origen)) continue;
     const destinoSkill = join2(destino, "specs", "iswc", "kit", rel);
     mkdirSync(dirname(destinoSkill), { recursive: true });
-    writeFileSync2(destinoSkill, `<!-- Copia de skills/iswc-base/${rel} del kit ${REPO_KIT}@${pin}. No editar: se refresca con \`deno task vendor:iswc\`. -->
+    writeFileSync2(destinoSkill, `<!-- Copia de agents/skills/iswc-base/${rel} del kit ${REPO_KIT}@${pin}. No editar: se refresca con \`deno task vendor:iswc\`. -->
 ${readFileSync2(origen, "utf8")}`);
   }
   const parciales = [
@@ -681,6 +681,6 @@ Siguiente:
   deno task serve        \u2192 http://127.0.0.1:${MARCAS.__PUERTO__}/  (galer\xEDa en la ra\xEDz)
   deno task test:all
 
-Agentes: AGENTS.md \u2192 specs/README.md \u2192 specs/iswc/ (nuevo-componente, demo-componente, nueva-vista, actualizar-pin).
+Agentes: AGENTS.md \u2192 agents/specs/README.md \u2192 specs/iswc/ (nuevo-componente, demo-componente, nueva-vista, actualizar-pin).
 Para mover dominios del n\xFAcleo a esta LIB: migrar-a-plugin (ver references/18-crear-lib.md).
 `);

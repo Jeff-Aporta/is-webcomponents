@@ -1,12 +1,12 @@
 /*!
  * ISWC - docs (LLM)
  * component-skill: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/isp/loading-overlay.md
- * kit-skill: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/iswc-base/SKILL.md
+ * kit-skill: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/iswc-base/SKILL.md
  * component: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/isp/loading-overlay.md
- * category: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/specs/componentes.md
- * kit: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/specs/componentes.md
+ * category: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/specs/componentes.md
+ * kit: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/specs/componentes.md
  * loader: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/cdn/loader.md
- * cdn-install: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/is-cdn-install/SKILL.md
+ * cdn-install: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/is-cdn-install/SKILL.md
  * blob: https://github.com/Jeff-Aporta/is-webcomponents/blob/main/src/components/isp/loading-overlay.js
  */
 import{b as E,e as x}from"../_chunks/chunk-GTH5CESO.mjs";import{h as f,k,l as y}from"../_chunks/chunk-ZXHG7AE6.mjs";import"../_chunks/chunk-ZDW54QUG.mjs";import"../_chunks/chunk-5XFYD3KA.mjs";import{f as u,g as t,h as n,i as a,j as c}from"../_chunks/chunk-CMZVHIC2.mjs";var L='@charset "UTF-8";@property --iswc-loading-backdrop{syntax: "<color>"; inherits: true; initial-value: rgba(0,0,0,.72);}:host{--iswc-loading-backdrop: color-mix(in srgb, var(--iswc-bg) 72%, transparent);--iswc-loading-indicator: var(--iswc-accent, var(--iswc-color-brand));display:contents;font-family:var(--iswc-sans, inherit)}:host .backdrop{position:fixed;inset:0;z-index:var(--iswc-z-overlay);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1em;background:var(--iswc-loading-backdrop);backdrop-filter:blur(.125em);user-select:none;-webkit-user-select:none;cursor:progress}:host .backdrop[hidden]{display:none}:host .panel{display:flex;flex-direction:column;align-items:center;gap:.75em;max-inline-size:min(80vw,28em);text-align:center}:host .indicator{font-size:3em;line-height:1;color:var(--iswc-loading-indicator)}:host .message{margin:0;font-size:1em;color:var(--iswc-text, inherit)}:host .message[hidden]{display:none}@media (prefers-reduced-motion: reduce){:host{--iswc-loading-backdrop: var(--iswc-bg)}}';(()=>{var d,p,g,r,i,s,T,w,l,M,v;let b=document.createElement("template");b.innerHTML=`

@@ -1,12 +1,12 @@
 /*!
  * ISWC - docs (LLM)
  * component-skill: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/layout/md-docs-vault.md
- * kit-skill: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/iswc-base/SKILL.md
+ * kit-skill: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/iswc-base/SKILL.md
  * component: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/layout/md-docs-vault.md
- * category: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/specs/componentes.md
- * kit: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/specs/componentes.md
+ * category: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/specs/componentes.md
+ * kit: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/specs/componentes.md
  * loader: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/cdn/loader.md
- * cdn-install: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/is-cdn-install/SKILL.md
+ * cdn-install: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/is-cdn-install/SKILL.md
  * blob: https://github.com/Jeff-Aporta/is-webcomponents/blob/main/src/components/layout/md-docs-vault.js
  */
 import"../_chunks/chunk-L44YLDY6.mjs";import{d as B}from"../_chunks/chunk-4CXCR25Z.mjs";import"../_chunks/chunk-FN2EXEE5.mjs";import"../_chunks/chunk-D2DMXTN7.mjs";import"../_chunks/chunk-5LKJ5TQZ.mjs";import"../_chunks/chunk-SHRKVYKR.mjs";import"../_chunks/chunk-UF3D73SR.mjs";import"../_chunks/chunk-DBZLY6YU.mjs";import"../_chunks/chunk-YV3ZWX7N.mjs";import"../_chunks/chunk-RO6D46HM.mjs";import"../_chunks/chunk-O64EJWQN.mjs";import"../_chunks/chunk-2VOJBMTS.mjs";import"../_chunks/chunk-RHWT5CF7.mjs";import"../_chunks/chunk-P6XCOQUR.mjs";import"../_chunks/chunk-7IBSWVMF.mjs";import"../_chunks/chunk-COIJKEFE.mjs";import"../_chunks/chunk-6BXY7CGL.mjs";import"../_chunks/chunk-2GHB5Y6L.mjs";import"../_chunks/chunk-XLAGB6ZC.mjs";import"../_chunks/chunk-GTH5CESO.mjs";import"../_chunks/chunk-UWQ36HTN.mjs";import"../_chunks/chunk-VNNEUB5D.mjs";import{k as O,l as K}from"../_chunks/chunk-ZXHG7AE6.mjs";import"../_chunks/chunk-ZDW54QUG.mjs";import"../_chunks/chunk-5XFYD3KA.mjs";import{f as R,g as i,h as E,i as x,j as u}from"../_chunks/chunk-CMZVHIC2.mjs";var W=":host{display:block;position:relative;height:100%;min-height:0;color:var(--iswc-text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.65}*{box-sizing:border-box}.indice{display:block;min-height:100%}iswc-dialog.info-hoja{--width: min(35em, 92vw)}iswc-doc-layout{height:100%}.hoja{max-width:none;margin:0;padding:clamp(.903em,2vw,1.806em) clamp(.903em,2.2vw,2.064em) 3.612em}iswc-md-render{display:block}.pager{margin-top:3.612em;padding-top:1.419em;border-top:1px solid var(--iswc-border)}.cargando{color:var(--iswc-text-dim);padding:2em 0;display:flex;gap:.625em;align-items:center;margin:0}@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}";var st=`

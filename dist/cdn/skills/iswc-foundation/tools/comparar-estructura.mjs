@@ -1,6 +1,6 @@
-// Bundle autocontenido de skills/iswc-foundation/tools/comparar-estructura.ts (scripts/build-online.mjs): se ejecuta online con Deno desde @main. No editar: la fuente es skills/iswc-foundation/tools/comparar-estructura.ts.
+// Bundle autocontenido de agents/skills/iswc-foundation/tools/comparar-estructura.ts (scripts/build-online.mjs): se ejecuta online con Deno desde @main. No editar: la fuente es agents/skills/iswc-foundation/tools/comparar-estructura.ts.
 
-// skills/iswc-foundation/tools/comparar-estructura.ts
+// agents/skills/iswc-foundation/tools/comparar-estructura.ts
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 function parseArgs(argv) {

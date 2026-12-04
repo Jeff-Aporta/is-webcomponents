@@ -20,7 +20,7 @@ catalogo y obedecerlo.
 
 **(PENDIENTE)** hoy el unico nivel que ya existe en codigo es la entidad `tks` de DER; leer el
 catalogo de `jdata` y pintar el tablero en el front esta pendiente (ver la tabla de pendientes de la
-[[transversales/iswc-base/skills/iswc-crm-foundation/SKILL|SKILL.md]]). El objeto de abajo es el contrato que se
+[[transversales/iswc-base/agents/skills/iswc-crm-foundation/SKILL|SKILL.md]]). El objeto de abajo es el contrato que se
 implementa, no una funcionalidad terminada.
 
 Orden de preferencia al montar una empresa:

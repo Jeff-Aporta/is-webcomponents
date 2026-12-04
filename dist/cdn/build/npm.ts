@@ -2,7 +2,7 @@
 /**
  * npm.ts — el `package.json` del kit, generado por el build (plan D9, fase F6). Preparado, NO publicado.
  *
- *   versionProvisional(fecha, sha)   `0.0.0-<yyyymmdd>.<sha7>` hasta que haya semver (specs/cdn.md §npm).
+ *   versionProvisional(fecha, sha)   `0.0.0-<yyyymmdd>.<sha7>` hasta que haya semver (agents/specs/cdn.md §npm).
  *   exportsNpm(exports)              `exports.json` + `./<carpeta>/*.min.mjs|.min.css`, CSS base y JSON publicados.
  *   sideEffectsNpm(tags)             módulos que registran custom elements (cada tag y el loader) y el CSS.
  *   packageJson(opts)                el objeto completo, listo para `JSON.stringify`.

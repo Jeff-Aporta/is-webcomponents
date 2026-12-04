@@ -1,24 +1,24 @@
-// @vendor 2026-10-13T21:35:30.252Z Jeff-Aporta/is-webcomponents@main skills/iswc-foundation/tools/probar-foundation.ts
-// @contexto INDICE.md · skills/iswc-foundation/SKILL.md
+// @vendor 2026-10-13T21:35:30.252Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/tools/probar-foundation.ts
+// @contexto INDICE.md · agents/skills/iswc-foundation/SKILL.md
 /**
  * probar-foundation.ts — guardián del estándar: crea una app con create-iswc-app y le corre el gate.
  *
- *   deno run -A skills/iswc-foundation/tools/probar-foundation.ts [--sha=<sha40>] [--repo=o/n] [--conservar]
+ *   deno run -A agents/skills/iswc-foundation/tools/probar-foundation.ts [--sha=<sha40>] [--repo=o/n] [--conservar]
  *
  * 1. `templates/manifest.json` al día con `templates/` (exit 1 si no).
  * 2. Crea la app en un directorio temporal (tools del checkout local), `deno install`, `deno task test:all`
  *    con TEST_COOLDOWN=0. Verde = las plantillas cumplen el estándar que documentan.
  * Por defecto pinea al `PIN` del kit; `--repo`/`--sha` permiten probar contra otro repo/SHA publicado.
- * Corre dentro del cooldown estándar (id `skills/iswc-foundation/tools/probar-foundation.ts::*`): un verde se salta
+ * Corre dentro del cooldown estándar (id `agents/skills/iswc-foundation/tools/probar-foundation.ts::*`): un verde se salta
  * duración × 1440; `--sin-cooldown` o `TEST_COOLDOWN=0` lo fuerzan.
  */
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { formatMs, testCooldownFromEnv, testId } from '../../../src/vendor-distributions/shared/testing/test-cooldown.ts';
+import { formatMs, testCooldownFromEnv, testId } from '../../../../src/vendor-distributions/shared/testing/test-cooldown.ts';
 
 const AQUI = fileURLToPath(new URL('./', import.meta.url));
 const COOLDOWN = testCooldownFromEnv();
-const ID = testId('skills/iswc-foundation/tools/probar-foundation.ts', '*');
+const ID = testId('agents/skills/iswc-foundation/tools/probar-foundation.ts', '*');
 const enCooldown = COOLDOWN.check(ID);
 if (enCooldown.skip) {
   console.log(`[cooldown] ~ probar-foundation (faltan ${formatMs(enCooldown.remainingMs)}); --sin-cooldown para forzar`);

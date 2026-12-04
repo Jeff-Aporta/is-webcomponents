@@ -1,16 +1,11 @@
 ---
 name: iswc-base
-description: >-
-  Obliga a reusar el kit iswc-* (Jeff-Aporta/is-webcomponents) al fundar o extender
-  apps de web components sin framework. Usar cuando hay CDN loader.min.mjs / is-base /
-  palettes, tags iswc-button iswc-dialog iswc-data-grid iswc-chart iswc-icon, APIs
-  IswcUi / md-hydrate / response-cache, apps tipo frontend-webcomponents / tk-*,
-  migraciones desde React/MUI/Svelte, o cuando se pueda reinventar UI del catálogo.
+description: Obliga a reusar el kit iswc-* (Jeff-Aporta/is-webcomponents) al fundar o extender apps de web components sin framework. Usar cuando hay CDN loader.min.mjs / is-base / palettes, tags iswc-button iswc-dialog iswc-data-grid iswc-chart iswc-icon, APIs IswcUi / md-hydrate / response-cache, apps tipo frontend-webcomponents / tk-*, migraciones desde React/MUI/Svelte, o cuando se pueda reinventar UI del catálogo.
 title: ISWC — stack obligatorio
 tags: [iswc-base, skills]
 aliases: [iswc-base]
 ---
-<!-- @vendor 2026-10-14T16:13:19.844Z Jeff-Aporta/is-webcomponents@main skills/iswc-base/SKILL.md -->
+<!-- @vendor 2026-10-14T16:13:19.844Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-base/SKILL.md -->
 
 # ISWC — stack obligatorio
 
@@ -19,12 +14,12 @@ aliases: [iswc-base]
 Usa el kit **solo por CDN** (jsDelivr o GitHub Pages). Prohibido `npm
 install`, `npx`, `yarn`, `pnpm`, `bun`, y bundlers (`vite`, `webpack`, …)
 para consumir el kit — no hay paquete publicado y no hace falta build step.
-Prompt completo, listo para copiar: [[transversales/iswc-base/skills/iswc-base/PROMPT|PROMPT.md]].
+Prompt completo, listo para copiar: [[transversales/iswc-base/agents/skills/iswc-base/PROMPT|PROMPT.md]].
 
 **Antes de escribir HTML/CSS/JS**, lee en orden:
 
 0. [`INDICE.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/INDICE.md) — el índice de todos los documentos del kit (generado: `deno task indice`).
-1. [`is-cdn-install/SKILL.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/is-cdn-install/SKILL.md) — bootstrap, espejos, pin SHA, fallback.
+1. [`is-cdn-install/SKILL.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/is-cdn-install/SKILL.md) — bootstrap, espejos, pin SHA, fallback.
 2. Este archivo — arquitectura, reglas de reuso y el índice de cada componente.
 3. La guía del módulo, enlazada en el catálogo de abajo.
 
@@ -34,15 +29,15 @@ Comandos tipo slash, uno por archivo en [`tools/`](tools/):
 
 | Comando | Uso |
 | --- | --- |
-| [[transversales/iswc-base/skills/iswc-base/tools/build|/iswc-base:build]] | Fundar o extender una app con `iswc-*` por CDN (o local). |
-| [[transversales/iswc-base/skills/iswc-base/tools/migrate|/iswc-base:migrate]] | Convertir un frontend con framework (React/MUI/Svelte/…) a vanilla + `iswc-*`. |
-| [[transversales/iswc-base/skills/iswc-base/tools/local|/iswc-base:local]] | Vendorizar el kit y bootear local-first, con CDN como fallback. |
-| [[transversales/iswc-base/skills/iswc-base/tools/runtime|/iswc-base:runtime]] | APIs **sin** tag: loader, IswcUi, md-lite/hydrate/fences, response-cache, sync-pins. |
+| [[transversales/iswc-base/agents/skills/iswc-base/tools/build|/iswc-base:build]] | Fundar o extender una app con `iswc-*` por CDN (o local). |
+| [[transversales/iswc-base/agents/skills/iswc-base/tools/migrate|/iswc-base:migrate]] | Convertir un frontend con framework (React/MUI/Svelte/…) a vanilla + `iswc-*`. |
+| [[transversales/iswc-base/agents/skills/iswc-base/tools/local|/iswc-base:local]] | Vendorizar el kit y bootear local-first, con CDN como fallback. |
+| [[transversales/iswc-base/agents/skills/iswc-base/tools/runtime|/iswc-base:runtime]] | APIs **sin** tag: loader, IswcUi, md-lite/hydrate/fences, response-cache, sync-pins. |
 
 ## Apps sobre el kit: estándar `iswc-foundation` (obligatorio)
 
 Toda **app** construida sobre ISWC (no un componente del kit, una app: ISW, las nuevas)
-sigue la skill [[transversales/iswc-base/skills/iswc-foundation/SKILL|../iswc-foundation/SKILL.md]]: misma estructura, mismas
+sigue la skill [[transversales/iswc-base/agents/skills/iswc-foundation/SKILL|../iswc-foundation/SKILL.md]]: misma estructura, mismas
 tareas Deno, registro único de tags, vistas, demos, SCSS, Zod, pines fijos, pruebas WHAT con
 Stagehand, gate y sync. Una app nueva se crea con `create-iswc-app`, que se ejecuta directo desde la
 URL (sin descargar nada):
@@ -58,7 +53,7 @@ Deja el esqueleto completo con un hola mundo, el pin fijo, las specs y skills se
 
 Cada guía de módulo (`src/components/<carpeta>/<modulo>.md`) sigue la
 misma plantilla para que el catálogo y los agentes la lean igual. La
-skill [[transversales/iswc-base/skills/build-component/SKILL|../build-component/SKILL.md]]
+skill [[transversales/iswc-base/agents/skills/build-component/SKILL|../build-component/SKILL.md]]
 detalla la estructura obligatoria (anatomía, atributos observados,
 props, custom states, eventos, slots, CSS parts, ejemplos), las
 convenciones de tono, el formato de tablas y los enlaces cruzados que
@@ -66,7 +61,7 @@ cada ficha debe llevar.
 
 | Recurso | Ruta |
 | --- | --- |
-| Skill | [[transversales/iswc-base/skills/build-component/SKILL|../build-component/SKILL.md]] |
+| Skill | [[transversales/iswc-base/agents/skills/build-component/SKILL|../build-component/SKILL.md]] |
 | Anatomía y frontmatter | [[anatomy-section|../build-component/references/anatomy-section.md]] |
 | Custom states | [[custom-states|../build-component/references/custom-states.md]] |
 | Bloques de código | [[code-blocks|../build-component/references/code-blocks.md]] |
@@ -79,17 +74,17 @@ Usa `raw.githubusercontent.com` solo para lectura como `text/plain` puro.
 
 | Recurso | GitHub | raw (texto plano) |
 | --- | --- | --- |
-| Prompt LLM | [PROMPT.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/iswc-base/PROMPT.md) | [raw](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/iswc-base/PROMPT.md) |
-| Esta skill | [SKILL.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/iswc-base/SKILL.md) | [raw](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/iswc-base/SKILL.md) |
-| Skill instalación CDN | [SKILL.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/is-cdn-install/SKILL.md) | [raw](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/is-cdn-install/SKILL.md) |
-| Herramientas | [tools/](https://github.com/Jeff-Aporta/is-webcomponents/tree/main/skills/iswc-base/tools) | — |
-| Catálogo de producto | [componentes.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/specs/componentes.md) | [raw](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/specs/componentes.md) |
+| Prompt LLM | [PROMPT.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/iswc-base/PROMPT.md) | [raw](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/iswc-base/PROMPT.md) |
+| Esta skill | [SKILL.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/iswc-base/SKILL.md) | [raw](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/iswc-base/SKILL.md) |
+| Skill instalación CDN | [SKILL.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/is-cdn-install/SKILL.md) | [raw](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/is-cdn-install/SKILL.md) |
+| Herramientas | [tools/](https://github.com/Jeff-Aporta/is-webcomponents/tree/main/agents/skills/iswc-base/tools) | — |
+| Catálogo de producto | [componentes.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/specs/componentes.md) | [raw](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/specs/componentes.md) |
 
 Local: `dist/cdn/skills/<name>/SKILL.md` vía jsDelivr o Pages una vez la app ya arranca desde ahí.
 
 Cada `.min.js` del CDN abre con un comentario que enlaza **la guía de ese componente** y **esta skill**.
 
-Inventario completo (tags + APIs): [[transversales/iswc-base/skills/iswc-base/catalog|catalog.md]] · Mapa intención→componente: [[transversales/iswc-base/skills/iswc-base/reference|reference.md]] · Runtime sin tag: [[transversales/iswc-base/skills/iswc-base/tools/runtime|tools/runtime.md]].
+Inventario completo (tags + APIs): [[transversales/iswc-base/agents/skills/iswc-base/catalog|catalog.md]] · Mapa intención→componente: [[transversales/iswc-base/agents/skills/iswc-base/reference|reference.md]] · Runtime sin tag: [[transversales/iswc-base/agents/skills/iswc-base/tools/runtime|tools/runtime.md]].
 App de referencia: apps consumidoras vanilla (`tk-*` sobre `iswc-*`), por ejemplo jagudeloe/frontend-webcomponents.
 
 ## Regla de reuso
@@ -100,7 +95,7 @@ propio para botones, formularios, tablas, charts, toasts, diálogos, iconos o la
 1. Clasificar la intención (categoría).
 2. Buscar el tag en el catálogo de esta skill.
 3. Abrir la guía del módulo y confirmar la API. No inventar props ni eventos.
-4. Usar el tag `iswc-*` (o el módulo API de [[transversales/iswc-base/skills/iswc-base/tools/runtime|runtime]] si no hay tag). Solo crear dominio (`tk-*`, `app-*`) que **traduzca datos** al kit.
+4. Usar el tag `iswc-*` (o el módulo API de [[transversales/iswc-base/agents/skills/iswc-base/tools/runtime|runtime]] si no hay tag). Solo crear dominio (`tk-*`, `app-*`) que **traduzca datos** al kit.
 
 Si no hay tag exacto, usar el más cercano. Si no hay ninguno, se **crea un componente**: nunca HTML suelto.
 
@@ -211,7 +206,7 @@ una entrada rota no tumba la página.
 ## Bootstrap CDN (apps consumidoras)
 
 Por defecto pin por **commit SHA** (sustituir `{{SHA}}` por la punta actual de
-`main`; ver [[transversales/iswc-base/skills/iswc-base/tools/local|tools/local.md]] para resolverlo y refrescarlo).
+`main`; ver [[transversales/iswc-base/agents/skills/iswc-base/tools/local|tools/local.md]] para resolverlo y refrescarlo).
 Excepción: apps que declaran seguimiento continuo (por ejemplo `jagudeloe/frontend-webcomponents`) pueden usar `@main`.
 
 ```html
@@ -249,7 +244,7 @@ fija los valores iniciales.
 - CSS de documento: `loadCSSBase` + `loadCSSPalettesDefault`. El CSS de cada `is-*` lo carga el propio tag.
 - Cargar solo los tags de la vista. `load('actions')` expande a cada `.min.js` de la categoría (no hay bundle). `load('all')` pide todos los tags, no un archivo único.
 - Tema: `data-theme` / `data-palette` en `<html>`. Tokens: `--iswc-text`, `--iswc-bg`, `--iswc-border`, `--iswc-accent`, etc.
-- Si la app prefiere no depender de red: usar [[transversales/iswc-base/skills/iswc-base/tools/local|/iswc-base:local]] (vendoriza JS y CSS, arranque local con fallback a CDN).
+- Si la app prefiere no depender de red: usar [[transversales/iswc-base/agents/skills/iswc-base/tools/local|/iswc-base:local]] (vendoriza JS y CSS, arranque local con fallback a CDN).
 
 ## Arquitectura de apps (patrón jagudeloe / r2admin)
 
@@ -265,7 +260,7 @@ Cada `app-*` / `tk-*` lleva **JS y CSS hermanos**. No van embebidos en el TS.
 
 1. Fuente: `app-files.ts` + `app-files.css`
 2. Build: minifica a `dist/cdn/app-files.js` + `dist/cdn/app-files.css`
-3. Runtime: `IswcUi.adoptCss(shadow, import.meta.url)` (compatibilidad para código externo al kit, que enlaza su `.css` hermano). Los componentes **del kit** no lo usan: extienden `IswcElement` con `static override css = css` (`import css from 'iswc:css'`) y se registran con `define(Clase)` (ver `specs/componentes.md`, «Forma canónica»).
+3. Runtime: `IswcUi.adoptCss(shadow, import.meta.url)` (compatibilidad para código externo al kit, que enlaza su `.css` hermano). Los componentes **del kit** no lo usan: extienden `IswcElement` con `static override css = css` (`import css from 'iswc:css'`) y se registran con `define(Clase)` (ver `agents/specs/componentes.md`, «Forma canónica»).
 
 Tras vaciar el shadow, vuelve a llamar `adoptCss` (los `<link>` se borran con el contenido; las hojas adoptadas por el molde sí sobreviven).
 
@@ -301,7 +296,7 @@ Base raw: `https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/s
 ## Qué no hacer
 
 - Reimplementar botón, modal, tabla, toast, tag, skeleton, spinner, tree, tabs, stepper o chart.
-- Traer MUI, React, Iconify o Chart.js directo cuando el kit cubre el caso (si vienes de uno de estos, ver [[transversales/iswc-base/skills/iswc-base/tools/migrate|/iswc-base:migrate]]).
+- Traer MUI, React, Iconify o Chart.js directo cuando el kit cubre el caso (si vienes de uno de estos, ver [[transversales/iswc-base/agents/skills/iswc-base/tools/migrate|/iswc-base:migrate]]).
 - Usar o documentar `iswc-popup` (eliminado).
 - Meter CSS de un componente del kit en el `<head>` (solo tema y paletas).
 - Meter el CSS del wrapper de dominio como string dentro del `.ts` (usar el `.css` hermano: `adoptCss` en apps externas; en el kit, `static css` del molde `IswcElement`).
@@ -317,7 +312,7 @@ Base raw: `https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/s
 
 ## Kit: carta de leyes
 
-Antes de cambiar el repo del kit, leer [`specs/lessons.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/specs/lessons.md). Guardianes: `node tests/llm-contract.test.ts` y el resto de `tests/*.test.mjs`.
+Antes de cambiar el repo del kit, leer [`agents/specs/lessons.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/specs/lessons.md). Guardianes: `node tests/llm-contract.test.ts` y el resto de `tests/*.test.mjs`.
 
 ## Checklist pre-entrega
 
@@ -333,14 +328,14 @@ Antes de cambiar el repo del kit, leer [`specs/lessons.md`](https://raw.githubus
 
 ## Fundar o migrar una app
 
-- **App nueva o extender una existente:** seguir [[transversales/iswc-base/skills/iswc-base/tools/build|/iswc-base:build]].
-- **Migrar desde React, MUI, Svelte u otro framework:** seguir [[transversales/iswc-base/skills/iswc-base/tools/migrate|/iswc-base:migrate]].
-- **Servir el kit sin depender de CDN en runtime:** seguir [[transversales/iswc-base/skills/iswc-base/tools/local|/iswc-base:local]].
+- **App nueva o extender una existente:** seguir [[transversales/iswc-base/agents/skills/iswc-base/tools/build|/iswc-base:build]].
+- **Migrar desde React, MUI, Svelte u otro framework:** seguir [[transversales/iswc-base/agents/skills/iswc-base/tools/migrate|/iswc-base:migrate]].
+- **Servir el kit sin depender de CDN en runtime:** seguir [[transversales/iswc-base/agents/skills/iswc-base/tools/local|/iswc-base:local]].
 - **Build de una app Deno (`.ts` → `.mjs` optimizado):** no se escribe ni se copia; `src/utils/build.ts` llama a
   `construirApp` del kit desde la URL del pin (`dist/cdn/build/construir-app.ts`): splitting con chunks propios,
   registrador, `deps.json`, `?v=` y bloque de precarga de cada HTML. Paso a paso en
-  [`iswc-foundation/references/02-deno-y-build.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/iswc-foundation/references/02-deno-y-build.md);
-  contrato en `specs/cdn.md` §Conversor `construirApp`.
+  [`iswc-foundation/references/02-deno-y-build.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/iswc-foundation/references/02-deno-y-build.md);
+  contrato en `agents/specs/cdn.md` §Conversor `construirApp`.
 
 Resumen de fundación: HTML con bootstrap CDN, `data-theme` y `data-palette`, shell mínimo (`iswc-main`, `iswc-split-panel` o `iswc-drawer`), `<iswc-toast>` global, y capas de dominio que solo mapean datos a tags del kit. Un componente de dominio por concepto de negocio, y cero UI genérica duplicada.
 
@@ -365,7 +360,7 @@ Detalle operativo: [`tools/runtime.md`](tools/runtime.md).
 | `ai/vector-local` | `lib/ai/vector-local.min.mjs` | vectorLocal, cargarCorpus, ordenarPorSentido: buscar por significado con el modelo multilingüe; null si no está. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/ai/ai.md) |
 | `ai/orden` | `lib/ai/orden.min.mjs` | ordenarAplanado: exactas primero, luego embeddings y léxico tolerante. Puro. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/ai/ai.md) |
 | `ai/aplanado` | `lib/ai/aplanado.min.mjs` | Reducción de vectores: aplanar, abrirCorpus, empacar; ajustar (PCA/LDA) en aplanado-ajuste para el build. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/ai/ai.md) |
-| `url-corta` | `core/url-corta.min.mjs` | initUrlCorta, detectarUrlCorta, resolverUrlCorta: al abrir la app con un enlace corto (#u-<codigo>), pregunta al server de la app y lleva al destino; si no sirve, muestra el estado con <iswc-empty-state>. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/specs/urls-cortas/spec.md) |
+| `url-corta` | `core/url-corta.min.mjs` | initUrlCorta, detectarUrlCorta, resolverUrlCorta: al abrir la app con un enlace corto (#u-<codigo>), pregunta al server de la app y lleva al destino; si no sirve, muestra el estado con <iswc-empty-state>. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/specs/urls-cortas/spec.md) |
 | `sync-pins` | `scripts/sync-pins.mjs (repo)` | Tras commit del kit: propaga SHA a kit-pin / ISS / PIN (deno task sync:pins). | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/scripts/sync-pins.mjs) |
 
 <!-- apis:fin -->
@@ -384,7 +379,7 @@ el contrato), sigue la skill paralela:
 
 | Skill | Cuándo |
 | --- | --- |
-| [[transversales/iswc-base/skills/build-component/SKILL|build-component/SKILL.md]] | Anatomía obligatoria del `.md`, molde reactivo (`IswcReactive`/`IswcFormControl`, `@prop`, `render()` con `html`, `t()`, eventos tipados), custom states (`this.estado()`), CSS parts y slots, tokens `--iswc-*`, accesibilidad, tests con `node:test` + `assert/strict`, demo en `demos/<cat>/<comp>/<comp>.html`. |
+| [[transversales/iswc-base/agents/skills/build-component/SKILL|build-component/SKILL.md]] | Anatomía obligatoria del `.md`, molde reactivo (`IswcReactive`/`IswcFormControl`, `@prop`, `render()` con `html`, `t()`, eventos tipados), custom states (`this.estado()`), CSS parts y slots, tokens `--iswc-*`, accesibilidad, tests con `node:test` + `assert/strict`, demo en `demos/<cat>/<comp>/<comp>.html`. |
 
 Sub-guías de la skill:
 
@@ -393,7 +388,7 @@ Sub-guías de la skill:
 - [[parts-slots|references/parts-slots.md]] — `part="..."`, slots semánticos, `:slotted(...)`.
 - [[props-events|references/props-events.md]] — Atributos observados, propiedades, eventos `iswc-*` con `composed: true`.
 - [[css-tokens|references/css-tokens.md]] — Tokens `--iswc-*`, temas, paletas, `static styleAttrs`.
-- [[transversales/iswc-base/skills/build-component/references/accessibility|references/accessibility.md]] — Semántica, foco, teclado, ARIA, focus management, modales.
+- [[transversales/iswc-base/agents/skills/build-component/references/accessibility|references/accessibility.md]] — Semántica, foco, teclado, ARIA, focus management, modales.
 
 ## Catálogo de componentes
 
@@ -687,7 +682,7 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 Que documentos hay que leer cuando el encargo es de este dominio. La lista sale de
 `scripts/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
 
-- **En este repo**: [src/components/README.md](../../src/components/README.md) · [src/core/README.md](../../src/core/README.md) · [src/cdn/README.md](../../src/cdn/README.md) · [src/cdn/loader.md](../../src/cdn/loader.md) · [src/cdn/build/README.md](../../src/cdn/build/README.md) · [src/styles/README.md](../../src/styles/README.md) · [src/utils/README.md](../../src/utils/README.md) · [src/app/README.md](../../src/app/README.md) · [src/pages/README.md](../../src/pages/README.md) · [src/previews/README.md](../../src/previews/README.md) · [src/ai/README.md](../../src/ai/README.md) · [skills/iswc-base/catalog.md](../../skills/iswc-base/catalog.md) · [skills/iswc-base/inventario.md](../../skills/iswc-base/inventario.md) · [skills/iswc-base/reference.md](../../skills/iswc-base/reference.md) · [skills/iswc-base/tools/build.md](../../skills/iswc-base/tools/build.md) · [skills/iswc-base/tools/local.md](../../skills/iswc-base/tools/local.md) · [skills/iswc-base/tools/migrate.md](../../skills/iswc-base/tools/migrate.md) · [skills/iswc-base/tools/runtime.md](../../skills/iswc-base/tools/runtime.md) · [specs/componentes.md](../../specs/componentes.md) · [specs/documentacion.md](../../specs/documentacion.md) · [specs/iconos.md](../../specs/iconos.md) · [specs/repo/spec.md](../../specs/repo/spec.md)
-- **Las fichas de cada componente** (`src/components/<categoria>/<tag>.md`): las lista una a una el [catalogo](../../skills/iswc-base/catalog.md).
+- **En este repo**: [src/components/README.md](../../../src/components/README.md) · [src/core/README.md](../../../src/core/README.md) · [src/cdn/README.md](../../../src/cdn/README.md) · [src/cdn/loader.md](../../../src/cdn/loader.md) · [src/cdn/build/README.md](../../../src/cdn/build/README.md) · [src/styles/README.md](../../../src/styles/README.md) · [src/utils/README.md](../../../src/utils/README.md) · [src/app/README.md](../../../src/app/README.md) · [src/pages/README.md](../../../src/pages/README.md) · [src/previews/README.md](../../../src/previews/README.md) · [src/ai/README.md](../../../src/ai/README.md) · [agents/skills/iswc-base/catalog.md](./catalog.md) · [agents/skills/iswc-base/inventario.md](./inventario.md) · [agents/skills/iswc-base/reference.md](./reference.md) · [agents/skills/iswc-base/tools/build.md](./tools/build.md) · [agents/skills/iswc-base/tools/local.md](./tools/local.md) · [agents/skills/iswc-base/tools/migrate.md](./tools/migrate.md) · [agents/skills/iswc-base/tools/runtime.md](./tools/runtime.md) · [agents/specs/componentes.md](../../specs/componentes.md) · [agents/specs/documentacion.md](../../specs/documentacion.md) · [agents/specs/iconos.md](../../specs/iconos.md) · [agents/specs/repo/spec.md](../../specs/repo/spec.md)
+- **Las fichas de cada componente** (`src/components/<categoria>/<tag>.md`): las lista una a una el [catalogo](./catalog.md).
 - Cubre el kit entero: el catalogo de componentes, el loader y el runtime.
 <!-- eco:fin -->

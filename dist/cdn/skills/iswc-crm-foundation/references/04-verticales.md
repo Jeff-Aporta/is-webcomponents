@@ -12,7 +12,7 @@ ni componentes nuevos.
 > **(PENDIENTE)** los catalogos de estos ejemplos son la configuracion OBJETIVO (el contrato de la capa
 > empresa). La entidad de tiquetes de DER ya existe, pero el CRM todavia no lee el catalogo ni pinta el
 > tablero: al montar una empresa hoy se deja el catalogo escrito y validado, y el cableado se toma como
-> producto pendiente (ver [[transversales/iswc-base/skills/iswc-crm-foundation/SKILL|SKILL.md]]). No se promete al
+> producto pendiente (ver [[transversales/iswc-base/agents/skills/iswc-crm-foundation/SKILL|SKILL.md]]). No se promete al
 > cliente lo que aun no esta. Lo que cambia siempre es: catalogo de tipos de tiquete, campos, flujo, textos,
 paleta de marca, modulos visibles, roles y seed.
 

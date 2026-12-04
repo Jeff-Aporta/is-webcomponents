@@ -1,6 +1,6 @@
-// Bundle autocontenido de skills/iswc-foundation/tools/probar-foundation.ts (scripts/build-online.mjs): se ejecuta online con Deno desde @main. No editar: la fuente es skills/iswc-foundation/tools/probar-foundation.ts.
+// Bundle autocontenido de agents/skills/iswc-foundation/tools/probar-foundation.ts (scripts/build-online.mjs): se ejecuta online con Deno desde @main. No editar: la fuente es agents/skills/iswc-foundation/tools/probar-foundation.ts.
 
-// skills/iswc-foundation/tools/probar-foundation.ts
+// agents/skills/iswc-foundation/tools/probar-foundation.ts
 import { join as join2 } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -79,10 +79,10 @@ function testCooldownFromEnv(opts = {}) {
 }
 var COOLDOWN_LLAVE_MS = 24 * 60 * 6e4;
 
-// skills/iswc-foundation/tools/probar-foundation.ts
+// agents/skills/iswc-foundation/tools/probar-foundation.ts
 var AQUI = fileURLToPath(new URL("./", import.meta.url));
 var COOLDOWN = testCooldownFromEnv();
-var ID = testId("skills/iswc-foundation/tools/probar-foundation.ts", "*");
+var ID = testId("agents/skills/iswc-foundation/tools/probar-foundation.ts", "*");
 var enCooldown = COOLDOWN.check(ID);
 if (enCooldown.skip) {
   console.log(`[cooldown] ~ probar-foundation (faltan ${formatMs(enCooldown.remainingMs)}); --sin-cooldown para forzar`);

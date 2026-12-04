@@ -1,4 +1,4 @@
-// @contexto INDICE.md · skills/iswc-foundation/SKILL.md
+// @contexto INDICE.md · agents/skills/iswc-foundation/SKILL.md
 /**
  * migrar-a-plugin — mueve dominios de componentes de `iswc-base` a una LIB (plugin) y deja todo en su sitio.
  *

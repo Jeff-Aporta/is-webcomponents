@@ -1,5 +1,5 @@
 // @vendor 2026-10-17T00:00:00.000Z Jeff-Aporta/is-webcomponents@main src/vendor-distributions/server/render-shell.ts
-// @doc https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/skills/iswc-foundation/references/14-herramientas-de-test.md
+// @doc https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/14-herramientas-de-test.md
 /**
  * renderShell(meta, { s, resolverMeta }) — genera el HTML del SPA de una API (servido en `/`).
  *
@@ -11,7 +11,7 @@
  * Perfil: server. Vendor: `dist/cdn/vendor-distributions/server/render-shell.ts` → carpeta `ISU/` del
  * consumidor (perfil `server`). Autocontenido: solo el contrato de tipos de `../shared/schemas.ts`
  * (W54; se borra al compilar) y texto.
- * Skill: skills/iswc-foundation/references/14-herramientas-de-test.md
+ * Skill: agents/skills/iswc-foundation/references/14-herramientas-de-test.md
  */
 import type { RenderShellMeta } from "../shared/schemas.ts";
 
