@@ -1,6 +1,6 @@
 // @contexto INDICE.md · tests/gobernanza/README.md
 // alias-imports.test.ts — guardián del alias `@jeff-aporta/iswc-base/<ruta>` (specs/plan-carga-modular.md §D3, fase F1;
-// regla en specs/typescript/spec.md, uso en specs/cdn.md §Alias).
+// regla en agents/specs/typescript/spec.md, uso en agents/specs/cdn.md §Alias).
 //   L1 en `src/**` (fuera de `vendor-distributions/`) ningún import relativo SUBE de carpeta (`'../`) hacia un archivo de
 //      `src/`: va por alias. Quedan relativos los de la misma carpeta (`./x.js`, `./schemas/…`) y los que salen de `src/`
 //      (p. ej. `../../dist/cdn/core/loader.min.mjs`), que el alias no cubre.

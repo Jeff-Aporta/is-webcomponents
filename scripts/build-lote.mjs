@@ -9,7 +9,7 @@
 // (los incluidos) para que la app los registre con `iswcLoader.registerApp({ <tag>: <href del lote> })`: así
 // `load()`/`ensure()` y las `static deps` de los padres usan el lote en vez de pedir cada módulo. El lote debe
 // incluir los hijos de sus padres (`static deps`): un hijo que falte se pide al kit y trae otra copia del core.
-// Medición y decisión: specs/cdn.md §Lote ESM opcional.
+// Medición y decisión: agents/specs/cdn.md §Lote ESM opcional.
 import { mkdir, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

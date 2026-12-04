@@ -181,5 +181,5 @@ Preservar semántica, foco, teclado, labels y ARIA. ARIA detectado: `aria-checke
 
 - [JavaScript](./month-calendar.ts)
 - [CSS](./month-calendar.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./month-calendar.json)

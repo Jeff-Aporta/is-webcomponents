@@ -286,7 +286,7 @@ denoTest('vendor: V11 el mismo schemas.ts en dos carpetas se poda a lo que cada 
 //   V14 fuente web = pin estático del proyecto: se baja de `cdn.jsdelivr.net/gh/<repo>@<pin>/<desde>` (nunca del HEAD) con
 //       la fecha del archivo en ese pin; lo que aún no está publicado (404) se copia del local con aviso.
 //   V15 una skill (carpeta) se da de alta con `carpeta: true`, nunca se pisa una skill propia (sin cabecera) y
-//       skills/README.md se genera con propias y comunes.
+//       agents/skills/README.md se genera con propias y comunes.
 //   V16 `Skill:` del docblock se reescribe a la ruta local si el consumidor tiene la skill, o a la URL del pin si no.
 //   V17 el hook del kit (scripts/vendor-stamp.mjs) estampa `@vendor <ISO> <repo>@main <ruta>` en todos los formatos.
 
@@ -454,9 +454,9 @@ denoTest('vendor: V17 el hook del kit estampa @vendor <ISO> <repo>@main <ruta> e
   assertEquals(estampar('{ "a": 1 }\n', 'skills/k/templates/deno.json', c), null, 'los .json de templates/ no se estampan');
   assertEquals(estampar('x', 'a.scss', c), null);
   // El hook real sobre un repo temporal: estampa lo staged y lo re-añade.
-  const kit = await kitCon({ 'src/vendor-distributions/shared/lib/a.ts': 'export const a = 1;\n', 'skills/s/SKILL.md': '# s\n', 'otro.ts': 'export const o = 1;\n' });
+  const kit = await kitCon({ 'src/vendor-distributions/shared/lib/a.ts': 'export const a = 1;\n', 'agents/skills/s/SKILL.md': '# s\n', 'otro.ts': 'export const o = 1;\n' });
   await Deno.writeTextFile(join(kit, 'src/vendor-distributions/shared/lib/a.ts'), 'export const a = 2;\n');
-  await Deno.writeTextFile(join(kit, 'skills/s/SKILL.md'), '# s2\n');
+  await Deno.writeTextFile(join(kit, 'agents/skills/s/SKILL.md'), '# s2\n');
   await Deno.writeTextFile(join(kit, 'otro.ts'), 'export const o = 2;\n');
   git(kit, 'add', '.');
   const script = await Deno.readTextFile(join(Deno.cwd(), 'scripts/vendor-stamp.mjs'));
@@ -467,13 +467,13 @@ denoTest('vendor: V17 el hook del kit estampa @vendor <ISO> <repo>@main <ruta> e
   assertEquals(r.code, 0, salida);
   const a = await Deno.readTextFile(join(kit, 'src/vendor-distributions/shared/lib/a.ts'));
   assert(a.startsWith('// @vendor 2026-10-13T00:00:00.000Z Jeff-Aporta/is-webcomponents@main src/vendor-distributions/shared/lib/a.ts\n'), `${a}\n--- salida del hook:\n${salida}`);
-  assert((await Deno.readTextFile(join(kit, 'skills/s/SKILL.md'))).startsWith('<!-- @vendor 2026-10-13T00:00:00.000Z Jeff-Aporta/is-webcomponents@main skills/s/SKILL.md -->\n'));
+  assert((await Deno.readTextFile(join(kit, 'agents/skills/s/SKILL.md'))).startsWith('<!-- @vendor 2026-10-13T00:00:00.000Z Jeff-Aporta/is-webcomponents@main agents/skills/s/SKILL.md -->\n'));
   assertEquals(await Deno.readTextFile(join(kit, 'otro.ts')), 'export const o = 2;\n', 'fuera de las carpetas no se toca');
-  assert(git(kit, 'diff', '--cached', '--', 'skills/s/SKILL.md').includes('@vendor'), 're-añadido al stage');
+  assert(git(kit, 'diff', '--cached', '--', 'agents/skills/s/SKILL.md').includes('@vendor'), 're-añadido al stage');
   // Y `fechaLocal` prefiere esa cabecera (sin git log) cuando el archivo está limpio.
   git(kit, 'commit', '-q', '-m', 'v2');
   const { fechaLocal } = await import('../../src/vendor-distributions/shared/tools/vendor.ts');
-  assertEquals(fechaLocal(kit, 'skills/s/SKILL.md'), '2026-10-13T00:00:00.000Z');
+  assertEquals(fechaLocal(kit, 'agents/skills/s/SKILL.md'), '2026-10-13T00:00:00.000Z');
 });
 
 denoTest('vendor: V18 la guarda de CLI reconoce el main local (ruta) y el remoto (URL en argv[1])', async () => {

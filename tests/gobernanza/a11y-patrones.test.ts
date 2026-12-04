@@ -1,5 +1,5 @@
 // @contexto INDICE.md · tests/gobernanza/README.md
-// a11y-patrones.test.ts — guardián estático de F8 hito 6 (specs/paridad-webawesome.md HOW-7): patrones ARIA en las
+// a11y-patrones.test.ts — guardián estático de F8 hito 6 (agents/specs/paridad-webawesome.md HOW-7): patrones ARIA en las
 // plantillas de los componentes (`TEMPLATE.innerHTML = \`…\``, `.innerHTML = \`…\`` y literales `html\`…\``) y en
 // `setAttribute('role' | 'aria-*', …)` / `.role = '…'` del código.
 //   A1 rol válido: todo `role` literal es un rol concreto de ARIA 1.2.
@@ -285,7 +285,7 @@ test('a11y-patrones: A1–A4 por archivo (pendientes solo bajan)', () => {
   const detalle = Object.fromEntries(fuentes(COMPONENTES).map((p) => [rel(p), faltas(readFileSync(p, 'utf8'), p)]));
   const medido = Object.fromEntries(Object.entries(detalle).filter(([, f]) => f.length > 0).map(([r, f]) => [r, f.length] as const).sort(([a], [b]) => a.localeCompare(b)));
   const suben = Object.entries(medido).filter(([r, n]) => n > (previo[r] ?? 0)).map(([r, n]) => `${r}: ${n} (pendiente ${previo[r] ?? 0}) — ${detalle[r]!.join('; ')}`);
-  assert.deepEqual(suben, [], 'patrón ARIA roto: mira la lista por familia en specs/paridad-webawesome.md HOW-7');
+  assert.deepEqual(suben, [], 'patrón ARIA roto: mira la lista por familia en agents/specs/paridad-webawesome.md HOW-7');
   if (JSON.stringify(medido) !== JSON.stringify(previo)) writeFileSync(PENDIENTES, `${JSON.stringify(medido, null, 2)}\n`, 'utf8');
   console.log(`  faltas ARIA pendientes: ${Object.values(medido).reduce((a, b) => a + b, 0)} en ${Object.keys(medido).length} archivos`);
 });

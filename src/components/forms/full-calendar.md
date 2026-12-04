@@ -215,5 +215,5 @@ flujo debe ser navegable por teclado, exponer las mismas acciones (`prev()`,
 
 - [JavaScript](./full-calendar.ts)
 - [CSS](./full-calendar.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./full-calendar.json)

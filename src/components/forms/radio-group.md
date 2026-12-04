@@ -239,5 +239,5 @@ Preservar semántica, foco, teclado, labels y ARIA. ARIA detectado: `aria-label`
 
 - [JavaScript](./radio-group.ts)
 - [CSS](./radio-group.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./radio-group.json)

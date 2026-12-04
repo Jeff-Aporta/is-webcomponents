@@ -15,7 +15,7 @@ preview: ./app-shell.json
 Armazón de una aplicación: barra superior fija (marca, navegación, acciones) y una vista que hace
 scroll propio debajo. El host ocupa el alto del viewport y nunca scrollea: la barra siempre queda
 visible. Opcionalmente añade barra lateral (cajón en móvil), pie y contenedor de avisos. No conoce
-ningún backend. Contrato WHAT: [`specs/app-shell/spec.md`](../../../specs/app-shell/spec.md).
+ningún backend. Contrato WHAT: [`agents/specs/app-shell/spec.md`](../../../agents/specs/app-shell/spec.md).
 
 ## Cuándo usarlo
 
@@ -210,4 +210,4 @@ Ninguna además de los atributos.
 ## Fuentes
 
 - `src/components/layout/app-shell.ts`, `app-shell.scss`.
-- Spec: [`specs/app-shell/spec.md`](../../../specs/app-shell/spec.md).
+- Spec: [`agents/specs/app-shell/spec.md`](../../../agents/specs/app-shell/spec.md).

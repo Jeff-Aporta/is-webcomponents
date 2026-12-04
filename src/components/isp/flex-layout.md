@@ -199,5 +199,5 @@ mientras no se usen `order`/`row-reverse` desde fuera.
 
 - [JavaScript](./flex-layout.ts)
 - [CSS](./flex-layout.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./flex-layout.json)

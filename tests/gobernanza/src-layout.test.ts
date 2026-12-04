@@ -25,16 +25,16 @@ test('gobernanza/src-layout', async () => {
     'src/previews',
     // Las pruebas volvieron de src/utils/health/ a tests/ (e2e incluido).
     'tests/e2e',
-    // 'skills/' en la raíz es la fuente canónica (consolidada desde src/skills/).
-    'skills',
+    // 'agents/skills/' es la fuente canónica (consolidada desde src/skills/).
+    'agents/skills',
     // `src/assets/` se consolidó en `dist/assets/` (fuera de dist/cdn/); los íconos que usa el kit
     // viven en `assets/iconify/` (deno task icons). Ninguna colección completa viaja (4-nov-2026).
     'dist/assets',
     'assets/iconify',
     // Consolidación 2026-09-07: LLM.md (root + per-componente) eliminado;
-    // el contenido vive en specs/lessons.md + specs/constraints.md +
-    // specs/componentes.md.
-    'specs/lessons.md',
+    // el contenido vive en agents/specs/lessons.md + agents/specs/constraints.md +
+    // agents/specs/componentes.md.
+    'agents/specs/lessons.md',
     'src/styles/is-base.scss',
     'scripts/build.mjs',
     'dist/cdn',

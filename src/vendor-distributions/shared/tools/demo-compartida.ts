@@ -1,5 +1,5 @@
 // @vendor 2026-10-14T01:16:34.698Z Jeff-Aporta/is-webcomponents@main src/vendor-distributions/shared/tools/demo-compartida.ts
-// @doc https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/skills/iswc-foundation/references/17-demo-compartida.md
+// @doc https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/17-demo-compartida.md
 /**
  * demo-compartida.ts — guardián del armado COMPARTIDO de la demo de una app.
  *
@@ -19,7 +19,7 @@
  * Perfil: shared. Vendor: `dist/cdn/vendor-distributions/shared/tools/demo-compartida.ts` → `tools/` del
  * consumidor (`tools/vendor.ts`; en las apps del estándar, `scripts/vendor/vendor-iswc-tools.mjs`).
  * Solo `node:*`: corre igual en Deno y en Node.
- * Skill: skills/iswc-foundation/references/17-demo-compartida.md
+ * Skill: agents/skills/iswc-foundation/references/17-demo-compartida.md
  */
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';

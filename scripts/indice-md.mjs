@@ -8,7 +8,7 @@
 // enlace y la URL raw. Es idempotente: correrlo dos veces da el mismo archivo.
 //
 // El indice es la bisagra de la jerarquia para agentes:
-//   AGENTS.md (~150 lineas) -> INDICE.md -> specs/constitution.md -> skill principal -> md del dominio
+//   AGENTS.md (~150 lineas) -> INDICE.md -> agents/specs/constitution.md -> skill principal -> md del dominio
 //
 // Y cada fuente lleva la cabecera `// @contexto INDICE.md · <md del dominio>`: las dos rutas que
 // hay que leer antes de tocar ese archivo.
@@ -49,7 +49,7 @@ const EXCLUIDOS = new Set(['INDICE.md']);
 /** Dominios, en orden. Cada uno es una carpeta (o un grupo de rutas) con su propio md. */
 const DOMINIOS = [
   { clave: 'contexto', titulo: 'Contexto general', raiz: '' },
-  { clave: 'specs', titulo: 'Specs', raiz: 'specs/' },
+  { clave: 'specs', titulo: 'Specs', raiz: 'agents/specs/' },
   { clave: 'core', titulo: 'Core', raiz: 'src/core/' },
   { clave: 'cdn', titulo: 'CDN', raiz: 'src/cdn/' },
   { clave: 'componentes', titulo: 'Componentes', raiz: 'src/components/' },
@@ -62,11 +62,11 @@ const DOMINIOS = [
   { clave: 'src', titulo: 'Src', raiz: 'src/README.md' },
   { clave: 'scripts', titulo: 'Scripts', raiz: 'scripts/' },
   { clave: 'tests', titulo: 'Tests', raiz: 'tests/' },
-  { clave: 'skills', titulo: 'Skills', raiz: 'skills/' },
+  { clave: 'skills', titulo: 'Skills', raiz: 'agents/skills/' },
   { clave: 'demos', titulo: 'Demos', raiz: 'demos/' },
   { clave: 'labs', titulo: 'Labs', raiz: 'labs/' },
   { clave: 'assets', titulo: 'Assets', raiz: 'assets/' },
-  { clave: 'runbooks', titulo: 'Runbooks', raiz: 'runbooks/' },
+  { clave: 'runbooks', titulo: 'Runbooks', raiz: 'agents/runbooks/' },
   { clave: 'historicos', titulo: 'Historicos', raiz: '' },
 ];
 
@@ -97,7 +97,7 @@ function skillDeComponente(eco, md) {
   const rel = md.replace(/^src\/components\//, '');
   const categoria = rel.split('/')[0];
   if (eco.skillsPorCategoria?.[categoria]) return eco.skillsPorCategoria[categoria];
-  return eco.principal ?? 'skills/iswc-base/SKILL.md';
+  return eco.principal ?? 'agents/skills/iswc-base/SKILL.md';
 }
 
 /** La demo de un componente del kit (`demos/<categoria>/<carpeta>/<nombre>.html`), o null. */
@@ -123,7 +123,7 @@ function tituloDe(ruta) {
 /** La categoria de un md: la carpeta de primer nivel, o el dominio que lo contiene. */
 function dominioDe(ruta) {
   if (ruta === 'AGENTS.md' || ruta === 'README.md' || ruta === 'PROMPT.md' || ruta === 'reference.md' || ruta === 'CONTRIBUTING.md') return 'contexto';
-  if (ruta.startsWith('specs/')) return 'specs';
+  if (ruta.startsWith('agents/specs/')) return 'specs';
   if (ruta.startsWith('src/components/')) return 'componentes';
   if (ruta.startsWith('src/core/')) return 'core';
   if (ruta.startsWith('src/cdn/')) return 'cdn';
@@ -136,11 +136,11 @@ function dominioDe(ruta) {
   if (ruta === 'src/README.md') return 'src';
   if (ruta.startsWith('scripts/')) return 'scripts';
   if (ruta.startsWith('tests/')) return 'tests';
-  if (ruta.startsWith('skills/')) return 'skills';
+  if (ruta.startsWith('agents/skills/')) return 'skills';
   if (ruta.startsWith('demos/')) return 'demos';
   if (ruta.startsWith('labs/')) return 'labs';
   if (ruta.startsWith('assets/')) return 'assets';
-  if (ruta.startsWith('runbooks/')) return 'runbooks';
+  if (ruta.startsWith('agents/runbooks/')) return 'runbooks';
   return 'historicos';
 }
 
@@ -165,7 +165,7 @@ function seccionMapa(eco, salida) {
   salida.push('- **LIB** (libreria de componentes): `iswc-base`, `iswc-diagrams` y los repos de dominio que salgan de `iswc-base`. Se distribuyen por **loader plugin** (`iswcLoader.loadPlugin`).');
   salida.push('- **APP** (aplicativo funcional): `crm`, `muestralo`. Tambien se distribuyen por **loader plugin** y llevan la demo estandarizada (`iswc-doc-demo` + `montarGaleria` con el manifiesto de la app).');
   salida.push('');
-  salida.push('Las reglas (que se reusa, que no se redefine, como se distribuye y como se documenta): [specs/ecosistema/spec.md](specs/ecosistema/spec.md).');
+  salida.push('Las reglas (que se reusa, que no se redefine, como se distribuye y como se documenta): [agents/specs/ecosistema/spec.md](agents/specs/ecosistema/spec.md).');
   salida.push('');
   salida.push('| Tipo | Proyecto | Repo | Prefijo | Componentes | Skill que lo cubre | Distribucion |');
   salida.push('|---|---|---|---|---|---|---|');
@@ -226,7 +226,7 @@ export function bulletsMdDeSkill(eco, nombre, base = '') {
     lineas.push('- **En el repo de ' + g.nombre + '**: ' + ext.rutas.map((r) => '[' + r + '](' + urlDe(g, r) + ')').join(' · '));
   }
   if (d.componentes === 'todas') {
-    lineas.push('- **Las fichas de cada componente** (`src/components/<categoria>/<tag>.md`): las lista una a una el [catalogo](' + base + 'skills/iswc-base/catalog.md).');
+    lineas.push('- **Las fichas de cada componente** (`src/components/<categoria>/<tag>.md`): las lista una a una el [catalogo](' + base + 'agents/skills/iswc-base/catalog.md).');
   }
   if (d.nota) lineas.push('- ' + d.nota);
   return lineas;
@@ -239,7 +239,7 @@ function seccionSkills(eco, salida) {
   salida.push('Si el encargo es de un dominio, su skill es la primera que se lee. El mapa sale de `scripts/ecosistema.json`.');
   salida.push('');
   for (const [nombre, d] of Object.entries(eco.skills)) {
-    salida.push('- **[' + nombre + '](skills/' + nombre + '/SKILL.md)** — ' + d.titulo);
+    salida.push('- **[' + nombre + '](agents/skills/' + nombre + '/SKILL.md)** — ' + d.titulo);
     for (const l of bulletsMdDeSkill(eco, nombre)) salida.push('  ' + l);
     salida.push('');
   }
@@ -265,8 +265,8 @@ export function contenidoIndice() {
   salida.push('');
   salida.push('1. `AGENTS.md` — las reglas vigentes, en corto.');
   salida.push('2. este `INDICE.md` — el mapa de los documentos.');
-  salida.push('3. `specs/constitution.md` — lo que no se negocia.');
-  salida.push('4. `skills/iswc-base/SKILL.md` — la skill principal.');
+  salida.push('3. `agents/specs/constitution.md` — lo que no se negocia.');
+  salida.push('4. `agents/skills/iswc-base/SKILL.md` — la skill principal.');
   salida.push('5. el md del dominio (seccion de abajo).');
   salida.push('');
   salida.push('Cada fuente del repo lleva en su cabecera las dos rutas que hay que leer antes de editarla:');

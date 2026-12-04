@@ -220,5 +220,5 @@ mostrado con `show()`; los items se detectan por `[role="menuitem"]`, `.item`,
 
 - [JavaScript](./context-menu.ts)
 - [CSS](./context-menu.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./context-menu.json)

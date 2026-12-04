@@ -232,5 +232,5 @@ Preservar semántica, foco, teclado, labels y ARIA. ARIA detectado: `aria-haspop
 
 - [JavaScript](./popover.ts)
 - [CSS](./popover.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./popover.json)

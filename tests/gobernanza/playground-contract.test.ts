@@ -4,7 +4,7 @@
  *
  * La ficha del playground ya no vive en specs/playground/spec.md: es la doc
  * del propio componente (src/components/preview/playground.md), enlazada desde
- * specs/README.md y specs/galeria/spec.md. S-PG2 se afirma sobre esas dos.
+ * agents/specs/README.md y agents/specs/galeria/spec.md. S-PG2 se afirma sobre esas dos.
  */
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
@@ -23,7 +23,7 @@ const manText = readFileSync(join(root, 'src/manifest.ts'), 'utf8');
 const pgTs = readFileSync(join(root, 'src/components/preview/playground.ts'), 'utf8');
 const pgCss = readFileSync(join(root, 'src/components/preview/playground.scss'), 'utf8');
 const controlsTs = readFileSync(join(root, 'src/components/layout/preview-controls.ts'), 'utf8');
-const galeria = readFileSync(join(root, 'specs/galeria/spec.md'), 'utf8');
+const galeria = readFileSync(join(root, 'agents/specs/galeria/spec.md'), 'utf8');
 const pgDoc = readFileSync(join(root, 'src/components/preview/playground.md'), 'utf8');
 const intent = readFileSync(join(root, 'src/core/attrs.ts'), 'utf8');
 const ui = readFileSync(join(root, 'src/components/helpers/ui.ts'), 'utf8');
@@ -65,7 +65,7 @@ test('S-PG2: specs documentan playground-first', () => {
   // La galería enlaza la doc del componente y fija que la sección playground va primera.
   // Se vigila el DESTINO de la doc, no la forma del enlace (relativo o wikilink).
   assert.ok(
-    enlazaA(galeria, join(root, 'specs/galeria/spec.md'), root, 'src/components/preview/playground.md'),
+    enlazaA(galeria, join(root, 'agents/specs/galeria/spec.md'), root, 'src/components/preview/playground.md'),
     'galeria enlaza playground.md',
   );
   assert.match(galeria, /playground[^\n]*\n?[^\n]*\*\*primera\*\*/i, 'galeria: playground va primera');

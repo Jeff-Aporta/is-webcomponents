@@ -66,7 +66,7 @@ test('gobernanza/nombre-estilo-diagrama: N1 los labs piden el estilo por su nomb
 });
 
 test('gobernanza/nombre-estilo-diagrama: N2 la skill dice el nombre canónico y el alias deprecado', () => {
-  const skill = readFileSync(join(RAIZ, 'skills', 'iswc-diagramas-enriquecidos', 'SKILL.md'), 'utf8');
+  const skill = readFileSync(join(RAIZ, 'agents', 'skills', 'iswc-diagramas-enriquecidos', 'SKILL.md'), 'utf8');
   assert.ok(skill.includes(`\`${CANONICO}\``), `la skill nombra el estilo ${CANONICO}`);
   assert.ok(skill.includes(VIEJO), `la skill menciona el alias ${VIEJO}`);
   assert.ok(

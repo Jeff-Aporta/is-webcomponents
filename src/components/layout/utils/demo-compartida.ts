@@ -19,7 +19,7 @@
  *   3. monta la galería compartida (`montarGaleria`) con ese catálogo.
  *
  * Nada de esto es UI de la app: la app no pinta nav, ni layout, ni playground. Solo su catálogo.
- * Contrato y ejemplo: skills/iswc-foundation/references/17-demo-compartida.md.
+ * Contrato y ejemplo: agents/skills/iswc-foundation/references/17-demo-compartida.md.
  */
 import { montarGaleria } from './doc-demo-galeria.js';
 import type { LoaderLike, OpcionesDemoCompartida } from './demo-compartida.schemas.js';

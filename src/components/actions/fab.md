@@ -191,5 +191,5 @@ Preservar semántica, foco, teclado, labels y ARIA. El rol lo aporta el `<button
 
 - [JavaScript](./fab.ts)
 - [CSS](./fab.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./fab.json)

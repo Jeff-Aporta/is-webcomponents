@@ -278,5 +278,5 @@ Tags del módulo: `<iswc-md-editor>`.
 
 - [JavaScript](./md-editor.ts)
 - [CSS](./md-editor.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./md-editor.json)

@@ -12,7 +12,7 @@ Lo que construye, mide, sirve y vigila el kit. Ninguna de estas herramientas se 
 
 `scripts/ecosistema.json` es la fuente unica del mapa del ecosistema ISWC: que skill cubre cada md,
 que libs y que apps hay, y donde vive cada una. De ahi salen `INDICE.md` y el bloque «Los md que
-cubre» de cada `SKILL.md`: **no se escribe a mano**. Ver `specs/ecosistema/spec.md`.
+cubre» de cada `SKILL.md`: **no se escribe a mano**. Ver `agents/specs/ecosistema/spec.md`.
 
 ## Construir
 
@@ -27,7 +27,7 @@ cubre» de cada `SKILL.md`: **no se escribe a mano**. Ver `specs/ecosistema/spec
 - `gen-palettes.mjs` — genera `src/styles/palettes.scss`.
 - `indice-md.mjs` — genera `INDICE.md` (el inventario de md y el mapa del ecosistema).
 - `sincronizar-ecosistema.mjs` — escribe el bloque «Los md que cubre» en cada `SKILL.md` y el indice
-  de `skills/README.md` (`deno task skills:ecosistema`).
+  de `agents/skills/README.md` (`deno task skills:ecosistema`).
 - `verificar-ecosistema.mjs` — comprueba que el mapa (`scripts/ecosistema.json`) sigue siendo cierto:
   que las rutas existen en el repo y en los repos hermanos, y que el indice y las skills estan al dia
   (`deno task verificar:ecosistema`).
@@ -43,10 +43,10 @@ cubre» de cada `SKILL.md`: **no se escribe a mano**. Ver `specs/ecosistema/spec
   que la antigua cadena `deno task typecheck && deno task test && deno task audit`, y con `--trigger`
   escribe el contexto del agente (`.tmp/trigger-tests.md`) y llama a `dsh-trigger` cuando sale rojo.
   Las piezas compartidas con las apps viven en
-  `skills/iswc-foundation/templates/scripts/gate/` (la plantilla `plantillaTestsDsh`, el umbral del
+  `agents/skills/iswc-foundation/templates/scripts/gate/` (la plantilla `plantillaTestsDsh`, el umbral del
   triaje `triaje-refactor.ts` y el IO `trigger-dsh.mjs`).
-  Detalle: `skills/iswc-foundation/TRIAJE-REFACTOR.md` y
-  `skills/iswc-foundation/references/19-triggers-testall.md`.
+  Detalle: `agents/skills/iswc-foundation/TRIAJE-REFACTOR.md` y
+  `agents/skills/iswc-foundation/references/19-triggers-testall.md`.
 
 ## Medir y servir
 

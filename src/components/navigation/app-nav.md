@@ -15,7 +15,7 @@ preview: ./app-nav.json
 Pestañas de la barra de una app: una fila primaria y filas secundarias que dependen de ella
 (p. ej. herramienta → panel). Accesible (patrón APG de pestañas con activación manual), con
 repintado parcial: cambiar la pestaña activa o la visibilidad no recrea pestañas ni iconos.
-Contrato WHAT: [`specs/app-shell/spec.md`](../../../specs/app-shell/spec.md) (S-AP6…S-AP11).
+Contrato WHAT: [`agents/specs/app-shell/spec.md`](../../../agents/specs/app-shell/spec.md) (S-AP6…S-AP11).
 
 ## Cuándo usarlo
 
@@ -172,4 +172,4 @@ nav.rows = nav.rows.map((r) => ({ ...r, tabs: r.tabs.map((t) => ({ ...t, hidden:
 ## Fuentes
 
 - `src/components/navigation/app-nav.ts`, `app-nav.scss`.
-- Spec: [`specs/app-shell/spec.md`](../../../specs/app-shell/spec.md).
+- Spec: [`agents/specs/app-shell/spec.md`](../../../agents/specs/app-shell/spec.md).

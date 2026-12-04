@@ -48,7 +48,7 @@ const sinComentarios = (s: string): string =>
 function schemasDe(ruta: string): string {
   const src = readFileSync(ruta, 'utf8');
   let out = '';
-  // Relativo (misma carpeta) o por alias `@jeff-aporta/iswc-base/<ruta>` (specs/typescript/spec.md S-TS2b).
+  // Relativo (misma carpeta) o por alias `@jeff-aporta/iswc-base/<ruta>` (agents/specs/typescript/spec.md S-TS2b).
   for (const m of src.matchAll(/from\s*['"]((?:\.|@jeff-aporta\/iswc-base\/)[^'"]+\.schemas)\.js['"]/g)) {
     const f = `${rutaDeEspecificador(dirname(ruta), m[1]!)}.ts`;
     assert.ok(existsSync(f), `${f} debe existir (importado por ${ruta})`);

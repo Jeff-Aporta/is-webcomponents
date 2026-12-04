@@ -249,7 +249,7 @@ aunque muestren solo icono.
 
 - [JavaScript](./catalogo-gen.ts)
 - [CSS](./catalogo-gen.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./catalogo-gen.json)
 
 ## Relación con ISP

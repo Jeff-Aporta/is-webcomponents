@@ -1,7 +1,7 @@
 // @contexto INDICE.md · src/components/feedback/README.md
 /**
  * Prompt canónico para agentes + helpers de ensamblaje.
- * Fuente de verdad en prosa: `skills/iswc-base/PROMPT.md`
+ * Fuente de verdad en prosa: `agents/skills/iswc-base/PROMPT.md`
  * (se copia a `dist/cdn/skills/` en el build).
  */
 
@@ -12,7 +12,7 @@ import type { SkillDoc, LoadAgentPromptOpts, BuildLlmPromptOpts } from "@jeff-ap
 export const SKILL_DOCS: readonly SkillDoc[] = [
   {
     label: 'Skill · kit (general)',
-    url: 'https://github.com/Jeff-Aporta/is-webcomponents/blob/main/skills/iswc-base/SKILL.md',
+    url: 'https://github.com/Jeff-Aporta/is-webcomponents/blob/main/agents/skills/iswc-base/SKILL.md',
   },
 ];
 
@@ -36,9 +36,9 @@ let loadPromise: Promise<string> | null = null;
 export function promptMdCandidates(importMetaUrl: string = import.meta.url): string[] {
   const list = [
     // dist/cdn/feedback/*.min.js → dist/cdn/skills/...
-    new URL('../skills/iswc-base/PROMPT.md', importMetaUrl).href,
+    new URL('../agents/skills/iswc-base/PROMPT.md', importMetaUrl).href,
     // dist/cdn/all.min.js → dist/cdn/skills/...
-    new URL('./skills/iswc-base/PROMPT.md', importMetaUrl).href,
+    new URL('./agents/skills/iswc-base/PROMPT.md', importMetaUrl).href,
   ];
   const loc = globalThis as { location?: { origin?: string } };
   const origin = loc.location?.origin;

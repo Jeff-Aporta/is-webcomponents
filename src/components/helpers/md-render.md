@@ -193,5 +193,5 @@ Notas de **{{proyecto}}**.
 
 - [JavaScript](./md-render.ts)
 - [CSS](./md-render.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./md-render.json)

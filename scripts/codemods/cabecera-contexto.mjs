@@ -65,13 +65,13 @@ export function mdDeContexto(ruta) {
     if (m && existsSync(join(RAIZ, m[1], 'README.md'))) return m[1] + '/README.md';
     return 'tests/README.md';
   }
-  if (ruta.startsWith('skills/')) {
+  if (ruta.startsWith('agents/skills/')) {
     const m = ruta.match(/^(skills\/[^/]+)\//);
     if (m) {
       const skill = m[1] + '/SKILL.md';
       if (existsSync(join(RAIZ, skill))) return skill;
     }
-    return 'skills/README.md';
+    return 'agents/skills/README.md';
   }
   if (ruta.startsWith('demos/')) {
     // Cada demo tiene su README; si no, el de la carpeta demos/.
@@ -81,7 +81,7 @@ export function mdDeContexto(ruta) {
   }
   if (ruta.startsWith('labs/')) return 'labs/README.md';
   if (ruta.startsWith('assets/')) return 'assets/README.md';
-  if (ruta.startsWith('runbooks/')) return 'runbooks/README.md';
+  if (ruta.startsWith('agents/runbooks/')) return 'agents/runbooks/README.md';
   if (ruta.startsWith('.audit/')) return '.audit/README.md';
   // La raiz: el README del repo.
   if (!ruta.includes('/')) return 'README.md';

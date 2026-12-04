@@ -14,7 +14,7 @@ Entry CDN liviano del kit. Carga solo lo pedido, con pin, mirrors y anti-redunda
 | Raw | `https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/cdn/loader.md` |
 | CDN | `https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/dist/cdn/core/loader.min.mjs` |
 
-Skill de instalación: [`skills/is-cdn-install/SKILL.md`](../../skills/is-cdn-install/SKILL.md).
+Skill de instalación: [`agents/skills/is-cdn-install/SKILL.md`](../../agents/skills/is-cdn-install/SKILL.md).
 
 Nombre: el kit es **`iswc-base`**; en las URLs va el nombre real del repo en GitHub (`REPO_GITHUB` de `src/core/cdn-ref.ts`). El loader reconoce un pin con cualquiera de los nombres del repo.
 
@@ -413,7 +413,7 @@ await L.load('iswc-button', 'iswc-button-group');
 // o: L.load('actions') | L.load('all')
 ```
 
-Con import map (alias `@jeff-aporta/iswc-base/`, la entrada que publica `dist/cdn/importmap.json`; ver `specs/cdn.md` §Alias):
+Con import map (alias `@jeff-aporta/iswc-base/`, la entrada que publica `dist/cdn/importmap.json`; ver `agents/specs/cdn.md` §Alias):
 
 ```html
 <script type="importmap">
@@ -556,7 +556,7 @@ L.registerApp(
   {
     // ⚠️ NO uses `./dist/cdn/all.min.js`: es una *lista de imports* (~250 B),
     // no un bundle importable. Para apps, registra cada tag o cada
-    // `<category>/<tag>.min.mjs` por separado. Ver `specs/cdn.md` §CDN y
+    // `<category>/<tag>.min.mjs` por separado. Ver `agents/specs/cdn.md` §CDN y
     // §Anti-patrones.
     'paty-shell': './dist/cdn/<category>/paty-shell.min.mjs',
     'mi-widget': { href: './widgets/mi-widget.js', type: 'module', css: './widgets/mi-widget.css' },
@@ -570,8 +570,8 @@ await L.ensure('iswc-code'); // lazy: load + whenDefined
 
 Una app Deno no escribe este registrador a mano: lo genera el conversor del kit (`<prefijo>Loader.min.mjs`, con
 `{ href, type: 'module' }` y `deps` desde el metafile) junto con el bloque de precarga de sus HTML. Ver
-[`specs/cdn.md` §Conversor `construirApp`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/specs/cdn.md) y
-[`02-deno-y-build.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/iswc-foundation/references/02-deno-y-build.md).
+[`agents/specs/cdn.md` §Conversor `construirApp`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/specs/cdn.md) y
+[`02-deno-y-build.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/iswc-foundation/references/02-deno-y-build.md).
 
 ## Ensure (lazy)
 

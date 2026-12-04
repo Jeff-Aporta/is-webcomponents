@@ -205,5 +205,5 @@ Preservar semántica, foco, teclado, labels y ARIA. ARIA detectado: `aria-hidden
 
 - [JavaScript](./pin-input.ts)
 - [CSS](./pin-input.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./pin-input.json)

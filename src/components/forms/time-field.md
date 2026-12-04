@@ -160,5 +160,5 @@ Preservar semántica, foco, teclado, labels y ARIA. ARIA detectado: ninguno expl
 
 - [JavaScript](./time-field.ts)
 - [CSS](./time-field.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./time-field.json)

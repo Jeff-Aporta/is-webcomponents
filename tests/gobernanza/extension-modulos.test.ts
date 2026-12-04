@@ -4,7 +4,7 @@
  *
  *   (a) en dist/cdn todo módulo ES termina en `.min.mjs` o está en `_chunks/*.mjs`; los únicos `.js` permitidos son
  *       la copia compat `core/loader.min.js` (F5 la retira) y los artefactos clásicos `*.classic.js`;
- *   (b) en src/**, skills/**, specs/** y README.md no queda `<módulo del kit>.min.js` (misma detección que el codemod
+ *   (b) en src/**, agents/skills/**, agents/specs/** y README.md no queda `<módulo del kit>.min.js` (misma detección que el codemod
  *       scripts/codemods/min-mjs.mjs; sus excepciones: terceros, galería, pines SHA, líneas de compat, historia);
  *   (c) deps.json (índice) y deps/<cat>.json no nombran ningún `.js`.
  */
@@ -20,7 +20,7 @@ const RAIZ = join(import.meta.dirname ?? '.', '..', '..');
 const DIST = join(RAIZ, 'dist', 'cdn');
 
 /** Carpetas de dist/cdn que no son módulos del kit: copias de fuentes para vendorizar y documentación. */
-const NO_MODULOS = /^(skills|vendor-distributions|build)\//;
+const NO_MODULOS = /^(skills|agents\/skills|vendor-distributions|build)\//;
 
 /** `.js` permitidos en dist/cdn. */
 const JS_PERMITIDO = (ruta: string) => ruta === 'core/loader.min.js' || ruta.endsWith('.classic.js');
@@ -37,8 +37,8 @@ test('gobernanza/extension-modulos: en dist/cdn los módulos ES son .min.mjs o _
   assert.ok(rutas.some((r) => r.startsWith('_chunks/')), 'dist/cdn/_chunks/ vacío: ¿build único sin splitting?');
 });
 
-test('gobernanza/extension-modulos: sin .min.js del kit en src, skills, specs y README', () => {
-  const quedan = pendientes(['src', 'skills', 'specs', 'README.md'], RAIZ);
+test('gobernanza/extension-modulos: sin .min.js del kit en src, agents/skills, agents/specs y README', () => {
+  const quedan = pendientes(['src', 'agents/skills', 'agents/specs', 'README.md'], RAIZ);
   assert.deepEqual(quedan, {}, `quedan .min.js del kit (corre scripts/codemods/min-mjs.mjs): ${JSON.stringify(quedan)}`);
 });
 

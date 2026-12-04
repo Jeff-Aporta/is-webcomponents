@@ -68,7 +68,7 @@ function appDePrueba(compartida: boolean): string {
 }
 
 test('gobernanza/demo-compartida: la plantilla del kit pasa el guardián de la demo compartida', async () => {
-  const r = await verificarDemoCompartida({ raiz: join(ROOT, 'skills', 'iswc-foundation', 'templates') });
+  const r = await verificarDemoCompartida({ raiz: join(ROOT, 'agents', 'skills', 'iswc-foundation', 'templates') });
   assert.deepEqual(r.fallas, [], 'la plantilla debe armar la demo con el kit');
 });
 

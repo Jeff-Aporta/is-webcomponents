@@ -320,5 +320,5 @@ Tags del módulo: `<iswc-dropzone>`.
 
 - [JavaScript](./dropzone.ts)
 - [CSS](./dropzone.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./dropzone.json)

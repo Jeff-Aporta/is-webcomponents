@@ -166,5 +166,5 @@ Preservar semántica, foco, teclado, labels y ARIA. ARIA detectado: ninguno expl
 
 - [JavaScript](./time-input.ts)
 - [CSS](./time-input.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./time-input.json)

@@ -9,7 +9,7 @@
 // del kit: se re-vendorizan), pero sí se mueven las rutas (`src/vendor/<nombre histórico>/` → `src/vendor/iswc-base/`).
 // Sin `--raiz`, la raíz es este repo.
 //
-// Regla (specs/plan-carga-modular.md §D11, fase F1b; specs/adr.md «ADR nomenclatura iswc-base, 2026-11-04»):
+// Regla (specs/plan-carga-modular.md §D11, fase F1b; agents/specs/adr.md «ADR nomenclatura iswc-base, 2026-11-04»):
 //   - `iswc-root` (nombre de un repo que nunca existió en GitHub) desaparece:
 //       · en el hueco del repo de una URL (`Jeff-Aporta/iswc-root`, `jeff-aporta.github.io/iswc-root`, `iswc-root@…`)
 //         pasa al nombre REAL del repo hoy, `is-webcomponents` (las URLs con `iswc-root` daban 404; también con las
@@ -22,7 +22,7 @@
 //     (paquete de jsDelivr) y en un campo `repo` (`"repo": "is-webcomponents"`).
 //   - Una línea que enumera los nombres como alternativa (`iswc-root|is-webcomponents`) es un reconocedor de alias:
 //     no se toca.
-//   - Las rutas con `iswc-root` en el nombre se mueven con `git mv` (p. ej. `skills/iswc-root/` → `skills/iswc-base/`).
+//   - Las rutas con `iswc-root` en el nombre se mueven con `git mv` (p. ej. `skills/iswc-root/` → `agents/skills/iswc-base/`).
 //
 //   - En archivos de código (js/mjs/ts…) los literales de regex (`/…/flags`) no se tocan: son patrones del consumidor.
 //   - En un consumidor, `scripts/**/*.mjs` se barre aunque esté bajo `scripts/vendor/` (son scripts propios).
@@ -51,8 +51,8 @@ export const SALTAR_CARPETAS = new Set(['node_modules', '.git', 'dist', '.shots'
 export const EXCEPCIONES = {
   'scripts/codemods/nomenclatura-iswc-base.mjs': 'este codemod: define las reglas con los nombres viejos',
   'tests/gobernanza/nomenclatura.test.ts': 'el guardián: busca los nombres viejos',
-  'specs/lessons.md': 'historia: cita iswc-root como nombre histórico',
-  'specs/adr.md': 'historia: cita iswc-root como nombre histórico',
+  'agents/specs/lessons.md': 'historia: cita iswc-root como nombre histórico',
+  'agents/specs/adr.md': 'historia: cita iswc-root como nombre histórico',
   'src/vendor-distributions/shared/tools/pin-update.mjs': 'mapa ALIAS: reescribe pines con nombres viejos al real',
   'tests/gobernanza/pin-update.test.ts': 'prueba el mapa ALIAS con pines de nombres viejos',
   'src/core/iswc-storage.ts': 'llave de storage en producción `iswc-root` (se migra a `iswc:root`)',

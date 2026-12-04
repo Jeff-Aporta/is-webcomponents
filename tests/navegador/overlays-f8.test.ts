@@ -1,7 +1,7 @@
 // @contexto INDICE.md · tests/navegador/README.md
 // overlays-f8.test.ts — overlays sobre la pila de capas de core/position.ts en un navegador real (Edge headless):
 // dialog con un select abierto dentro (Escape cierra primero el select), drawer, window modal/no modal y confirm-modal
-// (inert alrededor, Tab dentro, foco devuelto). Spec: specs/paridad-webawesome.md HOW-5.
+// (inert alrededor, Tab dentro, foco devuelto). Spec: agents/specs/paridad-webawesome.md HOW-5.
 import assert from 'node:assert/strict';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
 import { correrCasos } from '../_shared/pagina.ts';

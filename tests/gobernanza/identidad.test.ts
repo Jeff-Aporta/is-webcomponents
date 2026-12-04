@@ -88,7 +88,7 @@ test('identidad: I3 el estilo de diagrama se llama paradigm y su id coincide con
   // en el kit queda el nombre. Si el kit los recupera, tienen que ser los cinco canónicos.
   const esperados = ['paradigm', 'paradigm-cd', 'paradigm-class', 'paradigm-flow', 'paradigm-seq'];
   if (!existsSync(TEMAS)) {
-    const skill = readFileSync(join(RAIZ, 'skills', 'iswc-diagramas-enriquecidos', 'SKILL.md'), 'utf8');
+    const skill = readFileSync(join(RAIZ, 'agents', 'skills', 'iswc-diagramas-enriquecidos', 'SKILL.md'), 'utf8');
     assert.ok(skill.includes('`paradigm`'), 'la skill nombra el estilo paradigm');
     return;
   }
@@ -109,7 +109,7 @@ test('identidad: I4 el paquete y el alias son los del kit', () => {
 });
 
 test('identidad: I5 la marca en prosa se escribe ISWC (mayúsculas)', () => {
-  // En prosa la marca va en mayúsculas, como ya hacían README.md, index.html, specs/constitution.md
+  // En prosa la marca va en mayúsculas, como ya hacían README.md, index.html, agents/specs/constitution.md
   // y package.json. En los identificadores va en minúscula (iswc-button, --iswc-*, iswc-base).
   const ofensores = [];
   for (const ruta of rutasVersionadas(RAIZ)) {

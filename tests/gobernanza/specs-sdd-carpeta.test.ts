@@ -1,14 +1,14 @@
 // @contexto INDICE.md · tests/gobernanza/README.md
 // tests/gobernanza/specs-sdd-carpeta.test.ts
 //
-// Meta-guardián: estructura de specs/ SDD (mapa, enlaces, dominios citados).
+// Meta-guardián: estructura de agents/specs/ SDD (mapa, enlaces, dominios citados).
 // Layout-agnóstico: admite dominios como carpeta (`<dominio>/spec.md`) o como archivo
 // plano en la raíz (`specs/<dominio>.md`).
 //
 // Alineado con el guardián canónico tests/gobernanza/specs-sdd.test.ts (E1–E4) y con
-// specs/plantillas/ + specs/README.md («carpeta nueva bajo specs/ si el dominio no
+// agents/specs/plantillas/ + agents/specs/README.md («carpeta nueva bajo agents/specs/ si el dominio no
 // existe»): una carpeta `<dominio>/spec.md` con un único archivo ES válida
-// (specs/app-shell/, diagramas/, herramientas/). Antes este archivo la prohibía y
+// (agents/specs/app-shell/, diagramas/, herramientas/). Antes este archivo la prohibía y
 // contradecía al canónico; esa regla se quitó. Lo que añade sobre el canónico: los
 // MD planos de la raíz que el mapa del README marca como «Spec» también son dominios
 // (enlazados y con guardián citado). Los «Plan»/«Reporte» (iswc-refactor-*.md) son
@@ -25,7 +25,7 @@ const { test, lista } = coleccionPruebas({ categoria: 'how' });
 
 test('gobernanza/specs-sdd-carpeta', async () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-  const SPECS = join(root, 'specs');
+  const SPECS = join(root, 'agents', 'specs');
   const TESTS = join(root, 'tests');
 
 /** La linea del texto que contiene la posicion `pos`. */
@@ -74,11 +74,11 @@ function lineaDe(texto, pos) {
   }
   
   for (const rel of OBLIGATORIOS) {
-    if (!existsSync(join(SPECS, rel))) failures.push(`falta specs/${rel}`);
+    if (!existsSync(join(SPECS, rel))) failures.push(`falta agents/specs/${rel}`);
   }
   
   const sueltos = readdirSync(SPECS).filter((n) => n.startsWith('spec-') && n.endsWith('.md'));
-  if (sueltos.length) failures.push(`spec-*.md sueltos en specs/: ${sueltos.join(', ')}`);
+  if (sueltos.length) failures.push(`spec-*.md sueltos en agents/specs/: ${sueltos.join(', ')}`);
   
   for (const archivo of archivosMd(SPECS)) {
     const rel = relative(SPECS, archivo);
@@ -115,19 +115,19 @@ function lineaDe(texto, pos) {
     const nombre = nombreEnSpecs(primero);
     if (nombre) capaDe.set(nombre, capa);
   }
-  // El nombre (dentro de specs/) del doc al que apunta un enlace del mapa. Admite el
+  // El nombre (dentro de agents/specs/) del doc al que apunta un enlace del mapa. Admite el
   // enlace relativo (`[cdn.md](cdn.md)`) y el wikilink (`[[…/specs/cdn|cdn]]`, con o sin
   // el prefijo del proyecto delante).
   function nombreEnSpecs(e) {
     for (const destino of destinosDe(e)) {
       const rel = normaliza(destino, readmePath, root, e.forma);
-      if (rel && rel.startsWith('specs/')) {
-        const dentro = rel.slice('specs/'.length);
+      if (rel && rel.startsWith('agents/specs/')) {
+        const dentro = rel.slice('agents/specs/'.length);
         if (dentro.endsWith('/spec')) return dentro.slice(0, -'/spec'.length) + '/spec.md';
         return dentro.endsWith('.md') ? dentro : dentro + '.md';
       }
       if (e.forma === 'wikilink' && !destino.includes('/')) {
-        const cand = `specs/${destino}.md`;
+        const cand = `agents/specs/${destino}.md`;
         if (existsSync(join(root, cand))) return destino + '.md';
       }
     }
@@ -144,11 +144,11 @@ function lineaDe(texto, pos) {
     }
   }
   
-  if (dominios.length === 0) failures.push('ningún dominio de spec bajo specs/');
+  if (dominios.length === 0) failures.push('ningún dominio de spec bajo agents/specs/');
   
   for (const d of dominios) {
     // Que el mapa apunte a este spec (con enlace relativo o con wikilink).
-    if (!enlazaA(readme, readmePath, root, `specs/${d}`)) failures.push(`README no enlaza ${d}`);
+    if (!enlazaA(readme, readmePath, root, `agents/specs/${d}`)) failures.push(`README no enlaza ${d}`);
     const spec = readFileSync(join(SPECS, ...d.split('/')), 'utf8');
     const citados = [
       ...spec.matchAll(/`tests\/(?:[a-z0-9-]+\/)*([a-z0-9-]+\.test\.[a-z]+)`/gi),

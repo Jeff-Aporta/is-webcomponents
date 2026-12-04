@@ -1,5 +1,5 @@
 // @contexto INDICE.md · tests/componentes/README.md
-// S-I1: requisito de specs/iconos.md (WHAT-first, ver specs/testing.md S-T6)
+// S-I1: requisito de agents/specs/iconos.md (WHAT-first, ver agents/specs/testing.md S-T6)
 // tests/componentes/icon-references.test.ts
 //
 // Cada <iswc-icon icon="X:Y"> escrito en los demos (src/previews y los JSON de src/components) apunta a

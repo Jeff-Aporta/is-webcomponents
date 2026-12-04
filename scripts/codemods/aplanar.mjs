@@ -27,7 +27,7 @@ import ts from 'npm:typescript@5.9.3';
 const ALIAS = '@jeff-aporta/iswc-base/';
 const EXTS = ['.ts', '.mjs', '.js'];
 const TEXTO = /\.(ts|mts|mjs|js|cjs|md|json|jsonc|html|yml|yaml|txt|scss|css)$/;
-// Los mapas de aplanar y el historial (specs/health) conservan los nombres viejos a propósito.
+// Los mapas de aplanar y el historial (agents/specs/health) conservan los nombres viejos a propósito.
 const FUERA = /^(dist|node_modules|\.tmp|\.audit|labs\/[^/]+\/out|assets|specs\/health)\/|^scripts\/codemods\/aplanar[^/]*\.(json|mjs)$|^tests\/gobernanza\/aplanar-codemod\.test\.ts$/;
 
 const argumentos = Deno.args.filter((a) => !a.startsWith('--'));

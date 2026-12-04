@@ -226,5 +226,5 @@ Preservar semántica, foco, teclado, labels y ARIA. ARIA detectado: `aria-live`,
 
 - [JavaScript](./copy-button.ts)
 - [CSS](./copy-button.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./copy-button.json)

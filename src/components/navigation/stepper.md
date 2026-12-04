@@ -230,5 +230,5 @@ Preservar semántica, foco, teclado, labels y ARIA. ARIA detectado: `aria-hidden
 
 - [JavaScript](./stepper.ts)
 - [CSS](./stepper.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./stepper.json)

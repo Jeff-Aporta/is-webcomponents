@@ -1,7 +1,7 @@
 // @contexto INDICE.md · tests/gobernanza/README.md
 // WHAT-first — ratchet de trazabilidad spec → guardián.
 //
-// Aplica specs/testing.md S-T6 (S-T6.1.3 "nombra el requisito").
+// Aplica agents/specs/testing.md S-T6 (S-T6.1.3 "nombra el requisito").
 // Regla: todo requisito `S-X#` de una spec de dominio debe estar citado por al menos un test.
 // Los que hoy no lo están quedan CONGELADOS en BASELINE: la deuda puede bajar, nunca subir.
 //
@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '../..');
-const SPECS = join(ROOT, 'specs');
+const SPECS = join(ROOT, 'agents', 'specs');
 const TESTS = join(ROOT, 'tests');
 
 const BASELINE = {

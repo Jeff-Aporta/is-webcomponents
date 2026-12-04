@@ -8,7 +8,7 @@
  *   src/vendor-distributions/shared/tools/pin-update.mjs       → dist/cdn/vendor-distributions/shared/tools/pin-update.mjs
  *   src/vendor-distributions/client/tools/download-iconify.ts  → dist/cdn/vendor-distributions/client/tools/download-iconify.mjs
  *   src/vendor-distributions/client/tools/render-lote.ts       → dist/cdn/vendor-distributions/client/tools/render-lote.mjs
- *   skills/<skill>/tools/<script>.ts                           → dist/cdn/skills/<skill>/tools/<script>.mjs
+ *   agents/skills/<skill>/tools/<script>.ts                    → dist/cdn/skills/<skill>/tools/<script>.mjs
  *
  * Sin imports relativos (schemas y pin-update inlineados), `node:*`/`npm:*`/`https:` externos, y las dependencias
  * del import map del kit (`zod`…) reescritas a su `npm:` (el bundle corre sin `--import-map`). Nada de
@@ -39,12 +39,12 @@ export async function entradasOnline() {
   ];
   /** @type {Array<[string, string]>} */
   const skills = [];
-  for (const s of await readdir(join(root, 'skills'), { withFileTypes: true })) {
+  for (const s of await readdir(join(root, 'agents', 'skills'), { withFileTypes: true })) {
     if (!s.isDirectory()) continue;
-    const tools = join(root, 'skills', s.name, 'tools');
+    const tools = join(root, 'agents', 'skills', s.name, 'tools');
     let names = [];
     try { names = await readdir(tools); } catch { continue; }
-    for (const n of names) if (/\.(ts|mjs)$/.test(n)) skills.push([`skills/${s.name}/tools/${n}`, `skills/${s.name}/tools/${n.replace(/\.(ts|mjs)$/, '.mjs')}`]);
+    for (const n of names) if (/\.(ts|mjs)$/.test(n)) skills.push([`agents/skills/${s.name}/tools/${n}`, `skills/${s.name}/tools/${n.replace(/\.(ts|mjs)$/, '.mjs')}`]);
   }
   return [...fijas, ...skills];
 }

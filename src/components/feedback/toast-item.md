@@ -211,5 +211,5 @@ Preservar semántica, foco, teclado, labels y ARIA. ARIA detectado: `aria-live`,
 
 - [JavaScript](./toast-item.ts)
 - [CSS](./toast-item.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./toast-item.json)

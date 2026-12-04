@@ -1,5 +1,5 @@
 // @contexto INDICE.md · tests/gobernanza/README.md
-// S-H1: requisito de specs/herramientas/spec.md (WHAT-first, ver specs/testing.md S-T6)
+// S-H1: requisito de agents/specs/herramientas/spec.md (WHAT-first, ver agents/specs/testing.md S-T6)
 // pin-update.test.ts — QUÉ reporta el inventario de pines del kit (src/vendor-distributions/shared/tools/pin-update.mjs), como caja
 // negra: una app en disco → salida y código de salida. Sin red (el inventario no la usa).
 //   P1 un único SHA de 40 hex en todas sus formas (@sha y raw por SHA) → verde.
@@ -14,7 +14,7 @@
 //   P11 `vendorizarDeps` baja `dist/cdn/deps.json` del SHA a `src/vendor/iswc-base/deps.json` (solo si la carpeta existe;
 //       `--sin-deps` lo apaga; un cuerpo que no es deps.json es error y no se escribe).
 //   P12 al re-pinear, `.min.js` → `.min.mjs` solo en URL de módulos del kit (core/, lib/, <cat>/<tag>, jsDelivr, githack,
-//       Pages y el alias); terceros, `*.classic.js`, `*.preview.min.js`, `vendor-distributions/` y `skills/` no se tocan.
+//       Pages y el alias); terceros, `*.classic.js`, `*.preview.min.js`, `vendor-distributions/` y `agents/skills/` no se tocan.
 //   P13 la carpeta vendor con el nombre histórico se avisa (inventario en rojo) y no se renombra.
 //   P14 un SHA anterior a F3 (sin `.min.mjs`) da un mensaje que lo dice.
 //   P15 una ruta `.min.js` del kit armada en runtime (selfBase, cdnUrl, L.host…) se avisa con archivo:línea; no se reescribe.
@@ -172,7 +172,7 @@ for (const c of P9) {
   });
 }
 
-// P10 Alias del kit (specs/cdn.md §Alias): `actualizarPines` fija la entrada `"@jeff-aporta/iswc-base/"` de `deno.json` y del
+// P10 Alias del kit (agents/specs/cdn.md §Alias): `actualizarPines` fija la entrada `"@jeff-aporta/iswc-base/"` de `deno.json` y del
 //     `<script type="importmap">` de los HTML a `https://cdn.jsdelivr.net/gh/<repo>@<sha>/dist/cdn/`, venga por SHA viejo,
 //     por rama, por raw o con el nombre anterior del repo. Una ruta local no se toca. `deno.json` entra en las raíces
 //     por defecto. Sin red: se importa la función.

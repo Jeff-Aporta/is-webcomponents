@@ -1,7 +1,7 @@
 // @contexto INDICE.md · tests/gobernanza/README.md
 /**
  * registro-consumidores.test.ts — el REGISTRO del kit vigila los pines de todo el ecosistema
- * (specs/ecosistema/spec.md S-E10).
+ * (agents/specs/ecosistema/spec.md S-E10).
  *
  * El QUÉ que se exige:
  *   C1 todo plugin del registro (`scripts/plugins.json`) dice de dónde viene y con qué pin:

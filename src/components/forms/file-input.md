@@ -211,5 +211,5 @@ name="attachments"
 
 - [JavaScript](./file-input.ts)
 - [CSS](./file-input.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./file-input.json)

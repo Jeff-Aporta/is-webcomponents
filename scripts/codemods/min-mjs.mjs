@@ -5,7 +5,7 @@
 //
 // Reescribe `<nombre>.min.js` → `<nombre>.min.mjs` cuando `<nombre>` es un módulo publicado del kit (componentes y
 // módulos de src/components, src/core, el loader, lib, src/ai y sus motores, los compañeros de doc-demo) en
-// src/**, scripts/**, skills/**, tests/**, specs/**, README.md, AGENTS.md, index.html, demos/** y labs/**.
+// src/**, scripts/**, agents/skills/**, tests/**, agents/specs/**, README.md, AGENTS.md, index.html, demos/** y labs/**.
 // `_shared/base-sheets.min.js` (carpeta retirada) pasa a `core/iswc-element.min.mjs`.
 //
 // No se toca (NO_KIT / línea de compat):
@@ -19,7 +19,7 @@
 //   - EXCEPCIONES: historia (lessons, adr, el plan) y este codemod.
 //
 // Idempotente: una segunda corrida no encuentra nada. El guardián tests/gobernanza/extension-modulos.test.ts usa
-// `pendientes()` de aquí para exigir que no quede ninguno en src/**, skills/**, specs/** y README.md.
+// `pendientes()` de aquí para exigir que no quede ninguno en src/**, agents/skills/**, agents/specs/** y README.md.
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -36,8 +36,8 @@ const SALTAR_CARPETAS = new Set(['node_modules', '.git', 'dist', '.shots', '.isw
 const EXCEPCIONES = {
   'scripts/codemods/min-mjs.mjs': 'este codemod: define las reglas con la extensión vieja',
   'tests/gobernanza/extension-modulos.test.ts': 'el guardián: busca la extensión vieja',
-  'specs/lessons.md': 'historia: filas fechadas que citan los artefactos de su momento',
-  'specs/adr.md': 'historia: decisiones fechadas',
+  'agents/specs/lessons.md': 'historia: filas fechadas que citan los artefactos de su momento',
+  'agents/specs/adr.md': 'historia: decisiones fechadas',
   'specs/plan-carga-modular.md': 'el plan: describe el antes (.min.js) y el después (.min.mjs)',
 };
 

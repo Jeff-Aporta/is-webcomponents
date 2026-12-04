@@ -224,5 +224,5 @@ Preservar semántica, foco, teclado, labels y ARIA. ARIA detectado: `aria-expand
 
 - [JavaScript](./details.ts)
 - [CSS](./details.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./details.json)

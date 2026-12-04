@@ -17,7 +17,7 @@ const { test, lista } = coleccionPruebas({ categoria: 'how' });
 
 const here = dirname(fileURLToPath(import.meta.url));
 const RAIZ = dirname(dirname(here));
-const SKILLS = join(RAIZ, 'skills');
+const SKILLS = join(RAIZ, 'agents', 'skills');
 
 /** Las skills que se mantienen. */
 const VIGENTES = [
@@ -37,7 +37,7 @@ const ALIAS: Record<string, string> = {
   'iswc-server-api-docs': 'iswc-server',
 };
 
-/** Los .md de skills/, con su ruta relativa al repo. */
+/** Los .md de agents/skills/, con su ruta relativa al repo. */
 function mdsDeSkills(): { rel: string; texto: string }[] {
   const salida: { rel: string; texto: string }[] = [];
   const rec = (dir: string) => {
@@ -68,7 +68,7 @@ function enlaces(texto: string): string[] {
 
 test('gobernanza/skills-fusion: F1 las 7 skills vigentes estan completas', () => {
   for (const nombre of VIGENTES) {
-    const rel = join('skills', nombre, 'SKILL.md');
+    const rel = join('agents', 'skills', nombre, 'SKILL.md');
     assert.ok(existsSync(join(RAIZ, rel)), `falta ${rel}`);
     const texto = readFileSync(join(RAIZ, rel), 'utf8');
     assert.match(texto, new RegExp(`^name:\\s*${nombre}\\s*$`, 'm'), `${rel}: name != ${nombre}`);
@@ -80,19 +80,19 @@ test('gobernanza/skills-fusion: F1 las 7 skills vigentes estan completas', () =>
 
 test('gobernanza/skills-fusion: F2 los 2 alias apuntan a la skill que los absorbe', () => {
   for (const [nombre, destino] of Object.entries(ALIAS)) {
-    const rel = join('skills', nombre, 'SKILL.md');
+    const rel = join('agents', 'skills', nombre, 'SKILL.md');
     const abs = join(RAIZ, rel);
     assert.ok(existsSync(abs), `falta ${rel}`);
     const texto = readFileSync(abs, 'utf8');
     assert.match(texto, new RegExp(`^name:\\s*${nombre}\\s*$`, 'm'), `${rel}: name != ${nombre}`);
-    assert.match(texto, /\n\s*Alias\./, `${rel}: la descripcion debe marcarlo como alias`);
+    assert.match(texto, /^description:\s*"?Alias\./m, `${rel}: la descripcion debe marcarlo como alias`);
     // Se vigila el DESTINO (la skill que absorbe), no la forma del enlace: da igual si el
     // markdown usa un enlace relativo o un wikilink.
     assert.ok(
-      enlazaA(texto, abs, RAIZ, `skills/${destino}/SKILL.md`),
-      `${rel}: no enlaza a skills/${destino}/SKILL.md`,
+      enlazaA(texto, abs, RAIZ, `agents/skills/${destino}/SKILL.md`),
+      `${rel}: no enlaza a agents/skills/${destino}/SKILL.md`,
     );
-    assert.ok(existsSync(join(RAIZ, 'skills', destino, 'SKILL.md')), `la skill destino ${destino} no existe`);
+    assert.ok(existsSync(join(RAIZ, 'agents', 'skills', destino, 'SKILL.md')), `la skill destino ${destino} no existe`);
   }
 });
 
@@ -102,7 +102,7 @@ test(' gobernanza/skills-fusion: F3 no quedan folders de skill sin classify', ()
     .map((e) => e.name)
     .sort();
   const esperadas = [...VIGENTES, ...Object.keys(ALIAS)].sort();
-  assert.deepEqual(carpetas, esperadas, `skills/ tiene ${carpetas.join(', ')}`);
+  assert.deepEqual(carpetas, esperadas, `agents/skills/ tiene ${carpetas.join(', ')}`);
 });
 
 test('gobernanza/skills-fusion: F4 el catalogo lista las 7 y marca las 2 alias', () => {
@@ -124,7 +124,7 @@ test('gobernanza/skills-fusion: F5 los enlaces que navegan entre skills existen'
   const rotos: string[] = [];
   for (const { rel, texto } of mdsDeSkills()) {
     // Las referencias de iswc-server se vendorizan al consumidor: no viven en el repo.
-    if (rel.startsWith('skills/iswc-server/references/')) continue;
+    if (rel.startsWith('agents/skills/iswc-server/references/')) continue;
     const esSkill = /^skills\/([^/]+)\/SKILL\.md$/.test(rel);
     for (const destino of enlaces(texto)) {
       const limpio = destino.split('#')[0]!;
@@ -134,7 +134,7 @@ test('gobernanza/skills-fusion: F5 los enlaces que navegan entre skills existen'
       if (!aSkill && !aReferencia) continue;
       if (aSkill && !nombres.has(aSkill[1]!)) continue;
       // Las referencias de iswc-server se vendorizan (no estan en el repo).
-      if (esSkill && rel === 'skills/iswc-server/SKILL.md' && aReferencia) continue;
+      if (esSkill && rel === 'agents/skills/iswc-server/SKILL.md' && aReferencia) continue;
       const absoluto = resolve(dirname(join(RAIZ, rel)), limpio);
       if (!existsSync(absoluto)) rotos.push(`${rel} -> ${destino}`);
     }
@@ -144,9 +144,9 @@ test('gobernanza/skills-fusion: F5 los enlaces que navegan entre skills existen'
 
 test('gobernanza/skills-fusion: F6 nadie cita una skill absorbida como si siguiera viva', () => {
   const permitidos = new Set([
-    'skills/README.md',
-    'skills/document-component/SKILL.md',
-    'skills/iswc-server-api-docs/SKILL.md',
+    'agents/skills/README.md',
+    'agents/skills/document-component/SKILL.md',
+    'agents/skills/iswc-server-api-docs/SKILL.md',
   ]);
   const citas: string[] = [];
   for (const { rel, texto } of mdsDeSkills()) {
@@ -154,7 +154,7 @@ test('gobernanza/skills-fusion: F6 nadie cita una skill absorbida como si siguie
     // La cabecera @vendor conserva el path de origen: no es una cita viva.
     const sinCabecera = texto.split('\n').filter((l) => !/^\s*<!-- @vendor/.test(l)).join('\n');
     for (const nombre of Object.keys(ALIAS)) {
-      if (sinCabecera.includes(`skills/${nombre}`) || sinCabecera.includes(`../${nombre}/`)) {
+      if (sinCabecera.includes(`agents/skills/${nombre}`) || sinCabecera.includes(`../${nombre}/`)) {
         citas.push(`${rel} cita ${nombre}`);
       }
     }

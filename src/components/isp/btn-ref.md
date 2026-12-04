@@ -238,7 +238,7 @@ texto accesible y el modal es un `<iswc-dialog>`, con foco atrapado y cierre por
 
 - [JavaScript](./btn-ref.ts)
 - [CSS](./btn-ref.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./btn-ref.json)
 
 ## Relación con ISP

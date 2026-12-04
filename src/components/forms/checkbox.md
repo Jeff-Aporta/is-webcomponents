@@ -247,7 +247,7 @@ Preservar semántica, foco, teclado, labels y ARIA. ARIA detectado: `aria-checke
 
 - [JavaScript](./checkbox.ts)
 - [CSS](./checkbox.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./checkbox.json)
 
 ## Tamaño

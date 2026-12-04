@@ -1,7 +1,7 @@
 // @contexto INDICE.md · tests/gobernanza/README.md
 /// <reference lib="dom" />
 /**
- * El boot de la plantilla (`skills/iswc-foundation/templates/src/js/boot.ts`) aplica antes del primer
+ * El boot de la plantilla (`agents/skills/iswc-foundation/templates/src/js/boot.ts`) aplica antes del primer
  * pintado lo que el usuario eligió, leyendo la MISMA llave que escriben el toggle y el selector.
  *
  *   B1 tema y paleta guardados en `iswc:app-cfg` (APP_CFG_KEY) ganan tras recargar
@@ -16,7 +16,7 @@ import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/
 
 const { test, lista } = coleccionPruebas({ categoria: 'how' });
 
-const BOOT = new URL('../../skills/iswc-foundation/templates/src/js/boot.ts', import.meta.url).href;
+const BOOT = new URL('../../agents/skills/iswc-foundation/templates/src/js/boot.ts', import.meta.url).href;
 let n = 0;
 
 async function cargar(guardado: Record<string, string>, html: { theme: string; palette: string }, search = '') {

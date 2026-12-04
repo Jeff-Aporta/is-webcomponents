@@ -1,14 +1,14 @@
 // @contexto INDICE.md · tests/gobernanza/README.md
-// no-reexports.test.ts — guardián (regla iswc; spec: specs/typescript/spec.md S-TS9): en el código del kit NO hay
+// no-reexports.test.ts — guardián (regla iswc; spec: agents/specs/typescript/spec.md S-TS9): en el código del kit NO hay
 // re-exports, barriles ni alias de exports. Cada consumidor importa del archivo de ORIGEN.
 //   X1 nada de `export * from`, `export * as ns from`, `export {…} from`, `export type {…} from`.
 //   X2 nada de `export { a }` / `export type { T }` / `export default a` cuando `a` es un nombre importado.
 //   X3 nada de alias `export const X = Y` (o let/var) cuando `Y` es un nombre importado.
 //   X4 el detector, como caja negra: cada forma prohibida se reporta y las formas legítimas no (casos en JSON).
-//   X5 la regla cubre `src/`, `skills/` (plantillas y herramientas que copian las apps) y `scripts/`.
+//   X5 la regla cubre `src/`, `agents/skills/` (plantillas y herramientas que copian las apps) y `scripts/`.
 //   X6 la excepción declarada existe y publica su entrada CDN (una excepción huérfana es una puerta abierta).
 //   X7 el árbol publicado `dist/cdn/` no tiene imports relativos rotos (lo que un consumidor importa o vendoriza
-//      resuelve sin barriles). Fuera: `skills/` (las plantillas resuelven dentro de la app creada).
+//      resuelve sin barriles). Fuera: `agents/skills/` (las plantillas resuelven dentro de la app creada).
 // Excepciones (copia ÚNICA de Zod, no barriles): `vendor-distributions/shared/lib/zod.ts` publica `dist/cdn/lib/zod.min.mjs`,
 // la que importan todos los bundles de componentes (scripts/build.mjs); y `base/zod.ts` de la plantilla de apps.
 import { assert, assertEquals } from 'jsr:@std/assert@1';
@@ -23,12 +23,12 @@ const denoTest = denoTestCon(test);
 
 
 const KIT = join(import.meta.dirname!, '..', '..');
-const RAICES = ['src', 'skills', 'scripts'];
+const RAICES = ['src', 'agents/skills', 'scripts'];
 /** Excepciones: módulos de copia ÚNICA de Zod (no barriles); `publicado` = entrada CDN que debe existir, o null. */
 const ENTRADAS_CDN: { fuente: string; publicado: string | null }[] = [
   { fuente: 'src/vendor-distributions/shared/lib/zod.ts', publicado: 'dist/cdn/lib/zod.min.mjs' },
   // Plantilla de create-iswc-app: el único módulo de la app que importa `zod` (su build lo empaqueta una vez).
-  { fuente: 'skills/iswc-foundation/templates/src/js/base/zod.ts', publicado: null },
+  { fuente: 'agents/skills/iswc-foundation/templates/src/js/base/zod.ts', publicado: null },
 ];
 /** Este guardián lleva formas prohibidas como datos de prueba (X4). */
 const ESTE = relative(KIT, import.meta.filename!).replaceAll('\\', '/');
@@ -97,7 +97,7 @@ function hallazgos(fuente: string): Hallazgo[] {
   return out;
 }
 
-denoTest('no-reexports: X1-X3 y X5 sin re-exports, barriles ni alias en src/, skills/ y scripts/', () => {
+denoTest('no-reexports: X1-X3 y X5 sin re-exports, barriles ni alias en src/, agents/skills/ y scripts/', () => {
   const excepciones = new Set(ENTRADAS_CDN.map((e) => e.fuente));
   const malos: string[] = [];
   for (const r of RAICES) {

@@ -5,7 +5,7 @@
  * Misma lista que usa el ISS al exportar docs.
  *
  * Perfil: client. Vendor: `dist/cdn/vendor-distributions/client/tools/hosts.ts` → carpeta `ISU/` del consumidor (`tools/vendor.ts`, pin por fecha ISO). Sin imports relativos.
- * Skill: skills/iswc-diagramas-enriquecidos/SKILL.md
+ * Skill: agents/skills/iswc-diagramas-enriquecidos/SKILL.md
  * Doc: https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/src/cdn/loader.md
  */
 export const DIAGRAM_HOSTS = [

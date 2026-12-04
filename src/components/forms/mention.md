@@ -219,5 +219,5 @@ el foco fuera del input.
 
 - [JavaScript](./mention.ts)
 - [CSS](./mention.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./mention.json)

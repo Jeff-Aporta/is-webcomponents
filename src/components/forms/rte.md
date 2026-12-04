@@ -236,5 +236,5 @@ accesible propio, registrar un comando personalizado que abra `<iswc-dialog>`.
 
 - [JavaScript](./rte.ts)
 - [CSS](./rte.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./rte.json)

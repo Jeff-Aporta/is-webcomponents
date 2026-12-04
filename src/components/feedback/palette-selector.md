@@ -230,5 +230,5 @@ claro/oscuro/Panda (contrato `palettes-contrast`).
 - [JavaScript](./palette-selector.ts)
 - [CSS](./palette-selector.scss)
 - [Paletas](../../styles/palettes.json)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./palette-selector.json)

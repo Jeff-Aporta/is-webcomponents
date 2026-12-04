@@ -176,5 +176,5 @@ Preservar semántica, foco, teclado, labels y ARIA. ARIA detectado: `aria-orient
 
 - [JavaScript](./divider.ts)
 - [CSS](./divider.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./divider.json)

@@ -36,9 +36,9 @@ test('componentes/prefs-contract', async () => {
   const scrollMemoryPath = join(root, 'src', 'core', 'prefs.ts');
   const splitPath = join(root, 'src', 'components', 'layout', 'split-panel.ts');
   // Consolidación 2026-09-07: data/LLM.md y components/LLM.md eliminados.
-  // El catálogo de componentes vive ahora en specs/componentes.md (índice
+  // El catálogo de componentes vive ahora en agents/specs/componentes.md (índice
   // global) y en el .md por componente (p.ej. src/components/data/ag-grid.md).
-  const componentesSpec = join(root, 'specs', 'componentes.md');
+  const componentesSpec = join(root, 'agents', 'specs', 'componentes.md');
 
   check(existsSync(prefsPath), 'falta components/_shared/prefs.ts');
   check(existsSync(scrollMemoryPath), 'falta components/_shared/scroll-memory.ts');
@@ -89,22 +89,22 @@ test('componentes/prefs-contract', async () => {
   );
 
   // Consolidación 2026-09-07: data/LLM.md y components/LLM.md ya no existen.
-  // El catálogo de componentes vive ahora en specs/componentes.md (índice
+  // El catálogo de componentes vive ahora en agents/specs/componentes.md (índice
   // global). Verificamos allí que iswc-ag-grid esté documentado.
   const componentesSrc = existsSync(componentesSpec) ? readFileSync(componentesSpec, 'utf8') : '';
   check(
     componentesSrc.includes('iswc-ag-grid') || componentesSrc.includes('ag-grid.md'),
-    'specs/componentes.md: debe listar iswc-ag-grid',
+    'agents/specs/componentes.md: debe listar iswc-ag-grid',
   );
   check(
     componentesSrc.includes('iswc:root'),
-    'specs/componentes.md: debe mencionar root iswc:root',
+    'agents/specs/componentes.md: debe mencionar root iswc:root',
   );
 
   // Docs canónicas no deben decir que el root actual ES is-components
   // (mencionar legacy/migración sí está bien).
   const docsToScan = [
-    join(root, 'specs', 'componentes.md'),
+    join(root, 'agents', 'specs', 'componentes.md'),
   ].filter(existsSync);
 
   for (const f of docsToScan) {

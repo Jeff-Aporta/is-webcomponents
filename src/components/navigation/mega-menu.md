@@ -201,4 +201,4 @@ operable por teclado a través del trigger.
 
 - [JavaScript](./mega-menu.ts)
 - [CSS](./mega-menu.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)

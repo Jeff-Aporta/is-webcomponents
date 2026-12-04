@@ -232,5 +232,5 @@ swatches="#e03131,#f59f00,#2f9e44"
 
 - [JavaScript](./color-picker.ts)
 - [CSS](./color-picker.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./color-picker.json)

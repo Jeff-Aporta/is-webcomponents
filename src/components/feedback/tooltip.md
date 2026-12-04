@@ -209,5 +209,5 @@ Preservar semántica, foco, teclado, labels y ARIA. ARIA detectado: `aria-descri
 
 - [JavaScript](./tooltip.ts)
 - [CSS](./tooltip.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./tooltip.json)

@@ -205,5 +205,5 @@ Preservar semántica, foco, teclado, labels y ARIA. ARIA detectado: `aria-label`
 
 - [JavaScript](./time-clock.ts)
 - [CSS](./time-clock.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./time-clock.json)

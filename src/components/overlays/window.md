@@ -227,5 +227,5 @@ Preservar semántica, foco, teclado, labels y ARIA. Listeners globales solo en
 
 - [JavaScript](./window.ts)
 - [CSS](./window.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./window.json)

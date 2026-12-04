@@ -351,5 +351,5 @@ Con `readonly` no hay caret ni línea activa; se puede seleccionar y copiar.
 
 - [JavaScript](code.md)
 - [CSS](./code.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./code.json)

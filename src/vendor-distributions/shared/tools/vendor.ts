@@ -1,5 +1,5 @@
 // @vendor 2026-10-13T19:16:35.461Z Jeff-Aporta/is-webcomponents@main src/vendor-distributions/shared/tools/vendor.ts
-// @doc https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/skills/iswc-foundation/references/06-pines-y-vendor.md
+// @doc https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/06-pines-y-vendor.md
 /**
  * vendor.ts — mantiene al día, por BARRIDO, todo lo que un consumidor (ISS, ISW…) trae de un repo GitHub
  * (el kit u otro) por vendor strategy: código (.ts .js .mjs .cjs), docs y skills (.md), .css, .html y .json.
@@ -42,16 +42,16 @@
  * Sin red o con la API de GitHub agotada (60 peticiones/h sin token; `GITHUB_TOKEN` en el entorno sube la cuota) la web
  * no cuenta y solo compite el checkout local; las fechas ya resueltas por pin quedan en caché.
  *
- * SKILLS: una skill del kit (`skills/<nombre>/**`) se trae a `skills/<nombre>/**` del consumidor (alta con
+ * SKILLS: una skill del kit (`agents/skills/<nombre>/**`) se trae a `skills/<nombre>/**` del consumidor (alta con
  * `carpeta: true`): SOLO su documentación; `tools/**` y cualquier script .ts/.mjs/.js de la skill no se descargan
  * (se ejecutan online desde `@main`, y cada SKILL.md muestra el comando con su URL). Cada .md lleva su cabecera HTML. `skills/README.md` del consumidor lo genera/actualiza el
  * vendor: índice de skills propias (sin cabecera `@vendor`) y comunes (con su fecha). Nunca se vendoriza
  * encima de un archivo que ya existe SIN cabecera `@vendor` (skill o archivo propio): error claro, no se pisa. Lo que no
  * admite cabecera (.scss, .gitignore…) no tiene fecha: igual al origen = al día; distinto = se reescribe con aviso.
- * La línea `Skill: skills/…md` del docblock de cada .ts se reescribe a la ruta local del consumidor si tiene esa
+ * La línea `Skill: agents/skills/…md` del docblock de cada .ts se reescribe a la ruta local del consumidor si tiene esa
  * skill, o a la URL jsDelivr del pin si no.
  *
- * GUARDIÁN DE IMPORTS, RUTAS AL APLANAR y PERFILES: como siempre (las plantillas de `skills/` quedan fuera del
+ * GUARDIÁN DE IMPORTS, RUTAS AL APLANAR y PERFILES: como siempre (las plantillas de `agents/skills/` quedan fuera del
  * guardián de imports y del de navegador: son docs, no código que el consumidor compile). Un relativo que no existe junto al archivo
  * → `faltan` y la CLI sale con 1; los relativos entre archivos vendorizados se reescriben a la ruta entre
  * destinos (se prefiere la copia de la misma carpeta); un consumidor `server` nunca recibe `client/` ni
@@ -69,8 +69,8 @@
  * Códigos del protocolo: 0 ok · 1 refs mutables · 2 uso · 3 nada publicado · 4 sin red (aviso).
  *
  * Perfil: shared. Vendor: NO se vendoriza: se corre online el bundle `https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/dist/cdn/vendor-distributions/shared/tools/vendor.mjs` (con `--reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/`); schemas y pin-update van inlineados.
- * Skill: skills/iswc-foundation/references/06-pines-y-vendor.md
- * Doc: https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/skills/iswc-foundation/references/06-pines-y-vendor.md
+ * Skill: agents/skills/iswc-foundation/references/06-pines-y-vendor.md
+ * Doc: https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/06-pines-y-vendor.md
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, isAbsolute, join, posix, relative, resolve } from "node:path";
@@ -108,7 +108,7 @@ const RE_CUERPO = /^(\S+)(?:\s+([^\s@]+\/[^\s@]+)@(\S+)\s+(\S+))?\s*$/;
 
 /**
  * Perfil de una ruta del kit (`…/vendor-distributions/<perfil>/…`). `null` si la ruta no es de
- * `vendor-distributions/` (p. ej. `skills/…`); `"sin-perfil"` si lo es pero no cuelga de un perfil.
+ * `vendor-distributions/` (p. ej. `agents/skills/…`); `"sin-perfil"` si lo es pero no cuelga de un perfil.
  */
 export function perfilDeRuta(ruta: string): TPerfil | "sin-perfil" | null {
   const m = ruta.replaceAll("\\", "/").match(/(?:^|\/)vendor-distributions\/(.*)$/);
@@ -258,8 +258,8 @@ const claveKit = (ruta: string): string => posix.normalize(ruta.replaceAll("\\",
 /** Nombre de módulo de una ruta (basename sin extensión): la clave de su sección en `schemas.ts`. */
 export const moduloDe = (ruta: string): string => basename(ruta.replaceAll("\\", "/")).replace(RE_CODIGO, "");
 
-/** `true` si viene de `skills/`: docs y plantillas, no código que el consumidor compile (sin guardián de imports ni de navegador). */
-export const esSkill = (ruta: string): boolean => /^skills\//.test(ruta.replaceAll("\\", "/"));
+/** `true` si viene de `skills/` o `agents/skills/`: docs y plantillas, no código que el consumidor compile (sin guardián de imports ni de navegador). */
+export const esSkill = (ruta: string): boolean => /^(agents\/)?skills\//.test(ruta.replaceAll("\\", "/"));
 
 /** `true` si la ruta es el archivo único de contratos. */
 export const esSchemas = (ruta: string): boolean => basename(ruta.replaceAll("\\", "/")) === SCHEMAS;
@@ -317,12 +317,14 @@ function reescribirRelativos(texto: string, desde: string, destino: string, dest
 }
 
 /**
- * La línea `Skill: skills/…md` del docblock: ruta relativa a la copia local del consumidor si la tiene (archivo
+ * La línea `Skill: agents/skills/…md` del docblock: ruta relativa a la copia local del consumidor si la tiene (archivo
  * existente o alta de esta corrida), o URL jsDelivr del pin si no.
  */
 function reescribirSkill(texto: string, destino: string, raiz: string, altas: Set<string>, repo: string, ref: string): string {
-  return texto.replace(/^(\s*(?:\*|\/\/)\s*Skill:\s*)(skills\/\S+)/m, (_, pre: string, ruta: string) => {
-    const local = join(raiz, ruta);
+  return texto.replace(/^(\s*(?:\*|\/\/)\s*Skill:\s*)((?:agents\/)?skills\/\S+)/m, (_, pre: string, ruta: string) => {
+    // La skill vive en el kit bajo `agents/skills/`; en el consumidor la copia vive en `skills/`.
+    const enConsumidor = ruta.startsWith("agents/skills/") ? "skills/" + ruta.slice("agents/skills/".length) : ruta;
+    const local = join(raiz, enConsumidor);
     if (existsSync(local) || altas.has(ruta)) {
       let rel = relative(dirname(destino), local).replaceAll("\\", "/");
       if (!rel.startsWith(".")) rel = `./${rel}`;
@@ -429,9 +431,9 @@ function cacheFechas(raiz: string): { leer: (k: string) => string | null | undef
 }
 
 /**
- * Lo que de una skill (`skills/<nombre>/**`) viaja al consumidor: SOLO documentación (.md, .json, .html…). `tools/**` y
+ * Lo que de una skill (`agents/skills/<nombre>/**`) viaja al consumidor: SOLO documentación (.md, .json, .html…). `tools/**` y
  * cualquier .ts/.mjs/.js/.cjs de la skill NUNCA se descargan: se ejecutan online con Deno desde `@main` (Jeff, 2026-10-13).
- * Fuera de `skills/` no se filtra nada.
+ * Fuera de `skills/` (y `agents/skills/`) no se filtra nada.
  */
 export function archivosDeSkill(desde: string, lista: readonly string[]): string[] {
   if (!esSkill(desde)) return [...lista];

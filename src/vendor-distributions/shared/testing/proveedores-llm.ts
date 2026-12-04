@@ -1,5 +1,5 @@
 // @vendor 2026-10-13T19:16:35.461Z Jeff-Aporta/is-webcomponents@main src/vendor-distributions/shared/testing/proveedores-llm.ts
-// @doc https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/skills/iswc-foundation/references/11-stagehand.md
+// @doc https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/11-stagehand.md
 /**
  * proveedores-llm.ts — pila de proveedores LLM OpenAI-compatible (MiniMax, DeepSeek, OpenAI…) en
  * orden de prioridad, común a los jueces (`jueces.ts`, server y client) y al controlador de Stagehand
@@ -15,8 +15,8 @@
  * Solo `node:*` + `fetch`: corre igual en Node y en Deno, sin navegador.
  *
  * Perfil: shared. Vendor: `dist/cdn/vendor-distributions/shared/testing/proveedores-llm.ts` → carpeta `ISU/` del consumidor (`tools/vendor.ts`, pin por fecha ISO). Imports relativos que deben viajar con él: `../schemas.ts` (secciones `proveedores-llm`, `test-cooldown`), `./test-cooldown.ts`.
- * Skill: skills/iswc-foundation/references/11-stagehand.md
- * Doc: https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/skills/iswc-foundation/references/11-stagehand.md
+ * Skill: agents/skills/iswc-foundation/references/11-stagehand.md
+ * Doc: https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/11-stagehand.md
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';

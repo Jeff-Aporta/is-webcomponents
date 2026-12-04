@@ -3,7 +3,7 @@
  * loader-autoload — capa 2 opcional del loader: observa el DOM y pide los tags `iswc-*` que
  * aparezcan sin estar definidos; y dice si los de una raíz ya lo están.
  *
- * Contrato (specs/paridad-webawesome.md, W3.1 y HOW-13):
+ * Contrato (agents/specs/paridad-webawesome.md, W3.1 y HOW-13):
  *   - `observar()`: hace `ensure` de cada `iswc-*` sin definir que aparezca (al empezar y en
  *     cada mutación del árbol observado).
  *   - `listos(raiz)`: el equivalente de `allDefined()`: `true` cuando ningún tag `iswc-*` sin

@@ -89,7 +89,7 @@ test('fillHostTemplate sustituye {{sha}} y {{cdnUrl}}', () => {
 
 test('min.js de componente lleva banner de docs MD', () => {
   // Consolidación 2026-09-07: el banner ya no apunta a LLM.md per-carpeta
-  // (eliminado); apunta a specs/componentes.md (índice global consolidado).
+  // (eliminado); apunta a agents/specs/componentes.md (índice global consolidado).
   const btn = readFileSync(join(root, 'dist', 'cdn', 'actions', 'button.min.mjs'), 'utf8');
   assert.match(btn, /^\/\*!/);
   assert.match(btn, /src\/components\/actions\/button\.md/);
@@ -119,17 +119,17 @@ test('index.html no reimporta preview-component ni icon desde src/ (Pages 404)',
   assert.doesNotMatch(indexHtml, /src\/components\/_shared\/icon-loader\.js/);
 });
 
-test('specs/cdn.md documenta pin/mirrors (consolidación 2026-09-07)', () => {
+test('agents/specs/cdn.md documenta pin/mirrors (consolidación 2026-09-07)', () => {
   // Antes: dist/cdn/LLM.md documentaba el loader + pin + mirrors.
   // Consolidación 2026-09-07: LLM.md eliminado; el contenido vive en
-  // specs/cdn.md § "Detalle operativo". El guardián migró.
-  const cdn = readFileSync(join(root, 'specs', 'cdn.md'), 'utf8');
+  // agents/specs/cdn.md § "Detalle operativo". El guardián migró.
+  const cdn = readFileSync(join(root, 'agents', 'specs', 'cdn.md'), 'utf8');
   assert.match(cdn, /loader\.min\.mjs/);
   // W52: loadCSSBase se elimino del loader; iswcLoader es el contrato.
   assert.match(cdn, /iswcLoader/);
   assert.match(cdn, /pin|SHA|branch/i);
   assert.match(cdn, /mirrors|jsDelivr|Pages/i);
-  assert.ok(!existsSync(join(root, 'dist', 'cdn', 'README.txt')), 'README.txt retirado — specs/cdn.md es el índice');
+  assert.ok(!existsSync(join(root, 'dist', 'cdn', 'README.txt')), 'README.txt retirado — agents/specs/cdn.md es el índice');
 });
 
 test('configure acepta host + local + v/query (cache-bust)', () => {

@@ -1,7 +1,7 @@
 // @contexto INDICE.md · tests/gobernanza/README.md
 // agentes-largo.test.ts — AGENTS.md es el indice corto, no el manual.
 //
-// El detalle vive en los documentos de dominio (specs/). Este guardian vigila que
+// El detalle vive en los documentos de dominio (agents/specs/). Este guardian vigila que
 // AGENTS.md se mantenga corto, que sus enlaces existan y que nadie cite secciones
 // suyas que ya no esten (las secciones se movieron al spec de su dominio).
 
@@ -35,7 +35,11 @@ function mdsDe(dir: string, out: string[] = []): string[] {
 test('gobernanza/agentes-largo: A1 AGENTS.md cabe en el limite de lineas', () => {
   const rel = join(RAIZ, 'AGENTS.md');
   assert.ok(existsSync(rel), 'falta AGENTS.md');
-  const lineas = readFileSync(rel, 'utf8').split(/\r?\n/).length;
+  // El indice maestro lo genera la herramienta (migrar-agents.mjs) y su tamano es variable por norma:
+  // el limite de lineas es del TEXTO escrito a mano (el cerebro que lee el agente).
+  const texto = readFileSync(rel, 'utf8');
+  const generado = texto.match(/<!-- INICIO [\s\S]*?<!-- FIN \u00cdNDICE GENERADO POR migrar-agents\.mjs -->/);
+  const lineas = (generado ? texto.replace(generado[0], '') : texto).split(/\r?\n/).length;
   assert.ok(lineas <= LIMITE, `AGENTS.md tiene ${lineas} lineas (limite ${LIMITE})`);
   assert.ok(lineas >= 40, `AGENTS.md tiene ${lineas} lineas: quedo vacio`);
 });
@@ -57,11 +61,11 @@ test('gobernanza/agentes-largo: A3 AGENTS.md lleva a los documentos clave', () =
   const path = join(RAIZ, 'AGENTS.md');
   const texto = readFileSync(path, 'utf8');
   for (const doc of [
-    'specs/constitution.md',
-    'specs/constraints.md',
-    'specs/lessons.md',
-    'specs/testing.md',
-    'specs/repo/spec.md',
+    'agents/specs/constitution.md',
+    'agents/specs/constraints.md',
+    'agents/specs/lessons.md',
+    'agents/specs/testing.md',
+    'agents/specs/repo/spec.md',
   ]) {
     // Se vigila el DESTINO del enlace, no su forma (relativo o wikilink).
     assert.ok(enlazaA(texto, path, RAIZ, doc), `AGENTS.md no enlaza ${doc}`);
@@ -69,16 +73,16 @@ test('gobernanza/agentes-largo: A3 AGENTS.md lleva a los documentos clave', () =
 });
 
 test('gobernanza/agentes-largo: A4 el dominio repo esta en el mapa de specs', () => {
-  const spec = join(RAIZ, 'specs', 'repo', 'spec.md');
-  assert.ok(existsSync(spec), 'falta specs/repo/spec.md');
-  const mapaPath = join(RAIZ, 'specs', 'README.md');
+  const spec = join(RAIZ, 'agents', 'specs', 'repo', 'spec.md');
+  assert.ok(existsSync(spec), 'falta agents/specs/repo/spec.md');
+  const mapaPath = join(RAIZ, 'agents', 'specs', 'README.md');
   const mapa = readFileSync(mapaPath, 'utf8');
-  assert.ok(enlazaA(mapa, mapaPath, RAIZ, 'specs/repo/spec.md'), 'specs/README.md no lista el dominio repo');
+  assert.ok(enlazaA(mapa, mapaPath, RAIZ, 'agents/specs/repo/spec.md'), 'agents/specs/README.md no lista el dominio repo');
 });
 
 test('gobernanza/agentes-largo: A5 nadie cita secciones de AGENTS.md', () => {
   const citas: string[] = [];
-  for (const dir of ['skills', 'specs', 'src', 'tests']) {
+  for (const dir of ['agents/skills', 'agents/specs', 'src', 'tests']) {
     for (const rel of mdsDe(join(RAIZ, dir))) {
       const texto = readFileSync(join(RAIZ, rel), 'utf8');
       if (/AGENTS\.md\s*§/.test(texto)) citas.push(rel);
@@ -87,15 +91,15 @@ test('gobernanza/agentes-largo: A5 nadie cita secciones de AGENTS.md', () => {
   assert.deepEqual(citas, [], `referencias a secciones de AGENTS.md:\n${citas.join('\n')}`);
 });
 
-test('gobernanza/agentes-largo: A6 el detalle vive en specs/', () => {
+test('gobernanza/agentes-largo: A6 el detalle vive en agents/specs/', () => {
   // Lo que se movio fuera de AGENTS.md tiene que estar en un spec (no se pierde).
   const esperado: [string, string][] = [
-    ['R2 Estructura', 'specs/repo/spec.md'],
-    ['R3 Comandos', 'specs/repo/spec.md'],
-    ['R5 Capas de composicion', 'specs/repo/spec.md'],
-    ['S-I6', 'specs/iconos.md'],
-    ['Entorno: PowerShell', 'specs/lessons.md'],
-    ['S-T8', 'specs/testing.md'],
+    ['R2 Estructura', 'agents/specs/repo/spec.md'],
+    ['R3 Comandos', 'agents/specs/repo/spec.md'],
+    ['R5 Capas de composicion', 'agents/specs/repo/spec.md'],
+    ['S-I6', 'agents/specs/iconos.md'],
+    ['Entorno: PowerShell', 'agents/specs/lessons.md'],
+    ['S-T8', 'agents/specs/testing.md'],
   ];
   const rotos: string[] = [];
   for (const [que, donde] of esperado) {

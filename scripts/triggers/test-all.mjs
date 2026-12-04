@@ -36,7 +36,7 @@ import {
   llamarDshTrigger,
   marcarUltimoVerde,
   rojosDeSalida,
-} from '../../skills/iswc-foundation/templates/scripts/gate/trigger-dsh.mjs';
+} from '../../agents/skills/iswc-foundation/templates/scripts/gate/trigger-dsh.mjs';
 
 const RAIZ = process.cwd();
 const argv = process.argv.slice(2);
@@ -135,7 +135,7 @@ if (TRIGGER) {
     extra: [
       '- Kit: `iswc-base` (galería de Web Components). El gate es `deno task test:all` (typecheck + test + audit).',
       `- Reporte de pruebas: \`${reporte ?? '(sin reporte)'}\`. Logs por paso: \`.tmp/gate-<paso>.log\`.`,
-      '- Texto del triaje (paso 0): `skills/iswc-foundation/TRIAJE-REFACTOR.md`.',
+      '- Texto del triaje (paso 0): `agents/skills/iswc-foundation/TRIAJE-REFACTOR.md`.',
     ].join('\n'),
   });
   const ruta = escribirContexto(RAIZ, md);

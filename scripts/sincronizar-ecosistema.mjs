@@ -7,8 +7,8 @@
 // a mano ni se duplica. Cada SKILL.md recibe entre `<!-- eco:inicio -->` y `<!-- eco:fin -->`:
 //
 //   ## Los md que cubre esta skill
-//   - **En este repo**: [specs/componentes.md](../../specs/componentes.md) · ...
-//   - **En el repo de ISWC Diagrams**: [specs/README.md](https://raw.githubusercontent.com/...) · ...
+//   - **En este repo**: [agents/specs/componentes.md](../../agents/specs/componentes.md) · ...
+//   - **En el repo de ISWC Diagrams**: [agents/specs/README.md](https://raw.githubusercontent.com/...) · ...
 //
 // Los enlaces del repo son relativos a la carpeta de la skill (`../../`), los de otro repo son
 // URLs (el md de otro repo no esta en este working tree). Es idempotente: correrlo dos veces da
@@ -78,7 +78,7 @@ if (!eco) {
 } else {
   let cambios = 0;
   for (const nombre of Object.keys(eco.skills)) {
-    const ruta = join(RAIZ, 'skills', nombre, 'SKILL.md');
+    const ruta = join(RAIZ, 'agents', 'skills', nombre, 'SKILL.md');
     const lineas = bulletsMdDeSkill(eco, nombre, '../../');
     if (escribirBloque(ruta, lineas)) {
       cambios++;
@@ -86,7 +86,7 @@ if (!eco) {
     }
   }
   // El indice de skills: que md cubre cada una (sin repetir la lista entera).
-  const readme = join(RAIZ, 'skills', 'README.md');
+  const readme = join(RAIZ, 'agents', 'skills', 'README.md');
   if (existsSync(readme)) {
     const antes = readFileSync(readme, 'utf8');
     const re = new RegExp(INICIO + '[\\s\\S]*?' + FIN);
@@ -95,7 +95,7 @@ if (!eco) {
     if (despues !== antes) {
       writeFileSync(readme, despues, 'utf8');
       cambios++;
-      console.log('skills/README.md');
+      console.log('agents/skills/README.md');
     }
   }
   console.log('bloques escritos: ' + cambios);

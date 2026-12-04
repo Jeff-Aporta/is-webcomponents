@@ -4,7 +4,7 @@
 // Un markdown del kit puede enlazar de dos formas:
 //
 //   - enlace relativo:   `[la doc](../build-component/SKILL.md)`
-//   - wikilink:          `[[transversales/iswc-base/skills/build-component/SKILL|la skill]]`
+//   - wikilink:          `[[transversales/iswc-base/agents/skills/build-component/SKILL|la skill]]`
 //     (el destino es la ruta; el texto entre `|` es el alias)
 //
 // Un guardián tiene que vigilar el QUÉ (a donde apunta el enlace), no el COMO (con que
@@ -112,7 +112,7 @@ export function enlazaA(texto: string, desde: string, raiz: string, relativo: st
   const objetivo = relativo.replace(/\.md$/, '');
   const conExt = `${objetivo}.md`;
   for (const e of enlaces(texto)) {
-    // El alias de un wikilink puede ser la ruta que se ve (`[[constitution|specs/constitution.md]]`):
+    // El alias de un wikilink puede ser la ruta que se ve (`[[constitution|agents/specs/constitution.md]]`):
     // se prueba como ruta antes que el destino.
     for (const destino of destinosDe(e)) {
       const rel = normaliza(destino, desde, raiz, e.forma);

@@ -192,5 +192,5 @@ label="Silenciar" checked-label="Activar sonido"></iswc-check-icon-button>
 
 - [JavaScript](./check-icon-button.ts)
 - [CSS](./check-icon-button.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./check-icon-button.json)

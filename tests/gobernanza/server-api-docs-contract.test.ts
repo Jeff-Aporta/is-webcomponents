@@ -208,7 +208,7 @@ test('iswc-server-api-docs: hermanos .ts/.scss/.md/.json/.schemas.ts, ficha con 
   for (const s of ['## Propósito', '## API', '### Eventos', '## Accesibilidad', '## Reglas para LLM']) assert.ok(ficha.includes(s), `ficha: ${s}`);
   const manifest = readFileSync(join(RAIZ, 'src', 'manifest.ts'), 'utf8');
   assert.match(manifest, /tag: 'iswc-server-api-docs'[^\n]*category: 'layout'[^\n]*page: 'components\/layout\/server-api-docs.json'/);
-  assert.ok(existsSync(join(RAIZ, 'skills', 'iswc-server-api-docs', 'SKILL.md')), 'skill del componente');
+  assert.ok(existsSync(join(RAIZ, 'agents', 'skills', 'iswc-server-api-docs', 'SKILL.md')), 'skill del componente');
   const ficha2 = ComponentJsonSchema.parse(JSON.parse(readFileSync(`${BASE}.json`, 'utf8')));
   const demo = ficha2.sections.flatMap((s) => s.blocks).find((b) => b.kind === 'demo');
   assert.ok(demo && demo.kind === 'demo' && (demo.controls ?? []).length >= 1, 'demo con playground');

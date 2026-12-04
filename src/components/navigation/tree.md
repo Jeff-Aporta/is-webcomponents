@@ -228,5 +228,5 @@ Documentos
 
 - [JavaScript](./tree.ts)
 - [CSS](./tree.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./tree.json)

@@ -176,5 +176,5 @@ Preservar semántica, foco, teclado, labels y ARIA. ARIA detectado: `aria-select
 
 - [JavaScript](./option.ts)
 - [CSS](./option.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./option.json)

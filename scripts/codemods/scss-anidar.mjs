@@ -6,7 +6,7 @@
 // Anidar NO cambia el CSS: Sass compila `.a { .b { x: y; } }` igual que `.a .b { x: y; }`.
 // Lo que cambia es el texto: la hija deja de repetir el selector del padre.
 //
-// Cuando se puede anidar (specs/componentes.md, S-K4):
+// Cuando se puede anidar (agents/specs/componentes.md, S-K4):
 //
 //   · la hija es un selector de clase o elemento (`.label`, `.error-text`);
 //   · la hija ya usa `&` (`&:hover`, `&.is-open`);
@@ -100,7 +100,7 @@ export function reglasDe(lineas) {
 /**
  * Anida las hijas de un padre dentro de el, cuando se puede.
  *
- * Solo mueve una hija si es anidable (specs/componentes.md, S-K4), si es simple (sin reglas
+ * Solo mueve una hija si es anidable (agents/specs/componentes.md, S-K4), si es simple (sin reglas
  * dentro y sin comentarios) y si todas las hijas del padre son movibles: si se queda alguna
  * fuera, el orden del CSS cambiaria.
  */

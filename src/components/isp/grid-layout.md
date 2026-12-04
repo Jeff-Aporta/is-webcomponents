@@ -187,5 +187,5 @@ tabulares.
 
 - [JavaScript](./grid-layout.ts)
 - [CSS](./grid-layout.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./grid-layout.json)

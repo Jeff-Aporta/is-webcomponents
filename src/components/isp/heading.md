@@ -181,7 +181,7 @@ tamaño.
 
 - [JavaScript](./heading.ts)
 - [CSS](./heading.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./heading.json)
 
 ## Variantes

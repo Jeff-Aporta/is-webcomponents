@@ -54,14 +54,14 @@ exec deno run -A "$ROOT/scripts/sync-pins.mjs"
   writeFileSync(hook, body.replace(/\r\n/g, '\n'));
   try { chmodSync(hook, 0o755); } catch { /* Windows */ }
   console.log('hook instalado:', hook);
-  // pre-commit: estampa `@vendor <ISO> <repo>@local <ruta>` en lo staged de src/vendor-distributions/** y skills/**
+  // pre-commit: estampa `@vendor <ISO> <repo>@local <ruta>` en lo staged de src/vendor-distributions/** y agents/skills/**
   // (scripts/vendor-stamp.mjs) y lo re-añade al stage: el vendor.ts de los consumidores compara fechas reales.
   const pre = join(ROOT, '.git', 'hooks', 'pre-commit');
   const bodyPre = `#!/usr/bin/env bash
 # Generado por scripts/sync-pins.mjs --install-hook
 ROOT="$(git rev-parse --show-toplevel)"
 # Si cambió una fuente de los scripts online, regenerar sus bundles en dist/cdn y añadirlos al commit.
-if git diff --cached --name-only | grep -qE '^(src/vendor-distributions/|skills/[^/]+/tools/)'; then
+if git diff --cached --name-only | grep -qE '^(src/vendor-distributions/|agents/skills/[^/]+/tools/)'; then
   (cd "$ROOT" && deno run -A scripts/build-online.mjs && git add dist/cdn/vendor-distributions dist/cdn/skills) || exit 1
 fi
 if command -v deno >/dev/null 2>&1; then

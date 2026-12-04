@@ -1,5 +1,5 @@
 // @contexto INDICE.md · scripts/README.md
-// eventos.schemas.ts — tipos de la sonda de eventos tipados (`eventos.ts`, specs/paridad-webawesome.md HOW-6).
+// eventos.schemas.ts — tipos de la sonda de eventos tipados (`eventos.ts`, agents/specs/paridad-webawesome.md HOW-6).
 // category: "how"
 
 /** Un evento documentado: nombre, tipo de `detail` (texto del `.schemas.ts`) y si se puede vetar. */

@@ -208,5 +208,5 @@ cerrar. Escape siempre cancela.
 
 - [JavaScript](./confirm-modal.ts)
 - [CSS](./confirm-modal.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./confirm-modal.json)

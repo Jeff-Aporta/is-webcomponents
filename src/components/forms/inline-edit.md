@@ -250,5 +250,5 @@ accesible propio.
 
 - [JavaScript](./inline-edit.ts)
 - [CSS](./inline-edit.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./inline-edit.json)

@@ -254,7 +254,7 @@ Ver también **[Roles 3D](./utils/tree-view-roles.md)** para cuándo usar `atom`
 - [JavaScript](./tree-view.ts)
 - [CSS](./tree-view.scss)
 - [Roles 3D — guía ilustrativa](./utils/tree-view-roles.md)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./tree-view.json)
 
 ## Relación con ISP

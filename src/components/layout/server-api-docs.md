@@ -188,4 +188,4 @@ visor.addEventListener('iswc-server-api-docs-page', (e) => { document.title = `$
 
 - `src/components/layout/server-api-docs.ts`, `server-api-docs.scss`, `server-api-docs.schemas.ts`,
   `server-api-docs-md.ts`, `server-api-docs-md.schemas.ts`.
-- Skill: `skills/iswc-server-api-docs/SKILL.md`.
+- Skill: `agents/skills/iswc-server-api-docs/SKILL.md`.

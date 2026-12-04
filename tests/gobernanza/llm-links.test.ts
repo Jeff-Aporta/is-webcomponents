@@ -11,11 +11,11 @@
 //   7. <iswc-cdn-snippet> tenía el contrato de prompt único.
 //
 // Consolidación 2026-09-07: las LLM.md per-categoría y la raíz se eliminaron.
-// El contenido vive ahora en specs/componentes.md (índice global consolidado),
-// specs/lessons.md (catálogo de errores), specs/<área>/spec.md.
+// El contenido vive ahora en agents/specs/componentes.md (índice global consolidado),
+// agents/specs/lessons.md (catálogo de errores), specs/<área>/spec.md.
 //
 // El guardián verifica que la consolidación esté vigente: existe
-// `specs/componentes.md` como índice, y NO quedan LLM.md huérfanos en
+// `agents/specs/componentes.md` como índice, y NO quedan LLM.md huérfanos en
 // `src/components/<cat>/` (el contrato "cada componente tiene su LLM.md
 // de carpeta" se descontinuó).
 //
@@ -37,9 +37,9 @@ test('gobernanza/llm-links', async () => {
   const failures = [];
   
   // 1) El índice global consolidado vive en specs/componentes.md.
-  const componentes = join(root, 'specs', 'componentes.md');
+  const componentes = join(root, 'agents', 'specs', 'componentes.md');
   if (!existsSync(componentes)) {
-    failures.push('falta specs/componentes.md (índice global consolidado post-2026-09-07)');
+    failures.push('falta agents/specs/componentes.md (índice global consolidado post-2026-09-07)');
   }
   
   // 2) NO deben existir LLM.md per-categoría (consolidación eliminó este contrato).

@@ -16,8 +16,8 @@ const { test, lista } = coleccionPruebas({ categoria: 'how' });
 
 const here = dirname(fileURLToPath(import.meta.url));
 const ROOT = dirname(dirname(here));
-const REFS = join(ROOT, 'skills', 'iswc-foundation', 'references');
-const TEMPLATE = join(ROOT, 'skills', 'iswc-foundation', 'templates');
+const REFS = join(ROOT, 'agents', 'skills', 'iswc-foundation', 'references');
+const TEMPLATE = join(ROOT, 'agents', 'skills', 'iswc-foundation', 'templates');
 
 /** Los ficheros de una carpeta, y de sus subcarpetas. */
 function ficherosDe(dir: string, exts: string[], out: string[] = []): string[] {

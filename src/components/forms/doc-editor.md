@@ -301,5 +301,5 @@ Si la accesibilidad del editor es un requisito duro del proyecto, añade
 
 - [JavaScript](./doc-editor.ts)
 - [CSS](./doc-editor.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./doc-editor.json)

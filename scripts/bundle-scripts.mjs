@@ -109,10 +109,10 @@ for (const css of ['host-base.css', 'scrollbars.css']) {
 //   4) ${origin}/skills/... — SÍ funciona (raíz del repo en GitHub)
 //   5) ${origin}/dist/cdn/skills/... — SÍ funciona
 // Para que SOLO las que funcionan existan (reduce 404s en stagehand),
-// copiamos skills/iswc-base a:
+// copiamos agents/skills/iswc-base a:
 //   - dist/scripts/skills/  (satisface #3)
 //   - dist/skills/          (satisface #2: ../skills desde dist/scripts)
-//   - skills/               (satisface #4; ya existe en la fuente, no-op)
+//   - agents/skills/        (satisface #4; ya existe en la fuente, no-op)
 try {
   await mkdir(join('dist', 'skills'), { recursive: true });
   await mkdir(join('dist', 'scripts', 'skills'), { recursive: true });
@@ -343,7 +343,7 @@ for (const name of pagesSoloJson) {
   }
 }
 
-// ── Skills: skills/** ya está copiado por build.mjs → dist/cdn/skills/.
+// ── Skills: agents/skills/** ya está copiado por build.mjs → dist/cdn/skills/.
 // Aquí evitamos duplicar; el build principal es quien lo hace. Solo
 // verificamos.
 try {

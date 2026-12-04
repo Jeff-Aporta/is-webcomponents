@@ -238,5 +238,5 @@ Preservar semÃ¡ntica, foco, teclado, labels y ARIA. ARIA detectado: `aria-moda
 
 - [JavaScript](./dialog.ts)
 - [CSS](./dialog.css)
-- [Ãndice de categorÃ­a](../../specs/componentes.md)
+- [Ãndice de categorÃ­a](../../agents/specs/componentes.md)
 - [Preview](./dialog.json)

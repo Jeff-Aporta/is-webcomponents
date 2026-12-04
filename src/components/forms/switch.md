@@ -247,5 +247,5 @@ color="warning" checked>Tema claro</iswc-switch>
 
 - [JavaScript](./switch.ts)
 - [CSS](./switch.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./switch.json)

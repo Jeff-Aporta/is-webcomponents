@@ -216,4 +216,4 @@ componente que lo compone (`<iswc-popover>`, `<iswc-tooltip>`).
 
 - [JavaScript](./floating.ts)
 - [CSS](./floating.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)

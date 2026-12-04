@@ -1,5 +1,5 @@
 // @contexto INDICE.md · tests/gobernanza/README.md
-// S-K1: requisito de specs/componentes.md (WHAT-first, ver specs/testing.md S-T6)
+// S-K1: requisito de agents/specs/componentes.md (WHAT-first, ver agents/specs/testing.md S-T6)
 // tests/manifest-paths.test.ts
 //
 // Verifica que el manifest.js no apunta a archivos que no existen.
@@ -80,7 +80,7 @@ test('gobernanza/manifest-paths', async () => {
   
     /**
      * El manifiesto nombra los módulos con `.js` porque son especificadores de
-     * import, pero en disco el fuente es `.ts` (specs/typescript/spec.md, S-TS2).
+     * import, pero en disco el fuente es `.ts` (agents/specs/typescript/spec.md, S-TS2).
      * Comprobar la ruta tal cual daría falso negativo en los 178 componentes, así
      * que se acepta cualquiera de las dos: lo que este guardián vigila es que el
      * módulo exista, no con qué extensión se le nombre.

@@ -29,7 +29,7 @@ test('gobernanza/brand-casing', async () => {
   const here = dirname(fileURLToPath(import.meta.url));
   const root = dirname(dirname(here));
 
-  const DIRS = ['previews', 'components', 'scripts', 'styles', 'tests', 'specs'];
+  const DIRS = ['previews', 'components', 'scripts', 'styles', 'tests', 'agents/specs'];
   const FILES = ['index.html', 'README.md'];
   const EXT = /\.(html|md|js|mjs|css)$/;
 

@@ -40,4 +40,4 @@ Botones y acciones: lo que el usuario pulsa para que pase algo.
 ## Documentos relacionados
 
 - [INDICE.md](../../../../INDICE.md) — el indice de todos los documentos del kit.
-- [specs/constitution.md](../../../../specs/constitution.md) — lo que no se negocia.
+- [agents/specs/constitution.md](../../../../agents/specs/constitution.md) — lo que no se negocia.

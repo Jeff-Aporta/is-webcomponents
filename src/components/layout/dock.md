@@ -194,5 +194,5 @@ orden de foco ni contenido anunciado.
 
 - [JavaScript](./dock.ts)
 - [CSS](./dock.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./dock.json)

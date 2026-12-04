@@ -2,7 +2,7 @@
 // indice-md.test.ts — guardián del INDICE.md: el indice de todos los md del repo.
 //
 // El indice es la bisagra de la jerarquia para agentes:
-//   AGENTS.md -> INDICE.md -> specs/constitution.md -> skill principal -> md del dominio
+//   AGENTS.md -> INDICE.md -> agents/specs/constitution.md -> skill principal -> md del dominio
 //
 // Si el indice queda viejo, el agente lee lo que ya no se escribe. Si el indice se regenera a mano,
 // el build lo pisa. Estas reglas cierran las dos cosas:
@@ -67,7 +67,7 @@ test('gobernanza/indice-md: I3 cada tag tiene su md', () => {
 test('gobernanza/indice-md: I4 cada dominio tiene su md', () => {
   const dominios = [
     'src/core', 'src/cdn', 'src/cdn/build', 'src/app', 'src/pages', 'src/previews',
-    'src/styles', 'src/utils', 'scripts', 'skills', 'assets',
+    'src/styles', 'src/utils', 'scripts', 'agents/skills', 'assets',
   ];
   const faltan = dominios.filter((d) => !existsSync(join(ROOT, d, 'README.md')));
   assert.deepEqual(faltan, [], 'estos dominios no tienen README.md');
@@ -84,7 +84,7 @@ test('gobernanza/indice-md: I6 README, AGENTS, SKILL y PROMPT enlazan al indice'
   const quien = [
     ['README.md', 'INDICE.md'],
     ['AGENTS.md', 'INDICE.md'],
-    ['skills/iswc-base/SKILL.md', 'INDICE.md'],
+    ['agents/skills/iswc-base/SKILL.md', 'INDICE.md'],
   ];
   const faltan: string[] = [];
   for (const [ruta, enlace] of quien) {

@@ -121,12 +121,12 @@ for (const entry of await readdir(dist, { withFileTypes: true })) {
 const REPO_GITHUB = 'Jeff-Aporta/is-webcomponents';
 const GH_RAW = `https://raw.githubusercontent.com/${REPO_GITHUB}/main`;
 const GH_BLOB = `https://github.com/${REPO_GITHUB}/blob/main`;
-const CDN_SKILL = `${GH_RAW}/skills/is-cdn-install/SKILL.md`;
-const KIT_SKILL = `${GH_RAW}/skills/iswc-base/SKILL.md`;
+const CDN_SKILL = `${GH_RAW}/agents/skills/is-cdn-install/SKILL.md`;
+const KIT_SKILL = `${GH_RAW}/agents/skills/iswc-base/SKILL.md`;
 // Consolidación 2026-09-07: src/components/LLM.md y src/cdn/LLM.md eliminados.
-// El catálogo global vive en specs/componentes.md; el doc del loader en
+// El catálogo global vive en agents/specs/componentes.md; el doc del loader en
 // src/cdn/loader.md (sin cambio).
-const CDN_COMP_INDEX = `${GH_RAW}/specs/componentes.md`;
+const CDN_COMP_INDEX = `${GH_RAW}/agents/specs/componentes.md`;
 const CDN_LOADER_MD = `${GH_RAW}/src/cdn/loader.md`;
 
 const componentDocsBanner = (folder, tag) => {
@@ -401,15 +401,15 @@ await copyFile(palettesOut, join(dist, 'palettes.min.css'));
 await copyFile(join(root, 'src', 'cdn', 'loader.md'), join(coreDist, 'loader.md'));
 console.log(`  ${'loader.md'.padEnd(18)} docs`);
 // Consolidación 2026-09-07: src/cdn/LLM.md eliminado. El contenido del visor del
-// loader vive en specs/cdn.md (catálogo visible por LLM); no se copia nada a
+// loader vive en agents/specs/cdn.md (catálogo visible por LLM); no se copia nada a
 // dist/cdn/LLM.md raíz (apps que lo enlazaban fueron migradas al spec).
 
 // ── Skills para agentes (Cursor / Claude / LLM) ──────────────────
 // Van a dist/cdn/skills/ para que jsDelivr y Pages las sirvan igual que
-// el resto del kit. La fuente canónica vive en `skills/` (raíz); se
+// el resto del kit. La fuente canónica vive en `agents/skills/`; se
 // subio desde src/skills/ porque las skills son contenido de nivel
 // proyecto, no código fuente del kit.
-const skillsSrc = join(root, 'skills');
+const skillsSrc = join(root, 'agents', 'skills');
 const skillsOut = join(dist, 'skills');
 try {
   await access(skillsSrc);
@@ -419,13 +419,13 @@ try {
   const names = (await readdir(skillsSrc, { withFileTypes: true }))
     .filter((e) => e.isDirectory())
     .map((e) => e.name);
-  console.log(`  skills/              ${names.length} → dist/cdn/skills/ (${names.join(', ')})`);
+  console.log(`  agents/skills/       ${names.length} → dist/cdn/skills/ (${names.join(', ')})`);
 } catch {
-  // Sin skills/: no bloquear el build del CDN.
+  // Sin agents/skills/: no bloquear el build del CDN.
 }
 
 // El HTML plano por componente se retiro el 31-ago-2026: la galeria es una SPA
-// y nadie llegaba a esas 177 paginas. Para agentes el canal es `skills/`,
+// y nadie llegaba a esas 177 paginas. Para agentes el canal es `agents/skills/`,
 // que este mismo build publica en `dist/cdn/skills/`.
 
 // ── lib/: obj.min.mjs (Obj virtual), ref-obj.min.mjs (RefObj físico) y zod.min.mjs (compartido) salen del build único.
@@ -578,7 +578,7 @@ await writeFile(join(buildOut, 'asset-store.ts'), conExtensionTs(aliasEnDist(awa
 console.log(`  ${'build/'.padEnd(18)} ts vendor (hash + bundle)`);
 
 // importmap.json: la entrada del alias que un consumidor pega tal cual en su `<script type="importmap">` o en
-// su `deno.json` (specs/cdn.md §Alias). El SHA es el del build; `pin-update` lo mueve después.
+// su `deno.json` (agents/specs/cdn.md §Alias). El SHA es el del build; `pin-update` lo mueve después.
 await writeJson(join(dist, 'importmap.json'), { imports: { [ALIAS_KIT]: `https://cdn.jsdelivr.net/gh/${REPO_GITHUB}@${sha}/dist/cdn/` }, scopes: {} });
 console.log(`  ${'importmap.json'.padEnd(18)} alias ${ALIAS_KIT} → dist/cdn/@<sha>`);
 
@@ -604,7 +604,7 @@ const copiarVendor = async (rel) => {
 };
 await copiarVendor('');
 console.log(`  ${'vendor-distrib./'.padEnd(18)} ${nVendor} archivos (shared, server, client) para vendorizar`);
-// Bundles autocontenidos de los scripts ONLINE (vendor, pin-update, download-iconify, render-lote, skills/*/tools).
+// Bundles autocontenidos de los scripts ONLINE (vendor, pin-update, download-iconify, render-lote, agents/skills/*/tools).
 {
   const { construirOnline } = await import(pathToFileURL(join(root, 'scripts', 'build-online.mjs')).href);
   await construirOnline();
@@ -637,7 +637,7 @@ console.log(`  reload-pin           build:<sha>`);
 try { await unlink(join(dist, 'all.min.js')); } catch { /* leftover */ }
 
 // package.json de npm (F6, preparado y NO publicado): `exports` desde exports.json, `sideEffects` desde el catálogo,
-// versión provisional `0.0.0-<fecha del commit>.<sha7>` (specs/cdn.md §npm). `deno task npm:pack` arma el tarball.
+// versión provisional `0.0.0-<fecha del commit>.<sha7>` (agents/specs/cdn.md §npm). `deno task npm:pack` arma el tarball.
 {
   let fecha = '00000000';
   try { fecha = execSync('git log -1 --format=%cd --date=format:%Y%m%d', { cwd: root, encoding: 'utf8' }).trim(); } catch { /* sin git */ }

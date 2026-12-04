@@ -201,5 +201,5 @@ puntero: si el flujo debe ser operable sin puntero, ofrecer una alternativa
 
 - [JavaScript](./signature.ts)
 - [CSS](./signature.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./signature.json)

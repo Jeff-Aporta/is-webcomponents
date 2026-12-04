@@ -173,5 +173,5 @@ entero. Si el recorte debe ser también semántico, acortar el contenido.
 
 - [JavaScript](./text.ts)
 - [CSS](./text.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./text.json)

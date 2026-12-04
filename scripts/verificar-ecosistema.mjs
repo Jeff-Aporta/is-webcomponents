@@ -77,19 +77,19 @@ for (const g of proyectos) {
 // V3: el indice y las skills estan sincronizados con el mapa.
 const indice = readFileSync(join(RAIZ, 'INDICE.md'), 'utf8');
 for (const nombre of Object.keys(eco.skills)) {
-  const skill = join(RAIZ, 'skills', nombre, 'SKILL.md');
+  const skill = join(RAIZ, 'agents', 'skills', nombre, 'SKILL.md');
   if (!existsSync(skill)) {
-    errores.push('V3 · falta la skill: skills/' + nombre + '/SKILL.md');
+    errores.push('V3 · falta la skill: agents/skills/' + nombre + '/SKILL.md');
     continue;
   }
   const texto = readFileSync(skill, 'utf8');
   if (!texto.includes('<!-- eco:inicio -->')) {
-    errores.push('V3 · la skill no tiene el bloque del mapa: skills/' + nombre + '/SKILL.md');
+    errores.push('V3 · la skill no tiene el bloque del mapa: agents/skills/' + nombre + '/SKILL.md');
     continue;
   }
   const esperadas = bulletsMdDeSkill(eco, nombre, '../../');
   for (const l of esperadas) {
-    if (!texto.includes(l)) errores.push('V3 · skills/' + nombre + '/SKILL.md no coincide con el mapa');
+    if (!texto.includes(l)) errores.push('V3 · agents/skills/' + nombre + '/SKILL.md no coincide con el mapa');
   }
 }
 if (!indice.includes('## Mapa del ecosistema')) {

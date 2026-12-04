@@ -1,7 +1,7 @@
 // @contexto INDICE.md · src/components/layout/README.md
 /**
  * login-dropdown.schemas.ts — `choices` y detalle de `iswc-login-submit` de <iswc-login-dropdown>
- * (contrato público, ver specs/app-shell/spec.md).
+ * (contrato público, ver agents/specs/app-shell/spec.md).
  */
 import { z } from "zod";
 

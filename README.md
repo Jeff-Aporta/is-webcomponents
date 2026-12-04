@@ -14,7 +14,7 @@ Nombre del kit: **`iswc-base`**. El repo de GitHub conserva por ahora su nombre 
 
 - [[transversales/iswc-base/AGENTS|AGENTS.md]] — las reglas vigentes, en corto. Léelo antes de tocar nada.
 - [[transversales/iswc-base/INDICE|INDICE.md]] — el índice de todos los documentos del kit, generado.
-- [[constitution|specs/constitution.md]] — lo que no se negocia.
+- [[constitution|agents/specs/constitution.md]] — lo que no se negocia.
 
 ## Demo (GitHub Pages)
 
@@ -39,12 +39,12 @@ deno task build
 Artefactos en `dist/cdn/` (`{categoria}/{tag}.min.mjs` + `.min.css`, `core/loader.min.mjs`, `is-base.min.css`).
 
 Medir la carga de una página (Edge headless: tiempos, ráfagas, duplicados, web vitals y SEO):
-`deno task medir -- --url=<url> [--warm] [--throttle] [--seo] [--corridas=5] [--json=<ruta>]`; detalle en `specs/cdn.md` §Medir la carga.
+`deno task medir -- --url=<url> [--warm] [--throttle] [--seo] [--corridas=5] [--json=<ruta>]`; detalle en `agents/specs/cdn.md` §Medir la carga.
 
 **npm: preparado, no publicado.** El build escribe el `package.json` de la raíz (`@jeff-aporta/iswc-base`, versión
 provisional `0.0.0-<yyyymmdd>.<sha7>`, `exports` hacia `dist/cdn/`) y `deno task npm:pack` arma el tarball en
 `.tmp/npm/` sin publicar nada. Hoy el kit se consume por CDN (import map a jsDelivr@sha); cuando se publique, el mismo
-especificador `@jeff-aporta/iswc-base/<ruta>` resolverá por `node_modules`. Detalle en `specs/cdn.md` §npm.
+especificador `@jeff-aporta/iswc-base/<ruta>` resolverá por `node_modules`. Detalle en `agents/specs/cdn.md` §npm.
 
 ## Scripts deterministas (apps y LIBs)
 
@@ -65,8 +65,8 @@ deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcompone
 deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/ https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/dist/cdn/skills/iswc-foundation/tools/comparar-estructura.mjs --referencia <dir> --candidato <dir>
 ```
 
-Detalle: [`skills/iswc-foundation/references/18-crear-lib.md`](skills/iswc-foundation/references/18-crear-lib.md) (lib)
-y [`17-protocolo-plugins.md`](skills/iswc-foundation/references/17-protocolo-plugins.md) (separar componentes).
+Detalle: [`agents/skills/iswc-foundation/references/18-crear-lib.md`](agents/skills/iswc-foundation/references/18-crear-lib.md) (lib)
+y [`17-protocolo-plugins.md`](agents/skills/iswc-foundation/references/17-protocolo-plugins.md) (separar componentes).
 
 ## Estructura
 
@@ -76,8 +76,8 @@ y [`17-protocolo-plugins.md`](skills/iswc-foundation/references/17-protocolo-plu
 | `src/styles/` | Tokens (`is-base.css`) y shell |
 | `assets/iconify/` | Íconos Iconify que el kit usa (`deno task icons`); el resto, API de Iconify |
 | `dist/assets/` | Favicon, playlist y material de demos |
-| `skills/iswc-base/` | Guía para agentes IDE (CDN-first) — fuente en raíz, se copia a `dist/cdn/skills/` en el build |
-| `skills/iswc-foundation/` | El estándar de las apps y LIBs ISWC: plantillas (`templates/`, `templates-lib/`) y los scripts que las crean (`tools/`) |
+| `agents/skills/iswc-base/` | Guía para agentes IDE (CDN-first) — fuente en raíz, se copia a `dist/cdn/skills/` en el build |
+| `agents/skills/iswc-foundation/` | El estándar de las apps y LIBs ISWC: plantillas (`templates/`, `templates-lib/`) y los scripts que las crean (`tools/`) |
 | `src/components/**/*.md` | Docs LLM por módulo / categoría — raw bajo `…/main/src/components/` |
 | `src/manifest.ts` | Índice de la galería |
 | `AGENTS.md` | Carta de leyes + guía para agentes (único diario en raíz) |
@@ -92,10 +92,10 @@ No hay publicación npm aún: el kit se consume por **CDN jsDelivr**. En cada pr
 Usa el kit ISWC solo por CDN (jsDelivr), sin npm ni npx.
 Bootstrap: `loader.min.mjs` + `L.load(tags de la vista)`. Sin `all.min.js` ni bundles de categoría.
 Reutiliza tags iswc-* existentes; no reinventes botones, dialogs, tablas, charts, toasts ni iconos.
-Antes de inventar API: lee [`specs/componentes.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/specs/componentes.md) (índice global) y el `.md` del módulo.
+Antes de inventar API: lee [`agents/specs/componentes.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/specs/componentes.md) (índice global) y el `.md` del módulo.
 ```
 
-Docs raw: [índice componentes](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/specs/componentes.md) · [catálogo de errores](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/specs/lessons.md) · skill en `skills/iswc-base/SKILL.md`.
+Docs raw: [índice componentes](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/specs/componentes.md) · [catálogo de errores](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/specs/lessons.md) · skill en `agents/skills/iswc-base/SKILL.md`.
 
 ## Licencia
 

@@ -1,0 +1,54 @@
+---
+title: Specs ISWC (SDD)
+tags: [iswc-base, specs]
+aliases: [README, readme]
+---
+
+# Specs ISWC (SDD)
+
+Contrato vigente del kit. **No sustituye** [[constraints|constraints.md]] / [[lessons|lessons.md]]: el spec dice qué debe pasar; el diario dice qué pasó y por qué.
+
+Cómo se trabaja: [[flujo-sdd|flujo-sdd.md]] — spec → tasks → ejecución → gate.
+
+Planes fechados de una sesión viven en `docs/superpowers/` (si existen). Al cerrarse: fusionar aquí o añadir un ADR.
+
+## Mapa
+
+| Capa | Ruta | Pregunta |
+|------|------|----------|
+| Proceso | [[flujo-sdd|flujo-sdd.md]] | ¿Cómo se aborda un cambio? |
+| Constitution | [[constitution|constitution.md]] | ¿Qué no se negocia? |
+| Constraints | [[constraints|constraints.md]] | ¿Qué está prohibido? |
+| Spec | [[transversales/iswc-base/agents/specs/galeria/spec|galeria/spec.md]] | ¿Cómo funciona la galería y los previews? ¿Cómo se arma la demo compartida de una app? |
+| Spec | [[transversales/iswc-base/agents/specs/cdn|cdn.md]] | ¿Cómo se publica por CDN? |
+| Spec | [[transversales/iswc-base/agents/specs/ecosistema/spec|ecosistema/spec.md]] | ¿Cómo se reparte el ecosistema ISWC (LIBs y APPs), cómo se distribuye por loader plugin, cómo son las demos y qué md cubre cada skill? |
+| Spec | [[componentes|componentes.md]] | ¿Qué forma tiene un `is-*`? |
+| Spec | [[iconos|iconos.md]] | ¿Cómo se resuelven los iconos? |
+| Spec | [[documentacion|documentacion.md]] | ¿Cómo se documenta para agentes? |
+| Spec | [[testing|testing.md]] | ¿Qué hace verde el gate? |
+| Spec | [[transversales/iswc-base/agents/specs/repo/spec|repo/spec.md]] | ¿Cómo es el repo (estructura, comandos, convenciones, bases compartidas)? |
+| Spec | [[transversales/iswc-base/agents/specs/typescript/spec|typescript/spec.md]] | ¿Cómo se tipa el kit? |
+| Spec | [[playground|playground.md]] (doc del componente) | ¿Cómo es el playground único (stage+knobs CDN)? |
+| Spec | [[transversales/iswc-base/agents/specs/diagramas/spec|diagramas/spec.md]] | ¿Qué gramática comparten los diagramas (rieles, flujo, curvas, general vs restringidos)? |
+| Spec | [[transversales/iswc-base/agents/specs/herramientas/spec|herramientas/spec.md]] | ¿Cómo corren las herramientas online (render-lote sin checkout) y qué vigila el inventario de pines (cabeceras `@vendor`)? |
+| Spec | [[transversales/iswc-base/agents/specs/app-shell/spec|app-shell/spec.md]] | ¿Qué garantizan el armazón de app, sus pestañas y el acceso/sesión de la barra? |
+| Spec | [[transversales/iswc-base/agents/specs/urls-cortas/spec|urls-cortas/spec.md]] | ¿Qué pasa cuando una app se abre con un enlace corto (`#u-<código>`): a dónde lleva y qué se ve si ya no sirve? |
+| Spec | [[paridad-webawesome|paridad-webawesome.md]] | ¿Qué le falta al molde frente a Web Awesome (reactividad, form-associated, i18n, overlays, eventos, a11y) y cómo se migra (F8)? |
+| Plan | [[iswc-refactor-plan|iswc-refactor-plan.md]] | Refactor ISWC 2026-09-08 (H1-H10 + S-PUERTO) |
+| Plan | [[transversales/iswc-base/agents/specs/cdn|cdn.md]] (F3/F7, el plan vive aqui) | Carga modular perezosa del kit, alias `@jeff-aporta/iswc-base`, loader en capas y retiro de `iswc-graficas` (2026-11-04) |
+| Reporte | [[iswc-refactor-f6|iswc-refactor-f6.md]] | F6 del refactor ISWC 2026-09-08 (gates verdes) |
+| Plantillas | [[whatsapp-bot/tests/plantillas.test.ts|plantillas/]] | `spec.template.md`, `tasks.template.md` |
+| ADR | [[adr|adr.md]] | Decisiones cerradas |
+| Lesson | [[lessons|lessons.md]] | Índice del diario |
+
+## Cómo leer
+
+1. [[constitution|constitution.md]] y [[constraints|constraints.md]].
+2. `specs/<dominio>/spec.md` del área que tocas.
+3. Entrada en [[lessons|lessons.md]] si el síntoma ya ocurrió.
+
+## Dominios
+
+Un cambio nuevo = sección en el spec del dominio, o carpeta nueva bajo `specs/` si el dominio no existe. **Prohibido** `spec-foo.md` suelto en la raíz de `specs/`.
+
+Cada regla irreversible debe tener verificación en `tests/*.test.mjs` o comando documentado en el spec. Un spec sin guardián citado es una intención, no una regla.

@@ -245,5 +245,5 @@ console.log(form.html2json());
 - [JavaScript](./form.ts)
 - [CSS](./form.scss)
 - [Codec](../../core/json-html.js)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./form.json)

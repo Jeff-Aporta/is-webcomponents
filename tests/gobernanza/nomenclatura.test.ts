@@ -1,8 +1,8 @@
 // @contexto INDICE.md · tests/gobernanza/README.md
 // nomenclatura.test.ts — guardián del nombre único del kit: `iswc-base` (specs/plan-carga-modular.md §D11, fase F1b;
-// specs/adr.md «ADR nomenclatura iswc-base, 2026-11-04»; regla en specs/constitution.md).
+// agents/specs/adr.md «ADR nomenclatura iswc-base, 2026-11-04»; regla en agents/specs/constitution.md).
 //   N1 ninguna aparición de `iswc-root` (nombre de un repo que nunca existió en GitHub) en el repo. Excepciones: los
-//      archivos de `EXCEPCIONES` del codemod (este test, specs/lessons.md, specs/adr.md, el mapa ALIAS de pin-update y
+//      archivos de `EXCEPCIONES` del codemod (este test, agents/specs/lessons.md, agents/specs/adr.md, el mapa ALIAS de pin-update y
 //      su prueba, las llaves de storage en producción que se migran en código y las migraciones históricas) y las
 //      listas de alias que enumeran los nombres del repo como alternativa (`iswc-base|is-webcomponents|iswc-root`).
 //   N2 ninguna `wc-base`/`wc-root` suelta (fuera de `iswc-base`).
@@ -13,7 +13,7 @@
 //      `"iswc-root":"root"` del mapa de migración de `iswc-storage` (llave en producción, inlineada en los bundles) y
 //      las listas de alias.
 //   N5 `REPO_GITHUB` = `Jeff-Aporta/is-webcomponents` y `NOMBRE_KIT` = `iswc-base` en src/core/cdn-ref.ts; la skill
-//      general vive en `skills/iswc-base/`.
+//      general vive en `agents/skills/iswc-base/`.
 //   N6 el codemod corre sobre un consumidor con `--raiz=<ruta>` (F5): reescribe su texto (el `candidato` de `reuso`
 //      queda en `iswc-base`, que es lo único que acepta el schema), mueve `src/vendor/iswc-root/` a
 //      `src/vendor/iswc-base/` y no reescribe el texto de lo vendorizado (copias del kit).
@@ -110,8 +110,8 @@ denoTest('nomenclatura: N4 dist/cdn (js y skills) sin iswc-root', () => {
 denoTest('nomenclatura: N5 constantes del repo y carpeta de la skill general', () => {
   assertEquals(REPO_GITHUB, 'Jeff-Aporta/is-webcomponents');
   assertEquals(NOMBRE_KIT, 'iswc-base');
-  assert(existsSync(join(KIT, 'skills', 'iswc-base', 'SKILL.md')), 'falta skills/iswc-base/SKILL.md');
-  assert(!existsSync(join(KIT, 'skills', 'iswc-root')), 'skills/iswc-root no debe existir');
+  assert(existsSync(join(KIT, 'agents', 'skills', 'iswc-base', 'SKILL.md')), 'falta agents/skills/iswc-base/SKILL.md');
+  assert(!existsSync(join(KIT, 'agents', 'skills', 'iswc-root')), 'skills/iswc-root no debe existir');
 });
 
 denoTest('nomenclatura: N6 el codemod con --raiz barre un consumidor (texto propio sí, vendor solo se mueve)', () => {

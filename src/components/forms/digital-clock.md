@@ -195,5 +195,5 @@ Preservar semántica, foco, teclado, labels y ARIA. ARIA detectado: `aria-select
 
 - [JavaScript](./digital-clock.ts)
 - [CSS](./digital-clock.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./digital-clock.json)

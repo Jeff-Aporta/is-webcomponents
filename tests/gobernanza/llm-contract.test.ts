@@ -3,9 +3,9 @@
 //
 // Antes este test verificaba el contenido de `LLM.md` en la raíz del repo.
 // Consolidación 2026-09-07: el `LLM.md` raíz (carta de leyes / DO / DON'T /
-// bitácora de errores) se consolidó en `specs/lessons.md` (tabla de errores
-// + reglas + guardianes) + `specs/constraints.md` (reglas duras) +
-// `specs/componentes.md` (catálogo de componentes).
+// bitácora de errores) se consolidó en `agents/specs/lessons.md` (tabla de errores
+// + reglas + guardianes) + `agents/specs/constraints.md` (reglas duras) +
+// `agents/specs/componentes.md` (catálogo de componentes).
 //
 // El guardián verifica que la consolidación esté completa y que los
 // guardianes citados existan en disco.
@@ -21,12 +21,12 @@ test('gobernanza/llm-contract', async () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
   const failures = [];
   
-  const specsLessons = join(root, 'specs', 'lessons.md');
-  const specsConstraints = join(root, 'specs', 'constraints.md');
+  const specsLessons = join(root, 'agents', 'specs', 'lessons.md');
+  const specsConstraints = join(root, 'agents', 'specs', 'constraints.md');
   
   for (const [path, label] of [
-    [specsLessons, 'specs/lessons.md'],
-    [specsConstraints, 'specs/constraints.md'],
+    [specsLessons, 'agents/specs/lessons.md'],
+    [specsConstraints, 'agents/specs/constraints.md'],
   ]) {
     if (!existsSync(path)) {
       failures.push(`falta ${label} (consolidación post-2026-09-07)`);
@@ -35,10 +35,10 @@ test('gobernanza/llm-contract', async () => {
   
   const lessons = existsSync(specsLessons) ? readFileSync(specsLessons, 'utf8') : '';
   const constraints = existsSync(specsConstraints) ? readFileSync(specsConstraints, 'utf8') : '';
-  const componentes = readFileSync(join(root, 'specs', 'componentes.md'), 'utf8');
+  const componentes = readFileSync(join(root, 'agents', 'specs', 'componentes.md'), 'utf8');
   const consolidated = `${lessons}\n${constraints}\n${componentes}`;
   
-  // Frases clave del antiguo LLM.md que ahora viven en specs/. El guardián
+  // Frases clave del antiguo LLM.md que ahora viven en agents/specs/. El guardián
   // migra: comprueba que cada concepto sigue documentado en alguna parte.
   const requiredConcepts = [
     ['Reusar antes de inventar|reusar|reuso', 'carta de leyes: reuso'],
@@ -55,7 +55,7 @@ test('gobernanza/llm-contract', async () => {
   for (const [needle, label] of requiredConcepts) {
     const re = new RegExp(needle, 'i');
     if (!re.test(consolidated)) {
-      failures.push(`falta frase clave (${label}) — debería vivir en specs/ (lessons/constraints/componentes)`);
+      failures.push(`falta frase clave (${label}) — debería vivir en agents/specs/ (lessons/constraints/componentes)`);
     }
   }
   
@@ -122,7 +122,7 @@ test('gobernanza/llm-contract', async () => {
   }
   
   console.log(
-    `llm-contract.test.ts: PASS — specs/lessons.md + specs/constraints.md + ${guardians.length} guardianes en disco`,
+    `llm-contract.test.ts: PASS — agents/specs/lessons.md + agents/specs/constraints.md + ${guardians.length} guardianes en disco`,
   );
 });
 

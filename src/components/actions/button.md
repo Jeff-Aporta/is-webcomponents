@@ -360,5 +360,5 @@ Caret y spinner se crean al primer uso de `with-caret` o `loading`. Una rejilla 
 
 - [JavaScript](./button.ts)
 - [CSS](./button.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./button.json)

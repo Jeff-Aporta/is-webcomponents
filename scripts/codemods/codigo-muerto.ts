@@ -327,15 +327,15 @@ export function analizarCodigoMuerto(raiz: string, excepciones: Excepciones, amb
   }
   // Referencias por ruta en md/json/html/deno.json (entradas legítimas: scripts, tests, docs).
   const citados = new Set<string>();
-  // El historial de trabajo (specs/health) no hace vivo a nadie.
-  const cuerpo = textos.filter(([r]) => !r.startsWith('specs/health/')).map(([, t]) => t).join('\n');
+  // El historial de trabajo (agents/specs/health) no hace vivo a nadie.
+  const cuerpo = textos.filter(([r]) => !r.startsWith('agents/specs/health/')).map(([, t]) => t).join('\n');
   for (const r of analizados.keys()) {
     const sinExt = r.replace(CODIGO, '');
     const sinSrc = sinExt.replace(/^src\//, '');
     if (cuerpo.includes(r) || cuerpo.includes(`${sinSrc}.`) || cuerpo.includes(`${sinExt}.`)) citados.add(r);
   }
-  // Nombres documentados como API en skills, specs/cdn.md y la ficha .md de cada componente o util (`src/**/<x>.md`).
-  const docSkills = textos.filter(([r]) => r.startsWith('skills/') || r === 'specs/cdn.md' || (r.startsWith('src/') && r.endsWith('.md'))).map(([, t]) => t).join('\n');
+  // Nombres documentados como API en skills, agents/specs/cdn.md y la ficha .md de cada componente o util (`src/**/<x>.md`).
+  const docSkills = textos.filter(([r]) => r.startsWith('agents/skills/') || r === 'agents/specs/cdn.md' || (r.startsWith('src/') && r.endsWith('.md'))).map(([, t]) => t).join('\n');
   const documentados = new Set<string>();
   for (const m of docSkills.matchAll(/`([A-Za-z_$][\w$]*)/g)) documentados.add(m[1]);
   for (const m of docSkills.matchAll(/\b([A-Za-z_$][\w$]{2,})\s*\(/g)) documentados.add(m[1]);
@@ -352,7 +352,7 @@ export function analizarCodigoMuerto(raiz: string, excepciones: Excepciones, amb
         if (u?.has(e.nombre)) continue;
         let razon = razonArchivo;
         if (!razon && e.tipo === 'clase' && a.define) razon = 'clase de componente (manifest/galería)';
-        if (!razon && documentados.has(e.nombre) && r.startsWith('src/')) razon = 'documentado como API en skills o specs/cdn.md';
+        if (!razon && documentados.has(e.nombre) && r.startsWith('src/')) razon = 'documentado como API en skills o agents/specs/cdn.md';
         const sim = excepciones.simbolo.find(([f, n]) => f === r && n === e.nombre);
         if (!razon && sim) razon = sim[2];
         if (!razon && e.tipo === 'reexport') razon = 'reexport (lo vigila no-reexports)';

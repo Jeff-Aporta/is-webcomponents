@@ -240,5 +240,5 @@ Contenedor sin semántica propia: no altera el árbol de accesibilidad.
 
 - [JavaScript](./block-layout.ts)
 - [CSS](./block-layout.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./block-layout.json)

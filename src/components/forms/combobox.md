@@ -228,5 +228,5 @@ Preservar semántica, foco, teclado, labels y ARIA. ARIA detectado: `aria-autoco
 
 - [JavaScript](./combobox.ts)
 - [CSS](./combobox.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./combobox.json)

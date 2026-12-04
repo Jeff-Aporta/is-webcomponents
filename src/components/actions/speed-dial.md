@@ -260,5 +260,5 @@ acción (se rellena desde `label` o el texto del item).
 
 - [JavaScript](./speed-dial.ts)
 - [CSS](./speed-dial.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./speed-dial.json)

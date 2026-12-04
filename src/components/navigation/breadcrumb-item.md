@@ -189,5 +189,5 @@ Inicio
 
 - [JavaScript](./breadcrumb-item.ts)
 - [CSS](./breadcrumb-item.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./breadcrumb-item.json)

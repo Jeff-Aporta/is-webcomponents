@@ -31,7 +31,7 @@
 // `caches.open`, peticiones a api.github.com, módulos del kit; web vitals por PerformanceObserver (LCP, CLS, long
 // tasks con TBT aproximado, INP si hubo interacción) y `Performance.getMetrics` por CDP (ScriptDuration,
 // LayoutDuration, JSHeapUsedSize). Lighthouse no está en las dependencias del kit: no se usa (lo dice el resumen).
-// Navegador: siempre Edge (`channel: 'msedge'`), nunca el Chrome del usuario. Documentado en specs/cdn.md §Medir.
+// Navegador: siempre Edge (`channel: 'msedge'`), nunca el Chrome del usuario. Documentado en agents/specs/cdn.md §Medir.
 import { createServer } from 'node:http';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';

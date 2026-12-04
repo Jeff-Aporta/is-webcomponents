@@ -249,5 +249,5 @@ Preservar semántica, foco, teclado, labels y ARIA. ARIA detectado: `aria-labell
 
 - [JavaScript](./rating.ts)
 - [CSS](./rating.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./rating.json)

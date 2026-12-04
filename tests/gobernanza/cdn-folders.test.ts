@@ -12,7 +12,7 @@
 //   - No hay all.min.js ni category.<cat>.min.js; `actions/button.min.mjs` < 8 KB.
 //
 // Consolidación 2026-09-07: LLM.md (per-carpeta + raíz) eliminada; el catálogo vive
-// en specs/componentes.md (consumido por el viewer) y specs/cdn.md (para apps que
+// en agents/specs/componentes.md (consumido por el viewer) y agents/specs/cdn.md (para apps que
 // importan desde dist/cdn/).
 //
 // Uso:  deno task test -- --solo=gobernanza/cdn-folders
@@ -59,7 +59,7 @@ test('gobernanza/cdn-folders', async () => {
     // Pin del dev-reload: build.mjs lo escribe (`build:<sha>`) y watch.mjs lo
     // sobreescribe; scripts/dev-reload.js lo sondea en dist/cdn/reload-pin.
     'reload-pin',
-    // Entrada del alias `@jeff-aporta/iswc-base/` lista para el import map / deno.json del consumidor (specs/cdn.md §Alias).
+    // Entrada del alias `@jeff-aporta/iswc-base/` lista para el import map / deno.json del consumidor (agents/specs/cdn.md §Alias).
     'importmap.json',
   // Metadatos para los editores (VS Code y JetBrains): props, slots, parts y eventos.
   'vscode.html-custom-data.json',

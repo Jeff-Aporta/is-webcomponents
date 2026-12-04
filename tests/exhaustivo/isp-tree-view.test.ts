@@ -4,7 +4,7 @@
  *
  * Componente complejo: árbol editable con drag, drawer, history, custom
  * adapters. Las piezas de personalización se importan de su módulo de origen
- * (sin re-exports, specs/typescript S-TS9).
+ * (sin re-exports, agents/specs/typescript S-TS9).
  */
 
 import assert from 'node:assert/strict';

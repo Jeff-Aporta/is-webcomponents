@@ -10,7 +10,7 @@
  *   vigilarApp(opts, antes?)      reconstruye al cambiar `src/` o `view/` (`antes`: p. ej. compilar el SCSS).
  *   rutaPublicada(raiz, fuente)   `src/js/x.ts` → `js/x.min.mjs`, `view/v/x.ts` → `view/v/x.min.mjs`.
  *
- * Pasos de `construirApp` (contrato en specs/cdn.md §Conversor construirApp):
+ * Pasos de `construirApp` (contrato en agents/specs/cdn.md §Conversor construirApp):
  *   1. Entradas: cada `.ts` de `entradas` (sin `.d.ts`/`.test.ts`, ni `tests/`, `stagehand/`, carpetas con punto) se
  *      publica como `.min.mjs`. Raíces = fuentes de `tags`, `app` de cada página y módulos que los HTML citan: van al
  *      build con splitting; el resto sale suelto y autónomo (tests, barriles). Los `planos` aparte en IIFE

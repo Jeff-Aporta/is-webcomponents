@@ -242,5 +242,5 @@ asociada al componente.
 
 - [JavaScript](./masked-input.ts)
 - [CSS](./masked-input.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./masked-input.json)

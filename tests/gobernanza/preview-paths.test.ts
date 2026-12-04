@@ -1,5 +1,5 @@
 // @contexto INDICE.md · tests/gobernanza/README.md
-// S-G1: requisito de specs/galeria/spec.md (WHAT-first, ver specs/testing.md S-T6)
+// S-G1: requisito de agents/specs/galeria/spec.md (WHAT-first, ver agents/specs/testing.md S-T6)
 // tests/preview-paths.test.ts
 //
 // Tras la migración a JSON, el único HTML bajo previews/ es _shell.html.

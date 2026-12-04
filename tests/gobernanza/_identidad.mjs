@@ -46,10 +46,10 @@ export function sinCarpetasLabs(texto) {
  * archivo se escanea a sí mismo.
  */
 export const EXCEPTO_MARCA_VIEJA = new Set([
-  'specs/diagramas/spec.md',
-  'specs/lessons.md',
-  'skills/iswc-diagramas-enriquecidos/SKILL.md',
-  'skills/iswc-base/SKILL.md',
+  'agents/specs/diagramas/spec.md',
+  'agents/specs/lessons.md',
+  'agents/skills/iswc-diagramas-enriquecidos/SKILL.md',
+  'agents/skills/iswc-base/SKILL.md',
   'src/cdn/loader.md',
   'tests/gobernanza/nombre-estilo-diagrama.test.ts',
 ]);

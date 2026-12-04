@@ -16,7 +16,7 @@ Acceso compacto para la barra: un botón "Entrar" que despliega usuario/contrase
 pegar un token), con paso de elección entre opciones (p. ej. empresas de un usuario multi-empresa).
 No autentica, no hace fetch y no guarda credenciales ni tokens: emite `iswc-login-submit` y la app
 responde con `loading`, `error`, `choices` o `reset()`. Reusa `<iswc-login compact>` y
-`<iswc-dropdown>`. Contrato WHAT: [`specs/app-shell/spec.md`](../../../specs/app-shell/spec.md)
+`<iswc-dropdown>`. Contrato WHAT: [`agents/specs/app-shell/spec.md`](../../../agents/specs/app-shell/spec.md)
 (S-AP12…S-AP16).
 
 ## Cuándo usarlo
@@ -183,4 +183,4 @@ acceso.addEventListener('iswc-login-submit', async ({ detail }) => {
 ## Fuentes
 
 - `src/components/layout/login-dropdown.ts`, `login-dropdown.scss`.
-- Spec: [`specs/app-shell/spec.md`](../../../specs/app-shell/spec.md).
+- Spec: [`agents/specs/app-shell/spec.md`](../../../agents/specs/app-shell/spec.md).

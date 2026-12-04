@@ -2,7 +2,7 @@
 /**
  * url-corta.test.ts — los enlaces cortos (`#u-<código>`) se resuelven solos.
  *
- * Spec: [`specs/urls-cortas/spec.md`](../../specs/urls-cortas/spec.md).
+ * Spec: [`agents/specs/urls-cortas/spec.md`](../../agents/specs/urls-cortas/spec.md).
  *
  *   S-UC1 se detecta el enlace corto y solo él
  *   S-UC2 el destino y el estado se piden al server de la app

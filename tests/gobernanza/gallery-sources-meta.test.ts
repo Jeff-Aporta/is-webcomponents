@@ -153,15 +153,15 @@ test('index + shell cargan view-sources y demo-file-meta', () => {
   assert.match(loaderSrc, /\['iswc-doc-presentation',\s*'[^']*doc-presentation\.min\.css'\]/);
 });
 
-test('specs/lessons.md + code.md documentan contrato y errores de fuentes/meta', () => {
+test('agents/specs/lessons.md + code.md documentan contrato y errores de fuentes/meta', () => {
   // Antes: src/components/code/LLM.md documentaba el contrato del componente
   // code y errores conocidos. Consolidación 2026-09-07: el contenido vive
   // repartido entre:
-  //   - specs/lessons.md (catálogo de errores consolidado)
+  //   - agents/specs/lessons.md (catálogo de errores consolidado)
   //   - src/components/code/code.md (spec per-componente)
   // El guardián verifica que ambas piezas cubran el contrato: visor de
   // fuentes, file-meta, gallery-sources-meta (guardián citado).
-  const lessons = read('specs/lessons.md');
+  const lessons = read('agents/specs/lessons.md');
   const codeMd = read('src/components/code/code.md');
   const ambos = lessons + '\n' + codeMd;
   assert.match(ambos, /visor de fuentes|openViewSources|file-meta/i);

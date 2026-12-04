@@ -207,5 +207,5 @@ Preservar semÃ¡ntica, foco, teclado, labels y ARIA. ARIA detectado: `aria-hasp
 
 - [JavaScript](./dropdown.ts)
 - [CSS](./dropdown.css)
-- [Ãndice de categorÃ­a](../../specs/componentes.md)
+- [Ãndice de categorÃ­a](../../agents/specs/componentes.md)
 - [Preview](./dropdown.json)

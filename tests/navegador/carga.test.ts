@@ -45,7 +45,7 @@ const MAX_MEDIO_TAG_BR = 6 * 1024;
 const MAX_MEDIO_TAG = 7_860;
 const MAX_BUTTON = 2 * 1024;
 /**
- * F8 (D5, specs/paridad-webawesome.md HOW-1): lo que pesa el molde completo que heredan los componentes. Antes de F8
+ * F8 (D5, agents/specs/paridad-webawesome.md HOW-1): lo que pesa el molde completo que heredan los componentes. Antes de F8
  * 10 044 B br (con form-associated, form-control-mixin, resolve-locale y element-base); el diseño midió 13 240 B br
  * con los módulos nuevos y estimó ≈ 14 470 en producción.
  */

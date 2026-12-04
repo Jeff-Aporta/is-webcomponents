@@ -1,0 +1,4 @@
+{
+  "excepciones": ["scripts"],
+  "nota": "scripts/ es el build y el deploy del producto: lo invocan las tareas de deno.json (build, bundle, test:all, indice, ecosistema) y sus rutas son contrato con el pipeline y con dist/cdn/. No se mueve."
+}

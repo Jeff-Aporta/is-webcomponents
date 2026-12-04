@@ -1,9 +1,9 @@
 // @contexto INDICE.md · tests/gobernanza/README.md
 /**
- * Guardián de la estructura de `specs/` (testing.md S-T4 y flujo-sdd «WHAT primero»).
+ * Guardián de la estructura de `agents/specs/` (testing.md S-T4 y flujo-sdd «WHAT primero»).
  *   E1 archivos obligatorios presentes; sin `spec-*.md` sueltos en la raíz.
  *   E2 cada dominio con `spec.md` figura en el mapa del README y cita al menos un `*.test.ts` existente.
- *   E3 los enlaces relativos de los markdown de `specs/` resuelven.
+ *   E3 los enlaces relativos de los markdown de `agents/specs/` resuelven.
  *   E4 un spec con sección `## HOW` la pone después de `## WHAT`.
  * Uso: deno test -A --no-check tests/gobernanza/specs-sdd.test.ts
  */
@@ -21,7 +21,7 @@ const denoTest = denoTestCon(test);
 
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const SPECS = join(ROOT, 'specs');
+const SPECS = join(ROOT, 'agents', 'specs');
 const md = (dir: string): string[] => readdirSync(dir).flatMap((f) => {
   const p = join(dir, f);
   return statSync(p).isDirectory() ? md(p) : f.endsWith('.md') ? [p] : [];
@@ -29,7 +29,7 @@ const md = (dir: string): string[] => readdirSync(dir).flatMap((f) => {
 
 denoTest('specs: E1 obligatorios y sin spec-*.md sueltos', () => {
   for (const f of ['README.md', 'flujo-sdd.md', 'constitution.md', 'constraints.md', 'adr.md', 'lessons.md', 'plantillas/spec.template.md', 'plantillas/tasks.template.md']) {
-    assert(existsSync(join(SPECS, f)), `falta specs/${f}`);
+    assert(existsSync(join(SPECS, f)), `falta agents/specs/${f}`);
   }
   const sueltos = readdirSync(SPECS).filter((f) => /^spec-.*\.md$/.test(f));
   assert(!sueltos.length, `spec-*.md sueltos: ${sueltos.join(', ')}`);
@@ -43,7 +43,7 @@ denoTest('specs: E2 cada dominio en el mapa y con guardián citado', () => {
   for (const d of dominios) {
     // Se vigila el DESTINO (la fila del mapa apunta a este spec), no la forma del enlace:
     // da igual si el README usa un enlace relativo o un wikilink.
-    if (!enlazaA(readme, readmePath, ROOT, `specs/${d}/spec.md`)) {
+    if (!enlazaA(readme, readmePath, ROOT, `agents/specs/${d}/spec.md`)) {
       fallas.push(`${d}: no está en el mapa del README`);
     }
     const texto = readFileSync(join(SPECS, d, 'spec.md'), 'utf8');

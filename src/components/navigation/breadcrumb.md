@@ -166,5 +166,5 @@ Inicio
 
 - [JavaScript](./breadcrumb.ts)
 - [CSS](./breadcrumb.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./breadcrumb.json)

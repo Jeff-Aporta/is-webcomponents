@@ -129,14 +129,14 @@ test('JS no asigna item.variant / this.variant cuando la API es color (tonos)', 
   );
 });
 
-test('specs/componentes.md documenta escala em + font inherit', async () => {
+test('agents/specs/componentes.md documenta escala em + font inherit', async () => {
   // Antes: src/components/actions/LLM.md documentaba la regla. Consolidación
   // 2026-09-07: el contenido vive ahora en specs/componentes.md.
-  const md = await readFile(join(raiz, 'specs', 'componentes.md'), 'utf8');
+  const md = await readFile(join(raiz, 'agents', 'specs', 'componentes.md'), 'utf8');
   assert.match(
     md,
     /font-size contextual|font:\s*inherit|em|button/i,
-    'specs/componentes.md debe recordar escala por font-size/em',
+    'agents/specs/componentes.md debe recordar escala por font-size/em',
   );
 });
 

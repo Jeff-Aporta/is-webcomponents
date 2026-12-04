@@ -240,7 +240,7 @@ Preservar semántica, foco, teclado, labels y ARIA. ARIA detectado: `aria-label`
 
 - [JavaScript](./tab-group.ts)
 - [CSS](./tab-group.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./tab-group.json)
 
 ## Estado en la URL (`state`, `history`)

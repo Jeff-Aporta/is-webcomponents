@@ -15,7 +15,7 @@ preview: ./session-menu.json
 Sesión del usuario en la barra. Sin sesión muestra `<iswc-login-dropdown>`; con `logged` muestra
 avatar + primer nombre y un menú con nombre completo, subtítulo (rol), items propios y "Cerrar
 sesión". No conoce backend: emite `iswc-login-submit` e `iswc-logout` y la app decide.
-Contrato WHAT: [`specs/app-shell/spec.md`](../../../specs/app-shell/spec.md) (S-AP17…S-AP19).
+Contrato WHAT: [`agents/specs/app-shell/spec.md`](../../../agents/specs/app-shell/spec.md) (S-AP17…S-AP19).
 
 ## Cuándo usarlo
 
@@ -171,4 +171,4 @@ Escape y foco. "Cerrar sesión" usa `color="danger"`.
 ## Fuentes
 
 - `src/components/layout/session-menu.ts`, `session-menu.scss`.
-- Spec: [`specs/app-shell/spec.md`](../../../specs/app-shell/spec.md).
+- Spec: [`agents/specs/app-shell/spec.md`](../../../agents/specs/app-shell/spec.md).

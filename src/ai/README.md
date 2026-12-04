@@ -33,4 +33,4 @@ texto a voz, limpieza, eliminacion de fondo, deteccion, emoji, incrustacion y em
 ## Antes de tocar algo de aqui
 
 Lee `INDICE.md` y este archivo. La forma canonica de un motor esta en
-`skills/iswc-foundation/references/` (el catalogo de herramientas y como se documenta).
+`agents/skills/iswc-foundation/references/` (el catalogo de herramientas y como se documenta).

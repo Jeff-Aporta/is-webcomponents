@@ -226,5 +226,5 @@ Preservar semántica, foco, teclado, labels y ARIA. ARIA detectado: `aria-presse
 
 - [JavaScript](./button-group.ts)
 - [CSS](./button-group.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./button-group.json)

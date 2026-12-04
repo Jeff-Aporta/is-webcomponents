@@ -193,7 +193,7 @@ for (const item of orden) {
 // Los componentes de un PLUGIN (otra LIB) no tienen su .md en el kit: su fila, con la URL a la ficha de su
 // repo, se CONSERVA (es a mano: el kit no sabe el nombre del fichero dentro del plugin).
 const pluginsRegistro = pluginsDelEcosistema();
-const skillPrevio = readFileSync(join(root, 'skills', 'iswc-base', 'SKILL.md'), 'utf8');
+const skillPrevio = readFileSync(join(root, 'agents', 'skills', 'iswc-base', 'SKILL.md'), 'utf8');
 const bloquePrevio = skillPrevio.match(/<!-- catalogo:inicio -->([\s\S]*)<!-- catalogo:fin -->/)?.[1] ?? '';
 const filaPrevia = new Map([...bloquePrevio.matchAll(/^\| \`<(iswc-[\w-]+)>\` \| .*$/gm)].map((m) => [m[1], m[0]]));
 
@@ -294,7 +294,7 @@ const API_MODULES = [
   {
     id: 'url-corta',
     cdn: 'core/url-corta.min.mjs',
-    guia: 'https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/specs/urls-cortas/spec.md',
+    guia: 'https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/specs/urls-cortas/spec.md',
     resumen: 'initUrlCorta, detectarUrlCorta, resolverUrlCorta: al abrir la app con un enlace corto (#u-<codigo>), pregunta al server de la app y lleva al destino; si no sirve, muestra el estado con <iswc-empty-state>.',
   },
   {
@@ -319,7 +319,7 @@ for (const m of API_MODULES) {
 }
 apisLineas.push('');
 
-const skillPath = join(root, 'skills', 'iswc-base', 'SKILL.md');
+const skillPath = join(root, 'agents', 'skills', 'iswc-base', 'SKILL.md');
 let skill = readFileSync(skillPath, 'utf8');
 if (!/<!-- apis:inicio -->/.test(skill)) {
   skill = skill.replace(
@@ -339,7 +339,7 @@ writeFileSync(skillPath, skill, 'utf8');
 console.log('catalogo', orden.length, 'tags;', API_MODULES.length, 'apis');
 
 // catalog.md — inventario completo (tags + APIs) para agentes
-const catPath = join(root, 'skills', 'iswc-base', 'catalog.md');
+const catPath = join(root, 'agents', 'skills', 'iswc-base', 'catalog.md');
 const catOut = [
   '# Catálogo iswc-* (inventario completo)',
   '',

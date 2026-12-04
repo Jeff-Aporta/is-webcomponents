@@ -51,7 +51,7 @@ src/utils/health/_author-index.json
 .wrangler/
 
 # Specs locales del superpowers (auto-generadas, decisión del proyecto).
-# El plugin auditor tiene los templates canónicos en `specs/commons/auditoria/`
+# El plugin auditor tiene los templates canónicos en `agents/specs/commons/auditoria/`
 # y los replanta write-once; los duplicados locales se ignoran.
 docs/superpowers/
 

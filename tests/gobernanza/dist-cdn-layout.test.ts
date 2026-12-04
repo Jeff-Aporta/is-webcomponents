@@ -1,5 +1,5 @@
 // @contexto INDICE.md · tests/gobernanza/README.md
-// S-C1: requisito de specs/cdn.md (WHAT-first, ver specs/testing.md S-T6)
+// S-C1: requisito de agents/specs/cdn.md (WHAT-first, ver agents/specs/testing.md S-T6)
 // tests/dist-cdn-layout.test.ts
 //
 // Congela el error del `dist/ag-grid.ts` huérfano: el build publica SOLO bajo

@@ -268,5 +268,5 @@ Preservar semántica, foco, teclado, labels y ARIA. ARIA detectado: `aria-descri
 
 - [JavaScript](./textarea.ts)
 - [CSS](./textarea.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./textarea.json)

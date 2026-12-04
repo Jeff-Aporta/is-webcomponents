@@ -205,5 +205,5 @@ separadores `:` son `aria-hidden`.
 
 - [JavaScript](./duration-picker.ts)
 - [CSS](./duration-picker.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./duration-picker.json)

@@ -10,23 +10,23 @@ Skills que viven dentro del repo (`src/skills/`, `skills/`) y se sirven por CDN/
 
 ### Skills de producto (kit, fuente de verdad)
 
-- [`iswc-base`](../skills/iswc-base/SKILL.md) — skill raíz: arquitectura, reglas de reuso, bootstrap CDN, catálogo de tags.
-- [`is-cdn-install`](../skills/is-cdn-install/SKILL.md) — bootstrap, espejos, pin SHA, fallback.
+- [`iswc-base`](../agents/skills/iswc-base/SKILL.md) — skill raíz: arquitectura, reglas de reuso, bootstrap CDN, catálogo de tags.
+- [`is-cdn-install`](../agents/skills/is-cdn-install/SKILL.md) — bootstrap, espejos, pin SHA, fallback.
 - [`document-component`](../src/skills/document-component/SKILL.md) — cómo escribir la ficha `.md` de un componente (anatomía, custom states).
 - [`build-component`](../src/skills/build-component/SKILL.md) — checklist de qué tener en cuenta al crear un `iswc-*` nuevo.
 
 ### Tools de la skill raíz
 
-- [`build`](../skills/iswc-base/tools/build.md) — fundar o extender una app con `iswc-*` por CDN o local.
-- [`migrate`](../skills/iswc-base/tools/migrate.md) — convertir un frontend con framework a vanilla + `iswc-*`.
-- [`local`](../skills/iswc-base/tools/local.md) — vendorizar el kit y bootear local-first, con CDN como fallback.
-- [`runtime`](../skills/iswc-base/tools/runtime.md) — APIs sin tag: loader, IswcUi, md-lite/hydrate/fences, response-cache, sync-pins.
+- [`build`](../agents/skills/iswc-base/tools/build.md) — fundar o extender una app con `iswc-*` por CDN o local.
+- [`migrate`](../agents/skills/iswc-base/tools/migrate.md) — convertir un frontend con framework a vanilla + `iswc-*`.
+- [`local`](../agents/skills/iswc-base/tools/local.md) — vendorizar el kit y bootear local-first, con CDN como fallback.
+- [`runtime`](../agents/skills/iswc-base/tools/runtime.md) — APIs sin tag: loader, IswcUi, md-lite/hydrate/fences, response-cache, sync-pins.
 
 ### Referencias
 
-- [`catalog.md`](../skills/iswc-base/catalog.md) — inventario completo de tags + APIs.
-- [`reference.md`](../skills/iswc-base/reference.md) — mapa intención → componente.
-- [`PROMPT.md`](../skills/iswc-base/PROMPT.md) — prompt LLM listo para copiar.
+- [`catalog.md`](../agents/skills/iswc-base/catalog.md) — inventario completo de tags + APIs.
+- [`reference.md`](../agents/skills/iswc-base/reference.md) — mapa intención → componente.
+- [`PROMPT.md`](../agents/skills/iswc-base/PROMPT.md) — prompt LLM listo para copiar.
 - [`document-component/references/anatomy-section.md`](../src/skills/document-component/references/anatomy-section.md) — plantilla de la sección "Anatomía".
 - [`document-component/references/custom-states.md`](../src/skills/document-component/references/custom-states.md) — guía de estados custom del host.
 
@@ -460,29 +460,29 @@ Auditorías transversales al repo:
 
 ## 10. ADRs y decisiones
 
-Decisiones cerradas que no se deben reabrir cada sesión. El formato y la política viven en [adr.md](../specs/adr.md).
+Decisiones cerradas que no se deben reabrir cada sesión. El formato y la política viven en [adr.md](../agents/specs/adr.md).
 
-- [ADR (índice y formato)](../specs/adr.md) — debates cerrados de alcance general; los debates solo de un dominio viven como sección fija en `specs/<dominio>/spec.md`.
-- [Constitution](../specs/constitution.md) — carta de leyes del kit.
-- [Constraints](../specs/constraints.md) — invariantes duras.
-- [Lessons](../specs/lessons.md) — catálogo de errores pagados (síntoma → regla → guardián).
-- [Componentes](../specs/componentes.md) — decisiones sobre el catálogo.
-- [CDN](../specs/cdn.md) — decisiones de distribución.
-- [Iconos](../specs/iconos.md) — decisiones sobre el sistema de iconos.
-- [Documentación](../specs/documentacion.md) — decisiones sobre docs.
-- [Testing](../specs/testing.md) — decisiones sobre tests.
-- [Flujo SDD](../specs/flujo-sdd.md) — cómo se hacen specs y cambios.
-- [ISWC refactor plan](../specs/iswc-refactor-plan.md) y [f6](../specs/iswc-refactor-f6.md) — planes históricos de refactor.
+- [ADR (índice y formato)](../agents/specs/adr.md) — debates cerrados de alcance general; los debates solo de un dominio viven como sección fija en `specs/<dominio>/spec.md`.
+- [Constitution](../agents/specs/constitution.md) — carta de leyes del kit.
+- [Constraints](../agents/specs/constraints.md) — invariantes duras.
+- [Lessons](../agents/specs/lessons.md) — catálogo de errores pagados (síntoma → regla → guardián).
+- [Componentes](../agents/specs/componentes.md) — decisiones sobre el catálogo.
+- [CDN](../agents/specs/cdn.md) — decisiones de distribución.
+- [Iconos](../agents/specs/iconos.md) — decisiones sobre el sistema de iconos.
+- [Documentación](../agents/specs/documentacion.md) — decisiones sobre docs.
+- [Testing](../agents/specs/testing.md) — decisiones sobre tests.
+- [Flujo SDD](../agents/specs/flujo-sdd.md) — cómo se hacen specs y cambios.
+- [ISWC refactor plan](../agents/specs/iswc-refactor-plan.md) y [f6](../agents/specs/iswc-refactor-f6.md) — planes históricos de refactor.
 
 ### Specs por dominio
 
-- [galeria/spec.md](../specs/galeria/spec.md), [galeria/e2e.md](../specs/galeria/e2e.md), [galeria/home.md](../specs/galeria/home.md), [galeria/preview-cdn.md](../specs/galeria/preview-cdn.md).
-- [plantillas/spec.template.md](../specs/plantillas/spec.template.md), [plantillas/tasks.template.md](../specs/plantillas/tasks.template.md).
+- [galeria/spec.md](../agents/specs/galeria/spec.md), [galeria/e2e.md](../agents/specs/galeria/e2e.md), [galeria/home.md](../agents/specs/galeria/home.md), [galeria/preview-cdn.md](../agents/specs/galeria/preview-cdn.md).
+- [plantillas/spec.template.md](../agents/specs/plantillas/spec.template.md), [plantillas/tasks.template.md](../agents/specs/plantillas/tasks.template.md).
 - [playground/spec.md](../specs/playground/spec.md).
 - [file-preview/spec.md](../specs/file-preview/spec.md).
-- [typescript/spec.md](../specs/typescript/spec.md) + [typescript/tasks.md](../specs/typescript/tasks.md).
-- [commons/auditoria/](../specs/commons/auditoria/) — plantillas de feedback de auditoría.
-- [health/wip-history/](../specs/health/wip-history/) — checkpoints y planes activos del módulo de health.
+- [typescript/spec.md](../agents/specs/typescript/spec.md) + [typescript/tasks.md](../agents/specs/typescript/tasks.md).
+- [commons/auditoria/](../agents/specs/commons/auditoria/) — plantillas de feedback de auditoría.
+- [health/wip-history/](../agents/specs/health/wip-history/) — checkpoints y planes activos del módulo de health.
 
 ### Planes y notas en este repo
 

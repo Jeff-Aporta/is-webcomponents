@@ -16,7 +16,7 @@ import { denoTestCon } from '../_shared/deno-test.ts';
 import {
   SECCIONES_CONTEXTO,
   plantillaTestsDsh,
-} from '../../skills/iswc-foundation/templates/scripts/gate/plantilla-tests-dsh.ts';
+} from '../../agents/skills/iswc-foundation/templates/scripts/gate/plantilla-tests-dsh.ts';
 import {
   cambioEstructural,
   esRefactorMasivo,
@@ -24,14 +24,14 @@ import {
   proporcionRojos,
   UMBRAL_ARCHIVOS_SRC,
   UMBRAL_PROPORCION_ROJOS,
-} from '../../skills/iswc-foundation/templates/scripts/gate/triaje-refactor.ts';
+} from '../../agents/skills/iswc-foundation/templates/scripts/gate/triaje-refactor.ts';
 
 const { test, lista } = coleccionPruebas({ categoria: 'how' });
 
 const denoTest = denoTestCon(test);
 
 const KIT = join(import.meta.dirname!, '..', '..');
-const TEMPLATES = join(KIT, 'skills', 'iswc-foundation', 'templates', 'scripts', 'gate');
+const TEMPLATES = join(KIT, 'agents', 'skills', 'iswc-foundation', 'templates', 'scripts', 'gate');
 
 /** Un repo de ejemplo con un test rojo a propósito (una app minima: deno.json + tests). */
 function appDeEjemplo(dir: string, { rojo = true }: { rojo?: boolean } = {}): string {
@@ -408,7 +408,7 @@ denoTest('trigger: T7 sin `--trigger` el gate se comporta EXACTAMENTE como antes
 denoTest('trigger: T6 la app de ejemplo trae el trigger y el texto del triaje', () => {
   // El manifiesto de plantillas (lo que copia create-iswc-app) lista las piezas del trigger.
   const manifest = JSON.parse(
-    readFileSync(join(KIT, 'skills', 'iswc-foundation', 'templates', 'manifest.json'), 'utf8'),
+    readFileSync(join(KIT, 'agents', 'skills', 'iswc-foundation', 'templates', 'manifest.json'), 'utf8'),
   ) as { archivos: string[] };
   for (const f of [
     'scripts/gate/plantilla-tests-dsh.ts',
@@ -416,17 +416,17 @@ denoTest('trigger: T6 la app de ejemplo trae el trigger y el texto del triaje', 
     'scripts/gate/trigger-dsh.mjs',
   ]) {
     assert(manifest.archivos.includes(f), `la plantilla ${f} no esta en templates/manifest.json`);
-    assert(existsSync(join(KIT, 'skills', 'iswc-foundation', 'templates', f)), `falta la plantilla ${f}`);
+    assert(existsSync(join(KIT, 'agents', 'skills', 'iswc-foundation', 'templates', f)), `falta la plantilla ${f}`);
   }
   // El texto del triaje vive en el kit y create-iswc-app lo deja en la app.
-  const triaje = join(KIT, 'skills', 'iswc-foundation', 'TRIAJE-REFACTOR.md');
-  assert(existsSync(triaje), 'falta skills/iswc-foundation/TRIAJE-REFACTOR.md');
+  const triaje = join(KIT, 'agents', 'skills', 'iswc-foundation', 'TRIAJE-REFACTOR.md');
+  assert(existsSync(triaje), 'falta agents/skills/iswc-foundation/TRIAJE-REFACTOR.md');
   const texto = readFileSync(triaje, 'utf8');
   for (const frase of ['más del 40 %', '30', 'protocolo de borrado', 'paso 0']) {
     assert(texto.includes(frase), `el texto del triaje no habla de «${frase}»`);
   }
   const creator = readFileSync(
-    join(KIT, 'skills', 'iswc-foundation', 'tools', 'create-iswc-app.ts'),
+    join(KIT, 'agents', 'skills', 'iswc-foundation', 'tools', 'create-iswc-app.ts'),
     'utf8',
   );
   assert(creator.includes('TRIAJE-REFACTOR.md'), 'create-iswc-app no lleva el texto del triaje a la app');

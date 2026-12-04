@@ -38,7 +38,7 @@ export const EXCEPCIONES_ARCHIVO: [string, string][] = [
   ['src/core/cdn-ref.ts', 'capa 1 del loader'],
   ['src/core/iswc-storage.ts', 'capa 1 del loader'],
   ['src/vendor-distributions/', 'herramientas vendorizadas en las apps'],
-  ['skills/', 'plantillas y tools que se vendorizan en las apps'],
+  ['agents/skills/', 'plantillas y tools que se vendorizan en las apps'],
   ['src/previews/', 'galería: la resuelve por nombre (registry, bundle-scripts)'],
   ['src/components/*.preview.ts', 'galería: bundle-scripts los busca por nombre'],
   ['src/components/diagrams/utils/theme.ts', 'entrada pública por URL (diagrams/theme)'],
@@ -51,7 +51,7 @@ export const EXCEPCIONES_ARCHIVO: [string, string][] = [
   ['src/manifest.ts', 'manifest del kit (build, galería, catálogo del loader)'],
   ['tests/.audit/', 'motor de deno task test/audit (CLI y adaptadores con contrato propio)'],
   ['scripts/codemods/', 'codemods reutilizables: CLI a mano (propuesta aplanar §4.1)'],
-  ['scripts/sondas/sync-skill-catalog.mjs', 'regenera skills/iswc-base/catalog.md'],
+  ['scripts/sondas/sync-skill-catalog.mjs', 'regenera agents/skills/iswc-base/catalog.md'],
   // API pública que consume el PLUGIN de diagramas (repo `iswc-diagrams`): el kit ya no la usa,
   // pero el plugin la importa desde dist/cdn (motores de rejilla, jerarquías, paleta de series,
   // markdown en SVG y color).
