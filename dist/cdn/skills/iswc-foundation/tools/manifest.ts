@@ -1,5 +1,5 @@
 // @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/tools/manifest.ts
-// @contexto INDICE.md · agents/skills/iswc-foundation/SKILL.md
+// @contexto INDICE.md · agents/skills/README.md
 /**
  * manifest.ts — regenera los manifiestos de plantillas (`templates/manifest.json` y `templates-lib/manifest.json`):
  * las listas que copian `create-iswc-app` y `create-iswc-lib`. Por HTTPS no se puede listar una carpeta: la

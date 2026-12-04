@@ -1,4 +1,4 @@
-// @contexto INDICE.md · agents/skills/iswc-foundation/SKILL.md
+// @contexto INDICE.md · agents/skills/README.md
 /**
  * create-iswc-lib — crea una LIB iswc (plugin del kit) nueva con el estándar iswc-foundation.
  *
@@ -269,13 +269,16 @@ function vendorLocal(kit: string, pin: string): void {
   mkdirSync(dirname(destinoDeps), { recursive: true });
   writeFileSync(destinoDeps, `${JSON.stringify(unido)}\n`);
   // Skill general del kit (índice de todos los componentes) en specs/iswc/kit/, fijada al pin.
+  // La skill del kit vive en `agents/skills/iswc-base/` desde la migración a `agents/`; en un
+  // checkout viejo del kit sigue en `skills/iswc-base/`: se buscan las dos.
   const skillKit = ['SKILL.md', 'catalog.md', 'reference.md', 'PROMPT.md', 'tools/build.md', 'tools/local.md', 'tools/migrate.md', 'tools/runtime.md'];
+  const baseSkill = ['agents/skills/iswc-base', 'skills/iswc-base'].find((b) => existsSync(join(kit, b, 'SKILL.md'))) ?? 'agents/skills/iswc-base';
   for (const rel of skillKit) {
-    const origen = join(kit, 'skills', 'iswc-base', rel);
+    const origen = join(kit, baseSkill, rel);
     if (!existsSync(origen)) continue;
     const destinoSkill = join(destino, 'specs', 'iswc', 'kit', rel);
     mkdirSync(dirname(destinoSkill), { recursive: true });
-    writeFileSync(destinoSkill, `<!-- Copia de agents/skills/iswc-base/${rel} del kit ${REPO_KIT}@${pin}. No editar: se refresca con \`deno task vendor:iswc\`. -->\n${readFileSync(origen, 'utf8')}`);
+    writeFileSync(destinoSkill, `<!-- Copia de ${baseSkill}/${rel} del kit ${REPO_KIT}@${pin}. No editar: se refresca con \`deno task vendor:iswc\`. -->\n${readFileSync(origen, 'utf8')}`);
   }
   // Parciales SCSS del kit (`@use 'kit'`): los baja `deno task vendor:scss`; en local, se copian de aquí.
   const parciales: [string, string][] = [

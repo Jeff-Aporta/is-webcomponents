@@ -1,14 +1,11 @@
 ---
 name: iswc-server-api-docs
-description: >-
-  Alias. Esta skill se absorbió en `iswc-server` (sección «La página de la API»):
-  no se mantiene aquí. Usar `iswc-server` para el perfil `server` y su página
-  `GET /api/docs`.
+description: "Alias. Esta skill se absorbió en `iswc-server` (sección «La página de la API»): no se mantiene aquí. Usar `iswc-server` para el perfil `server` y su página `GET /api/docs`."
 title: iswc-server-api-docs — absorbida por iswc-server
 tags: [iswc-base, skills]
 aliases: [iswc-server-api-docs]
 ---
-<!-- @vendor 2026-10-14T16:13:19.844Z Jeff-Aporta/is-webcomponents@main skills/iswc-server-api-docs/SKILL.md -->
+<!-- @vendor 2026-10-14T16:13:19.844Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-server-api-docs/SKILL.md -->
 
 # `iswc-server-api-docs` — absorbida por `iswc-server`
 
@@ -18,7 +15,7 @@ enlaces antiguos sigan apuntando a algo cierto.
 
 | En vez de esta | Usa |
 | --- | --- |
-| `skills/iswc-server-api-docs/SKILL.md` | [[transversales/iswc-base/skills/iswc-server/SKILL|../iswc-server/SKILL.md]] |
+| `agents/skills/iswc-server-api-docs/SKILL.md` | [[transversales/iswc-base/agents/skills/iswc-server/SKILL|../iswc-server/SKILL.md]] |
 
-- GitHub: [https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/iswc-server/SKILL.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/iswc-server/SKILL.md)
-- raw: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/skills/iswc-server/SKILL.md
+- GitHub: [https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/iswc-server/SKILL.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/iswc-server/SKILL.md)
+- raw: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/iswc-server/SKILL.md

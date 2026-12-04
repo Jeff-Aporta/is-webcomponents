@@ -25,7 +25,7 @@ const simular = argv.includes('--simular');
 
 const RAIZ = process.cwd();
 const destino = plantilla || !repo
-  ? join(RAIZ, 'skills', 'iswc-foundation', 'templates')
+  ? join(RAIZ, 'agents', 'skills', 'iswc-foundation', 'templates')
   : (isAbsolute(repo) ? repo : join(RAIZ, repo));
 
 if (!existsSync(destino)) {

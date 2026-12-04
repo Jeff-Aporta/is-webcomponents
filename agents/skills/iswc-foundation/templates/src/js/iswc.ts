@@ -1,4 +1,4 @@
-// @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main skills/iswc-foundation/templates/src/js/iswc.ts
+// @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/templates/src/js/iswc.ts
 // @contexto INDICE.md · agents/skills/README.md
 /**
  * iswc.ts — pin canónico del kit: SOLO la URL del loader.

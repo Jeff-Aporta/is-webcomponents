@@ -1,4 +1,4 @@
-// @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main skills/iswc-foundation/templates/view/hola/utils/bienvenida.ts
+// @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/templates/view/hola/utils/bienvenida.ts
 // @contexto INDICE.md · agents/skills/README.md
 /**
  * bienvenida.ts — dominio de la vista `hola`, sin DOM (importable y probable sin navegador).

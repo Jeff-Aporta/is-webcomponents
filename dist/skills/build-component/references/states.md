@@ -4,7 +4,7 @@ tags: [iswc-base, skills]
 aliases: [states]
 ---
 
-<!-- @vendor 2026-10-14T14:46:42.343Z Jeff-Aporta/is-webcomponents@main skills/build-component/references/states.md -->
+<!-- @vendor 2026-10-14T14:46:42.343Z Jeff-Aporta/is-webcomponents@main agents/skills/build-component/references/states.md -->
 # States
 
 Cómo exponer **custom states** (`ElementInternals.states`, selector

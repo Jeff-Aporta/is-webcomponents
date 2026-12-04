@@ -1,4 +1,4 @@
-// @vendor 2026-12-02T22:55:00.000Z Jeff-Aporta/is-webcomponents@main skills/iswc-foundation/templates/scripts/gate/trigger-dsh.mjs
+// @vendor 2026-12-02T22:55:00.000Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/templates/scripts/gate/trigger-dsh.mjs
 // @contexto INDICE.md · agents/skills/README.md
 /**
  * trigger-dsh.mjs — lo que hace el gate cuando sale rojo y viene con `--trigger`

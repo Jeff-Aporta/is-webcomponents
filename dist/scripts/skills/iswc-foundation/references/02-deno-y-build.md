@@ -4,7 +4,7 @@ tags: [iswc-base, skills]
 aliases: [deno-y-build]
 ---
 
-<!-- @vendor 2026-10-14T16:13:19.844Z Jeff-Aporta/is-webcomponents@main skills/iswc-foundation/references/02-deno-y-build.md -->
+<!-- @vendor 2026-10-14T16:13:19.844Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/references/02-deno-y-build.md -->
 # 02 — Deno, tareas y build
 
 ## `deno.json`
@@ -43,7 +43,7 @@ aliases: [deno-y-build]
 ## Build (`src/utils/build.ts`): el conversor del kit
 
 El build NO se copia en cada app: `src/utils/build.ts` (~15 líneas) llama a **`construirApp`** del kit desde la URL del
-pin, la misma herramienta en todos los proyectos (contrato completo: `specs/cdn.md` §Conversor `construirApp` del kit).
+pin, la misma herramienta en todos los proyectos (contrato completo: `agents/specs/cdn.md` §Conversor `construirApp` del kit).
 
 ```ts
 import { join } from 'node:path';

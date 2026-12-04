@@ -1,4 +1,4 @@
-// @contexto INDICE.md · skills/iswc-foundation/SKILL.md
+// @contexto INDICE.md · agents/skills/README.md
 /**
  * kit-tags.ts — REGISTRO ÚNICO de tags de la LIB (plugin del kit iswc-base).
  *

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @contexto INDICE.md · agents/skills/iswc-migrar-plugin/SKILL.md
+// @contexto INDICE.md · agents/skills/README.md
 // verificar-plugins.mjs — verificación DETERMINISTA de cada paso del protocolo 17 (separar componentes de iswc-base en un plugin).
 // El agente NO decide si un paso quedó bien: corre este script y solo marca el paso como hecho si sale con código 0.
 // (Piloto del 1-dic-2026: Nemotron marcó los 8 pasos «hecha» sin cumplirlos; este script lo impide.)

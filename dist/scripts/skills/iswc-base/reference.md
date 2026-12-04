@@ -4,7 +4,7 @@ tags: [iswc-base, skills]
 aliases: [reference]
 ---
 
-<!-- @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main skills/iswc-base/reference.md -->
+<!-- @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-base/reference.md -->
 # Intención → componente is-*
 
 Usar este mapa al elegir tag. API exacta: MD del módulo en el repo.
@@ -86,7 +86,7 @@ Escala: subir `font-size` del contexto o del host.
 
 ## Patrón wrapper de dominio
 
-Para código **externo al kit**, tras cargar `all.min.js` (incluye `helpers/ui`), usa `IswcUi` / `Ui` (`adoptCss` es compatibilidad: enlaza el `.css` hermano; los componentes del kit usan el molde `IswcElement` con `static css`, ver `specs/componentes.md`):
+Para código **externo al kit**, tras cargar `all.min.js` (incluye `helpers/ui`), usa `IswcUi` / `Ui` (`adoptCss` es compatibilidad: enlaza el `.css` hermano; los componentes del kit usan el molde `IswcElement` con `static css`, ver `agents/specs/componentes.md`):
 
 ```js
 const { html, adoptCss, define, jsonScript } = IswcUi;

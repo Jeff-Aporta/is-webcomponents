@@ -1,16 +1,11 @@
 ---
 name: iswc-diagramas-enriquecidos
-description: >-
-  Convenciones para dibujar diagramas enriquecidos con el kit ISWC (rutas ilustradas de endpoints:
-  flujo con carriles + clases + tablas del DER + componentes; y sus vistas restringidas de secuencia,
-  DER y componentes). Usar al crear o modificar el editable JSON de un diagrama de un proyecto
-  (ISS, ISW…), al agregar una ruta/EP a la documentación, al conectar un paso con una tabla, una
-  clase o un sistema externo, o al revisar que un diagrama siga las convenciones homogéneas.
+description: "Convenciones para dibujar diagramas enriquecidos con el kit ISWC (rutas ilustradas de endpoints: flujo con carriles + clases + tablas del DER + componentes; y sus vistas restringidas de secuencia, DER y componentes). Usar al crear o modificar el editable JSON de un diagrama de un proyecto (ISS, ISW…), al agregar una ruta/EP a la documentación, al conectar un paso con una tabla, una clase o un sistema externo, o al revisar que un diagrama siga las convenciones homogéneas."
 title: Diagramas enriquecidos — convenciones homogéneas
 tags: [iswc-base, skills]
 aliases: [iswc-diagramas-enriquecidos]
 ---
-<!-- @vendor 2026-10-14T14:46:42.343Z Jeff-Aporta/is-webcomponents@main skills/iswc-diagramas-enriquecidos/SKILL.md -->
+<!-- @vendor 2026-10-14T14:46:42.343Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-diagramas-enriquecidos/SKILL.md -->
 
 # Diagramas enriquecidos — convenciones homogéneas
 
@@ -23,7 +18,7 @@ piezas reales: quién llama, qué controller atiende, qué POJO usa, qué tablas
 externos consulta. Todos los diagramas de todos los proyectos siguen estas mismas convenciones;
 si un caso no está aquí, se resuelve como el más parecido y se agrega la regla a este archivo.
 
-Spec del kit: `specs/diagramas/spec.md` (WHAT). Ejemplo vivo: `labs/iss-ayudascpia-flujos/`
+Spec del kit: `agents/specs/diagramas/spec.md` (WHAT). Ejemplo vivo: `labs/iss-ayudascpia-flujos/`
 (`rutas-ricas.mjs` es el generador de referencia; sus payloads, los editables resultantes).
 
 ## 1. Fuentes de verdad, nunca copias
@@ -201,7 +196,7 @@ deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcompone
 ```
 
 - **Qué hace y cuándo**: renderiza el LOTE de diagramas de la documentación (editables `<slug>.json` → SVG/PNG) con caché por hash: solo repinta lo que cambió. Es el `docs:diagramas` de ISS/ISW (envoltorio fino o el comando tal cual). Añadir `--no-check --sloppy-imports` al `deno run`.
-- **Entradas**: la carpeta de editables (`--carpeta`), `--pin=<sha40>` (recomendado: el pin del proyecto; entra en la huella y fija de dónde salen los bundles), el caché `diagramas-iswc.cache.json` junto a los editables. `--kit`/`ISWC_KIT` son OPCIONALES: sin checkout se sirve una carpeta temporal y `dist/cdn/…` se trae de raw al SHA del pin (o de `main` sin pin), con caché en disco solo si la ref es un SHA; Playwright sale del kit, del `node_modules` del proyecto o de `npm:playwright` (spec del kit: `specs/herramientas/spec.md` S-H2).
+- **Entradas**: la carpeta de editables (`--carpeta`), `--pin=<sha40>` (recomendado: el pin del proyecto; entra en la huella y fija de dónde salen los bundles), el caché `diagramas-iswc.cache.json` junto a los editables. `--kit`/`ISWC_KIT` son OPCIONALES: sin checkout se sirve una carpeta temporal y `dist/cdn/…` se trae de raw al SHA del pin (o de `main` sin pin), con caché en disco solo si la ref es un SHA; Playwright sale del kit, del `node_modules` del proyecto o de `npm:playwright` (spec del kit: `agents/specs/herramientas/spec.md` S-H2).
 - **Escribe**: `<slug>.svg` en `--svg`, `<slug>.png` en `--png` (default igual a `--svg`), y el caché atómico por diagrama OK.
 - **Salida y errores típicos**: 0 ok · 1 si algún diagrama falló (`lote · N renderizados · M sin cambios · K fallidos`) · un editable inválido o una referencia `{ path, query }` sin resolver sale como `error` con su motivo; Chromium que no arranca se reintenta 5 veces.
 
@@ -211,7 +206,7 @@ deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcompone
 Que documentos hay que leer cuando el encargo es de este dominio. La lista sale de
 `scripts/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
 
-- **En este repo**: [[transversales/iswc-base/specs/diagramas/spec|specs/diagramas/spec.md]] · [[md-iswc-fences|src/components/helpers/utils/md-iswc-fences.md]]
-- **En el repo de ISWC Diagrams**: [specs/README.md](https://raw.githubusercontent.com/Jeff-Aporta/iswc-diagrams/main/specs/README.md) · [src/js/diagrams/utils/vector-flow.md](https://raw.githubusercontent.com/Jeff-Aporta/iswc-diagrams/main/src/js/diagrams/utils/vector-flow.md) · [src/js/diagrams/utils/diagram-flow.md](https://raw.githubusercontent.com/Jeff-Aporta/iswc-diagrams/main/src/js/diagrams/utils/diagram-flow.md) · [src/js/diagrams/README.md](https://raw.githubusercontent.com/Jeff-Aporta/iswc-diagrams/main/src/js/diagrams/README.md)
+- **En este repo**: [agents/specs/diagramas/spec.md](../../specs/diagramas/spec.md) · [src/components/helpers/utils/md-iswc-fences.md](../../../src/components/helpers/utils/md-iswc-fences.md)
+- **En el repo de ISWC Diagrams**: [agents/specs/README.md](https://raw.githubusercontent.com/Jeff-Aporta/iswc-diagrams/main/agents/specs/README.md) · [src/js/diagrams/utils/vector-flow.md](https://raw.githubusercontent.com/Jeff-Aporta/iswc-diagrams/main/src/js/diagrams/utils/vector-flow.md) · [src/js/diagrams/utils/diagram-flow.md](https://raw.githubusercontent.com/Jeff-Aporta/iswc-diagrams/main/src/js/diagrams/utils/diagram-flow.md) · [src/js/diagrams/README.md](https://raw.githubusercontent.com/Jeff-Aporta/iswc-diagrams/main/src/js/diagrams/README.md)
 - La lib de diagramas (iswc-diagrams) es su repo: ahi estan las fichas de cada iswd-*.
 <!-- eco:fin -->

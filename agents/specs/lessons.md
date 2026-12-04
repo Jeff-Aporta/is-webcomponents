@@ -338,3 +338,13 @@ Detalles de **inventario por tag** (tablas de componentes de cada categoría), l
 |---|---|---|
 | Un script nuevo que busca los repos hermanos lleva las rutas de la maquina (la del PC y la del VPS) escritas en el codigo → rojo: «nada versionado referencia rutas fuera del proyecto» | Las rutas son **relativas** a una raiz deducida del propio repo (`dirname(dirname(RAIZ))`) o llegan del entorno (`RAIZ_ESTUDIO`); en los md, el marcador `<raiz-local>` | `hermeticidad` (W-HERM-01) |
 | En prosa la marca del kit va en MAYUSCULAS: escribirla suelta (sin el guion del prefijo ni la barra del repo) en un `.md` versionado → rojo: «la marca en prosa se escribe ISWC» | `ISWC` en prosa; la forma en minúscula solo dentro de identificadores (`iswc-button`, `--iswc-*`, `iswc-base`, `iswc:css`, `iswc-diagrams` como repo) | `identidad` (I5) |
+
+## Migración a `agents/`: lo que mueve carpetas no reescribe referencias (2026-12-04)
+
+| Lección | Regla | Guardián |
+|---|---|---|
+| La herramienta de migración reescribe la ruta de un **fichero** (`skills/x/SKILL.md` → `agents/skills/x/SKILL.md`) pero no la de una **carpeta**: `join(kit, 'skills', 'iswc-base', rel)`, `join('skills')` y `fetch(…/skills/iswc-base/…)` se quedan apuntando a una carpeta que ya no existe → el fallo es silencioso (un `catch` que avisa y sigue) | Al mover una carpeta, buscar a mano las rutas de CARPETA (`join(…'skills'…)`, `fetch(…/skills/…)`) y arreglarlas: en el kit son `agents/skills/…`, en el consumidor siguen siendo `skills/…` | `vendor` (V15) |
+| La cabecera `@vendor` lleva DOS rutas: `<desde>` = la ruta en el KIT (debe existir) y `<hacia>` = la del CONSUMIDOR (no se mueve). Al reestampar hay que cambiar solo el `<desde>` | `<desde>` → `agents/skills/…`; `<hacia>` → `skills/…` (el consumidor). La fecha NO se toca: si cambia, el consumidor cree que el fichero es más nuevo | `vendor` (V17) |
+| Un consumidor con el alta vieja (`desde: skills/x`) no encuentra la skill con pin nuevo (la carpeta del kit ahora es `agents/skills/x`) → no se vendoriza nada, sin error visible | Al listar una skill se prueba la ruta gemela (`skills/` ↔ `agents/skills/`) si la del alta no lista nada | `vendor` (V19) |
+| El layout **publicado** no cambia con la migración: el bundle vive en `dist/cdn/`, así que un candidato de runtime que apunte a `../agents/skills/…` da 404 | En `src/`, las rutas de red apuntan al layout publicado (`../skills/…`); `agents/skills/` es la ruta de la FUENTE | — |
+| `INDICE.md` es generado y gitignored: si está en disco, el índice maestro lo cuenta como `.md` sin enlazar (huérfano) y, si se enlaza, el enlace da 404 en GitHub | Se borra antes de verificar y de regenerar el índice; lo regenera el build (`deno task indice`) | `indice-md` (I1) |

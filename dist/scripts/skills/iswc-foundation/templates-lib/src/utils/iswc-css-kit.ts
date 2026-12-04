@@ -1,4 +1,4 @@
-// @contexto INDICE.md · skills/iswc-foundation/SKILL.md
+// @contexto INDICE.md · agents/skills/README.md
 /**
  * iswc-css-kit.ts — los estilos que el KIT se inyecta a si mismo (`iswc:css/host-base`, `iswc:css/scrollbars`).
  *

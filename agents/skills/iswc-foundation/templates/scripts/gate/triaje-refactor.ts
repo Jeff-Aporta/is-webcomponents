@@ -1,4 +1,4 @@
-// @vendor 2026-12-02T22:55:00.000Z Jeff-Aporta/is-webcomponents@main skills/iswc-foundation/templates/scripts/gate/triaje-refactor.ts
+// @vendor 2026-12-02T22:55:00.000Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/templates/scripts/gate/triaje-refactor.ts
 // @contexto INDICE.md · agents/skills/README.md
 /**
  * triaje-refactor.ts — el UMBRAL del triaje de refactor (plan maestro «PLAN-TRIGGERS-AGENTES»
@@ -10,7 +10,7 @@
  * marca de último verde, se decide con `git log`.
  *
  * El protocolo completo (qué hacer en cada caso) está en
- * `skills/iswc-foundation/TRIAJE-REFACTOR.md`; este módulo solo decide la puerta de entrada.
+ * `agents/skills/iswc-foundation/TRIAJE-REFACTOR.md`; este módulo solo decide la puerta de entrada.
  */
 
 /** Proporción de tests rojos a partir de la cual se sospecha un refactor masivo (más del 40 %). */

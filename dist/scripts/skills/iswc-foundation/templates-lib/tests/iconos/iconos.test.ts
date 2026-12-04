@@ -1,4 +1,4 @@
-// @contexto INDICE.md · skills/iswc-foundation/SKILL.md
+// @contexto INDICE.md · agents/skills/README.md
 // iconos.test.ts — íconos de la LIB (sin navegador), sobre lo que deja `deno task build`. Sin mapa.
 //
 //   W-ICO-01  cada ícono que la LIB pinta está en local: assets/iconify/<set>/<n>.svg (y no queda assets/iconify.json)

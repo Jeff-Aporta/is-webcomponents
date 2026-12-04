@@ -100,7 +100,7 @@ lo que sí se vendoriza).
 | `shared/tools/pin-update.mjs` → bundle `dist/cdn/vendor-distributions/shared/tools/pin-update.mjs` | CLI |
 | `client/tools/download-iconify.ts` → bundle `dist/cdn/vendor-distributions/client/tools/download-iconify.mjs` (`assets/dl.js` lo importa; tarea `icons` con `--reload`) | CLI |
 | `client/tools/render-lote.ts` → bundle `dist/cdn/vendor-distributions/client/tools/render-lote.mjs` (`docs:diagramas` de ISS/ISW; `--kit=<checkout>` o `ISWC_KIT` obligatorio) | CLI |
-| `skills/<skill>/tools/*.ts` → bundles `dist/cdn/skills/<skill>/tools/*.mjs` | CLI de las skills |
+| `agents/skills/<skill>/tools/*.ts` → bundles `dist/cdn/skills/<skill>/tools/*.mjs` | CLI de las skills |
 
 | Se vendoriza (barrido por cabecera) | Por qué |
 | --- | --- |
@@ -173,7 +173,7 @@ máquinas (ni `@local`, que amarra a una ruta de este PC, ni un sha, que ya est�
 
 En el kit, el hook `pre-commit` (`scripts/vendor-stamp.mjs`, instalado por `scripts/sync-pins.mjs --install-hook` junto
 al post-commit; `deno task vendor:stamp` lo aplica a todo) estampa `@vendor <ISO> Jeff-Aporta/is-webcomponents@main <ruta>`
-en lo staged de `src/vendor-distributions/**` y `skills/**` con la hora del commit y lo re-añade al stage; así el
+en lo staged de `src/vendor-distributions/**` y `agents/skills/**` con la hora del commit y lo re-añade al stage; así el
 consumidor compara fechas reales leyendo la cabecera (`fechaLocal` prefiere la cabecera del checkout y cae a
 `git log -1` solo si falta; «ahora» si hay cambios sin commitear). Los `.json` bajo `templates/` no se estampan.
 
@@ -187,8 +187,8 @@ cuota, `Last-Modified` de jsDelivr `@main` como respaldo) y, cuando el consumido
 fecha de la cabecera, de `https://cdn.jsdelivr.net/gh/<repo>@<sha>/<desde>` (sha del HEAD o del pin; `@main` solo
 como respaldo sin API). Cuando el pin cambia (`pin-update.mjs --nuevo=ultimo`, que la CLI corre ANTES de barrer), el
 mismo barrido lo tiene en cuenta. Lo que aún no existe en la web (404, p. ej. una skill recién creada) se copia del
-checkout local con el aviso «copiado de local, aún no publicado». `skills/**` del kit se sirve tal cual desde el repo
-(jsDelivr sirve cualquier ruta; el build además lo copia a `dist/cdn/skills/`): en las altas se usa `skills/<nombre>`.
+checkout local con el aviso «copiado de local, aún no publicado». `agents/skills/**` del kit se sirve tal cual desde el repo
+(jsDelivr sirve cualquier ruta; el build además lo copia a `dist/cdn/skills/`): en las altas se usa `agents/skills/<nombre>`.
 
 ### Skills como vendor transversal
 
@@ -199,7 +199,7 @@ Qué skills vendoriza cada perfil (Jeff, 2026-10-13):
 | --- | --- |
 | `client` (app de web components: ISW) | `agents/skills/iswc-foundation` (completa), `agents/skills/is-cdn-install`, `agents/skills/iswc-diagramas-enriquecidos` |
 | `server` (API/backend: ISS) | `agents/skills/iswc-server` (carpeta) + estas referencias de `iswc-foundation/references/` archivo por archivo hacia `agents/skills/iswc-server/references/<mismo nombre>.md`: 05-zod-y-tipos, 06-pines-y-vendor, 07-pruebas-y-gate, 08-sync-entregable, 12-jueces, 14-herramientas-de-test; y `agents/skills/iswc-diagramas-enriquecidos` si renderiza docs con el kit. NUNCA `iswc-foundation` entera ni `is-cdn-install` (un server no crea componentes ni es app ISWC) |
-`agents/skills/README.md` del consumidor lo genera/actualiza el vendor (marca `generado por vendor.ts`): índice de propias (sin
+`skills/README.md` del consumidor lo genera/actualiza el vendor (marca `generado por vendor.ts`): índice de propias (sin
 cabecera) y comunes (con su `@vendor`); un README propio sin la marca no se toca. Cada `.ts` vendorizable del kit lleva
 en su docblock `Skill: skills/…md` (la skill que lo explica; guardián `meta/vendor-distributions-doc.test.ts` D5) y al
 vendorizar esa línea se reescribe a la ruta local del consumidor si tiene la skill, o a la URL jsDelivr del pin si no.
@@ -263,7 +263,7 @@ deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcompone
 
 - **Qué hace y cuándo**: barrido + altas + protocolo de pines (arriba). `npm run vendor` / `deno task vendor` y `presync:entregable`.
 - **Entradas**: `vendor.json`; checkout `local` si existe; red (API de GitHub, jsDelivr; `GITHUB_TOKEN` opcional); archivos con cabecera `@vendor` bajo `raices`.
-- **Escribe**: archivos vendorizados, `schemas.ts` podado, `agents/skills/README.md`, `.tmp/vendor-fechas.json`, pines (vía pin-update).
+- **Escribe**: archivos vendorizados, `schemas.ts` podado, `skills/README.md`, `.tmp/vendor-fechas.json`, pines (vía pin-update).
 - **Salida y errores típicos**: 0 ok · 1 `faltan`/bloqueado por perfil/«no se pisa»/pines 1-3 · sin red: aviso y se conserva (pines 4) · «Import "zod" not a dependency»: falta `--import-map`.
 
 ### `pin-update` (online, desde `@main`)

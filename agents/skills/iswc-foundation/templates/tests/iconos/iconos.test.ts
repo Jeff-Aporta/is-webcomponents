@@ -1,4 +1,4 @@
-// @vendor 2026-10-13T16:24:33.496Z Jeff-Aporta/is-webcomponents@main skills/iswc-foundation/templates/tests/iconos/iconos.test.ts
+// @vendor 2026-10-13T16:24:33.496Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/templates/tests/iconos/iconos.test.ts
 // @contexto INDICE.md · agents/skills/README.md
 // iconos.test.ts — íconos de la app (sin navegador), sobre lo que deja `deno task build`. Sin mapa.
 //

@@ -24,8 +24,8 @@ usa la de la fila «respaldo»; si tampoco existe, PARA y repórtalo (no invente
 | iswc-base (núcleo) | `<raiz-local>\transversales\iswc-base` | `/root/work/transversales/iswc-base` |
 | iswc-diagrams (ejemplo de plugin ya hecho) | `<raiz-local>\transversales\iswc-diagrams` | `/root/work/transversales/iswc-diagrams` |
 | Carpeta de un plugin nuevo `<repo>` | `<raiz-local>\transversales\<repo>` | `/root/work/transversales/<repo>` |
-| Este protocolo | `<raiz-local>\transversales\iswc-base\skills\iswc-foundation\references\17-protocolo-plugins.md` | `/root/work/transversales/iswc-base/skills/iswc-foundation/references/17-protocolo-plugins.md` |
-| Esta skill y su verificador | `<raiz-local>\transversales\iswc-base\skills\iswc-migrar-plugin\` | `/root/work/transversales/iswc-base/skills/iswc-migrar-plugin/` |
+| Este protocolo | `<raiz-local>\transversales\iswc-base\skills\iswc-foundation\references\17-protocolo-plugins.md` | `/root/work/transversales/iswc-base/agents/skills/iswc-foundation/references/17-protocolo-plugins.md` |
+| Esta skill y su verificador | `<raiz-local>\transversales\iswc-base\skills\iswc-migrar-plugin\` | `/root/work/transversales/iswc-base/agents/skills/iswc-migrar-plugin/` |
 | Skill del perfil (copia) | `<raiz-local>\dsh-perfil-iswc\perfiles\dsh-iswc\skills\iswc-migrar-plugin\SKILL.md` | `/root/.dsh/profiles/dsh-iswc/skills/iswc-migrar-plugin/SKILL.md` |
 | Respaldo del protocolo y la skill | `~/.dsh/profiles/dsh-iswc/skills/iswc-migrar-plugin/` | el texto completo va DENTRO del encargo (búscalo ahí) |
 
@@ -84,7 +84,7 @@ Y lo que hay que tener a mano (el verificador lo dice si falta):
 6. Publicar: commit, `gh repo create … --public --push`, GitHub Pages; anotar el SHA.
 7. **iswc-base consume el plugin por el loader**: la entrada en `scripts/plugins.json` del kit (con `sha` y `tags`; es el
    registro que publica `dist/cdn/plugins.json` y usa el loader), la marca «Plugin» en `src/manifest.ts` (+ su schema),
-   `INDICE.md` y el catálogo (`skills/iswc-base/catalog.md`: cada componente movido, con enlace a su `.md` en el repo del plugin).
+   `INDICE.md` y el catálogo (`agents/skills/iswc-base/catalog.md`: cada componente movido, con enlace a su `.md` en el repo del plugin).
 8. Buscar consumidores y escribir el informe con el formato fijo.
 
 ## La sección 2 del protocolo YA ESTÁ HECHA (1-dic-2026): no la repitas
@@ -164,6 +164,6 @@ llevar ninguna ruta `file://`**, y el grafo de módulos (`deps.json` + `deps/<ca
 Que documentos hay que leer cuando el encargo es de este dominio. La lista sale de
 `scripts/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
 
-- **En este repo**: [[17-protocolo-plugins|skills/iswc-foundation/references/17-protocolo-plugins.md]] · [[loader|src/cdn/loader.md]] · [[transversales/iswc-base/specs/cdn|specs/cdn.md]] · [[crear-lib-iswc|runbooks/crear-lib-iswc.md]] · [[preparar-nucleo-para-plugins|runbooks/preparar-nucleo-para-plugins.md]]
+- **En este repo**: [agents/skills/iswc-foundation/references/17-protocolo-plugins.md](../iswc-foundation/references/17-protocolo-plugins.md) · [src/cdn/loader.md](../../../src/cdn/loader.md) · [agents/specs/cdn.md](../../specs/cdn.md) · [agents/runbooks/crear-lib-iswc.md](../../runbooks/crear-lib-iswc.md) · [agents/runbooks/preparar-nucleo-para-plugins.md](../../runbooks/preparar-nucleo-para-plugins.md)
 - El protocolo canonico esta en la referencia 17 de iswc-foundation.
 <!-- eco:fin -->

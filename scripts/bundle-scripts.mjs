@@ -102,21 +102,19 @@ for (const css of ['host-base.css', 'scrollbars.css']) {
 }
 
 // ── Skills siblings: el bundled cdn-panel.min.js (lives at dist/scripts/)
-// tiene un fallback de 5 paths para resolver PROMPT.md:
-//   1) ../../skills/... (relativo desde src/components/_shared) — irreal
-//   2) ../skills/...       — irreal
-//   3) ./skills/...        — apunta a dist/scripts/skills/ (id)
-//   4) ${origin}/skills/... — SÍ funciona (raíz del repo en GitHub)
-//   5) ${origin}/dist/cdn/skills/... — SÍ funciona
+// tiene un fallback de 4 paths para resolver PROMPT.md:
+//   1) ../skills/...        — relativo: apunta a dist/skills/ (id)
+//   2) ./skills/...         — relativo: apunta a dist/scripts/skills/ (id)
+//   3) ${origin}/agents/skills/... — SÍ funciona (Pages sirve la raíz del repo)
+//   4) ${origin}/dist/cdn/skills/... — SÍ funciona
 // Para que SOLO las que funcionan existan (reduce 404s en stagehand),
 // copiamos agents/skills/iswc-base a:
-//   - dist/scripts/skills/  (satisface #3)
-//   - dist/skills/          (satisface #2: ../skills desde dist/scripts)
-//   - agents/skills/        (satisface #4; ya existe en la fuente, no-op)
+//   - dist/scripts/skills/  (satisface #2)
+//   - dist/skills/          (satisface #1: ../skills desde dist/scripts)
 try {
   await mkdir(join('dist', 'skills'), { recursive: true });
   await mkdir(join('dist', 'scripts', 'skills'), { recursive: true });
-  const srcSkillsDir = join('skills');
+  const srcSkillsDir = join('agents', 'skills');
   const skillsDirs = readdirSync(srcSkillsDir, { withFileTypes: true }).filter(e => e.isDirectory());
   for (const skillDir of skillsDirs) {
     const skillName = skillDir.name;

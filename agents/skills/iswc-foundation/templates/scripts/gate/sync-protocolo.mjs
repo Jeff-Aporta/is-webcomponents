@@ -1,4 +1,4 @@
-// @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main skills/iswc-foundation/templates/scripts/gate/sync-protocolo.mjs
+// @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/templates/scripts/gate/sync-protocolo.mjs
 // @contexto INDICE.md · agents/skills/README.md
 // sync-protocolo.mjs — GATE unico de `sync:entregable`: la luz verde que autoriza copiar.
 //

@@ -1,5 +1,5 @@
-// @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main skills/iswc-foundation/templates/src/js/components/__PREFIJO__/__PREFIJO__-app.ts
-// @contexto INDICE.md · skills/iswc-foundation/SKILL.md
+// @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/templates/src/js/components/__PREFIJO__/__PREFIJO__-app.ts
+// @contexto INDICE.md · agents/skills/README.md
 /**
  * <__PREFIJO__-app> — shell de la app: barra (marca + tema) y la vista activa.
  *

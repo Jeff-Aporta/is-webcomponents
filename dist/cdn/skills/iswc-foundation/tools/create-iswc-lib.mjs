@@ -616,12 +616,13 @@ ${aplanar(rel, texto)}`);
   writeFileSync2(destinoDeps, `${JSON.stringify(unido)}
 `);
   const skillKit = ["SKILL.md", "catalog.md", "reference.md", "PROMPT.md", "tools/build.md", "tools/local.md", "tools/migrate.md", "tools/runtime.md"];
+  const baseSkill = ["agents/skills/iswc-base", "skills/iswc-base"].find((b) => existsSync2(join2(kit, b, "SKILL.md"))) ?? "agents/skills/iswc-base";
   for (const rel of skillKit) {
-    const origen = join2(kit, "skills", "iswc-base", rel);
+    const origen = join2(kit, baseSkill, rel);
     if (!existsSync2(origen)) continue;
     const destinoSkill = join2(destino, "specs", "iswc", "kit", rel);
     mkdirSync(dirname(destinoSkill), { recursive: true });
-    writeFileSync2(destinoSkill, `<!-- Copia de agents/skills/iswc-base/${rel} del kit ${REPO_KIT}@${pin}. No editar: se refresca con \`deno task vendor:iswc\`. -->
+    writeFileSync2(destinoSkill, `<!-- Copia de ${baseSkill}/${rel} del kit ${REPO_KIT}@${pin}. No editar: se refresca con \`deno task vendor:iswc\`. -->
 ${readFileSync2(origen, "utf8")}`);
   }
   const parciales = [

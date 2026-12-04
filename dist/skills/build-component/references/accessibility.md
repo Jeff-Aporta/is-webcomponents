@@ -4,13 +4,13 @@ tags: [iswc-base, skills]
 aliases: [accessibility]
 ---
 
-<!-- @vendor 2026-10-14T14:46:42.343Z Jeff-Aporta/is-webcomponents@main skills/build-component/references/accessibility.md -->
+<!-- @vendor 2026-10-14T14:46:42.343Z Jeff-Aporta/is-webcomponents@main agents/skills/build-component/references/accessibility.md -->
 # Accesibilidad
 
 Cómo hacer que un componente del kit sea accesible: semántica,
 teclado, foco, ARIA, focus management, contraste. Esta guía aplica a
 todo `iswc-*` y se complementa con
-[[lessons|specs/lessons.md]]
+[[lessons|agents/specs/lessons.md]]
 (reglas duras) y la sección "Accesibilidad" del `.md` del componente.
 
 ## 1. Semántica primero

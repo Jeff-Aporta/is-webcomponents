@@ -1,5 +1,5 @@
-// @vendor 2026-10-14T01:16:34.698Z Jeff-Aporta/is-webcomponents@main skills/iswc-foundation/templates/tests/vistas/demo-compartida.test.ts
-// @contexto INDICE.md · skills/iswc-foundation/SKILL.md
+// @vendor 2026-10-14T01:16:34.698Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/templates/tests/vistas/demo-compartida.test.ts
+// @contexto INDICE.md · agents/skills/README.md
 // demo-compartida.test.ts — guardián de la demo de la app: tiene que estar armada con los componentes
 // COMPARTIDOS de iswc-base (el shell `<iswc-doc-demo>` y la galería del kit), y su catálogo tiene que
 // cubrir TODOS sus componentes, cada uno con su playground (definición `iswc-preview/v1`).

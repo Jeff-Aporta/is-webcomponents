@@ -4,7 +4,7 @@ tags: [iswc-base, skills]
 aliases: [herramientas-de-test]
 ---
 
-<!-- @vendor 2026-10-14T01:16:34.698Z Jeff-Aporta/is-webcomponents@main skills/iswc-foundation/references/14-herramientas-de-test.md -->
+<!-- @vendor 2026-10-14T01:16:34.698Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/references/14-herramientas-de-test.md -->
 # 14 — Herramientas de test: qué usar y cuándo (guía para agentes)
 
 Fuente única para ISS, ISW, el kit y toda app iswc. Las apps NO copian este texto: enlazan aquí desde

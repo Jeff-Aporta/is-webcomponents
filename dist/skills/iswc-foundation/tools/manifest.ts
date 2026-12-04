@@ -1,11 +1,11 @@
-// @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main skills/iswc-foundation/tools/manifest.ts
-// @contexto INDICE.md · skills/iswc-foundation/SKILL.md
+// @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/tools/manifest.ts
+// @contexto INDICE.md · agents/skills/README.md
 /**
  * manifest.ts — regenera los manifiestos de plantillas (`templates/manifest.json` y `templates-lib/manifest.json`):
  * las listas que copian `create-iswc-app` y `create-iswc-lib`. Por HTTPS no se puede listar una carpeta: la
  * herramienta lee estas listas.
- *   deno run -A skills/iswc-foundation/tools/manifest.ts           # escribe
- *   deno run -A skills/iswc-foundation/tools/manifest.ts --check   # exit 1 si alguna está desactualizada
+ *   deno run -A agents/skills/iswc-foundation/tools/manifest.ts           # escribe
+ *   deno run -A agents/skills/iswc-foundation/tools/manifest.ts --check   # exit 1 si alguna está desactualizada
  */
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -29,7 +29,7 @@ for (const capa of CAPAS) {
     let actual = '';
     try { actual = readFileSync(ruta, 'utf8'); } catch { /* falta */ }
     if (actual !== texto) {
-      console.error(`${capa}/manifest.json desactualizado: deno run -A skills/iswc-foundation/tools/manifest.ts`);
+      console.error(`${capa}/manifest.json desactualizado: deno run -A agents/skills/iswc-foundation/tools/manifest.ts`);
       desactualizado = true;
     } else console.log(`${capa}/manifest.json al día (${archivos.length} archivos)`);
   } else {

@@ -1,4 +1,4 @@
-// @contexto INDICE.md · skills/iswc-foundation/SKILL.md
+// @contexto INDICE.md · agents/skills/README.md
 // vendor-scss.mjs — trae del kit, AL PIN de deno.json, los parciales SCSS que usan los componentes (`@use 'kit'`,
 // `@use 'diagram-kit'`) a `.cache/iswc-base/scss/` (gitignored: se regenera, no se versiona). Consumo por CDN con SHA (jsDelivr), nunca rutas locales entre repos.
 // `deno task vendor:scss` (lo mueve `deno task pin` junto con el resto del vendor).

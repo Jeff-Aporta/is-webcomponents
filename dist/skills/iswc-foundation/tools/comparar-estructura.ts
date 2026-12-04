@@ -1,4 +1,4 @@
-// @contexto INDICE.md · skills/iswc-foundation/SKILL.md
+// @contexto INDICE.md · agents/skills/README.md
 /**
  * comparar-estructura — compara la ESTRUCTURA de dos proyectos ISWC (una LIB y otra) y dice qué falta o sobra.
  *

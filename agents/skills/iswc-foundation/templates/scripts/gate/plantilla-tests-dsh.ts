@@ -1,4 +1,4 @@
-// @vendor 2026-12-02T22:55:00.000Z Jeff-Aporta/is-webcomponents@main skills/iswc-foundation/templates/scripts/gate/plantilla-tests-dsh.ts
+// @vendor 2026-12-02T22:55:00.000Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/templates/scripts/gate/plantilla-tests-dsh.ts
 // @contexto INDICE.md · agents/skills/README.md
 /**
  * plantilla-tests-dsh.ts — el CONTEXTO que recibe el agente dsh cuando el gate sale rojo
@@ -12,8 +12,8 @@
  *   const md = plantillaTestsDsh({ ...ctx, extra: 'API: https://mi-app.deno.dev · DB: Postgres' });
  *
  * El contrato (qué secciones tiene que llevar el markdown) vive en
- * `skills/iswc-foundation/TRIAJE-REFACTOR.md` y en
- * `skills/iswc-foundation/references/19-triggers-testall.md`.
+ * `agents/skills/iswc-foundation/TRIAJE-REFACTOR.md` y en
+ * `agents/skills/iswc-foundation/references/19-triggers-testall.md`.
  */
 
 /** Una prueba que salió roja, con el archivo donde vive y su salida. */
@@ -125,8 +125,8 @@ export function plantillaTestsDsh(ctx: CtxTestsDsh): string {
   l.push('3. Si es refactor: **protocolo de borrado** (mover los tests no básicos a `.tmp/tests-retirados-<fecha>/`, dejar solo los de humo, dejar el gate en verde, commitear y luego regenerar los tests adaptados, uno por módulo).');
   l.push('4. Si no es refactor: corregir el código o el test según el caso, sin bajar la cobertura.');
   l.push('');
-  l.push(`- Texto del protocolo: \`${ctx.rutaTriaje ?? 'skills/iswc-foundation/TRIAJE-REFACTOR.md'}\``);
-  l.push('- En el kit: `skills/iswc-foundation/TRIAJE-REFACTOR.md` (lo antepone `dsh-trigger` cuando el origen es `test-all`).');
+  l.push(`- Texto del protocolo: \`${ctx.rutaTriaje ?? 'agents/skills/iswc-foundation/TRIAJE-REFACTOR.md'}\``);
+  l.push('- En el kit: `agents/skills/iswc-foundation/TRIAJE-REFACTOR.md` (lo antepone `dsh-trigger` cuando el origen es `test-all`).');
   l.push('');
 
   // 3

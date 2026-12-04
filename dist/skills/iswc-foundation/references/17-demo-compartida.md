@@ -4,7 +4,7 @@ tags: [iswc-base, skills]
 aliases: [demo-compartida]
 ---
 
-<!-- @vendor 2026-11-30T00:00:00.000Z Jeff-Aporta/is-webcomponents@main skills/iswc-foundation/references/17-demo-compartida.md -->
+<!-- @vendor 2026-11-30T00:00:00.000Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/references/17-demo-compartida.md -->
 # 17 — La demo de una app: el armazón compartido de iswc-base
 
 > Decisión del autor (2026-11-30): **la demo de referencia es la del kit** (`iswc-base/index.html`,
@@ -170,7 +170,7 @@ Tres archivos. Copiarlos tal cual (cambia `<p>` por el prefijo de tu app) y la d
 **`view/demo/components/miapp-galeria.ts`** (opcional; solo si quieres validar el catálogo o poner rótulos)
 
 ```ts
-// @contexto INDICE.md · skills/iswc-foundation/SKILL.md
+// @contexto INDICE.md · agents/skills/iswc-foundation/SKILL.md
 /**
  * Galería de componentes `miapp-*`. NO es una galería propia: es el puente al armazón del kit.
  */
@@ -239,7 +239,7 @@ pase el guardián.
 | Entrada única de la demo | `src/components/layout/utils/demo-compartida.ts` |
 | Host del shell | `src/components/layout/utils/doc-demo-host.ts` |
 | Guardián (lo vendorizan las apps) | `src/vendor-distributions/shared/tools/demo-compartida.ts` |
-| Spec del dominio | `specs/galeria/spec.md` (§S-G5) |
+| Spec del dominio | `agents/specs/galeria/spec.md` (§S-G5) |
 
 Siguiente: [[09-alinear-app|09-alinear-app.md]] (si la app ya existe) ·
 [[01-estructura|01-estructura.md]] (dónde va cada cosa).

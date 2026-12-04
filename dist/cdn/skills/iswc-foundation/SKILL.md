@@ -98,7 +98,7 @@ pin. Opciones: `--prefijo`, `--titulo`, `--puerto`, `--sha`, `--repo`. Detalle: 
 
 ## 5. Mantener el estándar
 
-El estándar vive aquí (`iswc-base/skills/iswc-foundation`). Las plantillas (`templates/`) son la
+El estándar vive aquí (`iswc-base/agents/skills/iswc-foundation`). Las plantillas (`templates/`) son la
 verdad ejecutable: lo que dicen las referencias, las plantillas lo cumplen y `create-iswc-app` lo
 siembra. Al cambiar una regla: plantilla + referencia en el mismo commit, `deno run -A
 agents/skills/iswc-foundation/tools/manifest.ts` y regenerar una app de prueba con `deno task test:all` en

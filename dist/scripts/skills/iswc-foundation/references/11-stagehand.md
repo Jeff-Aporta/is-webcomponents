@@ -4,7 +4,7 @@ tags: [iswc-base, skills]
 aliases: [stagehand]
 ---
 
-<!-- @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main skills/iswc-foundation/references/11-stagehand.md -->
+<!-- @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/references/11-stagehand.md -->
 # 11 — Stagehand compartido: proveedores LLM, generador con fallback y destino por protocolo
 
 Guía para agentes que escriben o corren e2e de UI en un front del kit (ISW, ISS y los que vengan).
@@ -29,7 +29,7 @@ El consumidor declara `"perfil": "client"`. `stagehand.ts` importa `../../shared
 `vendor.ts` reescribe esas rutas a `./…`. `stagehand.ts` reexporta la pila de proveedores (`leerProveedoresDeArchivo`,
 `elegirProveedor`, `elegirProveedorOpcional`, `evaluarSondaLlm`…); quien solo necesita la pila (sin generador ni
 destino) importa `proveedores-llm.ts` directamente y no vendoriza `stagehand.ts`.
-`doc` de todos en `vendor.json`: `skills/iswc-foundation/references/11-stagehand.md`. Necesita el `zod`
+`doc` de todos en `vendor.json`: `agents/skills/iswc-foundation/references/11-stagehand.md`. Necesita el `zod`
 del consumidor (como `obj.ts`).
 
 ## 1. Keys: array de proveedores FUERA del repo
@@ -84,6 +84,9 @@ const stagehand = await Stagehand.create({ browser, model: { generate: control.g
   (saldo, key, cuota) o persiste, marca el proveedor caído (`reposoMs`, 5 min) y pasa al siguiente
   **sin tumbar el test**; el siguiente queda como actual. Sin ninguno, error con todas las causas
   (incluidas las de los caídos antes). `control.estado()` dice el actual y los caídos.
+  La espera creciente (con azar y `Retry-After` si el error lo trae) la hace el **módulo compartido**
+  `deno-utils` (`reintentar`, vendorizado en el kit con su pin por SHA en `vendor/deno-utils/vendor.json`):
+  el consumidor que vendorice este archivo tiene que dar de alta ese módulo en su `vendor.json`.
 
 ## 4. Destino de pruebas por protocolo (`resolverDestino`)
 

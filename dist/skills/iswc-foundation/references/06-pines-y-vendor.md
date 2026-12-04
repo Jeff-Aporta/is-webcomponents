@@ -4,7 +4,7 @@ tags: [iswc-base, skills]
 aliases: [pines-y-vendor]
 ---
 
-<!-- @vendor 2026-10-14T15:03:31.623Z Jeff-Aporta/is-webcomponents@main skills/iswc-foundation/references/06-pines-y-vendor.md -->
+<!-- @vendor 2026-10-14T15:03:31.623Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/references/06-pines-y-vendor.md -->
 # 06 — Pines y vendor del kit
 
 ## Pin fijo
@@ -100,7 +100,7 @@ lo que sí se vendoriza).
 | `shared/tools/pin-update.mjs` → bundle `dist/cdn/vendor-distributions/shared/tools/pin-update.mjs` | CLI |
 | `client/tools/download-iconify.ts` → bundle `dist/cdn/vendor-distributions/client/tools/download-iconify.mjs` (`assets/dl.js` lo importa; tarea `icons` con `--reload`) | CLI |
 | `client/tools/render-lote.ts` → bundle `dist/cdn/vendor-distributions/client/tools/render-lote.mjs` (`docs:diagramas` de ISS/ISW; `--kit=<checkout>` o `ISWC_KIT` obligatorio) | CLI |
-| `skills/<skill>/tools/*.ts` → bundles `dist/cdn/skills/<skill>/tools/*.mjs` | CLI de las skills |
+| `agents/skills/<skill>/tools/*.ts` → bundles `dist/cdn/skills/<skill>/tools/*.mjs` | CLI de las skills |
 
 | Se vendoriza (barrido por cabecera) | Por qué |
 | --- | --- |
@@ -133,7 +133,7 @@ proyecto (sección `vendor` de `shared/schemas.ts`) que es solo BOOTSTRAP:
   "raices": ["src", "tests", "scripts", "skills"],
   "pin": { "raices": ["index.html", "src", "demo", "docs"] },
   "archivos": [
-    { "desde": "skills/iswc-foundation", "hacia": "skills/iswc-foundation", "carpeta": true },
+    { "desde": "agents/skills/iswc-foundation", "hacia": "skills/iswc-foundation", "carpeta": true },
     { "desde": "dist/cdn/vendor-distributions/shared/lib/obj.ts", "hacia": "src/sources/000 Base/ISU/obj.ts", "doc": "src/vendor-distributions/shared/lib/obj.md" },
     { "desde": "dist/cdn/vendor-distributions/shared/schemas.ts", "hacia": "src/sources/000 Base/ISU/schemas.ts" }
   ]
@@ -173,7 +173,7 @@ máquinas (ni `@local`, que amarra a una ruta de este PC, ni un sha, que ya est�
 
 En el kit, el hook `pre-commit` (`scripts/vendor-stamp.mjs`, instalado por `scripts/sync-pins.mjs --install-hook` junto
 al post-commit; `deno task vendor:stamp` lo aplica a todo) estampa `@vendor <ISO> Jeff-Aporta/is-webcomponents@main <ruta>`
-en lo staged de `src/vendor-distributions/**` y `skills/**` con la hora del commit y lo re-añade al stage; así el
+en lo staged de `src/vendor-distributions/**` y `agents/skills/**` con la hora del commit y lo re-añade al stage; así el
 consumidor compara fechas reales leyendo la cabecera (`fechaLocal` prefiere la cabecera del checkout y cae a
 `git log -1` solo si falta; «ahora» si hay cambios sin commitear). Los `.json` bajo `templates/` no se estampan.
 
@@ -187,8 +187,8 @@ cuota, `Last-Modified` de jsDelivr `@main` como respaldo) y, cuando el consumido
 fecha de la cabecera, de `https://cdn.jsdelivr.net/gh/<repo>@<sha>/<desde>` (sha del HEAD o del pin; `@main` solo
 como respaldo sin API). Cuando el pin cambia (`pin-update.mjs --nuevo=ultimo`, que la CLI corre ANTES de barrer), el
 mismo barrido lo tiene en cuenta. Lo que aún no existe en la web (404, p. ej. una skill recién creada) se copia del
-checkout local con el aviso «copiado de local, aún no publicado». `skills/**` del kit se sirve tal cual desde el repo
-(jsDelivr sirve cualquier ruta; el build además lo copia a `dist/cdn/skills/`): en las altas se usa `skills/<nombre>`.
+checkout local con el aviso «copiado de local, aún no publicado». `agents/skills/**` del kit se sirve tal cual desde el repo
+(jsDelivr sirve cualquier ruta; el build además lo copia a `dist/cdn/skills/`): en las altas se usa `agents/skills/<nombre>`.
 
 ### Skills como vendor transversal
 
@@ -197,8 +197,8 @@ Qué skills vendoriza cada perfil (Jeff, 2026-10-13):
 
 | Perfil | Skills comunes |
 | --- | --- |
-| `client` (app de web components: ISW) | `skills/iswc-foundation` (completa), `skills/is-cdn-install`, `skills/iswc-diagramas-enriquecidos` |
-| `server` (API/backend: ISS) | `skills/iswc-server` (carpeta) + estas referencias de `iswc-foundation/references/` archivo por archivo hacia `skills/iswc-server/references/<mismo nombre>.md`: 05-zod-y-tipos, 06-pines-y-vendor, 07-pruebas-y-gate, 08-sync-entregable, 12-jueces, 14-herramientas-de-test; y `skills/iswc-diagramas-enriquecidos` si renderiza docs con el kit. NUNCA `iswc-foundation` entera ni `is-cdn-install` (un server no crea componentes ni es app ISWC) |
+| `client` (app de web components: ISW) | `agents/skills/iswc-foundation` (completa), `agents/skills/is-cdn-install`, `agents/skills/iswc-diagramas-enriquecidos` |
+| `server` (API/backend: ISS) | `agents/skills/iswc-server` (carpeta) + estas referencias de `iswc-foundation/references/` archivo por archivo hacia `agents/skills/iswc-server/references/<mismo nombre>.md`: 05-zod-y-tipos, 06-pines-y-vendor, 07-pruebas-y-gate, 08-sync-entregable, 12-jueces, 14-herramientas-de-test; y `agents/skills/iswc-diagramas-enriquecidos` si renderiza docs con el kit. NUNCA `iswc-foundation` entera ni `is-cdn-install` (un server no crea componentes ni es app ISWC) |
 `skills/README.md` del consumidor lo genera/actualiza el vendor (marca `generado por vendor.ts`): índice de propias (sin
 cabecera) y comunes (con su `@vendor`); un README propio sin la marca no se toca. Cada `.ts` vendorizable del kit lleva
 en su docblock `Skill: skills/…md` (la skill que lo explica; guardián `meta/vendor-distributions-doc.test.ts` D5) y al

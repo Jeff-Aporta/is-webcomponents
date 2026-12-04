@@ -9,4 +9,4 @@
  * cdn-install: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/is-cdn-install/SKILL.md
  * blob: https://github.com/Jeff-Aporta/is-webcomponents/blob/main/src/components/feedback/llm-agent-prompt.js
  */
-import{a,b,c,d,e}from"../_chunks/chunk-4TXLHGH4.mjs";import"../_chunks/chunk-CMZVHIC2.mjs";export{b as LLM_PROMPT_FALLBACK,a as SKILL_DOCS,e as buildLlmPrompt,d as loadAgentPromptMd,c as promptMdCandidates};
+import{a,b,c,d,e}from"../_chunks/chunk-AVCEVYYY.mjs";import"../_chunks/chunk-CMZVHIC2.mjs";export{b as LLM_PROMPT_FALLBACK,a as SKILL_DOCS,e as buildLlmPrompt,d as loadAgentPromptMd,c as promptMdCandidates};

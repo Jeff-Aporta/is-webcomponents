@@ -491,4 +491,28 @@ denoTest('vendor: V18 la guarda de CLI reconoce el main local (ruta) y el remoto
   assertEquals(esPrincipal(urlLocal, undefined), false);
 });
 
+denoTest('vendor: V19 la skill del kit se vendoriza aunque el alta diga la otra ruta (skills/ ↔ agents/skills/)', async () => {
+  // El kit publica la skill en `agents/skills/` (tras la migración a `agents/`); el consumidor la da de
+  // alta con la ruta vieja (`skills/`). Sin fallback, el alta no lista nada y la skill no llega.
+  const kit = await kitCon({
+    'agents/skills/comun/SKILL.md': '---\nname: comun\n---\n# común\n',
+    'agents/skills/comun/references/01.md': '# ref\n',
+  });
+  const app = await Deno.makeTempDir({ prefix: 'skills-ruta-' });
+  const res = await vendorizar({ repo: F, local: kit, raiz: app, archivos: [{ desde: 'skills/comun', hacia: 'skills/comun', carpeta: true }] }, { raiz: app });
+  assertEquals(
+    res.map((r) => [r.hacia, r.estado]).sort(),
+    [['skills/comun/SKILL.md', 'actualizado'], ['skills/comun/references/01.md', 'actualizado']],
+    `la skill del kit llega aunque el alta diga skills/: ${JSON.stringify(res)}`,
+  );
+  assert((await Deno.readTextFile(join(app, 'skills/comun/SKILL.md'))).includes('# común'), 'el contenido es el del kit');
+  // Y al revés: el kit con la ruta vieja y el alta con la nueva.
+  const kitViejo = await kitCon({ 'skills/comun/SKILL.md': '---\nname: comun\n---\n# común viejo\n' });
+  const app2 = await Deno.makeTempDir({ prefix: 'skills-ruta2-' });
+  const res2 = await vendorizar({ repo: F, local: kitViejo, raiz: app2, archivos: [{ desde: 'agents/skills/comun', hacia: 'skills/comun', carpeta: true }] }, { raiz: app2 });
+  assertEquals(res2.map((r) => [r.hacia, r.estado]).sort(), [['skills/comun/SKILL.md', 'actualizado']], `y al revés: ${JSON.stringify(res2)}`);
+  await Deno.remove(app, { recursive: true });
+  await Deno.remove(app2, { recursive: true });
+});
+
 export default lista();

@@ -1,4 +1,4 @@
-// @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main skills/iswc-foundation/templates/scripts/gate/gate-cooldown.mjs
+// @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/templates/scripts/gate/gate-cooldown.mjs
 // @contexto INDICE.md · agents/skills/README.md
 // scripts/gate/gate-cooldown.mjs
 //

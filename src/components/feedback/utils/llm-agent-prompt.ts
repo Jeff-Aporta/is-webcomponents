@@ -36,14 +36,16 @@ let loadPromise: Promise<string> | null = null;
 export function promptMdCandidates(importMetaUrl: string = import.meta.url): string[] {
   const list = [
     // dist/cdn/feedback/*.min.js → dist/cdn/skills/...
-    new URL('../agents/skills/iswc-base/PROMPT.md', importMetaUrl).href,
+    // El layout PUBLICADO no cambia (dist/cdn/skills/): es el contrato de consumo.
+    new URL('../skills/iswc-base/PROMPT.md', importMetaUrl).href,
     // dist/cdn/all.min.js → dist/cdn/skills/...
-    new URL('./agents/skills/iswc-base/PROMPT.md', importMetaUrl).href,
+    new URL('./skills/iswc-base/PROMPT.md', importMetaUrl).href,
   ];
   const loc = globalThis as { location?: { origin?: string } };
   const origin = loc.location?.origin;
   if (typeof origin === 'string') {
-    list.push(`${origin}/skills/iswc-base/PROMPT.md`);
+    // En GitHub Pages se sirve la raíz del repo: la skill vive bajo `agents/skills/`.
+    list.push(`${origin}/agents/skills/iswc-base/PROMPT.md`);
     list.push(`${origin}/dist/cdn/skills/iswc-base/PROMPT.md`);
   }
   return list;

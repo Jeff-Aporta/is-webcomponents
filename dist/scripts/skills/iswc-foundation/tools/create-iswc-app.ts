@@ -1,11 +1,11 @@
-// @vendor 2026-10-13T16:24:33.496Z Jeff-Aporta/is-webcomponents@main skills/iswc-foundation/tools/create-iswc-app.ts
-// @contexto INDICE.md · skills/iswc-foundation/SKILL.md
+// @vendor 2026-10-13T16:24:33.496Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/tools/create-iswc-app.ts
+// @contexto INDICE.md · agents/skills/README.md
 /**
  * create-iswc-app — crea una app iswc nueva con el estándar iswc-foundation (el «create-react-app» del kit).
  *
  * Se ejecuta DIRECTO desde la URL (Deno no necesita descargar ni clonar nada) o desde un checkout local:
  *   deno run -A https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/<sha40>/skills/iswc-foundation/tools/create-iswc-app.ts mi-app
- *   deno run -A skills/iswc-foundation/tools/create-iswc-app.ts ../mi-app --prefijo=mia --titulo="Mi App"
+ *   deno run -A agents/skills/iswc-foundation/tools/create-iswc-app.ts ../mi-app --prefijo=mia --titulo="Mi App"
  * (raw por SHA: jsDelivr rechaza archivos nuevos de repos > 50 MB; la forma `…/gh/<repo>@<sha>/dist/cdn/skills/…` también sirve.)
  *
  * Opciones:
@@ -63,7 +63,7 @@ async function shaPorDefecto(): Promise<string> {
   if (deUrl) return deUrl;
   if (remoto) {
     // Online desde `@main`: el último commit PUBLICADO de la rama, como lo resuelven vendor y pin-update (jsDelivr).
-    const { opciones, ultimoPublicado } = await import('../../../src/vendor-distributions/shared/tools/pin-update.mjs');
+    const { opciones, ultimoPublicado } = await import('../../../../src/vendor-distributions/shared/tools/pin-update.mjs');
     const u = await ultimoPublicado(opciones({ repo: REPO_KIT, rama: 'main' }));
     if (u.sha) return u.sha;
     throw new Error(`create-iswc-app: no pude resolver el último commit publicado de ${REPO_KIT}@main (¿sin red?); pasa --sha=<sha40>`);
@@ -123,7 +123,7 @@ for (const rel of manifest.archivos) {
 }
 
 // 1b) El texto del TRIAGE DE REFACTOR (el paso 0 del agente que arregla tests rojos): vive en el kit
-//     (`skills/iswc-foundation/TRIAJE-REFACTOR.md`) y la app lo recibe igual en `specs/`, para que el
+//     (`agents/skills/iswc-foundation/TRIAJE-REFACTOR.md`) y la app lo recibe igual en `specs/`, para que el
 //     agente que arranque en la app tenga el protocolo a mano y `dsh-trigger` lo encuentre.
 {
   const texto = (await leer(new URL('../TRIAJE-REFACTOR.md', AQUI)))
@@ -156,5 +156,5 @@ Siguiente:
   deno task serve        → http://127.0.0.1:${MARCAS.__PUERTO__}/  (galería: /view/demo/)
   deno task test:all
 
-Agentes: AGENTS.md → specs/README.md → specs/iswc/ (nuevo-componente, demo-componente, nueva-vista, actualizar-pin).
+Agentes: AGENTS.md → agents/specs/README.md → specs/iswc/ (nuevo-componente, demo-componente, nueva-vista, actualizar-pin).
 `);

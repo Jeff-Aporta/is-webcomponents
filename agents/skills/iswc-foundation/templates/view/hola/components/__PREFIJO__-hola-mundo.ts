@@ -1,4 +1,4 @@
-// @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main skills/iswc-foundation/templates/view/hola/components/__PREFIJO__-hola-mundo.ts
+// @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/templates/view/hola/components/__PREFIJO__-hola-mundo.ts
 // @contexto INDICE.md · agents/skills/README.md
 /**
  * <__PREFIJO__-hola-mundo> — el componente más simple posible: un título «Hola mundo».

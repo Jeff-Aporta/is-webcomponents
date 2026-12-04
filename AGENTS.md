@@ -23,7 +23,7 @@ DOM, empaquetada con esbuild y servida por CDN jsDelivr.
 
 - Demo: <https://jeff-aporta.github.io/is-webcomponents/>
 - Repo: `Jeff-Aporta/is-webcomponents`; el nombre del kit es `iswc-base` en prosa, rutas y carpetas.
-- Las fuentes viven en `src/`; los contratos, en `specs/`; el diario, en `agents/specs/lessons.md`.
+- Las fuentes viven en `src/`; los contratos, en `agents/specs/`; el diario, en `agents/specs/lessons.md`.
 
 ### 1.1 El ecosistema (LIB y APP)
 
@@ -67,7 +67,7 @@ Este repo es una **LIB** (`iswc-base`). Alrededor hay mas LIBs y hay APPs, con f
 - `src/manifest.ts` es el inventario de tags: un tag nuevo entra ahi y en `src/previews/`.
 - Un componente son 4 archivos: `.ts`, `.scss`, `.md` y `.json` (`iswc-preview/v1`).
 - `dist/cdn/` se genera: no se edita a mano.
-- Un dominio nuevo de docs va en `specs/<dominio>/spec.md` y entra en el mapa de `agents/specs/README.md`.
+- Un dominio nuevo de docs va en `agents/specs/<dominio>/spec.md` y entra en el mapa de `agents/specs/README.md`.
 
 ### 3.2 Estilo
 
@@ -183,7 +183,7 @@ su enlace y una línea de para qué sirve. Cero huérfanos (lo vigila `migrar-ag
 - [iswc-refactor-plan](agents/specs/iswc-refactor-plan.md) — Plan de refactor ISWC — iswc-base (2026-09-08)
 - [lessons](agents/specs/lessons.md) — Lessons — catálogo de errores
 - [paridad-webawesome](agents/specs/paridad-webawesome.md) — Paridad con Web Awesome — F8 «nada que envidiarle» (2026-11-06)
-- [spec.template](agents/specs/plantillas/spec.template.md) — Copiar a `specs/<dominio>/spec.md`. Plantilla canónica de este repo.
+- [spec.template](agents/specs/plantillas/spec.template.md) — Copiar a `agents/specs/<dominio>/spec.md`. Plantilla canónica de este repo.
 - [tasks.template](agents/specs/plantillas/tasks.template.md) — Vive en `docs/superpowers/plans/AAAA-MM-DD-<tema>.md` mientras la feature está abierta.
 - [spec](agents/specs/repo/spec.md) — Spec — El repo y cómo se trabaja en él
 - [testing](agents/specs/testing.md) — Spec — Testing y gate
@@ -265,7 +265,7 @@ su enlace y una línea de para qué sirve. Cero huérfanos (lo vigila `migrar-ag
 - [70-pruebas-gate-y-sync](agents/skills/iswc-foundation/templates/specs/foundation/70-pruebas-gate-y-sync.md) — Alcance: el sistema común de pruebas del kit, la batería `test:all` y el sync al entregable.
 - [README](agents/skills/iswc-foundation/templates/specs/foundation/README.md) — Desde estas specs se reconstruye la app (`../FOUNDATION.md`); se mantienen con
 - [_BRIEF](agents/skills/iswc-foundation/templates/specs/foundation/_BRIEF.md) — Objetivo: specs AUTOSUFICIENTES. Si `src/` y `view/` se borran, agentes HOW «ciegos» deben poder
-- [README](agents/skills/iswc-foundation/templates/specs/iswc/README.md) — Copias sembradas por `create-iswc-app` desde el kit (`iswc-base/skills/iswc-foundation`). Son el
+- [README](agents/skills/iswc-foundation/templates/specs/iswc/README.md) — Copias sembradas por `create-iswc-app` desde el kit (`iswc-base/agents/skills/iswc-foundation`). Son el
 - [actualizar-pin](agents/skills/iswc-foundation/templates/specs/iswc/actualizar-pin.md) — Subir el kit iswc-base a otro SHA en una app ISWC (pin congelado + vendor + gate). Úsala para alinear la app con la última versión del kit, periódicamente.
 - [demo-componente](agents/skills/iswc-foundation/templates/specs/iswc/demo-componente.md) — Escribir el playground .json (iswc-preview/v1) y registrar un componente en la galería de la app. Úsala al crear un componente o al cambiar su API pública.
 - [nueva-vista](agents/skills/iswc-foundation/templates/specs/iswc/nueva-vista.md) — Crear una vista view/<v>/ en una app ISWC (shell, página aislada, demo, utils y registro). Úsala cuando nace un dominio nuevo de la app.

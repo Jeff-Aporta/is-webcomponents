@@ -4,7 +4,7 @@ tags: [iswc-base, skills]
 aliases: [anatomy-section]
 ---
 
-<!-- @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main skills/document-component/references/anatomy-section.md -->
+<!-- @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main agents/skills/document-component/references/anatomy-section.md -->
 ﻿# Anatomía de la ficha de un componente ISWC
 
 La sección de anatomía es la **primera** que aparece en

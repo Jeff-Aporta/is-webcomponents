@@ -1084,13 +1084,23 @@ async function vendorizar(entrada, opciones2 = {}) {
   const altasRutas = /* @__PURE__ */ new Set();
   for (const a of cfg.archivos ?? []) {
     if (a.carpeta) {
-      const lista = local ? listarEnLocal(local, a.desde) : await listarEnWeb(cfg.repo, cabeza?.sha ?? pin ?? cfg.rama, a.desde, fetchFn);
+      const listar = (prefijo2) => local ? listarEnLocal(local, prefijo2) : listarEnWeb(cfg.repo, cabeza?.sha ?? pin ?? cfg.rama, prefijo2, fetchFn);
+      let prefijo = a.desde;
+      let lista = await listar(prefijo);
+      if (lista && lista.length === 0 && esSkill(prefijo)) {
+        const gemela = prefijo.startsWith("agents/skills/") ? prefijo.slice("agents/".length) : `agents/${prefijo}`;
+        const alt = await listar(gemela);
+        if (alt && alt.length > 0) {
+          prefijo = gemela;
+          lista = alt;
+        }
+      }
       if (!lista) {
         out.push({ desde: a.desde, hacia: a.hacia, estado: "error", previa: null, error: "carpeta: no se pudo listar (sin checkout local ni red)" });
         continue;
       }
-      for (const f of archivosDeSkill(a.desde, lista)) {
-        const rel = f.slice(a.desde.replace(/\/$/, "").length + 1);
+      for (const f of archivosDeSkill(prefijo, lista)) {
+        const rel = f.slice(prefijo.replace(/\/$/, "").length + 1);
         const hacia = posix.join(a.hacia.replaceAll("\\", "/"), rel);
         trabajos.push({ desde: f, hacia, destino: destinoDe(hacia), doc: a.doc, previa: null, alta: true });
       }

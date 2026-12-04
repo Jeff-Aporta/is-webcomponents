@@ -4,11 +4,11 @@ tags: [iswc-base, skills]
 aliases: [build]
 ---
 
-<!-- @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main skills/iswc-base/tools/build.md -->
+<!-- @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-base/tools/build.md -->
 # `/iswc-base:build`
 
 Fundar una app nueva o extender una existente reusando el kit `is-*` por
-CDN (o por copia local si la app ya corrió [[transversales/iswc-base/skills/iswc-base/tools/local|/iswc-base:local]]).
+CDN (o por copia local si la app ya corrió [[transversales/iswc-base/agents/skills/iswc-base/tools/local|/iswc-base:local]]).
 
 ## Cuándo usarlo
 
@@ -19,9 +19,9 @@ CDN (o por copia local si la app ya corrió [[transversales/iswc-base/skills/isw
 ## Pasos
 
 1. **Leer antes de escribir código:**
-   - [[transversales/iswc-base/skills/is-cdn-install/SKILL|../../is-cdn-install/SKILL.md]] — bootstrap, espejos, pin.
-   - [[transversales/iswc-base/skills/iswc-base/SKILL|../SKILL.md]] — arquitectura de capas (kit / dominio / shell).
-   - `specs/componentes.md` — índice de categorías.
+   - [[transversales/iswc-base/agents/skills/is-cdn-install/SKILL|../../is-cdn-install/SKILL.md]] — bootstrap, espejos, pin.
+   - [[transversales/iswc-base/agents/skills/iswc-base/SKILL|../SKILL.md]] — arquitectura de capas (kit / dominio / shell).
+   - `agents/specs/componentes.md` — índice de categorías.
 2. **Scaffold del HTML** con bootstrap CDN mínimo:
 
    ```html
@@ -37,10 +37,10 @@ CDN (o por copia local si la app ya corrió [[transversales/iswc-base/skills/isw
    </html>
    ```
 
-   Si la app ya usa copia local (ver [[transversales/iswc-base/skills/iswc-base/tools/local|local.md]]), apunta los `<link>`/`<script>`
+   Si la app ya usa copia local (ver [[transversales/iswc-base/agents/skills/iswc-base/tools/local|local.md]]), apunta los `<link>`/`<script>`
    a `vendor/iswc-base/...` en vez de jsDelivr.
 3. **Reusar tags existentes.** Para cada control visual: clasificar intención —
-   abrir [[transversales/iswc-base/skills/iswc-base/catalog|../catalog.md]] o [[transversales/iswc-base/skills/iswc-base/reference|../reference.md]] — confirmar API en el MD del módulo
+   abrir [[transversales/iswc-base/agents/skills/iswc-base/catalog|../catalog.md]] o [[transversales/iswc-base/agents/skills/iswc-base/reference|../reference.md]] — confirmar API en el MD del módulo
    (`src/components/<cat>/<modulo>.md`) — usar el tag. No inventar props/eventos.
 4. **Arquitectura de capas** (patrón jagudeloe / r2admin):
 
@@ -71,5 +71,5 @@ CDN (o por copia local si la app ya corrió [[transversales/iswc-base/skills/isw
 
 ## Ver también
 
-- [[transversales/iswc-base/skills/iswc-base/tools/migrate|migrate.md]] — cuando la app de partida ya tiene un framework (React/MUI/Svelte/…).
-- [[transversales/iswc-base/skills/iswc-base/tools/local|local.md]] — cuando conviene servir el kit sin depender de CDN.
+- [[transversales/iswc-base/agents/skills/iswc-base/tools/migrate|migrate.md]] — cuando la app de partida ya tiene un framework (React/MUI/Svelte/…).
+- [[transversales/iswc-base/agents/skills/iswc-base/tools/local|local.md]] — cuando conviene servir el kit sin depender de CDN.

@@ -44,7 +44,10 @@
  *
  * SKILLS: una skill del kit (`agents/skills/<nombre>/**`) se trae a `skills/<nombre>/**` del consumidor (alta con
  * `carpeta: true`): SOLO su documentación; `tools/**` y cualquier script .ts/.mjs/.js de la skill no se descargan
- * (se ejecutan online desde `@main`, y cada SKILL.md muestra el comando con su URL). Cada .md lleva su cabecera HTML. `skills/README.md` del consumidor lo genera/actualiza el
+ * (se ejecutan online desde `@main`, y cada SKILL.md muestra el comando con su URL). La skill del kit cambió de sitio
+ * con la migración a `agents/` (`skills/` → `agents/skills/`): si el alta no lista nada, se prueba la ruta gemela
+ * (`skills/` ↔ `agents/skills/`), así un consumidor con `desde: skills/x` sigue vendorizando con pin nuevo y al revés.
+ * Cada .md lleva su cabecera HTML. `skills/README.md` del consumidor lo genera/actualiza el
  * vendor: índice de skills propias (sin cabecera `@vendor`) y comunes (con su fecha). Nunca se vendoriza
  * encima de un archivo que ya existe SIN cabecera `@vendor` (skill o archivo propio): error claro, no se pisa. Lo que no
  * admite cabecera (.scss, .gitignore…) no tiene fecha: igual al origen = al día; distinto = se reescribe con aviso.
@@ -617,10 +620,24 @@ export async function vendorizar(entrada: unknown, opciones: OpcionesVendorizar 
   for (const a of cfg.archivos ?? []) {
     if (a.carpeta) {
       // Listado: checkout local; si no, jsDelivr en el HEAD (o el pin, o la rama).
-      const lista = local ? listarEnLocal(local, a.desde) : await listarEnWeb(cfg.repo, cabeza?.sha ?? pin ?? cfg.rama, a.desde, fetchFn);
+      // La skill del kit vive en `agents/skills/` desde la migración a `agents/`, pero un pin viejo
+      // la sirve en `skills/` (y al revés). Si la ruta del alta no lista NADA, se prueba la gemela
+      // para que un consumidor con `desde: skills/x` siga vendorizando con pin nuevo, y al revés.
+      const listar = (prefijo: string) => local
+        ? listarEnLocal(local, prefijo)
+        : listarEnWeb(cfg.repo, cabeza?.sha ?? pin ?? cfg.rama, prefijo, fetchFn);
+      let prefijo = a.desde;
+      let lista = await listar(prefijo);
+      if (lista && lista.length === 0 && esSkill(prefijo)) {
+        const gemela = prefijo.startsWith("agents/skills/")
+          ? prefijo.slice("agents/".length)
+          : `agents/${prefijo}`;
+        const alt = await listar(gemela);
+        if (alt && alt.length > 0) { prefijo = gemela; lista = alt; }
+      }
       if (!lista) { out.push({ desde: a.desde, hacia: a.hacia, estado: "error", previa: null, error: "carpeta: no se pudo listar (sin checkout local ni red)" }); continue; }
-      for (const f of archivosDeSkill(a.desde, lista)) {
-        const rel = f.slice(a.desde.replace(/\/$/, "").length + 1);
+      for (const f of archivosDeSkill(prefijo, lista)) {
+        const rel = f.slice(prefijo.replace(/\/$/, "").length + 1);
         const hacia = posix.join(a.hacia.replaceAll("\\", "/"), rel);
         trabajos.push({ desde: f, hacia, destino: destinoDe(hacia), doc: a.doc, previa: null, alta: true });
       }

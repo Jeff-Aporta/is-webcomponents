@@ -1,4 +1,4 @@
-// @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main skills/iswc-foundation/templates/src/js/base/componente.ts
+// @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/templates/src/js/base/componente.ts
 // @contexto INDICE.md · agents/skills/README.md
 /**
  * componente.ts — base de los componentes `__PREFIJO__-*` con `props` (estándar iswc-foundation), sobre el molde

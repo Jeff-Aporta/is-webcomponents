@@ -1,4 +1,4 @@
-// @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main skills/iswc-foundation/templates/tests/vistas/bienvenida.test.ts
+// @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/templates/tests/vistas/bienvenida.test.ts
 // @contexto INDICE.md · agents/skills/README.md
 // bienvenida.test.ts — dominio de la vista `hola` (sin navegador), sobre lo PUBLICADO en dist/cdn.
 //
