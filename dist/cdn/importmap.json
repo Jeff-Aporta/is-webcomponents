@@ -1,5 +1,1 @@
-<<<<<<< HEAD
-{"imports":{"@jeff-aporta/iswc-base/":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@b61a072acc68c83c38e734012514e1f70aba10cc/dist/cdn/"},"scopes":{}}
-=======
-{"imports":{"@jeff-aporta/iswc-base/":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@3a6562dd5971cbcc7d91ba5a70ed42c908733d17/dist/cdn/"},"scopes":{}}
->>>>>>> feat/frontera-nucleo
+{"imports":{"@jeff-aporta/iswc-base/":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@3e35b02d58bf6e72449721339c417691d774ce81/dist/cdn/"},"scopes":{}}

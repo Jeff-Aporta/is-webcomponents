@@ -9,8 +9,4 @@
  * cdn-install: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/is-cdn-install/SKILL.md
  * blob: https://github.com/Jeff-Aporta/is-webcomponents/blob/main/src/components/helpers/resize-observer.js
  */
-<<<<<<< HEAD
-import{a as r}from"../_chunks/chunk-NSZLOTPE.mjs";import{l as e}from"../_chunks/chunk-YYQWFREU.mjs";import"../_chunks/chunk-ZDW54QUG.mjs";import"../_chunks/chunk-BA4QHCA4.mjs";import"../_chunks/chunk-7FKORVLD.mjs";e(r("resize","iswc-resize-observer"),"IswcResizeObserver");
-=======
-import{a as r}from"../_chunks/chunk-PKKJKSSQ.mjs";import{l as e}from"../_chunks/chunk-S6PZ5F4O.mjs";import"../_chunks/chunk-ZDW54QUG.mjs";import"../_chunks/chunk-5XFYD3KA.mjs";import"../_chunks/chunk-CMZVHIC2.mjs";e(r("resize","iswc-resize-observer"),"IswcResizeObserver");
->>>>>>> feat/frontera-nucleo
+import{a as r}from"../_chunks/chunk-EEI5XRV2.mjs";import{l as e}from"../_chunks/chunk-KAXD7W4U.mjs";import"../_chunks/chunk-ZDW54QUG.mjs";import"../_chunks/chunk-BA4QHCA4.mjs";import"../_chunks/chunk-7FKORVLD.mjs";e(r("resize","iswc-resize-observer"),"IswcResizeObserver");

@@ -7,6 +7,7 @@
 // Uso:
 //   node verificar-plugins.mjs --paso <1..7|todo> --base <carpeta iswc-base> --plugin <carpeta del plugin> \
 //        --repo <iswc-graficos> --dominios <charts,data-viz> [--excluir <media/icon,media/icons>]
+//   --repo admite el nombre pelado (iswc-ui) o con el dueño (Jeff-Aporta/iswc-ui): las dos formas valen.
 // Salida: una línea por comprobación («OK …» / «FALLA …: qué hacer») y el resumen en JSON en la última línea.
 // Códigos: 0 = el paso está bien · 1 = el paso tiene fallas (corrígelas o PARA) · 2 = argumentos inválidos.
 //
@@ -26,6 +27,8 @@ const DOMINIOS = args.dominios.split(',').map((s) => s.trim()).filter(Boolean);
 const EXCLUIR = (args.excluir ?? '').split(',').map((s) => s.trim()).filter(Boolean); // p. ej. media/icon
 const COMPARTIR = (args.compartir ?? '').split(',').map((s) => s.trim()).filter(Boolean); // p. ej. overlays/utils/_surface-bar.scss
 const SHA40 = /^[0-9a-f]{40}$/;
+// El repo puede venir pelado (iswc-ui) o con el dueño (Jeff-Aporta/iswc-ui): el nombre del repo es el último trozo.
+const REPO = (args.repo.trim().split('/').pop() ?? args.repo.trim());
 // Archivos que se van ENTEROS a un plugin (con el dominio que usan): no son frontera del núcleo y sus imports no cuentan.
 // Protocolo 17, sección 2: `overlays/pdf-viewer.*` va con `files/` a iswc-medios.
 const SE_VAN_ENTEROS = ['overlays/pdf-viewer'];
@@ -48,8 +51,16 @@ const enHead = (dom) => (git(BASE, 'ls-tree', '-r', '--name-only', 'HEAD', `src/
 const tagsDe = (ts) => [...(leer(ts) ?? '').matchAll(/static\s+(?:override\s+)?(?:readonly\s+)?tag\s*=\s*['"]([a-z0-9-]+)['"]/g)].map((m) => m[1]);
 
 function paso1() {
-  for (const f of ['deno.json', 'src/js/kit-tags.ts', 'index.html', 'AGENTS.md', 'specs', 'tests', 'scripts/gate'])
-    existsSync(join(PLUG, f)) ? ok(`plantilla: existe ${f}`) : falla(`plantilla: falta ${f}`, 'el repo no se creó con create-iswc-app/create-iswc-lib: bórralo y vuelve a correr el comando del paso 1 tal cual; si el comando falla, PARA con su error exacto');
+  // `specs` puede estar en la raíz o bajo `agents/`: el estándar `agents/` (ESTANDAR-AGENTES.md) las movió a `agents/specs`.
+  const plantilla = [['deno.json'], ['src/js/kit-tags.ts'], ['index.html'], ['AGENTS.md'], ['specs', 'agents/specs'], ['tests'], ['scripts/gate']];
+  for (const [f, ...alt] of plantilla) {
+    const encontrado = [f, ...alt].find((c) => existsSync(join(PLUG, c)));
+    encontrado
+      ? ok(`plantilla: existe ${encontrado}`)
+      : falla(`plantilla: falta ${f}`, f === 'specs'
+        ? 'la LIB debe traer sus specs (specs/ en la raíz o agents/specs/ bajo el estándar agents/): se siembran con la plantilla del kit'
+        : 'el repo no se creó con create-iswc-app/create-iswc-lib: bórralo y vuelve a correr el comando del paso 1 tal cual; si el comando falla, PARA con su error exacto');
+  }
 }
 function paso2() {
   for (const dom of DOMINIOS) {
@@ -116,7 +127,7 @@ function paso6() {
   const head = git(PLUG, 'rev-parse', 'HEAD');
   head && SHA40.test(head) ? ok(`HEAD ${head}`) : falla('el plugin no tiene commits', 'haz el commit del paso 6');
   const remoto = git(PLUG, 'remote', 'get-url', 'origin') ?? '';
-  remoto.includes(`Jeff-Aporta/${args.repo}`) ? ok(`origin = ${remoto}`) : falla(`origin no apunta a Jeff-Aporta/${args.repo} (${remoto || 'sin origin'})`, 'gh repo create … --source . --push');
+  remoto.includes(`Jeff-Aporta/${REPO}`) ? ok(`origin = ${remoto}`) : falla(`origin no apunta a Jeff-Aporta/${REPO} (${remoto || 'sin origin'})`, 'gh repo create … --source . --push');
   const pub = (git(PLUG, 'ls-remote', 'origin', 'HEAD') ?? '').split(/\s/)[0];
   pub && pub === head ? ok('el commit está publicado en GitHub') : falla('el HEAD local no está en GitHub', 'git push');
 }
@@ -128,14 +139,14 @@ function paso7() {
   const conDiagrams = regs.find((f) => (leer(join(BASE, f)) ?? '').includes('iswc-diagrams'));
   if (!conDiagrams) return falla('no encuentro el registro de plugins de iswc-base (el que lista iswc-diagrams)', 'PARA y repórtalo');
   const txt = leer(join(BASE, conDiagrams));
-  let entrada = null; try { const j = JSON.parse(txt); const l = Array.isArray(j) ? j : (j.plugins ?? []); entrada = l.find((p) => JSON.stringify(p).includes(args.repo)); } catch { /* no JSON */ }
-  if (!entrada) return falla(`${conDiagrams} no registra ${args.repo}`, 'agrega la entrada igual que la de iswc-diagrams');
+  let entrada = null; try { const j = JSON.parse(txt); const l = Array.isArray(j) ? j : (j.plugins ?? []); entrada = l.find((p) => JSON.stringify(p).includes(REPO)); } catch { /* no JSON */ }
+  if (!entrada) return falla(`${conDiagrams} no registra ${REPO}`, 'agrega la entrada igual que la de iswc-diagrams');
   const sha = String(entrada.sha ?? entrada.pin ?? '');
   SHA40.test(sha) ? (sha === head ? ok(`${conDiagrams}: ${args.repo} pineado a ${sha}`) : falla(`${conDiagrams}: el SHA (${sha}) no es el HEAD publicado del plugin (${head || '?'})`, 'pon el SHA del paso 6')) : falla(`${conDiagrams}: el pin de ${args.repo} es «${sha}», no un SHA de 40 hex`, 'regla 5: nunca main/latest/SHA corto');
   // El registro del kit mapea tag → plugin: sin la lista de tags, `L.load('<tag>')` no sabe a qué plugin pedirlo.
   const tags = Array.isArray(entrada.tags) ? entrada.tags.filter((t) => typeof t === 'string' && !!t) : [];
   tags.length ? ok(`${conDiagrams}: ${args.repo} declara ${tags.length} tags`) : falla(`${conDiagrams}: ${args.repo} no declara sus tags`, 'añade "tags": ["<tag>", …] a la entrada: es el registro que usa el loader (plugins.json)');
-  (leer(join(BASE, 'src/manifest.ts')) ?? '').includes(args.repo) ? ok('galería del kit: enlaza el plugin') : falla('src/manifest.ts no menciona el plugin', 'marca sus componentes como Plugin con enlace al repo (paso 7.2)');
+  (leer(join(BASE, 'src/manifest.ts')) ?? '').includes(REPO) ? ok('galería del kit: enlaza el plugin') : falla('src/manifest.ts no menciona el plugin', 'marca sus componentes como Plugin con enlace al repo (paso 7.2)');
 }
 
 const PASOS = { 1: paso1, 2: paso2, 3: paso3, 4: paso4, 5: paso5, 6: paso6, 7: paso7 };
