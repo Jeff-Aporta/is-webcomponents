@@ -204,7 +204,7 @@ test('componentes/attr-enums', async () => {
   if (/variant\s+[^\n]*\bsolid\b/.test(lightboxJs)) {
     assert.match(
       lightboxCss,
-      /\[variant~?"?solid"?\]/,
+      /\[variant\s*[~|^$*]?="?solid"?\]/,
       'lightbox.ts documenta la variante `solid` pero lightbox.css no la implementa',
     );
   }

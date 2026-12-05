@@ -79,7 +79,9 @@ export function saltarCarpeta(nombre) {
 
 /** true si el archivo no se barre (salidas de auditoría). */
 export function saltarArchivo(rel) {
-  return /^\.audit\/last/.test(rel);
+  // `.git` es el puntero del worktree/submodulo (metadatos de git, no codigo del repo): su ruta lleva el
+  // nombre del repo y dispararia el guardián de nomenclatura sin motivo.
+  return /^\.audit\/last/.test(rel) || rel === '.git';
 }
 
 /** Línea que enumera los nombres del repo como alternativa (reconocedor de alias). */

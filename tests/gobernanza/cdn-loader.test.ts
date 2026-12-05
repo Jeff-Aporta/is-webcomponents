@@ -66,7 +66,7 @@ test('dist/cdn/core/loader.min.mjs y loader.md existen; banner con docs', () => 
   assert.match(code, /iswcLoader/);
   // W52: loadCSSBase se elimino; el loader auto-carga is-base.min.css.
   assert.match(code, /jsdelivr|Jeff-Aporta\/is-webcomponents/);
-  assert.match(code, /categories:\{[^}]*actions:\[[^\]]*"button"/);
+  assert.match(code, /categories:\{[^}]*media:\[[^\]]*"icon"/);
   assert.match(code, /src\/cdn\/loader\.md|loader\.md/);
   // El build incrusta el SHA del commit sobre el que se compiló; al commitear el propio build, HEAD
   // avanza. Contrato: es un commit real del historial de HEAD (no un SHA inventado ni de otra rama).
@@ -90,9 +90,9 @@ test('fillHostTemplate sustituye {{sha}} y {{cdnUrl}}', () => {
 test('min.js de componente lleva banner de docs MD', () => {
   // Consolidación 2026-09-07: el banner ya no apunta a LLM.md per-carpeta
   // (eliminado); apunta a agents/specs/componentes.md (índice global consolidado).
-  const btn = readFileSync(join(root, 'dist', 'cdn', 'actions', 'button.min.mjs'), 'utf8');
+  const btn = readFileSync(join(root, 'dist', 'cdn', 'media', 'icon.min.mjs'), 'utf8');
   assert.match(btn, /^\/\*!/);
-  assert.match(btn, /src\/components\/actions\/button\.md/);
+  assert.match(btn, /src\/components\/media\/icon\.md/);
   assert.match(btn, /specs\/componentes\.md/);
   assert.match(btn, /src\/cdn\/loader\.md/);
   assert.match(btn, /is-cdn-install\/SKILL\.md/);

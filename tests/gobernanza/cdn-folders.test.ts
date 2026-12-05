@@ -112,8 +112,9 @@ test('gobernanza/cdn-folders', async () => {
     .filter((f) => !/^(skills|vendor-distributions|build)[\\/]/.test(f) && !f.endsWith('.ts'));
   const conFirma = modulos.filter((f) => !f.endsWith('loader.min.js') && FIRMA_CORE.test(readFileSync(join(dist, f), 'utf8')));
   check(conFirma.length === 1, `el molde IswcElement debe existir en UN archivo de dist/cdn; está en ${conFirma.length}: ${conFirma.slice(0, 5).join(', ')}`);
-  const button = join(dist, 'actions', 'button.min.mjs');
-  check(existsSync(button) && statSync(button).size < 8 * 1024, `actions/button.min.mjs debe pesar < 8 KB (${existsSync(button) ? statSync(button).size : 'no existe'} B)`);
+  // (`iswc-button` se fue con su dominio a la LIB `iswc-ui`: el nucleo mide su propio componente.)
+  const boton = join(dist, 'media', 'icon.min.mjs');
+  check(existsSync(boton) && statSync(boton).size < 8 * 1024, `media/icon.min.mjs debe pesar < 8 KB (${existsSync(boton) ? statSync(boton).size : 'no existe'} B)`);
 
   // Cada tag del manifest es alcanzable desde su carpeta de categoría: o bien
   // tiene su propio <tag>.min.mjs, o lo registra un módulo de la categoría o un chunk

@@ -13,15 +13,28 @@
  * (barra `.file-meta` sin hints).
  */
 import '../src/components/media/icon.js';
-import '../src/components/actions/button.js';
-import '../src/components/actions/copy-button.js';
-import '../src/components/layout/dialog.js';
-import '../src/components/navigation/tab-group.js';
-import '../src/components/code/code.js';
 import './highlight-pre.js';
 import { repaint } from '../src/core/code.js';
 import components from '../src/manifest.js';
 import { resolveSourceFiles, fetchSourceFile, localSourceUrl } from '../src/utils/source-paths.js';
+
+/**
+ * El visor usa `iswc-dialog`, `iswc-tab-group`, `iswc-button`, `iswc-copy-button` e `iswc-code`: todos viven en la
+ * LIB `iswc-ui` (protocolo 17). El núcleo NUNCA importa un plugin, así que se los PIDE al loader (que sabe de qué
+ * repo y SHA sale cada tag).
+ */
+const pedirVisor = async () => {
+  const loader = globalThis.iswcLoader;
+  if (typeof loader?.load !== 'function') return;
+  for (const tag of ['iswc-dialog', 'iswc-tab-group', 'iswc-button', 'iswc-copy-button', 'iswc-code']) {
+    try {
+      await loader.load(tag);
+    } catch {
+      // Sin red (o sin plugin publicado): el visor se queda sin componentes.
+    }
+  }
+};
+await pedirVisor();
 
 const DIALOG_ID = 'iswc-view-sources-dialog';
 const KINDS = /** @type {const} */ (['js', 'css', 'md']);

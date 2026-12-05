@@ -24,12 +24,27 @@
  * componentes del chrome) en vez de leerlo de `window.__*`.
  */
 import '../src/components/media/icon.js';
-import '../src/components/actions/dropdown.js';
-import '../src/components/actions/copy-button.js';
 import './highlight-pre.js';
 import { paint } from '../src/core/code.js';
 import { resolveRef, jsdelivrBase } from '../src/core/cdn-ref.js';
 import manifest from '../src/manifest.js';
+
+/**
+ * El chrome del panel (`iswc-dropdown`, `iswc-copy-button`, `iswc-code`) vive en la LIB `iswc-ui` (protocolo 17):
+ * el núcleo NUNCA importa un plugin, así que se lo PIDE al loader (que sabe de qué repo y SHA sale cada tag).
+ */
+const pedirChrome = async () => {
+  const loader = globalThis.iswcLoader;
+  if (typeof loader?.load !== 'function') return;
+  for (const tag of ['iswc-dropdown', 'iswc-copy-button', 'iswc-code']) {
+    try {
+      await loader.load(tag);
+    } catch {
+      // Sin red (o sin plugin publicado): el panel se queda sin pintar.
+    }
+  }
+};
+await pedirChrome();
 
 {
   /** CDN base — el snippet debe usar URLs públicas para que sea portable. */

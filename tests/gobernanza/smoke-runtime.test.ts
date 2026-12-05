@@ -75,7 +75,7 @@ test('gobernanza/smoke-runtime: cada tag del catálogo carga por el loader, se r
   // Solo los custom elements con módulo propio (los `module: true` son utilidades sin tag registrado).
   const tags = manifest.filter((m) => !m.module && indice.categorias[m.tag]).map((m) => m.tag);
   // Los tags de un plugin no estan en el deps.json del kit (los trae el loader): el umbral baja con cada LIB.
-  assert.ok(tags.length > 130, `solo ${tags.length} tags del catálogo en deps.json`);
+  assert.ok(tags.length > 15, `solo ${tags.length} tags del catálogo en deps.json`);
   const srv = await servirEstatico(DIST, { extra: { '/__smoke.html': PAGINA, '/__tags.json': JSON.stringify(tags) } });
   const browser = await chromium.launch({ headless: true, channel: 'msedge', args: ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost'] });
   try {

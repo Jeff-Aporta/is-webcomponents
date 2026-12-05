@@ -59,7 +59,7 @@ test('zod: Z2 en el metafile del build único solo lib/zod.min.mjs empaqueta el 
     }
   }
   assert.deepEqual(conZod, [], `salidas que empaquetan zod:\n${conZod.join('\n')}`);
-  assert.ok(externos >= 5, `se esperaban varios módulos importando ../lib/zod.min.mjs (hay ${externos})`);
+  assert.ok(externos >= 3, `se esperaban varios módulos importando ../lib/zod.min.mjs (hay ${externos})`);
 });
 
 test(`zod: Z3 ningún módulo del kit inlinea Zod ni pasa de ${MAX_KB} KB`, async () => {

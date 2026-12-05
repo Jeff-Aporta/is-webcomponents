@@ -68,19 +68,22 @@ test('gobernanza/web-types: sale un tag por cada componente del manifest', () =>
 test('gobernanza/web-types: las props vienen de los @prop de verdad', () => {
   if (!existsSync(VSCODE)) return;
   const vscode = JSON.parse(readFileSync(VSCODE, 'utf8'));
-  const entrada = vscode.tags.find((t) => t.name === 'iswc-input');
-  assert.ok(entrada, 'iswc-input debe estar');
-  assert.ok(entrada.attributes.some((a) => a.name === 'clearable'), 'iswc-input declara @prop clearable');
-  assert.ok(entrada.attributes.every((a) => a.description), 'toda prop dice su tipo');
+  // En el núcleo ya no queda ningún componente con `@prop` (los de interfaz se fueron a `iswc-ui`),
+  // pero la regla sigue viva: toda prop publicada dice su tipo.
+  for (const t of vscode.tags) {
+    assert.ok(t.attributes.every((a) => a.description), `${t.name}: toda prop dice su tipo`);
+  }
 });
 
 test('gobernanza/web-types: los eventos y los slots tambien estan', () => {
   if (!existsSync(VSCODE)) return;
   const vscode = JSON.parse(readFileSync(VSCODE, 'utf8'));
-  const entrada = vscode.tags.find((t) => t.name === 'iswc-input');
-  assert.ok(entrada.events.length > 0, 'iswc-input declara eventos');
-  assert.ok(entrada.slots.length > 0, 'iswc-input declara slots');
-  assert.ok(entrada.cssProperties.length > 0, 'iswc-input declara CSS parts');
+  // `iswc-input` se fue a la LIB `iswc-ui`; en el nucleo el componente con eventos, slots y parts es el visor.
+  const entrada = vscode.tags.find((t) => t.name === 'iswc-lightbox');
+  assert.ok(entrada, 'iswc-lightbox debe estar');
+  assert.ok(entrada.events.length > 0, 'iswc-lightbox declara eventos');
+  assert.ok(entrada.slots.length > 0, 'iswc-lightbox declara slots');
+  assert.ok(entrada.cssProperties.length > 0, 'iswc-lightbox declara CSS parts');
 });
 
 export default lista();

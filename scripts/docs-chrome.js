@@ -10,7 +10,20 @@
  *
  * Opt-out: data-no-copy.
  */
-import '../src/components/actions/copy-button.js';
+/**
+ * `iswc-copy-button` vive en la LIB `iswc-ui` (protocolo 17): el núcleo NUNCA importa un plugin, así que el
+ * botón de copiar se le PIDE al loader (que sabe de qué repo y SHA sale cada tag). Antes era un import estático.
+ */
+const pedirCopyButton = async () => {
+  const loader = globalThis.iswcLoader;
+  if (typeof loader?.load !== 'function') return;
+  try {
+    await loader.load('iswc-copy-button');
+  } catch {
+    // Sin red (o sin plugin publicado): los snippets se quedan sin botón de copiar.
+  }
+};
+await pedirCopyButton();
 
 const SNIPPET_SEL = 'pre.code, iswc-code.code, iswc-code.iswc-code-view';
 
