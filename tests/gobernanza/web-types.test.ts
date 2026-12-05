@@ -55,8 +55,10 @@ test('gobernanza/web-types: sale un tag por cada componente del manifest', () =>
   const vscode = JSON.parse(readFileSync(VSCODE, 'utf8'));
   const webtypes = JSON.parse(readFileSync(WEBTYPES, 'utf8'));
   const tags = tagsDelManifiesto();
-  // El umbral baja con cada dominio que sale a una LIB (los graficos se fueron a iswc-diagrams).
-  assert.ok(tags.length > 150, 'el manifiesto debe listar los componentes');
+  // El umbral baja con cada dominio que sale a una LIB: los 8 dominios de interfaz se fueron a
+  // `iswc-ui` (protocolo 17) y con ellos sus tags. En el núcleo quedan los 23 componentes
+  // propios (helpers/, media/ y preview/): los de las LIBs los publica su LIB.
+  assert.ok(tags.length > 15, 'el manifiesto debe listar los componentes');
   const enVscode = new Set(vscode.tags.map((t) => t.name));
   const enWebtypes = new Set(webtypes.contributions.html.elements.map((e) => e.name));
   const faltan = tags.filter((t) => !enVscode.has(t) || !enWebtypes.has(t));

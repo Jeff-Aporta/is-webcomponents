@@ -34,13 +34,8 @@ test('el molde ya no tiene cola de @attr* (borrados en F8)', () => {
   }
 });
 
-test('dropdown declara open/placement/distance/skidding con @prop sobre IswcReactive', () => {
-  const src = leer('src/components/actions/dropdown.ts');
-  assert.ok(/extends withStyleAttrs\(IswcReactive\)/.test(src), 'dropdown extiende withStyleAttrs(IswcReactive)');
-  assert.ok(/@prop\(\{ type: 'bool' \}\) accessor open = false/.test(src), 'open es @prop bool');
-  assert.ok(/@prop\(\{ enum: PLACEMENTS_AUTO \}\) accessor placement/.test(src), 'placement es @prop enum');
-  for (const n of ['distance', 'skidding']) assert.ok(new RegExp(`@prop\\(\\{ type: 'num' \\}\\) accessor ${n} = 0`).test(src), `${n} es @prop num`);
-  assert.ok(!/static (?:override )?observed = \[[^\]]*'open'/.test(src), 'open no se lista a mano en static observed');
-});
+// El caso de `iswc-dropdown` (que declaraba `open`/`placement`/`distance`/`skidding` con `@prop`
+// sobre `IswcReactive`) se fue con el dominio `actions` a la LIB `iswc-ui`: allí lo vigila su
+// guardián. En el núcleo no queda ningún componente con `@prop` (el molde vive en `core/`).
 
 export default lista();

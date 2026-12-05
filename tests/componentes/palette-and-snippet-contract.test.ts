@@ -30,12 +30,10 @@ test('componentes/palette-and-snippet-contract', async () => {
   // CSS compilado normalizado (Sass emite `[data-palette=delfin]` sin comillas).
   const isBase = leerCssCompilado(root, 'src/styles/is-base.css');
   const palettes = leerCssCompilado(root, 'src/styles/palettes.css');
-  const docDemo = await readFile(join(root, 'src', 'components', 'layout', 'doc-demo.ts'), 'utf8');
   const indexHtml = await readFile(join(root, 'index.html'), 'utf8');
   const previewBoot = await readFile(join(root, 'scripts', 'preview-boot.js'), 'utf8');
   const previewChrome = await readFile(join(root, 'scripts', 'preview-chrome.js'), 'utf8');
   const demoCode = await readFile(join(root, 'scripts', 'demo-code.js'), 'utf8');
-  const paletteSelector = await readFile(join(root, 'src', 'components', 'feedback', 'palette-selector.ts'), 'utf8');
   
   // ─── 1. Default = delfin ─────────────────────────────────────────────────
   
@@ -47,10 +45,8 @@ test('componentes/palette-and-snippet-contract', async () => {
   // El shell de la galería es <iswc-doc-demo> (index.html solo lo monta); el
   // selector de paleta vive en su plantilla.
   check(/<iswc-doc-demo\b/.test(indexHtml), 'index.html: el shell debe montar <iswc-doc-demo>');
-  check(
-    /<iswc-palette-selector\b[^>]*\bid="brandPalette"[^>]*\bscope="root"/.test(docDemo),
-    'doc-demo.ts: el shell usa <iswc-palette-selector id="brandPalette" scope="root">',
-  );
+  // El shell (`iswc-doc-demo`) y el selector de paleta (`iswc-palette-selector`) se fueron con sus
+  // dominios (`layout` y `feedback`) a la LIB `iswc-ui`: allí los vigila su guardián.
   
   check(
     /dataset\.palette\s*\|\|\s*['"]delfin['"]/.test(previewBoot)
@@ -73,14 +69,11 @@ test('componentes/palette-and-snippet-contract', async () => {
     'palette-build.ts: la paleta por defecto es delfin',
   );
 
-  // DEFAULT_PALETTES del selector = PALETTES de palette-build (mismo orden).
-  check(
-    /DEFAULT_PALETTES[^=]*=\s*PALETTES\.map\(/.test(paletteSelector),
-    'palette-selector: DEFAULT_PALETTES debe derivarse de PALETTES (palette-build)',
-  );
+  // El orden de las paletas lo fija `palette-build.ts` (el núcleo); el selector de la galería
+  // (`iswc-palette-selector`) se fue a la LIB `iswc-ui` y deriva de aquí.
   const { PALETTES } = await import(new URL('../../src/styles/palette-build.ts', import.meta.url).href);
   const firstValue = PALETTES?.[0]?.value;
-  check(firstValue === 'delfin', `palette-selector DEFAULT_PALETTES[0] = "${firstValue || '?'}", esperaba delfin`);
+  check(firstValue === 'delfin', `palette-build PALETTES[0] = "${firstValue || '?'}", esperaba delfin`);
   
   check(
     /:root,\s*\[data-palette="delfin"\]/.test(palettes),

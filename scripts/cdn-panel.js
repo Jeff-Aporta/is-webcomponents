@@ -13,9 +13,24 @@
  * desde JSON ese nombre desapareció —la galería es `index.html` y el fullscreen
  * `_shell.html`—, así que el panel dejó de aparecer en todos los componentes.
  * Ahora el tag lo trae el propio preview montado, en `iswc-preview-ready`.
+ *
+ * `iswc-cdn-snippet` vive en la LIB `iswc-ui` (protocolo 17): el núcleo NUNCA importa un plugin, así que
+ * el panel se lo PIDE al loader (que sabe de qué repo y SHA sale cada tag). Antes era un import estático
+ * a `dist/cdn/feedback/cdn-snippet.min.mjs`, que ya no se publica en el núcleo.
  */
-import '../dist/cdn/feedback/cdn-snippet.min.mjs';
 import components from '../src/manifest.js';
+
+/** Pide al loader el componente del panel (vive en la LIB `iswc-ui`). Sin loader, el panel queda vacío. */
+const pedirSnippet = async () => {
+  const loader = globalThis.iswcLoader;
+  if (typeof loader?.load !== 'function') return;
+  try {
+    await loader.load('iswc-cdn-snippet');
+  } catch {
+    // Sin red (o sin plugin publicado): el panel se queda sin pintar.
+  }
+};
+await pedirSnippet();
 
 /**
  * Enlaces a los LLM.md del REPO tal cual, sin copia en dist. Se usa

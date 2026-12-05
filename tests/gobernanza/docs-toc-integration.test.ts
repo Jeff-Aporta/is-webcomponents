@@ -137,121 +137,90 @@ test('gobernanza/docs-toc-integracion', async () => {
   
   assert.ok(withToc > 0, `al menos un componente debería tener >=1 sección en TOC, hay ${withToc}`);
   
-  // ─── Casos concretos: button.json ─────────────────────────────────────
-  
-  // button.json tiene { intro, variants, appearances, sizes, icons, icon-only,
-  // pill, caret, loading, disabled, link, form, anatomy, states, parts,
-  // theming, methods, events, playground, reference }.
-  // Phase O: filtraba 4 secciones (states/parts/methods/events → 4 items).
-  // Phase W1: incluye además las secciones navegables no excluidas, en su
-  // orden del JSON. Phase W38: el ORDEN del TOC es exactamente el del JSON.
-  const buttonDef = JSON.parse(readFileSync(join(componentsDir, 'actions', 'button.json'), 'utf8'));
-  const buttonTocUnique = buildToc(buttonDef);
-  assert.ok(buttonTocUnique.includes('Custom states'), `button.json: Custom states faltante, got ${JSON.stringify(buttonTocUnique)}`);
-  assert.ok(buttonTocUnique.includes('CSS Parts'),    `button.json: CSS Parts faltante, got ${JSON.stringify(buttonTocUnique)}`);
-  // button.json tiene un section { id: "methods", title: "API JavaScript" } —
-  // el matching va por título, así que la etiqueta canónica es "API JavaScript"
-  // (no "Métodos"). Verificamos la forma real.
-  assert.ok(buttonTocUnique.includes('API JavaScript'), `button.json: API JavaScript faltante, got ${JSON.stringify(buttonTocUnique)}`);
-  assert.ok(buttonTocUnique.includes('Eventos'),      `button.json: Eventos faltante, got ${JSON.stringify(buttonTocUnique)}`);
-  assert.ok(!buttonTocUnique.includes('Anatomía'),    `button.json: Anatomía no debe estar en TOC`);
-  assert.ok(!buttonTocUnique.includes('Ejemplos'),    `button.json: Ejemplos no debe estar en TOC`);
-  // Phase W1: button.json debe tener al menos las 4 estándar + el resto no
-  // excluidas. Antes tenía 4; ahora ≥ 4 (incluye las 11 secciones navegables).
-  assert.ok(buttonTocUnique.length >= 4, `button.json: TOC debe tener al menos 4 items, got ${buttonTocUnique.length}`);
-  
-  // Phase W38: el orden del TOC debe ser EXACTAMENTE el orden de las
-  // sections en el JSON (excluyendo intro/anatomy/ejemplos). Tomamos la
-  // primera sección navegable (no excluida) — debería ser `variants`
-  // (title del JSON original).
-  const buttonFirstIdx = buttonDef.sections.findIndex(
+  // ─── Casos concretos: los JSON que quedan en el NÚCLEO ─────────────────
+  //
+  // Los dominios de interfaz (actions, code, feedback, forms, isp, layout, navigation,
+  // overlays) se fueron a la LIB `iswc-ui`: sus JSON (button.json, window.json, card.json,
+  // button-group.json) ya no están aquí. Los casos concretos se hacen ahora con los JSON
+  // del núcleo (helpers/ y preview/): el algoritmo es el mismo y lo que se vigila es la
+  // MISMA cosa (el TOC canónico, su orden y su filtrado).
+
+  // helpers/format.json: muchas secciones, una de ellas `api` (que empareja con la
+  // etiqueta canónica «API JavaScript») y varias no estándar (que conservan su título).
+  const formatDef = JSON.parse(readFileSync(join(componentsDir, 'helpers', 'format.json'), 'utf8'));
+  const formatTocUnique = buildToc(formatDef);
+  assert.ok(formatTocUnique.includes('API JavaScript'), `format.json: API JavaScript faltante, got ${JSON.stringify(formatTocUnique)}`);
+  assert.ok(!formatTocUnique.includes('Uso'), `format.json: el intro no debe estar en TOC`);
+  // Phase W1: debe tener al menos las estándar + el resto no excluidas.
+  assert.ok(formatTocUnique.length >= 4, `format.json: TOC debe tener al menos 4 items, got ${formatTocUnique.length}`);
+
+  // Phase W38: el orden del TOC debe ser EXACTAMENTE el orden de las sections en el JSON
+  // (excluyendo intro/anatomy/ejemplos): el primer item es el de la primera sección
+  // navegable, con su título si no empareja con una entrada canónica.
+  const formatFirstIdx = formatDef.sections.findIndex(
     (s: any) => s?.id && !excludedIds.has(normId(String(s.id))),
   );
-  const buttonFirstToc = buttonTocUnique[0];
-  const buttonExpectedFirst =
+  const formatFirstToc = formatTocUnique[0];
+  const formatExpectedFirst =
     matchSection(
-      String(buttonDef.sections[buttonFirstIdx].id),
-      String(buttonDef.sections[buttonFirstIdx].title || ''),
-    ) || String(buttonDef.sections[buttonFirstIdx].title || buttonDef.sections[buttonFirstIdx].id);
+      String(formatDef.sections[formatFirstIdx].id),
+      String(formatDef.sections[formatFirstIdx].title || ''),
+    ) || String(formatDef.sections[formatFirstIdx].title || formatDef.sections[formatFirstIdx].id);
   assert.strictEqual(
-    buttonFirstToc,
-    buttonExpectedFirst,
-    `button.json: el primer item del TOC debe ser el de la primera section navegable, ` +
-    `esperado "${buttonExpectedFirst}", got "${buttonFirstToc}"`,
+    formatFirstToc,
+    formatExpectedFirst,
+    `format.json: el primer item del TOC debe ser el de la primera section navegable, ` +
+    `esperado "${formatExpectedFirst}", got "${formatFirstToc}"`,
   );
-  
-  // Phase W38: el primer item del TOC debe estar en el MISMO ORDEN que la
-  // primera section navegable del JSON. Verificamos además que
-  // `Custom states` (id "states") aparece en el orden que ocupa en el JSON
-  // (después de `anatomy`), no antes como haría la pasada-1 canónica.
-  const anatomyIdx = buttonDef.sections.findIndex((s: any) => normId(String(s?.id)) === 'anatomy');
-  const statesIdx  = buttonDef.sections.findIndex((s: any) => normId(String(s?.id)) === 'states');
-  if (anatomyIdx >= 0 && statesIdx >= 0) {
-    assert.ok(
-      statesIdx > anatomyIdx,
-      `button.json sanity: "states" debe ir después de "anatomy" en el JSON (anatomy=${anatomyIdx}, states=${statesIdx})`,
-    );
-    // En el TOC, "Custom states" debe aparecer en el MISMO ORDEN relativo al
-    // resto: detrás de las secciones no-estándar que están antes de anatomy.
-    const tocIdx = buttonTocUnique.indexOf('Custom states');
-    // Cuenta cuántas sections navegables hay antes de `states` en el JSON.
-    const beforeStates = buttonDef.sections
-      .slice(0, statesIdx)
-      .filter((s: any) => s?.id && !excludedIds.has(normId(String(s.id)))).length;
-    assert.ok(
-      tocIdx >= beforeStates - 1 && tocIdx <= beforeStates + 1,
-      `button.json: "Custom states" en TOC debe respetar orden del JSON. ` +
-      `TOC idx=${tocIdx}, esperado ~${beforeStates} (sections navegables antes de states). ` +
-      `TOC=${JSON.stringify(buttonTocUnique)}`,
-    );
-  }
-  
-  // ─── Casos concretos: window.json ──────────────────────────────────────
-  //
-  // window.json tiene { intro, basico, api }. Phase O: solo `api` → 1 item →
-  // <2 → sin TOC. Phase W1: `basico` se añade con su título → 2 items.
-  // Phase W38: el orden es el del JSON: `basico` antes de `api`.
-  const windowDef = JSON.parse(readFileSync(join(componentsDir, 'overlays', 'window.json'), 'utf8'));
-  const windowTocUnique = buildToc(windowDef);
-  assert.ok(windowTocUnique.includes('API JavaScript'), `window.json: API JavaScript faltante, got ${JSON.stringify(windowTocUnique)}`);
-  assert.ok(windowTocUnique.length >= 2, `window.json: TOC debe tener al menos 2 items (Phase W1), got ${windowTocUnique.length}`);
-  // Phase W38: el primer item debe ser el de la primera section navegable
-  // del JSON (`basico`), no la entrada canónica.
-  if (windowTocUnique.length >= 2) {
-    const wFirst = windowDef.sections.find(
+
+  // La etiqueta canónica va POR EL ID: una sección `api` se rotula «API JavaScript» aunque
+  // su título sea otro (aquí «Referencia de atributos»).
+  const formatApiIdx = formatDef.sections.findIndex((s: any) => normId(String(s?.id)) === 'api');
+  assert.ok(formatApiIdx >= 0, 'format.json: falta la sección `api`');
+  const formatBeforeApi = formatDef.sections
+    .slice(0, formatApiIdx)
+    .filter((s: any) => s?.id && !excludedIds.has(normId(String(s.id)))).length;
+  const formatApiTocIdx = formatTocUnique.indexOf('API JavaScript');
+  assert.ok(
+    formatApiTocIdx >= formatBeforeApi - 1 && formatApiTocIdx <= formatBeforeApi + 1,
+    `format.json: "API JavaScript" debe respetar el orden del JSON. ` +
+    `TOC idx=${formatApiTocIdx}, esperado ~${formatBeforeApi}, TOC=${JSON.stringify(formatTocUnique)}`,
+  );
+
+  // helpers/md-editor.json: `intro` + `api` → 1 sección navegable con etiqueta canónica.
+  const mdEditorDef = JSON.parse(readFileSync(join(componentsDir, 'helpers', 'md-editor.json'), 'utf8'));
+  const mdEditorTocUnique = buildToc(mdEditorDef);
+  assert.ok(mdEditorTocUnique.includes('API JavaScript'), `md-editor.json: API JavaScript faltante, got ${JSON.stringify(mdEditorTocUnique)}`);
+  assert.ok(mdEditorTocUnique.length >= 2, `md-editor.json: TOC debe tener al menos 2 items, got ${mdEditorTocUnique.length}`);
+  if (mdEditorTocUnique.length >= 2) {
+    const wFirst = mdEditorDef.sections.find(
       (s: any) => s?.id && !excludedIds.has(normId(String(s.id))),
     );
     const wExpected = wFirst
       ? (matchSection(String(wFirst.id), String(wFirst.title || '')) || String(wFirst.title || wFirst.id))
       : '';
     assert.strictEqual(
-      windowTocUnique[0],
+      mdEditorTocUnique[0],
       wExpected,
-      `window.json: el primer item del TOC debe ser el de la primera section navegable, ` +
-      `esperado "${wExpected}", got "${windowTocUnique[0]}"`,
+      `md-editor.json: el primer item del TOC debe ser el de la primera section navegable, ` +
+      `esperado "${wExpected}", got "${mdEditorTocUnique[0]}"`,
     );
   }
-  
-  // ─── Casos concretos: card.json (usa id="methods" con title="API JavaScript") ──
-  const cardDef = JSON.parse(readFileSync(join(componentsDir, 'layout', 'card.json'), 'utf8'));
-  const cardTocUnique = buildToc(cardDef);
-  assert.ok(cardTocUnique.includes('API JavaScript'), `card.json: API JavaScript faltante, got ${JSON.stringify(cardTocUnique)}`);
-  
-  // ─── Casos concretos: button-group.json (Phase W1: ya no es 0 items) ──
-  //
-  // Antes: `{ intro, appearance, orientation, select, modifiers, split,
-  // toolbar, native, keyboard, api, reference }` → solo `api` (1 item) →
-  // < 2 → TOC vacío. Phase W1: incluye las 10 no excluidas. Phase W38: el
-  // orden es el del JSON: appearance → orientation → ... → api → reference.
-  const buttonGroupDef = JSON.parse(readFileSync(join(componentsDir, 'actions', 'button-group.json'), 'utf8'));
-  const bgTocUnique = buildToc(buttonGroupDef);
-  assert.ok(bgTocUnique.includes('API JavaScript'), `button-group.json: API JavaScript faltante, got ${JSON.stringify(bgTocUnique)}`);
-  assert.ok(bgTocUnique.length >= 2, `button-group.json: TOC debe tener al menos 2 items (Phase W1), got ${bgTocUnique.length}`);
-  
+
+  // helpers/observer.json: `api` entre secciones no estándar.
+  const observerDef = JSON.parse(readFileSync(join(componentsDir, 'helpers', 'observer.json'), 'utf8'));
+  const observerTocUnique = buildToc(observerDef);
+  assert.ok(observerTocUnique.includes('API JavaScript'), `observer.json: API JavaScript faltante, got ${JSON.stringify(observerTocUnique)}`);
+
+  // helpers/popover.json: muchas secciones navegables (≥ 2).
+  const popoverDef = JSON.parse(readFileSync(join(componentsDir, 'helpers', 'popover.json'), 'utf8'));
+  const popoverTocUnique = buildToc(popoverDef);
+  assert.ok(popoverTocUnique.length >= 2, `popover.json: TOC debe tener al menos 2 items, got ${popoverTocUnique.length}`);
+
   console.log(
     `docs-toc-integration.test.ts: PASS — ${withToc} con TOC, ${withoutToc} sin TOC; ` +
-      `button=${buttonTocUnique.length} (≥4, orden JSON), window=${windowTocUnique.length} (≥2), ` +
-      `button-group=${bgTocUnique.length} (≥2), card=${cardTocUnique.length} matches`,
+      `format=${formatTocUnique.length} (≥4, orden JSON), md-editor=${mdEditorTocUnique.length} (≥2), ` +
+      `popover=${popoverTocUnique.length} (≥2), observer=${observerTocUnique.length} matches`,
   );
   return;
 });

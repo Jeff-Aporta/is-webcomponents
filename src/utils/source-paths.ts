@@ -9,7 +9,7 @@
  * falla (404), cae a raw.githubusercontent.
  */
 import { docsBase } from './cdn-sources.js';
-import type { ManifestEntry, SourceFile, CdnMinPaths, FetchedSource } from "./schemas/source-paths.schemas.js";
+import type { ManifestEntry, SourceFile, FetchedSource } from "./schemas/source-paths.schemas.js";
 
 /**
  * `../../components/actions/button.js` → `components/actions/button.js`
@@ -72,19 +72,6 @@ export function resolveSourceFiles(entry: ManifestEntry): {
 }
 
 /**
- * Rutas CDN minificadas (`dist/cdn/...`) del componente.
- */
-
-export function resolveCdnMinPaths(entry: ManifestEntry): CdnMinPaths | null {
-  if (!entry?.tag || !entry?.category) return null;
-  const short = String(entry.tag).replace(/^iswc-/, '');
-  const category = entry.category;
-  const js = `${category}/${short}.min.mjs`;
-  const css = `${category}/${short}.min.css`;
-  return { js, css, short, category };
-}
-
-/**
  * URL same-origin hacia el archivo fuente (legible, sin minify).
  * src/utils/ → ../src/ = repo/src/.
  */
@@ -93,7 +80,8 @@ export function localSourceUrl(repoPath: string): string {
   return new URL(`../src/${rel}`, import.meta.url).href;
 }
 
-export function rawSourceUrl(repoPath: string): string {
+/** URL crudo del archivo fuente en GitHub (respaldo cuando el local no está). */
+function rawSourceUrl(repoPath: string): string {
   return `${docsBase('main')}/${repoPath}`;
 }
 

@@ -1,6 +1,6 @@
 // @contexto INDICE.md · tests/gobernanza/README.md
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
@@ -18,15 +18,31 @@ const root = dirname(dirname(here));
    el usuario. Esta regla se aplica a todos los componentes con color:
    button, tag, callout, toast-item, badge. */
 
-const VARIANT_DEFAULTS = [
-  { file: 'src/components/actions/button.ts', expected: 'brand' },
-  { file: 'src/components/feedback/tag.ts', expected: 'brand' },
-  { file: 'src/components/layout/callout.ts', expected: 'brand' },
-  { file: 'src/components/feedback/toast-item.ts', expected: 'brand' },
-];
+/**
+ * Los componentes con atributo `color` que quedan en el NÚCLEO. Los que había en actions/,
+ * feedback/ y layout/ se fueron a la LIB `iswc-ui` (protocolo 17): su regla la vigila la LIB.
+ * Aquí se busca por código (no por lista fija): si un componente del núcleo declara `color`,
+ * la regla del default brand le aplica igual.
+ */
+function componentesConColor(): string[] {
+  const salida: string[] = [];
+  for (const cat of readdirSync(join(root, 'src', 'components'), { withFileTypes: true })) {
+    if (!cat.isDirectory()) continue;
+    for (const f of readdirSync(join(root, 'src', 'components', cat.name))) {
+      if (!f.endsWith('.ts')) continue;
+      const src = readFileSync(join(root, 'src', 'components', cat.name, f), 'utf8');
+      // Solo cuenta como «componente con color» el que GESTIONA el default de color
+      // (el helper `ensureDefaultColor(this)`): un 'color' de ejemplo en un comentario
+      // o en un JSON no es un atributo del componente.
+      if (/ensureDefaultColor\(\s*this/.test(src)) salida.push(`src/components/${cat.name}/${f}`);
+    }
+  }
+  return salida;
+}
 
 test('Todos los componentes con color tienen default="brand" (no "neutral")', () => {
-  for (const { file, expected } of VARIANT_DEFAULTS) {
+  for (const file of componentesConColor()) {
+    const expected = 'brand';
     const src = readFileSync(join(root, file), 'utf8');
     // Busca patrón "setAttribute('color', 'XXX')" o "|| 'XXX'"
     const setAttr = new RegExp(
@@ -76,19 +92,10 @@ test('ensureDefaultColor: sin atributo pone DEFAULT_INTENT (brand); con atributo
   assert.equal(danger.attrs.color, 'danger');
 });
 
-test('iswc-badge sigue declarando default="brand"', () => {
-  // Sanity check: el badge ya era brand antes de la migración, no debe
-  // haberse "neutralizado" por error.
-  const src = readFileSync(join(root, 'src/components/feedback/badge.ts'), 'utf8');
-  assert.ok(
-    /setAttribute\(\s*['"]color['"]\s*,\s*['"]brand['"]/.test(src),
-    'iswc-badge debe mantener default color="brand"',
-  );
-});
-
 test('Documentación (.md) refleja default brand en componentes migrados', () => {
-  for (const { file } of VARIANT_DEFAULTS) {
+  for (const file of componentesConColor()) {
     const mdPath = file.replace(/\.(ts|js)$/, '.md');
+    if (!existsSync(join(root, mdPath))) continue;
     const md = readFileSync(join(root, mdPath), 'utf8');
     // El doc-block del .md debe mencionar "default brand" o "(default: brand)"
     const ok = /default[\s:]*['"]?brand/.test(md) || /\(default: brand\)/.test(md);

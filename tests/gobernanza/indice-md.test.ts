@@ -56,10 +56,17 @@ test('gobernanza/indice-md: I3 cada tag tiene su md', () => {
   const manifiesto = readFileSync(join(ROOT, 'src', 'manifest.ts'), 'utf8');
   // El `category` del manifiesto es la agrupacion de la galeria, no la carpeta: el sitio real del
   // componente lo dice su `script` (components/<carpeta>/<nombre>.js).
-  const entradas = [...manifiesto.matchAll(/\{ tag: '(iswc-[a-z0-9-]+)', title: '([^']*)', category: '([a-z0-9-]+)', script: '([^']+)'/g)];
-  assert.ok(entradas.length > 100, 'el manifiesto debe listar los tags');
-  const sin = entradas
-    .map(([, tag, , , script]) => ({ tag, md: 'src/' + script.replace(/\.js$/, '.md') }))
+  // Los tags de PLUGIN no traen `script`: los publica su LIB (protocolo 17), asi que su md vive
+  // en la LIB, no en este repo. Aqui solo se comprueba que el manifiesto los liste y que los
+  // componentes PROPIOS del nucleo tengan su md.
+  const entradas = [...manifiesto.matchAll(/\{ tag: '(iswc-[a-z0-9-]+)', title: '([^']*)', category: '([a-z0-9-]+)', ([^\n]*)\}/g)];
+  assert.ok(entradas.length > 150, 'el manifiesto debe listar los componentes');
+  const propias = entradas
+    .map(([, tag, , , resto]) => ({ tag, script: /script: '([^']+)'/.exec(resto)?.[1] ?? '' }))
+    .filter((c) => c.script);
+  assert.ok(propias.length > 15, 'el manifiesto debe listar los componentes del nucleo');
+  const sin = propias
+    .map((c) => ({ tag: c.tag, md: 'src/' + c.script.replace(/\.js$/, '.md') }))
     .filter((c) => !existsSync(join(ROOT, c.md)));
   assert.deepEqual(sin.map((c) => c.tag + ' -> ' + c.md), [], 'estos tags no tienen md');
 });

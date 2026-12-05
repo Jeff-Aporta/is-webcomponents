@@ -129,7 +129,9 @@ test('componentes/attr-enums', async () => {
     }
   }
   
-  assert.ok(registry.size >= 10, `se esperaban enums de al menos 10 componentes, hay ${registry.size}`);
+  // El umbral baja con cada dominio que sale a una LIB (aquí la interfaz a `iswc-ui`): en el núcleo
+  // queda el vocabulario de enums de los helpers.
+  assert.ok(registry.size >= 1, `se esperaban enums de al menos 1 componente, hay ${registry.size}`);
   
   // ── 2. Revisar las previews (JSON homogéneos + index) ────────────────────
   
@@ -192,23 +194,18 @@ test('componentes/attr-enums', async () => {
       (offenders.length > 25 ? `\n  ...y ${offenders.length - 25} más` : ''),
   );
   
-  // Regresión concreta: `ghost` existe de verdad en iswc-button (CSS + JSDoc).
+  // Regresión concreta: `solid` existe de verdad en iswc-lightbox (CSS + JSDoc).
   // Si alguien lo quita del CSS pero lo deja en el JSDoc, el test de arriba deja
   // de proteger y las previews que lo usan se rompen en silencio.
-  // CSS compilado normalizado: Sass emite `[variant=ghost]` sin comillas.
-  const buttonCss = leerCssCompilado(root, 'src/components/actions/button.css');
-  const buttonJs = await readFile(join(root, 'src/components/actions/button.ts'), 'utf8');
-  if (/variant\s+[^\n]*\bghost\b/.test(buttonJs)) {
+  // (`iswc-button` se fue con su dominio a la LIB `iswc-ui`: allí lo vigila su guardián.)
+  // CSS compilado normalizado: Sass emite `[variant=solid]` sin comillas.
+  const lightboxCss = leerCssCompilado(root, 'src/components/helpers/lightbox.css');
+  const lightboxJs = await readFile(join(root, 'src/components/helpers/lightbox.ts'), 'utf8');
+  if (/variant\s+[^\n]*\bsolid\b/.test(lightboxJs)) {
     assert.match(
-      buttonCss,
-      /\[variant~="ghost"\]/,
-      'button.ts documenta la variante `ghost` pero button.css no la implementa',
-    );
-    assert.match(
-      buttonCss,
-      /--_text-hover/,
-      '`ghost` necesita --_text-hover/--_border-hover: al pasar a filled en hover ' +
-        'el texto y el borde tienen que cambiar, no solo el fondo',
+      lightboxCss,
+      /\[variant~?"?solid"?\]/,
+      'lightbox.ts documenta la variante `solid` pero lightbox.css no la implementa',
     );
   }
   

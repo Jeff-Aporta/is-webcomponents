@@ -60,9 +60,7 @@
 import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
 import { setStringAttr } from '@jeff-aporta/iswc-base/core/attrs.js';
 // W19 reuso: cada bloque de UI del carrusel se monta con un componente del kit.
-// Estos imports son side-effect: registran los CE si el bundle los necesita.
-import '@jeff-aporta/iswc-base/components/layout/card.js';
-import '@jeff-aporta/iswc-base/components/navigation/tab-group.js';
+// Los tags se piden al loader (static deps): el núcleo no importa plugins.
 import type { ExampleSpec } from "./schemas/examples-carousel.schemas.js";
 import css from 'iswc:css';
 import type { ExamplesCarouselEventos } from './schemas/examples-carousel.schemas.js';
@@ -73,7 +71,7 @@ class IswcExamplesCarousel extends IswcElement {
   static override tag = 'iswc-examples-carousel';
   declare static events: ExamplesCarouselEventos;
   static override css = css;
-  static override deps = ['iswc-button', 'iswc-icon'];
+  static override deps = ['iswc-button', 'iswc-card', 'iswc-icon', 'iswc-tab-group'];
   static override observed = OBSERVED;
 
   #titleEl!: HTMLElement;

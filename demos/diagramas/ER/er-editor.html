@@ -29,16 +29,12 @@
   // Cargar solo los tags que necesitamos, desde los bundles pre-construidos en
   // dist/cdn/. Esto hace funcionar los demos con cualquier servidor estático
   // (incluido VS Code Live Server), no solo con el dev server que transpila TS.
-<<<<<<< Updated upstream
-  await import('../../../dist/cdn/diagrams/er-diagram.min.mjs?v=lp4m29');
-  await import('../../../dist/cdn/feedback/theme-toggle.min.mjs?v=g7vpvv');
-  await import('../../../dist/cdn/diagrams/er-editor.min.mjs?v=agyih7');
-=======
+  // Los `iswd-*` NO son del kit: los publica la LIB `iswc-diagrams` (se cargan como plugin, con su SHA).
   const { cargarDiagramas } = await import('../_plugin.js');
-  await cargarDiagramas(['iswd-er-diagram','iswd-er-editor']);
-  await import('../../../dist/cdn/feedback/theme-toggle.min.mjs?v=g7vpvv');
-  
->>>>>>> Stashed changes
+  await cargarDiagramas(['iswd-er-diagram', 'iswd-er-editor']);
+  // El `<iswc-theme-toggle>` tampoco es del kit: lo publica la LIB `iswc-ui` (protocolo 17).
+  const { cargarUI } = await import('../../_plugin.js');
+  await cargarUI(['iswc-theme-toggle']);
 
   // Definir un payload inicial para que el editor tenga algo que mostrar.
   const initial = {

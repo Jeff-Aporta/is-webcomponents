@@ -23,14 +23,6 @@ const SourceFileSchema = z.object({
 });
 export type SourceFile = z.infer<typeof SourceFileSchema>;
 
-const CdnMinPathsSchema = z.object({
-  js: z.string(),
-  css: z.union([z.string(), z.null()]),
-  short: z.string(),
-  category: z.string(),
-});
-export type CdnMinPaths = z.infer<typeof CdnMinPathsSchema>;
-
 const FetchedSourceSchema = z.object({
   text: z.string(),
   url: z.string(),

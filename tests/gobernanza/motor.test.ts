@@ -40,24 +40,25 @@ const { test, lista } = coleccionPruebas({ categoria: 'how' });
 test('catalog: enumera componentes del manifest + catalog + pages', () => {
   const cats = enumerarCatalogo(RAIZ);
   const resumen = resumirCatalogo(cats);
-  assert.ok(resumen.total > 100, `debería haber muchos componentes, hay ${resumen.total}`);
-  assert.ok(resumen.conJson > 100, `muchos deberían tener JSON, hay ${resumen.conJson}`);
+  // El umbral baja con cada dominio que sale a una LIB (aquí la interfaz a `iswc-ui`).
+  assert.ok(resumen.total > 15, `debería haber muchos componentes, hay ${resumen.total}`);
+  assert.ok(resumen.conJson > 15, `muchos deberían tener JSON, hay ${resumen.conJson}`);
   // Hay al menos las páginas home, theming, ecosystem.
   const tags = new Set(cats.map((c) => c.tag));
   assert.ok(tags.has('home'), 'catálogo debe incluir home');
   assert.ok(tags.has('theming'), 'catálogo debe incluir theming');
   assert.ok(tags.has('ecosystem'), 'catálogo debe incluir ecosystem');
-  assert.ok(tags.has('iswc-button'), 'catálogo debe incluir iswc-button');
+  assert.ok(tags.has('iswc-icon'), 'catálogo debe incluir iswc-icon');
 });
 
 test('catalog: incluye los is-* de cada categoría', () => {
   const cats = enumerarCatalogo(RAIZ);
   const tags = new Set(cats.map((c) => c.tag));
-  // `iswc-bar-chart` e `iswc-line-chart` viven en la LIB iswc-diagrams (protocolo 17): el catalogo del
-  // nucleo no los tiene (sus fichas estan en el repo del plugin).
+  // `iswc-bar-chart` e `iswc-line-chart` viven en la LIB iswc-diagrams (protocolo 17) y los de interfaz
+  // (`iswc-button`, `iswc-tree-view`, …) en la LIB `iswc-ui`: el catalogo del nucleo no los tiene
+  // (sus fichas estan en el repo del plugin).
   for (const esperado of [
-    'iswc-button', 'iswc-button-group',
-    'iswc-tree-view', 'iswc-format-bytes', 'iswc-icon',
+    'iswc-format-bytes', 'iswc-icon', 'iswc-md-render',
   ]) {
     assert.ok(tags.has(esperado), `catálogo debe incluir ${esperado}`);
   }
@@ -243,77 +244,79 @@ test('consistency: meta de archivo inexistente devuelve null', async () => {
 });
 
 test('consistency: detecta control que apunta a atributo no observado', async () => {
-  // Leemos el módulo real de iswc-button.
-  const rutaBtn = join(RAIZ, 'src', 'components', 'actions', 'button.ts');
-  const meta = await extraerMetaComponente(rutaBtn);
-  assert.ok(meta, 'meta de iswc-button debe existir');
-  // iswc-button declara 'color' y 'variant' como observados.
-  assert.ok(meta.atributosObservados.has('color'));
-  assert.ok(meta.atributosObservados.has('variant'));
+  // Leemos el módulo real de iswc-format (helpers: sigue en el núcleo tras el reparto en LIBs).
+  const rutaFmt = join(RAIZ, 'src', 'components', 'helpers', 'format.ts');
+  const meta = await extraerMetaComponente(rutaFmt);
+  assert.ok(meta, 'meta de iswc-format debe existir');
+  // iswc-format declara 'type' y 'value' como observados.
+  assert.ok(meta.atributosObservados.has('type'));
+  assert.ok(meta.atributosObservados.has('value'));
 });
 
 // GUARDIAN TEST: previene regresión del regex observedAttributes con TS type
-// annotation. Caso real que disparó el bug: masked-input.ts usa
+// annotation. Caso real que disparó el bug: un módulo con
 // `const OBSERVED: string[] = [...]` (con tipo TS) — el regex original con
 // `[:=]\s*\[` no soportaba la sintaxis `NAME: TYPE = [...]`, por lo que
-// extraía 0 atributos y reportaba 9 falsos warnings en masked-input/inline-edit/mention.
+// extraía 0 atributos y reportaba falsos warnings.
+// Los componentes de ejemplo son los que siguen en el núcleo (helpers); los de
+// `forms/` se fueron con su dominio a la LIB `iswc-ui`.
 test('guard: consistency extrae observedAttributes con type annotation TS', async () => {
-  const rutaMasked = join(RAIZ, 'src', 'components', 'forms', 'masked-input.ts');
-  const meta = await extraerMetaComponente(rutaMasked);
-  assert.ok(meta, 'meta de iswc-masked-input debe existir');
+  const rutaFmt = join(RAIZ, 'src', 'components', 'helpers', 'format.ts');
+  const meta = await extraerMetaComponente(rutaFmt);
+  assert.ok(meta, 'meta de iswc-format debe existir');
   // Sanity: estos 5 atributos DEBEN observarse (definidos con TS type annotation)
-  for (const attr of ['pattern', 'value', 'placeholder', 'autocomplete', 'required']) {
+  for (const attr of ['type', 'value', 'locale', 'pattern', 'autofit']) {
     assert.ok(
       meta.atributosObservados.has(attr),
-      `iswc-masked-input debería declarar '${attr}' como observado (TS type annotation regression)`,
+      `iswc-format debería declarar '${attr}' como observado (TS type annotation regression)`,
     );
   }
 });
 
-test('guard: consistency extrae observedAttributes de inline-edit (TS type)', async () => {
-  const ruta = join(RAIZ, 'src', 'components', 'forms', 'inline-edit.ts');
+test('guard: consistency extrae observedAttributes de md-editor (TS type)', async () => {
+  const ruta = join(RAIZ, 'src', 'components', 'helpers', 'md-editor.ts');
   const meta = await extraerMetaComponente(ruta);
-  assert.ok(meta, 'meta de iswc-inline-edit debe existir');
-  for (const attr of ['placeholder', 'mode', 'rows']) {
+  assert.ok(meta, 'meta de iswc-md-editor debe existir');
+  for (const attr of ['value', 'can-edit', 'readonly', 'placeholder']) {
     assert.ok(
       meta.atributosObservados.has(attr),
-      `iswc-inline-edit debería declarar '${attr}' como observado`,
+      `iswc-md-editor debería declarar '${attr}' como observado`,
     );
   }
 });
 
-test('guard: consistency extrae observedAttributes de mention (TS type)', async () => {
-  const ruta = join(RAIZ, 'src', 'components', 'forms', 'mention.ts');
+test('guard: consistency extrae observedAttributes de popover (TS type)', async () => {
+  const ruta = join(RAIZ, 'src', 'components', 'helpers', 'popover.ts');
   const meta = await extraerMetaComponente(ruta);
-  assert.ok(meta, 'meta de iswc-mention debe existir');
+  assert.ok(meta, 'meta de iswc-popover debe existir');
   assert.ok(
-    meta.atributosObservados.has('trigger'),
-    `iswc-mention debería declarar 'trigger' como observado`,
+    meta.atributosObservados.has('open'),
+    `iswc-popover debería declarar 'open' como observado`,
   );
 });
 
-test('consistency: ejecutarValidacionConsistencia contra def de iswc-button', async () => {
-  const rutaBtn = join(RAIZ, 'src', 'components', 'actions', 'button.ts');
-  const meta = await extraerMetaComponente(rutaBtn);
+test('consistency: ejecutarValidacionConsistencia contra def de iswc-format', async () => {
+  const rutaFmt = join(RAIZ, 'src', 'components', 'helpers', 'format.ts');
+  const meta = await extraerMetaComponente(rutaFmt);
   // Cargar el JSON real
-  const jsonPath = join(RAIZ, 'src', 'components', 'actions', 'button.json');
+  const jsonPath = join(RAIZ, 'src', 'components', 'helpers', 'format.json');
   const def = JSON.parse(readFileSync(jsonPath, 'utf8'));
-  const hs = ejecutarValidacionConsistencia(def, meta, 'button.json');
-  // No debe haber errores fatales: el JSON de iswc-button está bien curado.
+  const hs = ejecutarValidacionConsistencia(def, meta, 'format.json');
+  // No debe haber errores fatales: el JSON de iswc-format está bien curado.
   const fatales = hs.filter((h) => h.severidad === 'fatal' || h.severidad === 'error');
   // Permitimos warnings (los que reportan atributos no observados si los hay)
   // pero no errores duros.
   if (fatales.length > 0) {
-    console.warn('Hallazgos duros en iswc-button:', fatales.map((h) => h.mensaje));
+    console.warn('Hallazgos duros en iswc-format:', fatales.map((h) => h.mensaje));
   }
-  assert.equal(fatales.length, 0, 'iswc-button no debería tener errores duros');
+  assert.equal(fatales.length, 0, 'iswc-format no debería tener errores duros');
 });
 
-test('runtime: auditar iswc-button no produce hallazgos de listeners', () => {
-  const rutaBtn = join(RAIZ, 'src', 'components', 'actions', 'button.ts');
-  const hs = auditarRuntimeComponente(rutaBtn, 'iswc-button');
+test('runtime: auditar iswc-format no produce hallazgos de listeners', () => {
+  const rutaFmt = join(RAIZ, 'src', 'components', 'helpers', 'format.ts');
+  const hs = auditarRuntimeComponente(rutaFmt, 'iswc-format');
   const fugas = hs.filter((h) => h.categoria === 'runtime' && h.severidad === 'error');
-  assert.equal(fugas.length, 0, `iswc-button no debería tener fugas: ${JSON.stringify(fugas)}`);
+  assert.equal(fugas.length, 0, `iswc-format no debería tener fugas: ${JSON.stringify(fugas)}`);
 });
 
 test('reporter: aJson produce esquema iswc-audit/v1', () => {
@@ -383,12 +386,12 @@ test('motor: MOTOR_VERSION es string semver', () => {
 test('integration: auditar 3 componentes reales no produce crashes', async () => {
   // Import dinámico del orquestador
   const { crearEstado, auditarCatalogo } = await import('../.audit/motor/auditor.js');
-  const estado = crearEstado(RAIZ, { solo: ['iswc-button', 'iswc-button-group', 'iswc-accordion-group'], soloJson: true });
+  const estado = crearEstado(RAIZ, { solo: ['iswc-format', 'iswc-icon', 'iswc-md-render'], soloJson: true });
   const reporte = await auditarCatalogo(estado);
   assert.equal(reporte.totalComponentes, 3);
   // Cada componente debe tener al menos su tag.
   for (const c of reporte.componentes) {
-    assert.ok(['iswc-button', 'iswc-button-group', 'iswc-accordion-group'].includes(c.tag));
+    assert.ok(['iswc-format', 'iswc-icon', 'iswc-md-render'].includes(c.tag));
   }
 });
 

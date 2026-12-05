@@ -67,9 +67,8 @@ test('gobernanza/json-minificado: la fuente de las fichas sigue legible', () => 
       assert.ok(x.includes('\n'), `${c.name}/${f.name}: la fuente debe seguir legible`);
     }
   }
-  // El umbral baja con cada dominio que sale a una LIB (los graficos se fueron a iswc-diagrams).
-  // El umbral baja con cada dominio que sale a una LIB (graficos, datos y medios).
-  assert.ok(leidas > 130, `solo ${leidas} fichas en src/components`);
+  // El umbral baja con cada dominio que sale a una LIB (graficos, datos, medios y la interfaz a iswc-ui).
+  assert.ok(leidas > 15, `solo ${leidas} fichas en src/components`);
 });
 
 export default lista();

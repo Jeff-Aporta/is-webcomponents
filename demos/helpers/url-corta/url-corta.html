@@ -57,7 +57,9 @@
     location.replace(`${location.pathname}?destino=${encodeURIComponent(destino)}`);
   } else {
     const { initUrlCorta } = await import('../../../dist/cdn/core/url-corta.min.mjs?v=2deed6');
-    await import('../../../dist/cdn/feedback/empty-state.min.mjs?v=jw4wf1');
+    // El `<iswc-empty-state>` ya no es del kit: lo publica la LIB `iswc-ui` (protocolo 17), no el módulo local.
+    const { cargarUI } = await import('../../_plugin.js');
+    await cargarUI(['iswc-empty-state']);
 
     const estado = document.querySelector('#estado-caja');
     // Al cambiar de enlace, el estado anterior se va.

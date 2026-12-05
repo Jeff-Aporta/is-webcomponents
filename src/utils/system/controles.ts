@@ -9,6 +9,7 @@
 
 import { iconForSelectOption } from './control-select-icons.js';
 import { DEFAULT_BUTTON_SHAPE, DEFAULT_MEDIA_SHAPE, DEFAULT_INTENT, DEFAULT_TONE } from '@jeff-aporta/iswc-base/core/attrs.js';
+import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.js';
 import type { ControlDef, BloqueConControles, PanelConSpec, PreviewDefinitionShallow, PreviewMountCtxShallow } from "./schemas/controles.schemas.js";
 
 /** Tipos de control soportados por el panel. */
@@ -35,7 +36,7 @@ function esAttr(prop: string): boolean {
 }
 
 /** Nombre del atributo (si prop va con prefijo attr:). */
-export function nombreAtributo(prop: string): string | null {
+function nombreAtributo(prop: string): string | null {
   return esAttr(prop) ? prop.slice(5) : null;
 }
 
@@ -77,7 +78,7 @@ function camelAttr(attr: string): string {
  * atributo -> getAttribute; prop existente -> propiedad; si no hay propiedad
  * en el host (componente solo-atributos) se lee el atributo reflejado.
  */
-export function leerValor(el: Element, def: ControlDef): unknown {
+function leerValor(el: Element, def: ControlDef): unknown {
   const attr = nombreAtributo(def.prop);
   if (attr) {
     const attrV = el.getAttribute(attr);
@@ -110,7 +111,7 @@ export function leerValor(el: Element, def: ControlDef): unknown {
  *  - content: / textContent -> textContent del host
  *  - sin prefijo   -> attr si el host no define la propiedad, si no prop
  */
-export function aplicarValor(el: Element, def: ControlDef, valor: unknown): void {
+function aplicarValor(el: Element, def: ControlDef, valor: unknown): void {
   const propRaw = String(def.prop || '');
   if (
     propRaw === 'content:'
@@ -152,7 +153,7 @@ export function aplicarValor(el: Element, def: ControlDef, valor: unknown): void
 }
 
 /** Resuelve las opciones para el panel (select). */
-export function opcionesSelect(def: ControlDef): Array<{
+function opcionesSelect(def: ControlDef): Array<{
   value: unknown;
   label: string;
   icon?: string;
@@ -164,7 +165,7 @@ export function opcionesSelect(def: ControlDef): Array<{
 }
 
 /** Control inicial "default" resuelto (valor actual del CE o def.default). */
-export function valorInicial(el: Element, def: ControlDef): unknown {
+function valorInicial(el: Element, def: ControlDef): unknown {
   const actual = leerValor(el, def);
   return actual ?? def.default ?? null;
 }
@@ -188,7 +189,7 @@ function opcionesValores(def: ControlDef): string[] {
 }
 
 /** Default canónico del control (JSON → getter CE → mapa kit). */
-export function valorDefault(el: Element, def: ControlDef): unknown {
+function valorDefault(el: Element, def: ControlDef): unknown {
   if (def.default !== undefined && def.default !== null && def.default !== '') return def.default;
   const attr = nombreAtributo(def.prop) ?? def.prop.replace(/^prop:/, '');
   const host = el as unknown as Record<string, unknown>;
@@ -225,8 +226,9 @@ export function valorDefault(el: Element, def: ControlDef): unknown {
 export async function montarControles(definition: PreviewDefinitionShallow, ctx: PreviewMountCtxShallow): Promise<void> {
   const main = ctx.main ?? ctx.root;
   if (!main || typeof main.querySelector !== 'function') return;
-  const { definePreviewControls } = await import('@jeff-aporta/iswc-base/components/layout/preview-controls.js');
-  definePreviewControls();
+  // `iswc-preview-controls` vive en la LIB iswc-ui (protocolo 17): el núcleo no importa plugins,
+  // lo pide al loader (que sabe de qué repo sale).
+  await pedirTag('iswc-preview-controls');
 
   let errores: string[] = [];
   for (const seccion of definition.sections ?? []) {

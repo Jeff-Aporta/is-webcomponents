@@ -22,7 +22,6 @@ const root = join(here, '../..');
 const manText = readFileSync(join(root, 'src/manifest.ts'), 'utf8');
 const pgTs = readFileSync(join(root, 'src/components/preview/playground.ts'), 'utf8');
 const pgCss = readFileSync(join(root, 'src/components/preview/playground.scss'), 'utf8');
-const controlsTs = readFileSync(join(root, 'src/components/layout/preview-controls.ts'), 'utf8');
 const galeria = readFileSync(join(root, 'agents/specs/galeria/spec.md'), 'utf8');
 const pgDoc = readFileSync(join(root, 'src/components/preview/playground.md'), 'utf8');
 const intent = readFileSync(join(root, 'src/core/attrs.ts'), 'utf8');
@@ -54,12 +53,9 @@ test('S-PG1: CE registra iswc-playground y reusa preview-controls', () => {
   assert.ok(pgCss.includes('[layout="split"]') || pgCss.includes('layout="split"'));
 });
 
-test('S-PG1: preview-controls no clippea selects del panel', () => {
-  assert.ok(
-    !/\.fila iswc-select\s*\{[^}]*overflow:\s*hidden/s.test(controlsTs),
-    'no overflow:hidden en host select del panel',
-  );
-});
+// El panel de controles (`iswc-preview-controls`, con sus reglas `.fila iswc-select`) se fue a la
+// LIB iswc-ui: en el núcleo el playground solo lo PIDE por tag (static deps). El guardián del
+// panel (que no deja clipping en sus selects) vive ahora en la LIB.
 
 test('S-PG2: specs documentan playground-first', () => {
   // La galería enlaza la doc del componente y fija que la sección playground va primera.
