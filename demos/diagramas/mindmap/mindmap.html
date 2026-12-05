@@ -17,14 +17,9 @@
 </style>
 <script type="importmap">{"imports":{"@jeff-aporta/iswc-base/":"../../../dist/cdn/","zod":"../../../dist/cdn/lib/zod.min.mjs"}}</script>
 <script type="module">
-<<<<<<< Updated upstream
-  await import('../../../dist/cdn/diagrams/mindmap.min.mjs?v=g2jde1');
-  await customElements.whenDefined('iswc-mindmap');
-=======
   const { cargarDiagramas } = await import('../_plugin.js');
   await cargarDiagramas(['iswd-mindmap']);
   await customElements.whenDefined('iswd-mindmap');
->>>>>>> Stashed changes
 
   const el = document.createElement('iswd-mindmap');
   el.payload = {

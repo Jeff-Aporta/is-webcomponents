@@ -77,11 +77,12 @@ export function saltarCarpeta(nombre) {
   return SALTAR_CARPETAS.has(nombre) || nombre.startsWith('.tmp');
 }
 
-/** true si el archivo no se barre (salidas de auditoría). */
+/** true si el archivo no se barre (salidas de auditoría, el `.git` cuando es FICHERO). */
 export function saltarArchivo(rel) {
-  // `.git` es el puntero del worktree/submodulo (metadatos de git, no codigo del repo): su ruta lleva el
-  // nombre del repo y dispararia el guardián de nomenclatura sin motivo.
-  return /^\.audit\/last/.test(rel) || rel === '.git';
+  // `.git` es carpeta en un clon normal (ya la salta `saltarCarpeta`), pero en un worktree o en un
+  // submódulo es un FICHERO con la ruta del repo: si se barre, el guardián lee la ruta y marca el
+  // nombre real del repo como si fuera fuente. No es fuente: no se barre.
+  return /^\.audit\/last/.test(rel) || rel === '.git' || rel.endsWith('/.git');
 }
 
 /** Línea que enumera los nombres del repo como alternativa (reconocedor de alias). */

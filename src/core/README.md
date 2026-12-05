@@ -29,6 +29,10 @@ el acceso al CDN. Si algo lo usan mas de un componente y no es un componente, vi
   destino; si el enlace no sirve (anulado, usado, caducado, inexistente), se muestra el estado con
   `<iswc-empty-state>`. Spec: [[transversales/iswc-base/agents/specs/urls-cortas/spec|agents/specs/urls-cortas/spec.md]].
 - `cdn-ref.ts` — el pin de `main` a SHA y los espejos del CDN. La fuente de `REPO_GITHUB`.
+- `pedir-tag.ts` — `pedirTag(tag)`: pide al loader que deje definido un tag (puede ser de un plugin
+  del ecosistema) sin tocar el DOM, para que un modulo del core que lo usa se pueda importar en Deno
+  sin navegador. Es el camino del nucleo para pedir un componente que ya no vive en el kit
+  (protocolo 17): el nucleo NUNCA importa un plugin.
 
 ## Estilos
 

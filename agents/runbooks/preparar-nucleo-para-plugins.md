@@ -77,6 +77,22 @@ no se tocan: `media/icon` (el ícono se queda en el núcleo) y `overlays/pdf-vie
 - si lo usa perezoso (un `import()` dinámico) → `iswcLoader.ensure('<tag>')` y quita el `import()`;
 - **no reescribas lógica**: si hace falta más, PARA y repórtalo.
 
+### Paso 2.1 — Frontera NUEVA: un dominio sale a una LIB de interfaz
+
+Cuando los dominios de interfaz salen a una LIB (hoy `iswc-ui`: `actions`, `code`, `feedback`, `forms`, `isp`,
+`layout`, `navigation`, `overlays`), el cruce del núcleo cambia de forma: no basta con quitar el `import`, hay que
+**ampliar el guardián** para que vigile la frontera nueva, y el cruce perezoso se pide con `pedirTag` (no con
+`iswcLoader.ensure` directo, para que el módulo del núcleo se pueda importar en Deno sin DOM: `core/pedir-tag.ts`).
+
+```bash
+cd <worktree> && grep -rn "components/\(actions\|code\|feedback\|forms\|isp\|layout\|navigation\|overlays\)/" src/components --include=*.ts | grep -v "@contexto"
+```
+
+**Verificación**: los cruces que quedan son los de los dominios que **se quedan** en el núcleo (`helpers/`,
+`media/`, `preview/`). Los imports DENTRO de un dominio que se va no son frontera: se van con su dominio.
+**Si falla**: el guardián `nucleo-fronteras` tiene la lista de dominios que se van (`DOMINIOS_MOVIDOS`): añade ahí
+los de la LIB nueva, o no vigila nada. Y el cruce perezoso se pide con `await pedirTag('<tag>')`.
+
 ### Paso 3 — Comprobar que el núcleo queda limpio (el guardián)
 
 ```bash
@@ -86,6 +102,9 @@ deno task test -- --solo=gobernanza/nucleo-fronteras
 **Verificación**: las tres pruebas del guardián en verde (`nucleo-fronteras`).
 **Si falla**: el guardián lista el cruce que queda; vuelve al paso 2. Si el fallo es «el núcleo solo importa el
 núcleo», hay un import a otro repo: quítalo (el núcleo no conoce plugins).
+**Trampa (verifica el verde de verdad)**: el runner tiene cooldown por prueba, así que una prueba recién corrida
+se **salta** y cuenta como `ok`: un verde puede no ser un verde real. Para forzarla, ponle `until: -1` en
+`.tmp/test-cooldown.json` (nunca uses `--sin-cooldown`).
 
 ### Paso 4 — Registrar el plugin en el kit (el registro que usa el loader)
 

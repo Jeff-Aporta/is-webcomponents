@@ -22,16 +22,10 @@
 <script type="importmap">{"imports":{"@jeff-aporta/iswc-base/":"../../../dist/cdn/","zod":"../../../dist/cdn/lib/zod.min.mjs"}}</script>
 <script type="module">
   // Cargamos la luz base y el diagrama de secuencia para tener payload.
-<<<<<<< Updated upstream
-  await import('../../../dist/cdn/diagrams/diagram-lightbox.min.mjs');
-  await import('../../../dist/cdn/diagrams/sequence-diagram.min.mjs?v=e56ui9');
-  await customElements.whenDefined('iswc-diagram-lightbox');
-=======
   const { cargarDiagramas } = await import('../_plugin.js');
   await cargarDiagramas(['iswd-diagram-lightbox','iswd-sequence-diagram']);
   
   await customElements.whenDefined('iswd-diagram-lightbox');
->>>>>>> Stashed changes
 
   const samplePayload = {
     sequence: {

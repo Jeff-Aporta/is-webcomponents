@@ -17,14 +17,9 @@
 </style>
 <script type="importmap">{"imports":{"@jeff-aporta/iswc-base/":"../../../dist/cdn/","zod":"../../../dist/cdn/lib/zod.min.mjs"}}</script>
 <script type="module">
-<<<<<<< Updated upstream
-  await import('../../../dist/cdn/diagrams/component-diagram.min.mjs?v=e59hll');
-  await customElements.whenDefined('iswc-component-diagram');
-=======
   const { cargarDiagramas } = await import('../_plugin.js');
   await cargarDiagramas(['iswd-component-diagram']);
   await customElements.whenDefined('iswd-component-diagram');
->>>>>>> Stashed changes
 
   const el = document.createElement('iswd-component-diagram');
   el.payload = {

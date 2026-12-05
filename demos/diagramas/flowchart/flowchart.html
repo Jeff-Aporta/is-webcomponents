@@ -17,14 +17,9 @@
 </style>
 <script type="importmap">{"imports":{"@jeff-aporta/iswc-base/":"../../../dist/cdn/","zod":"../../../dist/cdn/lib/zod.min.mjs"}}</script>
 <script type="module">
-<<<<<<< Updated upstream
-  await import('../../../dist/cdn/diagrams/flowchart.min.mjs?v=0uu4a5');
-  await customElements.whenDefined('iswc-flowchart');
-=======
   const { cargarDiagramas } = await import('../_plugin.js');
   await cargarDiagramas(['iswd-flowchart']);
   await customElements.whenDefined('iswd-flowchart');
->>>>>>> Stashed changes
 
   const el = document.createElement('iswd-flowchart');
   el.setAttribute('animation', 'flow');
