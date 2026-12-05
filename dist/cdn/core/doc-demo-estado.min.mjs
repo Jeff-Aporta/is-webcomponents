@@ -1,0 +1,7 @@
+/*!
+ * ISWC - docs (LLM)
+ * kit-skill: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/iswc-base/SKILL.md
+ * cdn-install: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/is-cdn-install/SKILL.md
+ * source: https://github.com/Jeff-Aporta/is-webcomponents/blob/main/src/core/doc-demo-estado.ts
+ */
+import{a as c,b as l,d as i}from"../_chunks/chunk-UTSOPRHA.mjs";import"../_chunks/chunk-7IBSWVMF.mjs";import"../_chunks/chunk-7FKORVLD.mjs";var p=36e5,a="iswc-gallery",s="shell",u=e=>{let t=new TextEncoder().encode(e),n="";return t.forEach(r=>{n+=String.fromCharCode(r)}),btoa(n).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")},d=e=>{let t=String(e).replace(/-/g,"+").replace(/_/g,"/");for(;t.length%4;)t+="=";let n=atob(t),r=new Uint8Array(n.length);for(let o=0;o<n.length;o++)r[o]=n.charCodeAt(o);return new TextDecoder().decode(r)};function g(){let e=new URLSearchParams(location.search).get("s");if(!e)return null;try{return JSON.parse(d(e))}catch{return null}}var m=e=>u(JSON.stringify(e));function w(){let e=c(a,s);if(!e)return!1;let t=Number(e.savedAt);return!Number.isFinite(t)||t<=0||Date.now()-t>p?(i(a,s),!1):e.panelsCompact===!0}function b(e){l(a,s,{panelsCompact:e,savedAt:Date.now()})}export{d as b64urlDecode,u as b64urlEncode,m as codificarEstado,g as leerEstado,w as readPanelsCompactPref,b as writePanelsCompactPref};

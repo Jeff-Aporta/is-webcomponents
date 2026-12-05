@@ -133,7 +133,7 @@ proyecto (sección `vendor` de `shared/schemas.ts`) que es solo BOOTSTRAP:
   "raices": ["src", "tests", "scripts", "skills"],
   "pin": { "raices": ["index.html", "src", "demo", "docs"] },
   "archivos": [
-    { "desde": "agents/skills/iswc-foundation", "hacia": "skills/iswc-foundation", "carpeta": true },
+    { "desde": "agents/skills/iswc-foundation", "hacia": "agents/skills/iswc-foundation", "carpeta": true },
     { "desde": "dist/cdn/vendor-distributions/shared/lib/obj.ts", "hacia": "src/sources/000 Base/ISU/obj.ts", "doc": "src/vendor-distributions/shared/lib/obj.md" },
     { "desde": "dist/cdn/vendor-distributions/shared/schemas.ts", "hacia": "src/sources/000 Base/ISU/schemas.ts" }
   ]
@@ -199,7 +199,7 @@ Qué skills vendoriza cada perfil (Jeff, 2026-10-13):
 | --- | --- |
 | `client` (app de web components: ISW) | `agents/skills/iswc-foundation` (completa), `agents/skills/is-cdn-install`, `agents/skills/iswc-diagramas-enriquecidos` |
 | `server` (API/backend: ISS) | `agents/skills/iswc-server` (carpeta) + estas referencias de `iswc-foundation/references/` archivo por archivo hacia `agents/skills/iswc-server/references/<mismo nombre>.md`: 05-zod-y-tipos, 06-pines-y-vendor, 07-pruebas-y-gate, 08-sync-entregable, 12-jueces, 14-herramientas-de-test; y `agents/skills/iswc-diagramas-enriquecidos` si renderiza docs con el kit. NUNCA `iswc-foundation` entera ni `is-cdn-install` (un server no crea componentes ni es app ISWC) |
-`skills/README.md` del consumidor lo genera/actualiza el vendor (marca `generado por vendor.ts`): índice de propias (sin
+`agents/skills/README.md` del consumidor lo genera/actualiza el vendor (marca `generado por vendor.ts`): índice de propias (sin
 cabecera) y comunes (con su `@vendor`); un README propio sin la marca no se toca. Cada `.ts` vendorizable del kit lleva
 en su docblock `Skill: skills/…md` (la skill que lo explica; guardián `meta/vendor-distributions-doc.test.ts` D5) y al
 vendorizar esa línea se reescribe a la ruta local del consumidor si tiene la skill, o a la URL jsDelivr del pin si no.
@@ -263,7 +263,7 @@ deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcompone
 
 - **Qué hace y cuándo**: barrido + altas + protocolo de pines (arriba). `npm run vendor` / `deno task vendor` y `presync:entregable`.
 - **Entradas**: `vendor.json`; checkout `local` si existe; red (API de GitHub, jsDelivr; `GITHUB_TOKEN` opcional); archivos con cabecera `@vendor` bajo `raices`.
-- **Escribe**: archivos vendorizados, `schemas.ts` podado, `skills/README.md`, `.tmp/vendor-fechas.json`, pines (vía pin-update).
+- **Escribe**: archivos vendorizados, `schemas.ts` podado, `agents/skills/README.md`, `.tmp/vendor-fechas.json`, pines (vía pin-update).
 - **Salida y errores típicos**: 0 ok · 1 `faltan`/bloqueado por perfil/«no se pisa»/pines 1-3 · sin red: aviso y se conserva (pines 4) · «Import "zod" not a dependency»: falta `--import-map`.
 
 ### `pin-update` (online, desde `@main`)

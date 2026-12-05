@@ -488,3 +488,10 @@ export function define<T extends CustomElementConstructor>(ctor: T, globalName?:
   if (!tag) throw new Error(`define(${ctor.name}): falta static tag`);
   return defineElement(tag, ctor, globalName);
 }
+
+/*
+ * Pide al loader que deje definido un tag: vive en `pedir-tag.ts` (módulo SIN DOM), NO aquí: este
+ * archivo extiende `HTMLElement` al cargarse, así que importarlo desde un módulo que corre en Deno
+ * (sin navegador) revienta con «HTMLElement is not defined». Quien la necesite la importa de
+ * `./pedir-tag.js`.
+ */

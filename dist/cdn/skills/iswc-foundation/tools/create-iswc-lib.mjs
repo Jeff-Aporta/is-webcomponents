@@ -616,7 +616,7 @@ ${aplanar(rel, texto)}`);
   writeFileSync2(destinoDeps, `${JSON.stringify(unido)}
 `);
   const skillKit = ["SKILL.md", "catalog.md", "reference.md", "PROMPT.md", "tools/build.md", "tools/local.md", "tools/migrate.md", "tools/runtime.md"];
-  const baseSkill = ["agents/skills/iswc-base", "skills/iswc-base"].find((b) => existsSync2(join2(kit, b, "SKILL.md"))) ?? "agents/skills/iswc-base";
+  const baseSkill = ["agents/skills/iswc-base", "agents/skills/iswc-base"].find((b) => existsSync2(join2(kit, b, "SKILL.md"))) ?? "agents/skills/iswc-base";
   for (const rel of skillKit) {
     const origen = join2(kit, baseSkill, rel);
     if (!existsSync2(origen)) continue;
