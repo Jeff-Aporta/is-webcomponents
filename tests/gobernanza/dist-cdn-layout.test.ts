@@ -51,11 +51,12 @@ test('gobernanza/dist-cdn-layout', async () => {
   }
   
   // Smoke: un componente vive en CDN, no en raíz (iswc-ag-grid se fue a la LIB iswc-datos: se mira otro)
-  if (existsSync(join(dist, 'input.ts'))) {
-    failures.push('dist/input.ts huérfano — usar dist/cdn/forms/input.min.mjs');
+  // (El dominio `forms` se fue a la LIB `iswc-ui`: en el nucleo el smoke es `media/icon`.)
+  if (existsSync(join(dist, 'icon.ts'))) {
+    failures.push('dist/icon.ts huérfano — usar dist/cdn/media/icon.min.mjs');
   }
-  if (!existsSync(join(dist, 'cdn', 'forms', 'input.min.mjs'))) {
-    failures.push('falta dist/cdn/forms/input.min.mjs (rebuild si acabas de clonar)');
+  if (!existsSync(join(dist, 'cdn', 'media', 'icon.min.mjs'))) {
+    failures.push('falta dist/cdn/media/icon.min.mjs (rebuild si acabas de clonar)');
   }
   
   if (failures.length) {

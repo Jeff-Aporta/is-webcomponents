@@ -105,7 +105,8 @@ export async function extraerMetaComponente(rutaModulo: string | null): Promise<
           }
           continue;
         }
-        const aliasMatch = src.match(new RegExp(`(?:const|let|var)\\s+${alias}\\s*[:=]\\s*\\[([\\s\\S]*?)\\]`));
+        // Acepta la anotacion de tipo: `const OBSERVED: readonly string[] = [...]`.
+        const aliasMatch = src.match(new RegExp(`(?:const|let|var)\\s+${alias}(?:\\s*:\\s*[A-Za-z_$<>\\[\\]|, ]+)?\\s*=\\s*\\[([\\s\\S]*?)\\]`));
         if (aliasMatch) visitar(aliasMatch[1]);
       }
     };

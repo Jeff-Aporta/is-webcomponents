@@ -110,7 +110,9 @@ test('guard: catalog.ts referencia dist/previews/ para behaviors y JSONs', () =>
     `catalog.ts aún tiene paths source '../components/...': ${oldPattern} ocurrencias. Cámbialos a '../../dist/previews/...'`,
   );
   const newPattern = (catalogSrc.match(/dist\/previews\//g) ?? []).length;
-  assert.ok(newPattern > 50, `catalog.ts debería tener >50 paths 'dist/previews/', tiene ${newPattern}`);
+  // El umbral baja con cada dominio que sale a una LIB: los previews de los 8 dominios de
+  // interfaz se fueron a `iswc-ui` (protocolo 17), así que el catálogo del núcleo tiene menos.
+  assert.ok(newPattern > 20, `catalog.ts debería tener >20 paths 'dist/previews/', tiene ${newPattern}`);
 });
 
 export default lista();

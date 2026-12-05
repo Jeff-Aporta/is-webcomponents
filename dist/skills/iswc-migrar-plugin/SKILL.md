@@ -164,6 +164,6 @@ llevar ninguna ruta `file://`**, y el grafo de módulos (`deps.json` + `deps/<ca
 Que documentos hay que leer cuando el encargo es de este dominio. La lista sale de
 `scripts/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
 
-- **En este repo**: [agents/skills/iswc-foundation/references/17-protocolo-plugins.md](../iswc-foundation/references/17-protocolo-plugins.md) · [src/cdn/loader.md](../../../src/cdn/loader.md) · [agents/specs/cdn.md](../../specs/cdn.md) · [agents/runbooks/crear-lib-iswc.md](../../runbooks/crear-lib-iswc.md) · [agents/runbooks/preparar-nucleo-para-plugins.md](../../runbooks/preparar-nucleo-para-plugins.md)
+- **En este repo**: [agents/skills/iswc-foundation/references/17-protocolo-plugins.md](../../agents/skills/iswc-foundation/references/17-protocolo-plugins.md) · [src/cdn/loader.md](../../src/cdn/loader.md) · [agents/specs/cdn.md](../../agents/specs/cdn.md) · [agents/runbooks/crear-lib-iswc.md](../../agents/runbooks/crear-lib-iswc.md) · [agents/runbooks/preparar-nucleo-para-plugins.md](../../agents/runbooks/preparar-nucleo-para-plugins.md)
 - El protocolo canonico esta en la referencia 17 de iswc-foundation.
 <!-- eco:fin -->

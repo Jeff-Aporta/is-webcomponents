@@ -19,15 +19,12 @@
  */
 import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
 import { setStringAttr } from '@jeff-aporta/iswc-base/core/attrs.js';
-import { definePreviewControls } from '@jeff-aporta/iswc-base/components/layout/preview-controls.js';
-import '@jeff-aporta/iswc-base/components/code/code.js';
-import '@jeff-aporta/iswc-base/components/layout/details.js';
+// Los componentes que usa la plantilla (iswc-preview-controls, iswc-code, iswc-details) viven en la LIB
+// iswc-ui: el núcleo no importa plugins, los pide por tag (static deps) y los trae el loader.
 import css from 'iswc:css';
 import type { PlaygroundEventos } from './schemas/playground.schemas.js';
 
 (() => {
-  definePreviewControls();
-
   const DEFAULT_STYLE_FORMAT = Object.freeze({
     tabWidth: 2,
     useTabs: false,
@@ -98,7 +95,7 @@ import type { PlaygroundEventos } from './schemas/playground.schemas.js';
     static override tag = 'iswc-playground';
     declare static events: PlaygroundEventos;
     static override css = css;
-    static override deps = ['iswc-button', 'iswc-icon'];
+    static override deps = ['iswc-button', 'iswc-code', 'iswc-details', 'iswc-icon', 'iswc-preview-controls'];
     static override observed = OBSERVED;
 
     #titleEl!: HTMLElement;

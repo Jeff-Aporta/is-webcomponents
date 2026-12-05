@@ -19,12 +19,8 @@ test('componentes/browser-native-apis', async () => {
   const src = (...p) => readFileSync(join(root, 'src', 'components', ...p), 'utf8');
   
   const checks = [
-    ['forms/color-picker.ts', ['EyeDropper', 'sRGBHex']],
-    ['actions/utils/web-share.ts', ['navigator.share', 'AbortError']],
-    ['actions/share-button.ts', ['sharePayload', 'share-title']],
-    ['forms/utils/input-tokens.ts', ['OTPCredential', "transport: ['sms']"]],
-    ['forms/input.ts', ['listenWebOtp', 'iswc-otp']],
-    ['forms/pin-input.ts', ['listenWebOtp', 'one-time-code']],
+    // Los dominios `actions`, `forms` y `feedback` se fueron a la LIB `iswc-ui` (protocolo 17):
+    // sus guardas viajan con el componente.
     ['helpers/wake-lock.ts', ["wakeLock.request('screen')", 'visibilitychange']],
     ['helpers/offscreen-canvas.ts', ['transferControlToOffscreen', 'new Worker']],
   ];

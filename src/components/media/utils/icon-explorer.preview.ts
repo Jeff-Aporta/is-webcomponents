@@ -1,6 +1,6 @@
 // @contexto INDICE.md · src/components/media/README.md
-import '@jeff-aporta/iswc-base/components/layout/card.js';
 import { iconApiUrl, listIconFamilies, listIconNames, prefetchIcons, resolveIconRaw, searchIconNames } from '@jeff-aporta/iswc-base/core/icon-loader.js';
+import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.js';
 import type { IconFamily } from '@jeff-aporta/iswc-base/core/schemas/icon-loader.schemas.js';
 
 /**
@@ -15,6 +15,9 @@ import type { IconFamily } from '@jeff-aporta/iswc-base/core/schemas/icon-loader
 export async function mount(ctx: import('@jeff-aporta/iswc-base/previews/_kit/schemas/preview.schemas.ts').PreviewMountContext): Promise<void> {
   const root = ctx.main;
   void root;
+
+  // `iswc-card` vive en la LIB iswc-ui (protocolo 17): el núcleo no importa plugins, lo pide al loader.
+  await pedirTag('iswc-card');
 
   /* ── Tipos internos del behavior ───────────────────────────────────── */
 

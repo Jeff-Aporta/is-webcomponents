@@ -120,7 +120,7 @@ const opciones = (cdn: string, origenMutable: boolean): ConstruirAppOpts => ({
   planos: ['src/js/boot.ts'],
   origenMutable,
   tags: { 'xx-a': 'src/js/components/xx/xx-a.ts', 'xx-b': 'view/hola/components/xx-b.ts' },
-  html: [{ archivo: VISTA, kit: ['iswc-button'], app: ['xx-a', 'xx-b'] }],
+  html: [{ archivo: VISTA, kit: ['iswc-icon'], app: ['xx-a', 'xx-b'] }],
   plugin: { app: 'xx', repo: 'Jeff-Aporta/fixture-xx', titulo: 'Fixture' },
 });
 
@@ -209,7 +209,7 @@ test('gobernanza/construir-app: A1–A5 conversor sobre una app de fixture', asy
   const mapa = JSON.parse(bloque.match(/<script type="importmap">(.*?)<\/script>/)![1]!);
   assert.equal(mapa.imports['@jeff-aporta/iswc-base/'], cdn);
   assert.equal(mapa.imports.zod, `${cdn}lib/zod.min.mjs`);
-  assert.ok(bloque.includes(`${cdn}${'actions/button.min.mjs'}`), 'A2 sin el cierre de iswc-button');
+  assert.ok(bloque.includes(`${cdn}${'media/icon.min.mjs'}`), 'A2 sin el cierre de iswc-icon');
   assert.ok(bloque.includes(`${cdn}core/iswc-element.min.mjs`), 'A2 sin lo que la app importa del kit por alias');
   assert.ok(!bloque.includes('as="fetch"'), 'A2 precarga .css de un componente con iswc:css');
 

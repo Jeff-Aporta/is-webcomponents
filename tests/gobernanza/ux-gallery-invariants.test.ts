@@ -23,17 +23,8 @@ const { test, lista } = coleccionPruebas({ categoria: 'how' });
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
 
-test('iswc-toast behavior crea #toaster si falta (no create-on-null)', () => {
-  const src = read('src/components/feedback/utils/toast.preview.ts');
-  assert.match(src, /getElementById\(['"]toaster['"]\)/);
-  assert.match(src, /createElement\(['"]iswc-toast['"]\)/);
-  assert.match(src, /id\s*=\s*['"]toaster['"]|setAttribute\(['"]id['"],\s*['"]toaster['"]\)/);
-  // No debe asumir toaster no-null sin crear/fallback
-  assert.doesNotMatch(
-    src.replace(/\/\*[\s\S]*?\*\//g, ''),
-    /const toaster = document\.getElementById\(['"]toaster['"]\);\s*\n\s*toaster\.(create|promise)/,
-  );
-});
+// El behavior del toast se fue con el dominio feedback/ a la LIB `iswc-ui` (protocolo 17): su
+// guardián (que crea #toaster si el JSON no lo trae) vive alli.
 
 test('IswcComponentPreview.on no crashea con target null', () => {
   const src = read('src/previews/_kit/component-preview.ts');
@@ -42,23 +33,16 @@ test('IswcComponentPreview.on no crashea con target null', () => {
   assert.match(src, /!target|target\s*==\s*null|typeof target\.addEventListener/);
 });
 
-test('url-nav escribe solo dentro de ?s= (STATE_PARAM s)', () => {
-  const src = read('src/components/navigation/utils/url-nav.ts');
-  assert.match(src, /STATE_PARAM\s*=\s*['"]s['"]/);
-  assert.match(src, /b64urlEncode|b64urlDecode/);
-  assert.match(src, /patchUrlState|writeUrlState/);
-  const stripped = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
-  assert.doesNotMatch(stripped, /searchParams\.set\(\s*k\s*,/);
-  assert.doesNotMatch(stripped, /searchParams\.set\(\s*key\s*,/);
-});
+// El url-nav se fue con el dominio navigation/ a la LIB `iswc-ui` (protocolo 17): su guardián
+// (escribe solo dentro de ?s=) vive alli.
 
 test('format-bytes autofit', () => {
   const fb = read('src/components/helpers/format-bytes.ts');
   assert.match(fb, /autofit/);
   assert.match(fb, /n\s*\/\s*1024\s*>=\s*1|scaleAutofit/);
 
-  const snip = read('src/components/feedback/cdn-snippet.ts');
-  assert.doesNotMatch(snip, /sizes\.json|totalCdnSize|cdn-sizes/);
+  // El <iswc-cdn-snippet> (que no debe traer el tamano del CDN) se fue a la LIB `iswc-ui`:
+  // su guardián vive alli.
 });
 
 test('galería mergea keys de ?s= al cambiar component', () => {
@@ -79,29 +63,10 @@ test('ux-audit harness existe y no se confunde con .test.ts', () => {
   assert.match(src, /screenshot/);
 });
 
-test('iswc-btn-ref / iswc-catalogo-gen behaviors asignan controller', () => {
-  for (const tag of ['iswc-btn-ref', 'iswc-catalogo-gen']) {
-    // Los *.preview.ts viven en <categoria>/utils/ (bundle-scripts.mjs los publica en dist/previews/).
-    assert.ok(existsSync(join(root, `src/components/isp/utils/${tag.replace(/^iswc-/, '')}.preview.ts`)), `${tag} behavior`);
-    const src = read(`src/components/isp/utils/${tag.replace(/^iswc-/, '')}.preview.ts`);
-    assert.match(src, /\.controller\s*=/);
-    // El `Lista` puede venir inline o del factory compartido
-    // `controller-from-config.ts`, que ya lo implementa una sola vez.
-    assert.ok(
-      /async\s+Lista/.test(src) || /create\w*Controller/.test(src),
-      `${tag}: el controller debe traer Lista (inline o vía controller-from-config.ts)`,
-    );
-  }
-  const catalog = read('src/previews/catalog.ts');
-  // El catalog apunta al bundle publicado de ese behavior.
-  assert.match(catalog, /"iswc-btn-ref":\s*\{[^}]*"behavior":\s*"\.\.\/\.\.\/dist\/previews\/isp\/btn-ref\.preview\.min\.js"/);
-  assert.match(catalog, /"iswc-catalogo-gen":\s*\{[^}]*"behavior":\s*"\.\.\/\.\.\/dist\/previews\/isp\/catalogo-gen\.preview\.min\.js"/);
-});
+// Los behaviors de isp/ (btn-ref, catalogo-gen) se fueron a la LIB `iswc-ui` (protocolo 17): sus
+// guardiánes (asignan controller, el catalog apunta a su bundle) viven alli.
 
-test('iswc-speed-dial behavior garantiza #logTable o no querySelector-on-null', () => {
-  const src = read('src/components/actions/utils/speed-dial.preview.ts');
-  assert.match(src, /logTable/);
-  assert.match(src, /if\s*\(!logBody\)|!logBody\)\s*return/);
-});
+// El behavior del speed-dial se fue con el dominio actions/ a la LIB `iswc-ui` (protocolo 17):
+// su guardián vive alli.
 
 export default lista();

@@ -4,7 +4,6 @@
  */
 import assert from 'node:assert/strict';
 import { inferLanguage, resolveLanguage, softFormat, softFormatMode } from '../../src/core/code.ts';
-import { formatCode } from '../../src/components/code/utils/code-format.ts';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
 
 const { test, lista } = coleccionPruebas({ categoria: 'what' });
@@ -43,10 +42,7 @@ test('code-infer-lang: alias curl resuelve al lenguaje shell', () => {
   assert.equal(resolveLanguage('bash')?.id, 'shell');
 });
 
-test('code-infer-lang: formatCode no reescribe un cURL', () => {
-  const curl = 'curl -X PUT \'https://x/api\' \\\n  -d \'{"a":1}\'';
-  assert.equal(formatCode(curl, 'curl'), curl);
-  assert.equal(formatCode(curl, 'shell'), curl);
-});
+// `formatCode` vivía en `src/components/code/utils/` (dominio `code`): se fue con su dominio a la
+// LIB `iswc-ui`. Aquí queda el motor del núcleo (`src/core/code.ts`).
 
 export default lista();

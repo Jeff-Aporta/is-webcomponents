@@ -125,6 +125,11 @@ const pages = [
 ];
 
 for (const [rel, data] of pages) {
+  // Los componentes que publica un PLUGIN (otra LIB) no tienen su ficha en el kit: no se crean ni se copian.
+  if (tagsDePlugin.has(data.tag)) {
+    console.log('page', rel, '(plugin: no está en el kit)');
+    continue;
+  }
   const file = join(comp, rel);
   writeFileSync(file, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
   const dist = join(root, 'dist', 'previews', rel);

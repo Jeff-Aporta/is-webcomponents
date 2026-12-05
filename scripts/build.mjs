@@ -31,6 +31,10 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = dirname(here);
 const dist = join(root, 'dist', 'cdn');
 const compRoot = join(root, 'src', 'components');
+const coreRoot = join(root, 'src', 'core');
+// Los módulos del shell doc (boot, host, galería y demo compartida) viven en `src/previews/doc-demo/`: los publica
+// el kit en `dist/cdn/preview/` porque el alias del loader (`iswc-doc-demo-boot`) los resuelve en su CDN.
+const previewRoot = join(root, 'src', 'previews', 'doc-demo');
 // Staging de SCSS→CSS: `deno task build:scss` compila cada `src/**/*.scss`
 // a `.tmp-scss/src/<mismo-path>.css` y BORRA los `.css` previos en `src/`.
 // Aqui leemos SIEMPRE del staging: si build-scss no se ha corrido, `access`
@@ -249,7 +253,6 @@ for (const t of ['actions/button', 'layout/dialog', 'data/ag-grid', 'diagrams/fl
 //             lo trae por vendor y necesita los decoradores expresados y los tipos.
 // Regla corta: `.mjs` lo que se ejecuta, `.ts` lo que se extiende.
 {
-  const coreRoot = join(root, 'src', 'core');
   const outCore = join(dist, 'core');
   await mkdir(outCore, { recursive: true });
   for (const f of await readdir(coreRoot)) {
@@ -347,8 +350,11 @@ await copyFile(palettesOut, join(dist, 'palettes.min.css'));
 {
   const previewDist = join(dist, 'preview');
   await mkdir(previewDist, { recursive: true });
-  const bootIn = join(compRoot, 'layout', 'utils', 'doc-demo-boot.ts');
-  const hostIn = join(compRoot, 'layout', 'utils', 'doc-demo-host.ts');
+  // Los módulos del shell doc (boot, host, galería y demo compartida) son INFRA del núcleo: los publica el kit
+  // (`dist/cdn/preview/`) porque el alias `iswc-doc-demo-boot` del loader los resuelve en su CDN. Viven en
+  // `src/previews/doc-demo/` desde que el dominio `layout/` salió a la LIB `iswc-ui` (protocolo 17).
+  const bootIn = join(previewRoot, 'doc-demo-boot.ts');
+  const hostIn = join(previewRoot, 'doc-demo-host.ts');
   const bootOut = join(previewDist, 'doc-demo-boot.min.mjs');
   const hostOut = join(previewDist, 'doc-demo-host.min.mjs');
   const shellOut = join(previewDist, 'doc-shell.min.css');
@@ -368,7 +374,7 @@ await copyFile(palettesOut, join(dist, 'palettes.min.css'));
     banner: docsBanner([`md: ${GH_RAW}/src/components/layout/doc-demo.md`]),
   });
   await bundleMinJs({
-    entry: join(compRoot, 'layout', 'utils', 'doc-demo-galeria.ts'),
+    entry: join(previewRoot, 'doc-demo-galeria.ts'),
     outfile: join(previewDist, 'doc-demo-galeria.min.mjs'),
     format: 'esm',
     target: 'es2022',
@@ -377,7 +383,7 @@ await copyFile(palettesOut, join(dist, 'palettes.min.css'));
   });
   // Entrada única de la demo de una app: host + galería compartida + catálogo de la app.
   await bundleMinJs({
-    entry: join(compRoot, 'layout', 'utils', 'demo-compartida.ts'),
+    entry: join(previewRoot, 'demo-compartida.ts'),
     outfile: join(previewDist, 'demo-compartida.min.mjs'),
     format: 'esm',
     target: 'es2022',

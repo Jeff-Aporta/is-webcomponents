@@ -1,11 +1,13 @@
 // @contexto INDICE.md · tests/exhaustivo/README.md
 /**
- * types-strong-wt0052.test.ts — verificación estructural de los 5 archivos
- * tipados por WT-0052 (Tanda 5).
+ * types-strong-wt0052.test.ts — verificación estructural de los archivos
+ * tipados por WT-0052 (Tanda 5) que siguen en el núcleo.
  *
- * Scope: row-adapter-base, row-adapter-drag (tree-view), md-editor, popover,
- * format (helpers). Estos archivos pasaron de 337 errores strict audit a 0
- * tras la migración a tipos explícitos.
+ * Scope: md-editor, popover, format (helpers). Estos archivos pasaron de 337
+ * errores strict audit a 0 tras la migración a tipos explícitos.
+ *
+ * row-adapter-base y row-adapter-drag (tree-view) se fueron con el dominio
+ * `isp` a la LIB `iswc-ui`: allí los vigila su guardián.
  *
  * Estrategia: análisis estático (regex sobre el código fuente). No levanta
  * DOM porque las dependencias (ElementBase, iswc-floating, iswc-dialog) requieren
@@ -29,9 +31,6 @@ const { test, lista } = coleccionPruebas({ categoria: 'what' });
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..');
 
-// F9a: row-adapter-base y row-adapter-drag viven juntos en utils/tree-view-rows.ts (TRADrag extiende TRABase).
-const ROW_ADAPTER_BASE = join(ROOT, 'src', 'components', 'isp', 'utils', 'tree-view-rows.ts');
-const ROW_ADAPTER_DRAG = ROW_ADAPTER_BASE;
 const MD_EDITOR         = join(ROOT, 'src', 'components', 'helpers', 'md-editor.ts');
 const POPOVER           = join(ROOT, 'src', 'components', 'helpers', 'popover.ts');
 const FORMAT            = join(ROOT, 'src', 'components', 'helpers', 'format.ts');
@@ -77,87 +76,6 @@ function cuerpoSchema(ruta: string, nombre: string): string {
   const fin = s.indexOf(`type ${nombre}`, i);
   return s.slice(i, fin > i ? fin : undefined);
 }
-
-// ── row-adapter-base.ts ───────────────────────────────────────────────────
-
-test('WT-0052 / row-adapter-base: archivo existe y declara TRABase', () => {
-  assert.ok(existsSync(ROW_ADAPTER_BASE), `${ROW_ADAPTER_BASE} debe existir`);
-  const src = readFileSync(ROW_ADAPTER_BASE, 'utf8');
-  assert.match(src, /class\s+TRABase\b/, 'debe declarar la clase TRABase');
-  assert.match(src, /export\s+class\s+TRABase\b/, 'TRABase debe estar exportada');
-});
-
-test('WT-0052 / row-adapter-base: usa tipos compartidos de tree-view-types.schemas', () => {
-  const src = readFileSync(ROW_ADAPTER_BASE, 'utf8');
-  for (const t of ['RowConfig', 'TNode', 'TreeActionEntry']) {
-    tipoDeSchemas(ROW_ADAPTER_BASE, t);
-    // Además de importarlo, lo usa en firmas (más de una aparición).
-    assert.ok(src.split(new RegExp(`\\b${t}\\b`)).length > 2, `usa ${t} en el código`);
-  }
-});
-
-test('WT-0052 / row-adapter-base: declara el contrato TreeAdapterLike', () => {
-  tipoDeSchemas(ROW_ADAPTER_BASE, 'TreeAdapterLike');
-  const cuerpo = cuerpoSchema(ROW_ADAPTER_BASE, 'TreeAdapterLike');
-  assert.match(cuerpo, /\bdisabled:\s*z\.boolean\(\)/, 'TreeAdapterLike expone disabled: boolean');
-  assert.match(cuerpo, /\bisProtected:\s*z\.boolean\(\)/, 'TreeAdapterLike expone isProtected: boolean');
-  assert.match(cuerpo, /\bcanMutate:\s*z\.boolean\(\)/, 'TreeAdapterLike expone canMutate: boolean');
-});
-
-test('WT-0052 / row-adapter-base: treeAdapter es TreeAdapterLike', () => {
-  const src = readFileSync(ROW_ADAPTER_BASE, 'utf8');
-  assert.match(src, /\btreeAdapter:\s*TreeAdapterLike\b/, 'treeAdapter: TreeAdapterLike');
-});
-
-test('WT-0052 / row-adapter-base: narrowing instanceof HTMLDetailsElement', () => {
-  const src = readFileSync(ROW_ADAPTER_BASE, 'utf8');
-  assert.match(src, /instanceof\s+HTMLDetailsElement/, 'getVisibleSummaries usa instanceof HTMLDetailsElement');
-});
-
-test('WT-0052 / row-adapter-base: NO usa `any` en firmas', () => {
-  const src = readFileSync(ROW_ADAPTER_BASE, 'utf8');
-  // Cuenta firmas con `: any` o `as any` o `any[]`. Aceptamos hasta 2 ocurrencias
-  // (la convención permite `any` con justificación explícita).
-  const matches = src.match(/:\s*any\b|\bas\s+any\b|<any>/g) ?? [];
-  assert.ok(matches.length <= 2, `esperado ≤2 usos de any, encontró ${matches.length}`);
-});
-
-// ── row-adapter-drag.ts ───────────────────────────────────────────────────
-
-test('WT-0052 / row-adapter-drag: archivo existe y declara TRADrag', () => {
-  assert.ok(existsSync(ROW_ADAPTER_DRAG), `${ROW_ADAPTER_DRAG} debe existir`);
-  const src = readFileSync(ROW_ADAPTER_DRAG, 'utf8');
-  assert.match(src, /class\s+TRADrag\b/, 'debe declarar la clase TRADrag');
-  assert.match(src, /extends\s+TRABase\b/, 'TRADrag debe extender TRABase');
-  assert.match(src, /export\s+class\s+TRADrag\b/, 'TRADrag debe estar exportada');
-});
-
-test('WT-0052 / row-adapter-drag: handlers tipados como DragEvent', () => {
-  const src = readFileSync(ROW_ADAPTER_DRAG, 'utf8');
-  assert.match(src, /\bon(dragstart|dragend|summarydragenter|summarydragover|summarydragleave|drop)\s*\(\s*e:\s*DragEvent\b/, 'handlers firmados DragEvent');
-});
-
-test('WT-0052 / row-adapter-drag: usa instanceof Element / HTMLElement', () => {
-  const src = readFileSync(ROW_ADAPTER_DRAG, 'utf8');
-  assert.match(src, /instanceof\s+Element/, 'usa instanceof Element');
-  assert.match(src, /instanceof\s+HTMLElement/, 'usa instanceof HTMLElement');
-  assert.match(src, /instanceof\s+Node/, 'usa instanceof Node');
-});
-
-test('WT-0052 / row-adapter-drag: tipo DragOverPosition', () => {
-  tipoDeSchemas(ROW_ADAPTER_DRAG, 'DragOverPosition');
-  assert.match(
-    cuerpoSchema(ROW_ADAPTER_DRAG, 'DragOverPosition'),
-    /z\.union\(\[\s*z\.literal\(['"]before['"]\)\s*,\s*z\.literal\(['"]after['"]\)\s*,\s*z\.literal\(['"]into['"]\)\s*\]\)/,
-    'DragOverPosition union before | after | into',
-  );
-});
-
-test('WT-0052 / row-adapter-drag: NO usa `any` en firmas', () => {
-  const src = readFileSync(ROW_ADAPTER_DRAG, 'utf8');
-  const matches = src.match(/:\s*any\b|\bas\s+any\b|<any>/g) ?? [];
-  assert.ok(matches.length <= 2, `esperado ≤2 usos de any, encontró ${matches.length}`);
-});
 
 // ── md-editor.ts ──────────────────────────────────────────────────────────
 
@@ -321,12 +239,11 @@ test('WT-0052 / format: NO usa `any` en firmas', () => {
 
 // ── Verificación cruzada ──────────────────────────────────────────────────
 
-test('WT-0052 / total: los 5 archivos tienen clases y usan tipos explícitos', () => {
-  for (const f of [ROW_ADAPTER_BASE, ROW_ADAPTER_DRAG, MD_EDITOR, POPOVER, FORMAT]) {
+test('WT-0052 / total: los 3 archivos tienen clases y usan tipos explícitos', () => {
+  for (const f of [MD_EDITOR, POPOVER, FORMAT]) {
     const src = readFileSync(f, 'utf8');
     assert.ok(/class\s+\w+/.test(src), `${f} debe contener una clase`);
-    // Algunos archivos exportan sus clases (row-adapter-base/drag), otros sólo
-    // registran el custom element vía defineElement (md-editor/popover/format).
+    // Estos archivos registran el custom element vía defineElement / define.
     const exportsClass = /export\s+(class|interface|type)\s+\w+/.test(src);
     const registersElement = /(?:defineElement|\bdefine)\s*\(/.test(src);
     assert.ok(exportsClass || registersElement, `${f} debe exportar una clase o registrar un custom element`);

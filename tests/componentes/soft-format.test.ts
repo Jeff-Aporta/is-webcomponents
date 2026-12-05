@@ -88,10 +88,10 @@ test('soft-format: el highlighter vigila el DOM: nada se queda sin colorear', ()
 });
 
 test('soft-format: las salidas vivas del docs son pre.code o iswc-code (paint → editor)', () => {
+  // `forms/rte.json` y `forms/doc-editor.json` se fueron con su dominio a la LIB `iswc-ui`:
+  // allí los vigila su guardián. En el núcleo queda la página de theming.
   const casos = [
     ['src/pages/theming.json', 'cssOut', 'css'],
-    ['src/components/forms/rte.json', 'outHTML', 'html'],
-    ['src/components/forms/doc-editor.json', 'out', 'javascript'],
   ];
   for (const [archivo, id, lang] of casos) {
     const raw = readFileSync(join(root, archivo), 'utf8');
@@ -107,12 +107,7 @@ test('soft-format: las salidas vivas del docs son pre.code o iswc-code (paint �
   }
 });
 
-test('soft-format: el panel CDN no embebe prompt LLM como MD editor', () => {
-  const src = readFileSync(join(root, 'src/components/feedback/cdn-snippet.ts'), 'utf8');
-  // Skill simple: lista + ojo. Sin iswc-md-editor de prompt.
-  assert.match(src, /data-slot="skills"/);
-  assert.doesNotMatch(src, /data-slot="llm-prompt"/);
-  assert.doesNotMatch(src, /iswc-md-editor/);
-});
+// El panel CDN (`iswc-cdn-snippet`) se fue con el dominio `feedback` a la LIB `iswc-ui`: su guarda
+// (sin prompt LLM embebido) viaja con el componente.
 
 export default lista();

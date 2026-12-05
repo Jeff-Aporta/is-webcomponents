@@ -93,14 +93,15 @@ const RESOLUCIONES: Record<string, string> = {
   'core/loader': 'core/loader.min.mjs',
   'core/loader.min.mjs': 'core/loader.min.mjs',
   'core/app-init': 'core/app-init.min.mjs',
-  'actions/button': 'actions/button.min.mjs',
-  'actions/button.min.mjs': 'actions/button.min.mjs',
-  'actions/button.min.css': 'actions/button.min.css',
+  // (El dominio `actions` se fue a la LIB `iswc-ui`: en el nucleo se empaqueta el icono.)
+  'media/icon': 'media/icon.min.mjs',
+  'media/icon.min.mjs': 'media/icon.min.mjs',
+  'media/icon.min.css': 'media/icon.min.css',
   'lib/zod': 'lib/zod.min.mjs',
   'is-base.css': 'is-base.min.css',
   'palettes.css': 'palettes.min.css',
   'deps.json': 'deps.json',
-  'deps/actions.json': 'deps/actions.json',
+  'deps/media.json': 'deps/media.json',
   'importmap.json': 'importmap.json',
 };
 
@@ -114,7 +115,7 @@ for (const s of subpaths) {
 }
 try { const m = await import('@jeff-aporta/iswc-base/loader'); out.importLoader = 'ok: ' + Object.keys(m).join(','); }
 catch (e) { out.importLoader = 'lanza: ' + String(e && e.message || e).slice(0, 200); }
-try { await import('@jeff-aporta/iswc-base/actions/button'); out.importButton = 'ok'; }
+try { await import('@jeff-aporta/iswc-base/media/icon'); out.importButton = 'ok'; }
 catch (e) { out.importButton = 'lanza: ' + String(e && e.message || e).slice(0, 200); }
 console.log(JSON.stringify(out));
 `;
@@ -153,7 +154,7 @@ prueba({
       ctx.expect(`resuelve ${sub}`, visto.toLowerCase() === decodeURIComponent(base + archivo).toLowerCase(), `${visto} ≠ …/dist/cdn/${archivo}`);
     }
     ctx.diag(`import('…/loader'): ${res.importLoader}`);
-    ctx.diag(`import('…/actions/button'): ${res.importButton}`);
+    ctx.diag(`import('…/media/icon'): ${res.importButton}`);
     ctx.expect('import() del loader evalúa sin DOM', res.importLoader.startsWith('ok'), res.importLoader);
   },
 });

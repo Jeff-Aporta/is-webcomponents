@@ -14,7 +14,7 @@
 //
 // Uso:  node tests/theme-contract.test.ts
 
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -25,12 +25,29 @@ const html = await readFile(join(root, 'index.html'), 'utf8');
 const isBase = await readFile(join(root, 'src', 'styles', 'is-base.scss'), 'utf8');
 const palettes = await readFile(join(root, 'src', 'styles', 'palettes.scss'), 'utf8');
 const styles = `${isBase}\n${palettes}`;
-const component = await readFile(join(root, 'src', 'components', 'actions', 'button.ts'), 'utf8');
-// El chrome de la galería (iframe del preview, #themeToggle, #fullscreenBtn) ya no
-// va escrito en index.html: index monta <iswc-doc-demo> y ese componente lo pinta
-// desde su plantilla (src/components/layout/doc-demo.ts). El shell = ambos.
-const docDemo = await readFile(join(root, 'src', 'components', 'layout', 'doc-demo.ts'), 'utf8');
-const shell = `${html}\n${docDemo}`;
+// Los dominios de interfaz (actions, code, feedback, forms, isp, layout, navigation, overlays)
+// se fueron a la LIB `iswc-ui`: en el núcleo quedan helpers/, media/ y preview/. El contrato de
+// tema se comprueba sobre lo que QUEDA: todas las fuentes de componente del núcleo.
+const categorias = await readdir(join(root, 'src', 'components'), { withFileTypes: true });
+const fuentesNucleo: string[] = [];
+for (const d of categorias) {
+  if (!d.isDirectory()) continue;
+  for (const f of await readdir(join(root, 'src', 'components', d.name))) {
+    if (f.endsWith('.ts')) fuentesNucleo.push(join('src', 'components', d.name, f));
+  }
+}
+const component = (await Promise.all(
+  fuentesNucleo.map((f) => readFile(join(root, f), 'utf8')),
+)).join('\n');
+/** El código sin comentarios: un `<svg>` que se MENCIONA en un comentario no es un svg inline. */
+const sinComentarios = (texto: string): string => texto
+  .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '))
+  .replace(/(^|[^:"'`\\])\/\/[^\n]*/g, (_m, previo: string) => previo);
+// El chrome de la galería (iframe del preview, #themeToggle, #fullscreenBtn) lo pinta
+// <iswc-doc-demo>, que ya no vive en el núcleo (se fue a la LIB iswc-ui). En el núcleo queda
+// la galería (src/app/app.ts), que es la que cablea ese chrome. El shell = ambos.
+const appTs = await readFile(join(root, 'src', 'app', 'app.ts'), 'utf8');
+const shell = `${html}\n${appTs}`;
 
 const failures = [];
 const check = (cond, msg) => { if (!cond) failures.push(msg); };
@@ -56,8 +73,12 @@ check(html.includes('data-palette="delfin"'), 'missing root palette delfin on <h
 check(/\[data-theme="light"\]\[data-panda\]/.test(palettes) && /\[data-theme="dark"\]\[data-panda\]/.test(palettes), 'palettes.scss: data-panda invierte el fondo de página');
 check(/\[data-theme="light"\]\[data-panda\]/.test(isBase), 'is-base.scss: data-panda invierte el fondo de página neutro');
 
-check(!/<(?:svg|symbol|use)\b/i.test(html), 'index.html contiene <svg>/<use>/<symbol> inline');
-check(!/<(?:svg|symbol|use)\b/i.test(component), 'components/actions/button.ts contiene <svg>/<use>/<symbol> inline');
+// Una etiqueta inline es `<svg …>`, `<use …>` o `<symbol …>`: el cierre de etiqueta distingue
+// el markup de un tipo (`Record<symbol, unknown>`) o de una cadena que lo mentions.
+const SVG_INLINE = /<(?:svg|symbol|use)(?=[\s/>])/i;
+const codigoNucleo = sinComentarios(component);
+check(!SVG_INLINE.test(html), 'index.html contiene <svg>/<use>/<symbol> inline');
+check(!SVG_INLINE.test(codigoNucleo), 'los componentes del núcleo contienen <svg>/<use>/<symbol> inline');
 
 check(!/--pg-/.test(styles), 'tokens legacy --pg- encontrados');
 check(styles.includes('--iswc-bg:'), 'missing --iswc-bg: token');
@@ -94,17 +115,16 @@ check(!/\bsize\s*=|["']size["']|pgSize|small\s*\|\s*medium\s*\|\s*large/.test(`$
 check(!/\b(?:height|padding(?:-inline)?|gap):\s*\d+(?:\.\d+)?px/.test(component), 'componente usa px en geometry (deberia ser em)');
 
 check(/<iswc-doc-demo[\s>]/.test(html), 'index.html debe montar <iswc-doc-demo> (el chrome de la galería)');
-check(/<iframe\b[^>]*id="previewFrame"/.test(shell), '<iframe id="previewFrame"> del preview no encontrado en el shell');
-check(/id="themeToggle"/.test(shell), '#themeToggle no encontrado');
-check(/id="fullscreenBtn"/.test(shell), '#fullscreenBtn no encontrado');
-check(/<iswc-theme-toggle\b[^>]*id="themeToggle"/.test(shell), '#themeToggle debe ser <iswc-theme-toggle>');
-check(!/<(?:svg|symbol|use)\b/i.test(docDemo), 'doc-demo.ts (chrome) contiene <svg>/<use>/<symbol> inline');
+// El markup del chrome (#previewFrame, #themeToggle, #fullscreenBtn) lo pinta el
+// <iswc-doc-demo> de la LIB iswc-ui: en el núcleo solo queda la galería que lo cablea.
+for (const id of ['previewFrame', 'themeToggle', 'fullscreenBtn']) {
+  check(appTs.includes(`'${id}'`), `la galería no cablea #${id} (el chrome lo pinta el doc-demo de la LIB)`);
+}
 
 const WA_RE = /webawesome|Web Awesome|\bwa-[a-z]/i;
-check(!WA_RE.test(shell), 'el shell (index.html + doc-demo) contiene Web Awesome');
+check(!WA_RE.test(shell), 'el shell (index.html + app.ts) contiene Web Awesome');
 
 // Verifica todos los previews contra Web Awesome.
-import { readdir } from 'node:fs/promises';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
 
 const { test, lista } = coleccionPruebas({ categoria: 'how' });

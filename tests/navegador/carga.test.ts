@@ -8,7 +8,8 @@
  *   - `core/loader.min.mjs` ≤ 8 KB brotli (núcleo del loader, D7).
  *   - Tamaño medio por `<cat>/<tag>.min.mjs`: ≤ 6 KB brotli (lo que viaja), y sin comprimir ≤ lo medido + 10 %
  *     (F7b, 5-nov-2026: 7 145 B de media; el objetivo de 6 KB sin comprimir NO se cumple y queda como pendiente en
- *     specs/plan-carga-modular.md §8). `actions/button.min.mjs` ≤ 2 KB sin comprimir.
+ *     specs/plan-carga-modular.md §8). `media/icon.min.mjs` ≤ 2 KB sin comprimir.
+ * (El boton y el input se fueron con su dominio a la LIB `iswc-ui`: en el nucleo el modulo de tag mas usado es el icono.)
  *   - Unión del cierre de los módulos «base de componentes» del core (molde, attrs, props, reactivo, form-control,
  *     localize, position, dom) ≤ 14 500 B brotli (F8, D5).
  *   - Lote shell (los 17 tags de `SHELL_CRITICO` de `gobernanza/deps-json`) por el loader, origen mutable, servidor
@@ -52,10 +53,11 @@ const MAX_BUTTON = 2 * 1024;
 const MAX_BASE_BR = 14_500;
 const BASE_COMPONENTES = ['iswc-element', 'attrs', 'props-element', 'iswc-reactive', 'plantilla', 'iswc-form-control', 'localize', 'position', 'dom'];
 /**
- * Criterio de cierre de F8: lo que baja un `<iswc-button>` o un `<iswc-input>` (su cierre estático en `deps/<cat>.json`)
- * no pesa más que antes de F8 (medido en a5285b4c: button 9 108 B br, input 14 971 B br).
+ * Criterio de cierre de F8: lo que baja un componente (su cierre estático en `deps/<cat>.json`) no pesa más
+ * que antes de F8. Medición de referencia: button 9 108 B br e input 14 971 B br (a5285b4c, ya en la LIB
+ * `iswc-ui`); en el nucleo, el icono 8 491 B br.
  */
-const MAX_CIERRE_BR: Record<string, number> = { 'iswc-button': 9_108, 'iswc-input': 14_971 };
+const MAX_CIERRE_BR: Record<string, number> = { 'iswc-icon': 8_491 };
 const MAX_RAFAGAS_LOTE = 2;
 const LATENCIA_LOTE_MS = 120;
 const MAX_GALERIA_MS = 1_500;
@@ -95,17 +97,17 @@ test('navegador/carga: loader núcleo ≤ 8 KB brotli', () => {
 test('navegador/carga: tamaño medio por tag ≤ 6 KB brotli (y sin comprimir ≤ medido + 10 %); button ≤ 2 KB', () => {
   if (!hayDist()) return;
   const mods = modulosDeTag();
-  assert.ok(mods.length > 100, `solo ${mods.length} módulos de tag en dist/cdn`);
+  assert.ok(mods.length > 15, `solo ${mods.length} módulos de tag en dist/cdn`);
   const crudo = Math.round(mods.reduce((s, r) => s + statSync(r).size, 0) / mods.length);
   const comprimido = Math.round(mods.reduce((s, r) => s + br(r), 0) / mods.length);
-  const boton = statSync(join(DIST, 'actions', 'button.min.mjs')).size;
-  console.log(`  ${mods.length} módulos de tag: media ${comprimido} B brotli (tope ${MAX_MEDIO_TAG_BR}) · ${crudo} B sin comprimir (tope ${MAX_MEDIO_TAG}) · button ${boton} B (tope ${MAX_BUTTON})`);
+  const boton = statSync(join(DIST, 'media', 'icon.min.mjs')).size;
+  console.log(`  ${mods.length} módulos de tag: media ${comprimido} B brotli (tope ${MAX_MEDIO_TAG_BR}) · ${crudo} B sin comprimir (tope ${MAX_MEDIO_TAG}) · icon ${boton} B (tope ${MAX_BUTTON})`);
   assert.ok(comprimido <= MAX_MEDIO_TAG_BR, `media por tag: ${comprimido} B brotli > ${MAX_MEDIO_TAG_BR}`);
   assert.ok(crudo <= MAX_MEDIO_TAG, `media por tag: ${crudo} B sin comprimir > ${MAX_MEDIO_TAG}`);
-  assert.ok(boton <= MAX_BUTTON, `actions/button.min.mjs: ${boton} B > ${MAX_BUTTON}`);
+  assert.ok(boton <= MAX_BUTTON, `media/icon.min.mjs: ${boton} B > ${MAX_BUTTON}`);
 });
 
-test('navegador/carga: cierres de button e input ≤ lo que pesaban antes de F8', () => {
+test('navegador/carga: el cierre de un componente ≤ lo que pesaba antes de F8', () => {
   if (!hayDist()) return;
   const indice = JSON.parse(readFileSync(join(DIST, 'deps.json'), 'utf8')) as { categorias: Record<string, string> };
   for (const [tag, tope] of Object.entries(MAX_CIERRE_BR)) {

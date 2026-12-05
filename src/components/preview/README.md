@@ -7,9 +7,6 @@ Galeria: los componentes que la propia galeria usa para mostrar los demas.
 <!-- generado:componentes -->
 | Tag | Título | Documento |
 |---|---|---|
-| `iswc-preview-component` | Preview Component | [preview-component.md](preview-component.md) |
-| `iswc-doc-demo` | Doc Demo | [doc-demo.md](doc-demo.md) |
-| `iswc-preview-controls` | Preview Controls | [preview-controls.md](preview-controls.md) |
 | `iswc-playground` | Playground | [playground.md](playground.md) |
 | `iswc-slots-pg` | Slots Playground | [slots-pg.md](slots-pg.md) |
 | `iswc-examples-carousel` | Examples Carousel | [examples-carousel.md](examples-carousel.md) |

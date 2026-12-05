@@ -76,12 +76,18 @@ test('gobernanza/nombre-estilo-diagrama: N2 la skill dice el nombre canónico y 
 });
 
 test('gobernanza/nombre-estilo-diagrama: N3 el visor del kit pide el estilo canónico', () => {
-  const visor = readFileSync(join(RAIZ, 'src', 'components', 'layout', 'server-api-docs.ts'), 'utf8');
+  // El visor del kit (`server-api-docs`) se fue a la LIB iswc-ui. En el núcleo queda el
+  // renderizador de labs (los editables del kit), que también pide el estilo por su nombre
+  // canónico: ese es el punto del núcleo que este guardián sigue vigilando.
+  const visor = readFileSync(join(RAIZ, 'src', 'vendor-distributions', 'client', 'tools', 'render-lab.ts'), 'utf8');
   assert.ok(
-    visor.includes(`diagram-style="${CANONICO}"`),
+    new RegExp(`['"]diagram-style['"]\\s*:\\s*['"]${CANONICO}['"]`).test(visor),
     `el visor pide diagram-style="${CANONICO}"`,
   );
-  assert.ok(!visor.includes(`diagram-style="${VIEJO}"`), 'el visor no pide el nombre viejo');
+  assert.ok(
+    !new RegExp(`['"]diagram-style['"]\\s*:\\s*['"]${VIEJO}`).test(visor),
+    'el visor no pide el nombre viejo',
+  );
 });
 
 test('gobernanza/nombre-estilo-diagrama: los ficheros de tema del plugin son los cinco canónicos', () => {

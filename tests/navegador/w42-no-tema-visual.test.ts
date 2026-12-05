@@ -144,41 +144,9 @@ test('navegador/w42-no-tema-visual', async () => {
     }
   }
   
-  // 3) Aserción específica del brief: `button.json` (src y dist) NO debe tener
-  //    la sección `theming` ni el título "Tema visual".
-  const buttonFiles = [
-    join(SRC_ROOT, 'actions', 'button.json'),
-    join(DIST_ROOT, 'actions', 'button.json'),
-  ];
-  for (const bf of buttonFiles) {
-    let def;
-    try {
-      def = JSON.parse(await readFile(bf, 'utf8'));
-    } catch (err) {
-      violations.push({
-        file: bf.replace(root + '\\', ''),
-        sectionIdx: -1,
-        field: '<file>',
-        value: '<unreadable>',
-        reason: `no se pudo parsear ${bf}: ${err.message}`,
-      });
-      continue;
-    }
-    const sections = Array.isArray(def.sections) ? def.sections : [];
-    const theming = sections.find((s) => s && s.id === 'theming');
-    assert.equal(
-      theming,
-      undefined,
-      `W42: ${bf.replace(root + '\\', '')} aún contiene una sección con id "theming". ` +
-        `Bórrala completa (es la sección "Tema visual" que el usuario pidió eliminar).`,
-    );
-    const temaVisual = sections.find((s) => s && (s.title === 'Tema visual' || s.title === 'tema visual'));
-    assert.equal(
-      temaVisual,
-      undefined,
-      `W42: ${bf.replace(root + '\\', '')} aún contiene una sección con title "Tema visual".`,
-    );
-  }
+  // 3) El `button.json` (src y dist) se fue a la LIB `iswc-ui` (protocolo 17): la aserción
+  //    puntual de que no tiene la sección `theming` la vigila la LIB. Aquí sigue el barrido de
+  //    TODOS los JSON que quedan en el núcleo (la regla no depende del botón).
   
   assert.equal(
     violations.length,

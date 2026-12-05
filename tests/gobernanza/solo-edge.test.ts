@@ -72,7 +72,10 @@ test('gobernanza/solo-edge: ningún script ni test versionado lanza Chrome; Play
     }
   }
   console.log(`  ${lanzamientos} lanzamientos de navegador revisados · ${fallos.length} fuera de la regla`);
-  assert.ok(lanzamientos > 100, `solo ${lanzamientos} lanzamientos encontrados: ¿cambió la forma de lanzar?`);
+  // El umbral se recalibra con lo que queda: los 86 tests de los dominios que se fueron a la LIB
+  // `iswc-ui` (protocolo 17) se llevaron consigo sus lanzamientos de navegador (144 -> 57).
+  // El umbral sigue sirviendo como aviso: si el numero se hunde, cambio la forma de lanzar.
+  assert.ok(lanzamientos > 45, `solo ${lanzamientos} lanzamientos encontrados: ¿cambió la forma de lanzar?`);
   assert.deepEqual(fallos, [], 'lanzamientos que no son Edge');
 });
 

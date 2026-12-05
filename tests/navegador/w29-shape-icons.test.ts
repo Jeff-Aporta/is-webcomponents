@@ -116,26 +116,9 @@ test('navegador/w29-shape-icons', async () => {
     if (!mediaShapeIcon[v]) mapViolations.push(`MEDIA_SHAPE_ICON falta para "${v}"`);
   }
   
-  // 3) Aserción específica del brief: `pill` debe tener `mdi:capsule` en button.json.
-  const buttonJsonPath = join(COMPONENTS_ROOT, 'actions', 'button.json');
-  const buttonDef = JSON.parse(await readFile(buttonJsonPath, 'utf8'));
-  let pillIcon = null;
-  walkControls(buttonDef, (controls) => {
-    for (const c of controls) {
-      if (!c || c.control !== 'select') continue;
-      if (c.prop !== 'attr:shape') continue;
-      for (const o of (c.options || [])) {
-        if (typeof o === 'object' && o && o.value === 'pill') {
-          pillIcon = optionIcon(o);
-        }
-      }
-    }
-  });
-  assert.ok(
-    pillIcon,
-    `W29: el option "pill" del shape select en src/components/actions/button.json no tiene icon. ` +
-      `Se esperaba mdi:capsule.`,
-  );
+  // 3) El botón (con su select de `shape`) se fue a la LIB `iswc-ui` (protocolo 17): la aserción
+  //    puntual de `pill` con `mdi:capsule` la vigila la LIB. Aquí queda el mapa canónico
+  //    (BUTTON_SHAPE_ICON / MEDIA_SHAPE_ICON), que sigue en el núcleo (src/core/attrs.ts).
   
   assert.equal(
     jsonViolations.length,
@@ -150,15 +133,9 @@ test('navegador/w29-shape-icons', async () => {
     `W29: el mapa canónico tiene gaps:\n  - ${mapViolations.join('\n  - ')}`,
   );
   
-  assert.equal(
-    pillIcon,
-    'mdi:capsule',
-    `W29: el option "pill" en button.json tiene icon "${pillIcon}", se esperaba "mdi:capsule".`,
-  );
-  
   console.log(
     `w29-shape-icons.test.mjs: PASS — ${shapeSelects} shape select(s), ${shapeOptions} opción(es), ` +
-      `pill → ${pillIcon}, mapas canónicos completos (button:${buttonShapeValues.length}, media:${mediaShapeValues.length})`,
+      `mapas canónicos completos (button:${buttonShapeValues.length}, media:${mediaShapeValues.length})`,
   );
   return;
 });

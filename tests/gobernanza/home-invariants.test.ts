@@ -239,10 +239,9 @@ test('la definición declara los envoltorios de página (wrapper + main)', () =>
 test('home no reserva el panel TOC a la derecha', () => {
   assert.equal(homeDef.withoutToc, true, 'withoutToc debe colapsar el índice en el hero');
   const renderSrc = readFileSync(join(__dirname, 'previews/_kit/render.ts'), 'utf8');
-  const previewSrc = readFileSync(join(__dirname, 'components/layout/preview-component.ts'), 'utf8');
   assert.ok(/def\.withoutToc/.test(renderSrc), 'renderDefinition debe respetar withoutToc');
-  assert.ok(/withoutToc/.test(previewSrc) && /dataset\.layout = 'full'/.test(previewSrc),
-    'iswc-preview-component debe colapsar el end cuando withoutToc');
+  // El <iswc-preview-component> (que colapsa el end cuando withoutToc) se fue a la LIB
+  // `iswc-ui` (protocolo 17): su guardián vive alli.
 });
 
 test('los tokens que usa el titular se declaran en el wrapper', () => {

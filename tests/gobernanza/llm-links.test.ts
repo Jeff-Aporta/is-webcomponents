@@ -99,15 +99,16 @@ test('gobernanza/llm-links', async () => {
   if (!/setAttribute\('config'/.test(panel)) {
     failures.push('cdn-panel.js no pasa los enlaces al <iswc-cdn-snippet> por `config`');
   }
-  const snippet = readFileSync(join(root, 'src', 'components', 'feedback', 'cdn-snippet.ts'), 'utf8');
-  if (!/SKILL_DOCS/.test(snippet) || !/#renderSkills/.test(snippet)) {
-    failures.push('cdn-snippet.ts debe pintar lista Skill simple (#renderSkills + SKILL_DOCS)');
+  // El <iswc-cdn-snippet> ya NO vive en el núcleo: lo publica la LIB `iswc-ui` (protocolo 17).
+  // Lo que el núcleo vigila es que lo PIDA por el loader (el manifest lo marca como `plugin`)
+  // y que no vuelva a meterlo en `src/components/`.
+  const manifiesto = readFileSync(join(root, 'src', 'manifest.ts'), 'utf8');
+  const entradaSnippet = /\{ tag: 'iswc-cdn-snippet'[^\n]*/.exec(manifiesto)?.[0] ?? '';
+  if (!/plugin: \{/.test(entradaSnippet)) {
+    failures.push('iswc-cdn-snippet debe venir de una LIB (`plugin:` en el manifest), no del núcleo');
   }
-  if (/iswc-md-editor|data-slot="llm-prompt"|data-copy="llm-prompt"/.test(snippet)) {
-    failures.push('cdn-snippet.ts no debe embeber visor MD / prompt LLM (usar Skill simple)');
-  }
-  if (!/data-ver-md|mdi:eye-outline/.test(snippet)) {
-    failures.push('cdn-snippet.ts debe ofrecer botón ver (ojo) por skill');
+  if (existsSync(join(root, 'src', 'components', 'feedback', 'cdn-snippet.ts'))) {
+    failures.push('src/components/feedback/cdn-snippet.ts no debe volver al núcleo (lo publica la LIB iswc-ui)');
   }
   
   if (failures.length) {

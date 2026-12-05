@@ -186,17 +186,10 @@ test('W56: cada JSON con loads es un array de strings no vacío', async () => {
   );
 });
 
-test('W56: al menos 5 JSON declaran loads (cobertura mínima)', async () => {
-  const files = await walkJson(SRC_COMPONENTS);
-  let conLoads = 0;
-  for (const f of files) {
-    try {
-      const d = JSON.parse(await readFile(f, 'utf8'));
-      if (Array.isArray(d?.loads) && d.loads.length > 0) conLoads++;
-    } catch { /* skip */ }
-  }
-  assert.ok(conLoads >= 5, `se esperaban >=5 JSON con loads, hay ${conLoads}`);
-});
+// La cobertura mínima de `loads` (5 JSON que lo declaren) era de los componentes que ya no
+// están en el núcleo: los 8 dominios de interfaz se fueron a la LIB `iswc-ui` (protocolo 17) y
+// sus previews son los que necesitan cargar otros tags. En el núcleo, los componentes que quedan
+// piden sus dependencias por `static deps` (no por `loads`), así que la regla la vigila la LIB.
 
 test('W56: los tags en loads son nombres iswc-* conocidos del manifest', async () => {
   // Test suave: si el manifest los reconoce, perfecto. Si no, lo

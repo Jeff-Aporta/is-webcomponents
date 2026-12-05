@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-04T10:14:55.011Z",
-  "count": 33,
+  "generatedAt": "2026-12-05T09:40:45.138Z",
+  "count": 35,
   "modules": [
     {
       "file": "animar.ts",
@@ -108,7 +108,7 @@
       "id": "code",
       "path": "src/core/code.ts",
       "summary": "Módulo compartido `code.ts`.",
-      "bytes": 23449,
+      "bytes": 23563,
       "exports": [
         "dedent",
         "unwrapHandHighlight",
@@ -161,6 +161,21 @@
         "applyRectCost",
         "blockRect",
         "applyForbiddenRegions"
+      ]
+    },
+    {
+      "file": "doc-demo-estado.ts",
+      "id": "doc-demo-estado",
+      "path": "src/core/doc-demo-estado.ts",
+      "summary": "Módulo compartido `doc-demo-estado.ts`.",
+      "bytes": 2106,
+      "exports": [
+        "b64urlEncode",
+        "b64urlDecode",
+        "leerEstado",
+        "codificarEstado",
+        "readPanelsCompactPref",
+        "writePanelsCompactPref"
       ]
     },
     {
@@ -228,7 +243,7 @@
       "id": "iswc-element",
       "path": "src/core/iswc-element.ts",
       "summary": "Módulo compartido `iswc-element.ts`.",
-      "bytes": 21484,
+      "bytes": 21812,
       "exports": [
         "soportaHojasAdoptadas",
         "textoHojasBase",
@@ -344,6 +359,16 @@
       "bytes": 10590,
       "exports": [
         "PathTurtle"
+      ]
+    },
+    {
+      "file": "pedir-tag.ts",
+      "id": "pedir-tag",
+      "path": "src/core/pedir-tag.ts",
+      "summary": "Módulo compartido `pedir-tag.ts`.",
+      "bytes": 1243,
+      "exports": [
+        "pedirTag"
       ]
     },
     {

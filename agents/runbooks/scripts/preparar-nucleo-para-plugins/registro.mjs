@@ -50,8 +50,13 @@ if (existsSync(rutaPublico)) {
 // El plugin que se está creando: sus tags (los de su plugin.json) tienen que estar en el registro.
 const pedido = [];
 if (args.plugin) {
-  const app = (args.repo ?? '').toLowerCase();
-  const entrada = plugins.find((p) => p.app === app || (args.repo ?? '').toLowerCase() === String(p.repo).split('/')[1].toLowerCase());
+  const repoPedido = (args.repo ?? '').toLowerCase();
+  // `--repo` admite el nombre completo (`Jeff-Aporta/iswc-ui`) o solo el del repo (`iswc-ui`).
+  const nombrePedido = repoPedido.includes('/') ? repoPedido.split('/')[1] : repoPedido;
+  const entrada = plugins.find((p) =>
+    p.app === repoPedido || p.app === nombrePedido ||
+    nombrePedido === String(p.repo).split('/')[1].toLowerCase()
+  );
   if (!entrada) falta.push(`${args.repo ?? args.plugin}: no está en scripts/plugins.json (añade app, repo, rama, prefijo, sha y tags)`);
   else {
     const manifiesto = join(args.plugin, 'dist', 'cdn', 'plugin.json');

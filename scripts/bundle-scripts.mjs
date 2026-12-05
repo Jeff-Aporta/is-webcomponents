@@ -148,7 +148,8 @@ for (const name of scripts) {
       bundle: true,
       minify: true,
       format: 'esm',
-      target: 'es2020',
+      // es2022: los scripts del chrome piden sus componentes al loader (top-level await) cuando viven en un plugin.
+      target: 'es2022',
       legalComments: 'none',
       sourcemap: false,
       treeShaking: true,

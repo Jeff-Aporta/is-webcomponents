@@ -64,6 +64,14 @@ export const EXCEPCIONES_ARCHIVO: [string, string][] = [
 
 /** Símbolos sueltos: los usan apps fuera del repo (grep en los consumidores y Avatar, 5-nov-2026) o una augmentation. */
 export const EXCEPCIONES_SIMBOLO: [string, string, string][] = [
+  // API pública que consume la LIB de interfaz (repo `iswc-ui`): el kit ya no la usa, pero la LIB
+  // la importa desde dist/cdn (protocolo 17: el núcleo NUNCA importa un plugin, al revés sí).
+  ['src/cdn/collect-iswc-tags.ts', 'collectCustomTags', 'API pública del catálogo de tags: la importa la LIB iswc-ui (el doc-demo de la galería)'],
+  ['src/core/code-highlight.ts', 'tokenClass', 'API pública del resaltador: la importa la LIB iswc-ui (su componente iswc-code)'],
+  ['src/core/code-highlight.ts', 'escapeHtml', 'API pública del resaltador: la importa la LIB iswc-ui (su componente iswc-code)'],
+  ['src/core/iswc-form-chrome.ts', 'IswcFormChrome', 'API pública del molde de los controles de form: la importa la LIB iswc-ui'],
+  ['src/core/position.ts', 'PLACEMENTS_AUTO', 'API pública del posicionador: la importa la LIB iswc-ui (dropdown y opciones)'],
+  ['src/core/position.ts', 'placementHaciaCentro', 'API pública del posicionador: la importa la LIB iswc-ui (select y combobox)'],
   ['src/components/diagrams/utils/diagram-studio.ts', 'bootDiagramStudio', 'lo importan labs/DER por dist/cdn/diagrams/diagram-studio'],
   ['src/components/isp/utils/tree-view-context.ts', 'TTreeAdapterContext', 'lo reabre schemas/tree-view-context.schemas.ts con declare module (campos de __publicField)'],
   // F8b: las piezas opt-in del nucleo son API publica para los que las usan.

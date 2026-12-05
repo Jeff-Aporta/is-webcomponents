@@ -56,8 +56,8 @@ function archivos(dir: string, out: string[] = []): string[] {
 
 test('gobernanza/build-unico: ningún script construye un componente del kit fuera de bundleKit (ni build-classic/build-lote)', () => {
   const tags = fuentesDeTag();
-  // El umbral baja con cada dominio que sale a una LIB (graficos, datos y medios).
-  assert.ok(tags.size > 130, `solo ${tags.size} fuentes de tag`);
+  // El umbral baja con cada dominio que sale a una LIB (graficos, datos, medios y la interfaz a iswc-ui).
+  assert.ok(tags.size > 15, `solo ${tags.size} fuentes de tag`);
   const fallos: string[] = [];
   let revisados = 0;
   for (const carpeta of CARPETAS) {

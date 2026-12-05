@@ -4,6 +4,7 @@
  * Extraído para evitar ciclos highlight-code ↔ code ↔ code-format.
  */
 import type { DiffLineKind, StatLineParts, FormatDiffCfg, CodeLangDef, LanguageSummary, CodeEditor } from './schemas/code.schemas.js';
+import { pedirTag } from './pedir-tag.js';
 
 /** Quita indentación común heredada del markup del preview. */
 export const dedent = (text: unknown): string => {
@@ -467,7 +468,8 @@ const isMountedEditor = (el: Element): boolean => el instanceof HTMLElement
 let editorImport: Promise<unknown> | null = null;
 const ensureEditorDefined = (): Promise<unknown> => {
   if (customElements.get('iswc-code')) return Promise.resolve();
-  editorImport ??= import('@jeff-aporta/iswc-base/components/code/code.js');
+  // `iswc-code` vive en la LIB iswc-ui (protocolo 17): el núcleo no importa plugins, lo pide al loader.
+  editorImport ??= pedirTag('iswc-code');
   return editorImport;
 };
 

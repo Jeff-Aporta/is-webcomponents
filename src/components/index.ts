@@ -23,45 +23,11 @@ const [cdnBase, devBase] = (() => {
 
 /** Catálogo: tag → devPath (sin .js). El path CDN es <name>.min.mjs con mismo nombre. */
 const CATALOG = {
-  // actions
-  'iswc-button':            'actions/button',
-  'iswc-button-group':      'actions/button-group',
-  'iswc-copy-button':       'actions/copy-button',
-  'iswc-check-icon-button': 'actions/check-icon-button',
-  'iswc-dropdown':          'actions/dropdown',
-  'iswc-dropdown-item':     'actions/dropdown-item',
-  'iswc-fab':               'actions/fab',
-  'iswc-context-menu':      'actions/context-menu',
-  'iswc-speed-dial':        'actions/speed-dial',
+  // Los dominios de interfaz (actions, code, feedback, forms, isp, layout, navigation, overlays) ya NO viven en el
+  // kit: los publica la LIB `iswc-ui` (protocolo 17). El kit los carga por el loader (el registro `plugins.json`
+  // dice de que repo y SHA salen), no por este barril.
   // media
   'iswc-icon':              'media/icon',
-  // feedback
-  'iswc-spinner':           'feedback/spinner',
-  'iswc-badge':             'feedback/badge',
-  'iswc-tag':               'feedback/tag',
-  'iswc-skeleton':          'feedback/skeleton',
-  'iswc-progress-bar':      'feedback/progress-bar',
-  'iswc-progress-ring':     'feedback/progress-ring',
-  'iswc-theme-toggle':      'feedback/theme-toggle',
-  'iswc-prefs-clear':       'feedback/prefs-clear',
-  'iswc-toast':             'feedback/toast',
-  'iswc-toast-item':        'feedback/toast-item',
-  'iswc-tooltip':           'feedback/tooltip',
-  'iswc-cdn-snippet':       'feedback/cdn-snippet',
-  'iswc-palette-selector':  'feedback/palette-selector',
-  'iswc-popconfirm':       'feedback/popconfirm',
-  // layout
-  'iswc-split-panel':       'layout/split-panel',
-  'iswc-main':              'layout/main',
-  'iswc-card':              'layout/card',
-  'iswc-callout':           'layout/callout',
-  'iswc-details':           'layout/details',
-  'iswc-dialog':            'layout/dialog',
-  'iswc-drawer':            'layout/drawer',
-  'iswc-divider':           'layout/divider',
-  'iswc-scrollspy':         'layout/scrollspy',
-  'iswc-dock':              'layout/dock',
-  'iswc-dock-item':         'layout/dock',
   // helpers
   'iswc-popover':           'helpers/popover',
   'iswc-relative-time':     'helpers/relative-time',
@@ -73,50 +39,6 @@ const CATALOG = {
   'iswc-mutation-observer': 'helpers/mutation-observer',
   'iswc-resize-observer':   'helpers/resize-observer',
   'iswc-observer':          'helpers/observer',
-  // forms
-  'iswc-option':            'forms/option',
-  'iswc-combobox':          'forms/combobox',
-  'iswc-checkbox':          'forms/checkbox',
-  'iswc-switch':            'forms/switch',
-  'iswc-radio':             'forms/radio',
-  'iswc-radio-group':       'forms/radio-group',
-  'iswc-input':             'forms/input',
-  'iswc-textarea':          'forms/textarea',
-  'iswc-slider':            'forms/slider',
-  'iswc-rating':            'forms/rating',
-  'iswc-select':            'forms/select',
-  'iswc-color-picker':      'forms/color-picker',
-  'iswc-file-input':        'forms/file-input',
-  'iswc-date-field':        'forms/date-field',
-  'iswc-date-input':        'forms/date-input',
-  'iswc-date-picker':       'forms/date-picker',
-  'iswc-date-range-input':  'forms/date-range-input',
-  'iswc-date-range-picker':'forms/date-range-picker',
-  'iswc-date-time-field':   'forms/date-time-field',
-  'iswc-date-time-input':   'forms/date-time-input',
-  'iswc-digital-clock':     'forms/digital-clock',
-  'iswc-month-calendar':    'forms/month-calendar',
-  'iswc-year-calendar':     'forms/year-calendar',
-  'iswc-pin-input':         'forms/pin-input',
-  'iswc-masked-input':      'forms/masked-input',
-  'iswc-mention':           'forms/mention',
-  'iswc-inline-edit':       'forms/inline-edit',
-  'iswc-duration-picker':   'forms/duration-picker',
-  'iswc-dropzone':          'forms/dropzone',
-  'iswc-full-calendar':     'forms/full-calendar',
-  'iswc-signature':         'forms/signature',
-  'iswc-rte':               'forms/rte',
-  'iswc-doc-editor':        'forms/doc-editor',
-  // code
-  'iswc-code':       'code/code',
-  // navigation
-  'iswc-breadcrumb':        'navigation/breadcrumb',
-  'iswc-tab-group':         'navigation/tab-group',
-  'iswc-scroller':          'navigation/scroller',
-  'iswc-carousel':          'navigation/carousel',
-  'iswc-tree':              'navigation/tree',
-  'iswc-stepper':           'navigation/stepper',
-  'iswc-mega-menu':         'navigation/mega-menu',
   // data
   'iswc-data-grid':         'data/data-grid',
   'iswc-gauge':             'data/gauge',
@@ -129,9 +51,6 @@ const CATALOG = {
   // Las graficas (charts/ y data-viz/) viven en la LIB iswc-diagrams (protocolo 17): el kit las carga
   // por el loader (el registro `plugins.json` dice de que repo y SHA salen), no por este barril.
   'iswc-lightbox':          'helpers/lightbox',
-  // overlays
-  'iswc-command-palette':   'overlays/command-palette',
-  'iswc-window':            'overlays/window',
 };
 
 async function load(tag: string, devPath: string) {

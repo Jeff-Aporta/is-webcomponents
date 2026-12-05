@@ -65,28 +65,36 @@ test('gobernanza/llm-contract', async () => {
     'robots-sitemap.test.ts',
     'helpers-homogeneity.test.ts',
     'preview-json-contract.test.ts',
-    'preview-controller.test.ts',
     'preview-paths.test.ts',
     'dist-cdn-layout.test.ts',
     'attr-enums.test.ts',
     'token-vocabulary.test.ts',
-    'button-events.test.ts',
-    'button-color-appearance.test.ts',
-    'em-scale-font-inherit.test.ts',
     'palette-and-snippet-contract.test.ts',
     'llm-contract.test.ts',
     'prefs-contract.test.ts',
-    'url-nav.test.ts',
     'format-bytes-autofit.test.ts',
     'ux-gallery-invariants.test.ts',
     'cdn-loader.test.ts',
     'load-plan.test.ts',
     'code-infer-lang.test.ts',
     'demo-equiv.test.ts',
-    'gallery-boot.test.ts',
-    'gallery-sources-meta.test.ts',
     'cdn-folders.test.ts',
     'specs-sdd.test.ts',
+  ];
+
+  /**
+   * Guardianes que vivían en el kit y se fueron a la LIB `iswc-ui` con los dominios de interfaz
+   * (protocolo 17): el kit ya no los tiene, así que NO se les exige estar en `tests/`. Los
+   * lleva la LIB (su propia gate los corre).
+   */
+  const GUARDIANES_EN_LIBS = [
+    'preview-controller.test.ts',
+    'button-events.test.ts',
+    'button-color-appearance.test.ts',
+    'em-scale-font-inherit.test.ts',
+    'url-nav.test.ts',
+    'gallery-boot.test.ts',
+    'gallery-sources-meta.test.ts',
   ];
   
   // Ubicación real de cada guardián: las pruebas volvieron de

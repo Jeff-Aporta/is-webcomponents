@@ -21,10 +21,7 @@ test('iswc-format-bytes declara autofit (unidad ≥ 1)', () => {
   assert.match(src, /OBSERVED.*autofit|autofit.*OBSERVED|'autofit'/s);
 });
 
-test('iswc-cdn-snippet no inventa pesos CDN en el panel', () => {
-  const src = readFileSync(join(root, 'src/components/feedback/cdn-snippet.ts'), 'utf8');
-  assert.doesNotMatch(src, /sizes\.json|totalCdnSize|cdn-sizes/);
-  assert.doesNotMatch(src, /data-slot="size-loader"/);
-});
+// El panel CDN (`iswc-cdn-snippet`) se fue con el dominio `feedback` a la LIB `iswc-ui`: su guarda
+// viaja con el componente. Aquí queda el de `iswc-format-bytes`, que sigue en el núcleo.
 
 export default lista();

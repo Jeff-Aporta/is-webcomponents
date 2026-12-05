@@ -91,7 +91,9 @@ function resumeIssues(err: import('zod').ZodError): string[] {
 
 test('W55: localiza y reporta todos los JSON de src/components', async () => {
   const files = await walk(SRC_COMPONENTS);
-  assert.ok(files.length >= 100, `se esperaban ≥100 JSON, hay ${files.length}`);
+  // El umbral baja con cada dominio que sale a una LIB: los 8 dominios de interfaz se fueron a
+  // `iswc-ui` (protocolo 17). En el nucleo quedan 23 JSON (helpers/, media/ y preview/).
+  assert.ok(files.length >= 15, `se esperaban ≥15 JSON, hay ${files.length}`);
 
   const reporte: Reporte = {
     total: files.length,
@@ -196,7 +198,7 @@ test('W55: al menos una JSON usa $schema: iswc-preview/v1', async () => {
       if (d?.$schema === 'iswc-preview/v1') count++;
     } catch { /* skip */ }
   }
-  assert.ok(count >= 100, `se esperaban ≥100 JSON con iswc-preview/v1, hay ${count}`);
+  assert.ok(count >= 15, `se esperaban ≥15 JSON con iswc-preview/v1, hay ${count}`);
 });
 
 test('W55: el theme JSON usa iswc-diagram-theme/v1 (excluido del validator)', async () => {

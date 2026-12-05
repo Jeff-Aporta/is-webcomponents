@@ -21,8 +21,6 @@ import type { HidratacionMd } from './schemas/md-hydrate.schemas.js';
 // Tipos del contrato — declarados aquí localmente (en lugar de re-exportarlos
 // desde md-editor-api.js, que sigue siendo JSDoc-only). El `.d.ts` paralelo
 // sigue siendo la documentación canónica del consumidor externo.
-import '@jeff-aporta/iswc-base/components/layout/dialog.js';
-import '@jeff-aporta/iswc-base/components/forms/switch.js';
 import type { IswcMdEditorDocument, IswcMdEditorApiConfig, IswcMdEditorActions, DialogElement, SwitchElement, CopyButtonElement, TextareaElement, EditorHistory } from "./schemas/md-editor.schemas.js";
 import css from 'iswc:css';
 import type { MdEditorEventos } from './schemas/md-editor.schemas.js';
@@ -234,7 +232,7 @@ import type { MdEditorEventos } from './schemas/md-editor.schemas.js';
     static override tag = 'iswc-md-editor';
     declare static events: MdEditorEventos;
     static override css = css;
-    static override deps = ['iswc-button', 'iswc-copy-button', 'iswc-icon'];
+    static override deps = ['iswc-button', 'iswc-copy-button', 'iswc-dialog', 'iswc-icon', 'iswc-switch'];
 
     static override observed = [...OBSERVED, 'preview-max-height'];
 

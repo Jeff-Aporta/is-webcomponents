@@ -32,17 +32,16 @@ test('build.mjs copia agents/skills/ → dist/cdn/skills', async () => {
   assert.match(build, /is-cdn-install/);
 });
 
-test('iswc-cdn-snippet pinta Skill simple (enlaces + ver), sin visor MD', async () => {
-  const src = await readFile(join(raiz, 'src/components/feedback/cdn-snippet.ts'), 'utf8');
-  assert.match(src, /SKILL_DOCS/);
-  assert.match(src, /#renderSkills|renderSkills/);
-  assert.match(src, /data-ver-md|mdi:eye-outline/);
+test('el panel de CDN pide la Skill simple al snippet (enlaces + ver), sin visor MD', async () => {
+  // El <iswc-cdn-snippet> ya no vive en el nucleo (lo publica la LIB `iswc-ui`, protocolo 17):
+  // aqui lo que se vigila es el PANEL del nucleo, que es quien lo pinta: le pasa los enlaces
+  // por `config` (la Skill simple) y no embebe un visor MD ni un prompt LLM.
+  const src = await readFile(join(raiz, 'scripts/cdn-panel.js'), 'utf8');
+  assert.match(src, /setAttribute\('config'/);
+  assert.match(src, /docs:/);
   assert.doesNotMatch(src, /iswc-md-editor|data-slot="llm-prompt"/);
-  const prompt = await readFile(join(raiz, 'src/components/feedback/utils/llm-agent-prompt.ts'), 'utf8');
-  const skillDocs = prompt.match(/export const SKILL_DOCS[\s\S]*?\];/)?.[0] || '';
-  assert.match(skillDocs, /skills\/iswc-base\/SKILL\.md/);
-  assert.equal((skillDocs.match(/label:\s*'/g) || []).length, 1, 'SKILL_DOCS debe tener un solo enlace general');
-  assert.doesNotMatch(skillDocs, /is-cdn-install|PROMPT\.md|tools\//);
+  // El contenido de SKILL_DOCS (la lista de enlaces de la Skill) vive ya en la LIB, junto al
+  // snippet que lo pinta: lo vigila la LIB.
 });
 
 test('cdn-panel solo aporta el MD del módulo (skill general vive en SKILL_DOCS)', async () => {

@@ -13,7 +13,11 @@
 // Reglas:
 //   - Un solo JSON: localStorage['iswc:root'][tag][storage-key]
 //   - API en components/_shared/prefs.ts
-//   - Consumidores (main, split-panel) importan prefs y no setItem directo
+//   - Consumidores importan prefs y no setItem directo
+//
+// `iswc-main` e `iswc-split-panel` (los dos consumidores que se vigilaban aquí) se fueron con
+// sus dominios (`layout`) a la LIB `iswc-ui`: allí los vigila su guardián. En el núcleo queda la
+// API de `core/prefs.ts`.
 //
 // Uso:  node tests/prefs-contract.test.ts
 
@@ -31,10 +35,8 @@ test('componentes/prefs-contract', async () => {
   const check = (cond, msg) => { if (!cond) failures.push(msg); };
 
   const prefsPath = join(root, 'src', 'core', 'prefs.ts');
-  const mainPath = join(root, 'src', 'components', 'layout', 'main.ts');
   // F9a: scroll-memory vive en core/prefs.ts (misma familia de almacenamiento).
   const scrollMemoryPath = join(root, 'src', 'core', 'prefs.ts');
-  const splitPath = join(root, 'src', 'components', 'layout', 'split-panel.ts');
   // Consolidación 2026-09-07: data/LLM.md y components/LLM.md eliminados.
   // El catálogo de componentes vive ahora en agents/specs/componentes.md (índice
   // global) y en el .md por componente (p.ej. src/components/data/ag-grid.md).
@@ -44,8 +46,6 @@ test('componentes/prefs-contract', async () => {
   check(existsSync(scrollMemoryPath), 'falta components/_shared/scroll-memory.ts');
 
   const prefs = readFileSync(prefsPath, 'utf8');
-  const mainSrc = readFileSync(mainPath, 'utf8');
-  const splitSrc = readFileSync(splitPath, 'utf8');
 
   // ── 1. prefs.ts: raíz y API ─────────────────────────────────────────────
   check(
@@ -75,18 +75,17 @@ test('componentes/prefs-contract', async () => {
   );
 
   // ── 2. Consumidores importan prefs ──────────────────────────────────────
-  for (const [label, src] of [
-    ['split-panel.ts', splitSrc],
-  ]) {
+  // Los consumidores que quedaban (`iswc-main`, `iswc-split-panel`) se fueron a la LIB `iswc-ui`;
+  // en el núcleo, el que consume `core/prefs.ts` es `core/doc-demo-estado.ts` (el estado compartido
+  // de los exploradores), que vive en el núcleo.
+  const docDemoEstado = join(root, 'src', 'core', 'doc-demo-estado.ts');
+  check(existsSync(docDemoEstado), 'falta core/doc-demo-estado.ts (estado compartido del núcleo)');
+  if (existsSync(docDemoEstado)) {
     check(
-      /from\s+['"][^'"]*prefs\.js['"]/.test(src),
-      `${label}: debe importar _shared/prefs.ts (no reinventar store)`,
+      /from\s+['"][^'"]*core\/prefs\.js['"]/.test(readFileSync(docDemoEstado, 'utf8')),
+      'doc-demo-estado.ts: debe importar core/prefs.ts (no reinventar store)',
     );
   }
-  check(
-    /from\s+['"][^'"]*core\/prefs\.js['"]/.test(mainSrc),
-    'main.ts: debe delegar scroll a _shared/scroll-memory.ts',
-  );
 
   // Consolidación 2026-09-07: data/LLM.md y components/LLM.md ya no existen.
   // El catálogo de componentes vive ahora en agents/specs/componentes.md (índice

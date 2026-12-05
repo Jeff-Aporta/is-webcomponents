@@ -270,9 +270,9 @@ function vendorLocal(kit: string, pin: string): void {
   writeFileSync(destinoDeps, `${JSON.stringify(unido)}\n`);
   // Skill general del kit (índice de todos los componentes) en specs/iswc/kit/, fijada al pin.
   // La skill del kit vive en `agents/skills/iswc-base/` desde la migración a `agents/`; en un
-  // checkout viejo del kit sigue en `skills/iswc-base/`: se buscan las dos.
+  // checkout viejo del kit sigue en `agents/skills/iswc-base/`: se buscan las dos.
   const skillKit = ['SKILL.md', 'catalog.md', 'reference.md', 'PROMPT.md', 'tools/build.md', 'tools/local.md', 'tools/migrate.md', 'tools/runtime.md'];
-  const baseSkill = ['agents/skills/iswc-base', 'skills/iswc-base'].find((b) => existsSync(join(kit, b, 'SKILL.md'))) ?? 'agents/skills/iswc-base';
+  const baseSkill = ['agents/skills/iswc-base', 'agents/skills/iswc-base'].find((b) => existsSync(join(kit, b, 'SKILL.md'))) ?? 'agents/skills/iswc-base';
   for (const rel of skillKit) {
     const origen = join(kit, baseSkill, rel);
     if (!existsSync(origen)) continue;

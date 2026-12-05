@@ -69,10 +69,9 @@ denoTest('alias-imports: L2 todo especificador con alias apunta a un archivo que
       if (!existe(join(SRC, m[3]!))) rotos.push(`${barras(relative(KIT, f))}: ${ALIAS}${m[3]}`);
     }
   }
-  // El umbral baja con cada dominio que sale a una LIB (los graficos se fueron a iswc-diagrams y los datos a iswc-datos).
-  // El umbral baja con cada dominio que sale a una LIB (graficos a iswc-diagrams, datos a iswc-datos y
-  // medios a iswc-medios).
-  assert(vistos > 750, `se esperaban los imports del codemod (más de 750), hay ${vistos}`);
+  // El umbral baja con cada dominio que sale a una LIB (graficos a iswc-diagrams, datos a iswc-datos,
+  // medios a iswc-medios y la interfaz a iswc-ui).
+  assert(vistos > 150, `se esperaban los imports del codemod (más de 150), hay ${vistos}`);
   assertEquals(rotos, [], rotos.join('\n'));
 });
 

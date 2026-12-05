@@ -53,7 +53,8 @@ function rutaLlaves(): string {
 const TODAS = fichas(join(RAIZ, 'src', 'components'));
 
 test('fichas: D1 ninguna descripción es plantilla, vacía o solo el tag', () => {
-  assert.ok(TODAS.length > 100, `pocas fichas: ${TODAS.length}`);
+  // El umbral baja con cada dominio que sale a una LIB (aquí la interfaz a `iswc-ui`).
+  assert.ok(TODAS.length > 15, `pocas fichas: ${TODAS.length}`);
   const malas = TODAS.filter((f) => !f.descripcion || PLANTILLA.test(f.descripcion) || f.descripcion.replace(/[<>&;lgt]/g, '').trim() === f.tag);
   assert.deepEqual(malas.map((f) => f.tag), [], `descripciones sin contenido: ${malas.map((f) => `${f.tag} (${f.descripcion.slice(0, 60)})`).join(' | ')}`);
 });

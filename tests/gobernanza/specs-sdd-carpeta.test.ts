@@ -36,6 +36,26 @@ function lineaDe(texto, pos) {
   return texto.slice(i + 1, j === -1 ? texto.length : j);
 }
   const failures = [];
+
+  /**
+   * Tests que vivían en el kit y se fueron a la LIB `iswc-ui` con los dominios de interfaz
+   * (protocolo 17): las specs los siguen citando (el contrato sigue vigente), pero el fichero
+   * ya no está en este repo: lo lleva la LIB, que los corre en su propia gate.
+   */
+  const TESTS_DE_LIBS = new Set([
+    'app-shell.test.ts',
+    'textos-f8.test.ts',
+    'overlays-f8.test.ts',
+    'a11y-axe.test.ts',
+    'code-theme-native.test.ts',
+    'gallery-sources-meta.test.ts',
+    'button-events.test.ts',
+    'button-color-appearance.test.ts',
+    'em-scale-font-inherit.test.ts',
+    'preview-controller.test.ts',
+    'url-nav.test.ts',
+    'gallery-boot.test.ts',
+  ]);
   
   // Los guardianes viven en tests/<carpeta>/ (antes src/utils/health/<sub>/). Buscar por basename.
   function locateTest(name) {
@@ -163,6 +183,7 @@ function lineaDe(texto, pos) {
       continue;
     }
     for (const file of citados) {
+      if (TESTS_DE_LIBS.has(file)) continue;
       if (!locateTest(file)) failures.push(`${d} cita ${file} inexistente en tests/`);
     }
   }

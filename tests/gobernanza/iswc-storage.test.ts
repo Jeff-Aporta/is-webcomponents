@@ -102,12 +102,8 @@ denoTest('iswc-storage: S2 listar y limpiar todo lo iswc: (más la memoria)', ()
   assertEquals(llaves(session), ['token']);
 });
 
-denoTest('iswc-storage: S4 <iswc-prefs-clear> limpia con clearIswcStorage', () => {
-  const fuente = readFileSync(join(import.meta.dirname!, '..', '..', 'src', 'components', 'feedback', 'prefs-clear.ts'), 'utf8');
-  assert(/import \{[^}]*\bclearIswcStorage\b[^}]*\} from '@jeff-aporta\/iswc-base\/core\/iswc-storage\.js'/.test(fuente), 'importa clearIswcStorage');
-  const run = fuente.slice(fuente.indexOf('async #run()'));
-  assert(/clearIswcStorage\(\)/.test(run), '#run llama a clearIswcStorage()');
-  assert(/keys,/.test(run), 'el detalle del evento lleva las llaves borradas');
-});
+// S4 (`<iswc-prefs-clear>` limpia con `clearIswcStorage()`) se fue con el dominio feedback/ a la
+// LIB `iswc-ui` (protocolo 17): el componente ya no está en el núcleo y su guardián vive alli.
+// En el núcleo, `clearIswcStorage()` lo vigila S2 (borra las llaves `iswc:` y no toca lo ajeno).
 
 export default lista();

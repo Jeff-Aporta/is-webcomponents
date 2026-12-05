@@ -59,25 +59,10 @@ test('loader: BOOT_HOST decide por esOrigenCdn(import.meta.url); fuera de CDN ho
   assert.ok(bases.slice(1).some((b) => /cdn\.jsdelivr\.net/.test(b)), 'espejos siguen como fallback');
 });
 
-test('cdn-snippet: loader copy-paste; L.load del tag (sin radio de alcance, sin mirrors ni all.min)', async () => {
-  const src = await readFile(join(raiz, 'src/components/feedback/cdn-snippet.ts'), 'utf8');
-  assert.doesNotMatch(src, /data-tab=["']mirrors["']/);
-  assert.doesNotMatch(src, /all\.min\.js/);
-  assert.doesNotMatch(src, /name="cdn-scope"/);
-  assert.doesNotMatch(src, /Alcance de la carga/);
-  assert.doesNotMatch(src, /#persistScopeToUrl|#restoreScopeFromUrl/);
-  assert.match(src, /#loadArg\(\)/);
-  assert.match(src, /#buildLoaderSnippet/);
-  assert.match(src, /loader\.min\.mjs/);
-  assert.match(src, /type="module" src=/);
-  assert.match(src, /iswcLoader/);
-  // W52: loadCSSBase se elimino; el loader auto-carga is-base.min.css.
-  // Palettes: alias iswc-palettes-default vía loadPageStyles.
-  assert.match(src, /iswc-palettes-default|loadPageStyles/);
-  assert.doesNotMatch(src, /loadCSSPalettesDefault/);
-  assert.match(src, /await L\.load\(/);
-  assert.match(src, /data-copy=["']loader["']/);
-});
+// El <iswc-cdn-snippet> (loader copy-paste, L.load del tag, sin radio de alcance, sin mirrors ni
+// all.min) ya NO vive en el núcleo: lo publica la LIB `iswc-ui` (protocolo 17). Su contrato lo
+// vigila la LIB; en el núcleo, el panel que lo monta (`scripts/cdn-panel.js`) se vigila en
+// `llm-links` (le pasa los enlaces por `config`).
 
 test('listSources expone ambos espejos', async () => {
   const src = await readFile(join(raiz, 'src/utils/cdn-sources.ts'), 'utf8');

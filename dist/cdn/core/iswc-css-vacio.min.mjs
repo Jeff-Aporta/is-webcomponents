@@ -4,4 +4,4 @@
  * cdn-install: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/is-cdn-install/SKILL.md
  * source: https://github.com/Jeff-Aporta/is-webcomponents/blob/main/src/core/iswc-css-vacio.ts
  */
-import"../_chunks/chunk-CMZVHIC2.mjs";var e="";export{e as default};
+import"../_chunks/chunk-7FKORVLD.mjs";var e="";export{e as default};

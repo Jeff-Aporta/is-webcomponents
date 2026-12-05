@@ -106,10 +106,13 @@ test('gobernanza/deps-json: el cierre del shell crítico de Avatar cabe en el pr
   const deps = leerDeps(DIST);
   if (!deps) return;
   const modulos = new Set<string>();
+  // Los tags que viven en una LIB (protocolo 17) no están en el deps.json del kit: los trae el loader.
+  const delPlugin: string[] = [];
   for (const tag of SHELL_CRITICO) {
-    assert.ok(deps.tags[tag], `${tag}: no está en deps/`);
+    if (!deps.tags[tag]) { delPlugin.push(tag); continue; }
     for (const ruta of deps.tags[tag]) modulos.add(ruta);
   }
+  console.log(`  shell crítico de Avatar: ${delPlugin.length} tags los trae el plugin (loader), ${modulos.size} son del núcleo`);
   const bytes = [...modulos].reduce((n, ruta) => n + statSync(join(DIST, ruta)).size, 0);
   console.log(`  shell crítico de Avatar: ${modulos.size} módulos, ${bytes} B sin comprimir (tope ${MAX_MODULOS_SHELL} / ${MAX_BYTES_SHELL})`);
   assert.ok(modulos.size <= MAX_MODULOS_SHELL, `shell: ${modulos.size} módulos > ${MAX_MODULOS_SHELL}`);
