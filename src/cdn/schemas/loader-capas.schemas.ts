@@ -7,7 +7,7 @@
  * importan el núcleo (no hay ciclo) ni duplican su estado.
  */
 import { z } from "zod";
-import { MirrorSchema, PageModuleKindSchema, type LoaderState } from "./loader.schemas.js";
+import { MirrorSchema, PageModuleKindSchema, type LoaderState } from "./loader.schemas.ts";
 
 const HrefFnSchema = z.function({ input: [z.string()], output: z.string() });
 const CargaFnSchema = z.function({ input: [z.string()], output: z.promise(z.void()) });

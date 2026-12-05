@@ -13,7 +13,7 @@ import { iswcLoader as L } from '../dist/cdn/core/loader.min.mjs';
 export const PLUGIN = {
   app: 'iswc-ui',
   repo: 'Jeff-Aporta/iswc-ui',
-  sha: '3cb5bad2170fe84c9894d54ed01cf3b3c3d25736',
+  sha: 'e78ba8580df128d65a649d086be01bb410666fab',
   prefijo: 'iswu-',
   // Los tags que registra la LIB (los `iswc-*` que ya no viven en el kit): el enrutador los necesita para saber
   // de qué plugin sale cada uno.

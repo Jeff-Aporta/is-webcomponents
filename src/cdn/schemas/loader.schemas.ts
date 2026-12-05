@@ -13,9 +13,9 @@
  * propio loader, basta con el tipo inferido.
  */
 import { z } from "zod";
-import { PluginInfoSchema, PluginOptsSchema } from "./plugin.schemas.js";
-import { PeticionExternaSchema } from "./plugin-externo.schemas.js";
-import type { DeclarativosResultado, PluginExternoInfo } from "./plugin-externo.schemas.js";
+import { PluginInfoSchema, PluginOptsSchema } from "./plugin.schemas.ts";
+import { PeticionExternaSchema } from "./plugin-externo.schemas.ts";
+import type { DeclarativosResultado, PluginExternoInfo } from "./plugin-externo.schemas.ts";
 
 /* --------------------------------------------------------------------------
  * Mirror — entrada del catálogo de espejos CDN.

@@ -14,8 +14,8 @@
  * lista de campos que sobran o faltan.
  */
 import { z } from "zod";
-import { PluginManifestSchema } from "./plugin.schemas.js";
-import type { PluginInfo, PluginOpts } from "./plugin.schemas.js";
+import { PluginManifestSchema } from "./plugin.schemas.ts";
+import type { PluginInfo, PluginOpts } from "./plugin.schemas.ts";
 
 /** Lo que se puede pedir de un plugin externo. */
 const TipoPluginSchema = z.enum(["componentes", "paletas", "herramientas", "todo"]);

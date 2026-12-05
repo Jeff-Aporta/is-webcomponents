@@ -2,6 +2,10 @@
 
 ## Status: COMPLETED (audit only, no fixes applied)
 
+> **Nota (protocolo 17):** el playground sigue en el núcleo, pero los componentes de INTERFAZ que este informe
+> propone cargar en su demo (el botón) ya NO viven en el kit: los publica la LIB `iswc-ui` (prefijo `iswu-`) y
+> se piden por tag al loader (`demos/_plugin.js` -> `cargarUI`). El ejemplo de abajo se actualizó a esa forma.
+
 ## Scope
 
 Audit de los demos de la categoría `preview`. Esta categoría tiene **un único componente**: `iswc-playground` (en `src/components/preview/playground.{ts,md,json,css}`). Es el componente que **inyecta los `controls` del JSON de preview en el DOM** — la pieza canónica de "playground interactivo" del repo.
@@ -126,8 +130,9 @@ El flujo es:
        await import('../../../dist/cdn/preview/playground.min.js?h=...');
        await customElements.whenDefined('iswc-playground');
        
-       // Cargar también un componente de ejemplo (button)
-       await import('../../../dist/cdn/actions/button.min.js?h=...');
+       // Cargar también un componente de ejemplo (button): el dominio `actions` ya no vive en el
+       // núcleo (lo publica la LIB iswc-ui), así que se pide por el loader, que enruta el tag a su plugin.
+       await window.iswcLoader.load('iswc-button');
        await customElements.whenDefined('iswc-button');
        
        // Crear el playground con el JSON de preview de button
