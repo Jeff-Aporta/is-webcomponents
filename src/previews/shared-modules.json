@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-04T10:14:55.011Z",
-  "count": 33,
+  "generatedAt": "2026-12-05T08:42:16.098Z",
+  "count": 34,
   "modules": [
     {
       "file": "animar.ts",
@@ -344,6 +344,16 @@
       "bytes": 10590,
       "exports": [
         "PathTurtle"
+      ]
+    },
+    {
+      "file": "pedir-tag.ts",
+      "id": "pedir-tag",
+      "path": "src/core/pedir-tag.ts",
+      "summary": "Módulo compartido `pedir-tag.ts`.",
+      "bytes": 1243,
+      "exports": [
+        "pedirTag"
       ]
     },
     {
