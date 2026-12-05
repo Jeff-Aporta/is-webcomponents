@@ -2,7 +2,6 @@
 import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
 import { withStyleAttrs } from '@jeff-aporta/iswc-base/core/attrs.js';
 
-import '@jeff-aporta/iswc-base/components/actions/share-button.js';
 import { createPanZoom } from '@jeff-aporta/iswc-base/core/pan-zoom.js';
 import type { PanZoomController } from '@jeff-aporta/iswc-base/core/schemas/pan-zoom.schemas.js';
 import type { ViewTransform } from "./schemas/lightbox.schemas.js";
@@ -82,7 +81,7 @@ class IswcLightbox extends withStyleAttrs(IswcElement) {
   static override tag = 'iswc-lightbox';
   declare static events: LightboxEventos;
   static override css = css;
-  static override deps = ['iswc-icon'];
+  static override deps = ['iswc-icon', 'iswc-share-button'];
 
   static override observed = ['open', 'variant', 'zoomable', 'close-on-backdrop', 'toolbar', 'no-default-actions'];
 
