@@ -348,3 +348,13 @@ Detalles de **inventario por tag** (tablas de componentes de cada categoría), l
 | Un consumidor con el alta vieja (`desde: skills/x`) no encuentra la skill con pin nuevo (la carpeta del kit ahora es `agents/skills/x`) → no se vendoriza nada, sin error visible | Al listar una skill se prueba la ruta gemela (`skills/` ↔ `agents/skills/`) si la del alta no lista nada | `vendor` (V19) |
 | El layout **publicado** no cambia con la migración: el bundle vive en `dist/cdn/`, así que un candidato de runtime que apunte a `../agents/skills/…` da 404 | En `src/`, las rutas de red apuntan al layout publicado (`../skills/…`); `agents/skills/` es la ruta de la FUENTE | — |
 | `INDICE.md` es generado y gitignored: si está en disco, el índice maestro lo cuenta como `.md` sin enlazar (huérfano) y, si se enlaza, el enlace da 404 en GitHub | Se borra antes de verificar y de regenerar el índice; lo regenera el build (`deno task indice`) | `indice-md` (I1) |
+
+## Frontera del núcleo: pedidos por tag (protocolo 17, 2026-12-05)
+
+| Lección | Regla | Guardián |
+|---|---|---|
+| Un guardián puede salir **verde sin haber corrido**: el runner tiene cooldown por prueba, así que la que se acaba de correr se salta y cuenta como `ok` | Antes de dar un verde por bueno, fuerza la entrada de esa prueba (`until: -1` en `.tmp/test-cooldown.json`); nunca uses `--sin-cooldown` | `test-cooldown` |
+| `.git` es **carpeta** en un clon normal (el barrido la salta) pero **fichero** en un worktree o en un submódulo: su contenido es la ruta interna del repo y el barrido de nomenclatura la marca como si fuera fuente | El barrido salta también el fichero `.git` (`saltarArchivo`), no solo la carpeta | `nomenclatura` (N3) |
+| Un import de un componente que se va a una LIB se quita y se sustituye por el tag, pero el guardián solo vigila si su lista de dominios lo sabe: sin actualizarlo, la frontera nueva pasa desapercibida | Al mover dominios, añade los dominios nuevos a `DOMINIOS_MOVIDOS` del guardián y mira qué cruces lista | `nucleo-fronteras` |
+| El guardián salta los ficheros cuyo primer segmento es un dominio que se va: un dominio que se va **a medias** (como `media/`, que conserva el ícono) deja sus ficheros **sin vigilar** | Cuando un dominio se va a medias, sus cruces se buscan a mano: el guardián no los ve | `nucleo-fronteras` |
+| Un tag no da funciones: un cruce que importa una FUNCION del plugin (p. ej. `definePreviewControls()`) no se resuelve con `static deps` | El núcleo pide el tag (`static deps`/`pedirTag`) y la función que necesite se resuelve por el contrato del componente; si no hay contrato, PARA y reporta | `nucleo-fronteras` |
