@@ -94,6 +94,11 @@ Cada tag es un Custom Element con Shadow DOM. El inventario y rutas de build sal
 
 ### S-K6 actions
 
+> **Los componentes de actions ya NO viven en el kit** (protocolo 17): el dominio `actions/` se movió a la LIB **`iswc-ui`**
+> (`Jeff-Aporta/iswc-ui`, prefijo `iswu-`), que los publica con los tags `iswc-*` que ya existían (esos nombres no cambian).
+> El núcleo los carga por el loader: el registro del kit (`scripts/plugins.json` → `dist/cdn/plugins.json`) dice de qué repo y
+> SHA sale cada tag. Lo que sigue describe el contrato que **sigue vigente**.
+
 - **`color` × `variant` son dimensiones ortogonales.** `color` → roles `--_tone-*` (tokens relativos de `is-base`/`palettes`); `variant` → consume `--_tone-*`. Añadir un color = una regla de enlace `:host([color="nuevo"])`; añadir una apariencia = una regla de variant genérica. **No** reabrir la matriz N×M `:host([color=X][variant=Y])`. **No** pedir `--iswc-color-*-600/-500` (el tema ya no los define → filled/outlined transparentes sin error). Fallback `var(--iswc-color-X-strong, #hex)` en el sitio de uso, **nunca** un bloque `--iswc-color-X-600:` en `:host` (marca invisible al desajustar con el tema).
 - **Escala em real.** Controles nativos (`<button>`/`<input>`) dentro del shadow DEBEN `font: inherit`/`font-size: inherit`; el host debe `font-size: inherit`. Sin eso la escala `em` miente (UA fija ~16px). Tono en JS → `this.color`, **no** `this.variant`.
 - **Context menu + scroll:** no reposicionar el panel en cada scroll; cerrar al `scroll` (capture en `window`) salvo scroll interno; `scroll-lock` → `documentElement.overflow = hidden` mientras está abierto (patrón de `iswc-loading-overlay`). **No** bloquear scroll por defecto.
@@ -115,6 +120,11 @@ Cada tag es un Custom Element con Shadow DOM. El inventario y rutas de build sal
 - **Rampa de intensidad** (heatmap, data-viz) = valores de dato, **no** tokens `--iswc-*`.
 
 ### S-K8 code
+
+> **Los componentes de code ya NO viven en el kit** (protocolo 17): el dominio `code/` se movió a la LIB **`iswc-ui`**
+> (`Jeff-Aporta/iswc-ui`, prefijo `iswu-`), que los publica con los tags `iswc-*` que ya existían (esos nombres no cambian).
+> El núcleo los carga por el loader: el registro del kit (`scripts/plugins.json` → `dist/cdn/plugins.json`) dice de qué repo y
+> SHA sale cada tag. Lo que sigue describe el contrato que **sigue vigente**.
 
 - **Tag canónico `iswc-code`.** **No existe** `iswc-code-editor` (rename histórico). URLs/bookmarks viejos con `component:'iswc-code-editor'` abren preview vacío. Preview en `?s={"component":"iswc-code"}`.
 - **Motor de resaltado NATIVO** (`_shared/code-highlight.ts` → tokens `.tok-*` ↔ `--iswc-code-*`, tema `code-theme.js`). **No** CodeMirror (ni 5 ni 6), **no** themes `cm-s-*`, **no** CSS CDN. `highlight-code.js` pinta `<pre class="code">` → `<iswc-code readonly compact>` (marcador `data-cm` = ya montado).
@@ -171,6 +181,11 @@ Cada tag es un Custom Element con Shadow DOM. El inventario y rutas de build sal
 
 ### S-K12 feedback
 
+> **Los componentes de feedback ya NO viven en el kit** (protocolo 17): el dominio `feedback/` se movió a la LIB **`iswc-ui`**
+> (`Jeff-Aporta/iswc-ui`, prefijo `iswu-`), que los publica con los tags `iswc-*` que ya existían (esos nombres no cambian).
+> El núcleo los carga por el loader: el registro del kit (`scripts/plugins.json` → `dist/cdn/plugins.json`) dice de qué repo y
+> SHA sale cada tag. Lo que sigue describe el contrato que **sigue vigente**.
+
 - **Snippets CDN (`iswc-cdn-snippet`) ≠ snippets de demo (`demo-code.js`).** El primero es **loader copy-paste** (`script src` + `load(tag|cat|all)`); el segundo serializa el ejemplo y **debe** incluir tema/paleta activos (`withSnippetContext`/`stampContext`).
 - **Galería `cdn-panel.js`:** importar `dist/cdn/feedback/cdn-snippet.min.mjs`, **no** `src/.../cdn-snippet.js` (arrastra `md-editor` y cuelga el boot). Ver error #43.
 - **Reusar:** `_shared/prefs.js`, `helpers/floating.js`. **No** duplicar overlays/position; no emitir señales redundantes.
@@ -179,6 +194,11 @@ Cada tag es un Custom Element con Shadow DOM. El inventario y rutas de build sal
 - El bloque "Consumo por CDN" lo pinta **solo** `<iswc-cdn-snippet>` (auto-inyectado por `preview-chrome.js`); nunca duplicar un callout CDN a mano.
 
 ### S-K13 forms
+
+> **Los componentes de forms ya NO viven en el kit** (protocolo 17): el dominio `forms/` se movió a la LIB **`iswc-ui`**
+> (`Jeff-Aporta/iswc-ui`, prefijo `iswu-`), que los publica con los tags `iswc-*` que ya existían (esos nombres no cambian).
+> El núcleo los carga por el loader: el registro del kit (`scripts/plugins.json` → `dist/cdn/plugins.json`) dice de qué repo y
+> SHA sale cada tag. Lo que sigue describe el contrato que **sigue vigente**.
 
 - **Form association:** extender `IswcFormControl` (`core/iswc-form-control.ts`): da `formAssociated`, `name`/`disabled`/`required`/`readonly`/`label`/`hint`/`errorText`/`error`, validez con espejo del control nativo, estados `user-invalid`/`user-valid` (solo tras interactuar), `required`/`optional`, callbacks de form y `iswc-invalid`. El control sobrescribe `valorFormulario()` (lo que entra en `FormData`), `restablecer()` (`formResetCallback`), `validar()` si tiene reglas propias y `get controlNativo()`. **No** manejar el value solo visualmente (rompe form association). Guardián: `tests/gobernanza/reactivo.test.ts` (R2: todo `forms/*` con `formAssociated` extiende `IswcFormControl`, salvo los pendientes).
 - **Validación:** escuchar el evento `invalid` nativo (cubre call explícita y submit; `checkValidity()` solo no avisa al enviar el form). **No** envolver `checkValidity()`. `ElementInternals` dispara `invalid` nativo.
@@ -197,6 +217,11 @@ Cada tag es un Custom Element con Shadow DOM. El inventario y rutas de build sal
 
 ### S-K15 isp
 
+> **Los componentes de isp ya NO viven en el kit** (protocolo 17): el dominio `isp/` se movió a la LIB **`iswc-ui`**
+> (`Jeff-Aporta/iswc-ui`, prefijo `iswu-`), que los publica con los tags `iswc-*` que ya existían (esos nombres no cambian).
+> El núcleo los carga por el loader: el registro del kit (`scripts/plugins.json` → `dist/cdn/plugins.json`) dice de qué repo y
+> SHA sale cada tag. Lo que sigue describe el contrato que **sigue vigente**.
+
 - **Ports de ISP-SvelteComponents (Acme).** `block-layout.js` exporta `BreakpointHost` + helpers (`sizewFor`, `flagsFor`, `lerpFor`, `BREAKPOINTS`, `BREAKPOINT_W`). Los tres layouts heredan de ahí: reflejan `data-sizew`/`data-szw-*`, escriben `--clientw`/`--lerpw` y emiten `iswc-breakpoint`.
 - **Slot props de Svelte** (`sizew`, `boolszw`, `lerpw`) **no existen** en Web Components: su equivalente exacto está documentado en `block-layout.md`.
 - **Fallbacks de custom properties SIEMPRE a tokens del tema** (`--iswc-text`, `--iswc-accent`, …), **nunca** a un color literal. Verificar contra ISP con `data-palette="delfin"`.
@@ -204,6 +229,12 @@ Cada tag es un Custom Element con Shadow DOM. El inventario y rutas de build sal
 - **No** `&[attr]` dentro de `:host`; **no** crear `size` colors ni un módulo por nivel de heading; **no** duplicar la maquinaria de breakpoints en cada layout.
 
 ### S-K16 layout
+
+> **Los componentes de layout ya NO viven en el kit** (protocolo 17): el dominio `layout/` se movió a la LIB **`iswc-ui`**
+> (`Jeff-Aporta/iswc-ui`, prefijo `iswu-`), que los publica con los tags `iswc-*` que ya existían (esos nombres no cambian).
+> El núcleo los carga por el loader: el registro del kit (`scripts/plugins.json` → `dist/cdn/plugins.json`) dice de qué repo y
+> SHA sale cada tag. Lo que sigue describe el contrato que **sigue vigente**.
+> Excepción: `layout/utils/doc-demo-estado.ts` **se queda en el núcleo** (es compartido: lo usan el kit y la LIB).
 
 - **`<iswc-preview-component>`** es chrome del sistema de preview; se publica en `dist/cdn/preview/preview-component.min.mjs`. **No está en el catálogo del loader** (`L.load('iswc-preview-component')` no resuelve; no figura en `categories.layout`). Importar desde `dist/` (nunca desde `src/`: Pages 404 lucide). Ver errores #42–#43.
 - **Full-page dialog:** `width="100vw"` + `spacing="0"`; en light DOM `::part(dialog) { width/height:100%; align-self/justify-self: stretch; border-radius:0; box-shadow:none }`. Ver `presentation.css` + clase `.iswc-view-sources`.
@@ -232,15 +263,22 @@ Cada tag es un Custom Element con Shadow DOM. El inventario y rutas de build sal
 
 ### S-K18 navigation
 
+> **Los componentes de navigation ya NO viven en el kit** (protocolo 17): el dominio `navigation/` se movió a la LIB **`iswc-ui`**
+> (`Jeff-Aporta/iswc-ui`, prefijo `iswu-`), que los publica con los tags `iswc-*` que ya existían (esos nombres no cambian).
+> El núcleo los carga por el loader: el registro del kit (`scripts/plugins.json` → `dist/cdn/plugins.json`) dice de qué repo y
+> SHA sale cada tag. Lo que sigue describe el contrato que **sigue vigente**.
+
 - **Tag children** (`iswc-tab-panel`, `iswc-carousel-item`, `iswc-tree-item`, `iswc-stepper-step`, `iswc-breadcrumb-item`) comparten `page` con el padre; no son tabs propios. Mantener parent-child; **no** separar tags children ni crear MD por child multi-tag.
 - **Preservar teclado/ARIA** en tab-group, tree, carousel, stepper. Eventos `is-*` (no nativos `input`/`change`).
 - En el CSS del módulo, no estilar `iswc-tab`/`iswc-tree-item` desde el padre con `mi-tag .algo`/`::slotted` mal usado (ver S-K4): dejar el estilo en el shadow del propio elemento.
 
 ### S-K19 overlays
 
-> **El visor de PDF ya NO vive en el kit** (protocolo 17): `overlays/pdf-viewer` se movió (con `files/`, que usa) a la
-> LIB **`iswc-medios`**. El resto de overlays (ventana, paleta de comandos, diálogo JSON, búsqueda semántica) sigue
-> en el núcleo.
+> **Los componentes de overlays ya NO viven en el kit** (protocolo 17): el dominio `overlays/` se movió a la LIB **`iswc-ui`**
+> (`Jeff-Aporta/iswc-ui`, prefijo `iswu-`), que los publica con los tags `iswc-*` que ya existían (esos nombres no cambian).
+> El núcleo los carga por el loader: el registro del kit (`scripts/plugins.json` → `dist/cdn/plugins.json`) dice de qué repo y
+> SHA sale cada tag. Lo que sigue describe el contrato que **sigue vigente**.
+> El visor de PDF (`overlays/pdf-viewer`) **no** va con este dominio: se movió (con `files/`, que usa) a la LIB **`iswc-medios`**.
 
 - **Pila de capas única** (`core/position.ts`, sección «capas»): todo modal entra con `abrirCapaModal(host, { cerrar, inicial? })` y sale con `cerrarCapaModal(host)`; todo flotante (select, combobox, picker, dropdown, menú) con `createPopupDismiss`, que se apila sin `inert`. Escape y clic fuera son solo de la capa de arriba (`esCapaSuperior`): un `select` abierto dentro de un `dialog` se cierra primero. **No** trampas de foco ni listeners de Escape propios por componente. Una ventana no modal que convive con otras (`iswc-window`) pasa `inertizar: false`: no inertiza la página. Guardián `tests/navegador/overlays-f8.test.ts`.
 - **Listeners de `document`/`window`** en `connectedCallback`/`disconnectedCallback` (handler guardado en campo privado); **nunca** en el constructor (fuga, bug en 11 componentes). Un overlay que monta/desmonta seguido es donde más se notan.

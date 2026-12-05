@@ -89,12 +89,29 @@ núcleo», hay un import a otro repo: quítalo (el núcleo no conoce plugins).
 
 ### Paso 4 — Registrar el plugin en el kit (el registro que usa el loader)
 
+**Antes de escribir el SHA, la LIB tiene que estar PUBLICADA** (protocolo 17, paso 6): un SHA que no está en GitHub
+da 404 en jsDelivr y el pin no funciona.
+
+```bash
+cd <carpeta de la LIB> && git add <rutas> && git commit -m "feat(<lib>): ..." && git push origin main
+gh repo create <dueño>/<repo> --public --source . --push   # si el repo es nuevo
+git rev-parse HEAD        # <- ese SHA (40 hex) es el pin; tiene que estar ya en GitHub
+```
+
+**Trampa de la LIB**: una LIB importa el núcleo con la **ruta publicada**, no con la de fuente
+(`@jeff-aporta/iswc-base/core/iswc-element.min.mjs`). La de fuente (`core/iswc-element.js`) da 404 en jsDelivr porque
+el núcleo publica `core/<x>.min.mjs`: sus componentes no cargan y no se ve hasta que se piden en el navegador.
+
 En `scripts/plugins.json`, la entrada del plugin lleva `sha` (40 hex) y `tags` (los que trae):
 
 ```jsonc
 { "app": "datos", "repo": "Jeff-Aporta/iswc-datos", "rama": "main", "prefijo": "iswdt-",
   "sha": "<40 hex>", "tags": ["iswc-meta-list", "iswc-ag-grid"] }
 ```
+
+- La lista `tags` es **exactamente** la `registra` del build de la LIB (`src/utils/build.ts` → `plugin.registra`), en
+  ese orden: si difiere, el enrutador pide un tag que el plugin no registra y la carga falla.
+- El **SHA de un plugin vive en un solo sitio**: el registro. No lo copies al HTML ni al código del núcleo.
 
 ```bash
 node agents/runbooks/scripts/preparar-nucleo-para-plugins/registro.mjs --base . [--plugin <carpeta>] [--repo <repo>]

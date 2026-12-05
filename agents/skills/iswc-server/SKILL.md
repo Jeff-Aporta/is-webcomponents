@@ -75,9 +75,9 @@ deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcompone
 
 `<iswc-server-api-docs>` es un componente **solo para servers**: expone al estilo Swagger (tabla de endpoints,
 detalle con método, ruta, sesión, permiso, parámetros, cuerpo y respuestas con schema y ejemplo) y deja probar
-la API que el server expone. No es documentación en prosa. Vive en el kit (`src/components/layout/server-api-docs.*`) sobre el mismo layout documental
+la API que el server expone. No es documentación en prosa. Vive en la LIB `iswc-ui` (`Jeff-Aporta/iswc-ui`) sobre el mismo layout documental
 (`iswc-doc-layout`) que los demos del kit y que `iswc-md-docs-vault` (la documentación en prosa de un proyecto).
-Ficha completa: [[server-api-docs|src/components/layout/server-api-docs.md]].
+Ficha completa: [server-api-docs.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/layout/server-api-docs.md) (LIBR `iswc-ui`).
 Dominio puro y documento estricto (validar, parse estricto, normalizar, secuencia, cURL, login, OpenAPI):
 [[server-api-docs-md|server-api-docs-md.md]].
 
@@ -160,6 +160,7 @@ Un solo CDN: el kit, pineado por SHA de 40 (nunca `@main`). Nada de `isc-swagger
 Que documentos hay que leer cuando el encargo es de este dominio. La lista sale de
 `scripts/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
 
-- **En este repo**: [agents/specs/urls-cortas/spec.md](../../specs/urls-cortas/spec.md) · [src/components/layout/server-api-docs.md](../../../src/components/layout/server-api-docs.md) · [agents/skills/iswc-foundation/references/05-zod-y-tipos.md](../iswc-foundation/references/05-zod-y-tipos.md) · [agents/skills/iswc-foundation/references/06-pines-y-vendor.md](../iswc-foundation/references/06-pines-y-vendor.md) · [agents/skills/iswc-foundation/references/07-pruebas-y-gate.md](../iswc-foundation/references/07-pruebas-y-gate.md) · [agents/skills/iswc-foundation/references/12-jueces.md](../iswc-foundation/references/12-jueces.md)
+- **En este repo**: [agents/specs/urls-cortas/spec.md](../../agents/specs/urls-cortas/spec.md) · [agents/skills/iswc-foundation/references/05-zod-y-tipos.md](../../agents/skills/iswc-foundation/references/05-zod-y-tipos.md) · [agents/skills/iswc-foundation/references/06-pines-y-vendor.md](../../agents/skills/iswc-foundation/references/06-pines-y-vendor.md) · [agents/skills/iswc-foundation/references/07-pruebas-y-gate.md](../../agents/skills/iswc-foundation/references/07-pruebas-y-gate.md) · [agents/skills/iswc-foundation/references/12-jueces.md](../../agents/skills/iswc-foundation/references/12-jueces.md)
+- **En el repo de ISWC UI**: [src/js/components/iswu/layout/server-api-docs.md](https://raw.githubusercontent.com/Jeff-Aporta/iswc-ui/main/src/js/components/iswu/layout/server-api-docs.md)
 - Sus referencias propias se vendorizan al consumidor: no viven en este repo.
 <!-- eco:fin -->

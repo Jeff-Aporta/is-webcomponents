@@ -38,6 +38,26 @@ function pluginsDelEcosistema() {
   } catch { return []; }
 }
 
+/**
+ * Los componentes que viven en un PLUGIN, con su `.md` en el repo del plugin: salen del catálogo de la skill
+ * (`agents/skills/iswc-base/catalog.md`, la fuente viva del inventario), donde cada fila de un componente de plugin
+ * es `[<ficha>.md](<url del repo del plugin>) · plugin `<repo>``. El indice los marca igual, para que un agente
+ * sepa de qué repo sale cada tag y dónde está su ficha.
+ */
+function componentesDePlugin() {
+  const ruta = join(RAIZ, 'agents', 'skills', 'iswc-base', 'catalog.md');
+  const porRepo = new Map();
+  if (!existsSync(ruta)) return porRepo;
+  let txt = '';
+  try { txt = readFileSync(ruta, 'utf8'); } catch { return porRepo; }
+  for (const m of txt.matchAll(/^\|\s*\[([^\]]+)\]\((https:\/\/github\.com\/[^)]+)\)\s*·\s*plugin\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|$/gm)) {
+    const [, ficha, url, repo, tag] = m;
+    if (!porRepo.has(repo)) porRepo.set(repo, []);
+    porRepo.get(repo).push({ ficha, url, tag });
+  }
+  return porRepo;
+}
+
 /** Repo de GitHub: se lee del fuente, nunca a mano. */
 const REPO = 'Jeff-Aporta/is-webcomponents';
 /** Prefijo de las URL raw de un md del repo. */
@@ -321,6 +341,21 @@ export function contenidoIndice() {
       salida.push(`| \`${p.app}\` | [${p.repo}](https://github.com/${p.repo}) | ${p.tags.map((t) => `\`${t}\``).join(', ')} |`);
     }
     salida.push('');
+    // La ficha de cada componente movido vive en el repo del plugin: se enlaza aquí (mismo formato que el catálogo
+    // de la skill, que es la fuente viva).
+    const porRepo = componentesDePlugin();
+    for (const p of plugins) {
+      const filas = porRepo.get(p.repo);
+      if (!filas || !filas.length) continue;
+      salida.push(`### Componentes de \`${p.app}\` (ficha en el repo del plugin)`);
+      salida.push('');
+      salida.push('| Doc | Tags |');
+      salida.push('|---|---|');
+      for (const f of filas) {
+        salida.push(`| [${f.ficha}](${f.url}) · plugin \`${p.repo}\` | \`${f.tag}\` |`);
+      }
+      salida.push('');
+    }
   }
   return salida.join('\n');
 }
