@@ -27,7 +27,7 @@ el acceso al CDN. Si algo lo usan mas de un componente y no es un componente, vi
 - `url-corta.ts` — los enlaces cortos (`#u-<código>`) que publica el acortador del server de la app:
   al abrir la app se detecta el fragmento, se pregunta al server (`initUrlCorta`) y se lleva al
   destino; si el enlace no sirve (anulado, usado, caducado, inexistente), se muestra el estado con
-  `<iswc-empty-state>`. Spec: [[transversales/iswc-base/agents/specs/urls-cortas/spec|agents/specs/urls-cortas/spec.md]].
+  `<iswc-empty-state>`. Spec: [[transversales/iswc-full/base/is-webcomponents/agents/specs/urls-cortas/spec|agents/specs/urls-cortas/spec.md]].
 - `cdn-ref.ts` — el pin de `main` a SHA y los espejos del CDN. La fuente de `REPO_GITHUB`.
 - `pedir-tag.ts` — `pedirTag(tag)`: pide al loader que deje definido un tag (puede ser de un plugin
   del ecosistema) sin tocar el DOM, para que un modulo del core que lo usa se pueda importar en Deno

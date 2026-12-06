@@ -34,7 +34,7 @@ nuevo que se vaya.
 
 | Recurso | PC (Windows) | VPS (Linux) |
 | --- | --- | --- |
-| Repo del kit | `<raiz-local>\transversales\iswc-base` | `/root/work/transversales/iswc-base` |
+| Repo del kit | `<raiz-local>\transversales\iswc-full\base\is-webcomponents` | `/root/work/transversales/iswc-full/base/is-webcomponents` |
 | Carpeta hermana de un plugin | `<raiz-local>\transversales\<repo>` | `/root/work/transversales\<repo>` |
 | Protocolo 17 | `<repo>\skills\iswc-foundation\references\17-protocolo-plugins.md` | `<repo>/skills/iswc-foundation/references/17-protocolo-plugins.md` |
 | Skill + verificador | `<repo>\skills\iswc-migrar-plugin\` | `<repo>/skills/iswc-migrar-plugin/` |
@@ -167,7 +167,7 @@ git push origin <rama>
 
 ### Paso 7 — El gate se mira en el CHECKOUT PRINCIPAL, no solo en el worktree
 
-El gate del encargo se corre en la carpeta del repo (`/root/work/transversales/iswc-base`), no en el worktree: si el
+El gate del encargo se corre en la carpeta del repo (`/root/work/transversales/iswc-full/base/is-webcomponents`), no en el worktree: si el
 trabajo queda solo en la rama, el gate principal no lo ve (y el encargo parece "sin commitear").
 
 ```bash

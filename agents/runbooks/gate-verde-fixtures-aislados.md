@@ -41,7 +41,7 @@ prueba, cuando los fallos son de **fixtures que se pisan entre sí** o de **alma
 
 | | PC | VPS (este sandbox) |
 | --- | --- | --- |
-| Repo del kit | `<raiz-local>\transversales\iswc-base` | `/root/work/transversales/iswc-base` |
+| Repo del kit | `<raiz-local>\transversales\iswc-full\base\is-webcomponents` | `/root/work/transversales/iswc-full/base/is-webcomponents` |
 | `DENO_DIR` | `%LOCALAPPDATA%\deno` (escribible) | `/root/.cache/deno` (**solo lectura**: usa `deno-dir.mjs`) |
 | Caché de npm | `%LOCALAPPDATA%\npm-cache` (escribible) | `~/.npm` (**con ficheros root**: usa `/tmp/npm-cache-iswc`) |
 | `.tmp/` del repo | `<repo>\.tmp` | `<repo>/.tmp` |

@@ -8,7 +8,7 @@ aliases: [triggers-testall]
 # 19 — Triggers del gate: `test:all --trigger` y el triaje de refactor
 
 > Plan maestro: «PLAN-TRIGGERS-AGENTES» §3.3. Los contratos de esa sección son fijos.
-> El texto del triaje (el paso 0 del agente) vive en [[transversales/iswc-base/agents/skills/iswc-foundation/TRIAJE-REFACTOR|TRIAJE-REFACTOR.md]].
+> El texto del triaje (el paso 0 del agente) vive en [[transversales/iswc-full/base/is-webcomponents/agents/skills/iswc-foundation/TRIAJE-REFACTOR|TRIAJE-REFACTOR.md]].
 
 ## Qué hace
 
@@ -55,7 +55,7 @@ const md = plantillaTestsDsh({ ...ctx, extra: 'API: https://mi-app.deno.dev · D
 ## El triaje de refactor (el paso 0)
 
 El agente que recibe el contexto **no arregla nada sin antes triar**. El protocolo (los 4 pasos y los
-umbrales) está en [[transversales/iswc-base/agents/skills/iswc-foundation/TRIAJE-REFACTOR|TRIAJE-REFACTOR.md]]:
+umbrales) está en [[transversales/iswc-full/base/is-webcomponents/agents/skills/iswc-foundation/TRIAJE-REFACTOR|TRIAJE-REFACTOR.md]]:
 
 - Es **refactor masivo** si los rojos son **más del 40 %** del total **y** hay renombres o movidos de
   módulos públicos **o** más de **30** archivos de `src/` tocados.

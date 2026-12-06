@@ -3,7 +3,6 @@
     ".gitattributes",
     ".gitignore",
     "AGENTS.md",
-    "CLAUDE.md",
     "README.md",
     "assets/dl.js",
     "deno.json",

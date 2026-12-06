@@ -24,7 +24,7 @@ leen a demanda según el área que estés tocando.
 
 Si lo que vas a hacer es **consumir** el kit (HTML con `<iswc-button>`,
 estilos con tokens `--iswc-*`, etc.), esta skill **no** aplica: usa
-[[transversales/iswc-base/agents/skills/iswc-base/SKILL|../iswc-base/SKILL.md]].
+[[transversales/iswc-full/base/is-webcomponents/agents/skills/iswc-base/SKILL|../iswc-base/SKILL.md]].
 
 ## 2. Los cuatro archivos y la anatomía del `.md`
 
@@ -487,7 +487,7 @@ Detalle: [[css-tokens|references/css-tokens.md]].
   temas. Si dudas, corre `tests/theme-contract.test.mjs` (verifica que
   los 2 temas y 3 paletas pasan el contrato).
 
-Detalle: [[transversales/iswc-base/agents/skills/build-component/references/accessibility|references/accessibility.md]].
+Detalle: [[transversales/iswc-full/base/is-webcomponents/agents/skills/build-component/references/accessibility|references/accessibility.md]].
 
 ## 8. Tests (`*.test.ts` con `node:test` + `assert/strict`)
 
@@ -818,7 +818,7 @@ Los enlaces a guías hermanas deben usar la ruta **relativa** dentro de
 Los enlaces a la skill del kit van con la ruta desde `skills/`:
 
 ```md
-[[transversales/iswc-base/agents/skills/iswc-base/SKILL|Skill del kit]]
+[[transversales/iswc-full/base/is-webcomponents/agents/skills/iswc-base/SKILL|Skill del kit]]
 ```
 
 ### Validación

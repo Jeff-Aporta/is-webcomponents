@@ -52,7 +52,7 @@ Los dos fallos que se repiten en este repo (y en cualquier app ISWC que use sus 
 
 | | PC (Windows) | VPS (Linux, este sandbox) |
 | --- | --- | --- |
-| Repo del kit | `<raiz-local>\transversales\iswc-base` | `/root/work/transversales/iswc-base` |
+| Repo del kit | `<raiz-local>\transversales\iswc-full\base\is-webcomponents` | `/root/work/transversales/iswc-full/base/is-webcomponents` |
 | Staging de SCSS | `<repo>\.tmp-scss\src` | `<repo>/.tmp-scss/src` |
 | `DENO_DIR` | `%LOCALAPPDATA%\deno` (escribible) | `/root/.cache/deno` (**solo lectura**) |
 | `DENO_DIR` de reserva | — | `<repo>/.tmp/deno-dir` (lo prepara el runner) |

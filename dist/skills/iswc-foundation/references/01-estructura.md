@@ -12,7 +12,7 @@ aliases: [estructura]
 ├── index.html                    ← shell de la app (<p-app>); arranque estándar (ver 03)
 ├── deno.json · deno.lock         ← imports fijados + tareas (sin package.json)
 ├── tsconfig.json                 ← solo editor; el typecheck es `deno task check`
-├── AGENTS.md · CLAUDE.md · README.md
+├── AGENTS.md · README.md
 ├── src/
 │   ├── js/
 │   │   ├── iswc.ts               ← pin canónico del kit (URL del loader con @sha40)

@@ -4,7 +4,7 @@
 // Un markdown del kit puede enlazar de dos formas:
 //
 //   - enlace relativo:   `[la doc](../build-component/SKILL.md)`
-//   - wikilink:          `[[transversales/iswc-base/agents/skills/build-component/SKILL|la skill]]`
+//   - wikilink:          `[[transversales/iswc-full/base/is-webcomponents/agents/skills/build-component/SKILL|la skill]]`
 //     (el destino es la ruta; el texto entre `|` es el alias)
 //
 // Un guardián tiene que vigilar el QUÉ (a donde apunta el enlace), no el COMO (con que
@@ -56,7 +56,7 @@ function relativa(abs: string, raiz: string): string | null {
  *
  * - Los enlaces markdown son relativos al fichero que los contiene.
  * - Los wikilinks son rutas del repo. Pueden venir con el prefijo del proyecto delante
- *   (`transversales/iswc-base/...`): se busca la parte de la ruta que exista en el repo,
+ *   (`transversales/iswc-full/base/is-webcomponents/...`): se busca la parte de la ruta que exista en el repo,
  *   de modo que el destino no depende de como se llame la carpeta del repo (un worktree
  *   se llama distinto que el repo). Un wikilink con solo el nombre (`[[playground]]`) no
  *   se puede resolver por ruta: lo resuelve el visor de docs.

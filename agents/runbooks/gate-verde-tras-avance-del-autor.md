@@ -40,8 +40,8 @@ rojos que te dieron **ya no describe el estado real**.
 
 | | PC | VPS (este sandbox) |
 | --- | --- | --- |
-| Repo del kit | `<raiz-local>\transversales\iswc-base` | `/root/work/transversales/iswc-base` |
-| Repo hermano (plugin) | `<raiz-local>\transversales\iswc-diagrams` | `/root/work/transversales/iswc-diagrams` (**solo lectura**: se entrega por parche) |
+| Repo del kit | `<raiz-local>\transversales\iswc-full\base\is-webcomponents` | `/root/work/transversales/iswc-full/base/is-webcomponents` |
+| Repo hermano (plugin) | `<raiz-local>\transversales\iswc-full\base\iswc-diagrams` | `/root/work/transversales/iswc-full/base/iswc-diagrams` (**solo lectura**: se entrega por parche) |
 | `DENO_DIR` | `%LOCALAPPDATA%\deno` (escribible) | `/root/.cache/deno` (**solo lectura**: usa `deno-dir.mjs`) |
 | Caché de npm | `%LOCALAPPDATA%\npm-cache` (escribible) | `~/.npm` (**con ficheros root**: usa `/tmp/npm-cache-iswc`) |
 | `.tmp/` del repo | `<repo>\.tmp` | `<repo>/.tmp` |
@@ -88,7 +88,7 @@ arreglados), `md_sin_indexar` (rojo de `indice-md` I1) y `md_con_ruta_local` (ro
 node agents/runbooks/scripts/gate-verde-tras-avance-del-autor/estado.mjs --repo=.   # → md_con_ruta_local
 ```
 
-En lo versionado se escribe **sin la carpeta real**: `<raiz-local>\transversales\iswc-base`,
+En lo versionado se escribe **sin la carpeta real**: `<raiz-local>\transversales\iswc-full\base\is-webcomponents`,
 `%LOCALAPPDATA%\deno`, `<repo>/.tmp`.
 
 **Verificación**: `md_con_ruta_local: []` y `W-HERM-01` verde.

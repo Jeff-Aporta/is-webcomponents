@@ -27,8 +27,8 @@ Estas carpetas ya no son skills: su contenido vive en otra skill. Se conservan c
 
 | Alias | Vive en |
 |---|---|
-| `document-component` | [[transversales/iswc-base/agents/skills/build-component/SKILL|build-component]], seccion «11. Documentar el componente» |
-| `iswc-server-api-docs` | [[transversales/iswc-base/agents/skills/iswc-server/SKILL|iswc-server]], seccion «La pagina de la API» |
+| `document-component` | [[transversales/iswc-full/base/is-webcomponents/agents/skills/build-component/SKILL|build-component]], seccion «11. Documentar el componente» |
+| `iswc-server-api-docs` | [[transversales/iswc-full/base/is-webcomponents/agents/skills/iswc-server/SKILL|iswc-server]], seccion «La pagina de la API» |
 
 ## Reglas
 

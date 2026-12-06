@@ -86,6 +86,6 @@ esta bien.
 - [ ] Un recorrido de punta a punta por el vertical: mensaje del cliente -> tiquete -> cambio de estado ->
       cierre, con un usuario de cada rol.
 - [ ] El diff del montaje NO toca ningun fichero de la lista "que NO se toca" de la
-      [[transversales/iswc-base/agents/skills/iswc-crm-foundation/SKILL|SKILL.md]].
+      [[transversales/iswc-full/base/is-webcomponents/agents/skills/iswc-crm-foundation/SKILL|SKILL.md]].
 - [ ] Queda anotado, en la spec del area de la empresa, que configuraciones siguen en codigo (lo que
       todavia no se lee de `jdata`).

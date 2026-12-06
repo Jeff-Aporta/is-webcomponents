@@ -221,5 +221,5 @@ Guardián: [`tests/gobernanza/no-reexports.test.ts`](../../../tests/gobernanza/n
 
 ## Fuera de alcance
 
-- El pipeline de `dist/cdn/` (ver [[transversales/iswc-base/agents/specs/cdn|cdn/spec.md]]).
+- El pipeline de `dist/cdn/` (ver [[transversales/iswc-full/base/is-webcomponents/agents/specs/cdn|cdn/spec.md]]).
 - Migrar `scripts/build.mjs` y `scripts/serve.mjs`.

@@ -16,7 +16,7 @@ const aplicar = process.argv.includes('--aplicar');
 
 /** Dónde vive cada app. */
 const REPOS = {
-  'cuestralo-v2': 'D:/VPS/transversales/muestralo-v2',
+  'cuestralo-v2': 'D:/VPS/transversales/muestralo-full/base/muestralo-cli',
   'front-crm': 'D:/VPS/projs/crm/front-crm',
 };
 

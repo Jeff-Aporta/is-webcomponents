@@ -10,7 +10,7 @@ Guardianes en `src/utils/health/**/*.test.ts`. El runner es `deno test` (los fic
 
 ## Contexto
 
-Todo el kit es TypeScript (ver [[transversales/iswc-base/agents/specs/typescript/spec|typescript/spec.md]]), pero no hay Vitest ni build de tests: guardianes que leen el árbol y fallan con exit ≠ 0. Deno los ejecuta directo con `deno test -A --no-check`. El typecheck aparte es `deno task typecheck`.
+Todo el kit es TypeScript (ver [[transversales/iswc-full/base/is-webcomponents/agents/specs/typescript/spec|typescript/spec.md]]), pero no hay Vitest ni build de tests: guardianes que leen el árbol y fallan con exit ≠ 0. Deno los ejecuta directo con `deno test -A --no-check`. El typecheck aparte es `deno task typecheck`.
 
 ## S-T1 Ubicación
 

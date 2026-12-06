@@ -37,7 +37,7 @@ En el kit, lo que ya se consume así:
 
 | Recurso | PC (Windows) | VPS (Linux) |
 | --- | --- | --- |
-| Repo del kit | `<raiz-local>\transversales\iswc-base` | `/root/work/transversales/iswc-base` |
+| Repo del kit | `<raiz-local>\transversales\iswc-full\base\is-webcomponents` | `/root/work/transversales/iswc-full/base/is-webcomponents` |
 | Repo público del módulo | `<raiz-local>\.dsh\repos\deno-utils` | `/root/.dsh/repos/deno-utils` |
 | Copia vendorizada | `<repo>\vendor\deno-utils\` | `<repo>/vendor/deno-utils/` |
 | El pin | `<repo>\vendor\deno-utils\vendor.json` | idem |

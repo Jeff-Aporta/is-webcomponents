@@ -15,7 +15,7 @@ enlaces antiguos sigan apuntando a algo cierto.
 
 | En vez de esta | Usa |
 | --- | --- |
-| `agents/skills/document-component/SKILL.md` | [[transversales/iswc-base/agents/skills/build-component/SKILL|../build-component/SKILL.md]] |
+| `agents/skills/document-component/SKILL.md` | [[transversales/iswc-full/base/is-webcomponents/agents/skills/build-component/SKILL|../build-component/SKILL.md]] |
 | `agents/skills/document-component/references/anatomy-section.md` | [[anatomy-section|../build-component/references/anatomy-section.md]] |
 | `agents/skills/document-component/references/code-blocks.md` | [[code-blocks|../build-component/references/code-blocks.md]] |
 | `agents/skills/document-component/references/custom-states.md` | [[custom-states|../build-component/references/custom-states.md]] |

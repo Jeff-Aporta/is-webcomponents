@@ -15,7 +15,7 @@ enlaces antiguos sigan apuntando a algo cierto.
 
 | En vez de esta | Usa |
 | --- | --- |
-| `agents/skills/iswc-server-api-docs/SKILL.md` | [[transversales/iswc-base/agents/skills/iswc-server/SKILL|../iswc-server/SKILL.md]] |
+| `agents/skills/iswc-server-api-docs/SKILL.md` | [[transversales/iswc-full/base/is-webcomponents/agents/skills/iswc-server/SKILL|../iswc-server/SKILL.md]] |
 
 - GitHub: [https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/iswc-server/SKILL.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/iswc-server/SKILL.md)
 - raw: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/iswc-server/SKILL.md

@@ -34,9 +34,9 @@ estás en el **VPS**. Usa SOLO las rutas de tu columna.
 
 | Qué | PC | VPS |
 | --- | --- | --- |
-| iswc-base (núcleo) | `<raiz-local>\transversales\iswc-base` | `/root/work/transversales/iswc-base` |
+| iswc-base (núcleo) | `<raiz-local>\transversales\iswc-full\base\is-webcomponents` | `/root/work/transversales/iswc-full/base/is-webcomponents` |
 | Carpeta de la LIB nueva (hermana del núcleo) | `<raiz-local>\transversales\<repo-lib>` | `/root/work/transversales/<repo-lib>` |
-| Este runbook | `<raiz-local>\transversales\iswc-base\runbooks\crear-lib-iswc.md` | `/root/work/transversales/iswc-base/agents/runbooks/crear-lib-iswc.md` |
+| Este runbook | `<raiz-local>\transversales\iswc-full\base\is-webcomponents\runbooks\crear-lib-iswc.md` | `/root/work/transversales/iswc-full/base/is-webcomponents/agents/runbooks/crear-lib-iswc.md` |
 
 **El trabajo pesado (crear la lib, migrar, correr el gate) se hace en el VPS.** En el PC, el sandbox de Windows
 no deja ejecutar `deno` ni `git push` de forma fiable: si te lo pide, responde
@@ -119,7 +119,7 @@ sobra (carpetas, archivos y tareas de `deno.json`).
 | `attempt to write a readonly database` o `Permission denied (os error 13)` en pruebas | el sandbox no deja escribir en `~/.cache/deno/location_data/<hash>/` (la BD de Deno KV) | correr el gate con un `DENO_DIR` escribible: `DENO_DIR=<repo>/.tmp/deno-dir deno task test:all` (con symlinks a la cache real y `location_data` real) |
 | `Chromium distribution 'msedge' is not found` | esta maquina no tiene Edge (las pruebas de navegador se marcan SALTADAS, no rojas) | es del entorno: se informa y se sigue (no se puede instalar Edge sin red) |
 | `Could not resolve .tmp-scss/src/<hoja>.css` al compilar | el staging de SCSS se borra y se recompila en cada build: si otro build corre a la vez (o si un `.scss` falla y el build sigue con `;`), el conversor de esbuild lee un staging a medias | no correr dos builds a la vez en el MISMO repo; con el kit actualizado (`build:scss` publica el staging con `rename` y `build` encadena con `&&`) esto ya no ocurre |
-| `falta <ruta>/src/...` en pruebas de componentes | los tests asumen la ruta canonica del repo (`/root/work/transversales/iswc-base`): en un worktree fuera de ahi fallan | correr el gate en el checkout principal, o en un worktree DENTRO de `transversales/` |
+| `falta <ruta>/src/...` en pruebas de componentes | los tests asumen la ruta canonica del repo (`/root/work/transversales/iswc-full/base/is-webcomponents`): en un worktree fuera de ahi fallan | correr el gate en el checkout principal, o en un worktree DENTRO de `transversales/` |
 
 ## 6. Limpieza
 

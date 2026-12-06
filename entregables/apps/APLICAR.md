@@ -17,13 +17,13 @@ node iswc-base/entregables/apps/aplicar.mjs
 node iswc-base/entregables/apps/aplicar.mjs --aplicar
 ```
 
-El script copia cada fichero a su repo (`D:/VPS/transversales/muestralo-v2` y `D:/VPS/projs/crm/front-crm`),
+El script copia cada fichero a su repo (`D:/VPS/transversales/muestralo-full/base/muestralo-cli` y `D:/VPS/projs/crm/front-crm`),
 creando las carpetas que falten. Con `--aplicar` solo escribe; sin él, informa.
 
 Después, en cada app:
 
 ```bash
-cd D:/VPS/transversales/muestralo-v2   # o front-crm
+cd D:/VPS/transversales/muestralo-full/base/muestralo-cli   # o front-crm
 deno task build      # el manifiesto del plugin sale con deps, chunks y hashes
 deno task test:all   # el guardián del contrato de rendimiento tiene que estar en verde
 ```

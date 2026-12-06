@@ -1,0 +1,89 @@
+// @contexto INDICE.md · tests/gobernanza/README.md
+/**
+ * create-iswc-lib.test.ts — la herramienta que crea LIBs (plugins) del kit deja el estándar `agents/`.
+ *
+ * El QUÉ que se exige (modo `--kit-local`, sin red):
+ *   L1 crea una carpeta nueva con `deno.json` pineado a un SHA de 40 hex del kit, `src/`, `tests/` y `AGENTS.md`;
+ *   L2 la capa de agentes vive en `agents/` (specs, runbooks, scripts, skills) y NO queda `specs/` en la raíz;
+ *   L3 ninguna referencia de ruta del esqueleto apunta a `specs/` sin `agents/` delante;
+ *   L4 es determinista: dos ejecuciones con las mismas entradas dan el mismo árbol de ficheros;
+ *   L5 no pisa una carpeta con contenido (código de salida 2).
+ */
+import assert from 'node:assert/strict';
+import { mkdtempSync, readdirSync, readFileSync, existsSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
+
+const { test, lista } = coleccionPruebas({ categoria: 'how' });
+
+const RAIZ = join(import.meta.dirname ?? '.', '..', '..');
+const HERRAMIENTA = join(RAIZ, 'agents', 'skills', 'iswc-foundation', 'tools', 'create-iswc-lib.ts');
+const SHA = '0123456789abcdef0123456789abcdef01234567';
+
+function crear(dir: string): number {
+  const r = new Deno.Command(Deno.execPath(), {
+    args: ['run', '-A', '--no-check', HERRAMIENTA, dir, '--prefijo=iswx', '--repo-lib=Jeff-Aporta/iswc-prueba', '--sha=' + SHA, '--kit-local=' + RAIZ],
+    stdout: 'null',
+    stderr: 'null',
+  }).outputSync();
+  return r.code;
+}
+
+function arbol(dir: string, base = dir): string[] {
+  const out: string[] = [];
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    if (e.name === 'node_modules' || e.name === '.cache') continue;
+    const ruta = join(dir, e.name);
+    if (e.isDirectory()) out.push(...arbol(ruta, base));
+    else out.push(ruta.slice(base.length));
+  }
+  return out.sort();
+}
+
+function textos(dir: string): [string, string][] {
+  return arbol(dir)
+    .filter((r) => /\.(md|ts|mjs|json|html)$/.test(r) && !r.includes('node_modules') && !r.includes(`${'/'}vendor${'/'}iswc-base`) && !r.includes('\vendor\iswc-base'))
+    .map((r) => [r, readFileSync(join(dir, r), 'utf8')]);
+}
+
+const tmp = mkdtempSync(join(tmpdir(), 'create-lib-'));
+const a = join(tmp, 'lib-a');
+const b = join(tmp, 'lib-b');
+const codigoA = crear(a);
+
+test('gobernanza/create-iswc-lib: L1 crea la LIB con el pin del kit, src, tests y AGENTS.md', () => {
+  assert.equal(codigoA, 0);
+  const deno = readFileSync(join(a, 'deno.json'), 'utf8');
+  assert.ok(deno.includes(`@${SHA}/dist/cdn/`), 'deno.json pinea el kit a un SHA de 40 hex');
+  for (const f of ['src', 'tests', 'AGENTS.md', 'index.html']) assert.ok(existsSync(join(a, f)), `existe ${f}`);
+});
+
+test('gobernanza/create-iswc-lib: L2 la capa de agentes vive en agents/ y no queda specs/ en la raiz', () => {
+  for (const f of ['specs/README.md', 'specs/iswc', 'runbooks', 'scripts', 'skills']) assert.ok(existsSync(join(a, 'agents', f)), `existe agents/${f}`);
+  assert.ok(!existsSync(join(a, 'specs')), 'no queda specs/ en la raiz');
+});
+
+test('gobernanza/create-iswc-lib: L3 ninguna ruta del esqueleto apunta a specs/ sin agents/ delante', () => {
+  const sueltas = textos(a)
+    .filter(([r]) => !/(^|[\/])(vendor|kit)([\/])/.test(r))
+    .filter(([, t]) => /(?<![\w./*-])specs\//.test(t))
+    .map(([r]) => r);
+  assert.deepEqual(sueltas, [], `rutas specs/ sin agents/: ${sueltas.join(', ')}`);
+});
+
+test('gobernanza/create-iswc-lib: L4 es determinista (mismo arbol y mismo contenido)', () => {
+  assert.equal(crear(b), 0);
+  assert.deepEqual(arbol(b), arbol(a));
+  for (const [r, t] of textos(a)) assert.equal(readFileSync(join(b, r), 'utf8'), t, `contenido distinto en ${r}`);
+});
+
+test('gobernanza/create-iswc-lib: L5 no pisa una carpeta con contenido', () => {
+  const c = join(tmp, 'lib-c');
+  mkdirSync(c);
+  writeFileSync(join(c, 'x.txt'), 'x');
+  assert.equal(crear(c), 2);
+  rmSync(tmp, { recursive: true, force: true });
+});
+
+export default lista();

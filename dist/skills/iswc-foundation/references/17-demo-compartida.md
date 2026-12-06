@@ -8,7 +8,7 @@ aliases: [demo-compartida]
 # 17 — La demo de una app: el armazón compartido de iswc-base
 
 > Decisión del autor (2026-11-30): **la demo de referencia es la del kit** (`iswc-base/index.html`,
-> servida en `http://127.0.0.1:5500/transversales/iswc-base/index.html`). **TODAS** las demos de todas
+> servida en `http://127.0.0.1:5500/transversales/iswc-full/base/is-webcomponents/index.html`). **TODAS** las demos de todas
 > las apps ISWC se forman **exactamente igual**: los mismos componentes del kit, la misma estructura,
 > el mismo layout, la misma navegación. **Solo cambia el catálogo de componentes de la app.**
 > Nada de UI propia reinventada.

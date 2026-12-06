@@ -12,7 +12,7 @@ aliases: [AGENTS, agents]
 > de errores. Si haces algo que esta en "Errores a NO repetir" y lo rompes de
 > nuevo, te vas a ganar un commit revertido.
 >
-> **Despues:** [[transversales/iswc-base/INDICE|INDICE.md]] es el mapa de todos los documentos del kit
+> **Despues:** [[transversales/iswc-full/base/is-webcomponents/INDICE|INDICE.md]] es el mapa de todos los documentos del kit
 > (generado). Cada fuente lleva en su cabecera las dos rutas que hay que leer
 > antes de editarla: `// @contexto INDICE.md · <md del dominio>`.
 
@@ -47,17 +47,17 @@ Este repo es una **LIB** (`iswc-base`). Alrededor hay mas LIBs y hay APPs, con f
 | [[constitution|agents/specs/constitution.md]] | Los invariantes: lo que no se negocia |
 | [[constraints|agents/specs/constraints.md]] | Lo prohibido, con su guardian |
 | [[lessons|agents/specs/lessons.md]] | El diario: que paso, que se rompio y con que fix |
-| [[transversales/iswc-base/agents/specs/repo/spec|agents/specs/repo/spec.md]] | Estructura, comandos, convenciones y bases compartidas |
+| [[transversales/iswc-full/base/is-webcomponents/agents/specs/repo/spec|agents/specs/repo/spec.md]] | Estructura, comandos, convenciones y bases compartidas |
 | [[testing|agents/specs/testing.md]] | Que hace verde el gate y como se escribe un guardian |
 | [[iconos|agents/specs/iconos.md]] | Como se resuelven los iconos |
 | [[componentes|agents/specs/componentes.md]] | La forma de un `iswc-*` |
-| [[transversales/iswc-base/agents/specs/cdn|agents/specs/cdn.md]] | Como se publica por CDN |
-| [[transversales/iswc-base/agents/specs/ecosistema/spec|agents/specs/ecosistema/spec.md]] | El ecosistema: LIBs y APPs, loader plugin, demos y que md cubre cada skill |
-| [[transversales/iswc-base/agents/specs/README|agents/specs/README.md]] | El indice de specs |
-| [[transversales/iswc-base/agents/skills/iswc-base/SKILL|agents/skills/iswc-base/SKILL.md]] | La skill principal: consumo del kit |
-| [[transversales/iswc-base/agents/skills/build-component/SKILL|agents/skills/build-component/SKILL.md]] | Construir y documentar un componente |
-| [[transversales/iswc-base/agents/skills/iswc-foundation/SKILL|agents/skills/iswc-foundation/SKILL.md]] | El estandar de las apps |
-| [[transversales/iswc-base/agents/runbooks/README|agents/runbooks/README.md]] | Encargos repetibles ya resueltos (el gate en verde) |
+| [[transversales/iswc-full/base/is-webcomponents/agents/specs/cdn|agents/specs/cdn.md]] | Como se publica por CDN |
+| [[transversales/iswc-full/base/is-webcomponents/agents/specs/ecosistema/spec|agents/specs/ecosistema/spec.md]] | El ecosistema: LIBs y APPs, loader plugin, demos y que md cubre cada skill |
+| [[transversales/iswc-full/base/is-webcomponents/agents/specs/README|agents/specs/README.md]] | El indice de specs |
+| [[transversales/iswc-full/base/is-webcomponents/agents/skills/iswc-base/SKILL|agents/skills/iswc-base/SKILL.md]] | La skill principal: consumo del kit |
+| [[transversales/iswc-full/base/is-webcomponents/agents/skills/build-component/SKILL|agents/skills/build-component/SKILL.md]] | Construir y documentar un componente |
+| [[transversales/iswc-full/base/is-webcomponents/agents/skills/iswc-foundation/SKILL|agents/skills/iswc-foundation/SKILL.md]] | El estandar de las apps |
+| [[transversales/iswc-full/base/is-webcomponents/agents/runbooks/README|agents/runbooks/README.md]] | Encargos repetibles ya resueltos (el gate en verde) |
 
 ## 3. Las reglas que no se rompen
 
@@ -249,12 +249,10 @@ su enlace y una línea de para qué sirve. Cero huérfanos (lo vigila `migrar-ag
 - [19-triggers-testall](agents/skills/iswc-foundation/references/19-triggers-testall.md) — 19 — Triggers del gate: `test:all --trigger` y el triaje de refactor
 - [README](agents/skills/iswc-foundation/references/README.md) — Referencias de iswc-foundation
 - [AGENTS](agents/skills/iswc-foundation/templates-lib/AGENTS.md) — Punto de entrada para cualquier agente. LIB (plugin) de web components sobre el kit **iswc-base**, creada con
-- [CLAUDE](agents/skills/iswc-foundation/templates-lib/CLAUDE.md) — Contrato completo en `AGENTS.md`. Estándar común de las LIBs ISWC:
 - [README](agents/skills/iswc-foundation/templates-lib/README.md) — Librería (plugin) de Web Components sobre el kit **iswc-base**, creada con `create-iswc-lib`
 - [README](agents/skills/iswc-foundation/templates-lib/labs/README.md) — Los labs son experimentos que no forman parte del kit: miden, comprueban o enseñan algo puntual.
 - [30-galeria-y-estilos](agents/skills/iswc-foundation/templates-lib/specs/foundation/30-galeria-y-estilos.md) — Alcance: la galería (la SPA de la demo) y los estilos propios de la LIB. Fuera: el comportamiento de cada
 - [AGENTS](agents/skills/iswc-foundation/templates/AGENTS.md) — Punto de entrada para cualquier agente. App de web components sobre el kit **iswc-base**, creada con
-- [CLAUDE](agents/skills/iswc-foundation/templates/CLAUDE.md) — Contrato completo en `AGENTS.md`. Estándar común de las apps ISWC:
 - [README](agents/skills/iswc-foundation/templates/README.md) — App de web components (vanilla, sin framework) sobre el kit
 - [FOUNDATION](agents/skills/iswc-foundation/templates/specs/FOUNDATION.md) — Prompt guía para lanzar agentes HOW «ciegos» que reconstruyan `src/` y `view/` SOLO a partir de
 - [README](agents/skills/iswc-foundation/templates/specs/README.md) — Normativo**: `FOUNDATION.md`, `W2H.md` y `foundation/`.

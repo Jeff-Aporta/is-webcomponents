@@ -17,7 +17,7 @@ spec (qué) → tasks (cómo) → ejecución en src/ → gate (tests/)
 Antes de tocar código. Salida: `specs/<dominio>/spec.md` con contexto, requerimientos (`S-Xn`), contratos y tabla de aceptación.
 
 - **Feature en dominio existente** → sección nueva en ese `spec.md`.
-- **Dominio nuevo** → carpeta `specs/<dominio>/spec.md` + fila en [[transversales/iswc-base/agents/specs/README|README.md]].
+- **Dominio nuevo** → carpeta `specs/<dominio>/spec.md` + fila en [[transversales/iswc-full/base/is-webcomponents/agents/specs/README|README.md]].
 - **Sesión fechada** → `docs/superpowers/specs/AAAA-MM-DD-<tema>.md`. Al cerrar, fusionar al spec del dominio o ADR.
 
 Plantilla: [[spec.template|plantillas/spec.template.md]].

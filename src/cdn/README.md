@@ -34,4 +34,4 @@ para que una app que usa tres componentes no baje los doscientos.
 ## Documentos
 
 - [[loader|loader.md]] — la ficha del loader.
-- [[transversales/iswc-base/src/cdn/README|build/README.md]] — las herramientas que construyen el kit.
+- [[transversales/iswc-full/base/is-webcomponents/src/cdn/README|build/README.md]] — las herramientas que construyen el kit.

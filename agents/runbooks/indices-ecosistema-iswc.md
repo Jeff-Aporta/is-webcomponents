@@ -29,13 +29,13 @@ Detecta el equipo: si existe la carpeta de trabajo del PC (Windows) estás en el
 
 | Qué | PC | VPS |
 | --- | --- | --- |
-| Kit (`iswc-base`) | `<raiz-local>\transversales\iswc-base` | `/root/work/transversales/iswc-base` |
+| Kit (`iswc-base`) | `<raiz-local>\transversales\iswc-full\base\is-webcomponents` | `/root/work/transversales/iswc-full/base/is-webcomponents` |
 | Raiz del estudio (padre de `transversales/`) | `<raiz-local>` | `/root/work` |
-| LIB `iswc-diagrams` | `<raiz-local>\transversales\iswc-diagrams` | `/root/work/transversales/iswc-diagrams` |
+| LIB `iswc-diagrams` | `<raiz-local>\transversales\iswc-full\base\iswc-diagrams` | `/root/work/transversales/iswc-full/base/iswc-diagrams` |
 | APP `crm` | `<raiz-local>\projs\crm` | `/root/work/projs/crm` |
-| APP `muestralo` | `<raiz-local>\transversales\muestralo-v2` | `/root/work/transversales/muestralo-v2` |
-| Fuente del mapa | `<raiz-local>\transversales\iswc-base\scripts\ecosistema.json` | `/root/work/transversales/iswc-base/scripts/ecosistema.json` |
-| Este runbook | `<raiz-local>\transversales\iswc-base\runbooks\indices-ecosistema-iswc.md` | `/root/work/transversales/iswc-base/agents/runbooks/indices-ecosistema-iswc.md` |
+| APP `muestralo` | `<raiz-local>\transversales\muestralo-full\base\muestralo-cli` | `/root/work/transversales/muestralo-full/base/muestralo-cli` |
+| Fuente del mapa | `<raiz-local>\transversales\iswc-full\base\is-webcomponents\scripts\ecosistema.json` | `/root/work/transversales/iswc-full/base/is-webcomponents/scripts/ecosistema.json` |
+| Este runbook | `<raiz-local>\transversales\iswc-full\base\is-webcomponents\runbooks\indices-ecosistema-iswc.md` | `/root/work/transversales/iswc-full/base/is-webcomponents/agents/runbooks/indices-ecosistema-iswc.md` |
 
 > La columna del PC lleva `<raiz-local>`: el guardián `W-HERM-01` prohíbe nombrar una carpeta local en lo
 > versionado, así que aquí va el marcador, no la ruta real. El verificador de la app (paso 5) deduce la

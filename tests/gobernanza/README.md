@@ -21,6 +21,7 @@ problema de forma, no de funcion.
 - `identidad.test.ts` — la marca del kit y la que ya no tiene.
 - `indice-md.test.ts` — el indice de todos los md.
 - `registro-consumidores.test.ts` — el registro de plugins del kit vigila los pines de todo el ecosistema: cada plugin dice de donde viene y con que pin, cada consumidor declara a quien pinnea, donde y con que comando, y el pin de cada consumidor es un SHA de 40 hex (agents/specs/ecosistema/spec.md S-E10).
+- `create-iswc-lib.test.ts` — la herramienta que crea LIBs (plugins) del kit deja el estándar `agents/` (specs, runbooks, scripts, skills), el pin del kit a SHA de 40 hex, y es determinista.
 - `cabecera-contexto.test.ts` — la cabecera `@contexto` en las fuentes.
 - `scss-simple.test.ts` — el SCSS simple: un modulo, sin `@import`, sin copias.
 - `json-minificado.test.ts` — lo publicado, minificado.

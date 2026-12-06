@@ -7,7 +7,7 @@ aliases: [pruebas-y-gate]
 <!-- @vendor 2026-10-14T01:16:34.698Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/references/07-pruebas-y-gate.md -->
 # 07 — Pruebas, Stagehand y gate
 
-Cómo se escriben specs y pruebas WHAT: [[transversales/iswc-base/agents/skills/iswc-foundation/templates/specs/especificar-what|especificar-what.md]].
+Cómo se escriben specs y pruebas WHAT: [[transversales/iswc-full/base/is-webcomponents/agents/skills/iswc-foundation/templates/specs/especificar-what|especificar-what.md]].
 
 ## Sistema común del kit (`shared/testing/pruebas.ts`)
 
@@ -77,5 +77,5 @@ contexto del agente en `.tmp/trigger-tests.md` y se llama a
 
 El contexto lo arma `plantillaTestsDsh(ctx)` (`scripts/gate/plantilla-tests-dsh.ts`, una función pura:
 la app la personaliza) y el **paso 0 del agente** es el triaje de refactor
-([[transversales/iswc-base/agents/skills/iswc-foundation/TRIAJE-REFACTOR|TRIAJE-REFACTOR.md]]).
+([[transversales/iswc-full/base/is-webcomponents/agents/skills/iswc-foundation/TRIAJE-REFACTOR|TRIAJE-REFACTOR.md]]).
 Detalle: [[19-triggers-testall|19-triggers-testall.md]].

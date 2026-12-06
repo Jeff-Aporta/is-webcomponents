@@ -136,5 +136,5 @@ Cuando el usuario pida "actualiza a la última versión" / "trae el último SHA"
 
 ## Ver también
 
-- [[transversales/iswc-base/agents/skills/is-cdn-install/SKILL|../../is-cdn-install/SKILL.md]] — mecánica de espejos y resolución de `<ref>` cuando se usa CDN puro (sin local).
-- [[transversales/iswc-base/agents/skills/iswc-base/tools/build|build.md]] — bootstrap general de una app nueva.
+- [[transversales/iswc-full/base/is-webcomponents/agents/skills/is-cdn-install/SKILL|../../is-cdn-install/SKILL.md]] — mecánica de espejos y resolución de `<ref>` cuando se usa CDN puro (sin local).
+- [[transversales/iswc-full/base/is-webcomponents/agents/skills/iswc-base/tools/build|build.md]] — bootstrap general de una app nueva.

@@ -4,7 +4,6 @@
     ".gitignore",
     ".nojekyll",
     "AGENTS.md",
-    "CLAUDE.md",
     "README.md",
     "deno.json",
     "index.html",

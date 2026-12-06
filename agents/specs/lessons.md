@@ -6,7 +6,7 @@ aliases: [lessons]
 
 # Lessons — catálogo de errores
 
-Lecciones pagadas, agrupadas por tema. Cada fila: síntoma → regla/fix → guardián. Era el "diario" del repo (raíz y por categoría); ahora consolidado aquí y en [[constraints|constraints.md]] / [[componentes|componentes.md]] / [[transversales/iswc-base/agents/specs/cdn|cdn.md]].
+Lecciones pagadas, agrupadas por tema. Cada fila: síntoma → regla/fix → guardián. Era el "diario" del repo (raíz y por categoría); ahora consolidado aquí y en [[constraints|constraints.md]] / [[componentes|componentes.md]] / [[transversales/iswc-full/base/is-webcomponents/agents/specs/cdn|cdn.md]].
 
 ## Iconos
 

@@ -21,7 +21,7 @@ const JSON_SALIDA = process.argv.includes('--json');
 
 /**
  * La raiz del estudio (donde viven los repos hermanos), deducida de la carpeta del kit: el kit esta
- * en `<estudio>/transversales/iswc-base`, asi que el estudio es el abuelo del kit. Se puede forzar
+ * en `<estudio>/transversales/iswc-full/base/is-webcomponents`, asi que el estudio es el abuelo del kit. Se puede forzar
  * con `RAIZ_ESTUDIO` (por si el kit vive en otro sitio).
  *
  * OJO: aqui NO se escribe ninguna ruta de maquina (`D:/...`, `/root/...`): el guardián `W-HERM-01`
@@ -31,10 +31,10 @@ const RAIZ_ESTUDIO = process.env.RAIZ_ESTUDIO || dirname(dirname(RAIZ));
 
 /** Donde puede estar el checkout de cada repo hermano, RELATIVO a la raiz del estudio. */
 const HERMANOS = {
-  'iswc-diagrams': 'transversales/iswc-diagrams',
+  'iswc-diagrams': 'transversales/iswc-full/base/iswc-diagrams',
   crm: 'projs/crm',
   cuestralo: 'projs/cuestralo',
-  muestralo: 'transversales/muestralo-v2',
+  muestralo: 'transversales/muestralo-full/base/muestralo-cli',
 };
 
 const eco = leerEcosistema();

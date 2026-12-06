@@ -6,7 +6,7 @@ aliases: [constraints]
 
 # Constraints — ISWC
 
-Prohibiciones y reglas transversales ya pagadas. Detalle por dominio: [[componentes|componentes.md]], [[transversales/iswc-base/agents/specs/cdn|cdn.md]], [[iconos|iconos.md]]. Historia de cada error: [[lessons|lessons.md]].
+Prohibiciones y reglas transversales ya pagadas. Detalle por dominio: [[componentes|componentes.md]], [[transversales/iswc-full/base/is-webcomponents/agents/specs/cdn|cdn.md]], [[iconos|iconos.md]]. Historia de cada error: [[lessons|lessons.md]].
 
 ## Proceso
 

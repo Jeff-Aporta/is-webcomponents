@@ -54,7 +54,7 @@ Los tres fallos que se repiten en el kit (y en cualquier app ISWC que use sus he
 
 | Recurso | PC (Windows) | VPS (Linux) |
 | --- | --- | --- |
-| Repo del kit | `<raiz-local>\transversales\iswc-base` | `/root/work/transversales/iswc-base` |
+| Repo del kit | `<raiz-local>\transversales\iswc-full\base\is-webcomponents` | `/root/work/transversales/iswc-full/base/is-webcomponents` |
 | Caché de Deno | `%LOCALAPPDATA%\deno` | `~/.cache/deno` (si no es escribible: `DENO_DIR=/tmp/deno-dir-iswc`) |
 | Base del cooldown | `<repo>/.tmp/test-cooldown.json` | el mismo |
 | Guardián de W54 | `<repo>/tests/gobernanza/w54-no-type-in-src.test.ts` | el mismo |

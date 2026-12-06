@@ -17,7 +17,7 @@ Humanos y agentes consumen el kit vía galería, CDN y markdown raw en GitHub. L
 | Capa | Archivo | Rol |
 |---|---|---|
 | Carta (DO/DON'T, errores) | [[constraints|constraints.md]] + [[lessons|lessons.md]] | Registro pagado |
-| SDD | [[transversales/iswc-base/agents/specs/README|agents/specs/README.md]] | Contrato por dominio |
+| SDD | [[transversales/iswc-full/base/is-webcomponents/agents/specs/README|agents/specs/README.md]] | Contrato por dominio |
 | Inventario tags | [`manifest.ts`](../../src/manifest.ts) | Mapa categorías → MD |
 | Por tag | `src/components/<cat>/<tag>.md` | API del componente |
 | Skills | `agents/skills/iswc-base/` | Prompt + catálogo |

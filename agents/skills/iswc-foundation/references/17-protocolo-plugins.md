@@ -20,10 +20,10 @@ usa la de la fila «respaldo»; si tampoco existe, PARA y repórtalo (no invente
 
 | Qué | PC | VPS |
 | --- | --- | --- |
-| iswc-base (núcleo) | `<raiz-local>\transversales\iswc-base` | `/root/work/transversales/iswc-base` |
-| iswc-diagrams (ejemplo de plugin ya hecho) | `<raiz-local>\transversales\iswc-diagrams` | `/root/work/transversales/iswc-diagrams` |
+| iswc-base (núcleo) | `<raiz-local>\transversales\iswc-full\base\is-webcomponents` | `/root/work/transversales/iswc-full/base/is-webcomponents` |
+| iswc-diagrams (ejemplo de plugin ya hecho) | `<raiz-local>\transversales\iswc-full\base\iswc-diagrams` | `/root/work/transversales/iswc-full/base/iswc-diagrams` |
 | Carpeta de un plugin nuevo `<repo>` | `<raiz-local>\transversales\<repo>` | `/root/work/transversales/<repo>` |
-| Este protocolo | `<raiz-local>\transversales\iswc-base\skills\iswc-foundation\references\17-protocolo-plugins.md` | `/root/work/transversales/iswc-base/agents/skills/iswc-foundation/references/17-protocolo-plugins.md` |
+| Este protocolo | `<raiz-local>\transversales\iswc-full\base\is-webcomponents\skills\iswc-foundation\references\17-protocolo-plugins.md` | `/root/work/transversales/iswc-full/base/is-webcomponents/agents/skills/iswc-foundation/references/17-protocolo-plugins.md` |
 | Skill del perfil (`iswc-migrar-plugin`) | `<raiz-local>\dsh-perfil-iswc\perfiles\dsh-iswc\skills\iswc-migrar-plugin\SKILL.md` | `/root/.dsh/profiles/dsh-iswc/skills/iswc-migrar-plugin/SKILL.md` |
 | Respaldo del protocolo y la skill | `~/.dsh/profiles/dsh-iswc/skills/iswc-migrar-plugin/` | el texto completo va DENTRO del encargo (búscalo ahí) |
 
@@ -84,7 +84,7 @@ publicó el repo y pineó «main»). Desde entonces **ningún paso se marca hech
 
 | Orden | Repo (GitHub `Jeff-Aporta/…`) | Carpeta local | Dominios que se mueven desde `iswc-base/src/components/` | Depende de |
 | --- | --- | --- | --- | --- |
-| 1 | `iswc-diagrams` (YA EXISTE y ya publica los gráficos) | `<raiz-local>\transversales\iswc-diagrams` | `charts/`, `data-viz/` | iswc-base |
+| 1 | `iswc-diagrams` (YA EXISTE y ya publica los gráficos) | `<raiz-local>\transversales\iswc-full\base\iswc-diagrams` | `charts/`, `data-viz/` | iswc-base |
 | 2 | `iswc-datos` | `<raiz-local>\transversales\iswc-datos` | `data/` | iswc-base, iswc-diagrams |
 | 3 | `iswc-medios` | `<raiz-local>\transversales\iswc-medios` | `media/` (MENOS `icon.*` e `icons.*`: el ícono es del núcleo), `files/`, `overlays/pdf-viewer.*` | iswc-base |
 
