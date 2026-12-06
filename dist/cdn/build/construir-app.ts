@@ -137,6 +137,21 @@ async function depsDelKit(raiz: string, cdn: string, pin: string, ruta: string):
   return unirDeps(partes, pin);
 }
 
+/**
+ * Tags que el kit NO trae pero que un plugin del registro (`plugins.json` del pin) publica: el loader los
+ * enruta en runtime (`L.load('<tag>')`), así que no hay cierre del kit que precargar. Sin registro legible: vacío.
+ */
+async function tagsDePlugins(cdn: string): Promise<Set<string>> {
+  try {
+    const r = await fetch(`${cdn}plugins.json`, { signal: AbortSignal.timeout(30000) });
+    if (!r.ok) return new Set();
+    const j = await r.json() as { plugins?: { tags?: string[] }[] };
+    return new Set((j.plugins ?? []).flatMap((p) => p.tags ?? []));
+  } catch {
+    return new Set();
+  }
+}
+
 /** Snippet del registrador: `<html data-icons>` = `deno.json` → `iswc.host` + `assets/iconify/` (o el propio servidor). */
 function iconos(host: unknown): string[] {
   if (typeof host !== 'string' || !/^https?:\/\//.test(host)) return [];
@@ -443,6 +458,7 @@ export async function construirApp(opts: ConstruirAppOpts): Promise<InformeBuild
     for (const tag of pagina.kit ?? []) {
       if (enLote.has(tag)) continue;
       const c = depsKit.tags[tag];
+      if (!c && (await tagsDePlugins(cdn)).has(tag)) continue; // lo trae un plugin: lo enruta el loader
       if (!c) throw new Error(`construirApp: ${pagina.archivo}: ${tag} no está en el deps.json del pin`);
       for (const m of c) kit.add(m);
     }

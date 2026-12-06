@@ -426,9 +426,9 @@ var init_pin_update = __esm({
 });
 
 // agents/skills/iswc-foundation/tools/create-iswc-lib.ts
-import { existsSync as existsSync2, mkdirSync, readdirSync as readdirSync2, readFileSync as readFileSync2, symlinkSync, writeFileSync as writeFileSync2 } from "node:fs";
+import { existsSync as existsSync2, mkdirSync, readdirSync as readdirSync2, readFileSync as readFileSync2, renameSync, symlinkSync, writeFileSync as writeFileSync2 } from "node:fs";
 import { basename, dirname, join as join2, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL as pathToFileURL2 } from "node:url";
 function parseArgs(argv) {
   const out = {};
   for (let i = 0; i < argv.length; i++) {
@@ -645,7 +645,7 @@ ${readFileSync2(origenF, "utf8")}`);
   console.log(`[create-iswc-lib] vendor local <- ${kit}@${pin.slice(0, 12)} (${archivos2.length + 1} ficheros + skill del kit + ${nScss} parciales scss)`);
 }
 if (kitLocal) {
-  const base = `file://${kitLocal}`;
+  const base = pathToFileURL2(kitLocal).href.replace(/\/$/, "");
   const ficheros = ["deno.json", join2("src", "utils", "build.ts"), join2("assets", "dl.js")];
   for (const rel of ficheros) {
     const ruta = join2(destino, rel);
@@ -669,6 +669,39 @@ if (kitLocal) {
     writeFileSync2(ruta, texto);
   }
 }
+function aEstandarAgents() {
+  const TEXTO = /\.(md|ts|mjs|json|html|yml|yaml|txt)$/;
+  const SALTAR = /* @__PURE__ */ new Set(["node_modules", ".cache", ".git"]);
+  let n = 0;
+  const recorre = (dir) => {
+    for (const e of readdirSync2(dir, { withFileTypes: true })) {
+      const ruta = join2(dir, e.name);
+      if (e.isDirectory()) {
+        if (!SALTAR.has(e.name) && ruta !== join2(destino, "src", "vendor")) recorre(ruta);
+      } else if (TEXTO.test(e.name)) {
+        const antes = readFileSync2(ruta, "utf8");
+        const despues = antes.replace(/join\(ROOT, 'specs'/g, "join(ROOT, 'agents', 'specs'").replace(/'ls-files', 'specs'/g, "'ls-files', 'agents/specs'").replace(/(?<![\w./-])specs\//g, "agents/specs/");
+        if (despues !== antes) {
+          writeFileSync2(ruta, despues);
+          n++;
+        }
+      }
+    }
+  };
+  recorre(destino);
+  const specs = join2(destino, "specs");
+  if (existsSync2(specs)) {
+    mkdirSync(join2(destino, "agents"), { recursive: true });
+    renameSync(specs, join2(destino, "agents", "specs"));
+  }
+  for (const sub of ["runbooks", "scripts", "skills"]) {
+    mkdirSync(join2(destino, "agents", sub), { recursive: true });
+    writeFileSync2(join2(destino, "agents", sub, ".gitkeep"), "");
+  }
+  return n;
+}
+var nAgents = aEstandarAgents();
+console.log(`[create-iswc-lib] est\xE1ndar agents/: specs/ -> agents/specs/ (${nAgents} ficheros con rutas reescritas) + runbooks, scripts, skills`);
 console.log(`
 create-iswc-lib: ${nombre} creada en ${destino}
   prefijo   <${prefijo}-*>   \xB7   kit ${MARCAS.__REPO__}@${sha.slice(0, 12)}
@@ -682,6 +715,6 @@ Siguiente:
   deno task serve        \u2192 http://127.0.0.1:${MARCAS.__PUERTO__}/  (galer\xEDa en la ra\xEDz)
   deno task test:all
 
-Agentes: AGENTS.md \u2192 agents/specs/README.md \u2192 specs/iswc/ (nuevo-componente, demo-componente, nueva-vista, actualizar-pin).
+Agentes: AGENTS.md \u2192 agents/specs/README.md \u2192 agents/specs/iswc/ (nuevo-componente, demo-componente, nueva-vista, actualizar-pin).
 Para mover dominios del n\xFAcleo a esta LIB: migrar-a-plugin (ver references/18-crear-lib.md).
 `);
