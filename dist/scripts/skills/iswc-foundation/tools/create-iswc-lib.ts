@@ -214,6 +214,20 @@ if (kitLocal) {
   if (r.code) throw new Error(`create-iswc-lib: vendor-iswc-tools.mjs falló (${r.code})`);
 }
 
+// 2b) Módulo compartido `deno-utils` (lo importa `src/vendor/iswc-base/tools/test-cooldown.ts`: sin él, `deno task test`
+//     no arranca): se copia del kit al MISMO SHA del pin, con su `vendor.json`, como en iswc-ui/iswc-datos/iswc-medios.
+for (const rel of ['vendor/deno-utils/ficheros/atomico.mjs', 'vendor/deno-utils/reintentos/reintentar.mjs', 'vendor/deno-utils/vendor.json']) {
+  const texto = kitLocal
+    ? readFileSync(join(kitLocal, rel), 'utf8')
+    : await (async () => {
+      const r = await fetch(`https://raw.githubusercontent.com/${REPO_KIT}/${sha}/${rel}`);
+      if (!r.ok) throw new Error(`create-iswc-lib: ${r.status} ${rel}@${sha.slice(0, 12)} (módulo compartido deno-utils)`);
+      return r.text();
+    })();
+  mkdirSync(dirname(join(destino, rel)), { recursive: true });
+  writeFileSync(join(destino, rel), texto);
+}
+
 /**
  * Vendor LOCAL (modo pruebas, `--kit-local`): copia del checkout las mismas herramientas que baja
  * `scripts/vendor/vendor-iswc-tools.mjs`, con la misma cabecera `@vendor` (el pin sigue siendo el del checkout).

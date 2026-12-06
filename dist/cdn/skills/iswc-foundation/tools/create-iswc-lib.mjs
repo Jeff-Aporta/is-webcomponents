@@ -575,6 +575,15 @@ if (kitLocal) {
   }).output();
   if (r.code) throw new Error(`create-iswc-lib: vendor-iswc-tools.mjs fall\xF3 (${r.code})`);
 }
+for (const rel of ["vendor/deno-utils/ficheros/atomico.mjs", "vendor/deno-utils/reintentos/reintentar.mjs", "vendor/deno-utils/vendor.json"]) {
+  const texto = kitLocal ? readFileSync2(join2(kitLocal, rel), "utf8") : await (async () => {
+    const r = await fetch(`https://raw.githubusercontent.com/${REPO_KIT}/${sha}/${rel}`);
+    if (!r.ok) throw new Error(`create-iswc-lib: ${r.status} ${rel}@${sha.slice(0, 12)} (m\xF3dulo compartido deno-utils)`);
+    return r.text();
+  })();
+  mkdirSync(dirname(join2(destino, rel)), { recursive: true });
+  writeFileSync2(join2(destino, rel), texto);
+}
 function vendorLocal(kit, pin) {
   const archivos2 = [
     ["tools/schemas.ts", "vendor-distributions/shared/schemas.ts"],

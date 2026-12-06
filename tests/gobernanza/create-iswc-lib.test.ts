@@ -7,6 +7,7 @@
  *   L2 la capa de agentes vive en `agents/` (specs, runbooks, scripts, skills) y NO queda `specs/` en la raíz;
  *   L3 ninguna referencia de ruta del esqueleto apunta a `specs/` sin `agents/` delante;
  *   L4 es determinista: dos ejecuciones con las mismas entradas dan el mismo árbol de ficheros;
+ *   L6 vendoriza el módulo compartido deno-utils (sin él, `deno task test` de la LIB no arranca);
  *   L5 no pisa una carpeta con contenido (código de salida 2).
  */
 import assert from 'node:assert/strict';
@@ -81,6 +82,10 @@ test('gobernanza/create-iswc-lib: L4 es determinista (mismo arbol y mismo conten
   assert.equal(codigo, 0);
   assert.deepEqual(arbol(b), arbol(a));
   for (const [r, t] of textos(a)) assert.equal(readFileSync(join(b, r), 'utf8'), t, `contenido distinto en ${r}`);
+});
+
+test('gobernanza/create-iswc-lib: L6 vendoriza el modulo compartido deno-utils que necesita el gate de la LIB', () => {
+  for (const f of ['ficheros/atomico.mjs', 'reintentos/reintentar.mjs', 'vendor.json']) assert.ok(existsSync(join(a, 'vendor', 'deno-utils', f)), `existe vendor/deno-utils/${f}`);
 });
 
 test('gobernanza/create-iswc-lib: L5 no pisa una carpeta con contenido', () => {
