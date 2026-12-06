@@ -27,9 +27,9 @@
  * shell del kit, gate de pruebas con sus casos base, sync, specs WHAT sembradas, .gitignore, labs y workflow)
  * y vendoriza las tools del kit al MISMO SHA del pin. Deja la LIB lista para `deno install` + `deno task build`.
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, symlinkSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 /** Flags: `--k=v` y `--k v` (los dos formatos). */
 function parseArgs(argv: string[]): Record<string, string | true> {
@@ -306,7 +306,7 @@ function vendorLocal(kit: string, pin: string): void {
  * ve el navegador y la que audita `deno task pin`.
  */
 if (kitLocal) {
-  const base = `file://${kitLocal}`;
+  const base = pathToFileURL(kitLocal).href.replace(/\/$/, ''); // file:///D:/... (también en Windows)
   const ficheros = ['deno.json', join('src', 'utils', 'build.ts'), join('assets', 'dl.js')];
   for (const rel of ficheros) {
     const ruta = join(destino, rel);
@@ -335,6 +335,49 @@ if (kitLocal) {
   }
 }
 
+/**
+ * Estándar `agents/`: la capa de agentes de la LIB vive bajo `agents/` (specs, runbooks, scripts, skills), como
+ * en `iswc-ui`, `iswc-datos` e `iswc-medios`. Las plantillas traen `specs/` en la raíz (las comparten las apps);
+ * aquí se mueve a `agents/specs/` y se reescriben las referencias de ruta (md, scripts, manifiestos). Es
+ * determinista: mismas entradas, mismo árbol. `deno task vendor:iswc` ya escribe en `agents/specs/iswc/kit/`.
+ */
+function aEstandarAgents(): number {
+  const TEXTO = /\.(md|ts|mjs|json|html|yml|yaml|txt)$/;
+  const SALTAR = new Set(['node_modules', '.cache', '.git']);
+  let n = 0;
+  const recorre = (dir: string): void => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const ruta = join(dir, e.name);
+      if (e.isDirectory()) {
+        if (!SALTAR.has(e.name) && ruta !== join(destino, 'src', 'vendor')) recorre(ruta);
+      } else if (TEXTO.test(e.name)) {
+        const antes = readFileSync(ruta, 'utf8');
+        const despues = antes
+          .replace(/join\(ROOT, 'specs'/g, "join(ROOT, 'agents', 'specs'")
+          .replace(/'ls-files', 'specs'/g, "'ls-files', 'agents/specs'")
+          .replace(/(?<![\w./-])specs\//g, 'agents/specs/');
+        if (despues !== antes) {
+          writeFileSync(ruta, despues);
+          n++;
+        }
+      }
+    }
+  };
+  recorre(destino);
+  const specs = join(destino, 'specs');
+  if (existsSync(specs)) {
+    mkdirSync(join(destino, 'agents'), { recursive: true });
+    renameSync(specs, join(destino, 'agents', 'specs'));
+  }
+  for (const sub of ['runbooks', 'scripts', 'skills']) {
+    mkdirSync(join(destino, 'agents', sub), { recursive: true });
+    writeFileSync(join(destino, 'agents', sub, '.gitkeep'), '');
+  }
+  return n;
+}
+const nAgents = aEstandarAgents();
+console.log(`[create-iswc-lib] estándar agents/: specs/ -> agents/specs/ (${nAgents} ficheros con rutas reescritas) + runbooks, scripts, skills`);
+
 console.log(`
 create-iswc-lib: ${nombre} creada en ${destino}
   prefijo   <${prefijo}-*>   ·   kit ${MARCAS.__REPO__}@${sha.slice(0, 12)}
@@ -348,6 +391,6 @@ Siguiente:
   deno task serve        → http://127.0.0.1:${MARCAS.__PUERTO__}/  (galería en la raíz)
   deno task test:all
 
-Agentes: AGENTS.md → agents/specs/README.md → specs/iswc/ (nuevo-componente, demo-componente, nueva-vista, actualizar-pin).
+Agentes: AGENTS.md → agents/specs/README.md → agents/specs/iswc/ (nuevo-componente, demo-componente, nueva-vista, actualizar-pin).
 Para mover dominios del núcleo a esta LIB: migrar-a-plugin (ver references/18-crear-lib.md).
 `);

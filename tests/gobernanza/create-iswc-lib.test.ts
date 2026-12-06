@@ -47,15 +47,19 @@ function textos(dir: string): [string, string][] {
     .map((r) => [r, readFileSync(join(dir, r), 'utf8')]);
 }
 
-const tmp = mkdtempSync(join(tmpdir(), 'create-lib-'));
-const a = join(tmp, 'lib-a');
-const b = join(tmp, 'lib-b');
-const codigoA = crear(a);
+/** Una LIB `mi-lib` en una carpeta temporal propia (mismo nombre = mismo contenido; un reintento no choca). */
+function nueva(): { dir: string; codigo: number } {
+  const dir = join(mkdtempSync(join(tmpdir(), 'create-lib-')), 'mi-lib');
+  return { dir, codigo: crear(dir) };
+}
+const { dir: a, codigo: codigoA } = nueva();
 
 test('gobernanza/create-iswc-lib: L1 crea la LIB con el pin del kit, src, tests y AGENTS.md', () => {
   assert.equal(codigoA, 0);
-  const deno = readFileSync(join(a, 'deno.json'), 'utf8');
-  assert.ok(deno.includes(`@${SHA}/dist/cdn/`), 'deno.json pinea el kit a un SHA de 40 hex');
+  // En --kit-local el import map usa file://; el pin del kit sigue en el HTML publicado (el que ve el navegador).
+  const pin = textos(a).filter(([, t]) => t.includes(`@${SHA}/dist/cdn/`));
+  assert.ok(pin.length > 0, 'la LIB pinea el kit a un SHA de 40 hex');
+  assert.match(readFileSync(join(a, 'deno.json'), 'utf8'), /"@jeff-aporta\/iswc-base\/"/, 'deno.json trae el alias del kit');
   for (const f of ['src', 'tests', 'AGENTS.md', 'index.html']) assert.ok(existsSync(join(a, f)), `existe ${f}`);
 });
 
@@ -73,17 +77,18 @@ test('gobernanza/create-iswc-lib: L3 ninguna ruta del esqueleto apunta a specs/ 
 });
 
 test('gobernanza/create-iswc-lib: L4 es determinista (mismo arbol y mismo contenido)', () => {
-  assert.equal(crear(b), 0);
+  const { dir: b, codigo } = nueva();
+  assert.equal(codigo, 0);
   assert.deepEqual(arbol(b), arbol(a));
   for (const [r, t] of textos(a)) assert.equal(readFileSync(join(b, r), 'utf8'), t, `contenido distinto en ${r}`);
 });
 
 test('gobernanza/create-iswc-lib: L5 no pisa una carpeta con contenido', () => {
-  const c = join(tmp, 'lib-c');
+  const c = join(mkdtempSync(join(tmpdir(), 'create-lib-')), 'ocupada');
   mkdirSync(c);
   writeFileSync(join(c, 'x.txt'), 'x');
   assert.equal(crear(c), 2);
-  rmSync(tmp, { recursive: true, force: true });
+  rmSync(join(c, '..'), { recursive: true, force: true });
 });
 
 export default lista();
