@@ -1,0 +1,1 @@
+var a={app:"diagrams",repo:"Jeff-Aporta/iswc-diagrams",sha:"d61aa3844bf37606e54c585ddb7a09649acef0d0",prefijo:"iswd-",tags:["iswd-sequence-diagram"]};function e(){return globalThis.iswcLoader?.loadPlugin?.({...a,tags:[...a.tags]}).catch(s=>console.warn("[server-api-docs] plugin de diagramas:",s))??Promise.resolve(null)}export{e as a};

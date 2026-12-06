@@ -1,0 +1,1 @@
+var e=0,o="";function n(t){if(!(typeof document>"u")){if(t){e===0&&(o=document.documentElement.style.overflow,document.documentElement.style.overflow="hidden"),e++;return}e!==0&&(e--,e===0&&(document.documentElement.style.overflow=o))}}export{n as a};
