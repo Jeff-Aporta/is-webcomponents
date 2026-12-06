@@ -39,57 +39,6 @@ export function resolveAssets(html: string): string {
   return typeof html === 'string' ? html.replaceAll('{assets}', ASSETS) : html;
 }
 
-/** Base64-url encode (sin padding) — mismo formato que `?s=` / `?json=`. */
-function b64urlEncode(s: string): string {
-  const bytes = new TextEncoder().encode(s);
-  let bin = '';
-  for (const b of bytes) bin += String.fromCharCode(b);
-  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
-}
-
-/** tag iswc-* → kind del studio de diagramas. */
-function diagramKindFromTag(tag: string): string | null {
-  const map: Record<string, string> = {
-    'iswc-flowchart': 'flowchart',
-    'iswc-sequence-diagram': 'sequence',
-    'iswc-class-diagram': 'class',
-    'iswc-state-diagram': 'state',
-    'iswc-er-diagram': 'er',
-    'iswc-block-diagram': 'block',
-    'iswc-component-diagram': 'component',
-    'iswc-mindmap': 'mindmap',
-    'iswc-gantt': 'gantt',
-    'iswc-timeline': 'timeline',
-    'iswc-org-chart': 'org-chart',
-    'iswc-sankey-diagram': 'sankey',
-    'iswc-quadrant-chart': 'quadrant',
-    'iswc-venn-diagram': 'venn',
-    'iswc-use-case-diagram': 'usecase',
-    'iswc-swimlane-diagram': 'swimlane',
-    'iswc-journey-map': 'journey',
-  };
-  return map[tag] ?? null;
-}
-
-/** Extrae el JSON del `<script type="application/json">` del demo. */
-function extractDemoJson(html: string): unknown | null {
-  const m = /<script[^>]*type=["']application\/json["'][^>]*>([\s\S]*?)<\/script>/i.exec(html);
-  if (!m?.[1]) return null;
-  try { return JSON.parse(m[1].trim()); } catch { return null; }
-}
-
-/** URL absoluta del editor CDN con kind + json completos. */
-function buildDiagramEditorHref(tag: string, html: string): string | null {
-  const kind = diagramKindFromTag(tag);
-  if (!kind) return null;
-  const payload = extractDemoJson(html);
-  if (payload == null) return null;
-  const page = new URL(`demos/diagramas/app/edit.html`, RAIZ);
-  page.searchParams.set('kind', kind);
-  page.searchParams.set('json', b64urlEncode(JSON.stringify(payload)));
-  return page.href;
-}
-
 /**
  * @param html
  * @returns
@@ -196,30 +145,6 @@ export function renderBlock(block: PreviewBlock): HTMLElement {
         else customElements.whenDefined('iswc-playground').then(applySpec);
       }
 
-      // Demo de diagrama SVG → enlace al editor CDN (edit.html?kind=&json=)
-      // en pestaña nueva, con el JSON completo del demo.
-      const blockHtml = asText(block.html);
-      const m = /<iswc-([a-z0-9-]+)-(diagram|chart)|<iswc-(flowchart|gantt|mindmap|venn-diagram|sankey-diagram|state-diagram|sequence-diagram|swimlane-diagram|use-case-diagram|class-diagram|er-diagram|block-diagram|component-diagram|org-chart|radar-chart|scatter-chart|sparkline|treemap|waterfall-chart|polar-area-chart|funnel-chart|pie-chart|doughnut-chart|line-chart|bar-chart|quadrant-chart|journey-map|timeline)\b/.exec(blockHtml);
-      if (m) {
-        const tag = `iswc-${m[1] ? `${m[1]}-${m[2]}` : m[3]}`;
-        const href = buildDiagramEditorHref(tag, blockHtml);
-        if (href) {
-          const editorLink = document.createElement('a');
-          editorLink.className = 'demo-block__editor-link';
-          editorLink.href = href;
-          editorLink.target = '_blank';
-          editorLink.rel = 'noopener noreferrer';
-          editorLink.textContent = 'Abrir editor en nueva pestaña ↗';
-          editorLink.setAttribute('aria-label', `Abrir editor de ${tag} en nueva pestaña`);
-          // Garantiza pestaña nueva aunque haya captura SPA sobre <a href>.
-          editorLink.addEventListener('click', (ev) => {
-            ev.preventDefault();
-            ev.stopPropagation();
-            window.open(href, '_blank', 'noopener,noreferrer');
-          });
-          wrap.append(editorLink);
-        }
-      }
       return wrap;
     }
     case 'callout': {

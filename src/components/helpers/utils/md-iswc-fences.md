@@ -1,25 +1,30 @@
-﻿---
-tag: â€”
+---
+tag: ""
 category: helpers
 status: module
 source: ./md-iswc-fences.ts
 ---
-# `md-iswc-fences` (mÃ³dulo)
+# `md-iswc-fences` (módulo)
 
-## PropÃ³sito
+## Propósito
 
-Resuelve fences Markdown ` ```iswc-<nombre> ` â†’ tag de diagrama `iswc-*`
-(solo lectura). Acepta kind corto (`flowchart`, `er`) o nombre de tag
+Resuelve fences Markdown ` ```iswc-<nombre> ` → tag de diagrama `iswd-*` (del plugin de diagramas
+`iswc-diagrams`, solo lectura). Acepta kind corto (`flowchart`, `er`) o nombre de tag
 (`er-diagram`, `sequence-diagram`).
 
-## ImportaciÃ³n
+El **lenguaje** del fence sigue siendo `iswc-<kind>` (es el dialecto del fence); lo que cambia es el
+**tag** que se monta: los diagramas ya no son del kit, así que se montan con el prefijo del plugin
+(`iswd-`). Un kind que no esté en el mapa devuelve el nombre tal cual (`iswc-<kind>`); si el lang no
+empieza por `iswc-`, devuelve `null` y el fence se pinta como bloque de código.
+
+## Importación
 
 ```js
 import { resolveIswcFenceTag, escapeJsonForScript } from
   'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@SHA/dist/cdn/helpers/md-iswc-fences.min.mjs';
 
-resolveIswcFenceTag('iswc-flowchart'); // 'iswc-flowchart'
-resolveIswcFenceTag('iswc-er');        // 'iswc-er-diagram'
+resolveIswcFenceTag('iswc-flowchart'); // 'iswd-flowchart'
+resolveIswcFenceTag('iswc-er');        // 'iswd-er-diagram'
 resolveIswcFenceTag('js');             // null
 ```
 
@@ -27,7 +32,7 @@ resolveIswcFenceTag('js');             // null
 
 | Export | Uso |
 | --- | --- |
-| `resolveIswcFenceTag(lang)` | Lang del fence â†’ tag, o `null` si no empieza por `iswc-`. |
+| `resolveIswcFenceTag(lang)` | Lang del fence → tag del plugin (`iswd-*`), o `null` si no es fence `iswc-` o el kind no existe. |
 | `escapeJsonForScript(text)` | Evita romper `</script>` al embeber JSON. |
 
 Kinds mapeados: flowchart, sequence, class, state, er, block, component, mindmap,
@@ -36,10 +41,9 @@ gantt, timeline, org-chart, sankey, quadrant, venn, usecase, swimlane, journey
 
 Consumido por `md-lite`. No inventar otro mapa de fences en la app.
 
-
 ## Eventos
 
-| Evento | DescripciÃ³n |
+| Evento | Descripción |
 | --- | --- |
 | _(ninguno)_ | Este componente no emite eventos personalizados. |
 

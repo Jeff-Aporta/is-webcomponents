@@ -415,17 +415,17 @@ iswc-callout + iswc-callout { margin-block-start: 0.75rem; }
      así que el host DEBE tener altura definida (si queda en auto, el % cae a
      auto y el dibujo crece hasta que .demo lo recorta). */
   &:has(
-    iswc-sequence-diagram, iswc-flowchart, iswc-state-diagram, iswc-gantt,
-    iswc-block-diagram, iswc-class-diagram, iswc-er-diagram, iswc-mindmap,
-    iswc-timeline, iswc-org-chart, iswc-treemap, iswc-funnel-chart, iswc-heatmap,
+    iswd-sequence-diagram, iswd-flowchart, iswd-state-diagram, iswd-gantt,
+    iswd-block-diagram, iswd-class-diagram, iswd-er-diagram, iswd-mindmap,
+    iswd-timeline, iswd-org-chart, iswc-treemap, iswc-funnel-chart, iswc-heatmap,
     iswc-waterfall-chart, iswc-gauge, iswc-sparkline
   ) {
     min-block-size: 22rem;
   }
   > :is(
-    iswc-sequence-diagram, iswc-flowchart, iswc-state-diagram, iswc-gantt,
-    iswc-block-diagram, iswc-class-diagram, iswc-er-diagram, iswc-mindmap,
-    iswc-timeline, iswc-org-chart, iswc-treemap, iswc-funnel-chart, iswc-heatmap,
+    iswd-sequence-diagram, iswd-flowchart, iswd-state-diagram, iswd-gantt,
+    iswd-block-diagram, iswd-class-diagram, iswd-er-diagram, iswd-mindmap,
+    iswd-timeline, iswd-org-chart, iswc-treemap, iswc-funnel-chart, iswc-heatmap,
     iswc-waterfall-chart, iswc-gauge, iswc-sparkline
   ) {
     flex: 1 1 auto;
