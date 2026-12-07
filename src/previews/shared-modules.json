@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T11:16:54.911Z",
+  "generatedAt": "2026-12-07T11:43:29.696Z",
   "count": 36,
   "modules": [
     {
@@ -30,7 +30,7 @@
       "id": "app-init",
       "path": "src/core/app-init.ts",
       "summary": "Módulo compartido `app-init.ts`.",
-      "bytes": 7169,
+      "bytes": 7145,
       "exports": [
         "APP_CFG_KEY",
         "PALETAS",
