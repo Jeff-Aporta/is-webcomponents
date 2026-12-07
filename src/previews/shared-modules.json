@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-05T12:08:36.132Z",
-  "count": 35,
+  "generatedAt": "2026-12-07T11:16:54.911Z",
+  "count": 36,
   "modules": [
     {
       "file": "animar.ts",
@@ -63,6 +63,17 @@
         "setOptionalAttr",
         "getNumberAttr",
         "INTENT_VALUES"
+      ]
+    },
+    {
+      "file": "cargar-controllers.ts",
+      "id": "cargar-controllers",
+      "path": "src/core/cargar-controllers.ts",
+      "summary": "Módulo compartido `cargar-controllers.ts`.",
+      "bytes": 9360,
+      "exports": [
+        "EVENTO_VERSION_CONTROLLERS",
+        "cargarControllers"
       ]
     },
     {

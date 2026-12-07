@@ -48,6 +48,31 @@ Los jueces opcionales (semántica local, JEV, LLM): [[12-jueces|12-jueces.md]].
 | Estructura (anatomía, pines, tokens) | guardianes de fuente declarados como tales (`categoria: 'how'`) |
 | Los cuatro archivos de cada componente | `tests/vistas/contrato-componentes.test.ts`, que nace con la app y lee `kit-tags.ts` |
 | La demo de la app con el armazón del kit | `tests/vistas/demo-compartida.test.ts` (nace con la app): `W-DEMO-01..04`; también `deno task demo:verificar` |
+| El front no vendoriza controllers de DER | `tests/gobernanza/vendor-controllers.test.ts` (nace con la app): el detector de vendor del kit, vendorizado |
+
+## El front no vendoriza controllers de DER
+
+El front de una app consume los módulos que sirve su API (`GET public-controllers`), así que su código
+no puede traer los controllers de DER: ni una copia en `vendor/der/`, ni un cliente de DER
+vendorizado, ni un import directo del paquete (o de su CDN), ni un `*.schemas.ts` que redeclare
+entidades del contrato.
+
+Eso lo vigila el **detector de vendor del kit**, que las apps vendorizan con el resto de herramientas
+(`src/vendor/iswc-base/tools/detectar-vendor-controllers.ts`, con sus contratos en
+`detectar-vendor-controllers.schemas.ts`; lo baja `deno task vendor:ISWC` al pin de la app):
+
+```sh
+deno run -A src/vendor/iswc-base/tools/detectar-vendor-controllers.ts --front . [--contrato <manifiesto|url>]
+```
+
+Imprime un hallazgo por línea (tipo TAB archivo TAB detalle) y un resumen; sale con código 1 si hay
+hallazgos y 0 si el front está limpio. Los tipos de hallazgo son `vendor-der`, `vendor-cliente`,
+`import-der` y `schemas-duplicados` (este último solo con `--contrato`, el manifiesto de
+`public-controllers`).
+
+En la app, el gate lo corre solo: `tests/gobernanza/vendor-controllers.test.ts` (nace con la app y lo
+recoge `deno task test:health`, que recorre `tests/`). Si el pin de la app es anterior a la
+herramienta, la prueba se salta con su motivo.
 
 ## E2E con Stagehand (`scripts/gate/e2e/`)
 
