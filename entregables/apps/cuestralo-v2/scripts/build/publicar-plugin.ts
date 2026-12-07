@@ -1,4 +1,4 @@
-// @contexto INDICE.md · skills/iswc-foundation/SKILL.md
+// @contexto INDICE.md · agents/skills/iswc-foundation/SKILL.md
 /**
  * publicar-plugin.ts — publica la app como PLUGIN de sí misma (contrato `iswc-plugin/v1` del kit).
  *

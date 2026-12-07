@@ -46,7 +46,7 @@ export const APP_CFG_KEY = iswcKey(NOMBRE_CFG);
 const LEGADO = { theme: 'iswc-theme', palette: 'iswc-palette' } as const;
 const TEMAS: readonly TemaApp[] = ['light', 'dark'];
 /** Las 25 paletas del kit (mismo orden que src/styles/palettes.json; lo vigila palettes-contrast). */
-export const PALETAS: readonly PaletaApp[] = ['delfin', 'cardenal', 'iguana', 'rubi', 'esmeralda', 'zafiro', 'citrino', 'orquidea', 'turquesa', 'marte', 'granate', 'neptuno', 'peridoto', 'jade', 'aguamarina', 'amatista', 'menta', 'luna', 'jupiter', 'flamenco', 'lapislazuli', 'cobre', 'tanzanita', 'olivino', 'ambar', 'whatsapp', 'telegram'];
+export const PALETAS: readonly PaletaApp[] = ['delfin', 'cardenal', 'iguana', 'rubi', 'esmeralda', 'zafiro', 'citrino', 'orquidea', 'turquesa', 'marte', 'granate', 'neptuno', 'peridoto', 'jade', 'aguamarina', 'amatista', 'menta', 'luna', 'jupiter', 'flamenco', 'lapislazuli', 'cobre', 'tanzanita', 'olivino', 'ambar'];
 
 export const esTema = (v: unknown): v is TemaApp => typeof v === 'string' && (TEMAS as readonly string[]).includes(v);
 export const esPaleta = (v: unknown): v is PaletaApp => typeof v === 'string' && (PALETAS as readonly string[]).includes(v);

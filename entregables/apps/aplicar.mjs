@@ -1,9 +1,13 @@
 #!/usr/bin/env node
+// @contexto INDICE.md · agents/skills/iswc-foundation/SKILL.md
 /**
  * aplicar.mjs — copia los cambios de las apps (este mismo directorio) a sus repos.
  *
  *   node aplicar.mjs             → informa de lo que cambiaría (no escribe)
  *   node aplicar.mjs --aplicar   → lo escribe
+ *
+ * La ruta de cada repo va en `--repo=<app>=<ruta>` o en la variable de entorno
+ * (`MUSTRALO_V2_DIR`, `FRONT_CRM_DIR`): lo versionado no nombra carpetas de trabajo.
  *
  * Los ficheros de cada app están en `<app>/<ruta dentro del repo>`: se copian tal cual al repo.
  */
@@ -14,10 +18,13 @@ import { fileURLToPath } from 'node:url';
 const aqui = dirname(fileURLToPath(import.meta.url));
 const aplicar = process.argv.includes('--aplicar');
 
-/** Dónde vive cada app. */
+/**
+ * Dónde vive cada app. La ruta la pasa quien lo ejecuta (variable de entorno o `--repo=<app>=<ruta>`):
+ * lo versionado no puede nombrar la carpeta de trabajo de una máquina (W-HERM-01).
+ */
 const REPOS = {
-  'cuestralo-v2': 'D:/VPS/transversales/muestralo-full/base/muestralo-cli',
-  'front-crm': 'D:/VPS/projs/crm/front-crm',
+  'cuestralo-v2': process.env['MUSTRALO_V2_DIR'] ?? '',
+  'front-crm': process.env['FRONT_CRM_DIR'] ?? '',
 };
 
 /** Ficheros que se copian (los que hay en el entregable). */
@@ -36,6 +43,10 @@ for (const [app, repo] of Object.entries(REPOS)) {
   const origen = join(aqui, app);
   if (!existsSync(origen)) {
     console.log(`· ${app}: no hay entregable`);
+    continue;
+  }
+  if (!repo) {
+    console.log(`· ${app}: falta la ruta del repo (--repo=${app}=<ruta> o la variable de entorno)`);
     continue;
   }
   if (!existsSync(repo)) {

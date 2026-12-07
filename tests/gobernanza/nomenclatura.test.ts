@@ -40,6 +40,9 @@ const REPO_EN_URL = [
   /(?:jeff-aporta\\?\/|jeff-aporta\\?\.github\\?\.io\\?\/)is-webcomponents/gi,
   /is-webcomponents(?=@)/g,
   /\brepo["']?\s*[:=]\s*["']is-webcomponents/g,
+  // La RUTA del repo en el estudio (el meta repo lo tiene como subproyecto): es el «hueco del repo»
+  // escrito como ruta, no un nombre en prosa (la prosa dice `iswc-base`).
+  /transversales[\\/]iswc-full[\\/]base[\\/]is-webcomponents/gi,
 ];
 
 /** Llave de storage en producción que `iswc-storage` migra a `iswc:root` (viaja inlineada en los bundles). */

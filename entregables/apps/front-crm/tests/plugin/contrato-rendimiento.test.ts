@@ -1,4 +1,4 @@
-// @contexto specs/loader-plugin.md
+// @contexto INDICE.md · agents/skills/iswc-foundation/SKILL.md
 // contrato-rendimiento.test.ts — guardián del CONTRATO DE RENDIMIENTO del CRM (el del kit:
 // `src/cdn/loader.md` §CONTRATO de rendimiento). El CRM se sirve con `construirApp` y además se publica como
 // plugin: tiene que cumplir LO MISMO que el kit.

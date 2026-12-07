@@ -1,4 +1,4 @@
-// @contexto specs/loader-plugin.md
+// @contexto INDICE.md · agents/skills/iswc-foundation/SKILL.md
 /**
  * plugin-manifiesto.ts — completa el `plugin.json` que escribe `construirApp` con lo que el contrato
  * `iswc-plugin/v1` del CRM necesita y el build del kit todavia no recibe: `version`, `ruta` y `vistas`, más el
