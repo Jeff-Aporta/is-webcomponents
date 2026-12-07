@@ -303,6 +303,12 @@ const API_MODULES = [
     resumen: 'initUrlCorta, detectarUrlCorta, resolverUrlCorta: al abrir la app con un enlace corto (#u-<codigo>), pregunta al server de la app y lleva al destino; si no sirve, muestra el estado con <iswc-empty-state>.',
   },
   {
+    id: 'cargar-controllers',
+    cdn: 'core/cargar-controllers.min.mjs',
+    guia: 'https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/specs/public-controllers/spec.md',
+    resumen: 'cargarControllers(api, opciones): carga los controllers de cliente que sirve el API (GET {api}/public-controllers), los cachea por version y avisa cuando la version cambia en caliente.',
+  },
+  {
     id: 'sync-pins',
     cdn: 'scripts/sync-pins.mjs (repo)',
     guia: 'https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/scripts/sync-pins.mjs',

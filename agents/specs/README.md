@@ -32,6 +32,7 @@ Planes fechados de una sesión viven en `docs/superpowers/` (si existen). Al cer
 | Spec | [[transversales/iswc-full/base/is-webcomponents/agents/specs/diagramas/spec|diagramas/spec.md]] | ¿Qué gramática comparten los diagramas (rieles, flujo, curvas, general vs restringidos)? |
 | Spec | [[transversales/iswc-full/base/is-webcomponents/agents/specs/herramientas/spec|herramientas/spec.md]] | ¿Cómo corren las herramientas online (render-lote sin checkout) y qué vigila el inventario de pines (cabeceras `@vendor`)? |
 | Spec | [[transversales/iswc-full/base/is-webcomponents/agents/specs/app-shell/spec|app-shell/spec.md]] | ¿Qué garantizan el armazón de app, sus pestañas y el acceso/sesión de la barra? |
+| Spec | [[transversales/iswc-full/base/is-webcomponents/agents/specs/public-controllers/spec|public-controllers/spec.md]] | ¿Cómo carga una app los controllers de cliente que sirve su API (`GET {api}/public-controllers`), cómo se cachean por versión y cómo se avisa cuando la versión cambia? |
 | Spec | [[transversales/iswc-full/base/is-webcomponents/agents/specs/urls-cortas/spec|urls-cortas/spec.md]] | ¿Qué pasa cuando una app se abre con un enlace corto (`#u-<código>`): a dónde lleva y qué se ve si ya no sirve? |
 | Spec | [[paridad-webawesome|paridad-webawesome.md]] | ¿Qué le falta al molde frente a Web Awesome (reactividad, form-associated, i18n, overlays, eventos, a11y) y cómo se migra (F8)? |
 | Plan | [[iswc-refactor-plan|iswc-refactor-plan.md]] | Refactor ISWC 2026-09-08 (H1-H10 + S-PUERTO) |
