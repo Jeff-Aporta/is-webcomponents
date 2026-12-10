@@ -1,4 +1,4 @@
-// @contexto INDICE.md · skills/iswc-foundation/SKILL.md
+// @contexto INDICE.md · agents/skills/iswc-foundation/SKILL.md
 /**
  * contrato-rendimiento.test.ts — guardián del CONTRATO DE RENDIMIENTO de la app (el del kit:
  * `src/cdn/loader.md` §CONTRATO de rendimiento). Una app que se sirve con `construirApp` y además se publica

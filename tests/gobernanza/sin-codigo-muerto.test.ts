@@ -37,6 +37,8 @@ export const EXCEPCIONES_ARCHIVO: [string, string][] = [
   ['src/core/app-init.ts', 'lo pinean las apps (DER docs, Avatar)'],
   ['src/core/cdn-ref.ts', 'capa 1 del loader'],
   ['src/core/iswc-storage.ts', 'capa 1 del loader'],
+  ['src/core/cargar-controllers.ts', 'API pública del kit: cargarControllers (los controllers de cliente que sirve el API)'],
+  ['src/core/schemas/cargar-controllers.schemas.ts', 'tipos públicos de cargarControllers (los importan las apps y el modulo)'],
   ['src/vendor-distributions/', 'herramientas vendorizadas en las apps'],
   ['agents/skills/', 'plantillas y tools que se vendorizan en las apps'],
   ['src/previews/', 'galería: la resuelve por nombre (registry, bundle-scripts)'],

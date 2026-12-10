@@ -61,7 +61,12 @@ const BASE_COMPONENTES = ['iswc-element', 'attrs', 'props-element', 'iswc-reacti
  * cierre sigue siendo el MISMO (8 ficheros, 26 248 B sin comprimir: solo cambia cómo el bundler los agrupa),
  * así que la cifra brotli sube 26 B (0,3 %) sin que viaje un byte más.
  */
-const MAX_CIERRE_BR: Record<string, number> = { 'iswc-icon': 8_517 };
+/**
+ * El tope del cierre de un componente. El del icono subió de 8 517 a 8 524 B (7-dic-2026, al entrar
+ * `core/cargar-controllers.ts`): el CÓDIGO del cierre es el mismo (los mismos 26 248 B sin comprimir) y
+ * lo que cambió son los nombres con hash de los chunks, que comprimen distinto. Es un tope MEDIDO.
+ */
+const MAX_CIERRE_BR: Record<string, number> = { 'iswc-icon': 8_524 };
 const MAX_RAFAGAS_LOTE = 2;
 const LATENCIA_LOTE_MS = 120;
 const MAX_GALERIA_MS = 1_500;

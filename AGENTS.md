@@ -185,6 +185,7 @@ su enlace y una línea de para qué sirve. Cero huérfanos (lo vigila `migrar-ag
 - [paridad-webawesome](agents/specs/paridad-webawesome.md) — Paridad con Web Awesome — F8 «nada que envidiarle» (2026-11-06)
 - [spec.template](agents/specs/plantillas/spec.template.md) — Copiar a `agents/specs/<dominio>/spec.md`. Plantilla canónica de este repo.
 - [tasks.template](agents/specs/plantillas/tasks.template.md) — Vive en `docs/superpowers/plans/AAAA-MM-DD-<tema>.md` mientras la feature está abierta.
+- [spec](agents/specs/public-controllers/spec.md) — Spec — Public-controllers (los controllers de cliente los sirve el API)
 - [spec](agents/specs/repo/spec.md) — Spec — El repo y cómo se trabaja en él
 - [testing](agents/specs/testing.md) — Spec — Testing y gate
 - [spec](agents/specs/typescript/spec.md) — Spec — TypeScript
@@ -300,7 +301,7 @@ su enlace y una línea de para qué sirve. Cero huérfanos (lo vigila `migrar-ag
 - [demo-audit-media](.audit/demo-audit-media.md) — Nota (protocolo 17):** la categoría `media` ya NO vive entera en el kit: sus componentes (menos el
 - [demo-audit-navigation](.audit/demo-audit-navigation.md) — Audit de los demos en `demos/navigation/<componente>/<componente>.html`. La categoría `navigation` agrupa:
 - [demo-audit-overlays](.audit/demo-audit-overlays.md) — Nota (protocolo 17):** el visor de PDF (`overlays/pdf-viewer`) ya no vive en el kit: lo publica la LIB
-- [demo-audit-preview](.audit/demo-audit-preview.md) — Audit de los demos de la categoría `preview`. Esta categoría tiene **un único componente**: `iswc-playground` (en `src/components/preview/playground.{ts,md,json
+- [demo-audit-preview](.audit/demo-audit-preview.md) — Nota (protocolo 17):** el playground sigue en el núcleo, pero los componentes de INTERFAZ que este informe
 - [last](.audit/last.md) — - **Motor**: v1.0.0
 - [media-test-proposals](.audit/media-test-proposals.md) — Proyecto:** `<repo>`
 - [phase-l-token-sections](.audit/phase-l-token-sections.md) — Scope:** All `.html` files under `Personal\apps\iswc-base\demos\` (168 files).
@@ -392,6 +393,9 @@ su enlace y una línea de para qué sirve. Cero huérfanos (lo vigila `migrar-ag
 - [README](demos/README.md) — demos — las demos
 - [010-Que-es](docs/010-General/010-Que-es.md) — Qué es el kit iswc-base, las tareas de Deno que lo construyen y lo prueban, y qué reglas mandan.
 - [README](docs/README.md) — El índice de la documentación del kit: qué hay en cada sección de docs/ y para qué sirve cada documento.
+- [APLICAR](entregables/apps/APLICAR.md) — La sesión no pudo escribir fuera de `iswc-base` (el sandbox solo concede escritura en la carpeta de trabajo), así
+- [README](entregables/apps/cuestralo-v2/README.md) — App de web components (vanilla, sin framework) sobre el kit
+- [README](entregables/apps/front-crm/README.md) — App de web components (vanilla, sin framework) sobre el kit
 - [README](labs/README.md) — labs — las pruebas de campo
 - [NOTES](labs/icon-cdn-bench/NOTES.md) — Mide cuánto tarda en llegar un **lote** de íconos SVG desde cada raíz candidata, con varias peticiones
 - [2026-10-09-19-02-c24-semilla-repetida](labs/icon-cdn-bench/resultados/2026-10-09-19-02-c24-semilla-repetida.md) — Jeff-Aporta/is-webcomponents@eab3227d6a0666bcb2c1f053901c14effb02ca13 · set `mdi` · 24 en vuelo · Deno 2.9.0
@@ -431,7 +435,7 @@ su enlace y una línea de para qué sirve. Cero huérfanos (lo vigila `migrar-ag
 - [ui](src/components/helpers/ui.md) — tag: iswc-ui
 - [md-editor-api](src/components/helpers/utils/md-editor-api.md) — tag: â€”
 - [md-hydrate](src/components/helpers/utils/md-hydrate.md) — tag: —
-- [md-iswc-fences](src/components/helpers/utils/md-iswc-fences.md) — tag: â€”
+- [md-iswc-fences](src/components/helpers/utils/md-iswc-fences.md) — tag: ""
 - [md-lite](src/components/helpers/utils/md-lite.md) — tag: â€”
 - [response-cache](src/components/helpers/utils/response-cache.md) — tag: iswc-response-cache
 - [wake-lock](src/components/helpers/wake-lock.md) — tag: iswc-wake-lock
@@ -468,6 +472,7 @@ su enlace y una línea de para qué sirve. Cero huérfanos (lo vigila `migrar-ag
 
 ## Documentación
 
+- [INDICE](INDICE.md) — El indice de todo lo que hay que leer. La jerarquia para un agente es:
 - [README](README.md) — ISWC
 
 ## Excepciones

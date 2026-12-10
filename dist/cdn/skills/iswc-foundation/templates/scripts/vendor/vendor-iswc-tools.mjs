@@ -35,7 +35,18 @@ export const ARCHIVOS = [
   ['tools/pin-update.mjs', 'vendor-distributions/shared/tools/pin-update.mjs'],
   // Guardián de la demo compartida (W-DEMO-01..04): la demo de la app, con el armazón del kit.
   ['tools/demo-compartida.ts', 'vendor-distributions/shared/tools/demo-compartida.ts'],
+  // Detector de vendor: el front NO puede vendorizar controllers de DER ni importarlos directamente.
+  ['tools/detectar-vendor-controllers.ts', 'vendor-distributions/shared/tools/detectar-vendor-controllers.ts'],
+  ['tools/detectar-vendor-controllers.schemas.ts', 'vendor-distributions/shared/tools/detectar-vendor-controllers.schemas.ts'],
 ];
+/**
+ * Archivos que un pin ANTIGUO puede no tener: se avisa y se sigue (el guardián del front se salta
+ * con su motivo). El resto, si no responden, son un fallo de verdad del pin.
+ */
+const OPCIONALES = new Set([
+  'tools/detectar-vendor-controllers.ts',
+  'tools/detectar-vendor-controllers.schemas.ts',
+]);
 const fuenteEnKit = (kit) => `src/${kit}`;
 /** `tools/*` queda plano junto a `schemas.ts`: el `../schemas.ts` de testing/ o tools/ del kit pasa a `./schemas.ts`. */
 const aplanar = (dest, texto) => (dest.startsWith('tools/') ? texto.replace(/(['"])\.\.\/schemas\.(ts|js)\1/g, '$1./schemas.$2$1') : texto);
@@ -49,7 +60,13 @@ for (const [rel, kit] of ARCHIVOS) {
     if (r.ok) { texto = await r.text(); break; }
     await r.body?.cancel();
   }
-  if (texto === undefined) throw new Error(`vendor-iswc: ${rel} no responde en ${urls.join(' ni en ')}`);
+  if (texto === undefined) {
+    if (OPCIONALES.has(rel)) {
+      console.warn(`[vendor:iswc] ${rel} no está en ${pin.slice(0, 12)} (pin anterior): se sigue sin él`);
+      continue;
+    }
+    throw new Error(`vendor-iswc: ${rel} no responde en ${urls.join(' ni en ')}`);
+  }
   // Una cabecera @vendor previa (copia de otra copia) se reemplaza, no se apila.
   texto = aplanar(rel, texto.replace(/^\/\/ @vendor [^\n]*\n\/\/ No editar[^\n]*\n/, ''));
   const destino = join(ROOT, 'src', 'vendor', 'iswc-base', rel);

@@ -28,6 +28,12 @@ el acceso al CDN. Si algo lo usan mas de un componente y no es un componente, vi
   al abrir la app se detecta el fragmento, se pregunta al server (`initUrlCorta`) y se lleva al
   destino; si el enlace no sirve (anulado, usado, caducado, inexistente), se muestra el estado con
   `<iswc-empty-state>`. Spec: [[transversales/iswc-full/base/is-webcomponents/agents/specs/urls-cortas/spec|agents/specs/urls-cortas/spec.md]].
+- `cargar-controllers.ts` — `cargarControllers(api, opciones)`: carga los controllers de cliente que
+  sirve el API (`GET {api}/public-controllers` de DER), los importa por version (el hash va en el
+  nombre del archivo), los cachea por version (memoria y `sessionStorage`) y avisa con el evento
+  `iswc:controllers-version` cuando la version cambia en caliente. `conectar(nombre, { token })`
+  devuelve el cliente listo (lo mismo que `createClient`). Spec:
+  [[transversales/iswc-full/base/is-webcomponents/agents/specs/public-controllers/spec|agents/specs/public-controllers/spec.md]].
 - `cdn-ref.ts` — el pin de `main` a SHA y los espejos del CDN. La fuente de `REPO_GITHUB`.
 - `pedir-tag.ts` — `pedirTag(tag)`: pide al loader que deje definido un tag (puede ser de un plugin
   del ecosistema) sin tocar el DOM, para que un modulo del core que lo usa se pueda importar en Deno
@@ -58,3 +64,7 @@ el acceso al CDN. Si algo lo usan mas de un componente y no es un componente, vi
 - `tests/gobernanza/sin-codigo-muerto.test.ts` — API publica y archivos sin importador.
 - `tests/core/url-corta.test.ts` — los enlaces cortos (`#u-<código>`): detección, consulta al server,
   redirección y estado.
+- `tests/core/cargar-controllers.test.ts` — los controllers que sirve el API: manifiesto, módulos por
+  version, caché por version, aviso de version nueva y `list()` real contra un API DER de prueba.
+- `tests/navegador/controllers-navegador.test.ts` — lo mismo, en un navegador de verdad, con el
+  modulo publicado (`dist/cdn/core/cargar-controllers.min.mjs`).

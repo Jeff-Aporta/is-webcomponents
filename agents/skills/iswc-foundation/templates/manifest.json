@@ -63,6 +63,7 @@
     "src/utils/iswc-css-vacio.ts",
     "tests/e2e/00.bienvenida.test.ts",
     "tests/e2e/01.bienvenida-llm.test.ts",
+    "tests/gobernanza/vendor-controllers.test.ts",
     "tests/iconos/iconos.test.ts",
     "tests/vistas/bienvenida.test.ts",
     "tests/vistas/contrato-componentes.test.ts",

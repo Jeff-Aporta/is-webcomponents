@@ -439,6 +439,7 @@ export function createPopupDismiss(host: HTMLElement, opciones: PopupDismissOpci
     onReposition,
     onScroll,
     scrollLock = false,
+    lockScroll = true,
   } = opciones;
   let enganchado = false;
   let raf = 0;
@@ -455,6 +456,34 @@ export function createPopupDismiss(host: HTMLElement, opciones: PopupDismissOpci
     // propio panel se leería como "fuera" y lo cerraría al instante.
     if (e.composedPath().includes(host)) return;
     onOutside?.();
+  };
+
+  /**
+   * BLOQUEO DE SCROLL (10-dic-2026): mientras el popup está abierto nada FUERA de él se desplaza (rueda, dedo,
+   * teclas de desplazamiento). Vale aunque el scroll viva en secciones y no en <html>. Dentro del popup sí, pero
+   * sin encadenar: si su lista llega al tope, la página de detrás tampoco se mueve. `lockScroll: false` lo quita.
+   */
+  const puedeDesplazar = (camino: EventTarget[], dy: number): boolean => {
+    for (const n of camino) {
+      if (n === host) return false;
+      if (!(n instanceof Element)) continue;
+      const st = getComputedStyle(n);
+      if (!/(auto|scroll)/.test(st.overflowY) || n.scrollHeight <= n.clientHeight) continue;
+      if (dy < 0 ? n.scrollTop > 0 : n.scrollTop + n.clientHeight < n.scrollHeight - 1) return true;
+    }
+    return false;
+  };
+  let tocY = 0;
+  const alTocar = (e: TouchEvent) => { tocY = e.touches[0]?.clientY ?? 0; };
+  const alRodar = (e: Event) => {
+    const camino = e.composedPath();
+    if (!camino.includes(host)) { e.preventDefault(); return; }
+    const dy = e instanceof WheelEvent ? e.deltaY : tocY - ((e as TouchEvent).touches[0]?.clientY ?? tocY);
+    if (!puedeDesplazar(camino, dy)) e.preventDefault();
+  };
+  const TECLAS_SCROLL = new Set(['PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown', ' ']);
+  const alTeclaScroll = (e: KeyboardEvent) => {
+    if (TECLAS_SCROLL.has(e.key) && !e.composedPath().includes(host)) e.preventDefault();
   };
 
   const alMover = () => {
@@ -474,6 +503,12 @@ export function createPopupDismiss(host: HTMLElement, opciones: PopupDismissOpci
       if (onEscape || onKeydown) document.addEventListener('keydown', alPulsar, true);
       if (onOutside) document.addEventListener('pointerdown', alApuntar, true);
 
+      if (lockScroll) {
+        document.addEventListener('wheel', alRodar, { capture: true, passive: false });
+        document.addEventListener('touchstart', alTocar, { capture: true, passive: true });
+        document.addEventListener('touchmove', alRodar, { capture: true, passive: false });
+        document.addEventListener('keydown', alTeclaScroll, true);
+      }
       if (scrollLock) {
         overflowPrevio = document.documentElement.style.overflow;
         document.documentElement.style.overflow = 'hidden';
@@ -498,6 +533,10 @@ export function createPopupDismiss(host: HTMLElement, opciones: PopupDismissOpci
       if (onScroll) window.removeEventListener('scroll', onScroll, true);
       window.removeEventListener('scroll', alMover, true);
       window.removeEventListener('resize', alMover);
+      document.removeEventListener('wheel', alRodar, true);
+      document.removeEventListener('touchstart', alTocar, true);
+      document.removeEventListener('touchmove', alRodar, true);
+      document.removeEventListener('keydown', alTeclaScroll, true);
       cancelAnimationFrame(raf);
 
       if (overflowPrevio !== null) {

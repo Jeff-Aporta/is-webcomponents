@@ -86,3 +86,6 @@ pnpm-workspace.yaml
 
 # HTML anfitrión temporal de api-iswc-diagrams/render-one (se borra al terminar).
 dist/.render-tmp/
+
+# Estado local del indexador (serena): no se versiona.
+.serena/

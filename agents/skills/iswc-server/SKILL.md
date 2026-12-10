@@ -161,6 +161,6 @@ Que documentos hay que leer cuando el encargo es de este dominio. La lista sale 
 `scripts/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
 
 - **En este repo**: [agents/specs/urls-cortas/spec.md](../../agents/specs/urls-cortas/spec.md) · [agents/skills/iswc-foundation/references/05-zod-y-tipos.md](../../agents/skills/iswc-foundation/references/05-zod-y-tipos.md) · [agents/skills/iswc-foundation/references/06-pines-y-vendor.md](../../agents/skills/iswc-foundation/references/06-pines-y-vendor.md) · [agents/skills/iswc-foundation/references/07-pruebas-y-gate.md](../../agents/skills/iswc-foundation/references/07-pruebas-y-gate.md) · [agents/skills/iswc-foundation/references/12-jueces.md](../../agents/skills/iswc-foundation/references/12-jueces.md)
-- **En el repo de ISWC UI**: [src/js/components/iswu/layout/server-api-docs.md](https://raw.githubusercontent.com/Jeff-Aporta/iswc-ui/main/src/js/components/iswu/layout/server-api-docs.md)
+- **En el repo de ISWC UI Kit (interfaz, medios y vistas)**: [src/js/components/iswu/layout/server-api-docs.md](https://raw.githubusercontent.com/Jeff-Aporta/iswc-ui-kit/main/src/js/components/iswu/layout/server-api-docs.md)
 - Sus referencias propias se vendorizan al consumidor: no viven en este repo.
 <!-- eco:fin -->

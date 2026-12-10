@@ -31,7 +31,8 @@ const RAIZ_ESTUDIO = process.env.RAIZ_ESTUDIO || dirname(dirname(RAIZ));
 
 /** Donde puede estar el checkout de cada repo hermano, RELATIVO a la raiz del estudio. */
 const HERMANOS = {
-  'iswc-diagrams': 'transversales/iswc-full/base/iswc-diagrams',
+  'iswc-data-kit': 'transversales/iswc-full/base/iswc-data-kit',
+  'iswc-ui-kit': 'transversales/iswc-full/base/iswc-ui-kit',
   crm: 'projs/crm',
   cuestralo: 'projs/cuestralo',
   muestralo: 'transversales/muestralo-full/base/muestralo-cli',

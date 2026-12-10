@@ -23,7 +23,7 @@ ejecutable: si `src/` y `view/` se reconstruyen, el catálogo de la sección 6 d
 
 ## 4. Contratos HOW STRONG
 
-- [HS-PRU-01] Tools vendorizadas del kit en `src/vendor/iswc-base/tools/` (`pruebas`, `test-cooldown`, `sync-entregable`, `pin-update`), al SHA del pin.
+- [HS-PRU-01] Tools vendorizadas del kit en `src/vendor/iswc-base/tools/` (`pruebas`, `test-cooldown`, `sync-entregable`, `pin-update`, `detectar-vendor-controllers`), al SHA del pin.
 - [HS-PRU-02] Pruebas en `tests/<area>/*.test.ts`, cada archivo `export default definirPruebas([...])`; `nombre` único (incluye el `[W-*]`), `categoria: 'what'|'how'`.
 - [HS-PRU-03] `test:all` = `scripts/gate/run-test-all.mjs` (build → check → pin → test:health → test:e2e) con `gate-cooldown.mjs` (huella de entradas en `.tmp/gate-huellas.json`).
 - [HS-PRU-04] E2E: `scripts/gate/e2e/run.ts` (autoservidor 8851+, reusa uno vivo) + `harness.ts` (Stagehand 4.1, atraviesa shadow roots, sin LLM en el gate).
@@ -45,3 +45,9 @@ ejecutable: si `src/` y `view/` se reconstruyen, el catálogo de la sección 6 d
 La app recién creada trae los casos base: `tests/e2e/00.bienvenida` (Stagehand determinista),
 `tests/e2e/01.bienvenida-llm` (mismo flujo con `act()` de MiniMax; se salta sin `dev-token.json`) y
 `tests/vistas/bienvenida` (dominio). Cada requisito nuevo suma su prueba con el mismo formato.
+
+`tests/gobernanza/vendor-controllers.test.ts` es otro caso base: el gate del front. Corre el detector
+de vendor del kit (vendorizado en `src/vendor/iswc-base/tools/detectar-vendor-controllers.ts`) sobre el
+código de la app y falla si encuentra controllers de DER vendorizados, un import directo de DER o
+schemas que redeclaran entidades del contrato. El front consume los módulos que sirve su API
+(`GET public-controllers`), así que no puede traer los controllers de DER.

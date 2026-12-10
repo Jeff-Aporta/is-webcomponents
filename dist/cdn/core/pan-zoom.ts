@@ -9,7 +9,7 @@
  *   - Botones zoomIn/zoomOut/reset → zoom explícito al centro.
  *
  * El scale permanece estático hasta un gesto de zoom deliberado. Lo usa `iswc-lightbox` y los diagramas del plugin
- * `iswc-diagrams` (iswd-*), que lo importan por el alias publicado `core/pan-zoom.min.mjs`.
+ * `iswc-data-kit` (iswd-*, ex iswc-diagrams), que lo importan por el alias publicado `core/pan-zoom.min.mjs`.
  */
 import type { PanZoomController, PanZoomOptions, PanZoomView } from './schemas/pan-zoom.schemas.js';
 

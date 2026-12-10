@@ -139,7 +139,7 @@
       "nota": "Sus referencias propias se vendorizan al consumidor: no viven en este repo.",
       "mdExternos": [
         {
-          "proyecto": "iswc-ui",
+          "proyecto": "iswc-ui-kit",
           "rutas": [
             "src/js/components/iswu/layout/server-api-docs.md"
           ]
@@ -150,7 +150,7 @@
       "titulo": "La gramatica de los diagramas con contenido real",
       "mdExternos": [
         {
-          "proyecto": "iswc-diagrams",
+          "proyecto": "iswc-data-kit",
           "rutas": [
             "agents/specs/README.md",
             "src/js/diagrams/utils/vector-flow.md",
@@ -164,7 +164,7 @@
         "src/components/helpers/utils/md-iswc-fences.md"
       ],
       "componentes": "ninguno",
-      "nota": "La lib de diagramas (iswc-diagrams) es su repo: ahi estan las fichas de cada iswd-*."
+      "nota": "La lib de datos y diagramas (iswc-data-kit, ex iswc-diagrams) es su repo: ahi estan las fichas de cada iswd-*."
     },
     "iswc-crm-foundation": {
       "titulo": "Adaptar el CRM a cada tipo de empresa (tenant)",
@@ -205,16 +205,16 @@
   },
   "libs": [
     {
-      "id": "iswc-diagrams",
-      "nombre": "ISWC Diagrams",
+      "id": "iswc-data-kit",
+      "nombre": "ISWC Data Kit (datos y diagramas)",
       "tipo": "LIB",
-      "repo": "Jeff-Aporta/iswc-diagrams",
+      "repo": "Jeff-Aporta/iswc-data-kit",
       "rama": "main",
-      "url": "https://github.com/Jeff-Aporta/iswc-diagrams",
+      "url": "https://github.com/Jeff-Aporta/iswc-data-kit",
       "raw": true,
       "prefijo": "iswd-",
-      "sha": "902ef7d442de2ab7503b575fb1ac917ab60faaef",
-      "distribucion": "loader plugin: iswcLoader.loadPlugin({ app: 'diagrams', repo: 'Jeff-Aporta/iswc-diagrams', sha: '<40 hex>', prefijo: 'iswd-' }); manifiesto dist/cdn/plugin.json (iswc-plugin/v1)",
+      "sha": "62b2da5dbea1669ac33e7e69bb921f85a83c713f",
+      "distribucion": "loader plugin: iswcLoader.loadPlugin({ app: 'diagrams', repo: 'Jeff-Aporta/iswc-data-kit', sha: '<40 hex>', prefijo: 'iswd-' }); manifiesto dist/cdn/plugin.json (iswc-plugin/v1)",
       "skill": "agents/skills/iswc-diagramas-enriquecidos/SKILL.md",
       "nota": "La LIB consumidora de referencia: el kit la carga por plugin, no por codigo copiado.",
       "componentes": [
@@ -260,15 +260,15 @@
       ]
     },
     {
-      "id": "iswc-ui",
-      "nombre": "ISWC UI",
+      "id": "iswc-ui-kit",
+      "nombre": "ISWC UI Kit (interfaz, medios y vistas)",
       "tipo": "LIB",
-      "repo": "Jeff-Aporta/iswc-ui",
+      "repo": "Jeff-Aporta/iswc-ui-kit",
       "rama": "main",
-      "url": "https://github.com/Jeff-Aporta/iswc-ui",
+      "url": "https://github.com/Jeff-Aporta/iswc-ui-kit",
       "raw": true,
       "prefijo": "iswu-",
-      "sha": "89df2d91e4c2cb365a5a69b8ac3c6bed387bc262",
+      "sha": "357fe0ef0875a7abe897ae426c24b16cabde23ed",
       "distribucion": "loader plugin: el registro del kit (scripts/plugins.json -> dist/cdn/plugins.json) dice de que repo y SHA sale cada tag; manifiesto dist/cdn/plugin.json (iswc-plugin/v1), loader iswuLoader.min.mjs",
       "skill": "agents/skills/iswc-base/SKILL.md",
       "nota": "Los dominios de interfaz (actions, code, feedback, forms, isp, layout, navigation, overlays) del kit: los publica esta LIB con los mismos tags iswc-* (el nucleo los pide por tag).",

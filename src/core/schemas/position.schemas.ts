@@ -114,6 +114,7 @@ const PopupDismissOpcionesSchema = z.object({
   onReposition: z.function({ input: [], output: z.void() }).optional(),
   onScroll: z.function({ input: [z.custom<Event>()], output: z.void() }).optional(),
   scrollLock: z.boolean().optional(),
+  lockScroll: z.boolean().optional(),
 });
 export type PopupDismissOpciones = z.infer<typeof PopupDismissOpcionesSchema>;
 

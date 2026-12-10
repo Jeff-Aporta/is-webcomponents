@@ -20,7 +20,7 @@ import { resolveSourceFiles, fetchSourceFile, localSourceUrl } from '../src/util
 
 /**
  * El visor usa `iswc-dialog`, `iswc-tab-group`, `iswc-button`, `iswc-copy-button` e `iswc-code`: todos viven en la
- * LIB `iswc-ui` (protocolo 17). El núcleo NUNCA importa un plugin, así que se los PIDE al loader (que sabe de qué
+ * LIB `iswc-ui-kit` (protocolo 17). El núcleo NUNCA importa un plugin, así que se los PIDE al loader (que sabe de qué
  * repo y SHA sale cada tag).
  */
 const pedirVisor = async () => {

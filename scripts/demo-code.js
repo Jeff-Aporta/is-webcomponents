@@ -30,7 +30,7 @@ import { resolveRef, jsdelivrBase } from '../src/core/cdn-ref.js';
 import manifest from '../src/manifest.js';
 
 /**
- * El chrome del panel (`iswc-dropdown`, `iswc-copy-button`, `iswc-code`) vive en la LIB `iswc-ui` (protocolo 17):
+ * El chrome del panel (`iswc-dropdown`, `iswc-copy-button`, `iswc-code`) vive en la LIB `iswc-ui-kit` (protocolo 17):
  * el núcleo NUNCA importa un plugin, así que se lo PIDE al loader (que sabe de qué repo y SHA sale cada tag).
  */
 const pedirChrome = async () => {
