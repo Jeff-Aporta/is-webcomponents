@@ -11,7 +11,7 @@
  * Opt-out: data-no-copy.
  */
 /**
- * `iswc-copy-button` vive en la LIB `iswc-ui` (protocolo 17): el núcleo NUNCA importa un plugin, así que el
+ * `iswc-copy-button` vive en la LIB `iswc-ui-kit` (protocolo 17): el núcleo NUNCA importa un plugin, así que el
  * botón de copiar se le PIDE al loader (que sabe de qué repo y SHA sale cada tag). Antes era un import estático.
  */
 const pedirCopyButton = async () => {

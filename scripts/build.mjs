@@ -352,7 +352,7 @@ await copyFile(palettesOut, join(dist, 'palettes.min.css'));
   await mkdir(previewDist, { recursive: true });
   // Los módulos del shell doc (boot, host, galería y demo compartida) son INFRA del núcleo: los publica el kit
   // (`dist/cdn/preview/`) porque el alias `iswc-doc-demo-boot` del loader los resuelve en su CDN. Viven en
-  // `src/previews/doc-demo/` desde que el dominio `layout/` salió a la LIB `iswc-ui` (protocolo 17).
+  // `src/previews/doc-demo/` desde que el dominio `layout/` salió a la LIB `iswc-ui-kit` (protocolo 17).
   const bootIn = join(previewRoot, 'doc-demo-boot.ts');
   const hostIn = join(previewRoot, 'doc-demo-host.ts');
   const bootOut = join(previewDist, 'doc-demo-boot.min.mjs');
@@ -639,8 +639,8 @@ console.log(`  ${'vendor-distrib./'.padEnd(18)} ${nVendor} archivos (shared, ser
   await construirOnline();
 }
 
-// Los estilos de diagrama (temas JSON) viven en el plugin de diagramas (repo iswc-diagrams), no en el kit.
-// El campo de costos del router (routing-costs.json) también salió con los diagramas: es del plugin iswc-diagrams.
+// Los estilos de diagrama (temas JSON) viven en el plugin de diagramas (repo iswc-data-kit), no en el kit.
+// El campo de costos del router (routing-costs.json) también salió con los diagramas: es del plugin iswc-data-kit.
 
 // `?v=` en los HTML del repo (Pages y carpeta local son orígenes mutables). Sobre un pin SHA de jsDelivr/githack
 // el loader no sella (la URL ya es inmutable; ver `esUrlInmutable` en src/cdn/build/asset-url.ts).

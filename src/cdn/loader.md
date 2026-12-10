@@ -54,14 +54,14 @@ de los plugins. Capa 2 (`loader-plugin`, no pesa en el núcleo); fuente `src/cdn
 import { iswcLoader as L } from '@jeff-aporta/iswc-base/core/loader.min.mjs';
 
 const diagramas = await L.loadPlugin({
-  app: 'diagrams',                         // nombre estable; alias de import map `@diagrams/`
-  repo: 'Jeff-Aporta/iswc-diagrams',       // GitHub dueño/repo  →  jsDelivr gh/<repo>@<sha>/dist/cdn/
+  app: 'iswc-data-kit',                    // nombre estable; alias de import map `@iswc-data-kit/`
+  repo: 'Jeff-Aporta/iswc-data-kit',        // GitHub dueño/repo  →  jsDelivr gh/<repo>@<sha>/dist/cdn/
   sha: '<commit de 40 hex>',               // pin obligatorio (nunca main, rama ni SHA corto)
-  prefijo: 'iswd-',                        // prefijo de sus tags, con guion final; nunca `iswc-`
-  tags: ['iswd-flowchart'],                // opcional: cargarlos ya; sin él solo se registran
+  prefijo: 'iswdt-',                       // prefijo de sus tags, con guion final; nunca `iswc-`
+  tags: ['iswdt-panel'],                    // opcional: cargarlos ya; sin él solo se registran
 });
-// → { app, repo, sha, prefijo, raiz, tags: [...], alias: { '@diagrams/': raiz } }
-await L.ensure('iswd-sequence-diagram');   // un tag del plugin se pide igual que uno propio
+// → { app, repo, sha, prefijo, raiz, tags: [...], alias: { '@iswc-data-kit/': raiz } }
+await L.ensure('iswdt-panel');             // un tag del plugin se pide igual que uno propio
 await L.observar();                        // y el autoloader ya pide también los `iswd-*` que aparezcan
 L.getPlugins();                            // los plugins registrados en esta página
 ```
@@ -79,7 +79,7 @@ plugin importa el kit por el alias `@jeff-aporta/iswc-base/` del import map de l
 
 ### Plugins del ecosistema: un tag de plugin se pide como uno del kit (`L.load('iswc-meta-list')`)
 
-El kit reparte sus dominios en plugins (`iswc-diagrams`, `iswc-datos`, `iswc-medios`) y **los tags no cambian de nombre**:
+El kit reparte sus dominios en plugins (`iswc-ui-kit`, `iswc-data-kit`, `iswc-docs-kit`) y **los tags no cambian de nombre**:
 `iswc-meta-list` sigue siendo `iswc-meta-list`, aunque viva en el plugin de datos. Como el núcleo no puede importar un
 plugin, el loader resuelve esos tags por el **REGISTRO del kit** (`dist/cdn/plugins.json`): qué plugin trae cada tag, de qué
 repo y con qué SHA. El registro se pide **una vez por página y solo cuando hace falta** (un tag que no está en el catálogo
@@ -102,7 +102,7 @@ de tags que registra el plugin. Sin ella, el enrutador solo reconoce los tags qu
 
 ```js
 await L.loadPlugin({
-  app: 'datos', repo: 'Jeff-Aporta/iswc-datos', sha: '<40 hex>', prefijo: 'iswdt-',
+  app: 'iswc-data-kit', repo: 'Jeff-Aporta/iswc-data-kit', sha: '<40 hex>', prefijo: 'iswdt-',
   registra: ['iswc-meta-list', 'iswc-ag-grid'],   // los tags que registra (no empiezan por `iswdt-`)
 });
 ```
@@ -125,8 +125,8 @@ Una app es plugin si publica, en `dist/cdn/` de su repo (los archivos viajan com
 ```jsonc
 {
   "schema": "iswc-plugin/v1",
-  "app": "diagrams", "repo": "Jeff-Aporta/iswc-diagrams", "prefijo": "iswd-", "titulo": "Diagramas ISWC",
-  "loader": "iswdLoader.min.mjs",
+  "app": "iswc-data-kit", "repo": "Jeff-Aporta/iswc-data-kit", "prefijo": "iswdt-", "titulo": "Kit de datos ISWC",
+  "loader": "iswdtLoader.min.mjs",
   "kit": { "repo": "Jeff-Aporta/is-webcomponents", "sha": "<pin del kit con el que se construyó>" },
   "tags": { "iswd-flowchart": "diagrams/iswd-flowchart.min.mjs", "iswd-x": { "href": "…min.mjs", "css": ["…css"] } },
   "deps": { "iswd-flowchart": ["_chunks/chunk-ABCD1234.mjs"] }
@@ -137,7 +137,7 @@ Rutas relativas al manifiesto (con `?v=` en origen mutable, igual que el registr
 `<prefijo>-` y el prefijo es único en el ecosistema (`iswc-` kit, `iswd-` diagramas, `crm-`, `peon-`).
 
 **Tags que no empiezan por el prefijo (`registra`).** Un plugin del ecosistema puede publicar tags `iswc-*` (el kit **no**
-renombra tags): el motor de gráficos de `iswc-diagrams` es `iswc-chart`, aunque su prefijo sea `iswd-`. Esos tags se declaran
+renombra tags): el motor de gráficos de `iswc-data-kit` (ex iswc-diagrams) es `iswc-chart`, aunque su prefijo sea `iswdt-`. Esos tags se declaran
 en `construirApp({ plugin: { …, registra: ['iswc-chart', …] } })` y el manifiesto los publica en `registra`:
 
 - el **build** acepta el tag (sin la lista, falla: un tag ajeno al prefijo no se publica a escondidas);

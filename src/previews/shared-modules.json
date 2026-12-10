@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T12:49:14.385Z",
+  "generatedAt": "2026-12-10T13:43:28.626Z",
   "count": 36,
   "modules": [
     {
@@ -357,7 +357,7 @@
       "id": "pan-zoom",
       "path": "src/core/pan-zoom.ts",
       "summary": "Módulo compartido `pan-zoom.ts`.",
-      "bytes": 4964,
+      "bytes": 4982,
       "exports": [
         "createPanZoom"
       ]

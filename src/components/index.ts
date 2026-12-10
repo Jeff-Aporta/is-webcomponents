@@ -24,7 +24,7 @@ const [cdnBase, devBase] = (() => {
 /** Catálogo: tag → devPath (sin .js). El path CDN es <name>.min.mjs con mismo nombre. */
 const CATALOG = {
   // Los dominios de interfaz (actions, code, feedback, forms, isp, layout, navigation, overlays) ya NO viven en el
-  // kit: los publica la LIB `iswc-ui` (protocolo 17). El kit los carga por el loader (el registro `plugins.json`
+  // kit: los publica la LIB `iswc-ui-kit` (protocolo 17). El kit los carga por el loader (el registro `plugins.json`
   // dice de que repo y SHA salen), no por este barril.
   // media
   'iswc-icon':              'media/icon',
@@ -48,7 +48,7 @@ const CATALOG = {
   'iswc-pivot-table':       'data/pivot-table',
   'iswc-spreadsheet':       'data/spreadsheet',
   'iswc-ag-grid':           'data/ag-grid',
-  // Las graficas (charts/ y data-viz/) viven en la LIB iswc-diagrams (protocolo 17): el kit las carga
+  // Las graficas (charts/ y data-viz/) viven en la LIB iswc-data-kit (protocolo 17): el kit las carga
   // por el loader (el registro `plugins.json` dice de que repo y SHA salen), no por este barril.
   'iswc-lightbox':          'helpers/lightbox',
 };

@@ -199,7 +199,7 @@ const state: LoaderState = {
     // SPA de la galería (fuera de dist/cdn/; relativo a la página).
     ['iswc-gallery-app',     { href: 'dist/gallery-app.min.js', type: 'module' }],
     // OJO: los diagramas NO son del kit. No hay `cdn:diagrams/…`: se cargan con
-    // `iswcLoader.loadPlugin` desde el repo iswc-diagrams (ver src/cdn/loader.md §Plugins).
+    // `iswcLoader.loadPlugin` desde el repo iswc-data-kit (ex iswc-diagrams) (ver src/cdn/loader.md §Plugins).
   ]),
   pageStyles: new Map<string, string>([
     // Kit CDN (respeta host/local/`?v=`). Reemplaza la antigua API de palettes.
