@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T11:43:29.696Z",
+  "generatedAt": "2026-12-10T12:49:14.385Z",
   "count": 36,
   "modules": [
     {
@@ -30,7 +30,7 @@
       "id": "app-init",
       "path": "src/core/app-init.ts",
       "summary": "Módulo compartido `app-init.ts`.",
-      "bytes": 7145,
+      "bytes": 7285,
       "exports": [
         "APP_CFG_KEY",
         "PALETAS",
@@ -70,7 +70,7 @@
       "id": "cargar-controllers",
       "path": "src/core/cargar-controllers.ts",
       "summary": "Módulo compartido `cargar-controllers.ts`.",
-      "bytes": 9360,
+      "bytes": 9575,
       "exports": [
         "EVENTO_VERSION_CONTROLLERS",
         "cargarControllers"
@@ -119,7 +119,7 @@
       "id": "code",
       "path": "src/core/code.ts",
       "summary": "Módulo compartido `code.ts`.",
-      "bytes": 23563,
+      "bytes": 24193,
       "exports": [
         "dedent",
         "unwrapHandHighlight",
@@ -140,7 +140,7 @@
       "id": "color",
       "path": "src/core/color.ts",
       "summary": "Módulo compartido `color.ts`.",
-      "bytes": 6369,
+      "bytes": 6527,
       "exports": [
         "normalizeTkHue",
         "SERIE_HUES",
@@ -158,7 +158,7 @@
       "id": "diagram-grid",
       "path": "src/core/diagram-grid.ts",
       "summary": "Módulo compartido `diagram-grid.ts`.",
-      "bytes": 14246,
+      "bytes": 14549,
       "exports": [
         "TK_DIAGRAM_GRID",
         "TK_DIAGRAM_RADIUS_PX",
@@ -179,7 +179,7 @@
       "id": "doc-demo-estado",
       "path": "src/core/doc-demo-estado.ts",
       "summary": "Módulo compartido `doc-demo-estado.ts`.",
-      "bytes": 2106,
+      "bytes": 2160,
       "exports": [
         "b64urlEncode",
         "b64urlDecode",
@@ -254,7 +254,7 @@
       "id": "iswc-element",
       "path": "src/core/iswc-element.ts",
       "summary": "Módulo compartido `iswc-element.ts`.",
-      "bytes": 21812,
+      "bytes": 22309,
       "exports": [
         "soportaHojasAdoptadas",
         "textoHojasBase",
@@ -377,7 +377,7 @@
       "id": "pedir-tag",
       "path": "src/core/pedir-tag.ts",
       "summary": "Módulo compartido `pedir-tag.ts`.",
-      "bytes": 1243,
+      "bytes": 1267,
       "exports": [
         "pedirTag"
       ]
@@ -400,7 +400,7 @@
       "id": "position",
       "path": "src/core/position.ts",
       "summary": "Módulo compartido `position.ts`.",
-      "bytes": 24374,
+      "bytes": 26473,
       "exports": [
         "PLACEMENTS",
         "PLACEMENTS_AUTO",
@@ -471,7 +471,7 @@
       "id": "svg-chart-engine",
       "path": "src/core/svg-chart-engine.ts",
       "summary": "Módulo compartido `svg-chart-engine.ts`.",
-      "bytes": 6833,
+      "bytes": 7014,
       "exports": [
         "svgEl",
         "scaleLinear",
@@ -535,7 +535,7 @@
       "id": "url-corta",
       "path": "src/core/url-corta.ts",
       "summary": "Módulo compartido `url-corta.ts`.",
-      "bytes": 10792,
+      "bytes": 11029,
       "exports": [
         "detectarUrlCorta",
         "urlDeResolucion",
