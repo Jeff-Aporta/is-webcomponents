@@ -108,7 +108,7 @@
       "repo": "Jeff-Aporta/iswc-ui-kit",
       "rama": "main",
       "prefijo": "iswu-",
-      "sha": "357fe0ef0875a7abe897ae426c24b16cabde23ed",
+      "sha": "a0b18f2c8136a2e8003a6cfd4d247d5f29de2d2a",
       "tags": [
         "iswc-accordion-group",
         "iswc-ai-tool",
@@ -279,7 +279,7 @@
       "repo": "Jeff-Aporta/iswc-data-kit",
       "rama": "main",
       "prefijo": "iswdt-",
-      "sha": "62b2da5dbea1669ac33e7e69bb921f85a83c713f",
+      "sha": "ce4150cc2253af097877411d6cd7db9bdf8e0037",
       "tags": [
         "iswc-ag-grid",
         "iswc-bar-chart",
