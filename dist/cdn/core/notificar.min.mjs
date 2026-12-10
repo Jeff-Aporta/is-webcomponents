@@ -1,0 +1,7 @@
+/*!
+ * ISWC - docs (LLM)
+ * kit-skill: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/iswc-base/SKILL.md
+ * cdn-install: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/is-cdn-install/SKILL.md
+ * source: https://github.com/Jeff-Aporta/is-webcomponents/blob/main/src/core/notificar.ts
+ */
+import"../_chunks/chunk-7FKORVLD.mjs";var n=()=>typeof Notification<"u";function c(){return n()?Notification.permission:"unsupported"}async function r(){return n()?(Notification.permission==="default"&&await Notification.requestPermission(),Notification.permission==="granted"):!1}async function a(t,i){let o=document.querySelector("iswc-toast");o||(o=document.createElement("iswc-toast"),document.body.appendChild(o)),await customElements.whenDefined("iswc-toast").catch(()=>{}),o.create?.(i.body?`${t}: ${i.body}`:t,{variant:i.tono??"neutral",duration:i.duracion??5e3})}async function u(t,i={}){let o=globalThis.iswcNotificarNativo;if(o&&await o(t,i))return"nativo";let s=typeof document<"u"&&document.visibilityState==="visible"&&document.hasFocus();if(n()&&Notification.permission==="granted"&&!(i.soloOculta&&s)){let e=new Notification(t,{body:i.body,tag:i.tag,icon:i.icon});return e.onclick=()=>{globalThis.focus?.(),i.alClic?.(),e.close()},"sistema"}return await a(t,i),"toast"}export{u as notificar,r as pedirPermisoNotificaciones,c as permisoNotificaciones};

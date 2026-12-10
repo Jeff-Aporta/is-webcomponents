@@ -1,3 +1,4 @@
+@use 'mixins' as *;
 /* is-base.css — Tema base (dark/light neutro, sin marca).
  *
  * SEPARADO de palettes.css: este archivo no toca variables de marca.
@@ -394,3 +395,15 @@
 /* Densidad: en un control o en cualquier contenedor (formulario, barra, tabla). El alto es
    un token heredable, así que basta redefinirlo; todo lo demás escala con él. */
 [density="compact"] { --iswc-control-height: 2em; }
+
+/* ── Efectos de alerta globales (iswc-fx-*): pulso y radar para cualquier elemento ──
+   <div class="iswc-fx-pulse iswc-fx-danger">  ·  <iswc-card class="iswc-fx-radar iswc-fx-info">
+   Personalizable por style: --iswc-fx-hue, --iswc-fx-sat, --iswc-fx-color, --iswc-fx-speed. */
+@include fx-keyframes;
+.iswc-fx-pulse, .iswc-fx-radar {
+  @include fx-presets;
+  @media (prefers-reduced-motion: reduce) { animation-duration: 3s !important; }
+}
+.iswc-fx-pulse { @include fx-pulse; }
+.iswc-fx-radar { @include fx-radar; border-radius: inherit; }
+.iswc-fx-pulse.iswc-fx-radar { animation: iswc-fx-pulse var(--iswc-fx-speed, 1.1s) ease-in-out infinite, iswc-fx-radar var(--iswc-fx-speed, 1.6s) ease-out infinite; --_fx-hue: var(--iswc-fx-hue, 0deg); --_fx-sat: var(--iswc-fx-sat, 4); --_fx-color: var(--iswc-fx-color, var(--iswc-color-danger, #e5484d)); }

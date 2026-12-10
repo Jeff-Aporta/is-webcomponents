@@ -238,3 +238,45 @@
     background: var(--_tono-bg-sel);
   }
 }
+
+// ── Efectos de alerta (10-dic-2026) ─────────────────────────────────────────────────────────────────
+// Pulso: titila hacia un tono con filtros (sepia lleva todo a ~38°; saturate y hue-rotate lo llevan al
+// tono pedido). Radar: aura que crece y se desvanece del color pedido. Ambos por variables, para que
+// cualquier componente o app los reuse sin redefinir nada:
+//   --iswc-fx-hue    tono destino en grados (0 rojo · 30 naranja · 130 verde · 210 azul)
+//   --iswc-fx-sat    saturación del destino (0 = gris)
+//   --iswc-fx-color  color del aura del radar
+//   --iswc-fx-speed  duración de un ciclo
+$fx-sepia-hue: 38deg;
+
+@mixin fx-pulse($hue: var(--iswc-fx-hue, 0deg), $sat: var(--iswc-fx-sat, 4), $speed: var(--iswc-fx-speed, 1.1s)) {
+  --_fx-hue: #{$hue};
+  --_fx-sat: #{$sat};
+  animation: iswc-fx-pulse $speed ease-in-out infinite;
+}
+
+@mixin fx-radar($color: var(--iswc-fx-color, var(--iswc-color-danger, #e5484d)), $speed: var(--iswc-fx-speed, 1.6s)) {
+  --_fx-color: #{$color};
+  animation: iswc-fx-radar $speed ease-out infinite;
+}
+
+/// Declara las animaciones (una vez por hoja: global o dentro de un shadow root).
+@mixin fx-keyframes {
+  @keyframes iswc-fx-pulse {
+    0%, 100% { filter: none; }
+    50% { filter: sepia(1) saturate(var(--_fx-sat)) hue-rotate(calc(var(--_fx-hue) - #{$fx-sepia-hue})) brightness(0.95); }
+  }
+  @keyframes iswc-fx-radar {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--_fx-color) 70%, transparent); }
+    100% { box-shadow: 0 0 0 0.9em color-mix(in srgb, var(--_fx-color) 0%, transparent); }
+  }
+}
+
+/// Presets semánticos: tono + color del aura.
+@mixin fx-presets {
+  &.iswc-fx-danger, &[data-fx-tone="danger"] { --iswc-fx-hue: 0deg; --iswc-fx-sat: 4; --iswc-fx-color: var(--iswc-color-danger, #e5484d); }
+  &.iswc-fx-warning, &[data-fx-tone="warning"] { --iswc-fx-hue: 30deg; --iswc-fx-sat: 4; --iswc-fx-color: var(--iswc-color-warning, #f59e0b); }
+  &.iswc-fx-success, &[data-fx-tone="success"] { --iswc-fx-hue: 130deg; --iswc-fx-sat: 3; --iswc-fx-color: var(--iswc-color-success, #22c55e); }
+  &.iswc-fx-info, &[data-fx-tone="info"] { --iswc-fx-hue: 210deg; --iswc-fx-sat: 3; --iswc-fx-color: var(--iswc-color-info, #3b82f6); }
+  &.iswc-fx-off, &[data-fx-tone="off"] { --iswc-fx-sat: 0; --iswc-fx-color: var(--iswc-text-dim, gray); }
+}

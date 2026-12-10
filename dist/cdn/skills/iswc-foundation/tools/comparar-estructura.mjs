@@ -40,8 +40,6 @@ var DOMINIO_POR_DEFECTO = [
   // las vistas (salvo view/demo): se filtra por regla de segundo nivel
   "agents/tests",
   // las pruebas del dominio (salvo iconos/ y vistas/): se filtra por regla de segundo nivel
-  "labs",
-  // los labs (salvo README.md)
   "assets/iconify",
   // los iconos bajados (generados)
   "src/vendor",
@@ -80,9 +78,8 @@ function esDominio(rel) {
     if (carpeta && !ESTRUCTURA_TESTS.has(carpeta)) return true;
     if (carpeta === "vistas" && !ESTRUCTURA_TESTS_FICHEROS.has(rel)) return true;
   }
-  if (rel.startsWith("labs/") && rel !== "labs/README.md") return true;
   for (const d of DOMINIO_POR_DEFECTO) {
-    if (d === "view" || d === "agents/tests" || d === "labs") continue;
+    if (d === "view" || d === "agents/tests") continue;
     if (rel === d || rel.startsWith(`${d}/`)) return true;
   }
   return false;

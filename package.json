@@ -1,6 +1,6 @@
 {
   "name": "@jeff-aporta/iswc-base",
-  "version": "0.0.0-20261210.e24fc5b",
+  "version": "0.0.0-20261210.f146e2d",
   "description": "iswc-base: web components del kit ISWC, un módulo ES por tag (dist/cdn).",
   "type": "module",
   "license": "UNLICENSED",
@@ -46,6 +46,7 @@
     "./core/loader-store": "./dist/cdn/core/loader-store.min.mjs",
     "./core/loader": "./dist/cdn/core/loader.min.mjs",
     "./core/localize": "./dist/cdn/core/localize.min.mjs",
+    "./core/notificar": "./dist/cdn/core/notificar.min.mjs",
     "./core/oklch": "./dist/cdn/core/oklch.min.mjs",
     "./core/pan-zoom": "./dist/cdn/core/pan-zoom.min.mjs",
     "./core/path-turtle": "./dist/cdn/core/path-turtle.min.mjs",

@@ -56,7 +56,6 @@ const DOMINIO_POR_DEFECTO = [
   'src/palettes', // las paletas (contenido)
   'view', // las vistas (salvo view/demo): se filtra por regla de segundo nivel
   'agents/tests', // las pruebas del dominio (salvo iconos/ y vistas/): se filtra por regla de segundo nivel
-  'labs', // los labs (salvo README.md)
   'assets/iconify', // los iconos bajados (generados)
   'src/vendor', // las tools del kit vendorizadas (generadas)
   'specs/iswc/kit', // la skill del kit vendorizada (generada)
@@ -102,10 +101,8 @@ function esDominio(rel: string): boolean {
     if (carpeta && !ESTRUCTURA_TESTS.has(carpeta)) return true;
     if (carpeta === 'vistas' && !ESTRUCTURA_TESTS_FICHEROS.has(rel)) return true;
   }
-  // `labs/`: el README es estructura; el resto, experimentos del dominio.
-  if (rel.startsWith('labs/') && rel !== 'labs/README.md') return true;
   for (const d of DOMINIO_POR_DEFECTO) {
-    if (d === 'view' || d === 'agents/tests' || d === 'labs') continue;
+    if (d === 'view' || d === 'agents/tests') continue;
     if (rel === d || rel.startsWith(`${d}/`)) return true;
   }
   return false;
