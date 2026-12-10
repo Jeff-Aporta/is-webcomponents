@@ -211,7 +211,7 @@ export interface DenoTestOptions {
  * Contratos del sistema común de pruebas (`pruebas.ts`), compartido por las apps del kit (ISS en Node,
  * ISW en Deno).
  *
- * Convención de las apps: TODAS las pruebas viven en una carpeta `tests/`; cada archivo `*.test.ts`
+ * Convención de las apps: TODAS las pruebas viven en una carpeta `agents/tests/`; cada archivo `*.test.ts`
  * exporta por defecto su LISTA de pruebas (como un patch exporta su lista de operaciones). El runner
  * recorre la carpeta, importa cada archivo y corre sus pruebas una por una, con cooldown, en orden.
  * Doc: https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/07-pruebas-y-gate.md

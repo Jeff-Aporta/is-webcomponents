@@ -17,7 +17,7 @@
  *       (`@<app>/…`), y el tag del componente movido pasa a `static deps` (lo carga el loader);
  *   (d) llena `APP_TAGS` del plugin con el `tag` de cada `.json` `iswc-preview/v1` movido (y `RUTAS` con su ruta);
  *   (e) genera `view/demo/manifest.json` del plugin (una entrada por componente);
- *   (f) con `--sha-plugin`: registra el plugin en el registro de plugins de la base (`scripts/plugins.json`, el
+ *   (f) con `--sha-plugin`: registra el plugin en el registro de plugins de la base (`agents/scripts/plugins.json`, el
  *       mismo donde está iswc-diagrams) pineado a ese SHA y marca sus componentes como «Plugin» (con enlace al
  *       repo) en `src/manifest.ts`;
  *   (g) imprime un informe JSON de lo que hizo. Con `--simular` NO escribe nada (solo informa).
@@ -489,7 +489,7 @@ if (tagsPorDominio.size) {
 if (SHA_PLUGIN) {
   const repo = String(args['repo-plugin'] ?? `Jeff-Aporta/${basename(PLUGIN)}`);
   // El registro de plugins de la base (el mismo donde está iswc-diagrams).
-  const rutaReg = join(BASE, 'scripts', 'plugins.json');
+  const rutaReg = join(BASE, 'agents', 'scripts', 'plugins.json');
   if (existsSync(rutaReg)) {
     const textoReg = readFileSync(rutaReg, 'utf8');
     // La lista de tags es OBLIGATORIA: es lo que el enrutador del kit usa para saber a qué plugin pedir un
@@ -499,7 +499,7 @@ if (SHA_PLUGIN) {
       const nuevo = insertarLinea(textoReg, /("plugins"\s*:\s*\[)/, `${entrada},`);
       if (nuevo) {
         if (!SIMULAR) writeFileSync(rutaReg, nuevo);
-      } else avisos.push('scripts/plugins.json de la base: no se encontró el bloque "plugins" (registra el plugin a mano)');
+      } else avisos.push('agents/scripts/plugins.json de la base: no se encontró el bloque "plugins" (registra el plugin a mano)');
     }
   }
   // La marca «Plugin» en el manifest de la base (con el enlace al repo del plugin).

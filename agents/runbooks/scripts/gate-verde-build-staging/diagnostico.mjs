@@ -71,7 +71,7 @@ out.deno_dir.escribible = escribible(denoDir);
 if (out.deno_dir.escribible) {
   out.deno_dir.usable = denoDir;
 } else if (!simular) {
-  // El runner (tests/.audit/run.ts) deja uno escribible solo; aqui se dice cual seria.
+  // El runner (agents/tests/.audit/run.ts) deja uno escribible solo; aqui se dice cual seria.
   const destino = join(repo, '.tmp', 'deno-dir');
   try {
     mkdirSync(destino, { recursive: true });

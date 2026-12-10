@@ -1,4 +1,4 @@
-// Bundle autocontenido de agents/skills/iswc-foundation/tools/manifest.ts (scripts/build-online.mjs): se ejecuta online con Deno desde @main. No editar: la fuente es agents/skills/iswc-foundation/tools/manifest.ts.
+// Bundle autocontenido de agents/skills/iswc-foundation/tools/manifest.ts (agents/scripts/build-online.mjs): se ejecuta online con Deno desde @main. No editar: la fuente es agents/skills/iswc-foundation/tools/manifest.ts.
 
 // agents/skills/iswc-foundation/tools/manifest.ts
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";

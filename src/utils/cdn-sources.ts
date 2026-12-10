@@ -3,7 +3,7 @@
  * src/utils/cdn-sources.ts — de dónde salen las URLs de los snippets.
  *
  * Migrado de `scripts/cdn-sources.js` (2026-09-07): S-DEP-FUERA exige que
- * `src/` no dependa de `scripts/`.
+ * `src/` no dependa de `agents/scripts/`.
  *
  * Primario: jsDelivr sobre el repo (`@<ref>/dist/cdn`).
  * Espejo: GitHub Pages (`jeff-aporta.github.io/.../dist/cdn`).

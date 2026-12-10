@@ -3,7 +3,7 @@
  * src/utils/source-paths.ts — rutas y fetch de fuentes NO minificadas (JS/CSS/MD).
  *
  * Migrado de `scripts/component-sources.js` (2026-09-07): la convención es que
- * `src/` no dependa de `scripts/` (S-DEP-FUERA). Las URLs locales salen de
+ * `src/` no dependa de `agents/scripts/` (S-DEP-FUERA). Las URLs locales salen de
  * `import.meta.url` (src/utils/ → src/components/), así funcionan en `file`/dev
  * server y en GitHub Pages sin hardcodear el subpath del repo. Si el local
  * falla (404), cae a raw.githubusercontent.

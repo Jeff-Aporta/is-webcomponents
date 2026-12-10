@@ -57,7 +57,7 @@ Corregir **el código o el test**, según el caso, **sin bajar la cobertura**. N
 
 Para que el agente y las pruebas decidan igual, el umbral vive en una función pura:
 
-`agents/skills/iswc-foundation/templates/scripts/gate/triaje-refactor.ts` (en la app: `scripts/gate/triaje-refactor.ts`)
+`agents/skills/iswc-foundation/templates/agents/scripts/gate/triaje-refactor.ts` (en la app: `scripts/gate/triaje-refactor.ts`)
 
 ```ts
 export const UMBRAL_PROPORCION_ROJOS = 0.4;  // más del 40 %

@@ -13,7 +13,7 @@
  * - `PreviewDefinition` in `src/previews/_kit/schemas/preview.schemas.ts` is the de-facto
  *   TS contract for these JSONs. This file expresses the same contract
  *   in Zod so we can run it at parse time (build, tests, audit).
- * - The structural rules in `tests/.audit/motor/validators/json-schema.ts`
+ * - The structural rules in `agents/tests/.audit/motor/validators/json-schema.ts`
  *   are the previous (hand-rolled) validation pass; the goal of W55 is to
  *   unify everything here so that there is only ONE schema definition.
  * - Fields appearing in real JSON files were inventoried with
@@ -264,7 +264,7 @@ export const ReusoCandidatoSchema = z
   .object({
     /**
      * Destino del reuso: siempre el kit, por su nombre canónico. El nombre histórico NO se acepta como legado (F5a):
-     * una app que aún lo tenga corre `scripts/codemods/nomenclatura-iswc-base.mjs --raiz=<app>`.
+     * una app que aún lo tenga corre `agents/scripts/codemods/nomenclatura-iswc-base.mjs --raiz=<app>`.
      */
     candidato: z.literal("iswc-base"),
     /** Por qué es general (qué lo hace útil a otras apps). */
@@ -304,7 +304,7 @@ export const ComponentJsonSchema = z
     storageKey: z.string().optional(),
     /** Sección «Anatomía»: lo demás sale del componente montado. */
     anatomy: ZAnatomia.optional(),
-    /** Eventos del componente, generados desde `declare static events` (scripts/sondas/eventos.ts). */
+    /** Eventos del componente, generados desde `declare static events` (agents/scripts/sondas/eventos.ts). */
     events: z.array(ZEvento).optional(),
     /** Clases extra del `iswc-main` del chrome. */
     mainClass: z.string().optional(),

@@ -2,10 +2,10 @@
 
 # Fuera del tarball que sirve jsDelivr (limite 50 MB): no se consumen por CDN.
 labs/** export-ignore
-tests/** export-ignore
+agents/tests/** export-ignore
 demos/** export-ignore
 .audit/** export-ignore
 skills/** export-ignore
 specs/** export-ignore
-scripts/** export-ignore
+agents/scripts/** export-ignore
 src/components/**/*.md export-ignore

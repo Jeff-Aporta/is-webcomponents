@@ -1,6 +1,6 @@
 ---
 name: indices-ecosistema-iswc
-description: Runbook para poner al dia los indices de un repo ISWC (INDICE.md, el bloque «Los md que cubre» de cada SKILL.md y el indice de agents/skills/README.md): componentes con su md y su skill, libs y apps con sus md y demos, todo desde una sola fuente (scripts/ecosistema.json). A prueba de Nemotron: pasos numerados, un comando por accion, verificacion y que hacer si falla.
+description: Runbook para poner al dia los indices de un repo ISWC (INDICE.md, el bloque «Los md que cubre» de cada SKILL.md y el indice de agents/skills/README.md): componentes con su md y su skill, libs y apps con sus md y demos, todo desde una sola fuente (agents/scripts/ecosistema.json). A prueba de Nemotron: pasos numerados, un comando por accion, verificacion y que hacer si falla.
 disparadores:
   - actualizar el indice del kit
   - indexes del iswc-base
@@ -44,7 +44,7 @@ Detecta el equipo: si existe la carpeta de trabajo del PC (Windows) estás en el
 
 ## 1. Que hay que saber antes de empezar
 
-- **Una sola fuente**: `scripts/ecosistema.json` (el mapa). De ahi salen `INDICE.md` y el bloque de cada
+- **Una sola fuente**: `agents/scripts/ecosistema.json` (el mapa). De ahi salen `INDICE.md` y el bloque de cada
   `SKILL.md`. **No** se escribe el indice a mano: `INDICE.md` lo regenera el build.
 - **Los md del kit bajo `specs/` y el `INDICE.md` de la raiz están en `.gitignore`**: un `.md` nuevo hay
   que enlazarlo con `git add -f` (si no, `git ls-files` no lo ve y el indice no lo recoge).
@@ -60,7 +60,7 @@ Detecta el equipo: si existe la carpeta de trabajo del PC (Windows) estás en el
 
 ## 2. Reglas que no se rompen
 
-- El mapa se edita **solo** en `scripts/ecosistema.json`.
+- El mapa se edita **solo** en `agents/scripts/ecosistema.json`.
 - Los enlaces del kit van en **relative**; los de otro repo, en URL absoluta (raw si es publico, blob si
   es privado).
 - Nada de `git add -A`: adds por rutas.
@@ -81,7 +81,7 @@ cd <kit> && git status --porcelain && git ls-files 'src/components/*.md' | wc -l
 
 ### Paso 2 — Editar la fuente del mapa
 
-Edita `scripts/ecosistema.json`:
+Edita `agents/scripts/ecosistema.json`:
 
 - `skills.<skill>.md`: los md del repo que cubre esa skill (rutas relativas a la raiz).
 - `skills.<skill>.mdExternos`: los md de otro repo (`{ "proyecto": "<id>", "rutas": [...] }`).
@@ -110,7 +110,7 @@ cd <kit> && deno task indice && deno task skills:ecosistema
 **Verificación**: `deno task indice` dice `INDICE.md al día` la segunda vez (es idempotente) y
 `skills:ecosistema` dice `bloques escritos: 0` la segunda vez.
 
-**Si falla**: si el indice sale sin una seccion, mira `scripts/ecosistema.json` (si no existe, el
+**Si falla**: si el indice sale sin una seccion, mira `agents/scripts/ecosistema.json` (si no existe, el
 generador se la salta: no es un error, pero el mapa no existe).
 
 ### Paso 5 — Comprobar que no hay enlaces rotos
@@ -129,7 +129,7 @@ cd <kit> && deno task verificar:ecosistema
 
 | Síntoma | Causa | Qué hacer |
 | --- | --- | --- |
-| `V1 · md del mapa que no existe en este repo` | la ruta del mapa está mal | corrige `scripts/ecosistema.json` y repite el paso 4 |
+| `V1 · md del mapa que no existe en este repo` | la ruta del mapa está mal | corrige `agents/scripts/ecosistema.json` y repite el paso 4 |
 | `V2 · <proyecto>: no existe <ruta>` | el md o la demo del repo hermano no existe | quitalo del mapa o crealo en el repo hermano |
 | `V3 · INDICE.md esta viejo` | no se regenero el indice | repite el paso 4 |
 | `V3 · skills/<x>/SKILL.md no coincide con el mapa` | el bloque se edito a mano | repite el paso 4 (lo regenera) |

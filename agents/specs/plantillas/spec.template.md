@@ -48,6 +48,6 @@ Por defecto **no se escribe**: el HOW puede cambiar sin tocar el WHAT.
 
 | Caso (WHAT) | Resultado observable | Guardián |
 |---|---|---|
-| S-X1: … | … | `tests/<area>/<caso>.test.ts` |
+| S-X1: … | … | `agents/tests/<area>/<caso>.test.ts` |
 
 Una regla sin guardián citado es una intención, no una regla.

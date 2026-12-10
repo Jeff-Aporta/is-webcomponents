@@ -10,7 +10,7 @@
 //
 //   1. El mixin emite el CSS EXACTAMENTE igual que la regla que sustituye: mismos valores, mismo
 //      orden, misma especificidad. Si el CSS cambia, no es un refactor, es un cambio de estilo.
-//      Por eso scripts/sondas/css-equivalente.mjs compara el CSS compilado antes y despues.
+//      Por eso agents/scripts/sondas/css-equivalente.mjs compara el CSS compilado antes y despues.
 //   2. El mixin no elige la especificidad por su cuenta: quien llama decide. Ningun mixin envuelve
 //      nada en :host(...) por su cuenta: los de aqui se llaman DENTRO de :host { }.
 //   3. Sin @import: solo @use y @forward.

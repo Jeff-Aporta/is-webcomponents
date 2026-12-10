@@ -28,7 +28,7 @@ El consumidor declara `"perfil": "server"` o `"perfil": "client"` en su `vendor.
 que no corresponde (otro perfil, ruta plana anterior a los perfiles y, en `server`, cualquier archivo que importe
 `playwright`, `@browserbasehq/stagehand`, `puppeteer`…). Al aplanar en una carpeta `ISU/`, los relativos entre
 perfiles (`../../shared/testing/x.ts`) se reescriben a la ruta entre destinos. Guardián:
-`tests/gobernanza/vendor-perfiles.test.ts` (P1-P6).
+`agents/tests/gobernanza/vendor-perfiles.test.ts` (P1-P6).
 
 ## Scripts online (desde 2026-10-13)
 
@@ -57,13 +57,13 @@ V10 (cada módulo compila con su copia podada, `deno check`) y V11 (dos carpetas
 `../schemas.ts` (o `../../shared/schemas.ts` desde `client/`) y reexportan sus tipos.
 
 Cada archivo de código abre con la cabecera `// @vendor <ISO> Jeff-Aporta/is-webcomponents@main <ruta>` (la estampa el
-hook pre-commit del kit, `scripts/vendor-stamp.mjs`) y `// @doc <URL CDN de su .md>`, y lleva en su docblock **qué es**,
+hook pre-commit del kit, `agents/scripts/vendor-stamp.mjs`) y `// @doc <URL CDN de su .md>`, y lleva en su docblock **qué es**,
 **Perfil:**, **Vendor:** (ruta publicada e imports relativos que deben viajar con él), **Skill:** (la skill que lo
 explica) y **Doc:** (la misma URL). Al vendorizar, `vendor.ts` reescribe la cabecera `@vendor` con la fecha de la fuente
 ganadora (siempre `@main`: el canal es la rama, portable; el sha vive en el pin del proyecto) y fija la `// @doc` al pin. `vendor.ts` falla si falta un import relativo. Lo que importa `zod` usa el del consumidor.
 
 Las docs se enlazan SIEMPRE por CDN (jsDelivr; `vendor.ts` fija el SHA en la `// @doc` del consumidor), nunca por ruta local.
-Guardián: `tests/gobernanza/vendor-distributions-doc.test.ts`.
+Guardián: `agents/tests/gobernanza/vendor-distributions-doc.test.ts`.
 
 ## `shared/` — sirve a server y a client
 

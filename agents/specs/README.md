@@ -52,4 +52,4 @@ Planes fechados de una sesión viven en `docs/superpowers/` (si existen). Al cer
 
 Un cambio nuevo = sección en el spec del dominio, o carpeta nueva bajo `specs/` si el dominio no existe. **Prohibido** `spec-foo.md` suelto en la raíz de `specs/`.
 
-Cada regla irreversible debe tener verificación en `tests/*.test.mjs` o comando documentado en el spec. Un spec sin guardián citado es una intención, no una regla.
+Cada regla irreversible debe tener verificación en `agents/tests/*.test.mjs` o comando documentado en el spec. Un spec sin guardián citado es una intención, no una regla.

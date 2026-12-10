@@ -28,6 +28,6 @@ view/<v>/
 5. Galería: cada componente de la vista en `view/demo/manifest.json`.
 6. Lo que usen dos vistas sube a `src/js/` (componentes a `src/js/components/__PREFIJO__/`, lógica a
    `src/js/core` o `src/js/dominio`).
-7. Pruebas: `tests/vistas/` (utils) y `tests/e2e/` (UI); `deno task test:all` en verde.
+7. Pruebas: `agents/tests/vistas/` (utils) y `agents/tests/e2e/` (UI); `deno task test:all` en verde.
 
 Siguiente: [`nuevo-componente.md`](nuevo-componente.md).

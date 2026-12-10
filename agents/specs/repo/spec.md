@@ -11,8 +11,8 @@ qué convenciones no se rompen. La carta de invariantes está en
 [[constitution|../constitution.md]]; el diario de errores, en
 [[lessons|../lessons.md]].
 
-Guardián de layout: [`tests/gobernanza/src-layout.test.ts`](../../../tests/gobernanza/src-layout.test.ts).
-Guardián de nomenclatura: [`tests/gobernanza/nomenclatura.test.ts`](../../../tests/gobernanza/nomenclatura.test.ts).
+Guardián de layout: [`agents/tests/gobernanza/src-layout.test.ts`](../../tests/gobernanza/src-layout.test.ts).
+Guardián de nomenclatura: [`agents/tests/gobernanza/nomenclatura.test.ts`](../../tests/gobernanza/nomenclatura.test.ts).
 
 ## R1 Qué es este repo
 
@@ -48,8 +48,8 @@ Las fuentes viven en `src/`. En la raíz del repo **no** se recrean `components/
 │   └── vendor-distributions/     # lo que se vendoriza a los consumidores (client/server/shared)
 ├── skills/                       # 6 skills vigentes + 2 alias (ver agents/skills/README.md)
 ├── specs/                        # contrato vigente (esta carpeta)
-├── tests/                        # guardianes (gobernanza/) y motor de pruebas (.audit/)
-├── scripts/                      # build, serve, sondas, codemods
+├── agents/tests/                        # guardianes (gobernanza/) y motor de pruebas (.audit/)
+├── agents/scripts/                      # build, serve, sondas, codemods
 ├── vendor/deno-utils/            # el MODULO COMPARTIDO (repo publico Jeff-Aporta/deno-utils), pin por SHA
 ├── assets/                       # iconify (solo los iconos que usa el kit) + dl.js
 ├── demos/                        # demos de negocio
@@ -80,8 +80,8 @@ vendor/deno-utils/
 - **La copia es byte a byte** lo que hay en ese commit. Los **tipos** (`.d.mts`) los declaramos nosotros al
   lado (`tsc` es estricto y el módulo es JS): declaran su API, no su lógica.
 - **Una sola implementación**: en el kit nadie reescribe el reintento ni la escritura atómica (guardián
-  `tests/gobernanza/deno-utils-pin.test.ts`).
-- **El guardián de perfiles** (`tests/gobernanza/vendor-perfiles.test.ts`, P2) admite el módulo compartido
+  `agents/tests/gobernanza/deno-utils-pin.test.ts`).
+- **El guardián de perfiles** (`agents/tests/gobernanza/vendor-perfiles.test.ts`, P2) admite el módulo compartido
   como única excepción a «ningún relativo sale de `vendor-distributions/`»: es transversal (sin navegador)
   y lo pinea el kit.
 - **Los consumidores** que vendorizan `shared/testing/test-cooldown.ts` o `client/testing/stagehand.ts` tienen
@@ -98,7 +98,7 @@ deno task dev                # dev server (puerto 8391, canonico)
 deno task build              # iconos + scss + bundle en dist/cdn
 deno task bundle             # bundles de los scripts online
 deno task typecheck          # tsc --noEmit (baseline en deno.json)
-deno task test               # guardianes (runner tests/.audit/run.ts)
+deno task test               # guardianes (runner agents/tests/.audit/run.ts)
 deno task test:all           # typecheck + test + audit  <-- el gate
 deno task test:all --trigger # el gate; si sale rojo escribe el contexto y llama a dsh-trigger
 deno task audit              # auditor del repo (JSON)
@@ -120,7 +120,7 @@ nombre de la prueba). El cooldown es obligatorio: no se salta con
 
 ## R3.1 El build termina en verde siempre
 
-> Guardián: [`tests/gobernanza/staging-build.test.ts`](../../../tests/gobernanza/staging-build.test.ts) (S-ST1…S-ST3).
+> Guardián: [`agents/tests/gobernanza/staging-build.test.ts`](../../tests/gobernanza/staging-build.test.ts) (S-ST1…S-ST3).
 
 El build (`deno task build`) lee las hojas del staging de SCSS (`.tmp-scss/src/`), un
 artefacto **local** que `deno task build:scss` publica. El gate puede correr dos builds a
@@ -144,18 +144,18 @@ staging en el build siguiente.
 
 ### S-ST4 Las pruebas del gate corren con un `DENO_DIR` escribible
 
-> Guardián: [`tests/gobernanza/deno-dir.test.ts`](../../../tests/gobernanza/deno-dir.test.ts) (S-DD1…S-DD2).
+> Guardián: [`agents/tests/gobernanza/deno-dir.test.ts`](../../tests/gobernanza/deno-dir.test.ts) (S-DD1…S-DD2).
 
 El `localStorage` de Deno es una base SQLite en el `DENO_DIR`. Si esa carpeta no se puede
 escribir (en un VPS la cache del usuario puede ser de solo lectura), las pruebas que
 guardan estado fallan con «attempt to write a readonly database»: es del entorno, no del
-codigo. El runner (`tests/.audit/run.ts`) deja un `DENO_DIR` escribible antes de lanzar
+codigo. El runner (`agents/tests/.audit/run.ts`) deja un `DENO_DIR` escribible antes de lanzar
 los archivos de pruebas (que heredan el entorno), y no toca nada cuando el actual ya
 sirve.
 
 ### S-ST5 La cache de npm del gate tambien es escribible
 
-> Guardián: [`tests/gobernanza/npm-cache.test.ts`](../../../tests/gobernanza/npm-cache.test.ts) (S-NP1…S-NP2).
+> Guardián: [`agents/tests/gobernanza/npm-cache.test.ts`](../../tests/gobernanza/npm-cache.test.ts) (S-NP1…S-NP2).
 
 La prueba del tarball (`npm pack` + `npm i`) escribe en la cache de npm. Si esa carpeta no se
 puede escribir, npm falla con «npm error code EACCES» y la prueba sale en rojo: es del
@@ -163,7 +163,7 @@ entorno, no del codigo. El runner deja una cache escribible antes de lanzar las 
 
 ### S-ST6 El build y el gate no se pisan
 
-> Guardián: [`tests/gobernanza/cerrojo-build.test.ts`](../../../tests/gobernanza/cerrojo-build.test.ts) (S-CER1…S-CER3).
+> Guardián: [`agents/tests/gobernanza/cerrojo-build.test.ts`](../../tests/gobernanza/cerrojo-build.test.ts) (S-CER1…S-CER3).
 
 `dist/cdn/` se borra y se rehace en cada build, y las pruebas del gate leen ese dist. Si dos
 gates del mismo repo corren a la vez (el del gestor y el de una sesion), el build del uno
@@ -203,12 +203,12 @@ espera; un cerrojo de un proceso que ya no existe no bloquea a nadie.
 - `data-theme="light|dark"` en `<html>`.
 - `data-palette="delfin|cardenal|turquesa|..."` (25 paletas, `src/styles/palettes.json`)
   y `data-panda` opcional en el nodo con `data-theme`. `palettes.scss` se GENERA
-  (`scripts/gen-palettes.mjs`).
+  (`agents/scripts/gen-palettes.mjs`).
 - Tokens: `--iswc-bg`, `--iswc-text`, `--iswc-border`, `--iswc-color-brand-500`,
   etc. El prefijo `--iswc-*` es el canonico. **No uses `--pg-*`** (legacy).
 - API de tamano en componentes: `size="sm|md|lg"` o por CSS — **nunca mezcles
   `size=...` con `pgSize=...`**. Si encuentras `pgSize` es deuda, eliminalo.
-- Contrato AA: `scripts/verify-theme-contract.cjs`.
+- Contrato AA: `agents/scripts/verify-theme-contract.cjs`.
 
 ### R4.4 Iconos
 
@@ -288,7 +288,7 @@ no hay CodeMirror ni sus temas (`cm-s-*`).
 
 - La logica vive en `src/core/code.js` (`paint`, `watchDom`) para que
   `<iswc-cdn-snippet>` (un componente) pueda importarla;
-  `scripts/highlight-pre.js` solo arranca el pintado en la pagina.
+  `agents/scripts/highlight-pre.js` solo arranca el pintado en la pagina.
 - Se monta `<iswc-code readonly compact>` por cada `<pre class="code">`.
 - El tema son las custom properties `--iswc-code-*`: el componente reacciona al
   evento `iswc-theme-change` y vuelve a pintar solo.
@@ -305,5 +305,5 @@ no hay CodeMirror ni sus temas (`cm-s-*`).
 - **NO** pintes solo al arrancar: sin `watchDom()` y sin `iswc-preview-ready` los
   previews que llegan despues quedan sin resaltar.
 
-Guardianes: `tests/componentes/code-highlight.test.ts` y
+Guardianes: `agents/tests/componentes/code-highlight.test.ts` y
 `tests/componentes/code-theme-native.test.ts`.

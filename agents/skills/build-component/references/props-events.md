@@ -26,7 +26,7 @@ Las dos caras se declaran **una vez** con `@prop`: el decorador crea el par
 get/set, el atributo (kebab-case del nombre), la conversión de tipo, el
 reflejo y el repintado. **Nunca** un par get/set que lee y escribe el atributo
 a mano, ni el atributo repetido en `static observed` (los dos los vigila
-`tests/gobernanza/reactivo.test.ts`).
+`agents/tests/gobernanza/reactivo.test.ts`).
 
 ```ts
 import { IswcReactive, prop, state, watch } from '@jeff-aporta/iswc-base/core/iswc-reactive.js';
@@ -166,7 +166,7 @@ class IswcFoo extends IswcReactive {
 Si la base ya emite eventos, súmalos: `IswcFormControlEventos & { … }`
 (`iswc-invalid`), `ModalBaseEventos` (dialog, drawer). Todo `iswc-*` emitido
 debe estar declarado y todo lo declarado debe emitirse
-(`tests/gobernanza/eventos.test.ts`).
+(`agents/tests/gobernanza/eventos.test.ts`).
 
 ### `composed: true` siempre (casi)
 
@@ -194,8 +194,8 @@ if (!emitCancelable(this, 'iswc-before-hide')) return;   // false = cancelado
 ### Documentación
 
 La tabla «Eventos» del `.md` y el campo `events` de la ficha `.json` **no se
-escriben a mano**: los genera la sonda `scripts/sondas/eventos.ts` desde
-`declare static events` (`deno run -A --no-check scripts/sondas/eventos.ts`;
+escriben a mano**: los genera la sonda `agents/scripts/sondas/eventos.ts` desde
+`declare static events` (`deno run -A --no-check agents/scripts/sondas/eventos.ts`;
 `--comprobar` solo informa lo desfasado).
 
 ## 6. Trampas

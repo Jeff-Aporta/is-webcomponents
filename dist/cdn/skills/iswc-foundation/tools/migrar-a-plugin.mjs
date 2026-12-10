@@ -1,4 +1,4 @@
-// Bundle autocontenido de agents/skills/iswc-foundation/tools/migrar-a-plugin.ts (scripts/build-online.mjs): se ejecuta online con Deno desde @main. No editar: la fuente es agents/skills/iswc-foundation/tools/migrar-a-plugin.ts.
+// Bundle autocontenido de agents/skills/iswc-foundation/tools/migrar-a-plugin.ts (agents/scripts/build-online.mjs): se ejecuta online con Deno desde @main. No editar: la fuente es agents/skills/iswc-foundation/tools/migrar-a-plugin.ts.
 
 // agents/skills/iswc-foundation/tools/migrar-a-plugin.ts
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -384,7 +384,7 @@ ${rutas}
 }
 if (SHA_PLUGIN) {
   const repo = String(args["repo-plugin"] ?? `Jeff-Aporta/${basename(PLUGIN)}`);
-  const rutaReg = join(BASE, "scripts", "plugins.json");
+  const rutaReg = join(BASE, "agents", "scripts", "plugins.json");
   if (existsSync(rutaReg)) {
     const textoReg = readFileSync(rutaReg, "utf8");
     const entrada = `{ "app": "${APP}", "repo": "${repo}", "rama": "main", "prefijo": "${PREFIJO}-", "sha": "${SHA_PLUGIN}", "tags": ${JSON.stringify([...todosTags, ...subTags])} }`;
@@ -392,7 +392,7 @@ if (SHA_PLUGIN) {
       const nuevo = insertarLinea(textoReg, /("plugins"\s*:\s*\[)/, `${entrada},`);
       if (nuevo) {
         if (!SIMULAR) writeFileSync(rutaReg, nuevo);
-      } else avisos.push('scripts/plugins.json de la base: no se encontr\xF3 el bloque "plugins" (registra el plugin a mano)');
+      } else avisos.push('agents/scripts/plugins.json de la base: no se encontr\xF3 el bloque "plugins" (registra el plugin a mano)');
     }
   }
   const rutaMan = join(BASE, "src", "manifest.ts");

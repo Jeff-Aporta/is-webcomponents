@@ -35,7 +35,7 @@ Este repo es una **LIB** (`iswc-base`). Alrededor hay mas LIBs y hay APPs, con f
 | APP | `crm`, `muestralo` | **loader plugin** (las apps base tambien) |
 
 - El mapa de TODO (componentes con su `.md` y la skill que los cubre, libs, apps y sus demos) esta en
-  `INDICE.md`; su fuente unica es `scripts/ecosistema.json`.
+  `INDICE.md`; su fuente unica es `agents/scripts/ecosistema.json`.
 - Se reusa al maximo: un componente que ya se distribuye en otra lib o app **no** se reimplementa.
 - Las demos son las estandarizadas (`iswc-doc-demo` + `montarGaleria` con el manifiesto de la app).
 - Las reglas: `agents/specs/ecosistema/spec.md`.
@@ -92,7 +92,7 @@ Este repo es una **LIB** (`iswc-base`). Alrededor hay mas LIBs y hay APPs, con f
 - Un cambio de comportamiento entra con su spec y su guardian (`agents/specs/testing.md` S-T3).
 - Un cambio de SCSS se mide: `deno task css:equivalente` (0 archivos distintos).
 - `deno task indice` regenera `INDICE.md`; las cabeceras `@contexto` van al dia.
-- `deno task skills:ecosistema` escribe en cada `SKILL.md` los md que cubre; `deno task verificar:ecosistema` comprueba que el mapa (`scripts/ecosistema.json`) sigue siendo cierto.
+- `deno task skills:ecosistema` escribe en cada `SKILL.md` los md que cubre; `deno task verificar:ecosistema` comprueba que el mapa (`agents/scripts/ecosistema.json`) sigue siendo cierto.
 
 ### 3.5 Git y shell
 
@@ -138,7 +138,7 @@ su enlace y una línea de para qué sirve. Cero huérfanos (lo vigila `migrar-ag
 - [gate-verde-fixtures-aislados](agents/runbooks/gate-verde-fixtures-aislados.md) — Dejar el gate de iswc-base (o de una app ISWC) en verde cuando las pruebas de fixture se pisan entre sí (ENOTEMPTY, ENOENT, Unexpected end of JSON input), cuando el localStorage falso no sustituye el real en Deno (fallos intermitentes de lectura) o cuando npm pack falla con EACCES en la caché.
 - [gate-verde-iswc-base](agents/runbooks/gate-verde-iswc-base.md) — Dejar el gate de iswc-base en verde cuando W54 marca type/interface top-level en src/, cuando la plantilla del kit no arma la demo compartida (W-DEMO-01/02), cuando W-HERM-01 encuentra una ruta local en lo versionado y cuando el cooldown esconde un rojo.
 - [gate-verde-tras-avance-del-autor](agents/runbooks/gate-verde-tras-avance-del-autor.md) — Dejar el gate de iswc-base (o de una app ISWC) en verde cuando el repo AVANZÓ mientras la sesión estaba abierta (el autor commiteó), cuando el reporte de rojos que te pasaron está obsoleto, cuando un md nuevo rompe la hermeticidad por nombrar carpetas locales o cuando no está indexado, o cuando un repo hermano (plugin) hay que entregar por parche.
-- [indices-ecosistema-iswc](agents/runbooks/indices-ecosistema-iswc.md) — Runbook para poner al dia los indices de un repo ISWC (INDICE.md, el bloque «Los md que cubre» de cada SKILL.md y el indice de agents/skills/README.md): componentes con su md y su skill, libs y apps con sus md y demos, todo desde una sola fuente (scripts/ecosistema.json). A prueba de Nemotron: pasos numerados, un comando por accion, verificacion y que hacer si falla.
+- [indices-ecosistema-iswc](agents/runbooks/indices-ecosistema-iswc.md) — Runbook para poner al dia los indices de un repo ISWC (INDICE.md, el bloque «Los md que cubre» de cada SKILL.md y el indice de agents/skills/README.md): componentes con su md y su skill, libs y apps con sus md y demos, todo desde una sola fuente (agents/scripts/ecosistema.json). A prueba de Nemotron: pasos numerados, un comando por accion, verificacion y que hacer si falla.
 - [modulo-compartido-deno-utils](agents/runbooks/modulo-compartido-deno-utils.md) — Usar el MODULO COMPARTIDO del repo publico Jeff-Aporta/deno-utils en vez de una copia propia (el reintento con espera creciente y Retry-After, la escritura atomica): vendorizar el modulo con su PIN por SHA, cambiar el codigo para que lo use, borrar la copia y dejar el pin registrado. Usar cuando el repo tenga una copia de algo que ya vive en deno-utils, cuando haya que subir el pin, o cuando el typecheck estricto no resuelva el modulo.
 - [preparar-nucleo-para-plugins](agents/runbooks/preparar-nucleo-para-plugins.md) — Preparar iswc-base para repartirse en plugins (protocolo 17): que el núcleo deje de importar los dominios que se van, que los pida por tag (static deps) y que el loader sepa de qué plugin sale cada tag (registro del kit).
 
@@ -211,7 +211,7 @@ su enlace y una línea de para qué sirve. Cero huérfanos (lo vigila `migrar-ag
 - [reference](agents/skills/is-cdn-install/reference.md) — is-cdn-install — referencia de espejos
 - [PROMPT](agents/skills/iswc-base/PROMPT.md) — ISWC (Instrucciones para LLM)
 - [SKILL](agents/skills/iswc-base/SKILL.md) — Obliga a reusar el kit iswc-* (Jeff-Aporta/is-webcomponents) al fundar o extender apps de web components sin framework. Usar cuando hay CDN loader.min.mjs / is-base / palettes, tags iswc-button iswc-dialog iswc-data-grid iswc-chart iswc-icon, APIs IswcUi / md-hydrate / response-cache, apps tipo frontend-webcomponents / tk-*, migraciones desde React/MUI/Svelte, o cuando se pueda reinventar UI del catálogo.
-- [catalog](agents/skills/iswc-base/catalog.md) — Fuente viva: regenerar con `node scripts/sondas/sync-skill-catalog.mjs`.
+- [catalog](agents/skills/iswc-base/catalog.md) — Fuente viva: regenerar con `node agents/scripts/sondas/sync-skill-catalog.mjs`.
 - [inventario](agents/skills/iswc-base/inventario.md) — Inventario de componentes ISWC
 - [reference](agents/skills/iswc-base/reference.md) — Intención → componente is-
 - [build](agents/skills/iswc-base/tools/build.md) — /iswc-base:build
@@ -283,112 +283,6 @@ su enlace y una línea de para qué sirve. Cero huérfanos (lo vigila `migrar-ag
 
 ## Subproyectos
 
-- [AUDIT-UI-UX-DATA-CHARTS-DIAGRAMS](.audit/AUDIT-UI-UX-DATA-CHARTS-DIAGRAMS.md) — Componentes auditados: 10 data + 13 charts + 16 diagrams = **39** elementos.
-- [INDEX-archive](.audit/INDEX-archive.md) — Mapa de toda la documentación del repositorio. Punto de entrada único para agentes y humanos que quieren entender cómo funciona el kit.
-- [README](.audit/README.md) — Las herramientas que revisan el repo y escriben el informe: que cada componente tenga su ficha,
-- [anti-pattern-internal-vars](.audit/anti-pattern-internal-vars.md) — - **Phase:** I1 (zod migration, audit only)
-- [auditoria-exhaustiva](.audit/auditoria-exhaustiva.md) — Fecha**: 2026-09-09
-- [auditoria-final](.audit/auditoria-final.md) — - **Motor**: v1.0.0
-- [css-parts-audit-iswc](.audit/css-parts-audit-iswc.md) — - **Generated:** 2026-10-03
-- [demo-audit-charts](.audit/demo-audit-charts.md) — Audit de los demos en `demos/charts/<componente>/<componente>.html` y `demos/charts/<utility>/<utility>.html`, más el índice `demos/charts/index.html`. La categ
-- [demo-audit-data-viz](.audit/demo-audit-data-viz.md) — Audit de los demos en `demos/data-viz/<Componente>/<componente>.html`. La categoría `data-viz` agrupa:
-- [demo-audit-data](.audit/demo-audit-data.md) — Audit de los demos en `demos/data/<componente>/<componente>.html`. La categoría `data` agrupa:
-- [demo-audit-diagrams](.audit/demo-audit-diagrams.md) — Audit de los demos en `demos/diagramas/<componente>/<componente>.html` (la carpeta física se llama `diagramas`, en español; la categoría lógica en el manifest e
-- [demo-audit-files](.audit/demo-audit-files.md) — Nota (protocolo 17):** el dominio `files/` ya no vive en el kit: lo publica la LIB `iswc-medios`
-- [demo-audit-helpers](.audit/demo-audit-helpers.md) — Audit de los demos en `demos/helpers/<componente>/<componente>.html`. La categoría `helpers` agrupa:
-- [demo-audit-isp](.audit/demo-audit-isp.md) — Audit de los demos en `demos/isp/<componente>/<componente>.html` y `demos/isp/index.html`. La categoría `isp` (ISWC Studio Pattern) agrupa:
-- [demo-audit-layout](.audit/demo-audit-layout.md) — Audit de los demos en `demos/layout/<componente>/<componente>.html`. La categoría `layout` agrupa:
-- [demo-audit-media](.audit/demo-audit-media.md) — Nota (protocolo 17):** la categoría `media` ya NO vive entera en el kit: sus componentes (menos el
-- [demo-audit-navigation](.audit/demo-audit-navigation.md) — Audit de los demos en `demos/navigation/<componente>/<componente>.html`. La categoría `navigation` agrupa:
-- [demo-audit-overlays](.audit/demo-audit-overlays.md) — Nota (protocolo 17):** el visor de PDF (`overlays/pdf-viewer`) ya no vive en el kit: lo publica la LIB
-- [demo-audit-preview](.audit/demo-audit-preview.md) — Nota (protocolo 17):** el playground sigue en el núcleo, pero los componentes de INTERFAZ que este informe
-- [last](.audit/last.md) — - **Motor**: v1.0.0
-- [media-test-proposals](.audit/media-test-proposals.md) — Proyecto:** `<repo>`
-- [phase-l-token-sections](.audit/phase-l-token-sections.md) — Scope:** All `.html` files under `Personal\apps\iswc-base\demos\` (168 files).
-- [plan-er-editor-archify-alignment](.audit/plan-er-editor-archify-alignment.md) — Documento vivo del laboratorio de diagramas editables en `iswc-base`.
-- [g17](.audit/prompts-deep/g17.md) — Proyecto**: <repo>
-- [g26](.audit/prompts-deep/g26.md) — Proyecto**: <repo>
-- [g39](.audit/prompts-deep/g39.md) — Proyecto**: <repo>
-- [g40](.audit/prompts-deep/g40.md) — Proyecto**: <repo>
-- [g41](.audit/prompts-deep/g41.md) — Proyecto**: <repo>
-- [g42](.audit/prompts-deep/g42.md) — Proyecto**: <repo>
-- [g43](.audit/prompts-deep/g43.md) — Proyecto**: <repo>
-- [g44](.audit/prompts-deep/g44.md) — Proyecto**: <repo>
-- [g54](.audit/prompts-deep/g54.md) — Proyecto**: <repo>
-- [g56](.audit/prompts-deep/g56.md) — Proyecto**: <repo>
-- [g64](.audit/prompts-deep/g64.md) — Proyecto**: <repo>
-- [g9](.audit/prompts-deep/g9.md) — Proyecto**: <repo>
-- [demo-g01](.audit/prompts/demo-g01.md) — iswc-base** — librería de Web Components vanilla TypeScript con Shadow DOM, tokens `--is-*`, y un kit de 67 demos servidos desde GitHub Pages. Stack: Playwright
-- [demo-g02](.audit/prompts/demo-g02.md) — iswc-base** — librería de Web Components vanilla TypeScript con Shadow DOM, tokens `--is-*`, y un kit de 67 demos servidos desde GitHub Pages. Stack: Playwright
-- [demo-g03](.audit/prompts/demo-g03.md) — iswc-base** — librería de Web Components vanilla TypeScript con Shadow DOM, tokens `--is-*`, y un kit de 67 demos servidos desde GitHub Pages. Stack: Playwright
-- [demo-g04](.audit/prompts/demo-g04.md) — iswc-base** — librería de Web Components vanilla TypeScript con Shadow DOM, tokens `--is-*`, y un kit de 67 demos servidos desde GitHub Pages. Stack: Playwright
-- [demo-g05](.audit/prompts/demo-g05.md) — iswc-base** — librería de Web Components vanilla TypeScript con Shadow DOM, tokens `--is-*`, y un kit de 67 demos servidos desde GitHub Pages. Stack: Playwright
-- [demo-g06](.audit/prompts/demo-g06.md) — iswc-base** — librería de Web Components vanilla TypeScript con Shadow DOM, tokens `--is-*`, y un kit de 67 demos servidos desde GitHub Pages. Stack: Playwright
-- [demo-g07](.audit/prompts/demo-g07.md) — iswc-base** — librería de Web Components vanilla TypeScript con Shadow DOM, tokens `--is-*`, y un kit de 67 demos servidos desde GitHub Pages. Stack: Playwright
-- [demo-g08](.audit/prompts/demo-g08.md) — iswc-base** — librería de Web Components vanilla TypeScript con Shadow DOM, tokens `--is-*`, y un kit de 67 demos servidos desde GitHub Pages. Stack: Playwright
-- [demo-g09](.audit/prompts/demo-g09.md) — iswc-base** — librería de Web Components vanilla TypeScript con Shadow DOM, tokens `--is-*`, y un kit de 67 demos servidos desde GitHub Pages. Stack: Playwright
-- [demo-g10](.audit/prompts/demo-g10.md) — iswc-base** — librería de Web Components vanilla TypeScript con Shadow DOM, tokens `--is-*`, y un kit de 67 demos servidos desde GitHub Pages. Stack: Playwright
-- [demo-g11](.audit/prompts/demo-g11.md) — iswc-base** — librería de Web Components vanilla TypeScript con Shadow DOM, tokens `--is-*`, y un kit de 67 demos servidos desde GitHub Pages. Stack: Playwright
-- [demo-g12](.audit/prompts/demo-g12.md) — iswc-base** — librería de Web Components vanilla TypeScript con Shadow DOM, tokens `--is-*`, y un kit de 67 demos servidos desde GitHub Pages. Stack: Playwright
-- [demo-g13](.audit/prompts/demo-g13.md) — iswc-base** — librería de Web Components vanilla TypeScript con Shadow DOM, tokens `--is-*`, y un kit de 67 demos servidos desde GitHub Pages. Stack: Playwright
-- [demo-g14](.audit/prompts/demo-g14.md) — iswc-base** — librería de Web Components vanilla TypeScript con Shadow DOM, tokens `--is-*`, y un kit de 67 demos servidos desde GitHub Pages. Stack: Playwright
-- [demo-g15](.audit/prompts/demo-g15.md) — iswc-base** — librería de Web Components vanilla TypeScript con Shadow DOM, tokens `--is-*`, y un kit de 67 demos servidos desde GitHub Pages. Stack: Playwright
-- [g13](.audit/prompts/g13.md) — Proyecto**: .
-- [g14](.audit/prompts/g14.md) — Proyecto**: .
-- [g16](.audit/prompts/g16.md) — Proyecto**: .
-- [g18](.audit/prompts/g18.md) — Proyecto**: .
-- [g19](.audit/prompts/g19.md) — Proyecto**: .
-- [g21](.audit/prompts/g21.md) — Proyecto**: .
-- [g22](.audit/prompts/g22.md) — Proyecto**: .
-- [g29](.audit/prompts/g29.md) — Proyecto**: .
-- [g31](.audit/prompts/g31.md) — Proyecto**: .
-- [g34](.audit/prompts/g34.md) — Proyecto**: .
-- [g35](.audit/prompts/g35.md) — Proyecto**: .
-- [g36](.audit/prompts/g36.md) — Proyecto**: .
-- [g37](.audit/prompts/g37.md) — Proyecto**: .
-- [g38](.audit/prompts/g38.md) — Proyecto**: .
-- [g39](.audit/prompts/g39.md) — Proyecto**: .
-- [g43](.audit/prompts/g43.md) — Proyecto**: .
-- [g48](.audit/prompts/g48.md) — Proyecto**: .
-- [g5](.audit/prompts/g5.md) — Proyecto**: .
-- [g50](.audit/prompts/g50.md) — Proyecto**: .
-- [g56](.audit/prompts/g56.md) — Proyecto**: .
-- [g61](.audit/prompts/g61.md) — Proyecto**: .
-- [g67](.audit/prompts/g67.md) — Proyecto**: .
-- [g8](.audit/prompts/g8.md) — Proyecto**: .
-- [g17](.audit/proposals-deep/g17.md) — - **Testables del grupo** (44 items): `cdn-ref.ts`, `code-highlight.ts`, `diagram-arrow.ts`, `diagram-edit.ts`, `prompt-md.ts`, `tk-icon-inline.ts`, `button.css
-- [g26](.audit/proposals-deep/g26.md) — - **Testables del grupo** (34 items):
-- [g39](.audit/proposals-deep/g39.md) — - **Testables del grupo** (52 items):
-- [g40](.audit/proposals-deep/g40.md) — - **Testables del grupo** (33 items):
-- [g41](.audit/proposals-deep/g41.md) — - **Testables del grupo** (56 items): ver `LISTA` completa abajo en la sección *Discrepancias de nomenclatura*.
-- [g42](.audit/proposals-deep/g42.md) — - **Testables del grupo** (30 items):
-- [g43](.audit/proposals-deep/g43.md) — - **Testables del grupo** (25 items):
-- [g44](.audit/proposals-deep/g44.md) — - **Testables del grupo** (25 items):
-- [g54](.audit/proposals-deep/g54.md) — Proyecto**: `<repo>`
-- [g56](.audit/proposals-deep/g56.md) — - **Testables del grupo** (20 items):
-- [g64](.audit/proposals-deep/g64.md) — - **Testables del grupo** (40 items):
-- [g9](.audit/proposals-deep/g9.md) — - **Testables del grupo** (20 items):
-- [demo-g01](.audit/proposals/demo-g01.md) — iswc-base** — librería de Web Components vanilla TypeScript con Shadow DOM, tokens `--is-*`, y un kit de 67 demos servidos desde GitHub Pages. Stack: Playwright
-- [demo-g02](.audit/proposals/demo-g02.md) — iswc-base** — librería de Web Components vanilla TypeScript con Shadow DOM, tokens `--is-*`, y un kit de 67 demos servidos desde GitHub Pages. Stack: Playwright
-- [demo-g03](.audit/proposals/demo-g03.md) — iswc-base** — librería de Web Components vanilla TypeScript con Shadow DOM, tokens `--is-*`, y un kit de 67 demos servidos desde GitHub Pages. Stack: Playwright
-- [demo-g04](.audit/proposals/demo-g04.md) — iswc-base** — librería de Web Components vanilla TypeScript con Shadow DOM, tokens `--is-*`, y un kit de 67 demos servidos desde GitHub Pages. Stack: Playwright
-- [demo-g05](.audit/proposals/demo-g05.md) — iswc-base** — librería de Web Components vanilla TypeScript con Shadow DOM, tokens `--is-*`, y un kit de 67 demos servidos desde GitHub Pages. Stack: Playwright
-- [demo-g06](.audit/proposals/demo-g06.md) — Categoría: **diagrams** · 4 demos · ≥12 propuestas por demo · foco: zoom, pan, select, drag, export, animation, large graph.
-- [demo-g07](.audit/proposals/demo-g07.md) — - Cobertura básica de render y valor numérico.
-- [demo-g08](.audit/proposals/demo-g08.md) — Generado por capitán-led fallback (scripts/captain-proposals.mjs) tras sub-agente fallido.
-- [demo-g09](.audit/proposals/demo-g09.md) — iswc-base** — librería de Web Components vanilla TypeScript con Shadow DOM, tokens `--is-*`, y un kit de 67 demos servidos desde GitHub Pages. Stack: Playwright
-- [demo-g10](.audit/proposals/demo-g10.md) — Librería **iswc-base** (Web Components vanilla TypeScript + Shadow DOM). Categoría `isp` agrupa primitives de layout, controles base y overlays. Foco del grupo:
-- [demo-g11](.audit/proposals/demo-g11.md) — Generado por capitán-led fallback (scripts/captain-proposals.mjs) tras sub-agente fallido.
-- [demo-g12](.audit/proposals/demo-g12.md) — Categoría: **media**. Enfoque: carga de archivos, estados de error, scrubbing, controles de autoplay, captions/subtítulos, Fullscreen API, teclado, browser stor
-- [demo-g13](.audit/proposals/demo-g13.md) — - Cobertura básica previa limitada a render del markup, presencia de la etiqueta del componente y un click genérico sobre el trigger para verificar que el panel
-- [demo-g14](.audit/proposals/demo-g14.md) — iswc-base** — librería de Web Components vanilla TypeScript con Shadow DOM, tokens `--is-*`, y un kit de 67 demos servidos desde GitHub Pages. Stack: Playwright
-- [demo-g15](.audit/proposals/demo-g15.md) — Grupo:** pages-gallery
-- [sections-audit-iswc](.audit/sections-audit-iswc.md) — Generado por `.audit/audit-sections.mjs`. Cada fila es un `.md`
-- [states-audit-iswc](.audit/states-audit-iswc.md) — Fecha:** 2026 (sesión de auditoría).
-- [tests-to-implement-F0.4](.audit/tests-to-implement-F0.4.md) — Proyecto**: .
-- [tests-to-implement-captain-2026](.audit/tests-to-implement-captain-2026.md) — Proyecto**: .
-- [tests-to-implement](.audit/tests-to-implement.md) — Proyecto**: .
-- [zod-migration-audit](.audit/zod-migration-audit.md) — Fecha:** 2026 (sesión de auditoría).
 - [README](assets/README.md) — assets — los recursos que se descargan
 - [README](demos/README.md) — demos — las demos
 - [010-Que-es](docs/010-General/010-Que-es.md) — Qué es el kit iswc-base, las tareas de Deno que lo construyen y lo prueban, y qué reglas mandan.
@@ -407,7 +301,7 @@ su enlace y una línea de para qué sirve. Cero huérfanos (lo vigila `migrar-ag
 - [NOTES](labs/iss-ayudascpia-flujos/NOTES.md) — Inicio:** 2026-10-09
 - [NOTES](labs/iss-ayudascpia-secuencias/NOTES.md) — Inicio:** 2026-10-07
 - [NOTES](labs/rieles-curvos/NOTES.md) — Matriz de estilos de riel sobre diagramas reales del ISS (flujo con carriles, secuencia, clases,
-- [README](scripts/README.md) — scripts — las herramientas del repo
+- [README](agents/scripts/README.md) — scripts — las herramientas del repo
 - [README](src/README.md) — src — el codigo del kit
 - [README](src/ai/README.md) — src/ai — las herramientas de IA del kit
 - [ai](src/ai/ai.md) — Utilidades del kit para correr modelos con `runonweb@0.1.0` sin servidor. No dependen de ninguna UI: cualquier componente las usa directo, y `<iswc-ai-tool>` es
@@ -456,19 +350,19 @@ su enlace y una línea de para qué sirve. Cero huérfanos (lo vigila `migrar-ag
 - [README](src/vendor-distributions/README.md) — vendor-distributions/ — todo lo que un consumidor trae del kit por vendor, separado por perfil
 - [README](src/vendor-distributions/server/README.md) — server/ — perfil server (APIs Deno)
 - [obj](src/vendor-distributions/shared/lib/obj.md) — Biblioteca común de ISWC (sin dependencias de DOM), en dos objetos separados:
-- [README](tests/.audit/motor/README.md) — Plugin auditor disciplinado, especializado en testear y probar las
-- [README](tests/README.md) — Pruebas del kit
-- [README](tests/_shared/README.md) — tests/shared — los ayudantes de las pruebas
-- [README](tests/auditoria/README.md) — tests/auditoria — la auditoria del repo
-- [README](tests/componentes/README.md) — tests/componentes — los componentes, uno a uno
-- [README](tests/core/README.md) — README
-- [README](tests/e2e/README.md) — tests/e2e — el recorrido completo
-- [README](tests/exhaustivo/README.md) — Todos los tests exhaustivos de una categoría
-- [README](tests/fixtures/README.md) — tests/fixtures — los datos de ejemplo
-- [README](tests/fixtures/ayudas-ejemplo/README.md) — Fixture Kit (mínimo, versionado)
-- [README](tests/gobernanza/README.md) — tests/gobernanza — las reglas del repo
-- [README](tests/navegador/README.md) — tests/navegador — lo que pasa en el navegador
-- [README](tests/server/README.md) — tests/server — el servidor y el componente de API
+- [README](agents/tests/.audit/motor/README.md) — Plugin auditor disciplinado, especializado en testear y probar las
+- [README](agents/tests/README.md) — Pruebas del kit
+- [README](agents/tests/_shared/README.md) — tests/shared — los ayudantes de las pruebas
+- [README](agents/tests/auditoria/README.md) — agents/tests/auditoria — la auditoria del repo
+- [README](agents/tests/componentes/README.md) — agents/tests/componentes — los componentes, uno a uno
+- [README](agents/tests/core/README.md) — README
+- [README](agents/tests/e2e/README.md) — agents/tests/e2e — el recorrido completo
+- [README](agents/tests/exhaustivo/README.md) — Todos los tests exhaustivos de una categoría
+- [README](agents/tests/fixtures/README.md) — agents/tests/fixtures — los datos de ejemplo
+- [README](agents/tests/fixtures/ayudas-ejemplo/README.md) — Fixture Kit (mínimo, versionado)
+- [README](agents/tests/gobernanza/README.md) — agents/tests/gobernanza — las reglas del repo
+- [README](agents/tests/navegador/README.md) — agents/tests/navegador — lo que pasa en el navegador
+- [README](agents/tests/server/README.md) — agents/tests/server — el servidor y el componente de API
 
 ## Documentación
 
@@ -477,7 +371,7 @@ su enlace y una línea de para qué sirve. Cero huérfanos (lo vigila `migrar-ag
 
 ## Excepciones
 
-- `scripts/` no se mueve: scripts/ es el build y el deploy del producto: lo invocan las tareas de deno.json (build, bundle, test:all, indice, ecosistema) y sus rutas son contrato con el pipeline y con dist/cdn/. No se mueve.
+- Ninguna: `agents/scripts/` (build, deploy y herramientas) y `agents/tests/` (las pruebas) viven dentro de `agents/`.
 
 <!-- FIN ÍNDICE GENERADO POR migrar-agents.mjs -->
 

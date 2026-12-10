@@ -35,7 +35,7 @@ Los tres fallos que se repiten en el kit (y en cualquier app ISWC que use sus he
 
 1. **W54 — `type`/`interface` top-level en `src/`.** Los contratos de un módulo viven en un `*.schemas.ts`
    hermano (con Zod, como el resto del repo) y el módulo los importa con `import type`. El guardián
-   (`tests/gobernanza/w54-no-type-in-src.test.ts`) recorre `src/` y falla con la lista de ofensores.
+   (`agents/tests/gobernanza/w54-no-type-in-src.test.ts`) recorre `src/` y falla con la lista de ofensores.
 2. **W-DEMO-01 / W-DEMO-02 — la demo compartida no armada.** El guardián
    (`src/vendor-distributions/shared/tools/demo-compartida.ts`) exige que la demo de la app se monte con el
    armazón del kit (`<iswc-doc-demo>` + galería compartida) y que su catálogo (`view/demo/manifest.json`)
@@ -77,7 +77,7 @@ Los tres fallos que se repiten en el kit (y en cualquier app ISWC que use sus he
   imports de `vendor.ts` y la poda de secciones lo exigen.
 - La demo de una app se arma con el **armazón del kit** (`<iswc-doc-demo>` + `preview/demo-compartida.min.mjs`).
   Nada de galería propia: una galería reimplementada en `view/demo/components/` es un rojo (W-DEMO-01).
-- El navegador de las pruebas es **Edge** (`channel: 'msedge'`). Sin Edge, `tests/.audit/run.ts` las marca
+- El navegador de las pruebas es **Edge** (`channel: 'msedge'`). Sin Edge, `agents/tests/.audit/run.ts` las marca
   como **saltadas con el motivo visible** (no es un rojo): no se toca nada para "arreglarlas".
 - **Nada versionado puede nombrar una carpeta local de la máquina** (la del PC, la del VPS, la del usuario):
   el guardián `W-HERM-01` lo bans. En una tabla de rutas por equipo se usa un marcador (`<raiz-local>`) o
@@ -205,8 +205,8 @@ Los worktrees temporales (`git worktree list`), los scripts de sondeo y los temp
 | --- | --- | --- |
 | `Chromium distribution 'msedge' is not found` | esta máquina no tiene Edge | el runner las marca **saltadas** con motivo (`22 prueba(s) de navegador saltadas`): no es rojo. Se reporta como limitación del entorno |
 | `Stagehand initialization timed out after 60000ms` | Stagehand necesita la API del LLM (red) | sin red no hay Stagehand: se comprueba en `origin/main` puro (control) y, si también falla allí, es del entorno |
-| `attempt to write a readonly database` / `Permission denied (os error 13)` | la BD de Deno KV (`localStorage`) no puede escribirse en `~/.cache/deno/location_data` | `DENO_DIR` escribible (paso 1). Desde 2026-12-01 el **runner lo resuelve solo** (`tests/.audit/run.ts` deja un `DENO_DIR` escribible antes de lanzar las pruebas), pero las órdenes que se ejecutan FUERA del runner (`npm pack`, un `deno eval`) siguen necesitando el del paso 1 |
-| `Could not resolve .tmp-scss/src/<hoja>.css` al compilar | el staging de SCSS se borraba y se recompilaba en cada build: dos builds a la vez (o un `.scss` roto) lo dejaban a medias | **arreglado en el kit (2026-12-01)**: el staging se publica hoja a hoja por `rename` atómico (nunca desaparece) y el build compila la hoja que falte (`scripts/staging.mjs`; guardián `staging-build`). Si aun así sale, es que hay otro build **tocando** el staging: se espera a que termine y se repite |
+| `attempt to write a readonly database` / `Permission denied (os error 13)` | la BD de Deno KV (`localStorage`) no puede escribirse en `~/.cache/deno/location_data` | `DENO_DIR` escribible (paso 1). Desde 2026-12-01 el **runner lo resuelve solo** (`agents/tests/.audit/run.ts` deja un `DENO_DIR` escribible antes de lanzar las pruebas), pero las órdenes que se ejecutan FUERA del runner (`npm pack`, un `deno eval`) siguen necesitando el del paso 1 |
+| `Could not resolve .tmp-scss/src/<hoja>.css` al compilar | el staging de SCSS se borraba y se recompilaba en cada build: dos builds a la vez (o un `.scss` roto) lo dejaban a medias | **arreglado en el kit (2026-12-01)**: el staging se publica hoja a hoja por `rename` atómico (nunca desaparece) y el build compila la hoja que falte (`agents/scripts/staging.mjs`; guardián `staging-build`). Si aun así sale, es que hay otro build **tocando** el staging: se espera a que termine y se repite |
 | `ENOTEMPTY: directory not empty, rm` en una prueba | la prueba borra un temporal que otro proceso (o el rerun del cooldown) tiene abierto | se borra el temporal y se repite la prueba |
 
 ## Informe (formato fijo)

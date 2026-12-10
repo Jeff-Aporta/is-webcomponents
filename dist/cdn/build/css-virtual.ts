@@ -15,7 +15,7 @@
  * módulo recibe `''` y el build avisa (hay componentes sin `.scss`).
  *
  * Fuera de esbuild: Deno resuelve `iswc:css` por el import map de `deno.json` (`core/iswc-css-vacio.ts`) y
- * `scripts/serve.mjs` lo reescribe a `/__css/<ruta>.css.js`, que sirve este mismo `cssMinificado`.
+ * `agents/scripts/serve.mjs` lo reescribe a `/__css/<ruta>.css.js`, que sirve este mismo `cssMinificado`.
  */
 import { existsSync } from 'node:fs';
 import { isAbsolute, join, relative } from 'node:path';

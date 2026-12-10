@@ -21,10 +21,10 @@ Multimedia: iconos, imagenes, video, audio y codigos.
 
 ## Guardianes
 
-- `tests/gobernanza/contrato-cuatro-archivos.test.ts` — los cuatro archivos de cada componente.
+- `agents/tests/gobernanza/contrato-cuatro-archivos.test.ts` — los cuatro archivos de cada componente.
 - `tests/gobernanza/componentes-contrato.test.ts` — props, eventos y slots contra el `.json`.
-- `tests/gobernanza/sin-codigo-muerto.test.ts` — nada sin importador ni export sin consumidor.
-- `tests/gobernanza/indice-md.test.ts` — cada tag tiene su md y el indice esta al dia.
+- `agents/tests/gobernanza/sin-codigo-muerto.test.ts` — nada sin importador ni export sin consumidor.
+- `agents/tests/gobernanza/indice-md.test.ts` — cada tag tiene su md y el indice esta al dia.
 
 ## Documentos relacionados
 

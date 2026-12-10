@@ -192,7 +192,7 @@ const state: LoaderState = {
     ['view-sources',         { href: 'cdn:../scripts/view-sources.min.js', type: 'module' }],
     ['demo-file-meta',       { href: 'cdn:../scripts/demo-file-meta.min.js', type: 'module' }],
     // IIFE sin export → classic (import() fallaría).
-    ['dev-reload',           { href: 'scripts/dev-reload.js', type: 'classic' }],
+    ['dev-reload',           { href: 'agents/scripts/dev-reload.js', type: 'classic' }],
     // Theme/palette del shell doc (ESM; lo importa el host vía loader).
     ['iswc-doc-demo-boot',   { href: 'cdn:preview/doc-demo-boot.min.mjs', type: 'module' }],
     ['iswc-doc-demo-host',   { href: 'cdn:preview/doc-demo-host.min.mjs', type: 'module' }],

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T13:43:28.626Z",
+  "generatedAt": "2026-12-10T19:04:37.931Z",
   "count": 36,
   "modules": [
     {
@@ -81,7 +81,7 @@
       "id": "cdn-ref",
       "path": "src/core/cdn-ref.ts",
       "summary": "Módulo compartido `cdn-ref.ts`.",
-      "bytes": 5303,
+      "bytes": 5453,
       "exports": [
         "REPO_GITHUB",
         "NOMBRE_KIT",
@@ -119,7 +119,7 @@
       "id": "code",
       "path": "src/core/code.ts",
       "summary": "Módulo compartido `code.ts`.",
-      "bytes": 24193,
+      "bytes": 24200,
       "exports": [
         "dedent",
         "unwrapHandHighlight",
@@ -246,7 +246,7 @@
       "id": "iswc-css-vacio",
       "path": "src/core/iswc-css-vacio.ts",
       "summary": "Módulo compartido `iswc-css-vacio.ts`.",
-      "bytes": 722,
+      "bytes": 740,
       "exports": []
     },
     {
@@ -254,7 +254,7 @@
       "id": "iswc-element",
       "path": "src/core/iswc-element.ts",
       "summary": "Módulo compartido `iswc-element.ts`.",
-      "bytes": 22309,
+      "bytes": 22316,
       "exports": [
         "soportaHojasAdoptadas",
         "textoHojasBase",

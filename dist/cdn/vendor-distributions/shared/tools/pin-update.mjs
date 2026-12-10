@@ -1,4 +1,4 @@
-// Bundle autocontenido de src/vendor-distributions/shared/tools/pin-update.mjs (scripts/build-online.mjs): se ejecuta online con Deno desde @main. No editar: la fuente es src/vendor-distributions/shared/tools/pin-update.mjs.
+// Bundle autocontenido de src/vendor-distributions/shared/tools/pin-update.mjs (agents/scripts/build-online.mjs): se ejecuta online con Deno desde @main. No editar: la fuente es src/vendor-distributions/shared/tools/pin-update.mjs.
 
 // src/vendor-distributions/shared/tools/pin-update.mjs
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";

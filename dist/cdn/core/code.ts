@@ -427,7 +427,7 @@ registerLanguage({
  * CodeMirror.runMode; hoy el resaltado lo hace el motor nativo del propio
  * `<iswc-code>`).
  *
- * Vive en `_shared/` (no en `scripts/`): `<iswc-cdn-snippet>` y el docs lo
+ * Vive en `_shared/` (no en `agents/scripts/`): `<iswc-cdn-snippet>` y el docs lo
  * importan. No carga CodeMirror ni ningún CDN.
  *
  * API pública estable:

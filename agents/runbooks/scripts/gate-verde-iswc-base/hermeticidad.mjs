@@ -4,7 +4,7 @@
  * hermeticidad.mjs — comprueba que nada versionado nombre una carpeta local de la máquina.
  *
  * QUE HACE:
- *   1. Reusa el núcleo del guardián del kit (`tests/gobernanza/_hermeticidad.mjs`), que es la
+ *   1. Reusa el núcleo del guardián del kit (`agents/tests/gobernanza/_hermeticidad.mjs`), que es la
  *      única fuente de verdad de la regla.
  *   2. Devuelve las violaciones (rutas absolutas a carpetas de trabajo, `file:`/`link:`, symlinks…).
  *   3. Dice cómo arreglar cada una.
@@ -21,7 +21,7 @@ const arg = (n) => argv.find((a) => a.startsWith(`--${n}=`))?.slice(n.length + 3
 const repo = arg('repo') ?? process.cwd();
 const simular = argv.includes('--simular');
 
-const nucleo = join(repo, 'tests', 'gobernanza', '_hermeticidad.mjs');
+const nucleo = join(repo, 'agents', 'tests', 'gobernanza', '_hermeticidad.mjs');
 if (!existsSync(nucleo)) {
   console.log(JSON.stringify({ ok: false, codigo: 2, motivo: `no existe el núcleo del guardián ${nucleo}` }, null, 2));
   process.exit(2);
@@ -43,7 +43,7 @@ const out = {
     ? [
         'Nada versionado puede nombrar una carpeta local de la máquina (p. ej. la carpeta del PC o del VPS).',
         'Se sustituye por un marcador (`<raiz-local>`) o por una ruta DENTRO del proyecto.',
-        'El guardián W-HERM-01 (tests/gobernanza/hermeticidad.test.ts) falla si queda alguna.',
+        'El guardián W-HERM-01 (agents/tests/gobernanza/hermeticidad.test.ts) falla si queda alguna.',
       ]
     : [],
   simulado: simular,

@@ -8,7 +8,7 @@
  * Este módulo mira lo PUBLICADO (`dist/cdn/`) y los HTML de la app y devuelve los incumplimientos. Vacío = cumple.
  *
  * Lo usa:
- *   - el guardián del kit (`tests/gobernanza/contrato-rendimiento.test.ts`), contra una app de fixture;
+ *   - el guardián del kit (`agents/tests/gobernanza/contrato-rendimiento.test.ts`), contra una app de fixture;
  *   - cualquier app: `deno task test` con una prueba que llame a `verificarContratoRendimiento` sobre su `dist/cdn/`.
  *
  * Reglas (códigos estables; el mensaje dice qué y dónde):

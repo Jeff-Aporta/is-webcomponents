@@ -89,11 +89,11 @@ que devuelve el destino y el estado).
 
 | Caso (WHAT) | Resultado observable | Guardián |
 |---|---|---|
-| S-UC1 | un fragmento `#u-…` se detecta; cualquier otro no se toca | `tests/core/url-corta.test.ts` |
-| S-UC2 | activo, anulado, usado, vencido, inexistente y error de red se distinguen | `tests/core/url-corta.test.ts` |
-| S-UC3 | con el enlace activo se navega al destino y el fragmento desaparece | `tests/core/url-corta.test.ts` |
-| S-UC4 | sin redirección, se pinta el estado con `<iswc-empty-state>` y su texto | `tests/core/url-corta.test.ts` |
-| S-UC5 | el server se toma de la opción o de `data-url-server`; sin ninguno, error claro | `tests/core/url-corta.test.ts` |
-| S-UC6 | el mismo enlace no se resuelve dos veces | `tests/core/url-corta.test.ts` |
-| S-UC7 | los textos salen traducidos (es/en) y la app puede cambiarlos | `tests/core/url-corta.test.ts` |
+| S-UC1 | un fragmento `#u-…` se detecta; cualquier otro no se toca | `agents/tests/core/url-corta.test.ts` |
+| S-UC2 | activo, anulado, usado, vencido, inexistente y error de red se distinguen | `agents/tests/core/url-corta.test.ts` |
+| S-UC3 | con el enlace activo se navega al destino y el fragmento desaparece | `agents/tests/core/url-corta.test.ts` |
+| S-UC4 | sin redirección, se pinta el estado con `<iswc-empty-state>` y su texto | `agents/tests/core/url-corta.test.ts` |
+| S-UC5 | el server se toma de la opción o de `data-url-server`; sin ninguno, error claro | `agents/tests/core/url-corta.test.ts` |
+| S-UC6 | el mismo enlace no se resuelve dos veces | `agents/tests/core/url-corta.test.ts` |
+| S-UC7 | los textos salen traducidos (es/en) y la app puede cambiarlos | `agents/tests/core/url-corta.test.ts` |
 | S-UC3, S-UC4 | la demo enseña el flujo entero: el estado se ve y el enlace activo lleva al destino | `demos/helpers/url-corta/_testing/url-corta.test.mjs` |

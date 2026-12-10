@@ -41,7 +41,7 @@ deno task sync:entregable    # solo si existe el par _entregable: gate en verde 
 6. Tipos con Zod en `src/js/consts/schemas/*.schemas.ts`; datos externos se parsean, nunca `as`.
 7. Pines fijos: un SHA de 40 hex del kit en toda la app; tools vendorizadas al mismo SHA. Nunca `@main`.
 8. `src/vendor/` no se edita: se cambia en el kit y se re-vendoriza (`deno task vendor:ISWC`).
-9. Specs WHAT primero; pruebas de caja negra en `tests/` con el formato común del kit.
+9. Specs WHAT primero; pruebas de caja negra en `agents/tests/` con el formato común del kit.
 10. Íconos: `<iswc-icon icon="set:nombre">` con el id literal; viven en `assets/` (no se piden a mano a la
    API). Un id armado en ejecución va en `extra` de `assets/dl.js`. Detalle: `10-iconos.md` del estándar.
 11. Hecho = `deno task test:all` en verde.
@@ -68,8 +68,8 @@ __APP__/
 │   └── vendor/iswc-base/       ← tools del kit (no editar)
 ├── view/<vista>/               ← index.html, README.md, demo/, components/, utils/
 ├── view/demo/                  ← LA DEMO (armazón del kit): index.html + manifest.json (catálogo)
-├── scripts/{build,gate,vendor}/
-├── tests/<area>/*.test.ts      ← pruebas (formato común del kit)
+├── agents/scripts/{build,gate,vendor}/
+├── agents/tests/<area>/*.test.ts      ← pruebas (formato común del kit)
 ├── specs/                      ← FOUNDATION, W2H, especificar-what, foundation/, iswc/
 └── dist/cdn/                   ← artefactos del build (se versionan: es lo que se sirve)
 ```

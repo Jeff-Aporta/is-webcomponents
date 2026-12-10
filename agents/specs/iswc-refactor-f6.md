@@ -18,7 +18,7 @@ aliases: [iswc-refactor-f6]
 | 1. `deno task typecheck` | ✅ PASS exit 0 |
 | 2. `deno task test` | ✅ PASS 286/286 |
 | 3. `deno task build` | ✅ PASS dist/cdn 212 components |
-| 4. `python -B -m pytest tests/` (motor) | ✅ 908 passed, 1 skipped, 1 xfailed |
+| 4. `python -B -m pytest agents/tests/` (motor) | ✅ 908 passed, 1 skipped, 1 xfailed |
 | 5. `auditor.py audit --sin-deep` | ✅ 0 hallazgos canónicos H1-H10 |
 | 6. `auditor.py fast iswc-base` | ✅ 0 categorías de perfil-violation |
 
@@ -100,11 +100,11 @@ EXIT_CODE: 0
 
 ---
 
-## Gate 4 — Motor tests (`python -B -m pytest tests/`)
+## Gate 4 — Motor tests (`python -B -m pytest agents/tests/`)
 
 ```bash
 cd $env:DSH_HOME\profiles\auditor\motor
-python -B -m pytest tests/
+python -B -m pytest agents/tests/
 ```
 
 **Resultado:**

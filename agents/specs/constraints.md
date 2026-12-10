@@ -13,7 +13,7 @@ Prohibiciones y reglas transversales ya pagadas. Detalle por dominio: [[componen
 - No implementar comportamiento nuevo sin spec en `specs/` (o sección en el dominio).
 - No cerrar un cambio sin `deno task test:all` verde (toda prueba corre dentro del cooldown: [[testing|testing.md]] S-T7).
 - No aflojar un guardián para "que pase": se arregla código o spec.
-- No commitear `tests/` entero en gitignore — solo `*.tmp`, `coverage/`, `.cache/`.
+- No commitear `agents/tests/` entero en gitignore — solo `*.tmp`, `coverage/`, `.cache/`.
 - **Reusar antes de inventar.** Si el kit ya tiene `is-*`, `IswcUi`, `_shared/*` o un preview controlado, úsalo. No rehacer la rueda (button/dialog/table/toast/icon).
 - Fuente manda sobre preview; la ruta del preview sale de `manifest.js.page`. Preservar accesibilidad, validación y fallbacks. Leer callers antes de tocar un helper compartido.
 - Preservar cambios concurrentes; el usuario gestiona commits.
@@ -29,7 +29,7 @@ Prohibiciones y reglas transversales ya pagadas. Detalle por dominio: [[componen
 
 ## Repo y estructura
 
-- **La fuente del kit vive bajo `src/`**: `src/components`, `src/styles`, `src/previews`, `src/utils` (health/e2e + system), `src/manifest.js`. Las **skills** son contenido de proyecto, no código del kit, y viven en `skills/` (raíz). En la raíz también: `scripts/`, `dist/`, `tests/`, `specs/` (**contrato SDD**), `index.html`, `robots.txt`.
+- **La fuente del kit vive bajo `src/`**: `src/components`, `src/styles`, `src/previews`, `src/utils` (health/e2e + system), `src/manifest.js`. Las **skills** son contenido de proyecto, no código del kit, y viven en `skills/` (raíz). En la raíz también: `agents/scripts/`, `dist/`, `agents/tests/`, `specs/` (**contrato SDD**), `index.html`, `robots.txt`.
 - No recrear carpetas de fuente en la raíz (`components/`, `styles/`, `previews/`); guardián `src-layout`. (`skills/` SÍ vive en la raíz.)
 - No hay `docs/` ni `src/docs/` (HTML SEO y planes de superpowers eliminados 31-ago y 03-sep-2026). El HTML SEO generado se retiró: no recrear un `docs/` en la raíz.
 - **Previews = JSON homogéneo** `iswc-preview/v1` + `<iswc-preview-component>` + `behaviors/<tag>.js`. Único HTML permitido bajo previews: `src/previews/_shell.html`. **No** HTML por tag.
@@ -150,5 +150,5 @@ Prohibiciones y reglas transversales ya pagadas. Detalle por dominio: [[componen
 - **`download-iconify.{mjs,ts}` duplicados con defaults distintos** → drift silencioso entre CI y runtime. Mantener UNA versión; la otra es shim. Guardián: `no-duplicate-scripts`.
 - **`parseDiagnostics` API inestable** (scripts TS) → TS 5.4+ lo movió a `internal`. Verificar API al actualizar TS. Guardián: `parse-diagnostics-version`.
 - **`consistency.ts` regex `[:=]\s*\[` no soporta sintaxis TS `const X: TYPE = [...]`** → 0 atributos extraídos y 9 falsos 🟡 en `masked-input`/`inline-edit`/`mention` (todos con type annotation). El regex DEBE ser `(?:const|let|var)\s+NAME(?:\s*:\s*[A-Za-z_$<>\[|\], ]+)?\s*=\s*\[...\]`. Guardián: `observed-attrs-ts-type-annotation` (3 tests en `motor.test.ts`: masked-input, inline-edit, mention).
-- **Un módulo del `scripts/` que el runner de pruebas importa no puede resolver paquetes npm al cargarse** → con muchas pruebas importadas a la vez, la resolución npm hacia el mismo `DENO_DIR` se intercala y el import falla («Cannot read properties of undefined»): el fichero de pruebas se marca «no carga». Los paquetes npm se cargan de forma **perezosa** (al usarlos, no al importar). Guardián: `staging-build`.
+- **Un módulo del `agents/scripts/` que el runner de pruebas importa no puede resolver paquetes npm al cargarse** → con muchas pruebas importadas a la vez, la resolución npm hacia el mismo `DENO_DIR` se intercala y el import falla («Cannot read properties of undefined»): el fichero de pruebas se marca «no carga». Los paquetes npm se cargan de forma **perezosa** (al usarlos, no al importar). Guardián: `staging-build`.
 - **`dist/cdn/` se borra y se rehace en cada build** → si dos gates del mismo repo corren a la vez, uno rehace el `dist` mientras el otro lo lee: rojos fantasma («dist/cdn/_chunks/ vacío», «ENOENT: deps/core.json») que no son fallos de código. Build y gate toman un **cerrojo** (`.tmp/build.lock`) y se esperan. Guardián: `cerrojo-build`.

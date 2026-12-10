@@ -29,13 +29,13 @@ Los dos fallos que se repiten en este repo (y en cualquier app ISWC que use sus 
    (`.tmp-scss/src/`) es un artefacto **local** que `deno task build:scss` publica y `deno task build`
    lee. Antes se renegaba el directorio entero: entre los dos `rename` el staging **no existia**, y
    quien leia en esa ventana (otro build del mismo repo — el del gate y el del sync — o el dev server)
-   reventaba. **Ya esta arreglado en el kit** (`scripts/staging.mjs`): el staging se publica hoja a
+   reventaba. **Ya esta arreglado en el kit** (`agents/scripts/staging.mjs`): el staging se publica hoja a
    hoja por `rename` atomico (nunca desaparece) y el build compila la hoja que falte. Este runbook
    sirve para **verificar** el arreglo y para seguir el manual si aun asi aparece.
 2. **Las pruebas salen en rojo con «attempt to write a readonly database».** El `localStorage` de
    Deno es una base SQLite dentro del `DENO_DIR`. Si esa carpeta no se puede escribir (en el VPS la
    cache del usuario es de solo lectura), las pruebas que guardan estado fallan: **es del entorno,
-   no del codigo**. El runner (`tests/.audit/run.ts`) ya deja un `DENO_DIR` escribible antes de
+   no del codigo**. El runner (`agents/tests/.audit/run.ts`) ya deja un `DENO_DIR` escribible antes de
    lanzar las pruebas; este runbook lo comprueba y da el plan B (pasarlo por variable de entorno).
    Lo mismo con la **cache de npm** (`npm pack` escribe ahi: «npm error code EACCES»).
 3. **Dos gates del mismo repo a la vez.** `dist/cdn/` se borra y se rehace en cada build, y las
@@ -98,7 +98,7 @@ cd <repo-del-kit> && node agents/runbooks/scripts/gate-verde-build-staging/diagn
   nombra el error y arregla **el SCSS** (el guardian `css:equivalente` mide el cambio).
 - Si `build:scss` se queda a medias o el staging sigue sin las hojas, hay **otro build** corriendo
   (comprueba con `ps -eo pid,args | grep build`): espera y repite.
-- Con el kit actual esto ya no deberia pasar: la publicacion es hoja a hoja (`scripts/staging.mjs`) y
+- Con el kit actual esto ya no deberia pasar: la publicacion es hoja a hoja (`agents/scripts/staging.mjs`) y
   el build compila lo que falte. Si vuelve a pasar, es un bug del repo: se arregla y se anota en
   `agents/specs/lessons.md`.
 
@@ -111,7 +111,7 @@ cd <repo-del-kit> && node agents/runbooks/scripts/gate-verde-iswc-base/deno-dir.
 **Verificacion**: el script dice `ok: true` y deja `deno_dir_usar` y `npm_cache_usar`.
 **Si falla**: `codigo: 1` → no hay forma de tener `localStorage` escribible: PARA y reporta
 `[[ENCARGO DETENIDO: sin DENO_DIR escribible]]`.
-**Nota**: desde 2026-12-01 el **runner del gate se encarga solo** (`tests/.audit/run.ts` deja un
+**Nota**: desde 2026-12-01 el **runner del gate se encarga solo** (`agents/tests/.audit/run.ts` deja un
 `DENO_DIR` escribible antes de lanzar las pruebas). El paso 3 hace falta para las ordenes que se
 ejecutan **fuera** del runner (`npm pack`, un `deno eval`, el propio `deno task build` si toca la
 cache).

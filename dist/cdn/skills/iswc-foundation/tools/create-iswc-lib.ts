@@ -156,7 +156,7 @@ const marcar = (s: string) => s.replace(/__(APP_ID|APP|REPO_LIB|PREFIJO|CLASE|TI
  * Ficheros de `templates/` (las de la APP) que NO aplican a una LIB: la vista de ejemplo, el componente
  * transversal de ejemplo, las pruebas e2e de la app y la prueba de la vista `hola`.
  */
-const EXCLUIDOS_LIB = ['view/hola/', 'view/demo/components/', 'src/js/components/', 'tests/e2e/', 'tests/vistas/bienvenida.test.ts'];
+const EXCLUIDOS_LIB = ['view/hola/', 'view/demo/components/', 'src/js/components/', 'agents/tests/e2e/', 'agents/tests/vistas/bienvenida.test.ts'];
 
 /** Capas de plantillas: la de la app (heredada) y la de la lib (sobrescribe). */
 async function plantilla(rel: string): Promise<string> {
@@ -200,13 +200,13 @@ if (existsSync(mixinsApp)) {
 }
 
 // 2) Vendor del kit: al MISMO SHA del pin. En modo local se copia del checkout (sin red); si no, lo baja el
-//    propio `scripts/vendor/vendor-iswc-tools.mjs` de la LIB (una sola lista de archivos), siempre del CDN/raw
+//    propio `agents/scripts/vendor/vendor-iswc-tools.mjs` de la LIB (una sola lista de archivos), siempre del CDN/raw
 //    fijado al SHA publicado: la LIB nace hermética.
 if (kitLocal) {
   vendorLocal(kitLocal, sha);
 } else {
   const r = await new Deno.Command(Deno.execPath(), {
-    args: ['run', '-A', join('scripts', 'vendor', 'vendor-iswc-tools.mjs')],
+    args: ['run', '-A', join('agents', 'scripts', 'vendor', 'vendor-iswc-tools.mjs')],
     cwd: destino,
     stdout: 'inherit',
     stderr: 'inherit',
@@ -230,7 +230,7 @@ for (const rel of ['vendor/deno-utils/ficheros/atomico.mjs', 'vendor/deno-utils/
 
 /**
  * Vendor LOCAL (modo pruebas, `--kit-local`): copia del checkout las mismas herramientas que baja
- * `scripts/vendor/vendor-iswc-tools.mjs`, con la misma cabecera `@vendor` (el pin sigue siendo el del checkout).
+ * `agents/scripts/vendor/vendor-iswc-tools.mjs`, con la misma cabecera `@vendor` (el pin sigue siendo el del checkout).
  */
 function vendorLocal(kit: string, pin: string): void {
   const archivos: [string, string][] = [

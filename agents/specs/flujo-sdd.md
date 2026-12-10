@@ -9,7 +9,7 @@ aliases: [flujo-sdd]
 Spec-Driven Development. Tres etapas, en orden.
 
 ```
-spec (qué) → tasks (cómo) → ejecución en src/ → gate (tests/)
+spec (qué) → tasks (cómo) → ejecución en src/ → gate (agents/tests/)
 ```
 
 ## 1. Spec
@@ -47,7 +47,7 @@ Plantilla: [[tasks.template|plantillas/tasks.template.md]].
 Por cada tarea:
 
 1. **Rojo primero.** Escribir o extender el guardián (caja negra, ver [[testing|testing.md]] S-T6) antes de la implementación.
-2. **Verde.** Diff mínimo en `src/` (o `src/manifest.ts` / `scripts/` si aplica).
+2. **Verde.** Diff mínimo en `src/` (o `src/manifest.ts` / `agents/scripts/` si aplica).
 3. **Gate.** `deno task test:all` (y el guardián nuevo aislado: `deno test -A --no-check <archivo>`).
 4. **Diario.** Si el error fue nuevo, entrada en `agents/specs/lessons.md`.
 

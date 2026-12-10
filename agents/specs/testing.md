@@ -14,8 +14,8 @@ Todo el kit es TypeScript (ver [[transversales/iswc-full/base/is-webcomponents/a
 
 ## S-T1 Ubicación
 
-- Runner del gate: `tests/.audit/run.ts` (`deno task test`). El motor de auditoría vive en `tests/.audit/motor/`.
-- Suites del repo, todas bajo `tests/`: `gobernanza/` (estructura y contratos del repo), `componentes/` (un componente cada uno), `diagramas/`, `navegador/` (Edge headless), `e2e/`, `exhaustivo/`, `core/`, `fixtures/`, `_shared/` (ayudas) y `server/`.
+- Runner del gate: `agents/tests/.audit/run.ts` (`deno task test`). El motor de auditoría vive en `agents/tests/.audit/motor/`.
+- Suites del repo, todas bajo `agents/tests/`: `gobernanza/` (estructura y contratos del repo), `componentes/` (un componente cada uno), `diagramas/`, `navegador/` (Edge headless), `e2e/`, `exhaustivo/`, `core/`, `fixtures/`, `_shared/` (ayudas) y `server/`.
 - `deno task test:e2e` corre las pruebas de navegador con servidor; `deno task test:all` (typecheck + test + audit) es el gate completo.
 - Filtrar por id: `deno task test -- --solo=<id>` (el id es el prefijo del nombre de la prueba).
 - Selfchecks junto al módulo: `src/components/_shared/*.selfcheck.ts` (opcionales, no sustituyen guardianes de repo).
@@ -48,7 +48,7 @@ deno task test:all --trigger
 
 ## S-T4 Meta-spec SDD
 
-La estructura de `specs/` se valida con `tests/gobernanza/specs-sdd.test.ts`:
+La estructura de `specs/` se valida con `agents/tests/gobernanza/specs-sdd.test.ts`:
 
 - Archivos obligatorios (`README`, `flujo-sdd`, `constitution`, `constraints`, plantillas, adr, lessons).
 - Sin `spec-*.md` sueltos en raíz de `specs/`.
@@ -60,8 +60,8 @@ La estructura de `specs/` se valida con `tests/gobernanza/specs-sdd.test.ts`:
 
 1. Guardián nuevo en verde.
 2. `deno task test` verde (mínimo sin servidor).
-3. Si tocó la carta (constraints/lessons): `tests/gobernanza/llm-contract.test.ts` *(migrar el test a los specs consolidados)*.
-4. Si tocó `specs/`: `tests/gobernanza/specs-sdd.test.ts`.
+3. Si tocó la carta (constraints/lessons): `agents/tests/gobernanza/llm-contract.test.ts` *(migrar el test a los specs consolidados)*.
+4. Si tocó `specs/`: `agents/tests/gobernanza/specs-sdd.test.ts`.
 
 ## S-T6 Guardianes de caja negra (WHAT, no HOW)
 
@@ -90,7 +90,7 @@ Prueba de fuego: **si un refactor que respeta el WHAT rompe el guardián, el gua
 |---|---|
 | Lógica pura (layout, parsers, libs) | llamar la función exportada y afirmar sobre su salida |
 | E2E de un servicio o parches SQL | el test habla con el servicio como un consumidor y verifica el estado por la misma vía |
-| UI/UX (interacción, legibilidad) | Stagehand sobre la página real (`tests/*.stagehand.test.mjs`) |
+| UI/UX (interacción, legibilidad) | Stagehand sobre la página real (`agents/tests/*.stagehand.test.mjs`) |
 | Render de diagramas | SVG exportado (XML válido, sin texto fuera de su caja), no el código del pintor |
 | Contratos de estructura | solo los congelados por constitution/constraints como HOW fuerte, citándolos |
 
@@ -133,7 +133,7 @@ contrato estricto, va como HOW fuerte en el spec y su guardián lo cita.
 exhaustivo usan `denoTest`; `test:demos` usa `runQueue` + `cooldown.run`; `test:foundation` registra la sonda completa
 con el id `agents/skills/iswc-foundation/tools/probar-foundation.ts::*`.
 
-Guardián: [`tests/gobernanza/cooldown-guardian.test.ts`](../../tests/gobernanza/cooldown-guardian.test.ts) (C1-C4).
+Guardián: [`agents/tests/gobernanza/cooldown-guardian.test.ts`](../tests/gobernanza/cooldown-guardian.test.ts) (C1-C4).
 
 ### Lluvia de casos (2026-10-13)
 
@@ -152,19 +152,19 @@ Guardián: [`tests/gobernanza/cooldown-guardian.test.ts`](../../tests/gobernanza
 
 | Suite | Que cubre | Como corre |
 |---|---|---|
-| `tests/gobernanza/` | estructura del repo, contratos, nomenclatura, cabeceras, CSS, skills | `deno task test -- --solo=gobernanza` |
-| `tests/componentes/` | un componente por fichero (contrato de los 4 archivos, reactivo, eventos, a11y) | `deno task test -- --solo=componentes` |
-| `tests/navegador/` | Edge headless (foco, overlays, carga) | `deno task test -- --solo=navegador` |
-| `tests/.audit/` | motor del runner y del auditor | `deno task test` (incluido en el gate) |
+| `agents/tests/gobernanza/` | estructura del repo, contratos, nomenclatura, cabeceras, CSS, skills | `deno task test -- --solo=gobernanza` |
+| `agents/tests/componentes/` | un componente por fichero (contrato de los 4 archivos, reactivo, eventos, a11y) | `deno task test -- --solo=componentes` |
+| `agents/tests/navegador/` | Edge headless (foco, overlays, carga) | `deno task test -- --solo=navegador` |
+| `agents/tests/.audit/` | motor del runner y del auditor | `deno task test` (incluido en el gate) |
 
 Un test nuevo se coloca en la suite que le corresponde y se registra en el runner
-(`tests/.audit/run.ts`). Los tests que dependen de un servidor lo dicen en su
+(`agents/tests/.audit/run.ts`). Los tests que dependen de un servidor lo dicen en su
 cabecera y usan `AbortSignal.timeout` para no colgarse.
 
 ### S-T8.1 Sin Edge en la máquina: se saltan, no fallan
 
 El navegador del repo es **Edge headless** (`channel: 'msedge'`; lo vigila
-`tests/gobernanza/solo-edge.test.ts`). En una máquina sin Edge —un VPS Linux sin
+`agents/tests/gobernanza/solo-edge.test.ts`). En una máquina sin Edge —un VPS Linux sin
 permisos para instalarlo— las pruebas de navegador no pueden ni arrancar. Eso es
 del entorno, no del código: si el gate las marcara en rojo, mediría el entorno y
 no el repositorio.
@@ -172,7 +172,7 @@ no el repositorio.
 | Qué | Cómo |
 |---|---|
 | Detección | el error de Playwright (`Chromium distribution 'msedge' is not found`) |
-| Qué hace el runner | la marca **saltada con el motivo** (`tests/.audit/run.ts`; el plugin, en `scripts/gate/test-health.mjs`) |
+| Qué hace el runner | la marca **saltada con el motivo** (`agents/tests/.audit/run.ts`; el plugin, en `scripts/gate/test-health.mjs`) |
 | Qué ve el gate | `⚠ N prueba(s) de navegador saltadas: no hay Edge en esta maquina…` y `rojos=0` |
 | Con Edge instalado | nada cambia: se corren todas, con el mismo canal |
 
@@ -192,7 +192,7 @@ del gate.
 Sin `--trigger` el gate se comporta **igual que antes**: no escribe nada ni lanza nada.
 
 El contexto lo arma `plantillaTestsDsh(ctx)`
-(`agents/skills/iswc-foundation/templates/scripts/gate/plantilla-tests-dsh.ts`): una **función pura** (la app
+(`agents/skills/iswc-foundation/templates/agents/scripts/gate/plantilla-tests-dsh.ts`): una **función pura** (la app
 la personaliza) que lleva app, repo, rama y SHA; los tests rojos **con su salida**; los archivos de
 spec y de test; los últimos commits; y el diff resumido desde el último verde.
 
@@ -202,19 +202,19 @@ públicos **o** más de **30** archivos de `src/` tocados; si es refactor, proto
 corregir el código o el test sin bajar la cobertura. El umbral, como **función pura**, está en
 `triaje-refactor.ts` (`esRefactorMasivo`): un fallo aislado no es refactor masivo.
 
-Guardián: [`tests/gobernanza/trigger-test-all.test.ts`](../../tests/gobernanza/trigger-test-all.test.ts).
+Guardián: [`agents/tests/gobernanza/trigger-test-all.test.ts`](../tests/gobernanza/trigger-test-all.test.ts).
 
 ## Contratos
 
 | Pieza | Contrato |
 |---|---|
-| Runner | `deno task test` (`tests/.audit/run.ts`) |
+| Runner | `deno task test` (`agents/tests/.audit/run.ts`) |
 | Gate completo | `deno task test:all` (typecheck + test + audit) |
-| Cooldown | `tests/gobernanza/cooldown-guardian.test.ts` |
-| Meta SDD | `tests/gobernanza/specs-sdd.test.ts` |
-| Carta | `tests/gobernanza/llm-contract.test.ts` |
-| Auditor motor | `tests/.audit/motor/` |
-| Trigger del gate | `tests/gobernanza/trigger-test-all.test.ts` |
+| Cooldown | `agents/tests/gobernanza/cooldown-guardian.test.ts` |
+| Meta SDD | `agents/tests/gobernanza/specs-sdd.test.ts` |
+| Carta | `agents/tests/gobernanza/llm-contract.test.ts` |
+| Auditor motor | `agents/tests/.audit/motor/` |
+| Trigger del gate | `agents/tests/gobernanza/trigger-test-all.test.ts` |
 
 ## Aceptación
 
@@ -222,9 +222,9 @@ Guardián: [`tests/gobernanza/trigger-test-all.test.ts`](../../tests/gobernanza/
 |---|---|---|
 | Suite sin servidor | todos exit 0 | `deno task test` |
 | Gate completo | 🛑 0   🔴 0   🟡 0 | `deno task test:all` |
-| Estructura specs | mapa + links + citas tests | `tests/gobernanza/specs-sdd.test.ts` |
-| LLM contractual | secciones + guardianes en disco | `tests/gobernanza/llm-contract.test.ts` |
-| Demo de app con el armazón del kit | W-DEMO-01..04 en verde | `tests/gobernanza/demo-compartida.test.ts` |
+| Estructura specs | mapa + links + citas tests | `agents/tests/gobernanza/specs-sdd.test.ts` |
+| LLM contractual | secciones + guardianes en disco | `agents/tests/gobernanza/llm-contract.test.ts` |
+| Demo de app con el armazón del kit | W-DEMO-01..04 en verde | `agents/tests/gobernanza/demo-compartida.test.ts` |
 
 ## Guardianes recientes contra regresiones
 

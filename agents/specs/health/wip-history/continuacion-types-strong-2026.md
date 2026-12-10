@@ -210,7 +210,7 @@ Estos aparecen en múltiples grupos y son **oportunidades horizontales de alto i
 9. **Persistencia sin manejo de quota / JSON corrupto** (`palette-selector`, `prefs.ts` traga `QuotaExceededError`)
 10. **`setInterval` que sobrevive** al quitar atributo (`relative-time.ts`, `format.ts`)
 11. **`AbortSignal.timeout` inconsistente** en módulos que hacen `fetch`
-12. **Headers de seguridad ausentes** en `scripts/serve*.mjs`
+12. **Headers de seguridad ausentes** en `agents/scripts/serve*.mjs`
 13. **Determinismo comprometido** en `sparkline.ts` (`Math.random()` para gradient IDs)
 14. **Animaciones no-GPU**: `org-chart.css` anima `transition: d`; `quadrant-chart.css` anima `transition: r`
 15. **`document.execCommand` deprecated** en `md-editor.ts`/`md-render.ts`

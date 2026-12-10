@@ -37,7 +37,7 @@ Guía larga: [`cdn/loader.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-
 **Fallback fijo:** jsDelivr → raw.githack → GitHub Pages (sticky del que responde).  
 **SHA:** quemado en el bundle; no hace falta `configure({ host })` si importas `@<sha>/…`.
 
-Pines de apps consumidoras: `deno task sync:pins` (`scripts/sync-pins.mjs`).
+Pines de apps consumidoras: `deno task sync:pins` (`agents/scripts/sync-pins.mjs`).
 
 ---
 

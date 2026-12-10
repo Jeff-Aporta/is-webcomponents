@@ -1,6 +1,6 @@
 // @contexto INDICE.md · demos/README.md
 // run.mjs: runner de los tests exhaustivos de los demos. Levanta el servidor
-// de demos (scripts/serve-demos.mjs) en puerto libre, corre las suites de
+// de demos (agents/scripts/serve-demos.mjs) en puerto libre, corre las suites de
 // cada demo (Playwright + Stagehand) y baja el servidor al terminar.
 //
 // Uso:
@@ -50,7 +50,7 @@ let serverProc = null;
 if (!useExternal) {
   serverProc = spawn(
     process.execPath,
-    ['scripts/serve-demos.mjs', String(PORT)],
+    ['agents/scripts/serve-demos.mjs', String(PORT)],
     { cwd: repoRoot, stdio: ['ignore', 'inherit', 'pipe'] },
   );
   serverProc.once('error', (err) => {

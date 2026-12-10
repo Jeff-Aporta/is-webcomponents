@@ -9,13 +9,14 @@
  * serie, para etiquetas encima de la marca.
  *
  * `chartSerieHex()` es el espejo en JS de esta receta para los guardianes de contraste
- * (tests/gobernanza/chart-tokens.test.ts).
+ * (agents/tests/gobernanza/chart-tokens.test.ts).
  */
 
 export const CHART_SERIES = 8;
 
 /** Rotación de tono de cada serie respecto al main (grados). */
-const CHART_ROTATION: readonly number[] = [0, 225, 315, 90, 180, 270, 135, 45];
+// Orden pensado para que vecinas contrasten y, desde un azul, la 2.ª salga naranja (no verde-amarillo).
+const CHART_ROTATION: readonly number[] = [0, 165, 285, 45, 210, 330, 105, 255];
 
 /** Desplazamiento de luminosidad de cada serie: alterna para separar vecinas sin depender del tono. */
 const CHART_LIGHTNESS: readonly number[] = [0, -0.14, 0.14, -0.06, 0.06, -0.14, 0.14, 0];
@@ -23,7 +24,8 @@ const CHART_LIGHTNESS: readonly number[] = [0, -0.14, 0.14, -0.06, 0.06, -0.14, 
 /** Banda de L del main y de las series rotadas, por modo. El main solo se mueve si cae fuera. */
 export const CHART_BAND = {
   light: { main: [0.4, 0.68], serie: [0.42, 0.6] },
-  dark: { main: [0.6, 0.86], serie: [0.62, 0.84] },
+  // Piso 0.72 en oscuro: por debajo, los tonos verde-amarillo (rotación 225 desde un azul) se vuelven oliva.
+  dark: { main: [0.6, 0.86], serie: [0.72, 0.88] },
 } as const;
 
 /** Croma de las series rotadas: el piso da color a las paletas neutras y el techo las mantiene en sRGB. */

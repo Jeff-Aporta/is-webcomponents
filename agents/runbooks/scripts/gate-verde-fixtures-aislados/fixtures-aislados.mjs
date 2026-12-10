@@ -4,7 +4,7 @@
  * fixtures-aislados.mjs — busca las pruebas que comparten un TEMPORAL FIJO en `.tmp/`.
  *
  * QUE HACE:
- *   1. Recorre `tests/` (y `scripts/`) buscando rutas fijas de fixture: `join(RAIZ, '.tmp', '<algo>')`
+ *   1. Recorre `agents/tests/` (y `agents/scripts/`) buscando rutas fijas de fixture: `join(RAIZ, '.tmp', '<algo>')`
  *      o `'.tmp/<algo>/...'` en un import o en una constante.
  *   2. Las marca como **COLISIÓN** si dos o más ficheros usan el MISMO `<algo>`, o si el fichero usa
  *      un temporal fijo sin `mkdtempSync` (el temporal se pisa entre dos gates en paralelo: una app que

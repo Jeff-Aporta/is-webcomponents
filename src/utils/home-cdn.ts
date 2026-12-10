@@ -1,7 +1,7 @@
 // @contexto INDICE.md · src/utils/README.md
 // home-cdn.ts — Inicializa el módulo de consumo por CDN en el home.
 // Migrado de `scripts/home-cdn.js` (2026-09-07): S-DEP-FUERA exige que
-// `src/` no dependa de `scripts/`.
+// `src/` no dependa de `agents/scripts/`.
 //
 // Sin literales `</script>` en este archivo: se construye con fromCharCode
 // para evitar que el lexer HTML cierre el `<script>` de este módulo.

@@ -83,7 +83,7 @@ Alternativa: cada hijo con `data-label` es un ejemplo. Los props se leen de
 
 ### Eventos
 
-<!-- eventos: generado por scripts/sondas/eventos.ts desde declare static events -->
+<!-- eventos: generado por agents/scripts/sondas/eventos.ts desde declare static events -->
 
 | Evento | detail | cancelable |
 | --- | --- | --- |

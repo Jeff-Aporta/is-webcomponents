@@ -64,7 +64,7 @@ deno run -A https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@<sha40>/dis
 ```
 
 **Verificación**: la carpeta tiene `deno.json`, `src/js/kit-tags.ts`, `view/demo/manifest.json` (vacío `[]`),
-`index.html`, `scripts/` y `agents/` (specs, runbooks, scripts, skills: el estándar `agents/`; también `vendor/deno-utils`). El pin de la LIB es el SHA de la URL (siempre un SHA de 40 hex, nunca `main`). Una LIB recién creada pasa el gate salvo `W-DEMO-02` (el catálogo de la demo está vacío hasta que tenga su primer componente o `migrar-a-plugin` la llene). Si el comando falla: lee su salida exacta y PARA con ella
+`index.html`, `agents/scripts/` y `agents/` (specs, runbooks, scripts, skills: el estándar `agents/`; también `vendor/deno-utils`). El pin de la LIB es el SHA de la URL (siempre un SHA de 40 hex, nunca `main`). Una LIB recién creada pasa el gate salvo `W-DEMO-02` (el catálogo de la demo está vacío hasta que tenga su primer componente o `migrar-a-plugin` la llene). Si el comando falla: lee su salida exacta y PARA con ella
 (`[[ENCARGO DETENIDO: <salida exacta>]]`). No armes el esqueleto a mano.
 
 ## 2. Gate de la LIB

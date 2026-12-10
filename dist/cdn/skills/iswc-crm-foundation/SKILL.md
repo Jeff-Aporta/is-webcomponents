@@ -194,7 +194,7 @@ siguen siendo las de la skill `iswc-foundation`: esta skill solo anade la capa "
 ## Los md que cubre esta skill
 
 Que documentos hay que leer cuando el encargo es de este dominio. La lista sale de
-`scripts/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
+`agents/scripts/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
 
 - **En el repo de CRM**: [INDICE.md](https://github.com/Jeff-Aporta/crm/blob/main/INDICE.md) · [front-crm/specs/README.md](https://github.com/Jeff-Aporta/crm/blob/main/front-crm/specs/README.md) · [front-crm/specs/loader-plugin.md](https://github.com/Jeff-Aporta/crm/blob/main/front-crm/specs/loader-plugin.md) · [front-crm/docs/MONTAJE-EMPRESA.md](https://github.com/Jeff-Aporta/crm/blob/main/front-crm/docs/MONTAJE-EMPRESA.md) · [api-crm/specs/README.md](https://github.com/Jeff-Aporta/crm/blob/main/api-crm/specs/README.md)
 - El CRM (repo Jeff-Aporta/crm) es su repo: ahi estan las specs del front y del API y las fichas de cada crm-*.

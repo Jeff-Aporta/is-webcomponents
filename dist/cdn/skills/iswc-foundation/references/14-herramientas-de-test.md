@@ -79,7 +79,7 @@ Zod, permisos, conteos, orden de listas, fechas.
 | `shared/schemas.ts` | shared | todos los Zod de lo anterior, por secciones; el vendor poda lo que la app no usa |
 | `shared/tools/vendor.ts`, `pin-update.mjs` | shared | distribución y pines ([[06-pines-y-vendor|06]]) |
 
-Todo lo de jueces vive en `tests/` (o `src-experimental/`) de la app: nunca llega al entregable
+Todo lo de jueces vive en `agents/tests/` (o `src-experimental/`) de la app: nunca llega al entregable
 (guardián en cada app).
 
 ## 5. Checklist al crear o auditar un test

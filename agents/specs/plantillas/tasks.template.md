@@ -10,11 +10,11 @@ Spec de origen: `specs/<dominio>/spec.md`.
 ### T1 — <verbo + objeto>
 
 - **Cubre:** S-X1
-- **Toca:** `src/...`, `tests/<guardian>.test.ts`
+- **Toca:** `src/...`, `agents/tests/<guardian>.test.ts`
 - **Test primero:** el guardián debe fallar por la razón correcta antes del fix.
 - **Verificación:**
   ```bash
-  node tests/<guardian>.test.ts
+  node agents/tests/<guardian>.test.ts
   deno task test:all
   ```
 - **Hecho cuando:** exit 0 y spec actualizado si cambió el contrato.

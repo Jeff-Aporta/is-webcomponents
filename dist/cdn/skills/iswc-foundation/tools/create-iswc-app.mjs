@@ -1,4 +1,4 @@
-// Bundle autocontenido de agents/skills/iswc-foundation/tools/create-iswc-app.ts (scripts/build-online.mjs): se ejecuta online con Deno desde @main. No editar: la fuente es agents/skills/iswc-foundation/tools/create-iswc-app.ts.
+// Bundle autocontenido de agents/skills/iswc-foundation/tools/create-iswc-app.ts (agents/scripts/build-online.mjs): se ejecuta online con Deno desde @main. No editar: la fuente es agents/skills/iswc-foundation/tools/create-iswc-app.ts.
 var __defProp = Object.defineProperty;
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __esm = (fn, res) => function __init() {
@@ -516,7 +516,7 @@ for (const rel of manifest.archivos) {
 }
 {
   const r = await new Deno.Command(Deno.execPath(), {
-    args: ["run", "-A", join2("scripts", "vendor", "vendor-iswc-tools.mjs")],
+    args: ["run", "-A", join2("agents", "scripts", "vendor", "vendor-iswc-tools.mjs")],
     cwd: destino,
     stdout: "inherit",
     stderr: "inherit"

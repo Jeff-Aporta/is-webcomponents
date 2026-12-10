@@ -125,9 +125,9 @@ periódicamente y subirlos al kit.
 agentes, UTF-8 sin BOM) y `.json` (`iswc-preview/v1`, demos). Un subcomponente definido en el `.ts` del
 padre lleva su propio `.md` y `.json`, y su `.json` declara de dónde salen los estilos:
 `"anatomy": { "scss": "padre.scss" }`; una página o utilidad sin estilos propios declara
-`"anatomy": {}`. **Es parte de la auditoría**: `tests/gobernanza/contrato-cuatro-archivos.test.ts` y
+`"anatomy": {}`. **Es parte de la auditoría**: `agents/tests/gobernanza/contrato-cuatro-archivos.test.ts` y
 `deno task audit` validan cada tag de `src/manifest.ts` con la misma regla
-(`tests/.audit/motor/validators/cuatro-archivos.ts`): los cuatro archivos, frontmatter con rutas reales,
+(`agents/tests/.audit/motor/validators/cuatro-archivos.ts`): los cuatro archivos, frontmatter con rutas reales,
 secciones de la ficha y demo con `controls`. Un tag registrado fuera del manifest también falla. En las
 apps lo hace `tests/vistas/contrato-componentes.test.ts`. Los contratos por carpeta añaden lo suyo:
 `contrato-controles`, `contrato-anatomia` y `contrato-estructura`.
@@ -307,12 +307,12 @@ Base raw: `https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/s
 - Usar `iswc-split-panel` con un porcentaje alto como sidebar fijo de app (preferir grid CSS).
 - Buscar fuentes del kit en la raíz del repo (`components/`, `styles/`): viven en **`src/`**.
 - Lógica de preview como string o `eval`: en el kit, `IswcComponentPreview.mount()` más el registry.
-- Ignorar `tests/` en git: los `*.test.mjs` se commitean (solo los artefactos van en gitignore).
+- Ignorar `agents/tests/` en git: los `*.test.mjs` se commitean (solo los artefactos van en gitignore).
 - Usar `npm`, `npx` o un bundler para instalar o servir el kit en la app consumidora.
 
 ## Kit: carta de leyes
 
-Antes de cambiar el repo del kit, leer [`agents/specs/lessons.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/specs/lessons.md). Guardianes: `node tests/llm-contract.test.ts` y el resto de `tests/*.test.mjs`.
+Antes de cambiar el repo del kit, leer [`agents/specs/lessons.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/specs/lessons.md). Guardianes: `node tests/llm-contract.test.ts` y el resto de `agents/tests/*.test.mjs`.
 
 ## Checklist pre-entrega
 
@@ -362,7 +362,7 @@ Detalle operativo: [`tools/runtime.md`](tools/runtime.md).
 | `ai/aplanado` | `lib/ai/aplanado.min.mjs` | Reducción de vectores: aplanar, abrirCorpus, empacar; ajustar (PCA/LDA) en aplanado-ajuste para el build. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/ai/ai.md) |
 | `url-corta` | `core/url-corta.min.mjs` | initUrlCorta, detectarUrlCorta, resolverUrlCorta: al abrir la app con un enlace corto (#u-<codigo>), pregunta al server de la app y lleva al destino; si no sirve, muestra el estado con <iswc-empty-state>. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/specs/urls-cortas/spec.md) |
 | `cargar-controllers` | `core/cargar-controllers.min.mjs` | cargarControllers(api, opciones): carga los controllers de cliente que sirve el API (GET {api}/public-controllers), los cachea por version y avisa cuando la version cambia en caliente. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/specs/public-controllers/spec.md) |
-| `sync-pins` | `scripts/sync-pins.mjs (repo)` | Tras commit del kit: propaga SHA a kit-pin / ISS / PIN (deno task sync:pins). | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/scripts/sync-pins.mjs) |
+| `sync-pins` | `agents/scripts/sync-pins.mjs (repo)` | Tras commit del kit: propaga SHA a kit-pin / ISS / PIN (deno task sync:pins). | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/scripts/sync-pins.mjs) |
 
 <!-- apis:fin -->
 
@@ -681,7 +681,7 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 ## Los md que cubre esta skill
 
 Que documentos hay que leer cuando el encargo es de este dominio. La lista sale de
-`scripts/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
+`agents/scripts/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
 
 - **En este repo**: [src/components/README.md](../../src/components/README.md) · [src/core/README.md](../../src/core/README.md) · [src/cdn/README.md](../../src/cdn/README.md) · [src/cdn/loader.md](../../src/cdn/loader.md) · [src/cdn/build/README.md](../../src/cdn/build/README.md) · [src/styles/README.md](../../src/styles/README.md) · [src/utils/README.md](../../src/utils/README.md) · [src/app/README.md](../../src/app/README.md) · [src/pages/README.md](../../src/pages/README.md) · [src/previews/README.md](../../src/previews/README.md) · [src/ai/README.md](../../src/ai/README.md) · [agents/skills/iswc-base/catalog.md](../../agents/skills/iswc-base/catalog.md) · [agents/skills/iswc-base/inventario.md](../../agents/skills/iswc-base/inventario.md) · [agents/skills/iswc-base/reference.md](../../agents/skills/iswc-base/reference.md) · [agents/skills/iswc-base/tools/build.md](../../agents/skills/iswc-base/tools/build.md) · [agents/skills/iswc-base/tools/local.md](../../agents/skills/iswc-base/tools/local.md) · [agents/skills/iswc-base/tools/migrate.md](../../agents/skills/iswc-base/tools/migrate.md) · [agents/skills/iswc-base/tools/runtime.md](../../agents/skills/iswc-base/tools/runtime.md) · [agents/specs/componentes.md](../../agents/specs/componentes.md) · [agents/specs/documentacion.md](../../agents/specs/documentacion.md) · [agents/specs/iconos.md](../../agents/specs/iconos.md) · [agents/specs/repo/spec.md](../../agents/specs/repo/spec.md)
 - **Las fichas de cada componente** (`src/components/<categoria>/<tag>.md`): las lista una a una el [catalogo](../../agents/skills/iswc-base/catalog.md).

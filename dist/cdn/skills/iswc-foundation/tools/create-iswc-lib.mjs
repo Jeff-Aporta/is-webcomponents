@@ -1,4 +1,4 @@
-// Bundle autocontenido de agents/skills/iswc-foundation/tools/create-iswc-lib.ts (scripts/build-online.mjs): se ejecuta online con Deno desde @main. No editar: la fuente es agents/skills/iswc-foundation/tools/create-iswc-lib.ts.
+// Bundle autocontenido de agents/skills/iswc-foundation/tools/create-iswc-lib.ts (agents/scripts/build-online.mjs): se ejecuta online con Deno desde @main. No editar: la fuente es agents/skills/iswc-foundation/tools/create-iswc-lib.ts.
 var __defProp = Object.defineProperty;
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __esm = (fn, res) => function __init() {
@@ -532,7 +532,7 @@ if (!/^https?:\/\/\S+$/.test(host)) {
 }
 MARCAS.__HOST__ = host.endsWith("/") ? host : `${host}/`;
 var marcar = (s) => s.replace(/__(APP_ID|APP|REPO_LIB|PREFIJO|CLASE|TITULO|SHA|REPO|PUERTO|HOST)__/g, (m) => MARCAS[m] ?? m);
-var EXCLUIDOS_LIB = ["view/hola/", "view/demo/components/", "src/js/components/", "tests/e2e/", "tests/vistas/bienvenida.test.ts"];
+var EXCLUIDOS_LIB = ["view/hola/", "view/demo/components/", "src/js/components/", "agents/tests/e2e/", "agents/tests/vistas/bienvenida.test.ts"];
 async function plantilla(rel) {
   return await leer(new URL(`../${rel}/manifest.json`, AQUI));
 }
@@ -568,7 +568,7 @@ if (kitLocal) {
   vendorLocal(kitLocal, sha);
 } else {
   const r = await new Deno.Command(Deno.execPath(), {
-    args: ["run", "-A", join2("scripts", "vendor", "vendor-iswc-tools.mjs")],
+    args: ["run", "-A", join2("agents", "scripts", "vendor", "vendor-iswc-tools.mjs")],
     cwd: destino,
     stdout: "inherit",
     stderr: "inherit"

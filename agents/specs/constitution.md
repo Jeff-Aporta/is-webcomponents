@@ -32,13 +32,13 @@ Flujo: [[flujo-sdd|flujo-sdd.md]].
 
 ## C-3 Layout `src/`
 
-- Toda la fuente de producto bajo `src/` (incl. `src/manifest.ts`). En la raíz: `scripts/`, `dist/`, `tests/`, `index.html`, `docs/` (HTML SEO generado).
+- Toda la fuente de producto bajo `src/` (incl. `src/manifest.ts`). En la raíz: `agents/scripts/`, `dist/`, `agents/tests/`, `index.html`, `docs/` (HTML SEO generado).
 - **Prohibido** recrear `components/`, `styles/`, `previews/`, `skills/` en la raíz del repo.
-- Guardián: `tests/gobernanza/src-layout.test.ts`.
+- Guardián: `agents/tests/gobernanza/src-layout.test.ts`.
 
 ## C-4 Guardianes
 
-- Los tests viven en `tests/*.test.mjs` y **se commitean**.
+- Los tests viven en `agents/tests/*.test.mjs` y **se commitean**.
 - Gate local: `deno task test` (guardianes con cooldown; `-- --sin-cooldown` corre todo) y `deno task test:all` (typecheck + test + audit).
 - Ningún cambio de comportamiento entra sin spec y sin guardián que lo verifique. Detalle: [[testing|testing.md]].
 

@@ -1,6 +1,6 @@
 // @contexto INDICE.md · src/previews/README.md
 /**
- * AUTO-GENERADO por scripts/sondas/previews-catalog.ts — no editar a mano.
+ * AUTO-GENERADO por agents/scripts/sondas/previews-catalog.ts — no editar a mano.
  * tag → { json, behavior?, category }
  */
 export default {

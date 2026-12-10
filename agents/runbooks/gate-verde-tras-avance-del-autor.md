@@ -92,7 +92,7 @@ En lo versionado se escribe **sin la carpeta real**: `<raiz-local>\transversales
 `%LOCALAPPDATA%\deno`, `<repo>/.tmp`.
 
 **Verificación**: `md_con_ruta_local: []` y `W-HERM-01` verde.
-**Si falla**: mira `tests/gobernanza/_hermeticidad.mjs` (el regex `ABSOLUTA`) para ver qué formas
+**Si falla**: mira `agents/tests/gobernanza/_hermeticidad.mjs` (el regex `ABSOLUTA`) para ver qué formas
 queda prohibidas (también `C:/<Users>` y `D:/<Dev>`).
 
 ### 4. Indexar los md nuevos

@@ -109,7 +109,7 @@ reglas R1..R7 y el ejemplo del manifiesto): [`src/cdn/loader.md`](https://raw.gi
 los HTML de la app, y devuelve los incumplimientos (vacío = cumple). La app lo corre en su propio test:
 
 ```ts
-// tests/gobernanza/contrato-rendimiento.test.ts
+// agents/tests/gobernanza/contrato-rendimiento.test.ts
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { resumenContrato, verificarContratoRendimiento } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@<sha40>/dist/cdn/build/contrato-rendimiento.ts';

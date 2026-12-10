@@ -1,4 +1,4 @@
-// Bundle autocontenido de agents/skills/iswc-foundation/tools/comparar-estructura.ts (scripts/build-online.mjs): se ejecuta online con Deno desde @main. No editar: la fuente es agents/skills/iswc-foundation/tools/comparar-estructura.ts.
+// Bundle autocontenido de agents/skills/iswc-foundation/tools/comparar-estructura.ts (agents/scripts/build-online.mjs): se ejecuta online con Deno desde @main. No editar: la fuente es agents/skills/iswc-foundation/tools/comparar-estructura.ts.
 
 // agents/skills/iswc-foundation/tools/comparar-estructura.ts
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -38,7 +38,7 @@ var DOMINIO_POR_DEFECTO = [
   // las paletas (contenido)
   "view",
   // las vistas (salvo view/demo): se filtra por regla de segundo nivel
-  "tests",
+  "agents/tests",
   // las pruebas del dominio (salvo iconos/ y vistas/): se filtra por regla de segundo nivel
   "labs",
   // los labs (salvo README.md)
@@ -48,16 +48,16 @@ var DOMINIO_POR_DEFECTO = [
   // las tools del kit vendorizadas (generadas)
   "specs/iswc/kit",
   // la skill del kit vendorizada (generada)
-  "scripts/gen-import-map.mjs",
+  "agents/scripts/gen-import-map.mjs",
   // herramienta del dominio
-  "scripts/migrar-fichas.mjs"
+  "agents/scripts/migrar-fichas.mjs"
   // herramienta del dominio
 ];
 var GENERADOS = /* @__PURE__ */ new Set(["deno.lock", "dev-token.json", "package-lock.json", ".DS_Store"]);
 var ESTRUCTURA_TESTS = /* @__PURE__ */ new Set(["iconos", "vistas"]);
 var ESTRUCTURA_VIEWS = /* @__PURE__ */ new Set(["demo"]);
 var ESTRUCTURA_SRC_JS = /* @__PURE__ */ new Set(["base", "consts"]);
-var ESTRUCTURA_TESTS_FICHEROS = /* @__PURE__ */ new Set(["tests/vistas/contrato-componentes.test.ts"]);
+var ESTRUCTURA_TESTS_FICHEROS = /* @__PURE__ */ new Set(["agents/tests/vistas/contrato-componentes.test.ts"]);
 var dominioExtra = Flags(args.dominio ?? "");
 function esDominio(rel) {
   if (dominioExtra.some((d) => rel === d || rel.startsWith(`${d}/`))) return true;
@@ -75,14 +75,14 @@ function esDominio(rel) {
     const vista = rel.split("/")[1] ?? "";
     if (vista && !ESTRUCTURA_VIEWS.has(vista)) return true;
   }
-  if (rel.startsWith("tests/")) {
-    const carpeta = rel.split("/")[1] ?? "";
+  if (rel.startsWith("agents/tests/")) {
+    const carpeta = rel.split("/")[2] ?? "";
     if (carpeta && !ESTRUCTURA_TESTS.has(carpeta)) return true;
     if (carpeta === "vistas" && !ESTRUCTURA_TESTS_FICHEROS.has(rel)) return true;
   }
   if (rel.startsWith("labs/") && rel !== "labs/README.md") return true;
   for (const d of DOMINIO_POR_DEFECTO) {
-    if (d === "view" || d === "tests" || d === "labs") continue;
+    if (d === "view" || d === "agents/tests" || d === "labs") continue;
     if (rel === d || rel.startsWith(`${d}/`)) return true;
   }
   return false;

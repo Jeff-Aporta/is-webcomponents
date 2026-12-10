@@ -103,7 +103,7 @@ window.addEventListener('iswc:controllers-version', () => recargarVista());
 | La función | `src/core/cargar-controllers.ts` (publicada en `dist/cdn/core/cargar-controllers.min.mjs`) |
 | Los tipos | `src/core/schemas/cargar-controllers.schemas.ts` |
 | El detector | `src/vendor-distributions/shared/tools/detectar-vendor-controllers.ts` |
-| Las pruebas | `tests/core/cargar-controllers.test.ts`, `tests/navegador/controllers-navegador.test.ts`, `tests/gobernanza/detectar-vendor-controllers.test.ts` |
+| Las pruebas | `agents/tests/core/cargar-controllers.test.ts`, `agents/tests/navegador/controllers-navegador.test.ts`, `agents/tests/gobernanza/detectar-vendor-controllers.test.ts` |
 
 ## Lo que NO hace el kit
 

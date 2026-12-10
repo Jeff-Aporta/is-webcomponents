@@ -51,7 +51,7 @@ import type { ConstructorConTag, IswcElementStatics, LoaderDeps } from './schema
  * El CSS llega por los módulos virtuales `iswc:css/host-base` e
  * `iswc:css/scrollbars` (plan D6): el plugin `cssVirtual`
  * (src/cdn/build/css-virtual.ts) los resuelve contra `.tmp-scss/src/core/` en
- * cada build, y `scripts/serve.mjs` los sirve igual desde el staging. En Deno sin
+ * cada build, y `agents/scripts/serve.mjs` los sirve igual desde el staging. En Deno sin
  * empaquetar (tests jsdom) el import map de `deno.json` los apunta a un módulo
  * vacío: no hay texto que adoptar y `sheetsBase()` devuelve `null`.
  */

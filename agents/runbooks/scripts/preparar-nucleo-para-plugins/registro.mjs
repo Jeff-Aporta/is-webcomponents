@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @contexto INDICE.md · agents/runbooks/README.md
-// registro.mjs — el REGISTRO de plugins del kit (`scripts/plugins.json`): lo que hace que
+// registro.mjs — el REGISTRO de plugins del kit (`agents/scripts/plugins.json`): lo que hace que
 // `L.load('<tag de plugin>')` sepa de qué repo y SHA sale el tag.
 //
 //   node registro.mjs --base <iswc-base> [--plugin <carpeta del plugin>] [--repo <nombre del repo>]
@@ -19,7 +19,7 @@ if (!args.base) {
   process.exit(2);
 }
 const BASE = args.base.replace(/\\/g, '/');
-const RUTA_REG = join(BASE, 'scripts', 'plugins.json');
+const RUTA_REG = join(BASE, 'agents', 'scripts', 'plugins.json');
 if (!existsSync(RUTA_REG)) {
   console.error(JSON.stringify({ ok: false, error: `no existe ${RUTA_REG}` }));
   process.exit(2);
@@ -41,7 +41,7 @@ if (existsSync(rutaPublico)) {
   publicados = JSON.parse(readFileSync(rutaPublico, 'utf8'));
   for (const p of publicados.plugins ?? []) {
     const origen = plugins.find((x) => x.app === p.app);
-    if (!origen) { falta.push(`${p.app}: está publicado pero no en scripts/plugins.json`); continue; }
+    if (!origen) { falta.push(`${p.app}: está publicado pero no en agents/scripts/plugins.json`); continue; }
     if (p.sha !== origen.sha) falta.push(`${p.app}: el sha publicado no es el del registro`);
     if (JSON.stringify(p.tags) !== JSON.stringify(origen.tags)) falta.push(`${p.app}: los tags publicados no son los del registro`);
   }
@@ -57,7 +57,7 @@ if (args.plugin) {
     p.app === repoPedido || p.app === nombrePedido ||
     nombrePedido === String(p.repo).split('/')[1].toLowerCase()
   );
-  if (!entrada) falta.push(`${args.repo ?? args.plugin}: no está en scripts/plugins.json (añade app, repo, rama, prefijo, sha y tags)`);
+  if (!entrada) falta.push(`${args.repo ?? args.plugin}: no está en agents/scripts/plugins.json (añade app, repo, rama, prefijo, sha y tags)`);
   else {
     const manifiesto = join(args.plugin, 'dist', 'cdn', 'plugin.json');
     if (existsSync(manifiesto)) {

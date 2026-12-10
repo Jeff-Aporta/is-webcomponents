@@ -17,7 +17,7 @@ apunta aquí con `// @doc <URL jsDelivr por SHA>`.
 | [[03-registro-y-carga|03-registro-y-carga.md]] | Registro y carga de componentes |
 | [[04-estilos|04-estilos.md]] | Estilos SCSS |
 | [[05-zod-y-tipos|05-zod-y-tipos.md]] | Zod y tipos (W54) |
-| [[06-pines-y-vendor|06-pines-y-vendor.md]] | Pines por SHA y vendor por barrido de cabeceras `@vendor` (código, skills, json…) con perfil server/client (`shared/tools/vendor.ts`, `shared/tools/pin-update.mjs`, hook `scripts/vendor-stamp.mjs`) |
+| [[06-pines-y-vendor|06-pines-y-vendor.md]] | Pines por SHA y vendor por barrido de cabeceras `@vendor` (código, skills, json…) con perfil server/client (`shared/tools/vendor.ts`, `shared/tools/pin-update.mjs`, hook `agents/scripts/vendor-stamp.mjs`) |
 | [[07-pruebas-y-gate|07-pruebas-y-gate.md]] | Sistema común de pruebas (`shared/testing/pruebas.ts`, cooldown, cola) y gate |
 | [[08-sync-entregable|08-sync-entregable.md]] | Sync `_experimental` → `_entregable` (`tools/sync-entregable.ts`) |
 | [[09-alinear-app|09-alinear-app.md]] | Alinear una app existente al estándar |

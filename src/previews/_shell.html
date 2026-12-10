@@ -2,7 +2,7 @@
 <html lang="es" class="theme-dark" data-theme="dark" data-palette="delfin">
 <head>
   <meta charset="UTF-8" />
-  <script src="../../scripts/preview-boot.js"></script>
+  <script src="../../agents/scripts/preview-boot.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Preview · ISWC</title>
   <script type="module">
@@ -17,13 +17,13 @@
     await L.load(...GALLERY_CHROME_TAGS);
     // Módulos ES con extensión `.js` (fuente servida por serve.mjs): `module:` fuerza el tipo (D2: `.js` = clásico).
     await L.loadPageModules([
-      'module:../../scripts/highlight-pre.js',
-      'module:../../scripts/demo-code.js',
-      'module:../../scripts/docs-chrome.js',
-      'module:../../scripts/cdn-panel.js',
-      'module:../../scripts/view-sources.js',
-      'module:../../scripts/demo-file-meta.js',
-      'module:../../scripts/preview-chrome.js',
+      'module:../../agents/scripts/highlight-pre.js',
+      'module:../../agents/scripts/demo-code.js',
+      'module:../../agents/scripts/docs-chrome.js',
+      'module:../../agents/scripts/cdn-panel.js',
+      'module:../../agents/scripts/view-sources.js',
+      'module:../../agents/scripts/demo-file-meta.js',
+      'module:../../agents/scripts/preview-chrome.js',
     ]);
   </script>
   <style>

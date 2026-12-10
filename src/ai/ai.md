@@ -64,4 +64,4 @@ Hornear un corpus (Deno, desde el `.ts` publicado): `ajustar` calcula la transfo
 1. Entrada en `HERRAMIENTAS` (`src/ai/herramientas.ts`).
 2. `src/ai/motores/<id>.ts` que exporte `crear: Crear`.
 
-No hace falta tocar el componente ni el build. `tests/componentes/ai.test.ts` exige que catálogo y motores coincidan.
+No hace falta tocar el componente ni el build. `agents/tests/componentes/ai.test.ts` exige que catálogo y motores coincidan.

@@ -1,0 +1,527 @@
+{
+  "actualizado": "2026-12-05T09:30:17.570Z",
+  "nota": "Mapa del ecosistema ISWC: que skill cubre cada md, que LIBs y que APPs hay y donde vive cada una. Fuente unica de las secciones de ecosistema de INDICE.md (agents/scripts/indice-md.mjs). Reglas: agents/specs/ecosistema/spec.md.",
+  "kit": {
+    "repo": "Jeff-Aporta/is-webcomponents",
+    "rama": "main",
+    "url": "https://github.com/Jeff-Aporta/is-webcomponents"
+  },
+  "principal": "agents/skills/iswc-base/SKILL.md",
+  "skills": {
+    "iswc-base": {
+      "titulo": "La skill principal: el kit por dentro, el catalogo y el runtime",
+      "md": [
+        "src/components/README.md",
+        "src/core/README.md",
+        "src/cdn/README.md",
+        "src/cdn/loader.md",
+        "src/cdn/build/README.md",
+        "src/styles/README.md",
+        "src/utils/README.md",
+        "src/app/README.md",
+        "src/pages/README.md",
+        "src/previews/README.md",
+        "src/ai/README.md",
+        "agents/skills/iswc-base/catalog.md",
+        "agents/skills/iswc-base/inventario.md",
+        "agents/skills/iswc-base/reference.md",
+        "agents/skills/iswc-base/tools/build.md",
+        "agents/skills/iswc-base/tools/local.md",
+        "agents/skills/iswc-base/tools/migrate.md",
+        "agents/skills/iswc-base/tools/runtime.md",
+        "agents/specs/componentes.md",
+        "agents/specs/documentacion.md",
+        "agents/specs/iconos.md",
+        "agents/specs/repo/spec.md"
+      ],
+      "componentes": "todas",
+      "nota": "Cubre el kit entero: el catalogo de componentes, el loader y el runtime."
+    },
+    "build-component": {
+      "titulo": "Construir y documentar un componente del kit",
+      "md": [
+        "agents/specs/componentes.md",
+        "agents/specs/testing.md",
+        "agents/specs/iconos.md",
+        "agents/specs/typescript/spec.md",
+        "agents/specs/repo/spec.md",
+        "agents/specs/lessons.md",
+        "src/components/README.md",
+        "agents/skills/build-component/references/accessibility.md",
+        "agents/skills/build-component/references/anatomy-section.md",
+        "agents/skills/build-component/references/code-blocks.md",
+        "agents/skills/build-component/references/css-tokens.md",
+        "agents/skills/build-component/references/custom-states.md",
+        "agents/skills/build-component/references/lifecycle.md",
+        "agents/skills/build-component/references/parts-slots.md",
+        "agents/skills/build-component/references/props-events.md",
+        "agents/skills/build-component/references/states.md",
+        "agents/skills/build-component/references/visual-style.md"
+      ],
+      "componentes": "ninguno",
+      "nota": "Cubre el COMO se construye un componente: la forma de la ficha, el molde reactivo y el gate."
+    },
+    "is-cdn-install": {
+      "titulo": "Instalar y consumir el kit solo por CDN",
+      "md": [
+        "agents/specs/cdn.md",
+        "src/cdn/loader.md",
+        "src/cdn/README.md",
+        "src/cdn/build/README.md",
+        "agents/skills/is-cdn-install/reference.md",
+        "agents/skills/iswc-foundation/references/06-pines-y-vendor.md",
+        "agents/skills/iswc-foundation/references/02-deno-y-build.md"
+      ],
+      "componentes": "ninguno",
+      "nota": "Cubre la distribucion por CDN (jsDelivr / GitHub Pages), el pin por SHA y el bootstrap."
+    },
+    "iswc-foundation": {
+      "titulo": "El estandar de las APPS sobre el kit",
+      "mdExternos": [
+        {
+          "proyecto": "muestralo",
+          "rutas": [
+            "agents/specs/README.md",
+            "specs/FOUNDATION.md",
+            "specs/foundation/80-demo-compartida.md"
+          ]
+        },
+        {
+          "proyecto": "crm",
+          "rutas": [
+            "front-crm/specs/README.md",
+            "front-crm/specs/FOUNDATION.md",
+            "front-crm/specs/foundation/10-plataforma.md"
+          ]
+        }
+      ],
+      "md": [
+        "agents/specs/app-shell/spec.md",
+        "agents/specs/galeria/spec.md",
+        "agents/specs/galeria/preview-cdn.md",
+        "agents/specs/documentacion.md",
+        "agents/specs/repo/spec.md",
+        "agents/specs/typescript/spec.md",
+        "agents/skills/iswc-foundation/references/01-estructura.md",
+        "agents/skills/iswc-foundation/references/02-deno-y-build.md",
+        "agents/skills/iswc-foundation/references/03-registro-y-carga.md",
+        "agents/skills/iswc-foundation/references/04-estilos.md",
+        "agents/skills/iswc-foundation/references/05-zod-y-tipos.md",
+        "agents/skills/iswc-foundation/references/06-pines-y-vendor.md",
+        "agents/skills/iswc-foundation/references/07-pruebas-y-gate.md",
+        "agents/skills/iswc-foundation/references/08-sync-entregable.md",
+        "agents/skills/iswc-foundation/references/09-alinear-app.md",
+        "agents/skills/iswc-foundation/references/10-iconos.md",
+        "agents/skills/iswc-foundation/references/11-stagehand.md",
+        "agents/skills/iswc-foundation/references/12-jueces.md",
+        "agents/skills/iswc-foundation/references/13-crear-app.md",
+        "agents/skills/iswc-foundation/references/14-herramientas-de-test.md",
+        "agents/skills/iswc-foundation/references/15-spa-y-paginas-sueltas.md",
+        "agents/skills/iswc-foundation/references/16-patrones-de-producto.md",
+        "agents/skills/iswc-foundation/references/17-demo-compartida.md",
+        "agents/skills/iswc-foundation/references/17-protocolo-plugins.md",
+        "agents/skills/iswc-foundation/references/19-triggers-testall.md",
+        "agents/skills/iswc-foundation/TRIAJE-REFACTOR.md"
+      ],
+      "componentes": "ninguno",
+      "nota": "Cubre la maqueta de una app: estructura, build, registro, tokens, pines, gate, demo compartida y el protocolo de plugins."
+    },
+    "iswc-server": {
+      "titulo": "El perfil server: vendor, pines y la pagina /api/docs",
+      "md": [
+        "agents/specs/urls-cortas/spec.md",
+        "agents/skills/iswc-foundation/references/05-zod-y-tipos.md",
+        "agents/skills/iswc-foundation/references/06-pines-y-vendor.md",
+        "agents/skills/iswc-foundation/references/07-pruebas-y-gate.md",
+        "agents/skills/iswc-foundation/references/12-jueces.md"
+      ],
+      "componentes": "ninguno",
+      "nota": "Sus referencias propias se vendorizan al consumidor: no viven en este repo.",
+      "mdExternos": [
+        {
+          "proyecto": "iswc-ui-kit",
+          "rutas": [
+            "src/js/components/iswu/layout/server-api-docs.md"
+          ]
+        }
+      ]
+    },
+    "iswc-diagramas-enriquecidos": {
+      "titulo": "La gramatica de los diagramas con contenido real",
+      "mdExternos": [
+        {
+          "proyecto": "iswc-data-kit",
+          "rutas": [
+            "agents/specs/README.md",
+            "src/js/diagrams/utils/vector-flow.md",
+            "src/js/diagrams/utils/diagram-flow.md",
+            "src/js/diagrams/README.md"
+          ]
+        }
+      ],
+      "md": [
+        "agents/specs/diagramas/spec.md",
+        "src/components/helpers/utils/md-iswc-fences.md"
+      ],
+      "componentes": "ninguno",
+      "nota": "La lib de datos y diagramas (iswc-data-kit, ex iswc-diagrams) es su repo: ahi estan las fichas de cada iswd-*."
+    },
+    "iswc-crm-foundation": {
+      "titulo": "Adaptar el CRM a cada tipo de empresa (tenant)",
+      "mdExternos": [
+        {
+          "proyecto": "crm",
+          "rutas": [
+            "INDICE.md",
+            "front-crm/specs/README.md",
+            "front-crm/specs/loader-plugin.md",
+            "front-crm/docs/MONTAJE-EMPRESA.md",
+            "api-crm/specs/README.md"
+          ]
+        }
+      ],
+      "md": [],
+      "componentes": "ninguno",
+      "nota": "El CRM (repo Jeff-Aporta/crm) es su repo: ahi estan las specs del front y del API y las fichas de cada crm-*."
+    },
+    "iswc-migrar-plugin": {
+      "titulo": "Separar un grupo de componentes a su propio plugin (protocolo 17)",
+      "md": [
+        "agents/skills/iswc-foundation/references/17-protocolo-plugins.md",
+        "src/cdn/loader.md",
+        "agents/specs/cdn.md",
+        "agents/runbooks/crear-lib-iswc.md",
+        "agents/runbooks/preparar-nucleo-para-plugins.md"
+      ],
+      "componentes": "ninguno",
+      "nota": "El protocolo canonico esta en la referencia 17 de iswc-foundation."
+    }
+  },
+  "skillsPorCategoria": {
+    "preview": "agents/skills/iswc-foundation/SKILL.md"
+  },
+  "skillsPorComponente": {
+    "src/components/helpers/utils/md-iswc-fences.md": "agents/skills/iswc-diagramas-enriquecidos/SKILL.md"
+  },
+  "libs": [
+    {
+      "id": "iswc-data-kit",
+      "nombre": "ISWC Data Kit (datos y diagramas)",
+      "tipo": "LIB",
+      "repo": "Jeff-Aporta/iswc-data-kit",
+      "rama": "main",
+      "url": "https://github.com/Jeff-Aporta/iswc-data-kit",
+      "raw": true,
+      "prefijo": "iswd-",
+      "sha": "62b2da5dbea1669ac33e7e69bb921f85a83c713f",
+      "distribucion": "loader plugin: iswcLoader.loadPlugin({ app: 'diagrams', repo: 'Jeff-Aporta/iswc-data-kit', sha: '<40 hex>', prefijo: 'iswd-' }); manifiesto dist/cdn/plugin.json (iswc-plugin/v1)",
+      "skill": "agents/skills/iswc-diagramas-enriquecidos/SKILL.md",
+      "nota": "La LIB consumidora de referencia: el kit la carga por plugin, no por codigo copiado.",
+      "componentes": [
+        "view/vistas/components/iswd-block-diagram.md",
+        "view/vistas/components/iswd-class-diagram.md",
+        "view/vistas/components/iswd-component-diagram.md",
+        "view/vistas/components/iswd-diagram-lightbox.md",
+        "view/vistas/components/iswd-er-diagram.md",
+        "view/vistas/components/iswd-flowchart.md",
+        "view/vistas/components/iswd-gantt.md",
+        "view/vistas/components/iswd-journey-map.md",
+        "view/vistas/components/iswd-mindmap.md",
+        "view/vistas/components/iswd-org-chart.md",
+        "view/vistas/components/iswd-quadrant-chart.md",
+        "view/vistas/components/iswd-sankey-diagram.md",
+        "view/vistas/components/iswd-sequence-diagram.md",
+        "view/vistas/components/iswd-state-diagram.md",
+        "view/vistas/components/iswd-swimlane-diagram.md",
+        "view/vistas/components/iswd-timeline.md",
+        "view/vistas/components/iswd-use-case-diagram.md",
+        "view/vistas/components/iswd-venn-diagram.md"
+      ],
+      "md": [
+        "README.md",
+        "AGENTS.md",
+        "agents/specs/README.md",
+        "agents/specs/foundation/20-componentes-y-vistas.md",
+        "agents/specs/iswc/demo-componente.md",
+        "src/js/diagrams/README.md",
+        "src/js/diagrams/utils/diagram-flow.md",
+        "src/js/diagrams/utils/diagram-studio.md",
+        "src/js/diagrams/utils/vector-flow.md",
+        "view/editores/components/iswd-er-editor.md",
+        "view/estudio/iswd-diagram-edit-app.md",
+        "view/estudio/iswd-diagram-view-app.md",
+        "src/js/demo/README.md"
+      ],
+      "demos": [
+        "index.html",
+        "view/demo/index.html",
+        "view/estudio/edit.html",
+        "view/estudio/view.html"
+      ]
+    },
+    {
+      "id": "iswc-ui-kit",
+      "nombre": "ISWC UI Kit (interfaz, medios y vistas)",
+      "tipo": "LIB",
+      "repo": "Jeff-Aporta/iswc-ui-kit",
+      "rama": "main",
+      "url": "https://github.com/Jeff-Aporta/iswc-ui-kit",
+      "raw": true,
+      "prefijo": "iswu-",
+      "sha": "357fe0ef0875a7abe897ae426c24b16cabde23ed",
+      "distribucion": "loader plugin: el registro del kit (agents/scripts/plugins.json -> dist/cdn/plugins.json) dice de que repo y SHA sale cada tag; manifiesto dist/cdn/plugin.json (iswc-plugin/v1), loader iswuLoader.min.mjs",
+      "skill": "agents/skills/iswc-base/SKILL.md",
+      "nota": "Los dominios de interfaz (actions, code, feedback, forms, isp, layout, navigation, overlays) del kit: los publica esta LIB con los mismos tags iswc-* (el nucleo los pide por tag).",
+      "componentes": [
+        "src/js/components/iswu/actions/button-group.md",
+        "src/js/components/iswu/actions/button.md",
+        "src/js/components/iswu/actions/check-icon-button.md",
+        "src/js/components/iswu/actions/context-menu.md",
+        "src/js/components/iswu/actions/copy-button.md",
+        "src/js/components/iswu/actions/dropdown-item.md",
+        "src/js/components/iswu/actions/dropdown.md",
+        "src/js/components/iswu/actions/fab.md",
+        "src/js/components/iswu/actions/opcion.md",
+        "src/js/components/iswu/actions/opciones.md",
+        "src/js/components/iswu/actions/share-button.md",
+        "src/js/components/iswu/actions/speed-dial-action.md",
+        "src/js/components/iswu/actions/speed-dial.md",
+        "src/js/components/iswu/code/code.md",
+        "src/js/components/iswu/feedback/badge.md",
+        "src/js/components/iswu/feedback/cdn-snippet.md",
+        "src/js/components/iswu/feedback/confirm-modal.md",
+        "src/js/components/iswu/feedback/empty-state.md",
+        "src/js/components/iswu/feedback/loading.md",
+        "src/js/components/iswu/feedback/palette-selector.md",
+        "src/js/components/iswu/feedback/popconfirm.md",
+        "src/js/components/iswu/feedback/prefs-clear.md",
+        "src/js/components/iswu/feedback/progress-bar.md",
+        "src/js/components/iswu/feedback/progress-ring.md",
+        "src/js/components/iswu/feedback/skeleton.md",
+        "src/js/components/iswu/feedback/spinner.md",
+        "src/js/components/iswu/feedback/status-pill.md",
+        "src/js/components/iswu/feedback/stream-bubble.md",
+        "src/js/components/iswu/feedback/tag.md",
+        "src/js/components/iswu/feedback/theme-toggle.md",
+        "src/js/components/iswu/feedback/toast-item.md",
+        "src/js/components/iswu/feedback/toast.md",
+        "src/js/components/iswu/feedback/tooltip.md",
+        "src/js/components/iswu/forms/checkbox.md",
+        "src/js/components/iswu/forms/color-picker.md",
+        "src/js/components/iswu/forms/combobox.md",
+        "src/js/components/iswu/forms/date-field.md",
+        "src/js/components/iswu/forms/date-input.md",
+        "src/js/components/iswu/forms/date-picker.md",
+        "src/js/components/iswu/forms/date-range-input.md",
+        "src/js/components/iswu/forms/date-range-picker.md",
+        "src/js/components/iswu/forms/date-time-field.md",
+        "src/js/components/iswu/forms/date-time-input.md",
+        "src/js/components/iswu/forms/digital-clock.md",
+        "src/js/components/iswu/forms/doc-editor.md",
+        "src/js/components/iswu/forms/dropzone.md",
+        "src/js/components/iswu/forms/duration-picker.md",
+        "src/js/components/iswu/forms/file-input.md",
+        "src/js/components/iswu/forms/full-calendar.md",
+        "src/js/components/iswu/forms/inline-edit.md",
+        "src/js/components/iswu/forms/input.md",
+        "src/js/components/iswu/forms/masked-input.md",
+        "src/js/components/iswu/forms/mention.md",
+        "src/js/components/iswu/forms/month-calendar.md",
+        "src/js/components/iswu/forms/option.md",
+        "src/js/components/iswu/forms/pin-input.md",
+        "src/js/components/iswu/forms/radio-group.md",
+        "src/js/components/iswu/forms/radio.md",
+        "src/js/components/iswu/forms/rating.md",
+        "src/js/components/iswu/forms/rte.md",
+        "src/js/components/iswu/forms/select.md",
+        "src/js/components/iswu/forms/signature.md",
+        "src/js/components/iswu/forms/slider.md",
+        "src/js/components/iswu/forms/switch.md",
+        "src/js/components/iswu/forms/tenant-selector.md",
+        "src/js/components/iswu/forms/textarea.md",
+        "src/js/components/iswu/forms/time-clock.md",
+        "src/js/components/iswu/forms/time-field.md",
+        "src/js/components/iswu/forms/time-input.md",
+        "src/js/components/iswu/forms/year-calendar.md",
+        "src/js/components/iswu/isp/accordion-group.md",
+        "src/js/components/iswu/isp/block-layout.md",
+        "src/js/components/iswu/isp/btn-ref.md",
+        "src/js/components/iswu/isp/catalogo-gen.md",
+        "src/js/components/iswu/isp/confirm-delete.md",
+        "src/js/components/iswu/isp/flex-layout.md",
+        "src/js/components/iswu/isp/flex-options.md",
+        "src/js/components/iswu/isp/float-card.md",
+        "src/js/components/iswu/isp/form.md",
+        "src/js/components/iswu/isp/grid-layout.md",
+        "src/js/components/iswu/isp/heading.md",
+        "src/js/components/iswu/isp/loading-overlay.md",
+        "src/js/components/iswu/isp/modal-verificacion.md",
+        "src/js/components/iswu/isp/text.md",
+        "src/js/components/iswu/isp/tree-view.md",
+        "src/js/components/iswu/isp/utils/tree-view-roles.md",
+        "src/js/components/iswu/layout/app-shell.md",
+        "src/js/components/iswu/layout/callout.md",
+        "src/js/components/iswu/layout/card.md",
+        "src/js/components/iswu/layout/demo.md",
+        "src/js/components/iswu/layout/details.md",
+        "src/js/components/iswu/layout/dialog.md",
+        "src/js/components/iswu/layout/divider.md",
+        "src/js/components/iswu/layout/doc-demo.md",
+        "src/js/components/iswu/layout/doc-layout.md",
+        "src/js/components/iswu/layout/dock-item.md",
+        "src/js/components/iswu/layout/dock.md",
+        "src/js/components/iswu/layout/drawer.md",
+        "src/js/components/iswu/layout/login-dropdown.md",
+        "src/js/components/iswu/layout/login-gate.md",
+        "src/js/components/iswu/layout/login.md",
+        "src/js/components/iswu/layout/main.md",
+        "src/js/components/iswu/layout/md-docs-vault.md",
+        "src/js/components/iswu/layout/page-header.md",
+        "src/js/components/iswu/layout/preview-component.md",
+        "src/js/components/iswu/layout/preview-controls.md",
+        "src/js/components/iswu/layout/scrollspy.md",
+        "src/js/components/iswu/layout/server-api-docs.md",
+        "src/js/components/iswu/layout/session-menu.md",
+        "src/js/components/iswu/layout/split-panel.md",
+        "src/js/components/iswu/layout/utils/server-api-docs-md.md",
+        "src/js/components/iswu/navigation/app-nav.md",
+        "src/js/components/iswu/navigation/breadcrumb-item.md",
+        "src/js/components/iswu/navigation/breadcrumb.md",
+        "src/js/components/iswu/navigation/carousel-item.md",
+        "src/js/components/iswu/navigation/carousel.md",
+        "src/js/components/iswu/navigation/doc-index.md",
+        "src/js/components/iswu/navigation/mega-menu.md",
+        "src/js/components/iswu/navigation/pager.md",
+        "src/js/components/iswu/navigation/pagination.md",
+        "src/js/components/iswu/navigation/scroller.md",
+        "src/js/components/iswu/navigation/stepper-step.md",
+        "src/js/components/iswu/navigation/stepper.md",
+        "src/js/components/iswu/navigation/tab-group.md",
+        "src/js/components/iswu/navigation/tab-panel.md",
+        "src/js/components/iswu/navigation/tab.md",
+        "src/js/components/iswu/navigation/tree-item.md",
+        "src/js/components/iswu/navigation/tree.md",
+        "src/js/components/iswu/overlays/command-palette.md",
+        "src/js/components/iswu/overlays/json-dialog.md",
+        "src/js/components/iswu/overlays/semantic-search.md",
+        "src/js/components/iswu/overlays/window.md"
+      ],
+      "md": [
+        "README.md",
+        "AGENTS.md",
+        "agents/specs/README.md",
+        "agents/specs/FOUNDATION.md",
+        "agents/specs/foundation/20-componentes-y-vistas.md"
+      ],
+      "demos": [
+        "index.html"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "id": "crm",
+      "nombre": "CRM",
+      "tipo": "APP",
+      "repo": "Jeff-Aporta/crm",
+      "rama": "main",
+      "url": "https://github.com/Jeff-Aporta/crm",
+      "raw": false,
+      "prefijo": "crm-",
+      "distribucion": "loader plugin: manifiesto front-crm/dist/cdn/plugin.json (iswc-plugin/v1), loader crmLoader.min.mjs; vistas app, chat, contactos, dashboard, errores, salud, acceso, legal",
+      "skill": "agents/skills/iswc-crm-foundation/SKILL.md",
+      "nota": "Un solo producto multiempresa: el tenant se ajusta con la skill iswc-crm-foundation, no con un fork.",
+      "componentes": [
+        "front-crm/src/js/components/crm/crm-acceso.md",
+        "front-crm/src/js/components/crm/crm-app.md",
+        "front-crm/src/js/components/crm/crm-demo.md",
+        "front-crm/src/js/components/crm/crm-notificaciones.md",
+        "front-crm/src/js/components/crm/crm-reportar-error.md"
+      ],
+      "md": [
+        "README.md",
+        "AGENTS.md",
+        "INDICE.md",
+        "CONTEXTO-AGENTES.md",
+        "HANDOFF.md",
+        "front-crm/README.md",
+        "front-crm/AGENTS.md",
+        "front-crm/docs/MONTAJE-EMPRESA.md",
+        "front-crm/specs/README.md",
+        "front-crm/specs/FOUNDATION.md",
+        "front-crm/specs/loader-plugin.md",
+        "front-crm/specs/rutas.md",
+        "front-crm/specs/foundation/10-plataforma.md",
+        "front-crm/specs/foundation/20-componentes-y-vistas.md",
+        "front-crm/specs/foundation/70-pruebas-gate-y-sync.md",
+        "api-crm/specs/README.md",
+        "api-crm/specs/sistema-base.md",
+        "api-crm/specs/plugins.md",
+        "api-crm/specs/usuario-apps.md"
+      ],
+      "demos": [
+        "front-crm/index.html",
+        "front-crm/view/demo/index.html",
+        "front-crm/examples/plugin-externo/index.html"
+      ]
+    },
+    {
+      "id": "muestralo",
+      "nombre": "Muestralo",
+      "tipo": "APP",
+      "repo": "Jeff-Aporta/muestralo-v2",
+      "rama": "main",
+      "url": "https://github.com/Jeff-Aporta/muestralo-v2",
+      "raw": false,
+      "prefijo": "m2-",
+      "distribucion": "loader plugin: manifiesto dist/cdn/plugin.json (iswc-plugin/v1); vistas catalogo, carrito, checkout, cobro, pago, pedido, reserva, demo",
+      "skill": "agents/skills/iswc-foundation/SKILL.md",
+      "nota": "App base del kit: sigue el estandar de iswc-foundation y su demo es la estandarizada.",
+      "componentes": [
+        "src/js/components/m2/m2-app.md",
+        "src/js/components/m2/m2-asistencia.md",
+        "src/js/components/m2/m2-boton-whatsapp.md",
+        "src/js/components/m2/m2-calificar.md",
+        "src/js/components/m2/m2-carrito.md",
+        "src/js/components/m2/m2-catalogo.md",
+        "src/js/components/m2/m2-chat.md",
+        "src/js/components/m2/m2-checkout.md",
+        "src/js/components/m2/m2-estado-pedido.md",
+        "src/js/components/m2/m2-fuera-servicio.md",
+        "src/js/components/m2/m2-hero.md",
+        "src/js/components/m2/m2-item-card.md",
+        "src/js/components/m2/m2-item-detalle.md",
+        "src/js/components/m2/m2-pago.md",
+        "src/js/components/m2/m2-perfil.md",
+        "src/js/components/m2/m2-recomendados.md",
+        "src/js/components/m2/m2-reserva.md",
+        "src/js/components/m2/m2-seccion.md"
+      ],
+      "md": [
+        "README.md",
+        "AGENTS.md",
+        "agents/specs/README.md",
+        "agents/specs/FOUNDATION.md",
+        "agents/specs/foundation/10-plataforma.md",
+        "agents/specs/foundation/20-componentes-y-vistas.md",
+        "agents/specs/foundation/30-catalogo-pedido-y-pago.md",
+        "agents/specs/foundation/40-identidad-y-acceso.md",
+        "agents/specs/foundation/50-memoria-compartida.md",
+        "agents/specs/foundation/70-pruebas-gate-y-sync.md",
+        "agents/specs/foundation/80-demo-compartida.md",
+        "agents/runbooks/demo-compartida.md"
+      ],
+      "demos": [
+        "index.html",
+        "view/demo/index.html",
+        "view/catalogo/demo/index.html",
+        "view/carrito/demo/index.html",
+        "view/checkout/demo/index.html",
+        "view/cobro/demo/index.html",
+        "view/pago/demo/index.html",
+        "view/pedido/demo/index.html",
+        "view/reserva/demo/index.html"
+      ]
+    }
+  ]
+}

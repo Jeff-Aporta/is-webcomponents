@@ -76,7 +76,7 @@ reales del componente target introspectando su Shadow DOM.
 
 ### Eventos
 
-<!-- eventos: generado por scripts/sondas/eventos.ts desde declare static events -->
+<!-- eventos: generado por agents/scripts/sondas/eventos.ts desde declare static events -->
 
 | Evento | detail | cancelable |
 | --- | --- | --- |

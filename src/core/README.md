@@ -55,16 +55,16 @@ el acceso al CDN. Si algo lo usan mas de un componente y no es un componente, vi
   y que el loader lo pida (`iswcLoader.ensure(<tag>)`). Ejemplo: `core/url-corta.ts` pintando
   `<iswc-empty-state>`.
 - Lo que se exporta desde aqui es API publica: su forma no cambia sin avisar (ver las excepciones
-  de `tests/gobernanza/sin-codigo-muerto.test.ts`).
+  de `agents/tests/gobernanza/sin-codigo-muerto.test.ts`).
 
 ## Guardianes
 
-- `tests/gobernanza/molde-iswc-element.test.ts` — los moldes tienen la forma que espera el kit.
-- `tests/gobernanza/reactivo.test.ts` — `@prop`/`@state`/`@watch` se usan como deben.
-- `tests/gobernanza/sin-codigo-muerto.test.ts` — API publica y archivos sin importador.
-- `tests/core/url-corta.test.ts` — los enlaces cortos (`#u-<código>`): detección, consulta al server,
+- `agents/tests/gobernanza/molde-iswc-element.test.ts` — los moldes tienen la forma que espera el kit.
+- `agents/tests/gobernanza/reactivo.test.ts` — `@prop`/`@state`/`@watch` se usan como deben.
+- `agents/tests/gobernanza/sin-codigo-muerto.test.ts` — API publica y archivos sin importador.
+- `agents/tests/core/url-corta.test.ts` — los enlaces cortos (`#u-<código>`): detección, consulta al server,
   redirección y estado.
-- `tests/core/cargar-controllers.test.ts` — los controllers que sirve el API: manifiesto, módulos por
+- `agents/tests/core/cargar-controllers.test.ts` — los controllers que sirve el API: manifiesto, módulos por
   version, caché por version, aviso de version nueva y `list()` real contra un API DER de prueba.
-- `tests/navegador/controllers-navegador.test.ts` — lo mismo, en un navegador de verdad, con el
+- `agents/tests/navegador/controllers-navegador.test.ts` — lo mismo, en un navegador de verdad, con el
   modulo publicado (`dist/cdn/core/cargar-controllers.min.mjs`).

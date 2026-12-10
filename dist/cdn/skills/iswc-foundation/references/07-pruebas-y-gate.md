@@ -18,7 +18,7 @@ y sus contratos en el `shared/schemas.ts` único (secciones `pruebas`, `test-coo
 El LLM de Stagehand (proveedores en orden, barrido, fallback) y el destino por protocolo: [[11-stagehand|11-stagehand.md]].
 Los jueces opcionales (semántica local, JEV, LLM): [[12-jueces|12-jueces.md]].
 
-- Todas las pruebas en `tests/<area>/*.test.ts`; cada archivo `export default definirPruebas([...], hooks?)`.
+- Todas las pruebas en `agents/tests/<area>/*.test.ts`; cada archivo `export default definirPruebas([...], hooks?)`.
 - Prueba: `{ nombre (id único, incluye su [W-*]), categoria: 'what'|'how', correr(ctx), timeoutMs?, nivel?: 'error'|'aviso', saltar? }`.
 - `ctx`: `expect(etiqueta, ok, detalle?)`, `eq(etiqueta, actual, esperado)`, `aviso`, `diag`, `saltar(motivo)`, `signal`.
 - Corren una por una; un id repetido aborta antes de correr; un archivo que no carga es rojo.
@@ -31,7 +31,7 @@ Los jueces opcionales (semántica local, JEV, LLM): [[12-jueces|12-jueces.md]].
 - **`factorCooldown`** (opcional en la `Prueba`, default 1, número > 0): multiplica la ventana del verde de ESA prueba.
   Con 3, 1 min verde = 72 h en vez de 24 h; la entrada del JSON anota `factorCooldown`. Uso estándar: las pruebas que
   gastan tokens de OpenAI (directo o a través del host) llevan `factorCooldown: FACTOR_OPENAI` (= 3, constante en
-  `tests/_shared/` de cada app); las que pueden apuntar a MiniMax (cliente OpenAI-compatible armado en el test) van
+  `agents/tests/_shared/` de cada app); las que pueden apuntar a MiniMax (cliente OpenAI-compatible armado en el test) van
   x1. El override de proveedor vive solo en los tests, nunca en `src/`.
 - **Aislar** (`aislar: { comando }`): cada archivo en su proceso; el hijo es el mismo `pruebas.ts` con `--hijo <json>`.
 - **Reintento**: una prueba roja se re-corre una vez (`reintentos`, default 1; `TEST_REINTENTOS=0` lo apaga). Si pasa queda verde con el aviso `intermitente` en el reporte (red, LLM, streaming); un fallo real falla las dos veces y bloquea.
@@ -71,13 +71,13 @@ hallazgos y 0 si el front está limpio. Los tipos de hallazgo son `vendor-der`, 
 `public-controllers`).
 
 En la app, el gate lo corre solo: `tests/gobernanza/vendor-controllers.test.ts` (nace con la app y lo
-recoge `deno task test:health`, que recorre `tests/`). Si el pin de la app es anterior a la
+recoge `deno task test:health`, que recorre `agents/tests/`). Si el pin de la app es anterior a la
 herramienta, la prueba se salta con su motivo.
 
 ## E2E con Stagehand (`scripts/gate/e2e/`)
 
 - `run.ts`: asegura servidor (`servidor.ts`: `E2E_BASE_URL` externa, o puerto 8851+ — reusa uno vivo
-  y lo deja vivo; si lo levanta, lo apaga), fija `E2E_BASE_URL` y corre `tests/e2e/*.test.ts`, cada
+  y lo deja vivo; si lo levanta, lo apaga), fija `E2E_BASE_URL` y corre `agents/tests/e2e/*.test.ts`, cada
   archivo en su proceso. `E2E_FILES=a,b` filtra; `E2E_HEADLESS=false` muestra el navegador.
 - `harness.ts`: `abrir(ruta)` (lanza Chromium con `localBrowser`, adjunta `Stagehand.create({ browser })`
   sin LLM, espera `data-app-ready`, recoge errores de consola), `enSombra(page, [selectores…], 'text'|'existe'|'click')`

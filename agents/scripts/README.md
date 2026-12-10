@@ -23,7 +23,7 @@ Los **scripts** son las herramientas: escaneos, verificadores y pins. Con `--ayu
 
 ## Qué NO va aquí
 
-- `scripts/` (en la raíz): es el **build y el deploy del producto**. Lo invocan las tareas de `deno.json` (`build`, `bundle`, `test:all`, `indice`, `ecosistema`) y sus rutas son contrato con el pipeline y con `dist/cdn/`. Está declarado como excepción en `.agents.json`: no se mueve.
+- (nada de `scripts/` ni `tests/` en la raíz): el build, el deploy y las pruebas viven en `agents/scripts/` y `agents/tests/`; sus rutas son contrato con el pipeline y con `dist/cdn/`.
 - `src/`: el código del kit.
 
 ## Pendiente

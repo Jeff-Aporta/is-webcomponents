@@ -27,6 +27,6 @@ generador de bundles, el resolutor de alias y el sellador de assets.
 
 ## Guardianes
 
-- `tests/gobernanza/construir-app.test.ts` — el conversor cumple su contrato.
-- `tests/gobernanza/alias-imports.test.ts` — el alias y el import map son los del kit.
-- `tests/gobernanza/json-minificado.test.ts` — lo publicado, minificado.
+- `agents/tests/gobernanza/construir-app.test.ts` — el conversor cumple su contrato.
+- `agents/tests/gobernanza/alias-imports.test.ts` — el alias y el import map son los del kit.
+- `agents/tests/gobernanza/json-minificado.test.ts` — lo publicado, minificado.

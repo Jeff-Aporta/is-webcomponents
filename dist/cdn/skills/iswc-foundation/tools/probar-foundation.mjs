@@ -1,4 +1,4 @@
-// Bundle autocontenido de agents/skills/iswc-foundation/tools/probar-foundation.ts (scripts/build-online.mjs): se ejecuta online con Deno desde @main. No editar: la fuente es agents/skills/iswc-foundation/tools/probar-foundation.ts.
+// Bundle autocontenido de agents/skills/iswc-foundation/tools/probar-foundation.ts (agents/scripts/build-online.mjs): se ejecuta online con Deno desde @main. No editar: la fuente es agents/skills/iswc-foundation/tools/probar-foundation.ts.
 
 // agents/skills/iswc-foundation/tools/probar-foundation.ts
 import { join as join3 } from "node:path";

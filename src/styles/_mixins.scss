@@ -162,18 +162,19 @@
 
 // Tag: `_bg` = `-pale` (pastel), `_text` = `-stronger` (tinta). Patron
 // comun a iswc-tag, iswc-toast-item, iswc-callout (con token names custom).
+// Tonos mezclados con el FONDO y el TEXTO del tema (10-dic-2026): pastel en claro y profundos en oscuro.
 @mixin tag-roles($family) {
-  --_bg: var(--iswc-color-#{$family}-pale);
-  --_border: var(--iswc-color-#{$family});
-  --_text: var(--iswc-color-#{$family}-stronger);
+  --_bg: color-mix(in srgb, var(--iswc-color-#{$family}) 16%, var(--iswc-bg, Canvas));
+  --_border: color-mix(in srgb, var(--iswc-color-#{$family}) 55%, var(--iswc-bg, Canvas));
+  --_text: color-mix(in srgb, var(--iswc-color-#{$family}) 72%, var(--iswc-text, CanvasText));
 }
 
 // Toast-item: `_bg` = `-paler` (mas suave que `-pale`), mismo `_text` que
 // tag. Usa tambien `--_accent` que delega a `--iswc-muted` o al color.
 @mixin toast-roles($family) {
-  --_bg: var(--iswc-color-#{$family}-paler);
-  --_border: var(--iswc-color-#{$family});
-  --_text: var(--iswc-color-#{$family}-stronger);
+  --_bg: color-mix(in srgb, var(--iswc-color-#{$family}) 12%, var(--iswc-bg-elev, var(--iswc-bg, Canvas)));
+  --_border: color-mix(in srgb, var(--iswc-color-#{$family}) 55%, var(--iswc-bg, Canvas));
+  --_text: color-mix(in srgb, var(--iswc-color-#{$family}) 72%, var(--iswc-text, CanvasText));
   --_accent: var(--iswc-color-#{$family});
 }
 
@@ -185,4 +186,55 @@
 @mixin switch-accent($family) {
   --iswc-switch-accent: var(--iswc-color-#{$family});
   --iswc-switch-thumb: var(--iswc-on-brand);
+}
+
+// ── Tono mezclado (10-dic-2026) ─────────────────────────────────────────────────────────────────────
+// Superficies que se adaptan al entorno: el fondo de la página con "un poquito" del color elegido, y los
+// estados (hover, seleccionado, activo) suben la mezcla. Las variantes soft usan transparencia en vez de
+// mezclar con el fondo, para dejar ver lo que hay detrás. Se importan en cualquier app o plugin:
+//   @use 'mixins' as *;
+//   .tarjeta { @include tono-superficie(var(--mi-color)); }
+//   .tarjeta:hover { @include tono-estado(hover); }
+
+/// Mezcla `$tono` con la superficie del entorno (`$base`, default el fondo del tema) al `$pct`.
+@function tono-mix($tono, $pct: 6%, $base: var(--iswc-bg, Canvas)) {
+  @return color-mix(in srgb, #{$tono} #{$pct}, #{$base});
+}
+
+/// Tono translúcido: `$tono` al `$pct` sobre transparente (para variantes soft y velos).
+@function tono-alfa($tono, $pct: 10%) {
+  @return color-mix(in srgb, #{$tono} #{$pct}, transparent);
+}
+
+/// Declara los tokens de una superficie teñida. Después se usan var(--_tono-bg) etc. o tono-estado().
+/// $suave: true → translúcida (soft); false → mezclada con el fondo (sólida).
+@mixin tono-superficie($tono, $suave: false, $base: var(--iswc-bg, Canvas)) {
+  --_tono: #{$tono};
+  @if $suave {
+    --_tono-bg: #{tono-alfa($tono, 8%)};
+    --_tono-bg-hover: #{tono-alfa($tono, 14%)};
+    --_tono-bg-sel: #{tono-alfa($tono, 22%)};
+  } @else {
+    --_tono-bg: #{tono-mix($tono, 6%, $base)};
+    --_tono-bg-hover: #{tono-mix($tono, 11%, $base)};
+    --_tono-bg-sel: #{tono-mix($tono, 18%, $base)};
+  }
+  --_tono-borde: #{tono-alfa($tono, 28%)};
+  --_tono-borde-fuerte: #{$tono};
+  background: var(--_tono-bg);
+  border-color: var(--_tono-borde);
+}
+
+/// Aplica un estado sobre una superficie declarada con tono-superficie(): hover | sel | activo.
+@mixin tono-estado($estado) {
+  @if $estado == hover {
+    background: var(--_tono-bg-hover);
+    border-color: color-mix(in srgb, var(--_tono) 50%, transparent);
+  } @else if $estado == sel {
+    background: var(--_tono-bg-sel);
+    border-color: var(--_tono-borde-fuerte);
+    box-shadow: 0 0 0 0.0625em var(--_tono-borde-fuerte);
+  } @else if $estado == activo {
+    background: var(--_tono-bg-sel);
+  }
 }

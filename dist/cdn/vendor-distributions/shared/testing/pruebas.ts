@@ -9,7 +9,7 @@
  *     { nombre: 'traza: filtra por nivel', categoria: 'what', correr({ eq }) { ... } },
  *   ], { antes: abrirNavegador, despues: cerrarNavegador });
  *
- * `correrCarpeta` recorre `tests/`, toma SOLO los `*.test.ts`, importa cada uno,
+ * `correrCarpeta` recorre `agents/tests/`, toma SOLO los `*.test.ts`, importa cada uno,
  * toma la lista que exporta por defecto y corre las pruebas UNA POR UNA, todas
  * con el mismo envoltorio: cooldown proporcional (`test-cooldown.ts`), timeout,
  * nivel `error`/`aviso` y reporte JSON homogeneo. El `nombre` es el id de la
@@ -333,7 +333,7 @@ export function lineaReporte(r: ReportePruebas): string {
   return MARCA + JSON.stringify(r);
 }
 
-/** Recorre una carpeta (`tests/`), toma los `*.test.ts` y los corre con `correrPruebas`. */
+/** Recorre una carpeta (`agents/tests/`), toma los `*.test.ts` y los corre con `correrPruebas`. */
 export function correrCarpeta(o: OpcionesCarpeta): Promise<ReportePruebas> {
   const { carpeta, excluir, ...resto } = o;
   return correrPruebas({ ...resto, archivos: archivosDePrueba(carpeta, excluir) });

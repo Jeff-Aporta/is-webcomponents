@@ -115,7 +115,7 @@ importa un plugin):
 **Excepción (decidida):** `overlays/pdf-viewer.*` se va ENTERO a `iswc-medios` (con `files/`, que usa): sus imports de
 `files/` no son frontera del núcleo y no se tocan. `media/icon` se queda en el núcleo: el ícono no se va.
 
-Verificación (la manda el guardián `tests/gobernanza/nucleo-fronteras.test.ts`, no a mano):
+Verificación (la manda el guardián `agents/tests/gobernanza/nucleo-fronteras.test.ts`, no a mano):
 
 - ningún archivo del núcleo importa `@jeff-aporta/iswc-base/components/{charts,data-viz,data,files,media}/` (salvo
   `media/icon` y lo que se va entero con su dominio);
@@ -125,7 +125,7 @@ Verificación (la manda el guardián `tests/gobernanza/nucleo-fronteras.test.ts`
 ### 2.1 El REGISTRO de plugins del kit (de aquí en adelante, quien cree un plugin lo registra)
 
 El loader resuelve un **tag de plugin** (`iswc-meta-list`, `iswc-chart`…) por el **registro del kit**: qué plugin trae
-cada tag, de qué repo y con qué SHA. El registro vive en `scripts/plugins.json` (la misma lista que vigila
+cada tag, de qué repo y con qué SHA. El registro vive en `agents/scripts/plugins.json` (la misma lista que vigila
 `deno task shas`) y el build publica su parte pública en `dist/cdn/plugins.json`; el loader lo pide **una vez por página**
 y solo cuando le piden un tag que no está en su catálogo.
 
@@ -155,7 +155,7 @@ plugin: { app: 'datos', repo: 'Jeff-Aporta/iswc-datos', titulo: 'Datos ISWC',
 
 - el **build** acepta esos tags (sin la lista, falla: un tag ajeno al prefijo no se publica a escondidas);
 - el **manifiesto** (`plugin.json`) los publica en `registra` y el validador del cargador externo los acepta;
-- el **registro del kit** (`scripts/plugins.json`) lista esos mismos tags: es lo que el enrutador usa para saber a qué
+- el **registro del kit** (`agents/scripts/plugins.json`) lista esos mismos tags: es lo que el enrutador usa para saber a qué
   plugin pedir un tag (`loadPlugin` exige que el plugin registre lo que declara).
 
 La lista `registra` del build y la lista `tags` del registro tienen que ser **las mismas**: si no, el enrutador pide un
@@ -213,7 +213,7 @@ Si el script falla: lee su salida exacta, corrige (NO edites el resultado a mano
 El script es idempotente: correrlo dos veces no rompe nada.
 
 **Lo que hay que ajustar en el NÚCLEO** (el script mueve los ficheros; esto lo toca el agente):
-1. `scripts/plugins.json`: la entrada del plugin con su SHA publicado y **su lista de `tags`** (lo hace el
+1. `agents/scripts/plugins.json`: la entrada del plugin con su SHA publicado y **su lista de `tags`** (lo hace el
    script con `--sha-plugin <sha40>`; el SHA es el del commit publicado del plugin, no uno local).
 2. `src/manifest.ts`: cada componente movido se marca como **«Plugin»** y **pierde** `script`/`style`/`page`
    (sus ficheros no están en el kit: el schema lo prohibe). Lo hace el script con `--sha-plugin`.
@@ -221,7 +221,7 @@ El script es idempotente: correrlo dos veces no rompe nada.
    (el kit ya no los publica).
 4. `agents/skills/iswc-base/SKILL.md` (bloque `<!-- catalogo:inicio -->`) y `agents/skills/iswc-base/catalog.md`: la fila de
    cada componente movido pasa a enlazar **su `.md` en el repo del plugin**
-   (`https://github.com/<repo>/blob/main/<ruta>.md`). El generador (`scripts/sondas/sync-skill-catalog.mjs`)
+   (`https://github.com/<repo>/blob/main/<ruta>.md`). El generador (`agents/scripts/sondas/sync-skill-catalog.mjs`)
    **conserva** esas filas (no puede saber el nombre del fichero dentro del plugin).
 5. `agents/specs/componentes.md`: la sección del dominio dice que ya no vive en el kit.
 6. **Los tests de los componentes movidos se BORRAN del kit** (prueban algo que ya no está) y la LIB siembra los
@@ -256,7 +256,7 @@ Lo que hace la herramienta con esas listas (arreglado el 2-dic-2026, fila 3):
 - un componente que se mueve y **importa a uno que se queda** pasa a pedirlo por el **alias del kit**
   (`@jeff-aporta/iswc-base/components/media/icon.js`): el núcleo no puede importar a un plugin, pero el plugin sí
   puede importar al núcleo;
-- el `README.md` del dominio **se regenera en el núcleo** (lo escribe el build, `scripts/readmes-componentes.mjs`):
+- el `README.md` del dominio **se regenera en el núcleo** (lo escribe el build, `agents/scripts/readmes-componentes.mjs`):
   el núcleo lo necesita si queda algún componente del dominio (los de un plugin no se listan ahí).
 
 **Lo que hay que mirar al final (todo esto lo vigila el verificador)**:
@@ -279,7 +279,7 @@ Anotar el SHA del commit (`git rev-parse HEAD`): es el pin.
 
 ### Paso 7 — iswc-base consume el plugin por el loader
 En `iswc-base` (lo hace `migrar-a-plugin` con `--sha-plugin <sha40>`, o a mano si el plugin ya estaba publicado):
-1. `scripts/plugins.json` (el REGISTRO del kit: el mismo donde está `iswc-diagrams`): la entrada del plugin con
+1. `agents/scripts/plugins.json` (el REGISTRO del kit: el mismo donde está `iswc-diagrams`): la entrada del plugin con
    `{ "app": "<app>", "repo": "Jeff-Aporta/<repo>", "sha": "<sha40>", "prefijo": "<prefijo>", "tags": [<los mismos que
    `registra` del build>] }`. **La lista `tags` es obligatoria**: es lo que el enrutador usa para saber a qué plugin
    pedir un tag, y `loadPlugin` falla si el plugin no registra lo que el registro declara.
