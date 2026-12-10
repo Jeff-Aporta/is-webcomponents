@@ -1,5 +1,5 @@
 {
-  "iswc": { "host": "https://jeff-aporta.github.io/is-webcomponents/", "typecheckBaseline": 67 },
+  "iswc": { "host": "https://jeff-aporta.github.io/is-webcomponents/", "typecheckBaseline": 0 },
   "nodeModulesDir": "auto",
   "compilerOptions": { "strict": true, "noImplicitOverride": true, "lib": ["dom", "dom.iterable", "esnext", "deno.ns"] },
   "unstable": ["sloppy-imports"],
@@ -42,6 +42,9 @@
     "dev:demos": "deno run -A --no-check scripts/serve-demos.mjs",
     "labs:render": "deno run -A --no-check --sloppy-imports scripts/render-labs.mjs",
     "typecheck": "deno run -A scripts/typecheck.mjs",
+    "lint": "deno lint --rules-tags= --rules-include=no-explicit-any,ban-ts-comment src tests scripts agents labs entregables",
+    "tipado": "deno run -A --no-check scripts/tipado.mjs",
+    "check": "deno task typecheck && deno task lint && deno task tipado",
     "test": "deno run -A --no-check tests/.audit/run.ts",
     "test:e2e": "deno run -A --no-check tests/.audit/e2e/run.ts",
     "test:demos": "deno run -A --no-check demos/diagramas/ER/_testing/run.mjs",

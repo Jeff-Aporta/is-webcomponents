@@ -49,8 +49,10 @@ const sinComentarios = (texto: string): string => texto
 const appTs = await readFile(join(root, 'src', 'app', 'app.ts'), 'utf8');
 const shell = `${html}\n${appTs}`;
 
-const failures = [];
-const check = (cond, msg) => { if (!cond) failures.push(msg); };
+const failures: string[] = [];
+const check = (cond: boolean, msg: string): void => {
+  if (!cond) failures.push(msg);
+};
 
 check(
   /\[data-theme=["']dark["']\]/.test(isBase) && /\[data-theme=["']dark["']\]/.test(palettes),
@@ -158,7 +160,9 @@ test('gobernanza/theme-contract', async () => {
     console.log('\nFAIL:');
     for (const f of failures.slice(0, 20)) console.log(`  - ${f}`);
     if (failures.length > 20) console.log(`  ... y ${failures.length - 20} mas`);
-    { const salida = 1; if (salida) throw new Error(`salida ${salida}`); return; }
+    const salida = 1;
+    if (salida) throw new Error(`salida ${salida}`);
+    return;
   }
   
   console.log(`theme-contract.test.ts: PASS — 2 temas, 27 paletas + panda, tokens --iswc-*, sin Web Awesome`);

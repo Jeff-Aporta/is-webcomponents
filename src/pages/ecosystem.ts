@@ -50,6 +50,17 @@ function setEditorValue(el: HTMLElement, value: string): void {
 }
 
 /**
+ * El loader del kit: lo deja en `globalThis` el shell de la galería (mismo patrón
+ * que `src/app/app.ts`). No se importa el bundle de `dist/` porque es un
+ * artefacto generado (minificado, sin tipos) y esta página vive dentro de la
+ * galería, donde el loader ya está cargado.
+ */
+function loaderGlobal(): LoaderModule | null {
+  const mod = (globalThis as Record<string, unknown>).iswcLoader;
+  return mod ? (mod as LoaderModule) : null;
+}
+
+/**
  * Playground: toggles por categoría/tag + botón "Aplicar" que invoca el loader.
  */
 async function mountPlayground(root: ParentNode, opts: AddEventListenerOptions | undefined): Promise<void> {
@@ -60,16 +71,12 @@ async function mountPlayground(root: ParentNode, opts: AddEventListenerOptions |
   const applyBtn = root.querySelector<HTMLElement>('#ecoApply');
   if (!catsEl || !tagsEl) return;
 
-  let catalog: LoaderCatalog = { categories: {}, tags: {} };
-  try {
-    // El bundle del loader se genera con `deno task build` (dist/cdn/core/loader.min.mjs).
-    // En dev / lint no existe: el catch muestra el mensaje y sale.
-    const mod = (await import('../../dist/cdn/core/loader.min.mjs')) as { iswcLoader: LoaderModule };
-    catalog = mod.iswcLoader.catalog;
-  } catch {
-    catsEl.innerHTML = '<p class="lede">Corré <code>deno task build</code> para generar <code>loader.min.mjs</code>.</p>';
+  const loader = loaderGlobal();
+  if (!loader) {
+    catsEl.innerHTML = '<p class="lede">Cargá el loader del kit (o corré <code>deno task build</code>) para ver el catálogo.</p>';
     return;
   }
+  let catalog: LoaderCatalog = loader.catalog;
 
   const quickTags = ['iswc-button', 'iswc-button-group', 'iswc-icon', 'iswc-input', 'iswc-card', 'iswc-toast', 'iswc-code'];
   const catNames = Object.keys(catalog.categories).sort();
@@ -120,9 +127,9 @@ async function mountPlayground(root: ParentNode, opts: AddEventListenerOptions |
       return;
     }
     try {
-      // @ts-expect-error — generado en build, no presente en strict-audit.
-      const mod = (await import('../../dist/cdn/core/loader.min.mjs')) as { iswcLoader: LoaderModule };
-      await mod.iswcLoader.load(...ids);
+      const mod = loaderGlobal();
+      if (!mod) throw new Error('el loader del kit no está cargado');
+      await mod.load(...ids);
       if (liveEl) {
         liveEl.replaceChildren();
         if (ids.some((id) => id === 'iswc-button' || id === 'actions' || catalog.tags[id]?.file === 'button')) {

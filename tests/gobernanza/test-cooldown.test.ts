@@ -120,7 +120,8 @@ denoTest('test-cooldown: Q1-Q3 cola estándar: 3 a la vez por defecto, orden de 
   assertEquals(res, [0, 1, 2, 3, 4, 5, 6], 'Q2 orden de entrada');
 
   pico = 0;
-  await runQueue(items, async () => { pico = Math.max(pico, ++activos); await new Promise((r) => setTimeout(r, 5)); activos--; }, { concurrency: 1 });
+  await runQueue(items, async () => { pico = Math.max(pico, ++activos);
+await new Promise((r) => setTimeout(r, 5)); activos--; }, { concurrency: 1 });
   assertEquals(pico, 1, 'Q1 concurrency 1 es serial');
 
   assertEquals(testConcurrency('5'), 5);

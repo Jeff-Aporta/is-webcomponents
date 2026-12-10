@@ -105,7 +105,10 @@ export async function juzgarConLlm(o: OpcionesJuez, instrucciones: string, texto
     const p = ZProveedorLlm.safeParse(c);
     if (!p.success) continue;
     const est = estadoLlave(c, o.now?.() ?? Date.now());
-    if (!est.disponible) { causas.push(est.motivo); continue; }
+    if (!est.disponible) {
+      causas.push(est.motivo);
+      continue;
+    }
     try {
       const res = await f(`${p.data.baseUrl}/chat/completions`, {
         method: 'POST',
@@ -123,7 +126,10 @@ export async function juzgarConLlm(o: OpcionesJuez, instrucciones: string, texto
       });
       const cuerpo: unknown = await res.json().catch(() => ({}));
       const def = definitivo(res.status, cuerpo);
-      if (def) { causas.push(marcarCooldown(o.rutaLlaves, p.data.nombre, def, { now: o.now?.() })); continue; }
+      if (def) {
+        causas.push(marcarCooldown(o.rutaLlaves, p.data.nombre, def, { now: o.now?.() }));
+        continue;
+      }
       const choices = esObjeto(cuerpo) && Array.isArray(cuerpo.choices) ? cuerpo.choices : [];
       const msg = esObjeto(choices[0]) && esObjeto(choices[0].message) ? choices[0].message.content : '';
       const contenido = typeof msg === 'string' ? msg.replace(/<think>[\s\S]*?<\/think>/g, '') : '';
@@ -144,7 +150,10 @@ export async function juzgarConLlm(o: OpcionesJuez, instrucciones: string, texto
  * motivo y sigue (la prueba queda con sus aserciones deterministas). Devuelve si la capa corrió.
  */
 export function capaOpcional<T>(t: ContextoCapa, nombre: string, v: VeredictoJuez<T>, aplicar: (r: T) => void): boolean {
-  if ('respuestas' in v) { aplicar(v.respuestas); return true; }
+  if ('respuestas' in v) {
+    aplicar(v.respuestas);
+    return true;
+  }
   const msg = `[capa ${nombre}] saltada: ${'motivo' in v ? v.motivo : 'sin motivo'}`;
   if (t.aviso) t.aviso(msg);
   else console.warn(msg);

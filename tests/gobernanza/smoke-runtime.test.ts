@@ -43,10 +43,16 @@ for (const tag of tags) {
     await Promise.race([L.ensure(tag), plazo(15000)]);
   } catch (e) {
     fila.ok = false; fila.notas.push('carga: ' + (e && e.message || e));
-    filas.push(fila); continue;
+    filas.push(fila);
+continue;
   }
   const C = customElements.get(tag);
-  if (!C) { fila.ok = false; fila.notas.push('no registrado'); filas.push(fila); continue; }
+  if (!C) {
+    fila.ok = false;
+    fila.notas.push('no registrado');
+    filas.push(fila);
+    continue;
+  }
   try {
     const el = document.createElement(tag);
     host.appendChild(el);

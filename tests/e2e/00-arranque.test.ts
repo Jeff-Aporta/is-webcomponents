@@ -7,6 +7,7 @@ import type { Page } from '@browserbasehq/stagehand';
 import { arrancar, abrirGaleria, clicTagNav, esperarMs, esperarTexto, esperarContenido, arbolTexto, evidencia, problemasDeConsola, crearTestE2E } from '../.audit/e2e/harness.ts';
 import { faltanRequisitos } from '../.audit/e2e/env.ts';
 import type { CtxE2E } from '../.audit/e2e/schemas/tipos.schemas.ts';
+import type { EstadoDocs, EstadoHome, EstadoNav } from './schemas/e2e.schemas.ts';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
 
 const { test, lista, before, after } = coleccionPruebas({ categoria: 'what' });
@@ -28,9 +29,7 @@ function pagina(): Page {
   assert.ok(ctx, 'contexto no disponible');
   return ctx.page;
 }
-type EstadoHome = { categorias: string[]; items: number; kitShell: string; hostTexto: number; };
-type EstadoDocs = { current: string; isCodeDefined: boolean; isCodeEnHost: boolean; demos: number; texto: number; };
-type EstadoNav = { current: string; texto: number; svg: number; };
+// Los estados que devuelve cada `evaluate` viven en `schemas/e2e.schemas.ts`.
 testE2E('la galeria sin estado monta el catalogo (categorias) y el home', { timeout: 150000 }, async (t) => {
   if (!DISPONIBLE) return t.skip('faltan variables E2E (MINIMAX_API_KEY)');
   const page = pagina();

@@ -33,6 +33,8 @@
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import ts from 'typescript';
+import { tieneErroresDeSintaxis } from './ast-comunes.ts';
+import type { Edicion } from './ast-comunes.schemas.js';
 
 /** Búsquedas en el shadow propio: nulas en la firma, nunca en la práctica. */
 const BUSQUEDAS = new Set(['querySelector', 'getElementById', 'getElementsByTagName']);
@@ -46,8 +48,6 @@ const BUSQUEDAS = new Set(['querySelector', 'getElementById', 'getElementsByTagN
  * propaga en cascada hasta que deja de haber campos nuevos.
  */
 const RECEPTOR_PROPIO = /^(?:shadow|root|sr|this\.shadowRoot|this\.#root|this\.#shadow)$/;
-
-type Edicion = { pos: number; fin: number; texto: string };
 
 /** El tipo que la búsqueda promete, ya sin `| null`. */
 function tipoDe(call: ts.CallExpression, nombreMetodo: string): string {
@@ -187,7 +187,7 @@ for (const p of lista) {
   const despues = procesar(p, antes);
   if (despues === antes) continue;
   const sf = ts.createSourceFile(p, despues, ts.ScriptTarget.ESNext, true, ts.ScriptKind.TS);
-  if ((sf as unknown as { parseDiagnostics: unknown[] }).parseDiagnostics?.length) {
+  if (tieneErroresDeSintaxis(sf)) {
     console.error(`  ! ${p}: la reescritura rompería la sintaxis, se deja intacto`);
     continue;
   }

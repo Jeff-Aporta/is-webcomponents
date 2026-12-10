@@ -81,8 +81,8 @@ export type PreviewDefinitionShallow = z.infer<typeof PreviewDefinitionShallowSc
 
 
 const PreviewMountCtxShallowSchema = z.object({
-  main: z.union([z.unknown() /* TODO: ref HTMLElement */, z.null()]).optional(),
-  root: z.union([z.unknown() /* TODO: ref HTMLElement */, z.null()]).optional(),
+  main: z.custom<HTMLElement>().nullable().optional(),
+  root: z.custom<HTMLElement>().nullable().optional(),
 });
 export type PreviewMountCtxShallow = z.infer<typeof PreviewMountCtxShallowSchema>;
 

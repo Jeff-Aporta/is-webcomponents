@@ -44,7 +44,10 @@ denoTest('skills-online: O1 cada bundle online existe, es autocontenido y no se 
   const malos: string[] = [];
   for (const [desde, hacia] of entradas) {
     const bundle = join('dist/cdn', hacia);
-    if (!existsSync(bundle)) { malos.push(`${hacia}: falta en dist (deno task build:online)`); continue; }
+    if (!existsSync(bundle)) {
+      malos.push(`${hacia}: falta en dist (deno task build:online)`);
+      continue;
+    }
     if (KIT_ONLY.has(desde)) continue;
     const t = readFileSync(bundle, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     for (const m of t.matchAll(/\bfrom\s*["']([^"']+)["']|\bimport\s*\(\s*["']([^"']+)["']\s*\)/g)) {
@@ -63,7 +66,10 @@ denoTest('skills-online: O2 cada script de tools/ y cada CLI online está docume
   for (const [desde, hacia] of entradas) {
     const url = `${RAW}/main/dist/cdn/${hacia}`;
     const donde = mds.filter((m) => m.t.includes(url));
-    if (!donde.length) { malos.push(`${desde}: ninguna skill cita ${url}`); continue; }
+    if (!donde.length) {
+      malos.push(`${desde}: ninguna skill cita ${url}`);
+      continue;
+    }
     if (!donde.some((m) => m.t.includes(RELOAD))) malos.push(`${desde}: la skill que lo cita no muestra la forma canónica con ${RELOAD}`);
   }
   assertEquals(malos, [], malos.join('\n'));

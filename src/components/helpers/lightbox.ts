@@ -331,11 +331,20 @@ class IswcLightbox extends withStyleAttrs(IswcElement) {
     if (!btn) return;
     const act = btn.dataset.act;
     switch (act) {
-      case 'zoom-in': this.zoomIn(); break;
-      case 'zoom-out': this.zoomOut(); break;
-      case 'zoom-reset': this.resetView(); break;
-      case 'share': break; // iswc-share-button maneja el click
-      case 'close': this.open = false; break;
+      case 'zoom-in':
+        this.zoomIn();
+        break;
+      case 'zoom-out':
+        this.zoomOut();
+        break;
+      case 'zoom-reset':
+        this.resetView();
+        break;
+      case 'share':
+        break; // iswc-share-button maneja el click
+      case 'close':
+        this.open = false;
+        break;
       default: break;
     }
   };

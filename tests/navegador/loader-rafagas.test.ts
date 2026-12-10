@@ -56,15 +56,18 @@ async function medir(browser: Browser, base: string, precargaHtml = false): Prom
     w.__caches = 0;
     try {
       const abrir = indexedDB.open.bind(indexedDB);
-      indexedDB.open = ((...a: Parameters<IDBFactory['open']>) => { w.__idb++; return abrir(...a); }) as IDBFactory['open'];
+      indexedDB.open = ((...a: Parameters<IDBFactory['open']>) => { w.__idb++;
+return abrir(...a); }) as IDBFactory['open'];
     } catch { /* sin IndexedDB */ }
     try {
       const abrir = caches.open.bind(caches);
-      caches.open = ((...a: Parameters<CacheStorage['open']>) => { w.__caches++; return abrir(...a); }) as CacheStorage['open'];
+      caches.open = ((...a: Parameters<CacheStorage['open']>) => { w.__caches++;
+return abrir(...a); }) as CacheStorage['open'];
     } catch { /* sin Cache Storage */ }
   });
   let github = 0;
-  await ctx.route('https://api.github.com/**', (r) => { github++; return r.abort(); });
+  await ctx.route('https://api.github.com/**', (r) => { github++;
+return r.abort(); });
   await ctx.route(`${base}**`, async (r) => {
     const ruta = r.request().url().slice(base.length).split(/[?#]/)[0]!;
     const archivo = join(DIST, ...ruta.split('/'));

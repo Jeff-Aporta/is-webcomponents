@@ -36,7 +36,10 @@ export async function lanzarChromium(opciones: LaunchOptions = {}): Promise<Brow
   let ultimo: unknown;
   for (const channel of CANALES_CHROMIUM) {
     try {
-      return await chromium.launch({ headless: true, ...opciones, channel });
+      // El `await` va en la asignación (no en el `return`): así el `catch` de
+      // abajo captura el rechazo de cada canal.
+      const navegador = await chromium.launch({ headless: true, ...opciones, channel });
+      return navegador;
     } catch (e) {
       ultimo = e;
     }

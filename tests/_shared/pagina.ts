@@ -13,11 +13,8 @@ import { cerrarChromium, lanzarChromium } from './navegador.ts';
 
 const RAIZ = join(import.meta.dirname ?? '.', '..', '..');
 
-/** Resultado de un caso: `true` si pasó, o el motivo del fallo. */
-type ResultadoCaso = true | string;
-
 /** Empaqueta `entrada` (relativa a la raíz del kit) y corre sus casos en Edge headless. */
-export async function correrCasos(entrada: string, html = '<!doctype html><html lang="es"><body></body></html>'): Promise<Record<string, ResultadoCaso>> {
+export async function correrCasos(entrada: string, html = '<!doctype html><html lang="es"><body></body></html>'): Promise<Record<string, true | string>> {
   const salida = await esbuild.build({
     entryPoints: [join(RAIZ, entrada)],
     bundle: true,
@@ -40,7 +37,7 @@ export async function correrCasos(entrada: string, html = '<!doctype html><html 
     await pagina.addScriptTag({ content: codigo, type: 'module' });
     await pagina.waitForFunction(() => (globalThis as { __casos?: unknown }).__casos, null, { timeout: 30_000 });
     const res = await pagina.evaluate(async () => {
-      const casos = (globalThis as unknown as { __casos: Record<string, () => Promise<true | string>> }).__casos;
+      const casos = (globalThis as { __casos?: Record<string, () => Promise<true | string>> }).__casos ?? {};
       const out: Record<string, true | string> = {};
       for (const [nombre, caso] of Object.entries(casos)) {
         try {

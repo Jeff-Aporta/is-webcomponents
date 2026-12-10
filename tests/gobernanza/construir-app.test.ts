@@ -172,9 +172,11 @@ test('gobernanza/construir-app: A1–A5 conversor sobre una app de fixture', asy
   const registrados: Record<string, { href: string }> = {};
   const cargados: string[] = [];
   const api: PluginLoaderApi = {
-    registerApp(map) { Object.assign(registrados, map); return api; },
+    registerApp(map) { Object.assign(registrados, map);
+return api; },
     getAppComponents: () => registrados,
-    load(...ids: string[]) { cargados.push(...ids); return Promise.resolve({}); },
+    load(...ids: string[]) { cargados.push(...ids);
+return Promise.resolve({}); },
   };
   const plugins: PluginInfo[] = [];
   const importados: string[] = [];

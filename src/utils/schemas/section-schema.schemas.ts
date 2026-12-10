@@ -7,7 +7,23 @@
  */
 import { z } from "zod";
 
-const SectionIdSchema = z.unknown() /* TODO: cannot convert */;
+/** Las 9 secciones estándar, en el orden estricto del estándar del usuario. */
+export const SECTION_IDS = [
+  "anatomia",
+  "atributos",
+  "props",
+  "states",
+  "eventos",
+  "slots",
+  "parts",
+  "apiJs",
+  "ejemplos",
+] as const;
+
+/** Tipo string-literal de los IDs de sección. */
+export type SectionId = (typeof SECTION_IDS)[number];
+
+const SectionIdSchema = z.enum(SECTION_IDS);
 
 const FichaWarningSchema = z.object({
   level: z.literal("warn"),
@@ -22,6 +38,15 @@ const FichaInspectionSchema = z.object({
 });
 export type FichaInspection = z.infer<typeof FichaInspectionSchema>;
 
-const FichaSchema = z.unknown() /* TODO: cannot convert */;
+/**
+ * Ficha ya parseada: las secciones presentes (las 9, cada una opcional) y la
+ * lista de secciones excluidas. El detalle de cada sección lo valida el
+ * `FichaSchema` de la lógica (`src/utils/section-schema.ts`); aquí solo está
+ * la FORMA que consume `inspectFicha(...)`.
+ */
+const FichaSchema = z.object({
+  sections: z.record(z.string(), z.unknown()),
+  exclude: z.array(SectionIdSchema),
+});
 export type Ficha = z.infer<typeof FichaSchema>;
 

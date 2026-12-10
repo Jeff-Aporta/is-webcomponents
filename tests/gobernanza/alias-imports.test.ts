@@ -35,7 +35,10 @@ const barras = (ruta: string) => ruta.replaceAll('\\', '/');
 function archivos(dir: string, re: RegExp, out: string[] = []): string[] {
   for (const n of readdirSync(dir)) {
     const p = join(dir, n);
-    if (statSync(p).isDirectory()) { if (!SALTAR.has(n) && !n.startsWith('.tmp')) archivos(p, re, out); continue; }
+    if (statSync(p).isDirectory()) {
+      if (!SALTAR.has(n) && !n.startsWith('.tmp')) archivos(p, re, out);
+      continue;
+    }
     if (re.test(n)) out.push(p);
   }
   return out;

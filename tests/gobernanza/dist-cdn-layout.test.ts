@@ -62,7 +62,9 @@ test('gobernanza/dist-cdn-layout', async () => {
   if (failures.length) {
     console.error(`dist-cdn-layout.test.ts: FAIL — ${failures.length}\n`);
     for (const f of failures) console.error(`  - ${f}`);
-    { const salida = 1; if (salida) throw new Error(`salida ${salida}`); return; }
+    const salida = 1;
+    if (salida) throw new Error(`salida ${salida}`);
+    return;
   }
   
   console.log('dist-cdn-layout.test.ts: PASS — dist/ solo cdn/ + assets/ + salidas de bundle (+ .gitignore)');

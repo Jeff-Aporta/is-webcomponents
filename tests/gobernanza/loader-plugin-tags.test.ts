@@ -43,9 +43,11 @@ function simularLoader(): PluginLoaderApi & { registrado: Record<string, { href:
   const cargados: string[] = [];
   return {
     registrado, cargados,
-    registerApp(map) { Object.assign(registrado, map); return this; },
+    registerApp(map) { Object.assign(registrado, map);
+return this; },
     getAppComponents: () => registrado,
-    load(...ids: string[]) { cargados.push(...ids); return Promise.resolve({}); },
+    load(...ids: string[]) { cargados.push(...ids);
+return Promise.resolve({}); },
   };
 }
 

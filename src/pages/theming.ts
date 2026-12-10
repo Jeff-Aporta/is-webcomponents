@@ -16,6 +16,7 @@ import type {
 } from '@jeff-aporta/iswc-base/previews/_kit/schemas/preview.schemas.ts';
 import { BRAND_DERIVE, applyBrandVars, seedCss } from '@jeff-aporta/iswc-base/styles/palette-build.js';
 import type { Rgb, Oklab, Seed, OklchTriplet, PersistedData, TokenMap, BuildTokensResult, ColorPicker, TextEditor, CheckboxEl } from "./schemas/theming.schemas.js";
+import { esSeedKey } from "./schemas/theming.schemas.js";
 
 /** Tripleta RGB lineal (0..1). */
 /** Tripleta OKLab (L, a, b). */
@@ -67,7 +68,9 @@ export async function mount(ctx: PreviewMountContext, preview: IswcComponentPrev
   const unlin = (c: number): number => (c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055);
 
   function rgbToOklab([r0, g0, b0]: Rgb): Oklab {
-    const r = lin(r0); const g = lin(g0); const b = lin(b0);
+    const r = lin(r0);
+const g = lin(g0);
+const b = lin(b0);
     const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
     const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
     const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
@@ -82,7 +85,9 @@ export async function mount(ctx: PreviewMountContext, preview: IswcComponentPrev
     const l_ = L + 0.3963377774 * a + 0.2158037573 * bb;
     const m_ = L - 0.1055613458 * a - 0.0638541728 * bb;
     const s_ = L - 0.0894841775 * a - 1.2914855480 * bb;
-    const l = l_ ** 3; const m = m_ ** 3; const s = s_ ** 3;
+    const l = l_ ** 3;
+const m = m_ ** 3;
+const s = s_ ** 3;
     return [
       unlin(+4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
       unlin(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
@@ -261,10 +266,9 @@ ${block(`.theme-light[data-palette="${safe}"]`, t.light)}
     const s: Seed = { ...DEFAULTS };
     for (const p of pickers) {
       const key = p.dataset.seed;
-      if (!key) continue;
-      const fallback = DEFAULTS[key as keyof Seed];
-      const v = p.value || fallback;
-      (s as unknown as Record<string, string>)[key] = v;
+      if (!key || !esSeedKey(key)) continue;
+      const v = p.value || DEFAULTS[key];
+      s[key] = v;
     }
     return s;
   };
@@ -289,11 +293,11 @@ ${block(`.theme-light[data-palette="${safe}"]`, t.light)}
   const applyPersistedToInputs = (data: PersistedData | null): void => {
     if (!data) return;
     if (nameInput && data.name) nameInput.value = data.name;
-    const seeds = data.seeds ?? {};
+    const seeds = data.seeds ?? DEFAULTS;
     for (const p of pickers) {
       const key = p.dataset.seed;
-      if (!key) continue;
-      const v = (seeds as unknown as Record<string, string | undefined>)[key];
+      if (!key || !esSeedKey(key)) continue;
+      const v = seeds[key];
       if (v) p.value = v;
     }
   };
@@ -435,8 +439,8 @@ ${block(`.theme-light[data-palette="${safe}"]`, t.light)}
     removeIswc(LS_KEY);
     for (const p of pickers) {
       const key = p.dataset.seed;
-      if (!key) continue;
-      p.value = DEFAULTS[key as keyof Seed];
+      if (!key || !esSeedKey(key)) continue;
+      p.value = DEFAULTS[key];
     }
     if (nameInput) nameInput.value = DEFAULT_NAME;
     if (applyRoot) applyRoot.checked = false;

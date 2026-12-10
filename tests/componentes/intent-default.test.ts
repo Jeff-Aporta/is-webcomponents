@@ -17,9 +17,9 @@ test('componentes/intent-default', async () => {
     normalizeIntent,
   } = await import(modUrl);
   
-  const failures = [];
+  const failures: string[] = [];
   let checks = 0;
-  function eq(a, e, msg) {
+  function eq(a: unknown, e: unknown, msg: string): void {
     checks++;
     if (JSON.stringify(a) !== JSON.stringify(e)) failures.push(`${msg}: got ${JSON.stringify(a)} expected ${JSON.stringify(e)}`);
   }
@@ -31,10 +31,10 @@ test('componentes/intent-default', async () => {
   eq(normalizeIntent('nope'), 'brand', 'normalize fallback');
   
   class FakeEl {
-    attrs = new Map();
-    hasAttribute(n) { return this.attrs.has(n); }
-    getAttribute(n) { return this.attrs.has(n) ? this.attrs.get(n) : null; }
-    setAttribute(n, v) { this.attrs.set(n, String(v)); }
+    attrs = new Map<string, string>();
+    hasAttribute(n: string): boolean { return this.attrs.has(n); }
+    getAttribute(n: string): string | null { return this.attrs.has(n) ? this.attrs.get(n) ?? null : null; }
+    setAttribute(n: string, v: unknown): void { this.attrs.set(n, String(v)); }
   }
   
   const a = new FakeEl();
@@ -47,7 +47,9 @@ test('componentes/intent-default', async () => {
   
   if (failures.length) {
     console.error('FAIL', failures);
-    { const salida = 1; if (salida) throw new Error(`salida ${salida}`); return; }
+    const salida = 1;
+    if (salida) throw new Error(`salida ${salida}`);
+    return;
   }
   console.log(`OK intent-default ${checks} checks`);
 });

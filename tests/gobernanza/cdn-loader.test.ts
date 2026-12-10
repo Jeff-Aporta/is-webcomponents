@@ -72,7 +72,8 @@ test('dist/cdn/core/loader.min.mjs y loader.md existen; banner con docs', () => 
   // avanza. Contrato: es un commit real del historial de HEAD (no un SHA inventado ni de otra rama).
   const shas = [...code.matchAll(/[0-9a-f]{40}/g)].map((m) => m[0]);
   const delHistorial = shas.filter((s) => {
-    try { execSync(`git merge-base --is-ancestor ${s} HEAD`, { cwd: root, stdio: 'ignore' }); return true; } catch { return false; }
+    try { execSync(`git merge-base --is-ancestor ${s} HEAD`, { cwd: root, stdio: 'ignore' });
+return true; } catch { return false; }
   });
   assert.ok(delHistorial.length > 0, `shaDefault del bundle es un commit del historial de HEAD (SHAs en el bundle: ${shas.join(', ') || 'ninguno'})`);
   assert.match(code, /\{\{cdnUrl\}\}@\{\{sha\}\}\/dist\/cdn/);
@@ -193,7 +194,8 @@ test('F4 inferencia por extensión: .js → <script> clásico, .mjs → import()
   const creados: Nodo[] = [];
   const crear = (tag: string): Nodo => ({ tagName: tag.toUpperCase(), dataset: {}, setAttribute() {}, remove() {} });
   g.document = {
-    head: { appendChild(n: Nodo) { creados.push(n); setTimeout(() => n.onload?.(), 0); return n; } },
+    head: { appendChild(n: Nodo) { creados.push(n); setTimeout(() => n.onload?.(), 0);
+return n; } },
     createElement: crear,
     querySelectorAll: () => [],
     querySelector: () => null,

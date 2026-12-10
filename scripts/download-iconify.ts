@@ -23,6 +23,14 @@ import fs from 'node:fs';
 import https from 'node:https';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import type {
+  ArgsIconify,
+  EstadoIcono,
+  OpcionesDescarga,
+  OpcionesIconify,
+  ResultadoDescarga,
+  ResultadoIcono,
+} from './download-iconify.schemas.js';
 
 const rgxIsIconTag = /<iswc-icon\s+([^>]+)\/?>/gi;
 const rgxStringIcon = /(['"])([a-z0-9-]+:[a-z0-9-]+)\1/g;
@@ -46,17 +54,17 @@ const OWN_CDN_BASES = [
 ];
 
 const log = {
-  dim: (m) => `\x1b[2m${m}\x1b[0m`,
-  cyan: (m) => `\x1b[36m${m}\x1b[0m`,
-  white: (m) => `\x1b[37m${m}\x1b[0m`,
-  green: (m) => `\x1b[32m${m}\x1b[0m`,
-  yellow: (m) => `\x1b[33m${m}\x1b[0m`,
-  red: (m) => `\x1b[31m${m}\x1b[0m`,
-  blueBright: (m) => `\x1b[1m\x1b[34m${m}\x1b[0m`,
-  greenBright: (m) => `\x1b[1m\x1b[32m${m}\x1b[0m`,
+  dim: (m: string): string => `\x1b[2m${m}\x1b[0m`,
+  cyan: (m: string): string => `\x1b[36m${m}\x1b[0m`,
+  white: (m: string): string => `\x1b[37m${m}\x1b[0m`,
+  green: (m: string): string => `\x1b[32m${m}\x1b[0m`,
+  yellow: (m: string): string => `\x1b[33m${m}\x1b[0m`,
+  red: (m: string): string => `\x1b[31m${m}\x1b[0m`,
+  blueBright: (m: string): string => `\x1b[1m\x1b[34m${m}\x1b[0m`,
+  greenBright: (m: string): string => `\x1b[1m\x1b[32m${m}\x1b[0m`,
 };
 
-function getAttrValue(tagContent, attrName) {
+function getAttrValue(tagContent: string, attrName: string): string | null {
   const rgxDoubleQuoted = new RegExp(`${attrName}="([^"]*)"`);
   const rgxSingleQuoted = new RegExp(`${attrName}='([^']*)'`);
   const rgxBraced = new RegExp(`${attrName}=\\{([^}]*)\\}`);
@@ -66,14 +74,14 @@ function getAttrValue(tagContent, attrName) {
     ?? null;
 }
 
-function getCandidates(value) {
+function getCandidates(value: string): string[] {
   if (!value) return [];
   if (!/[${}?|]/.test(value)) return [value.trim()];
   const matches = value.match(/['"]([^'"]+)['"]/g) || [];
-  return [...new Set(matches.map((m) => m.replace(/['"]/g, '').trim()))];
+  return [...new Set(matches.map((m: string) => m.replace(/['"]/g, '').trim()))];
 }
 
-function isValidIcon(v) {
+function isValidIcon(v: string): boolean {
   if (!v || /[\s()]/.test(v)) return false;
   const parts = v.split(':');
   const col = parts[0];
@@ -85,20 +93,24 @@ function isValidIcon(v) {
   return true;
 }
 
-function httpsGetBuffer(url) {
-  return new Promise((resolve) => {
+function httpsGetBuffer(url: string): Promise<Buffer | null> {
+  return new Promise<Buffer | null>((resolve) => {
     https
       .get(url, (res) => {
         if (res.statusCode !== 200) {
           res.resume();
-          return resolve(null);
+          resolve(null);
+          return;
         }
-        const chunks = [];
-        res.on('data', (c) => chunks.push(c));
+        const chunks: Buffer[] = [];
+        res.on('data', (c: Buffer) => chunks.push(c));
         res.on('end', () => {
           const buf = Buffer.concat(chunks);
           const text = buf.toString('utf8');
-          if (!text.includes('<svg')) return resolve(null);
+          if (!text.includes('<svg')) {
+            resolve(null);
+            return;
+          }
           resolve(buf);
         });
       })
@@ -106,13 +118,18 @@ function httpsGetBuffer(url) {
   });
 }
 
-function ownCdnUrls(collection, name) {
+function ownCdnUrls(collection: string, name: string): string[] {
   const rel = `${collection}/${name}.svg`;
-  return OWN_CDN_BASES.map((base) => base + rel);
+  return OWN_CDN_BASES.map((base: string) => base + rel);
 }
 
 /** Una petición: existe / descargado (cdn|iconify) / error. */
-async function downloadSVGOnce(icon, outputDir, verbose, logError) {
+async function downloadSVGOnce(
+  icon: string,
+  outputDir: string,
+  verbose: boolean,
+  logError: boolean,
+): Promise<ResultadoDescarga> {
   const parts = icon.split(':');
   if (parts.length !== 2) return { ok: true, skipped: true };
 
@@ -126,8 +143,8 @@ async function downloadSVGOnce(icon, outputDir, verbose, logError) {
     return { ok: true, skipped: false, existed: true };
   }
 
-  let body = null;
-  let source = null;
+  let body: Buffer | null = null;
+  let source: string | null = null;
 
   for (const url of ownCdnUrls(collection, name)) {
     body = await httpsGetBuffer(url);
@@ -154,22 +171,31 @@ async function downloadSVGOnce(icon, outputDir, verbose, logError) {
       const tag = source === 'cdn' ? '[CDN]' : '[ICONIFY]';
       console.log(`    ${log.green(tag)} ${icon}`);
     }
-    return { ok: true, skipped: false, existed: false, source };
+    return { ok: true, skipped: false, existed: false, source: source ?? undefined };
   } catch (err) {
     if (logError) {
       const msg = err instanceof Error ? err.message : String(err);
       console.error(`    ${log.red('[ERROR ESCRITURA]')} ${icon}: ${msg}`);
     }
-    try { fs.unlinkSync(filePath); } catch { /* empty */ }
+    try {
+      fs.unlinkSync(filePath);
+    } catch { /* empty */ }
     return { ok: false };
   }
 }
 
-async function downloadSVG(icon, outputDir, opts, cache, loggedErrors) {
+async function downloadSVG(
+  icon: string,
+  outputDir: string,
+  opts: OpcionesDescarga | undefined,
+  cache: Map<string, Promise<EstadoIcono>>,
+  loggedErrors: Set<string>,
+): Promise<EstadoIcono> {
   const options = opts || {};
   const verbose = options.verbose !== false;
-  if (cache.has(icon)) return cache.get(icon);
-  const task = (async () => {
+  const pendiente = cache.get(icon);
+  if (pendiente) return pendiente;
+  const task = (async (): Promise<EstadoIcono> => {
     const logError = !loggedErrors.has(icon);
     loggedErrors.add(icon);
     const r = await downloadSVGOnce(icon, outputDir, verbose, logError);
@@ -183,35 +209,35 @@ async function downloadSVG(icon, outputDir, opts, cache, loggedErrors) {
   return task;
 }
 
-function normalizeSkipDirNames(raw) {
+function normalizeSkipDirNames(raw: string | string[] | null | undefined): string[] {
   if (!raw) return [];
   if (Array.isArray(raw)) return raw;
   if (typeof raw === 'string' && raw.trim()) return [raw.trim()];
   return [];
 }
 
-function mergeStatuses(statuses) {
+function mergeStatuses(statuses: string[]): EstadoIcono {
   if (statuses.includes('failed')) return 'failed';
   if (statuses.includes('downloaded')) return 'downloaded';
   return 'existed';
 }
 
-function extractIconsFromFileContent(content) {
-  const icons = [];
-  let m;
+function extractIconsFromFileContent(content: string): string[] {
+  const icons: string[] = [];
+  let m: RegExpExecArray | null;
   const re = new RegExp(rgxIsIconTag.source, rgxIsIconTag.flags);
   while ((m = re.exec(content)) !== null) {
     const raw = getAttrValue(m[1], 'icon') ?? getAttrValue(m[1], 'name');
     if (!raw) continue;
     const fixedCollectionMatch = raw.match(/^([a-z0-9-]+):/);
     const fixedCollection = fixedCollectionMatch ? fixedCollectionMatch[1] : null;
-    const candidates = getCandidates(raw).filter(isValidIcon);
+    const candidates = getCandidates(raw).filter((c: string) => isValidIcon(c));
     for (const name of candidates) {
       const full = !name.includes(':') && fixedCollection ? `${fixedCollection}:${name}` : name;
       if (full.includes(':')) icons.push(full);
     }
   }
-  let sm;
+  let sm: RegExpExecArray | null;
   const sre = new RegExp(rgxStringIcon.source, rgxStringIcon.flags);
   while ((sm = sre.exec(content)) !== null) {
     if (isValidIcon(sm[2])) icons.push(sm[2]);
@@ -220,15 +246,15 @@ function extractIconsFromFileContent(content) {
 }
 
 /**
- * @param {{
- *   projectRoot: string,
- *   outputDir: string,
- *   scanDirs?: string[],
- *   skipDirNames?: string|string[],
- *   verbose?: boolean,
- * }} options
+ * Descarga los iconos Iconify que usa el proyecto y devuelve el resumen por estado.
+ *
+ * @param options Contrato `OpcionesIconify` (ver `download-iconify.schemas.ts`).
  */
-export async function downloadIconifyIcons(options) {
+export async function downloadIconifyIcons(options: OpcionesIconify): Promise<{
+  existed: string[];
+  downloaded: string[];
+  failed: string[];
+}> {
   if (options == null) {
     throw new Error('downloadIconifyIcons: se requiere un objeto `options`.');
   }
@@ -251,7 +277,7 @@ export async function downloadIconifyIcons(options) {
     skip.add(d);
   }
 
-  let scanRoots = (options.scanDirs || [projectRoot]).map((d) => path.resolve(d));
+  let scanRoots = (options.scanDirs || [projectRoot]).map((d: string) => path.resolve(d));
   scanRoots = [...new Set(scanRoots)];
 
   if (verbose) {
@@ -264,11 +290,11 @@ export async function downloadIconifyIcons(options) {
 
   fs.mkdirSync(outputDir, { recursive: true });
 
-  const pendingIcons = new Map();
-  const downloadCache = new Map();
-  const loggedErrors = new Set();
+  const pendingIcons = new Map<string, string>();
+  const downloadCache = new Map<string, Promise<EstadoIcono>>();
+  const loggedErrors = new Set<string>();
 
-  function visitFile(fullPath) {
+  function visitFile(fullPath: string): void {
     const ext = path.extname(fullPath);
     if (!supportedSourceExtensions.has(ext)) return;
     let content = '';
@@ -289,9 +315,9 @@ export async function downloadIconifyIcons(options) {
     }
   }
 
-  function walk(dir) {
+  function walk(dir: string): void {
     if (!fs.existsSync(dir)) return;
-    let names;
+    let names: string[];
     try {
       names = fs.readdirSync(dir);
     } catch {
@@ -299,7 +325,7 @@ export async function downloadIconifyIcons(options) {
     }
     for (const name of names) {
       const full = path.join(dir, name);
-      let stat;
+      let stat: fs.Stats;
       try {
         stat = fs.statSync(full);
       } catch {
@@ -317,14 +343,14 @@ export async function downloadIconifyIcons(options) {
 
   for (const root of scanRoots) walk(root);
 
-  const promises = [];
+  const promises: Promise<ResultadoIcono>[] = [];
   for (const [icon, rel] of pendingIcons) {
     if (verbose) {
       console.log(`${log.cyan('Archivo:')} ${log.white(rel)}`);
       console.log(`  ${log.white('[icono]')} ${icon}`);
     }
     promises.push(
-      downloadSVG(icon, outputDir, { verbose }, downloadCache, loggedErrors).then((status) => ({
+      downloadSVG(icon, outputDir, { verbose }, downloadCache, loggedErrors).then((status: EstadoIcono) => ({
         icon,
         status,
       })),
@@ -332,7 +358,7 @@ export async function downloadIconifyIcons(options) {
   }
 
   const rows = await Promise.all(promises);
-  const byIcon = new Map();
+  const byIcon = new Map<string, string[]>();
   for (const row of rows) {
     if (row.status === 'skipped') continue;
     const list = byIcon.get(row.icon) ?? [];
@@ -340,9 +366,9 @@ export async function downloadIconifyIcons(options) {
     byIcon.set(row.icon, list);
   }
 
-  const existed = [];
-  const downloaded = [];
-  const failed = [];
+  const existed: string[] = [];
+  const downloaded: string[] = [];
+  const failed: string[] = [];
   for (const [icon, statuses] of byIcon.entries()) {
     const m = mergeStatuses(statuses);
     if (m === 'failed') failed.push(icon);
@@ -361,8 +387,8 @@ export async function downloadIconifyIcons(options) {
   return { existed, downloaded, failed };
 }
 
-function parseArgs(argv) {
-  const out = { projectRoot: null, outputDir: null, scanDirs: null, verbose: true };
+function parseArgs(argv: string[]): ArgsIconify {
+  const out: ArgsIconify = { projectRoot: null, outputDir: null, scanDirs: null, verbose: true };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--projectRoot' || a.startsWith('--projectRoot=')) {
@@ -371,7 +397,7 @@ function parseArgs(argv) {
       out.outputDir = a.includes('=') ? a.split('=').slice(1).join('=') : argv[++i];
     } else if (a === '--scanDirs' || a.startsWith('--scanDirs=')) {
       const raw = a.includes('=') ? a.split('=').slice(1).join('=') : argv[++i];
-      out.scanDirs = String(raw).split(',').map((s) => s.trim()).filter(Boolean);
+      out.scanDirs = String(raw).split(',').map((s: string) => s.trim()).filter(Boolean);
     } else if (a === '--quiet') {
       out.verbose = false;
     }

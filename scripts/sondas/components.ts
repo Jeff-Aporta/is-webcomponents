@@ -101,7 +101,8 @@ const sinComentarios = (src: string): string => {
       out += c;
       i++;
       while (i < src.length) {
-        if (src[i] === '\\') { out += src[i] + (src[i + 1] ?? ''); i += 2; continue; }
+        if (src[i] === '\\') { out += src[i] + (src[i + 1] ?? ''); i += 2;
+continue; }
         out += src[i];
         i++;
         if (src[i - 1] === c) break;

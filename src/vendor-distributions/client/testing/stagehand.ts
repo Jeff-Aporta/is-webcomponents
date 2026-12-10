@@ -128,7 +128,10 @@ async function generarCon(p: ProveedorLlm, params: ParamsGenerate, o: OpcionesGe
   if (!ev.ok) throw new FalloProveedor(ev.causa, ev.definitivo);
   const content = contenidoDe(cuerpo);
   const uso = campo(cuerpo, 'usage');
-  const n = (k: string): number => { const v = campo(uso, k); return typeof v === 'number' ? v : 0; };
+  const n = (k: string): number => {
+    const v = campo(uso, k);
+    return typeof v === 'number' ? v : 0;
+  };
   return {
     role: 'assistant',
     content: { type: 'text', text: content },
@@ -189,9 +192,14 @@ export function crearGenerador(proveedores: ProveedorLlm[], o: OpcionesGenerador
       try {
         const r = await reintentar(async (): Promise<RespuestaGenerate | null> => {
           try {
-            return await generarCon(p, params, o);
+            const generada = await generarCon(p, params, o);
+            return generada;
           } catch (e) {
-            if (e instanceof FalloProveedor && e.definitivo) { ultima = e.causa; definitiva = true; return null; }
+            if (e instanceof FalloProveedor && e.definitivo) {
+              ultima = e.causa;
+              definitiva = true;
+              return null;
+            }
             ultima = e instanceof Error ? e.message : String(e);
             throw e;
           }

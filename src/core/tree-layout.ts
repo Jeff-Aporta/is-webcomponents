@@ -208,7 +208,10 @@ export function layoutRadialTree<N extends { id: string; children: N[] }>(root: 
   if (!rootEntry) return { nodes: [], width: 0, height: 0, cx: 0, cy: 0 };
 
   function countLeaves(entry: LayoutEntry): number {
-    if (!entry.children.length) { entry.leaves = 1; return 1; }
+    if (!entry.children.length) {
+      entry.leaves = 1;
+      return 1;
+    }
     entry.leaves = entry.children.reduce((s: number, c: LayoutEntry) => s + countLeaves(c), 0);
     return entry.leaves;
   }

@@ -198,7 +198,8 @@ function modulosDelKit(): { modulo: string; archivos: string[] }[] {
     }
     return out;
   };
-  const existe = (p: string) => { try { Deno.statSync(p); return true; } catch { return false; } };
+  const existe = (p: string) => { try { Deno.statSync(p);
+return true; } catch { return false; } };
   const relativos = (f: string): string[] => {
     const t = Deno.readTextFileSync(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     const out: string[] = [];

@@ -39,8 +39,10 @@ test('gobernanza/cdn-folders', async () => {
   const dist = join(root, 'dist', 'cdn');
   const core = join(dist, 'core');
 
-  const failures = [];
-  const check = (cond, msg) => { if (!cond) failures.push(msg); };
+  const failures: string[] = [];
+  const check = (cond: boolean, msg: string): void => {
+    if (!cond) failures.push(msg);
+  };
 
   if (!existsSync(dist)) {
     console.log('cdn-folders.test.ts: SKIP — dist/cdn no existe (corre `deno run -A --no-check scripts/build.mjs`)');
@@ -240,7 +242,9 @@ test('gobernanza/cdn-folders', async () => {
   if (failures.length) {
     console.log('FAIL:');
     for (const f of failures) console.log(`  - ${f}`);
-    { const salida = 1; if (salida) throw new Error(`salida ${salida}`); return; }
+    const salida = 1;
+    if (salida) throw new Error(`salida ${salida}`);
+    return;
   }
 
   console.log(`cdn-folders.test.ts: PASS — dist/cdn folderizado en ${categories.length} categorías + core/ + _chunks/, core en 1 archivo, ${crossImportsChecked} imports entre componentes por chunks compartidos`);

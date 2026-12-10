@@ -109,7 +109,11 @@ function scanJsLine(line: string, st: HighlightState, out: Token[]): void {
 
     if (st.template || st.quote) {
       const q = st.quote ?? '`';
-      if (c === '\\' && i + 1 < len) { add(out, 'string', c + next!); i += 2; continue; }
+      if (c === '\\' && i + 1 < len) {
+        add(out, 'string', c + next!);
+        i += 2;
+        continue;
+      }
       if (c === q) {
         if (st.quote) st.quote = null;
         else st.template = false;
@@ -123,17 +127,40 @@ function scanJsLine(line: string, st: HighlightState, out: Token[]): void {
     }
 
     if (st.inComment) {
-      if (c === '*' && next === '/') { add(out, 'comment', '*/'); st.inComment = false; i += 2; continue; }
+      if (c === '*' && next === '/') {
+        add(out, 'comment', '*/');
+        st.inComment = false;
+        i += 2;
+        continue;
+      }
       add(out, 'comment', c);
       i += 1;
       continue;
     }
 
-    if (c === '/' && next === '/') { add(out, 'comment', line.slice(i)); break; }
-    if (c === '/' && next === '*') { add(out, 'comment', '/*'); st.inComment = true; i += 2; continue; }
+    if (c === '/' && next === '/') {
+      add(out, 'comment', line.slice(i));
+      break;
+    }
+    if (c === '/' && next === '*') {
+      add(out, 'comment', '/*');
+      st.inComment = true;
+      i += 2;
+      continue;
+    }
 
-    if (c === '"' || c === "'") { st.quote = c as '"' | "'"; add(out, 'string', c); i += 1; continue; }
-    if (c === '`') { st.template = true; add(out, 'string', c); i += 1; continue; }
+    if (c === '"' || c === "'") {
+      st.quote = c === '"' ? '"' : "'";
+      add(out, 'string', c);
+      i += 1;
+      continue;
+    }
+    if (c === '`') {
+      st.template = true;
+      add(out, 'string', c);
+      i += 1;
+      continue;
+    }
 
     if (isDigit(c)) {
       let j = i;
@@ -143,11 +170,17 @@ function scanJsLine(line: string, st: HighlightState, out: Token[]): void {
         while (j < len && /[0-9a-fA-F]/.test(line[j] ?? '')) j += 1;
       } else {
         while (j < len && isDigit(line[j] ?? '')) j += 1;
-        if (line[j] === '.') { j += 1; while (j < len && isDigit(line[j] ?? '')) j += 1; }
+        if (line[j] === '.') {
+          j += 1;
+          while (j < len && isDigit(line[j] ?? '')) j += 1;
+        }
         if (line[j] === 'e' || line[j] === 'E') {
           let e = j + 1;
           if (line[e] === '+' || line[e] === '-') e += 1;
-          if (isDigit(line[e] ?? '')) { j = e + 1; while (j < len && isDigit(line[j] ?? '')) j += 1; }
+          if (isDigit(line[e] ?? '')) {
+            j = e + 1;
+            while (j < len && isDigit(line[j] ?? '')) j += 1;
+          }
         }
       }
       add(out, 'number', line.slice(i, j));
@@ -165,7 +198,11 @@ function scanJsLine(line: string, st: HighlightState, out: Token[]): void {
       continue;
     }
 
-    if ('(){}[];,.:'.includes(c)) { add(out, 'punctuation', c); i += 1; continue; }
+    if ('(){}[];,.:'.includes(c)) {
+      add(out, 'punctuation', c);
+      i += 1;
+      continue;
+    }
     if ('=+-*%&|!<>?~^'.includes(c)) {
       let j = i + 1;
       while (j < len && '=+-*%&|!<>?~^'.includes(line[j] ?? '')) j += 1;
@@ -187,12 +224,22 @@ function scanCssLine(line: string, st: HighlightState, out: Token[]): void {
     const next = line[i + 1];
 
     if (st.inComment) {
-      if (c === '*' && next === '/') { add(out, 'comment', '*/'); st.inComment = false; i += 2; continue; }
+      if (c === '*' && next === '/') {
+        add(out, 'comment', '*/');
+        st.inComment = false;
+        i += 2;
+        continue;
+      }
       add(out, 'comment', c);
       i += 1;
       continue;
     }
-    if (c === '/' && next === '*') { add(out, 'comment', '/*'); st.inComment = true; i += 2; continue; }
+    if (c === '/' && next === '*') {
+      add(out, 'comment', '/*');
+      st.inComment = true;
+      i += 2;
+      continue;
+    }
 
     if (c === '"' || c === "'") {
       const q = c;
@@ -253,7 +300,11 @@ function scanCssLine(line: string, st: HighlightState, out: Token[]): void {
       continue;
     }
 
-    if ('{}(),;:>+~*'.includes(c)) { add(out, 'punctuation', c); i += 1; continue; }
+    if ('{}(),;:>+~*'.includes(c)) {
+      add(out, 'punctuation', c);
+      i += 1;
+      continue;
+    }
     add(out, 'plain', c);
     i += 1;
   }
@@ -282,9 +333,24 @@ function scanHtmlTagInner(line: string, from: number, st: HighlightState, out: T
   let closed = false;
   while (p < len) {
     const ch = line[p]!;
-    if (ch === '>') { add(out, 'tagPunct', '>'); p += 1; closed = true; break; }
-    if (ch === '/' && line[p + 1] === '>') { add(out, 'tagPunct', '/>'); p += 2; selfClose = true; closed = true; break; }
-    if (ch === ' ' || ch === '\t') { add(out, 'plain', ch); p += 1; continue; }
+    if (ch === '>') {
+      add(out, 'tagPunct', '>');
+      p += 1;
+      closed = true;
+      break;
+    }
+    if (ch === '/' && line[p + 1] === '>') {
+      add(out, 'tagPunct', '/>');
+      p += 2;
+      selfClose = true;
+      closed = true;
+      break;
+    }
+    if (ch === ' ' || ch === '\t') {
+      add(out, 'plain', ch);
+      p += 1;
+      continue;
+    }
     if (isIdentStart(ch) || ch === '@' || ch === ':') {
       let j = p + 1;
       while (j < len && /[A-Za-z0-9_$@:.-]/.test(line[j] ?? '')) j += 1;
@@ -329,7 +395,10 @@ function scanHtmlTagInner(line: string, from: number, st: HighlightState, out: T
 /** < / > van en tagPunct; el nombre del tag se queda en tag. */
 function emitHtmlCloser(out: Token[], chunk: string): void {
   const m = /^<(\/?)([A-Za-z][\w:-]*)?(>)?/.exec(chunk);
-  if (!m) { add(out, 'tag', chunk); return; }
+  if (!m) {
+    add(out, 'tag', chunk);
+    return;
+  }
   add(out, 'tagPunct', '<');
   if (m[1]) add(out, 'tagPunct', '/');
   if (m[2]) add(out, 'tag', m[2]);
@@ -386,7 +455,10 @@ function scanHtmlLine(line: string, st: HighlightState, out: Token[]): void {
 
     if (st.inHtmlComment) {
       const end = line.indexOf('-->', i);
-      if (end === -1) { add(out, 'comment', line.slice(i)); break; }
+      if (end === -1) {
+        add(out, 'comment', line.slice(i));
+        break;
+      }
       add(out, 'comment', line.slice(i, end + 3));
       st.inHtmlComment = false;
       i = end + 3;
@@ -396,7 +468,11 @@ function scanHtmlLine(line: string, st: HighlightState, out: Token[]): void {
     if (c === '<') {
       if (line.startsWith('<!--', i)) {
         const end = line.indexOf('-->', i + 4);
-        if (end === -1) { add(out, 'comment', line.slice(i)); st.inHtmlComment = true; break; }
+        if (end === -1) {
+          add(out, 'comment', line.slice(i));
+          st.inHtmlComment = true;
+          break;
+        }
         add(out, 'comment', line.slice(i, end + 3));
         i = end + 3;
         continue;
@@ -447,7 +523,10 @@ function scanShellLine(line: string, _st: HighlightState, out: Token[]): void {
   const len = line.length;
   while (i < len) {
     const c = line[i]!;
-    if (c === '#') { add(out, 'comment', line.slice(i)); break; }
+    if (c === '#') {
+      add(out, 'comment', line.slice(i));
+      break;
+    }
     if (c === '"' || c === "'") {
       const q = c;
       let j = i + 1;

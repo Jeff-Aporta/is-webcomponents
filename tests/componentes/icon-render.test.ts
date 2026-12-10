@@ -42,7 +42,7 @@ test('componentes/icon-render', async () => {
   
   // Se ignoran las menciones dentro de comentarios: lo que importa es que no
   // quede ninguna llamada real a fetch con force-cache.
-  const sinComentarios = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  const sinComentarios = (src: string): string => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
   
   for (const [nombre, src] of [['icon-loader.ts', loaderJs], ['icon.ts', iconJs]]) {
     assert.ok(
@@ -60,9 +60,9 @@ test('componentes/icon-render', async () => {
     const docOriginal = Object.getOwnPropertyDescriptor(globalThis, 'document');
     const warnOriginal = console.warn;
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M0 0h1v1z"/></svg>';
-    const pedidos = [];
+    const pedidos: { url: string; cache: RequestCache | undefined }[] = [];
     let localResponde = true;
-    const avisos = [];
+    const avisos: string[] = [];
     globalThis.fetch = async (url, init = {}) => {
       pedidos.push({ url: String(url), cache: init.cache });
       const esLocal = String(url).startsWith('https://iconos.example.test/');
@@ -113,7 +113,7 @@ test('componentes/icon-render', async () => {
       globalThis.fetch = fetchOriginal;
       console.warn = warnOriginal;
       if (docOriginal) Object.defineProperty(globalThis, 'document', docOriginal);
-      else delete globalThis.document;
+      else Reflect.deleteProperty(globalThis, 'document');
       loader.clearRawCache();
       loader.clearPersistedIcons();
     }
@@ -144,19 +144,19 @@ test('componentes/icon-render', async () => {
   // Si esto falla, la heurística de color dejó de reflejar los datos.
   
   const NEUTRAL = new Set(['currentcolor', '#000', '#000000', 'black', 'none']);
-  const colorsOf = (svg) =>
+  const colorsOf = (svg: string): string[] =>
     [...svg.matchAll(/(?:fill|stroke)="([^"]+)"/g)]
       .map((m) => m[1].trim().toLowerCase())
       .filter((v) => !NEUTRAL.has(v));
-  
+
   // Solo viajan los sets que el kit usa (assets/iconify); el resto llega por API: si no están en disco
   // no hay muestra que revisar.
-  const enDisco = (prefix) => existsSync(join(assetsIcons, prefix));
-  const sample = async (prefix, n = 6) => {
+  const enDisco = (prefix: string): boolean => existsSync(join(assetsIcons, prefix));
+  const sample = async (prefix: string, n = 6): Promise<{ file: string; svg: string }[]> => {
     if (!enDisco(prefix)) return [];
     const files = (await readdir(join(assetsIcons, prefix))).filter((f) => f.endsWith('.svg'));
     const stepSize = Math.max(1, Math.floor(files.length / n));
-    const out = [];
+    const out: { file: string; svg: string }[] = [];
     for (let i = 0; i < files.length && out.length < n; i += stepSize) {
       out.push({ file: files[i], svg: await readFile(join(assetsIcons, prefix, files[i]), 'utf8') });
     }

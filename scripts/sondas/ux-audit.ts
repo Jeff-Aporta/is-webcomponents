@@ -16,22 +16,30 @@ import { mkdir, writeFile, readdir } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import type {
+  FilaUx,
+  MensajeConsola,
+  PreviewFrame,
+  PreviewHost,
+  ResumenUx,
+} from './ux-audit.schemas.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = dirname(here);
 const require = createRequire(import.meta.url);
 
 const args = process.argv.slice(2);
-const arg = (name, fallback = null) => {
+/** Valor de la opción `--nombre` (el que va detrás) o el valor por defecto. */
+const arg = (name: string, fallback: string): string => {
   const i = args.indexOf(`--${name}`);
   if (i === -1) return fallback;
   return args[i + 1] ?? fallback;
 };
-const has = (name) => args.includes(`--${name}`);
+const has = (name: string): boolean => args.includes(`--${name}`);
 
 const PORT = Number(arg('port', '8391'));
 const OUT = arg('out', join(root, '.tmp', 'ux-audit'));
-const ONLY = (arg('only', '') || '').split(',').map((s) => s.trim()).filter(Boolean);
+const ONLY = arg('only', '').split(',').map((s: string) => s.trim()).filter(Boolean);
 const LIMIT = Number(arg('limit', '0')) || 0;
 const START_SERVER = !has('no-server');
 
@@ -39,15 +47,25 @@ const START_SERVER = !has('no-server');
 const pwPath = join(root, 'node_modules', 'playwright');
 const { chromium } = require(pwPath);
 
-const b64url = (obj) => Buffer.from(JSON.stringify(obj), 'utf8').toString('base64url');
+const b64url = (obj: unknown): string => Buffer.from(JSON.stringify(obj), 'utf8').toString('base64url');
 
-const canReach = async (port) => {
+const canReach = async (port: number): Promise<boolean> => {
   try {
     const r = await fetch(`http://127.0.0.1:${port}/`, { signal: AbortSignal.timeout(1500) });
     return r.ok || r.status === 404;
   } catch {
     return false;
   }
+};
+
+/** Mensaje legible de un error (o de lo que llegue como `pageerror`). */
+const mensajeDe = (err: unknown): string => {
+  if (err instanceof Error) return err.message;
+  if (typeof err === 'object' && err !== null && 'message' in err) {
+    const m = err.message;
+    if (typeof m === 'string' && m !== '') return m;
+  }
+  return String(err);
 };
 
 async function ensureServer() {
@@ -72,8 +90,8 @@ async function ensureServer() {
   throw new Error(`serve.mjs no respondió en :${PORT}`);
 }
 
-const manifest = (await import(pathToFileURL(join(root, 'src', 'manifest.js')).href)).default;
-let tags = manifest.map((m) => m.tag).filter(Boolean);
+const manifest: { tag: string }[] = (await import(pathToFileURL(join(root, 'src', 'manifest.js')).href)).default;
+let tags: string[] = manifest.map((m: { tag: string }) => m.tag).filter(Boolean);
 // home / theming viven fuera del manifest a veces — añadir si hay preview
 try {
   const previewDirs = await readdir(join(root, 'src', 'previews'));
@@ -95,8 +113,8 @@ const context = await browser.newContext({
 });
 const page = await context.newPage();
 
-/** @type {Array<{tag:string, ok:boolean, demos:number, interactions:number, consoleErrors:string[], pageErrors:string[], issues:string[], shot?:string}>} */
-const results = [];
+/** Una fila del informe por componente auditado. */
+const results: FilaUx[] = [];
 
 /** Controles del demo. `iswc-demo` lleva class `demo`; el chrome de código
  *  vive fuera o con clases demo-code-* — no clicarlo. */
@@ -113,7 +131,7 @@ const INTERACT_SELECTORS = [
 ].join(', ');
 
 /** Ruido esperado de demos (CDN externos / URLs intencionalmente rotas). */
-const isNoiseConsole = (t) => {
+const isNoiseConsole = (t: string): boolean => {
   if (/favicon/i.test(t)) return true;
   if (/Download the React DevTools/i.test(t)) return true;
   if (/ERR_NAME_NOT_RESOLVED/i.test(t)) return true;
@@ -127,7 +145,7 @@ const isNoiseConsole = (t) => {
 
 for (let i = 0; i < tags.length; i += 1) {
   const tag = tags[i];
-  const row = {
+  const row: FilaUx = {
     tag,
     ok: true,
     demos: 0,
@@ -139,11 +157,11 @@ for (let i = 0; i < tags.length; i += 1) {
     shot: null,
   };
 
-  const onConsole = (msg) => {
+  const onConsole = (msg: MensajeConsola): void => {
     if (msg.type() === 'error') row.consoleErrors.push(msg.text().slice(0, 400));
   };
-  const onPageError = (err) => {
-    row.pageErrors.push(String(err?.message || err).slice(0, 400));
+  const onPageError = (err: unknown): void => {
+    row.pageErrors.push(mensajeDe(err).slice(0, 400));
   };
   page.on('console', onConsole);
   page.on('pageerror', onPageError);
@@ -155,9 +173,9 @@ for (let i = 0; i < tags.length; i += 1) {
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
     // Preview host o iframe legacy
     await page.waitForFunction(() => {
-      const host = document.querySelector('iswc-preview-component');
+      const host = document.querySelector<PreviewHost>('iswc-preview-component');
       if (host?.preview || host?.querySelector('iswc-main .section, iswc-main iswc-demo, .main .section')) return true;
-      const frame = document.querySelector('#previewFrame, iframe');
+      const frame = document.querySelector<PreviewFrame>('#previewFrame, iframe');
       return !!frame && !frame.hidden;
     }, { timeout: 20000 }).catch(() => {
       row.issues.push('timeout: preview no montó en 20s');
@@ -183,7 +201,7 @@ for (let i = 0; i < tags.length; i += 1) {
     const max = Math.min(handles.length, 8);
     let clicked = 0;
     for (let k = 0; k < handles.length && clicked < max; k += 1) {
-      const inChrome = await handles[k].evaluate((el) => !!el.closest('.demo-code-dd, .demo-code-pop')).catch(() => true);
+      const inChrome = await handles[k].evaluate((el: Element) => !!el.closest('.demo-code-dd, .demo-code-pop')).catch(() => true);
       if (inChrome) continue;
       try {
         await handles[k].click({ timeout: 1500 });
@@ -207,7 +225,7 @@ for (let i = 0; i < tags.length; i += 1) {
 
     // Detect demos vacíos / altura 0
     const emptyDemos = await page.evaluate(() => {
-      const bad = [];
+      const bad: string[] = [];
       for (const d of document.querySelectorAll('iswc-demo')) {
         const r = d.getBoundingClientRect();
         if (r.height < 8) bad.push(d.id || d.getAttribute('label') || 'sin-id');
@@ -233,13 +251,13 @@ for (let i = 0; i < tags.length; i += 1) {
     row.shot = shotName;
 
     // Filtrar ruido de consola conocido (red externa / demos rotos a propósito)
-    row.consoleErrors = [...new Set(row.consoleErrors)].filter((t) => !isNoiseConsole(t));
-    row.pageErrors = [...new Set(row.pageErrors)].filter((t) => !isNoiseConsole(t));
+    row.consoleErrors = [...new Set(row.consoleErrors)].filter((t: string) => !isNoiseConsole(t));
+    row.pageErrors = [...new Set(row.pageErrors)].filter((t: string) => !isNoiseConsole(t));
     if (row.consoleErrors.length || row.pageErrors.length) row.ok = false;
 
   } catch (e) {
     row.ok = false;
-    row.issues.push(`exception: ${String(e.message || e).slice(0, 300)}`);
+    row.issues.push(`exception: ${mensajeDe(e).slice(0, 300)}`);
   } finally {
     page.off('console', onConsole);
     page.off('pageerror', onPageError);
@@ -252,8 +270,8 @@ for (let i = 0; i < tags.length; i += 1) {
 await browser.close();
 if (server) server.kill('SIGTERM');
 
-const failed = results.filter((r) => !r.ok);
-const summary = {
+const failed = results.filter((r: FilaUx) => !r.ok);
+const summary: ResumenUx = {
   generatedAt: new Date().toISOString(),
   base,
   total: results.length,
@@ -273,20 +291,20 @@ const md = [
   `- Total: **${summary.total}** · Pass: **${summary.passed}** · Fail: **${summary.failed}**`,
   ``,
   summary.failed ? `## Fallos\n` : '## Sin fallos\n',
-  ...failed.map((r) => {
+  ...failed.map((r: FilaUx) => {
     const errs = [
       ...r.issues,
-      ...r.pageErrors.map((e) => `pageerror: ${e}`),
-      ...r.consoleErrors.slice(0, 3).map((e) => `console: ${e}`),
+      ...r.pageErrors.map((e: string) => `pageerror: ${e}`),
+      ...r.consoleErrors.slice(0, 3).map((e: string) => `console: ${e}`),
     ];
-    return `### \`${r.tag}\`\n- shot: \`shots/${r.shot}\`\n- demos: ${r.demos}, interactions: ${r.interactions}\n${errs.map((e) => `- ${e}`).join('\n')}\n`;
+    return `### \`${r.tag}\`\n- shot: \`shots/${r.shot}\`\n- demos: ${r.demos}, interactions: ${r.interactions}\n${errs.map((e: string) => `- ${e}`).join('\n')}\n`;
   }),
   ``,
   `## Todos`,
   ``,
   `| tag | ok | demos | ix | issues |`,
   `| --- | --- | ---: | ---: | --- |`,
-  ...results.map((r) => `| ${r.tag} | ${r.ok ? '✓' : '✗'} | ${r.demos} | ${r.interactions} | ${(r.issues[0] || '').replace(/\|/g, '/')} |`),
+  ...results.map((r: FilaUx) => `| ${r.tag} | ${r.ok ? '✓' : '✗'} | ${r.demos} | ${r.interactions} | ${(r.issues[0] || '').replace(/\|/g, '/')} |`),
   ``,
 ].join('\n');
 

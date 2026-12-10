@@ -31,8 +31,10 @@ const { test, lista } = coleccionPruebas({ categoria: 'what' });
 test('componentes/prefs-contract', async () => {
   const here = dirname(fileURLToPath(import.meta.url));
   const root = dirname(dirname(here));
-  const failures = [];
-  const check = (cond, msg) => { if (!cond) failures.push(msg); };
+  const failures: string[] = [];
+  const check = (cond: boolean, msg: string): void => {
+    if (!cond) failures.push(msg);
+  };
 
   const prefsPath = join(root, 'src', 'core', 'prefs.ts');
   // F9a: scroll-memory vive en core/prefs.ts (misma familia de almacenamiento).
@@ -121,7 +123,9 @@ test('componentes/prefs-contract', async () => {
   if (failures.length) {
     console.error(`prefs-contract: ${failures.length} fallo(s)\n`);
     for (const f of failures) console.error(`  ✗ ${f}`);
-    { const salida = 1; if (salida) throw new Error(`salida ${salida}`); return; }
+    const salida = 1;
+    if (salida) throw new Error(`salida ${salida}`);
+    return;
   }
   console.log('prefs-contract: ok');
 });

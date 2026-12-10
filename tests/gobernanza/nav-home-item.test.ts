@@ -32,8 +32,10 @@ test('gobernanza/nav-home-item', async () => {
   const galleryApp = await readFile(join(root, 'src', 'app', 'app.ts'), 'utf8');
   const shellCss = await readFile(join(root, 'src', 'styles', 'shell.scss'), 'utf8');
 
-  const failures = [];
-  const check = (cond, msg) => { if (!cond) failures.push(msg); };
+  const failures: string[] = [];
+  const check = (cond: boolean, msg: string): void => {
+    if (!cond) failures.push(msg);
+  };
 
   // ─── HTML: el item home esta construido con la misma estructura ──────────────
   // Hay un bloque de creacion del boton home que:
@@ -137,7 +139,9 @@ test('gobernanza/nav-home-item', async () => {
   if (failures.length) {
     console.log('FAIL:');
     for (const f of failures) console.log(`  - ${f}`);
-    { const salida = 1; if (salida) throw new Error(`salida ${salida}`); return; }
+    const salida = 1;
+    if (salida) throw new Error(`salida ${salida}`);
+    return;
   }
 
   console.log('nav-home-item.test.ts: PASS — item "Inicio" reusa .shell-nav__item, sin highlight propio, mismo patron que el resto');

@@ -115,7 +115,7 @@ function metadataDe(tag: string, jsonRel: string): { descripcion: string; lede: 
  * Penetra shadow roots buscando selectores útiles.
  */
 async function descripcionRenderizada(page: Page): Promise<{ h1: string; primerParrafo: string }> {
-  return await page.evaluate(() => {
+  return page.evaluate(() => {
     const host = document.getElementById('previewHost');
     if (!host) return { h1: '', primerParrafo: '' };
     const h1 = host.querySelector('h1')?.textContent?.trim() ?? '';
@@ -185,7 +185,7 @@ async function nuevoPage(): Promise<Page> {
     viewport: VIEWPORT,
     deviceScaleFactor: 1,
   });
-  return await ctx.newPage();
+  return ctx.newPage();
 }
 
 /** Libera un page cerrando su context. */

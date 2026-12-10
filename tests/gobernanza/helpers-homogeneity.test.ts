@@ -75,7 +75,9 @@ test('gobernanza/helpers-homogeneity', async () => {
   if (failures.length) {
     console.error(`helpers-homogeneity.test.ts: FAIL — ${failures.length}\n`);
     for (const f of failures) console.error(`  - ${f}`);
-    { const salida = 1; if (salida) throw new Error(`salida ${salida}`); return; }
+    const salida = 1;
+    if (salida) throw new Error(`salida ${salida}`);
+    return;
   }
   
   console.log(

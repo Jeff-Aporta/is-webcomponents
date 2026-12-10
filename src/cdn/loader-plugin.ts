@@ -201,6 +201,6 @@ export function cargarPluginDeTag(ctx: PluginCtx, api: PluginLoaderApi, plugins:
   return registroDelKit(ctx).then(async (reg) => {
     const p = pluginDeTag(reg, tag);
     if (!p) return null;
-    return await cargarPlugin(api, ctx, plugins, { app: p.app, repo: p.repo, sha: p.sha, prefijo: p.prefijo, registra: p.tags }, importar);
+    return cargarPlugin(api, ctx, plugins, { app: p.app, repo: p.repo, sha: p.sha, prefijo: p.prefijo, registra: p.tags }, importar);
   });
 }

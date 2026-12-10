@@ -43,7 +43,10 @@ function archivos(dir: string, out: string[] = []): string[] {
   if (!existsSync(dir)) return out;
   for (const n of readdirSync(dir)) {
     const p = join(dir, n);
-    if (statSync(p).isDirectory()) { if (!SALTAR.has(n) && !n.startsWith('.')) archivos(p, out); continue; }
+    if (statSync(p).isDirectory()) {
+      if (!SALTAR.has(n) && !n.startsWith('.')) archivos(p, out);
+      continue;
+    }
     if (/\.(ts|mts|mjs|js)$/.test(n) && !/\.test\.(ts|mjs|js)$/.test(n) && !n.endsWith('.d.ts')) out.push(p);
   }
   return out;
@@ -60,11 +63,20 @@ denoTest('cooldown: C1 cada tarea test* de deno.json es composición o un runner
         if (!(tarea in tareas)) malas.push(`${nombre}: compone una tarea inexistente (${tarea})`);
         continue;
       }
-      if (/^deno test\b/.test(parte)) { malas.push(`${nombre}: corre deno test directo (${parte})`); continue; }
+      if (/^deno test\b/.test(parte)) {
+        malas.push(`${nombre}: corre deno test directo (${parte})`);
+        continue;
+      }
       const script = parte.match(/^deno run\b.*?\s([\w./-]+\.(?:ts|mjs|js))\b/)?.[1];
-      if (!script) { malas.push(`${nombre}: no se reconoce el runner de «${parte}»`); continue; }
+      if (!script) {
+        malas.push(`${nombre}: no se reconoce el runner de «${parte}»`);
+        continue;
+      }
       const ruta = join(KIT, script);
-      if (!existsSync(ruta)) { malas.push(`${nombre}: ${script} no existe`); continue; }
+      if (!existsSync(ruta)) {
+        malas.push(`${nombre}: ${script} no existe`);
+        continue;
+      }
       if (!COOLDOWN.test(readFileSync(ruta, 'utf8'))) malas.push(`${nombre}: ${script} no entra al cooldown`);
     }
   }

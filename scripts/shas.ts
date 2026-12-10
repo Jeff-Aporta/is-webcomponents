@@ -26,7 +26,7 @@ async function gh(args: string[]): Promise<string> {
 }
 
 async function headDe(repo: string, rama: string): Promise<string> {
-  return await gh(['api', `repos/${repo}/commits/${rama}`, '--jq', '.sha']);
+  return gh(['api', `repos/${repo}/commits/${rama}`, '--jq', '.sha']);
 }
 
 /** Pin vigente de `objetivo` ('kit' o app) leído del archivo del consumidor: el SHA pegado a su nombre de repo. */

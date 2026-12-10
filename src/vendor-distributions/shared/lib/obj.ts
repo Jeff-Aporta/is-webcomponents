@@ -305,13 +305,27 @@ export class Obj {
     acciones.forEach((a, i) => {
       try {
         switch (a.op) {
-          case "insert": v = Obj.insert(v, a.valor); break;
-          case "insertIgnore": v = Obj.insertIgnore(v, a.valor); break;
-          case "update": v = Obj.update(v, a.valor); break;
-          case "replace": v = Obj.replace(v, a.valor); break;
-          case "delete": v = Obj.delete(v, a.query); break;
-          case "get": v = Obj.get(v, a.query); break;
-          case "getValue": v = Obj.getValue(v, a.query); break;
+          case "insert":
+            v = Obj.insert(v, a.valor);
+            break;
+          case "insertIgnore":
+            v = Obj.insertIgnore(v, a.valor);
+            break;
+          case "update":
+            v = Obj.update(v, a.valor);
+            break;
+          case "replace":
+            v = Obj.replace(v, a.valor);
+            break;
+          case "delete":
+            v = Obj.delete(v, a.query);
+            break;
+          case "get":
+            v = Obj.get(v, a.query);
+            break;
+          case "getValue":
+            v = Obj.getValue(v, a.query);
+            break;
         }
       } catch (e) {
         if (e instanceof ObjError) throw new ObjError(e.codigo, `acción ${i} (${a.op}): ${e.message}`, e.ruta);

@@ -87,7 +87,7 @@ test('componentes/icon-explorer', async () => {
   {
     const loader = await import(new URL('../../src/core/icon-loader.ts', import.meta.url).href);
     const fetchOriginal = globalThis.fetch;
-    const pedidos = [];
+    const pedidos: string[] = [];
     let apiCaida = false;
     globalThis.fetch = async (url) => {
       const u = String(url);

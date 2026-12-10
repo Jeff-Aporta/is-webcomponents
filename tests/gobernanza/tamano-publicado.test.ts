@@ -38,7 +38,8 @@ const mb = (n: number) => `${(n / MB).toFixed(1)} MB`;
 
 test('gobernanza/tamano-publicado: el tarball de HEAD cabe en jsDelivr y dist/cdn en su tope', async () => {
   let arbol: Uint8Array;
-  try { arbol = await git(['archive', 'HEAD']); } catch { console.log('  SKIP — sin git'); return; }
+  try { arbol = await git(['archive', 'HEAD']); } catch { console.log('  SKIP — sin git');
+return; }
   const lineas = new TextDecoder().decode(await git(['ls-tree', '-r', '-l', 'HEAD'])).split('\n');
   const porCarpeta = new Map<string, number>();
   let distCdn = 0;

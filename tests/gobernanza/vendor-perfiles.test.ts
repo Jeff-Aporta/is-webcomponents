@@ -110,7 +110,10 @@ denoTest('vendor-perfiles: P2 shared solo importa shared; server y client nunca 
     for (const { spec, destino, compartido } of relativos(f)) {
       // El módulo compartido `deno-utils` (pineado por SHA) es transversal: no es de ningún perfil.
       if (compartido) continue;
-      if (!destino) { malos.push(`${f}: «${spec}» sale de vendor-distributions o no existe`); continue; }
+      if (!destino) {
+        malos.push(`${f}: «${spec}» sale de vendor-distributions o no existe`);
+        continue;
+      }
       if (!(admite[p] ?? []).includes(perfil(destino))) malos.push(`${f} (${p}) importa ${destino} (${perfil(destino)})`);
     }
   }
@@ -139,7 +142,10 @@ denoTest('vendor-perfiles: P4 el vendor resuelto de un server no alcanza client/
     const f = pendientes.pop()!;
     if (vistos.has(f)) continue;
     vistos.add(f);
-    if (perfil(f) === 'client') { malos.push(`${f} entra al vendor server`); continue; }
+    if (perfil(f) === 'client') {
+      malos.push(`${f} entra al vendor server`);
+      continue;
+    }
     const deps = dependenciasDeNavegador(texto(f));
     if (deps.length) malos.push(`${f}: ${deps.join(', ')}`);
     for (const { destino } of relativos(f)) if (destino && !vistos.has(destino)) pendientes.push(destino);
@@ -164,7 +170,10 @@ denoTest('vendor-perfiles: P6 la compat temporal es solo reexport @deprecated y 
   const compat = codigo.filter((f) => !(PERFILES as readonly string[]).includes(perfil(f)));
   const malos: string[] = [];
   for (const f of compat) {
-    if (!esCompat(f)) { malos.push(`${f}: no es un reexport puro marcado @deprecated <fecha>`); continue; }
+    if (!esCompat(f)) {
+      malos.push(`${f}: no es un reexport puro marcado @deprecated <fecha>`);
+      continue;
+    }
     for (const { spec, destino } of relativos(f)) {
       if (!destino || !(PERFILES as readonly string[]).includes(perfil(destino))) malos.push(`${f}: «${spec}» no apunta a un perfil`);
     }

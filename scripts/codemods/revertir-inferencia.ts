@@ -24,6 +24,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import ts from 'typescript';
+import { tieneErroresDeSintaxis } from './ast-comunes.ts';
 import { claveParametro, guardarDescartes, leerDescartes, nombreDeFuncion } from './parametros-comunes.ts';
 
 /** Tipos que pone `ts-inferir-params.ts`; no se tocan anotaciones de otra procedencia. */
@@ -115,7 +116,7 @@ for (const [ruta, marcas] of porFichero) {
   out += texto.slice(ultimo);
 
   const rev = ts.createSourceFile(ruta, out, ts.ScriptTarget.ESNext, true, ts.ScriptKind.TS);
-  if ((rev as unknown as { parseDiagnostics: unknown[] }).parseDiagnostics?.length) {
+  if (tieneErroresDeSintaxis(rev)) {
     console.error(`  ! ${ruta}: la reversión rompería la sintaxis, se deja intacto`);
     continue;
   }

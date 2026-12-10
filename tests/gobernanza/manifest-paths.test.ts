@@ -142,7 +142,9 @@ test('gobernanza/manifest-paths', async () => {
     console.log('\nFAIL:');
     for (const f of failures.slice(0, 20)) console.log(`  - ${f}`);
     if (failures.length > 20) console.log(`  ... y ${failures.length - 20} mas`);
-    { const salida = 1; if (salida) throw new Error(`salida ${salida}`); return; }
+    const salida = 1;
+    if (salida) throw new Error(`salida ${salida}`);
+    return;
   }
   
   console.log(`manifest-paths.test.ts: PASS — ${ok} componentes, paths validos`);
@@ -150,7 +152,9 @@ test('gobernanza/manifest-paths', async () => {
   function assert(cond, msg) {
     if (!cond) {
       console.error(`assert failed: ${msg}`);
-      { const salida = 1; if (salida) throw new Error(`salida ${salida}`); return; }
+      const salida = 1;
+      if (salida) throw new Error(`salida ${salida}`);
+      return;
     }
   }
 });

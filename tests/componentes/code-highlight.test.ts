@@ -8,11 +8,12 @@ import {
   tokenizeCode, normalizeLang, diffLineClass, lineToHtml, emptyState, tokensToText,
 } from '../../src/core/code-highlight.ts';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
+import type { Token, TokenType } from '../../src/core/schemas/code-highlight.schemas.js';
 
 const { test, lista } = coleccionPruebas({ categoria: 'what' });
 
 
-const typesOf = (tokens) => tokens.map((t) => t.type);
+const typesOf = (tokens: readonly Token[]): TokenType[] => tokens.map((t) => t.type);
 
 test('code-highlight: normalizeLang mapea alias legacy', () => {
   assert.equal(normalizeLang('htmlmixed'), 'html');

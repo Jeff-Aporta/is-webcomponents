@@ -26,6 +26,8 @@
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import ts from 'typescript';
+import { tieneErroresDeSintaxis } from './ast-comunes.ts';
+import type { Edicion } from './ast-comunes.schemas.js';
 
 /** Etiqueta HTML -> interfaz. Solo las que aportan miembros propios. */
 const POR_ETIQUETA: Record<string, string> = {
@@ -75,7 +77,7 @@ function interfazDe(selector: string): string | null {
 
 function procesar(ruta: string, texto: string): string {
   const sf = ts.createSourceFile(ruta, texto, ts.ScriptTarget.ESNext, true, ts.ScriptKind.TS);
-  const ediciones: { pos: number; fin: number; texto: string }[] = [];
+  const ediciones: Edicion[] = [];
 
   const visitar = (n: ts.Node): void => {
     if (
@@ -132,7 +134,7 @@ for (const p of lista) {
   const despues = procesar(p, antes);
   if (despues === antes) continue;
   const sf = ts.createSourceFile(p, despues, ts.ScriptTarget.ESNext, true, ts.ScriptKind.TS);
-  if ((sf as unknown as { parseDiagnostics: unknown[] }).parseDiagnostics?.length) {
+  if (tieneErroresDeSintaxis(sf)) {
     console.error(`  ! ${p}: la reescritura rompería la sintaxis, se deja intacto`);
     continue;
   }

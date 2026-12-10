@@ -14,16 +14,9 @@
 
 import { readdirSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
+import type { Enlace } from './schemas/compartido.schemas.js';
 
 /** Un enlace tal como sale del markdown, con su forma todavia sin resolver. */
-interface Enlace {
-  /** El destino tal cual sale en el markdown. */
-  destino: string;
-  /** `markdown` para `[](...)`, `wikilink` para `[[...]]`. */
-  forma: 'markdown' | 'wikilink';
-  /** El alias de un wikilink (`[[destino|alias]]`): a veces es la ruta que se ve. */
-  alias?: string;
-}
 
 /** Todos los enlaces de un markdown (los dos formatos), en orden de aparicion. */
 export function enlaces(texto: string): Enlace[] {

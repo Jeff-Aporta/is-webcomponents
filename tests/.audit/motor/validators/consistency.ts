@@ -154,7 +154,10 @@ export async function extraerMetaComponente(rutaModulo: string | null): Promise<
         if (src[i] === '{') depth++;
         else if (src[i] === '}') {
           depth--;
-          if (depth === 0) { endIdx = i; break; }
+          if (depth === 0) {
+            endIdx = i;
+            break;
+          }
         }
       }
       const body = src.substring(openIdx + 1, endIdx);

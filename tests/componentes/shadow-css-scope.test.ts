@@ -132,7 +132,9 @@ test('componentes/shadow-css-scope', async () => {
   if (failures.length) {
     console.error(`shadow-css-scope.test.ts: FAIL — ${failures.length} regla(s) de CSS muerto\n`);
     for (const f of failures) console.error(`  ${f}`);
-    { const salida = 1; if (salida) throw new Error(`salida ${salida}`); return; }
+    const salida = 1;
+    if (salida) throw new Error(`salida ${salida}`);
+    return;
   }
   
   console.log('shadow-css-scope.test.ts: PASS');

@@ -34,20 +34,26 @@ test('gobernanza/component-audit', async () => {
     });
   } catch (e) {
     console.error('audit-components.ts no pudo ejecutarse:', e.message);
-    { const salida = 1; if (salida) throw new Error(`salida ${salida}`); return; }
+    const salida = 1;
+    if (salida) throw new Error(`salida ${salida}`);
+    return;
   }
   
   const m = /(\d+) componentes con hallazgos de (\d+)/.exec(out);
   if (!m) {
     console.error('Salida inesperada del audit:\n' + out);
-    { const salida = 1; if (salida) throw new Error(`salida ${salida}`); return; }
+    const salida = 1;
+    if (salida) throw new Error(`salida ${salida}`);
+    return;
   }
   
   const [, hallazgos, total] = m;
   if (Number(hallazgos) > 0) {
     console.error(out.trim());
     console.error(`\ncomponent-audit.test.mjs: FAIL — ${hallazgos} componentes con problemas de higiene`);
-    { const salida = 1; if (salida) throw new Error(`salida ${salida}`); return; }
+    const salida = 1;
+    if (salida) throw new Error(`salida ${salida}`);
+    return;
   }
   
   console.log(`component-audit.test.ts: PASS — ${total} componentes sin fugas de listeners/observers ni registros rotos`);

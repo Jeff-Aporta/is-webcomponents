@@ -30,7 +30,10 @@ const sinComentarios = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace
 function fuentes(dir: string, out: string[] = []): string[] {
   for (const n of readdirSync(dir)) {
     const p = join(dir, n);
-    if (statSync(p).isDirectory()) { if (n !== 'schemas') fuentes(p, out); continue; }
+    if (statSync(p).isDirectory()) {
+      if (n !== 'schemas') fuentes(p, out);
+      continue;
+    }
     if (n.endsWith('.ts') && !n.endsWith('.d.ts') && !/\.(schemas|preview|selfcheck|test)\./.test(n) && !FUERA.has(rel(p))) out.push(p);
   }
   return out;

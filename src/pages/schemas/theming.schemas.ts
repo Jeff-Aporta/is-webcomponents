@@ -57,20 +57,29 @@ export const BuildTokensResultSchema = z.object({
 export type BuildTokensResult = z.infer<typeof BuildTokensResultSchema>;
 
 
-export const ColorPickerSchema = z.intersection(z.unknown() /* TODO: ref HTMLElement */, z.object({
+/** Editor de color (iswc-color-picker o <input type="color">): un HTMLElement con `value`. */
+export const ColorPickerSchema = z.intersection(z.custom<HTMLElement>(), z.object({
   value: z.string(),
 }));
 export type ColorPicker = z.infer<typeof ColorPickerSchema>;
 
-
-export const TextEditorSchema = z.intersection(z.unknown() /* TODO: ref HTMLElement */, z.object({
+/** Editor de texto / nombre: un HTMLElement con `value`. */
+export const TextEditorSchema = z.intersection(z.custom<HTMLElement>(), z.object({
   value: z.string(),
 }));
 export type TextEditor = z.infer<typeof TextEditorSchema>;
 
-
-export const CheckboxElSchema = z.intersection(z.unknown() /* TODO: ref HTMLElement */, z.object({
+/** Toggle / checkbox (Aplicar a toda la página): un HTMLElement con `checked`. */
+export const CheckboxElSchema = z.intersection(z.custom<HTMLElement>(), z.object({
   checked: z.boolean(),
 }));
 export type CheckboxEl = z.infer<typeof CheckboxElSchema>;
+
+/** Claves de `Seed` que puede traer `data-seed` en un picker. */
+export const SEED_KEYS = ['brand', 'darkBg', 'darkText', 'lightBg', 'lightText'] as const;
+
+/** `data-seed` puede ser cualquiera: esta guarda lo estrecha a una clave de `Seed`. */
+export function esSeedKey(valor: string): valor is keyof Seed {
+  return (SEED_KEYS as readonly string[]).includes(valor);
+}
 

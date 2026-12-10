@@ -79,7 +79,10 @@ export async function mount(ctx: PreviewMountContext): Promise<void> {
   const renderProbe = (): void => {
     if (!probe || !probeOut) return;
     const tag = probe.value.trim();
-    if (!tag) { probeOut.textContent = ''; return; }
+    if (!tag) {
+      probeOut.textContent = '';
+      return;
+    }
     const ok = Intl.DateTimeFormat.supportedLocalesOf([tag]).length > 0;
     probeOut.replaceChildren();
     if (!ok) {

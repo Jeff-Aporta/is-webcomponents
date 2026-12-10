@@ -4,7 +4,8 @@
  * Una app Deno lo ejecuta desde el pin, la MISMA herramienta en todos los proyectos:
  *
  *   deno run -A https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@<sha>/dist/cdn/build/construir-app.ts --config=build.json [--watch]
- *   import { construirApp } from '<misma URL>';   await construirApp({ raiz, prefijo: 'av', … });
+ *   import { construirApp } from '<misma URL>';
+ *   await construirApp({ raiz, prefijo: 'av', … });
  *
  *   construirApp(opts)            UN build de esbuild con splitting de `src/js/**` y `view/**` → `<salida>/` y lo que lo rodea.
  *   vigilarApp(opts, antes?)      reconstruye al cambiar `src/` o `view/` (`antes`: p. ej. compilar el SCSS).

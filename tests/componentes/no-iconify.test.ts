@@ -121,7 +121,9 @@ test('componentes/no-iconify', async () => {
   if (failures.length) {
     console.log('FAIL:');
     for (const f of failures) console.log(`  - ${f}`);
-    { const salida = 1; if (salida) throw new Error(`salida ${salida}`); return; }
+    const salida = 1;
+    if (salida) throw new Error(`salida ${salida}`);
+    return;
   }
 
   console.log(`no-iconify.test.ts: PASS — ${files.length} archivos sin <iconify-icon> ni CDN de Iconify en runtime`);

@@ -12,6 +12,13 @@ import type { Page } from '@browserbasehq/stagehand';
 import { arrancar, abrirGaleria, esperarMs, rastroCodeMirror, problemasDeConsola, evidencia, crearTestE2E } from '../.audit/e2e/harness.ts';
 import { faltanRequisitos } from '../.audit/e2e/env.ts';
 import type { CtxE2E, EditorIsCode, ContadoresEventos, FasesMarks, RastroCodeMirror } from '../.audit/e2e/schemas/tipos.schemas.ts';
+import type {
+  EstadoEscrituraAntes,
+  EstadoEscrituraDespues,
+  EstadoMarks,
+  EstadoPintado,
+  EstadoTip,
+} from './schemas/e2e.schemas.ts';
 import { cargarToon, textoDe } from '../../src/utils/system/toons.ts';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
 
@@ -39,9 +46,7 @@ function pagina(): Page {
   assert.ok(ctx, 'contexto no disponible');
   return ctx.page;
 }
-type EstadoPintado = { total: number; conShadow: number; pintados: number; readonly: number; editables: number; inline: number; tokens: number; };
-type EstadoEscrituraAntes = { value: string; lineas: number; gutter: number; };
-type EstadoEscrituraDespues = { evs: ContadoresEventos; valueOk: boolean; lineas: number; gutter: number; activa: number; };
+// Los estados que devuelve cada `evaluate` viven en `schemas/e2e.schemas.ts`.
 testE2E('sin CodeMirror: sin nodos .CodeMirror, sin global y sin recursos cm-*', { timeout: 240000 }, async (t) => {
   if (!DISPONIBLE) return t.skip('faltan variables E2E');
   const page = pagina();
@@ -150,8 +155,7 @@ testE2E('escribir en el editor editable emite iswc-input/iswc-change/iswc-cursor
   t.diagnostic(`editor: ${JSON.stringify(despues.evs)} eventos; ${despues.lineas} lineas; gutter ${despues.gutter}`);
   await evidencia(page, '01c-editor-escritura');
 });
-type EstadoMarks = { n: number; value: string; };
-type EstadoTip = { open: boolean; texto: string; phases: FasesMarks; };
+// Los estados que devuelve cada `evaluate` viven en `schemas/e2e.schemas.ts`.
 testE2E('marks nativas: spans con data-mark-id y tooltip por caret', { timeout: 180000 }, async (t) => {
   if (!DISPONIBLE) return t.skip('faltan variables E2E');
   const page = pagina();

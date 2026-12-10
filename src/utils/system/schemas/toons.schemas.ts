@@ -19,7 +19,7 @@ const ToonControlSchema = z.object({
 });
 
 const ToonDocSchema = z.object({
-  /* TODO: member $schema: 'toon/v1' */
+  $schema: z.literal('toon/v1'),
   tag: z.string(),
   textos: z.record(z.string(), ToonTextoSchema).optional(),
   config: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])).optional(),

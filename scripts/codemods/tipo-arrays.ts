@@ -24,6 +24,8 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import ts from 'typescript';
+import { tieneErroresDeSintaxis } from './ast-comunes.ts';
+import type { Edicion } from './ast-comunes.schemas.js';
 
 const CONFIG = 'tsconfig.json';
 
@@ -35,7 +37,6 @@ const checker = program.getTypeChecker();
 /** Tipos que no dicen nada: anotar con ellos no mejora el campo. */
 const INUTILES = new Set(['any', 'never', 'unknown', 'undefined', 'null', 'error']);
 
-type Edicion = { pos: number; fin: number; texto: string };
 const porFichero = new Map<string, Edicion[]>();
 
 for (const sf of program.getSourceFiles()) {
@@ -102,7 +103,7 @@ for (const [ruta, ediciones] of porFichero) {
   out += texto.slice(ultimo);
 
   const rev = ts.createSourceFile(ruta, out, ts.ScriptTarget.ESNext, true, ts.ScriptKind.TS);
-  if ((rev as unknown as { parseDiagnostics: unknown[] }).parseDiagnostics?.length) {
+  if (tieneErroresDeSintaxis(rev)) {
     console.error(`  ! ${ruta}: la anotación rompería la sintaxis, se deja intacto`);
     continue;
   }

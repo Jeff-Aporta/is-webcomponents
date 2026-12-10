@@ -260,10 +260,15 @@ class ObserverElement extends IswcElement {
     this.#teardown();
     if (this.disabled) return;
     switch (this.type) {
-      case 'mutation': this.#setupMutation(); break;
-      case 'resize': this.#setupResize(); break;
+      case 'mutation':
+        this.#setupMutation();
+        break;
+      case 'resize':
+        this.#setupResize();
+        break;
       case 'intersection':
-      default: this.#setupIntersection();
+      default:
+        this.#setupIntersection();
     }
   }
 }

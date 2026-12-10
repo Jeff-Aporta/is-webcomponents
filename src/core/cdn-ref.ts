@@ -66,7 +66,10 @@ export const resolveRef = () => {
   if (refPromise) return refPromise;
   let cached = null;
   cached = readIswc(REF_KEY, 'session');
-  if (cached) { refPromise = Promise.resolve(cached); return refPromise; }
+  if (cached) {
+    refPromise = Promise.resolve(cached);
+    return refPromise;
+  }
   refPromise = fetch(`https://api.github.com/repos/${GH_REPO}/commits/main`, {
     headers: { Accept: 'application/vnd.github.sha' },
   })

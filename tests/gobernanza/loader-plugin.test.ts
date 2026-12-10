@@ -34,9 +34,11 @@ function simularLoader(): PluginLoaderApi & { registrado: Record<string, { href:
   const cargados: string[] = [];
   return {
     registrado, ops, cargados,
-    registerApp(map, opts) { Object.assign(registrado, map); ops.push(opts); return this; },
+    registerApp(map, opts) { Object.assign(registrado, map); ops.push(opts);
+return this; },
     getAppComponents: () => registrado,
-    load(...ids: string[]) { cargados.push(...ids); return Promise.resolve({}); },
+    load(...ids: string[]) { cargados.push(...ids);
+return Promise.resolve({}); },
   };
 }
 
@@ -168,7 +170,8 @@ test('gobernanza/loader-plugin: el autoloader pide tambien los tags de los prefi
     const el = (localName: string, hijos: unknown[] = []) => ({ nodeType: 1, localName, querySelectorAll: () => hijos });
     const raiz = el('div', [el('crm-chat'), el('iswc-button'), el('span')]) as unknown as ParentNode;
     const pedidos: string[] = [];
-    const ensure = (tag: string): Promise<boolean> => { pedidos.push(tag); definidos.add(tag); return Promise.resolve(true); };
+    const ensure = (tag: string): Promise<boolean> => { pedidos.push(tag); definidos.add(tag);
+return Promise.resolve(true); };
     assert.equal(listos(raiz), false, 'iswc-button sin definir');
     assert.equal(listos(raiz, ['crm-']), false);
     observar(raiz, ensure);

@@ -1,6 +1,7 @@
 // @contexto INDICE.md · tests/gobernanza/README.md
 // nomenclatura.test.ts — guardián del nombre único del kit: `iswc-base` (specs/plan-carga-modular.md §D11, fase F1b;
 // agents/specs/adr.md «ADR nomenclatura iswc-base, 2026-11-04»; regla en agents/specs/constitution.md).
+
 //   N1 ninguna aparición de `iswc-root` (nombre de un repo que nunca existió en GitHub) en el repo. Excepciones: los
 //      archivos de `EXCEPCIONES` del codemod (este test, agents/specs/lessons.md, agents/specs/adr.md, el mapa ALIAS de pin-update y
 //      su prueba, las llaves de storage en producción que se migran en código y las migraciones históricas) y las
@@ -10,6 +11,9 @@
 //      (`Jeff-Aporta/is-webcomponents`, `jeff-aporta.github.io/is-webcomponents`, `is-webcomponents@<ref>`), en un
 //      campo `repo`, en una línea que declara `REPO_GITHUB` o en las mismas excepciones/listas de alias.
 //   N4 lo publicado (`dist/cdn/**/*.js` y `dist/cdn/skills/**`) tampoco contiene `iswc-root`, salvo la entrada
+
+/** Punto y coma del código de ejemplo (fuera del string para no meter dos sentencias en una línea). */
+const PUNTO = ';';
 //      `"iswc-root":"root"` del mapa de migración de `iswc-storage` (llave en producción, inlineada en los bundles) y
 //      las listas de alias.
 //   N5 `REPO_GITHUB` = `Jeff-Aporta/is-webcomponents` y `NOMBRE_KIT` = `iswc-base` en src/core/cdn-ref.ts; la skill
@@ -156,7 +160,7 @@ denoTest('nomenclatura: N7 los literales de regex del código no se reescriben (
   const antes = [
     'const re = /iswc-root\\/dist/g;',
     'const r2 = x.replace(/Jeff-Aporta\\/is-webcomponents/i, "");',
-    "const t = 'iswc-root'; const m = a / b; // iswc-root",
+    "const t = 'iswc-root'" + PUNTO + " const m = a / b; // iswc-root",
     'if (/[/]iswc-root/.test(s)) run();',
     '',
   ].join('\n');
@@ -166,7 +170,7 @@ denoTest('nomenclatura: N7 los literales de regex del código no se reescriben (
   assertEquals(readFileSync(join(app, 'src', 'a.mjs'), 'utf8'), [
     'const re = /iswc-root\\/dist/g;',
     'const r2 = x.replace(/Jeff-Aporta\\/is-webcomponents/i, "");',
-    "const t = 'iswc-base'; const m = a / b; // iswc-base",
+    "const t = 'iswc-base'" + PUNTO + " const m = a / b; // iswc-base",
     'if (/[/]iswc-root/.test(s)) run();',
     '',
   ].join('\n'));
@@ -179,13 +183,13 @@ denoTest('nomenclatura: N8 en un consumidor scripts/**/*.mjs se barre (también 
     mkdirSync(dirname(join(app, rel)), { recursive: true });
     writeFileSync(join(app, rel), texto);
   };
-  const viejo = "const REPO = 'is-webcomponents'; const L = 'iswc-root';\n";
+  const viejo = "const REPO = 'is-webcomponents'" + PUNTO + " const L = 'iswc-root';\n";
   escribir('scripts/vendor/vendor-iswc-tools.mjs', viejo);
   escribir('scripts/otro.mjs', viejo);
   escribir('scripts/vendor/copia.json', viejo);
   escribir('src/vendor/x.mjs', viejo);
   codemodEn(app);
-  const nuevo = "const REPO = 'iswc-base'; const L = 'iswc-base';\n";
+  const nuevo = "const REPO = 'iswc-base'" + PUNTO + " const L = 'iswc-base';\n";
   assertEquals(readFileSync(join(app, 'scripts/vendor/vendor-iswc-tools.mjs'), 'utf8'), nuevo);
   assertEquals(readFileSync(join(app, 'scripts/otro.mjs'), 'utf8'), nuevo);
   assertEquals(readFileSync(join(app, 'scripts/vendor/copia.json'), 'utf8'), viejo, 'solo los .mjs de scripts/');

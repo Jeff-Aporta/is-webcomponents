@@ -1,6 +1,7 @@
 // @contexto INDICE.md · tests/gobernanza/README.md
 // download-iconify.test.ts — QUÉ hace la herramienta de íconos de las apps (src/vendor-distributions/client/tools/download-iconify.ts),
 // como caja negra: una app en disco + una API de Iconify simulada → los SVG en `assets/iconify/` (SIN mapa).
+
 //   I1 descarga los ids reales que la app usa, más `extra` (lo que el barrido no ve: los del kit).
 //   I2 descarta lo que no es un ícono (`node:fs`, set inexistente) y los ejemplos en comentarios.
 //   I3 no escribe ningún mapa y retira un `assets/iconify.json` viejo.
@@ -27,6 +28,9 @@ const SETS: Record<string, Record<string, string>> = {
 };
 
 /** API de Iconify simulada: `collections` y `<set>.json?icons=`. Cuenta pedidos. */
+
+/** Punto y coma del código de ejemplo (fuera del string para no meter dos sentencias en una línea). */
+const PUNTO = ';';
 function apiFalsa(opts: { caida?: boolean; limitar?: number } = {}) {
   const pedidos: string[] = [];
   let limite = opts.limitar ?? 0;
@@ -66,7 +70,7 @@ const BASE = {
   'src/ap-panel.ts': [
     '/** Ejemplo en la doc: icon="mdi:alert" (no se usa) */',
     "import { x } from 'node:fs';",
-    "const i = { icon: 'mdi:home' }; const j = 'nope:thing';",
+    "const i = { icon: 'mdi:home' }" + PUNTO + " const j = 'nope:thing';",
   ].join('\n'),
   'src/ap-boton.ts': 'html`<iswc-icon icon="tabler:heart"></iswc-icon>`',
 };

@@ -24,8 +24,10 @@ test('componentes/palette-and-snippet-contract', async () => {
   const here = dirname(fileURLToPath(import.meta.url));
   const root = dirname(dirname(here));
   
-  const failures = [];
-  const check = (cond, msg) => { if (!cond) failures.push(msg); };
+  const failures: string[] = [];
+  const check = (cond: boolean, msg: string): void => {
+    if (!cond) failures.push(msg);
+  };
   
   // CSS compilado normalizado (Sass emite `[data-palette=delfin]` sin comillas).
   const isBase = leerCssCompilado(root, 'src/styles/is-base.css');
@@ -109,7 +111,7 @@ test('componentes/palette-and-snippet-contract', async () => {
   
   // ─── 3. Sin pintar canvas en base/palettes ──────────────────────────────────
   
-  const paintsCanvas = (css) => (
+  const paintsCanvas = (css: string): boolean => (
     /(?:^|[,}\s])(?:html|body)\s*(?:,\s*(?:html|body)\s*)*\{[^}]*\bbackground\s*:/m.test(css)
     || /(?:^|[,}\s])(?:html|body)\s*(?:,\s*(?:html|body)\s*)*\{[^}]*\bbackground-color\s*:/m.test(css)
   );
@@ -153,7 +155,9 @@ test('componentes/palette-and-snippet-contract', async () => {
   if (failures.length) {
     console.log('FAIL palette-and-snippet-contract:');
     for (const f of failures) console.log(`  - ${f}`);
-    { const salida = 1; if (salida) throw new Error(`salida ${salida}`); return; }
+    const salida = 1;
+    if (salida) throw new Error(`salida ${salida}`);
+    return;
   }
   
   console.log(

@@ -44,7 +44,10 @@ denoTest('vendor-distributions: D1 todo archivo de código abre con // @doc por 
     const lineas = readFileSync(join(SRC, f), 'utf8').split('\n', 2);
     const primera = (lineas[0]!.startsWith('// @vendor ') ? lineas[1] ?? '' : lineas[0]!).trim();
     const m = primera.match(/^\/\/ @doc (\S+)$/)?.[1]?.match(CDN);
-    if (!m) { malos.push(`${f}: primera línea «${primera.slice(0, 90)}»`); continue; }
+    if (!m) {
+      malos.push(`${f}: primera línea «${primera.slice(0, 90)}»`);
+      continue;
+    }
     // GitHub Pages publica dist/ en la raíz; jsDelivr sirve el repo tal cual.
     const ruta = m[2]!;
     if (!existsSync(ruta) && !existsSync(join('dist', ruta))) malos.push(`${f}: la doc ${ruta} no existe en el repo`);
@@ -80,7 +83,10 @@ denoTest('vendor-distributions: D5 cada archivo de código dice su Skill: y la r
   const malos: string[] = [];
   for (const f of codigo) {
     const m = readFileSync(join(SRC, f), 'utf8').match(/^\s*(?:\*|\/\/)\s*Skill:\s*(\S+)/m);
-    if (!m) { malos.push(`${f}: sin línea «Skill: <ruta .md>» en la cabecera`); continue; }
+    if (!m) {
+      malos.push(`${f}: sin línea «Skill: <ruta .md>» en la cabecera`);
+      continue;
+    }
     if (!/\.md$/.test(m[1]!) || !existsSync(m[1]!)) malos.push(`${f}: la skill ${m[1]} no existe en el repo`);
   }
   assertEquals(malos, [], malos.join('\n'));

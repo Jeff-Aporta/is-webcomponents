@@ -245,7 +245,10 @@ export async function renderizarLote(op: OpcionesLote): Promise<ResultadoLote> {
         log(`${i === intentos ? 'FAIL' : 'reintento'} ${d.slug} (${motivo})`);
       }
     }
-    if (!ok) { res.fallidos.push({ slug: d.slug, motivo }); continue; }
+    if (!ok) {
+      res.fallidos.push({ slug: d.slug, motivo });
+      continue;
+    }
     const [, ancho, alto] = ok.match(/\((\d+|null)x(\d+|null)\)/) ?? [];
     await anotarCache(plan.cache, d.slug, {
       huella: d.huella,

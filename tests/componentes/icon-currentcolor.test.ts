@@ -77,7 +77,8 @@ test('componentes/icon-currentcolor', async () => {
     const fetchOriginal = globalThis.fetch;
     let pedidos = 0;
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M0 0h24v24H0z"/></svg>';
-    globalThis.fetch = async () => { pedidos++; return new Response(svg, { status: 200 }); };
+    globalThis.fetch = async () => { pedidos++;
+return new Response(svg, { status: 200 }); };
     try {
       loader.clearRawCache();
       loader.clearPersistedIcons();

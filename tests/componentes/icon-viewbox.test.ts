@@ -48,7 +48,10 @@ test('componentes/icon-viewbox', async () => {
     checked++;
     const box = viewBoxOf(svg);
     if (!svg.includes('xmlns="http://www.w3.org/2000/svg"')) offenders.push(`${prefix}/${f}: sin xmlns`);
-    if (!box || !(box.w > 0) || !(box.h > 0)) { offenders.push(`${prefix}/${f}: viewBox ausente o degenerado`); continue; }
+    if (!box || !(box.w > 0) || !(box.h > 0)) {
+      offenders.push(`${prefix}/${f}: viewBox ausente o degenerado`);
+      continue;
+    }
     if (GRID_24.has(prefix) && (box.w !== 24 || box.h !== 24)) {
       offenders.push(`${prefix}/${f}: viewBox ${box.w}x${box.h}, el set es de grid 24x24`);
     }

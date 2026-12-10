@@ -18,7 +18,7 @@ export type LoaderCatalog = z.infer<typeof LoaderCatalogSchema>;
 
 
 export const LoaderModuleSchema = z.object({
-  load: z.function({ input: [z.unknown()], output: z.promise(z.unknown()) }),
+  load: z.function({ input: z.array(z.string()), output: z.promise(z.unknown()) }),
   loadPageStyles: z.function({ input: [z.array(z.string())], output: z.promise(z.unknown()) }),
   catalog: LoaderCatalogSchema,
 });

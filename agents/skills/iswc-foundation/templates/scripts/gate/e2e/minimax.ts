@@ -45,7 +45,8 @@ function normalizarJson(texto: string): unknown {
     let fin = -1;
     for (let i = ini; i < t.length; i++) {
       if (t[i] === abre) prof++;
-      else if (t[i] === cierra && --prof === 0) { fin = i + 1; break; }
+      else if (t[i] === cierra && --prof === 0) { fin = i + 1;
+break; }
     }
     if (fin < 0) throw new Error(`JSON incompleto de MiniMax: ${texto.slice(0, 200)}`);
     t = t.slice(ini, fin);
@@ -91,7 +92,8 @@ export function crearGeneradorMiniMax(c: CredencialesMiniMax) {
       const d = await res.json().catch(() => ({}));
       if (!res.ok) {
         ultimo = new Error(`MiniMax ${res.status}: ${d?.base_resp?.status_msg ?? d?.error?.message ?? ''}`);
-        if (res.status === 429 || res.status >= 500) { await esperarMs(2000 * intento); continue; }
+        if (res.status === 429 || res.status >= 500) { await esperarMs(2000 * intento);
+continue; }
         throw ultimo;
       }
       const content = String(d?.choices?.[0]?.message?.content ?? '');

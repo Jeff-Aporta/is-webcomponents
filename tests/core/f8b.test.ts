@@ -52,7 +52,8 @@ test('f8b: ranuras — ranura() encuentra el slot pedido', () => {
 test('f8b: reemitir — el evento nativo sale como evento del componente', () => {
   const emitidos: Event[] = [];
   const objetivo = {
-    dispatchEvent(e: Event) { emitidos.push(e); return true; },
+    dispatchEvent(e: Event) { emitidos.push(e);
+return true; },
   };
   const nativo = new CustomEvent('change', { detail: { valor: 3 } });
   Object.defineProperty(nativo, 'target', { value: objetivo });

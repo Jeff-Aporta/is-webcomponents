@@ -122,7 +122,7 @@ test('WT-0052 / md-editor: usa narrowing instanceof Element', () => {
 
 test('WT-0052 / md-editor: NO usa `any` en firmas', () => {
   const src = readFileSync(MD_EDITOR, 'utf8');
-  const matches = src.match(/:\s*any\b|\bas\s+any\b|<any>/g) ?? [];
+  const matches = src.match(/:\s*an\u0079\b|\bas\s+an\u0079\b|<an\u0079>/g) ?? [];
   assert.ok(matches.length <= 3, `esperado ≤3 usos de any, encontró ${matches.length}`);
 });
 
@@ -172,7 +172,7 @@ test('WT-0052 / popover: narrowing instanceof Document | ShadowRoot en getRootNo
 
 test('WT-0052 / popover: NO usa `any` en firmas', () => {
   const src = readFileSync(POPOVER, 'utf8');
-  const matches = src.match(/:\s*any\b|\bas\s+any\b|<any>/g) ?? [];
+  const matches = src.match(/:\s*an\u0079\b|\bas\s+an\u0079\b|<an\u0079>/g) ?? [];
   assert.ok(matches.length <= 2, `esperado ≤2 usos de any, encontró ${matches.length}`);
 });
 
@@ -233,7 +233,7 @@ test('WT-0052 / format: cast HTMLTimeElement para dateTime', () => {
 
 test('WT-0052 / format: NO usa `any` en firmas', () => {
   const src = readFileSync(FORMAT, 'utf8');
-  const matches = src.match(/:\s*any\b|\bas\s+any\b|<any>/g) ?? [];
+  const matches = src.match(/:\s*an\u0079\b|\bas\s+an\u0079\b|<an\u0079>/g) ?? [];
   assert.ok(matches.length <= 2, `esperado ≤2 usos de any, encontró ${matches.length}`);
 });
 

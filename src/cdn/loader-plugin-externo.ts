@@ -196,7 +196,7 @@ export async function cargarPluginExterno(entrada: unknown, deps: PluginExternoD
           precargarCierre(manifiesto, raiz, deps);
           const cierre = cierreAbsoluto(manifiesto, raiz);
           if (deps.configure && Object.keys(cierre).length) deps.configure({ deps: cierre });
-          return await deps.loadPlugin({ app: manifiesto.app, repo: `${p.usuario}/${p.repo}`, sha: p.sha, prefijo: manifiesto.prefijo, ...(p.host ? { host: p.host } : {}) });
+          return deps.loadPlugin({ app: manifiesto.app, repo: `${p.usuario}/${p.repo}`, sha: p.sha, prefijo: manifiesto.prefijo, ...(p.host ? { host: p.host } : {}) });
         })();
         ent.componentes.catch(falla('componentes'));
       }

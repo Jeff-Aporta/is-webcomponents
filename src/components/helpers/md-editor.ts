@@ -22,6 +22,7 @@ import type { HidratacionMd } from './schemas/md-hydrate.schemas.js';
 // desde md-editor-api.js, que sigue siendo JSDoc-only). El `.d.ts` paralelo
 // sigue siendo la documentación canónica del consumidor externo.
 import type { IswcMdEditorDocument, IswcMdEditorApiConfig, IswcMdEditorActions, DialogElement, SwitchElement, CopyButtonElement, TextareaElement, EditorHistory } from "./schemas/md-editor.schemas.js";
+import type { SwitchChangeDetail, ErrorDetail, LoadDetail, PersistDetail, DownloadDetail } from "./schemas/md-editor.schemas.js";
 import css from 'iswc:css';
 import type { MdEditorEventos } from './schemas/md-editor.schemas.js';
 
@@ -197,35 +198,6 @@ import type { MdEditorEventos } from './schemas/md-editor.schemas.js';
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
-  }
-
-  // ── Detalle del evento `iswc-change` que llega del <iswc-switch> ───────────
-  interface SwitchChangeDetail {
-    checked: boolean;
-    value?: string;
-  }
-
-  // ── Detalle de los eventos de error personalizados ─────────────────────
-  interface ErrorDetail {
-    action: 'load' | 'persist' | 'delete';
-    error: string;
-  }
-
-  // ── Detalle del evento `iswc-load` ──────────────────────────────────────
-  interface LoadDetail {
-    document: IswcMdEditorDocument;
-  }
-
-  // ── Detalle de `iswc-persist` ───────────────────────────────────────────
-  interface PersistDetail {
-    value: string;
-    document: IswcMdEditorDocument;
-  }
-
-  // ── Detalle de `iswc-download` ──────────────────────────────────────────
-  interface DownloadDetail {
-    filename: string;
-    bytes: number;
   }
 
   class IswcMdEditor extends IswcElement {
@@ -885,10 +857,26 @@ import type { MdEditorEventos } from './schemas/md-editor.schemas.js';
       const mod = e.ctrlKey || e.metaKey;
       if (mod) {
         const key = e.key.toLowerCase();
-        if (key === 'z' && !e.shiftKey) { e.preventDefault(); this.#undo(); return; }
-        if (key === 'y' || (key === 'z' && e.shiftKey)) { e.preventDefault(); this.#redo(); return; }
-        if (key === 'b') { e.preventDefault(); this.#runCommand('bold'); return; }
-        if (key === 'i') { e.preventDefault(); this.#runCommand('italic'); return; }
+        if (key === 'z' && !e.shiftKey) {
+          e.preventDefault();
+          this.#undo();
+          return;
+        }
+        if (key === 'y' || (key === 'z' && e.shiftKey)) {
+          e.preventDefault();
+          this.#redo();
+          return;
+        }
+        if (key === 'b') {
+          e.preventDefault();
+          this.#runCommand('bold');
+          return;
+        }
+        if (key === 'i') {
+          e.preventDefault();
+          this.#runCommand('italic');
+          return;
+        }
         return;
       }
       // Tab indenta / outdenta (proposal: keyboard nav). En superficie WYSIWYG
@@ -896,7 +884,7 @@ import type { MdEditorEventos } from './schemas/md-editor.schemas.js';
       if (e.key === 'Tab') {
         if (this.#plain) {
           e.preventDefault();
-          const ta = this.#plainTextarea as unknown as HTMLTextAreaElement | null;
+          const ta: TextareaElement | null = this.#plainTextarea;
           if (!ta) return;
           const start = ta.selectionStart ?? 0;
           const end = ta.selectionEnd ?? 0;
@@ -949,8 +937,14 @@ import type { MdEditorEventos } from './schemas/md-editor.schemas.js';
 
     #runCommand(cmd: string | null): void {
       if (!cmd) return;
-      if (cmd === 'undo') { this.#undo(); return; }
-      if (cmd === 'redo') { this.#redo(); return; }
+      if (cmd === 'undo') {
+        this.#undo();
+        return;
+      }
+      if (cmd === 'redo') {
+        this.#redo();
+        return;
+      }
       if (!this.canEdit || this.#plain) return;
       this.#surface.focus();
       if (cmd === 'bold') document.execCommand('bold');

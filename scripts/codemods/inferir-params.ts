@@ -25,6 +25,7 @@
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import ts from 'typescript';
+import { tieneErroresDeSintaxis } from './ast-comunes.ts';
 import { claveParametro, leerDescartes, nombreDeFuncion } from './parametros-comunes.ts';
 
 /**
@@ -157,7 +158,7 @@ for (const p of lista) {
   if (despues === antes) continue;
   // Releer con el parser: si la anotación rompió la sintaxis, no se escribe.
   const sf = ts.createSourceFile(p, despues, ts.ScriptTarget.ESNext, true, ts.ScriptKind.TS);
-  if ((sf as unknown as { parseDiagnostics: unknown[] }).parseDiagnostics?.length) {
+  if (tieneErroresDeSintaxis(sf)) {
     console.error(`  ! ${p}: la anotación rompería la sintaxis, se deja intacto`);
     continue;
   }

@@ -110,7 +110,10 @@ export function tagsRegistrados(raiz: string): string[] {
 
 function validarFrontmatter(md: string, base: string, ficha: FichaManifest, conHoja: boolean, agregar: (m: string) => void): void {
   const bloque = /^---\r?\n([\s\S]*?)\r?\n---/.exec(md)?.[1];
-  if (!bloque) { agregar('sin frontmatter'); return; }
+  if (!bloque) {
+    agregar('sin frontmatter');
+    return;
+  }
   const campo = (k: string): string => new RegExp(`^${k}:\\s*(.*?)\\s*$`, 'm').exec(bloque)?.[1] ?? '';
   if (campo('tag') !== ficha.tag) agregar(`frontmatter tag «${campo('tag')}»`);
   if (campo('category') !== ficha.category) agregar(`frontmatter category «${campo('category')}», manifest «${ficha.category}»`);
@@ -141,7 +144,10 @@ export function validarFicha(raiz: string, ficha: FichaManifest): Fallo[] {
   const rel = ficha.page.replace(/\.json$/, '');
   const script = join(src, ficha.script.replace(/\.js$/, '.ts'));
   if (!existsSync(script)) agregar(ficha.script)('falta el .ts');
-  if (!existsSync(`${base}.json`)) { agregar(ficha.page)('falta el .json'); return fallos; }
+  if (!existsSync(`${base}.json`)) {
+    agregar(ficha.page)('falta el .json');
+    return fallos;
+  }
   const def = JSON.parse(readFileSync(`${base}.json`, 'utf8')) as Definicion;
   const enJson = agregar(`${rel}.json`);
   if (def.$schema !== 'iswc-preview/v1') enJson(`$schema «${def.$schema}»`);
@@ -155,7 +161,10 @@ export function validarFicha(raiz: string, ficha: FichaManifest): Fallo[] {
   if (!SIN_PLAYGROUND.has(ficha.tag) && !EN_MIGRACION.has(ficha.tag) && !bloques.some((b) => b.kind === 'demo' && b.controls?.length)) {
     enJson('sin bloque demo con controls');
   }
-  if (!existsSync(`${base}.md`)) { agregar(`${rel}.md`)('falta el .md'); return fallos; }
+  if (!existsSync(`${base}.md`)) {
+    agregar(`${rel}.md`)('falta el .md');
+    return fallos;
+  }
   if (EN_MIGRACION.has(ficha.tag)) return fallos;
   const md = readFileSync(`${base}.md`, 'utf8');
   const enMd = agregar(`${rel}.md`);

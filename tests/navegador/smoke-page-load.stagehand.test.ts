@@ -82,7 +82,7 @@ async function startDevServer(env = {}) {
 
 /** Edge headless del sistema (regla del repo: nunca el Chrome del usuario). */
 async function lanzar() {
-  return await chromium.launch({ headless: true, channel: 'msedge' });
+  return chromium.launch({ headless: true, channel: 'msedge' });
 }
 
 let server;

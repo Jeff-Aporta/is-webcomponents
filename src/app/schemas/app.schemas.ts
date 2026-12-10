@@ -6,6 +6,7 @@
  * entradas marcadas con TODO cuando se quiera validación runtime.
  */
 import { z } from "zod";
+import type { IswcComponentPreviewLike } from '@jeff-aporta/iswc-base/previews/_kit/schemas/preview.schemas.js';
 
 const GalleryStateSchema = z.object({
   theme: z.string().optional(),
@@ -38,50 +39,53 @@ const CatalogItemSchema = z.object({
 });
 export type CatalogItem = z.infer<typeof CatalogItemSchema>;
 
-const ThemeToggleElementSchema = z.object({
+/** Subset del `<iswc-theme-toggle>` que la galería consulta: es un HTMLElement con `dark`. */
+const ThemeToggleElementSchema = z.intersection(z.custom<HTMLElement>(), z.object({
   dark: z.boolean(),
-});
+}));
 export type ThemeToggleElement = z.infer<typeof ThemeToggleElementSchema>;
 
-const PaletteSelectorElementSchema = z.object({
+/** Subset del `<iswc-palette-selector>` del shell: es un HTMLElement con `close()` y `value`. */
+const PaletteSelectorElementSchema = z.intersection(z.custom<HTMLElement>(), z.object({
   close: z.function({ input: [], output: z.void() }),
   value: z.string(),
-});
+}));
 export type PaletteSelectorElement = z.infer<typeof PaletteSelectorElementSchema>;
 
-const PreviewLikeSchema = z.object({
-  /* TODO: parse fail readonly definition: Record<string, unknown> */
-  mount: z.function({ input: [z.record(z.string(), z.unknown())], output: z.union([z.void(), z.promise(z.void())]) }),
-  unmount: z.function({ input: [z.record(z.string(), z.unknown())], output: z.void() }).optional(),
-});
+/** Forma mínima de un preview (JsonPreview satisface esta estructura). */
+const PreviewLikeSchema = z.custom<IswcComponentPreviewLike>();
 export type PreviewLike = z.infer<typeof PreviewLikeSchema>;
 
-const PreviewHostElementSchema = z.object({
+/** Subset del `<iswc-preview-component>` que la galería cablea con `.preview`. */
+const PreviewHostElementSchema = z.intersection(z.custom<HTMLElement>(), z.object({
   preview: z.union([PreviewLikeSchema, z.null()]).optional(),
-});
+}));
 export type PreviewHostElement = z.infer<typeof PreviewHostElementSchema>;
 
-const SplitPanelElementSchema = z.object({
+/** Subset de `<iswc-split-panel>` con la propiedad `positionInPixels`. */
+const SplitPanelElementSchema = z.intersection(z.custom<HTMLElement>(), z.object({
   positionInPixels: z.number(),
-});
+}));
 export type SplitPanelElement = z.infer<typeof SplitPanelElementSchema>;
 
-const FrameElementSchema = z.unknown() /* TODO: ref HTMLIFrameElement */;
+/** Subset del `<iframe>` con `contentWindow` / `contentDocument` strict. */
+const FrameElementSchema = z.custom<HTMLIFrameElement>();
 export type FrameElement = z.infer<typeof FrameElementSchema>;
 
-const DrawerElementSchema = z.object({
+/** Subset de `<iswc-drawer>` con `show` / `hide` cancelables. */
+const DrawerElementSchema = z.intersection(z.custom<HTMLElement>(), z.object({
   show: z.function({ input: [], output: z.union([z.void(), z.promise(z.void())]) }),
   hide: z.function({ input: [], output: z.union([z.void(), z.promise(z.void())]) }),
-});
+}));
 export type DrawerElement = z.infer<typeof DrawerElementSchema>;
 
+/** Subset del iswcLoader (subset usado por la galería): `load(...tags)`. */
 const LoaderLikeSchema = z.object({
   catalog: z.object({
-  tags: z.record(z.string(), z.unknown()).optional(),
-  categories: z.record(z.string(), z.unknown()).optional(),
-  aliases: z.record(z.string(), z.string()).optional(),
-}).optional(),
-  load: z.function({ input: [z.unknown()], output: z.promise(z.unknown()) }),
+    tags: z.record(z.string(), z.unknown()).optional(),
+    categories: z.record(z.string(), z.unknown()).optional(),
+    aliases: z.record(z.string(), z.string()).optional(),
+  }).optional(),
+  load: z.function({ input: z.array(z.string()), output: z.promise(z.unknown()) }),
 });
 export type LoaderLike = z.infer<typeof LoaderLikeSchema>;
-

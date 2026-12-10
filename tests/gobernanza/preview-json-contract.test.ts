@@ -127,7 +127,9 @@ test('gobernanza/preview-json-contract', async () => {
     console.error(`preview-json-contract.test.ts: FAIL — ${failures.length}\n`);
     for (const f of failures.slice(0, 40)) console.error(`  - ${f}`);
     if (failures.length > 40) console.error(`  … y ${failures.length - 40} más`);
-    { const salida = 1; if (salida) throw new Error(`salida ${salida}`); return; }
+    const salida = 1;
+    if (salida) throw new Error(`salida ${salida}`);
+    return;
   }
   
   console.log(

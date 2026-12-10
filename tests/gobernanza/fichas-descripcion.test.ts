@@ -70,7 +70,8 @@ test('fichas: D2 (juez JEV opcional) cada descripción dice qué hace el compone
       console.warn(`[capa juez fichas] saltada: ${'motivo' in v ? v.motivo : 'sin juez'}`);
       return;
     }
-    lote.forEach((f, k) => { const p = v.respuestas[`d${k}`]?.noul; if (typeof p === 'number' && p < 0.3) flojas.push(`${f.tag} (p=${p.toFixed(2)}): ${f.descripcion}`); });
+    lote.forEach((f, k) => { const p = v.respuestas[`d${k}`]?.noul;
+if (typeof p === 'number' && p < 0.3) flojas.push(`${f.tag} (p=${p.toFixed(2)}): ${f.descripcion}`); });
   }
   assert.deepEqual(flojas, [], `descripciones que no dicen qué hace el componente:\n${flojas.join('\n')}`);
 });

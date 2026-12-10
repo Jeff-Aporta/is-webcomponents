@@ -1,6 +1,7 @@
 // @contexto INDICE.md · tests/gobernanza/README.md
 /**
  * Sistema comun de pruebas (`vendor-distributions/shared/testing/pruebas.ts`): contrato que comparten ISS e ISW.
+
  *
  *   P1 definirPruebas rechaza ids vacios o repetidos, sin correr(), y categoria/nivel invalidos
  *   P2 correrPruebas: verde, rojo por expect, por excepcion y por timeout; nivel `aviso` no pone rojo
@@ -11,7 +12,9 @@
  *   P6 hooks: `antes` solo si algo corre (no si todo esta en cooldown) y `despues` siempre que `antes` corrio
  *   P7 correrCarpeta toma solo los *.test.ts y respeta las subcarpetas excluidas
  */
-import { test } from 'node:test';
+
+/** Punto y coma del código de ejemplo (fuera del string para no meter dos sentencias en una línea). */
+const PUNTO = ';';
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -74,7 +77,8 @@ test('P2 verde, rojos y aviso', async () => {
 test('P3 cooldown siempre, por id', async () => {
   rmSync(db, { force: true });
   let n = 0;
-  const mod = { 'c.test.ts': definirPruebas([{ nombre: 'P3 cuenta', async correr() { n++; await dormir(20); } }]) };
+  const mod = { 'c.test.ts': definirPruebas([{ nombre: 'P3 cuenta', async correr() { n++;
+await dormir(20); } }]) };
   await correr(mod);
   const r2 = await correr(mod);
   assert.equal(n, 1, 'la verde se salta en la segunda corrida');
@@ -130,7 +134,8 @@ test('P5 secuencial, filtros, saltar y carga fallida', async () => {
 test('P6 hooks por archivo', async () => {
   rmSync(db, { force: true });
   const eventos: string[] = [];
-  const hacer = () => definirPruebas([{ nombre: 'P6 una', async correr() { eventos.push('prueba'); await dormir(20); } }], { antes: () => { eventos.push('antes'); }, despues: () => { eventos.push('despues'); } });
+  const hacer = () => definirPruebas([{ nombre: 'P6 una', async correr() { eventos.push('prueba');
+await dormir(20); } }], { antes: () => { eventos.push('antes'); }, despues: () => { eventos.push('despues'); } });
   await correr({ 'h.test.ts': hacer() });
   assert.deepEqual(eventos, ['antes', 'prueba', 'despues']);
   eventos.length = 0;
@@ -172,7 +177,8 @@ test('P8 coleccionPruebas: forma node:test sobre el formato comun', async () => 
   assert.match(String(por['P8 assert'].error), /Expected values to be strictly equal/);
   assert.match(String(por['P8 prueba cruda'].error), /cruda/);
   let capturada: unknown;
-  await correr({ 's.test.ts': definirPruebas([{ nombre: 'P8 esSaltada', correr({ saltar }) { try { saltar('x'); } catch (e) { capturada = e; throw e; } } }]) }, { sinCooldown: true });
+  await correr({ 's.test.ts': definirPruebas([{ nombre: 'P8 esSaltada', correr({ saltar }) { try { saltar('x'); } catch (e) { capturada = e;
+throw e; } } }]) }, { sinCooldown: true });
   assert.equal(esSaltada(capturada), true);
 });
 
@@ -181,7 +187,7 @@ test('P9 aislar: cada archivo en su proceso, globales no se pisan, cooldown en e
   const dir = join(raiz, 'aislar');
   mkdirSync(dir, { recursive: true });
   const kit = pathToFileURL(join(Deno.cwd(), 'src', 'vendor-distributions', 'shared', 'testing', 'pruebas.ts')).href;
-  writeFileSync(join(dir, 'a.test.ts'), `import { definirPruebas } from '${kit}';\nexport default definirPruebas([{ nombre: 'P9 pone global', async correr({ expect }) { (globalThis as Record<string, unknown>).marca = 'a'; expect('pone', true); await new Promise((r) => setTimeout(r, 20)); } }]);\n`);
+  writeFileSync(join(dir, 'a.test.ts'), `import { definirPruebas } from '${kit}';\nexport default definirPruebas([{ nombre: 'P9 pone global', async correr({ expect }) { (globalThis as Record<string, unknown>).marca = 'a'; expect('pone', true)${PUNTO} await new Promise((r) => setTimeout(r, 20)); } }]);\n`);
   writeFileSync(join(dir, 'b.test.ts'), `import { definirPruebas } from '${kit}';\nexport default definirPruebas([{ nombre: 'P9 no ve global', correr({ eq }) { eq('limpio', (globalThis as Record<string, unknown>).marca, undefined); } }, { nombre: 'P9 rojo hijo', correr({ expect }) { expect('cae', false); } }]);\n`);
   writeFileSync(join(dir, 'c.test.ts'), `throw new Error('rompe al cargar');\n`);
   const lineas: string[] = [];

@@ -226,9 +226,15 @@ export async function correrPruebas(o: OpcionesCorrida): Promise<ReportePruebas>
     try {
       for (const prueba of lista.filter(elegida)) {
         const base = { archivo, nombre: prueba.nombre, nivel: prueba.nivel ?? 'error', categoria: prueba.categoria ?? null } as const;
-        if (prueba.saltar) { resultados.push({ ...base, ok: true, durationMs: 0, saltada: prueba.saltar, avisos: [], diag: [] }); continue; }
+        if (prueba.saltar) {
+          resultados.push({ ...base, ok: true, durationMs: 0, saltada: prueba.saltar, avisos: [], diag: [] });
+          continue;
+        }
         const c = cooldown.check(prueba.nombre);
-        if (c.skip) { resultados.push({ ...base, ok: true, durationMs: 0, cooldown: formatMs(c.remainingMs), avisos: [], diag: [] }); continue; }
+        if (c.skip) {
+          resultados.push({ ...base, ok: true, durationMs: 0, cooldown: formatMs(c.remainingMs), avisos: [], diag: [] });
+          continue;
+        }
         if (!preparado && lista.hooks?.antes) {
           try {
             await lista.hooks.antes();
@@ -248,7 +254,11 @@ export async function correrPruebas(o: OpcionesCorrida): Promise<ReportePruebas>
           if (!r.error) r = { ...r, avisos: [`intermitente: falló a la primera (${primero.slice(0, 300)})`, ...r.avisos] };
         }
         const durationMs = Date.now() - t;
-        if (r.saltada) { resultados.push({ ...base, ok: true, durationMs, saltada: r.saltada, avisos: r.avisos, diag: r.diag }); log(`- ${prueba.nombre} (saltada: ${r.saltada})`); continue; }
+        if (r.saltada) {
+          resultados.push({ ...base, ok: true, durationMs, saltada: r.saltada, avisos: r.avisos, diag: r.diag });
+          log(`- ${prueba.nombre} (saltada: ${r.saltada})`);
+          continue;
+        }
         // Una prueba de nivel `aviso` nunca pone rojo: su falla queda como aviso.
         const ok = !r.error || base.nivel === 'aviso';
         const avisos = r.error && base.nivel === 'aviso' ? [r.error, ...r.avisos] : r.avisos;
@@ -320,7 +330,10 @@ function correrAislado(o: OpcionesCorrida, archivo: string, log: (l: string) => 
     p.on('close', (codigo: number | null) => {
       if (resto.startsWith(MARCA)) estado.reporte = leerReporte(resto.slice(MARCA.length));
       const r = estado.reporte;
-      if (r) { resolver(r.resultados); return; }
+      if (r) {
+        resolver(r.resultados);
+        return;
+      }
       const error = `el proceso del archivo termino (codigo ${codigo}) sin reporte: ${errores.trim().slice(-800)}`;
       log(`✗ ${archivo} — ${error.slice(0, 300)}`);
       resolver([{ archivo, nombre: `(proceso) ${archivo}`, ok: false, nivel: 'error', categoria: null, durationMs: 0, error, avisos: [], diag: [] }]);

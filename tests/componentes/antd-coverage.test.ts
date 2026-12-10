@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
+import type { ComponentManifestItem } from '../../src/manifest.schemas.js';
 
 const { test, lista } = coleccionPruebas({ categoria: 'what' });
 
@@ -10,9 +11,9 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = dirname(dirname(here));
 
 const manifestMod = await import(pathToFileURL(join(root, 'src', 'manifest.ts')).href);
-const manifest = manifestMod.default;
+const manifest: ComponentManifestItem[] = manifestMod.default;
 
-const ourTags = new Set(manifest.map((c) => c.tag));
+const ourTags = new Set(manifest.map((c: ComponentManifestItem) => c.tag));
 
 // Mapeo oficial: nombre canónico de Ant Design → tag nuestro (o null si falta)
 const ANT_DESIGN = [

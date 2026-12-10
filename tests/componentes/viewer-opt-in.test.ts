@@ -91,7 +91,9 @@ test('componentes/viewer-opt-in', async () => {
   if (failures.length) {
     console.log('FAIL:');
     for (const f of [...new Set(failures)]) console.log(`  - ${f}`);
-    { const salida = 1; if (salida) throw new Error(`salida ${salida}`); return; }
+    const salida = 1;
+    if (salida) throw new Error(`salida ${salida}`);
+    return;
   }
   
   console.log(

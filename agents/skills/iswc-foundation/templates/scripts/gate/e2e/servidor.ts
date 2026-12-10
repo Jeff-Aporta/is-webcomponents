@@ -36,7 +36,8 @@ export async function asegurarServidor(raiz: string): Promise<Servidor> {
       const ac = new AbortController();
       const srv = Deno.serve({ port, hostname: '127.0.0.1', signal: ac.signal, onListen: () => {} }, (req) => serveDir(req, { fsRoot: raiz, quiet: true }));
       console.log(`[e2e] servidor propio en ${url}`);
-      return { base: url, apagar: async () => { ac.abort(); await srv.finished; } };
+      return { base: url, apagar: async () => { ac.abort();
+await srv.finished; } };
     } catch {
       /* puerto ocupado por otra cosa: el siguiente */
     }

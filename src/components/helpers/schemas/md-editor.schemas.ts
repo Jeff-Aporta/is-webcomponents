@@ -64,8 +64,44 @@ export type CopyButtonElement = z.infer<typeof CopyButtonElementSchema>;
 /** `<iswc-textarea>` del editor. */
 const TextareaElementSchema = z.intersection(z.custom<HTMLElement>(), z.object({
   value: z.string(),
+  selectionStart: z.number().optional(),
+  selectionEnd: z.number().optional(),
 }));
 export type TextareaElement = z.infer<typeof TextareaElementSchema>;
+
+/** Detalle del evento `iswc-change` que llega del <iswc-switch>. */
+const SwitchChangeDetailSchema = z.object({
+  checked: z.boolean(),
+  value: z.string().optional(),
+});
+export type SwitchChangeDetail = z.infer<typeof SwitchChangeDetailSchema>;
+
+/** Detalle de los eventos de error personalizados. */
+const ErrorDetailSchema = z.object({
+  action: z.enum(['load', 'persist', 'delete']),
+  error: z.string(),
+});
+export type ErrorDetail = z.infer<typeof ErrorDetailSchema>;
+
+/** Detalle del evento `iswc-load`. */
+const LoadDetailSchema = z.object({
+  document: IswcMdEditorDocumentSchema,
+});
+export type LoadDetail = z.infer<typeof LoadDetailSchema>;
+
+/** Detalle de `iswc-persist`. */
+const PersistDetailSchema = z.object({
+  value: z.string(),
+  document: IswcMdEditorDocumentSchema,
+});
+export type PersistDetail = z.infer<typeof PersistDetailSchema>;
+
+/** Detalle de `iswc-download`. */
+const DownloadDetailSchema = z.object({
+  filename: z.string(),
+  bytes: z.number(),
+});
+export type DownloadDetail = z.infer<typeof DownloadDetailSchema>;
 
 const EditorHistorySchema = z.object({
   past: z.array(z.string()),

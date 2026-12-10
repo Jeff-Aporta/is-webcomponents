@@ -6,8 +6,10 @@ import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/
 const { test, lista } = coleccionPruebas({ categoria: 'how' });
 
 test('gobernanza/component-sources', async () => {
-  const failures = [];
-  const check = (cond, msg) => { if (!cond) failures.push(msg); };
+  const failures: string[] = [];
+  const check = (cond: boolean, msg: string): void => {
+    if (!cond) failures.push(msg);
+  };
   
   check(
     manifestToComponentsPath('../../components/actions/button.js') === 'components/actions/button.js',
@@ -34,7 +36,9 @@ test('gobernanza/component-sources', async () => {
   if (failures.length) {
     console.error(`component-sources.test.ts: FAIL — ${failures.length}`);
     for (const f of failures) console.error(`  - ${f}`);
-    { const salida = 1; if (salida) throw new Error(`salida ${salida}`); return; }
+    const salida = 1;
+    if (salida) throw new Error(`salida ${salida}`);
+    return;
   }
   console.log('component-sources.test.ts: PASS');
 });

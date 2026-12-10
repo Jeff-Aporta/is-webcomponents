@@ -169,9 +169,10 @@ test('navegador/toc-render', { timeout: 180_000 }, async () => {
   
   // Edge headless del sistema (regla del repo: nunca el Chrome del usuario).
   async function lanzar() {
-    return await chromium.launch({ headless: true, channel: 'msedge' });
+    return chromium.launch({ headless: true, channel: 'msedge' });
   }
-  const browser = await lanzar().catch((e) => { server.close(); throw e; });
+  const browser = await lanzar().catch((e) => { server.close();
+throw e; });
   let exitCode = 0;
   const failures = [];
   
@@ -355,7 +356,9 @@ test('navegador/toc-render', { timeout: 180_000 }, async () => {
   } else {
     console.error(`toc-render.test.mjs: FAIL — ${failures.length} issues:`);
     for (const f of failures) console.error(`  - ${f}`);
-    { const salida = 1; if (salida) throw new Error(`salida ${salida}`); return; }
+    { const salida = 1;
+if (salida) throw new Error(`salida ${salida}`);
+return; }
   }
 });
 

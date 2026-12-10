@@ -24,3 +24,17 @@ export const OpcionesConsistenciaSchema = z.object({
 });
 export type OpcionesConsistencia = z.infer<typeof OpcionesConsistenciaSchema>;
 
+/**
+ * Definición del componente que se valida contra su módulo: el JSON de preview
+ * (`iswc-preview/v1`) con el tag y sus secciones.
+ */
+export const DefSchema = z.object({
+  tag: z.string(),
+  sections: z.array(z.object({
+    id: z.string().optional(),
+    title: z.string().optional(),
+    blocks: z.array(z.unknown()).optional(),
+  })).optional(),
+});
+export type Def = z.infer<typeof DefSchema>;
+

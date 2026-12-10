@@ -26,6 +26,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname } from 'node:path';
 import { extraerMetaComponente } from '../.audit/motor/validators/consistency.js';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
+import { PreviewJsonSchema } from './schemas/template.schemas.ts';
+import type { PreviewJson } from './schemas/template.schemas.ts';
 
 const { test, lista } = coleccionPruebas({ categoria: 'what' });
 
@@ -46,8 +48,11 @@ function leerFuente(): string {
   return existsSync(RUTA_COMPONENTE) ? readFileSync(RUTA_COMPONENTE, 'utf8') : '';
 }
 
-function leerJson(): any {
-  return existsSync(RUTA_JSON) ? JSON.parse(readFileSync(RUTA_JSON, 'utf8')) : null;
+function leerJson(): PreviewJson | null {
+  if (!existsSync(RUTA_JSON)) return null;
+  const crudo: unknown = JSON.parse(readFileSync(RUTA_JSON, 'utf8'));
+  const parseado = PreviewJsonSchema.safeParse(crudo);
+  return parseado.success ? parseado.data : null;
 }
 
 test('plantilla: plantilla: iswc-md-render: módulo existe y es importable', async () => {

@@ -25,25 +25,14 @@
 import { z } from "zod";
 import { TextLikeSchema } from "@jeff-aporta/iswc-base/previews/_kit/schemas/component.schemas.ts";
 import type { FichaInspection, Ficha } from "./schemas/section-schema.schemas.js";
+import { SECTION_IDS as IDS } from "./schemas/section-schema.schemas.js";
 
 /* --------------------------------------------------------------------------
  * IDs y constantes
  * ------------------------------------------------------------------------*/
 
-/** Las 9 secciones estándar, en el orden estricto del estándar del usuario. */
-export const SECTION_IDS = [
-  "anatomia",
-  "atributos",
-  "props",
-  "states",
-  "eventos",
-  "slots",
-  "parts",
-  "apiJs",
-  "ejemplos",
-] as const;
-
-/** Tipo string-literal de los IDs de sección. */
+/** Las 9 secciones estándar (la lista vive en el schema: es la fuente de verdad). */
+export const SECTION_IDS = IDS;
 
 /* --------------------------------------------------------------------------
  * Schemas base (filas de tabla)

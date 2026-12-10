@@ -31,7 +31,10 @@ const rel = (abs: string) => relative(KIT, abs).split(sep).join('/');
 function fuentes(dir: string, out: string[] = []): string[] {
   for (const n of readdirSync(dir)) {
     const p = join(dir, n);
-    if (statSync(p).isDirectory()) { fuentes(p, out); continue; }
+    if (statSync(p).isDirectory()) {
+      fuentes(p, out);
+      continue;
+    }
     if (n.endsWith('.ts') && !n.endsWith('.d.ts') && !/\.(schemas|preview|selfcheck|test)\.ts$/.test(n)) out.push(p);
   }
   return out;
@@ -57,24 +60,42 @@ function sinRuido(codigo: string): string {
     const c = codigo[i]!;
     const d = codigo[i + 1] ?? '';
     if (c === '/' && d === '/') {
-      while (i < n && codigo[i] !== '\n') { out[i] = ' '; i++; }
+      while (i < n && codigo[i] !== '\n') {
+        out[i] = ' ';
+        i++;
+      }
       continue;
     }
     if (c === '/' && d === '*') {
       out[i] = ' '; out[i + 1] = ' '; i += 2;
-      while (i < n && !(codigo[i] === '*' && codigo[i + 1] === '/')) { if (codigo[i] !== '\n') out[i] = ' '; i++; }
-      if (i < n) { out[i] = ' '; out[i + 1] = ' '; i += 2; }
+      while (i < n && !(codigo[i] === '*' && codigo[i + 1] === '/')) {
+        if (codigo[i] !== '\n') out[i] = ' ';
+        i++;
+      }
+      if (i < n) {
+        out[i] = ' ';
+        out[i + 1] = ' ';
+        i += 2;
+      }
       continue;
     }
     if (c === '"' || c === "'") {
       const q = c;
       out[i] = ' '; i++;
       while (i < n && codigo[i] !== q) {
-        if (codigo[i] === '\\') { out[i] = ' '; if (codigo[i + 1] !== undefined && codigo[i + 1] !== '\n') out[i + 1] = ' '; i += 2; continue; }
+        if (codigo[i] === '\\') {
+          out[i] = ' ';
+          if (codigo[i + 1] !== undefined && codigo[i + 1] !== '\n') out[i + 1] = ' ';
+          i += 2;
+          continue;
+        }
         if (codigo[i] !== '\n') out[i] = ' ';
         i++;
       }
-      if (i < n) { out[i] = ' '; i++; }
+      if (i < n) {
+        out[i] = ' ';
+        i++;
+      }
       previo = q;
       palabra = '';
       continue;
@@ -82,7 +103,12 @@ function sinRuido(codigo: string): string {
     if (c === '`') {
       out[i] = ' '; i++;
       while (i < n && codigo[i] !== '`') {
-        if (codigo[i] === '\\') { out[i] = ' '; if (codigo[i + 1] !== undefined && codigo[i + 1] !== '\n') out[i + 1] = ' '; i += 2; continue; }
+        if (codigo[i] === '\\') {
+          out[i] = ' ';
+          if (codigo[i + 1] !== undefined && codigo[i + 1] !== '\n') out[i + 1] = ' ';
+          i += 2;
+          continue;
+        }
         if (codigo[i] === '$' && codigo[i + 1] === '{') {
           // La expresión del template se deja entera: puede traer llaves y llamadas.
           out[i] = '$'; out[i + 1] = '{'; i += 2;
@@ -91,7 +117,11 @@ function sinRuido(codigo: string): string {
             const ch = codigo[i]!;
             if (ch === '{') nivel++;
             else if (ch === '}') nivel--;
-            if (nivel === 0) { out[i] = '}'; i++; break; }
+            if (nivel === 0) {
+              out[i] = '}';
+              i++;
+              break;
+            }
             i++;
           }
           continue;
@@ -99,7 +129,10 @@ function sinRuido(codigo: string): string {
         if (codigo[i] !== '\n') out[i] = ' ';
         i++;
       }
-      if (i < n) { out[i] = ' '; i++; }
+      if (i < n) {
+        out[i] = ' ';
+        i++;
+      }
       previo = '`';
       palabra = '';
       continue;
@@ -109,10 +142,19 @@ function sinRuido(codigo: string): string {
       let enClase = false;
       while (i < n) {
         const ch = codigo[i]!;
-        if (ch === '\\') { out[i] = ' '; if (codigo[i + 1] !== undefined) out[i + 1] = ' '; i += 2; continue; }
+        if (ch === '\\') {
+          out[i] = ' ';
+          if (codigo[i + 1] !== undefined) out[i + 1] = ' ';
+          i += 2;
+          continue;
+        }
         if (ch === '[') enClase = true;
         else if (ch === ']') enClase = false;
-        else if (ch === '/' && !enClase) { out[i] = ' '; i++; break; }
+        else if (ch === '/' && !enClase) {
+          out[i] = ' ';
+          i++;
+          break;
+        }
         else if (ch === '\n') break;
         if (ch !== '\n') out[i] = ' ';
         i++;
@@ -129,7 +171,10 @@ function sinRuido(codigo: string): string {
       i = j;
       continue;
     }
-    if (!/\s/.test(c)) { previo = c; palabra = ''; }
+    if (!/\s/.test(c)) {
+      previo = c;
+      palabra = '';
+    }
     i++;
   }
   return out.join('');
@@ -148,7 +193,9 @@ function cuerposDeConstructor(limpio: string): Rango[] {
     while (i < limpio.length) {
       const c = limpio[i]!;
       if (c === '(') nivel++;
-      else if (c === ')') { nivel--; if (nivel === 0) { i++; break; } }
+      else if (c === ')') { nivel--;
+if (nivel === 0) { i++;
+break; } }
       i++;
     }
     while (i < limpio.length && limpio[i] !== '{') i++;
@@ -158,7 +205,10 @@ function cuerposDeConstructor(limpio: string): Rango[] {
     while (i < limpio.length) {
       const c = limpio[i]!;
       if (c === '{') nivel++;
-      else if (c === '}') { nivel--; if (nivel === 0) break; }
+      else if (c === '}') {
+        nivel--;
+        if (nivel === 0) break;
+      }
       i++;
     }
     out.push({ ini, fin: i });

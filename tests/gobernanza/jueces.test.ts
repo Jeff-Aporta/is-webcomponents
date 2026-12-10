@@ -57,7 +57,8 @@ test('jueces: J4 en cooldown no llama a la red; con -1 reintenta', async () => {
   const a = archivo({ jev: { apiKey: 'k', cooldownHasta: new Date(AHORA + 3600_000).toISOString() } });
   try {
     let llamadas = 0;
-    const f = () => { llamadas++; return respuesta(200, { answers: { util: { type: 'noul', noul: 1 } } }); };
+    const f = () => { llamadas++;
+return respuesta(200, { answers: { util: { type: 'noul', noul: 1 } } }); };
     const v = await preguntarJev({ rutaLlaves: a.ruta, now: () => AHORA, fetchFn: f }, 'x', P);
     assert.ok(!v.evaluado && /cooldown/.test(v.motivo) && llamadas === 0, 'J4 en cooldown');
     const doc = a.leer();

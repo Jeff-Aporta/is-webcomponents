@@ -1,6 +1,7 @@
 // @contexto INDICE.md · tests/gobernanza/README.md
 // a11y-patrones.test.ts — guardián estático de F8 hito 6 (agents/specs/paridad-webawesome.md HOW-7): patrones ARIA en las
 // plantillas de los componentes (`TEMPLATE.innerHTML = \`…\``, `.innerHTML = \`…\`` y literales `html\`…\``) y en
+
 // `setAttribute('role' | 'aria-*', …)` / `.role = '…'` del código.
 //   A1 rol válido: todo `role` literal es un rol concreto de ARIA 1.2.
 //   A2 pares obligatorios: `tab` ⇒ `aria-selected`; `combobox` ⇒ `aria-expanded` + `aria-controls`; `dialog` y
@@ -24,6 +25,9 @@ const KIT = join(import.meta.dirname!, '..', '..');
 const COMPONENTES = join(KIT, 'src', 'components');
 const PENDIENTES = join(import.meta.dirname!, 'a11y-patrones-pendientes.json');
 /** Marca de una expresión `${…}` dentro de la plantilla. */
+
+/** Punto y coma del código de ejemplo (fuera del string para no meter dos sentencias en una línea). */
+const PUNTO = ';';
 const EXPR = '\u0001';
 
 /** Roles concretos (no abstractos) de WAI-ARIA 1.2. */
@@ -117,8 +121,16 @@ function plantillas(codigo: string): string[] {
     let texto = '';
     let k = j + 1;
     while (k < codigo.length && codigo[k] !== '`') {
-      if (codigo[k] === '\\') { texto += codigo.slice(k, k + 2); k += 2; continue; }
-      if (codigo[k] === '$' && codigo[k + 1] === '{') { k = expresion(k + 2); texto += EXPR; continue; }
+      if (codigo[k] === '\\') {
+        texto += codigo.slice(k, k + 2);
+        k += 2;
+        continue;
+      }
+      if (codigo[k] === '$' && codigo[k + 1] === '{') {
+        k = expresion(k + 2);
+        texto += EXPR;
+        continue;
+      }
       texto += codigo[k];
       k++;
     }
@@ -130,8 +142,14 @@ function plantillas(codigo: string): string[] {
     let k = j;
     while (k < codigo.length && nivel > 0) {
       const c = codigo[k]!;
-      if (c === "'" || c === '"') { k = cadena(k); continue; }
-      if (c === '`') { k = recoger(k); continue; }
+      if (c === "'" || c === '"') {
+        k = cadena(k);
+        continue;
+      }
+      if (c === '`') {
+        k = recoger(k);
+        continue;
+      }
       if (c === '{') nivel++;
       if (c === '}') nivel--;
       k++;
@@ -154,10 +172,24 @@ function plantillas(codigo: string): string[] {
   };
   while (i < codigo.length) {
     const c = codigo[i]!;
-    if (c === '/' && codigo[i + 1] === '/') { i = codigo.indexOf('\n', i); if (i < 0) break; continue; }
-    if (c === '/' && codigo[i + 1] === '*') { const f = codigo.indexOf('*/', i + 2); i = f < 0 ? codigo.length : f + 2; continue; }
-    if (c === "'" || c === '"') { i = cadena(i); continue; }
-    if (c === '`') { i = recoger(i); continue; }
+    if (c === '/' && codigo[i + 1] === '/') {
+      i = codigo.indexOf('\n', i);
+      if (i < 0) break;
+      continue;
+    }
+    if (c === '/' && codigo[i + 1] === '*') {
+      const f = codigo.indexOf('*/', i + 2);
+      i = f < 0 ? codigo.length : f + 2;
+      continue;
+    }
+    if (c === "'" || c === '"') {
+      i = cadena(i);
+      continue;
+    }
+    if (c === '`') {
+      i = recoger(i);
+      continue;
+    }
     if (c === '/' && /[(,=:[!&|?{};]|^$/.test(previoSignificativo(i))) {
       let k = i + 1;
       let clase = false;
@@ -241,7 +273,10 @@ function faltas(codigo: string, ruta = ''): string[] {
     if (crudo != null && !crudo.includes(EXPR)) for (const r of crudo.trim().split(/\s+/)) if (!ROLES.has(r)) out.push(`A1 role="${r}" no es un rol de ARIA 1.2 (<${n.tag}>)`);
     for (const a of n.attrs.keys()) {
       if (!a.startsWith('aria-')) continue;
-      if (!ARIA.has(a)) { out.push(`A4 ${a} no existe en ARIA 1.2 (<${n.tag}>)`); continue; }
+      if (!ARIA.has(a)) {
+        out.push(`A4 ${a} no existe en ARIA 1.2 (<${n.tag}>)`);
+        continue;
+      }
       if (rol && ROLES.has(rol) && !GLOBALES.has(a) && !POR_ROL[a]!.split(' ').includes(rol)) out.push(`A4 ${a} no está admitido en role=${rol} (<${n.tag}>)`);
       if (rol && SIN_NOMBRE.has(rol) && (a === 'aria-label' || a === 'aria-labelledby')) out.push(`A4 role=${rol} no admite nombre (${a})`);
     }
@@ -271,7 +306,7 @@ function hayDescendiente(n: Nodo, rol: string): boolean {
 }
 
 test('a11y-patrones: lector de plantillas (html``, innerHTML, ${…} anidados)', () => {
-  const codigo = "const x = 1 / 2; T.innerHTML = /* html */ `<div role=\"tablist\"><b role=\"tab\" aria-selected=${s}></b></div>`; const y = html`<ul role=\"listbox\">${a.map((i) => html`<li role=\"option\">${i}</li>`)}</ul>`;";
+  const codigo = "const x = 1 / 2; T.innerHTML = /* html */ `<div role=\"tablist\"><b role=\"tab\" aria-selected=${s}></b></div>`" + PUNTO + " const y = html`<ul role=\"listbox\">${a.map((i) => html`<li role=\"option\">${i}</li>`)}</ul>`;";
   const ps = plantillas(codigo);
   assert.equal(ps.length, 3);
   assert.deepEqual(faltas(codigo), []);

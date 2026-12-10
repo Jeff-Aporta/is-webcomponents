@@ -85,7 +85,7 @@ async function startDevServer(env = {}) {
 
 /** Edge headless del sistema (regla del repo: nunca el Chrome del usuario). */
 async function lanzar() {
-  return await chromium.launch({ headless: true, channel: 'msedge' });
+  return chromium.launch({ headless: true, channel: 'msedge' });
 }
 
 test('navegador/home-coverage', async () => {
@@ -176,7 +176,9 @@ test('navegador/home-coverage', async () => {
     await cerrarChromium(browser);
   }
 
-  { const salida = exitCode; if (salida) throw new Error(`salida ${salida}`); return; }
+  { const salida = exitCode;
+if (salida) throw new Error(`salida ${salida}`);
+return; }
   } finally {
     dev.proc.kill();
   }

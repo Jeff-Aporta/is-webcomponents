@@ -130,7 +130,9 @@ test('gobernanza/preview-blocks', async () => {
     console.error(`preview-blocks.test.ts: FAIL — ${failures.length}\n`);
     for (const f of failures.slice(0, 40)) console.error(`  - ${f}`);
     if (failures.length > 40) console.error(`  … y ${failures.length - 40} más`);
-    { const salida = 1; if (salida) throw new Error(`salida ${salida}`); return; }
+    const salida = 1;
+    if (salida) throw new Error(`salida ${salida}`);
+    return;
   }
   
   console.log(`preview-blocks.test.ts: PASS — ${codigo} bloques de código con lang coherente y ${tablas} tablas con encabezados de texto`);

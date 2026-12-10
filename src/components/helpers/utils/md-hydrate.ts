@@ -61,7 +61,10 @@ export function planHidratacion(presentes: readonly string[]): { alPintar: strin
   const alPintar = new Set<string>();
   const enVista: string[] = [];
   for (const tag of presentes) {
-    if (!AL_PINTAR.has(tag)) { enVista.push(tag); continue; }
+    if (!AL_PINTAR.has(tag)) {
+      enVista.push(tag);
+      continue;
+    }
     alPintar.add(tag);
     for (const dep of DEPENDENCIAS[tag] ?? []) alPintar.add(dep);
   }

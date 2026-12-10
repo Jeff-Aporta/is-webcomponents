@@ -9,6 +9,7 @@ import type { Page } from '@browserbasehq/stagehand';
 import { arrancar, abrirGaleria, esperarMs, evidencia, crearTestE2E } from '../.audit/e2e/harness.ts';
 import { faltanRequisitos } from '../.audit/e2e/env.ts';
 import type { CtxE2E } from '../.audit/e2e/schemas/tipos.schemas.ts';
+import type { EstadoVista } from './schemas/e2e.schemas.ts';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
 
 const { test, lista, before, after } = coleccionPruebas({ categoria: 'what' });
@@ -45,7 +46,7 @@ const VISTAS: Array<[string, { svg: boolean } | null]> = [
   ['iswc-bar-chart', { svg: true }],
   ['iswc-split-panel', null],
 ];
-type EstadoVista = { definido: boolean; instancias: number; texto: number; svg: number; canvas: number; demos: number; };
+// El estado que devuelve el `evaluate` vive en `schemas/e2e.schemas.ts`.
 testE2E('cada vista representativa monta contenido real con su componente definido', { timeout: 600000 }, async (t) => {
   if (!DISPONIBLE) return t.skip('faltan variables E2E');
   const page = pagina();

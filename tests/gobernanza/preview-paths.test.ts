@@ -54,7 +54,9 @@ test('gobernanza/preview-paths', async () => {
   if (failures.length) {
     console.log('FAIL:');
     for (const f of failures) console.log(`  - ${f}`);
-    { const salida = 1; if (salida) throw new Error(`salida ${salida}`); return; }
+    const salida = 1;
+    if (salida) throw new Error(`salida ${salida}`);
+    return;
   }
   
   console.log(`preview-paths.test.ts: PASS — _shell.html OK (${checked} refs)`);

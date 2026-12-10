@@ -1,19 +1,76 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "module": "ES2022",
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "module": "esnext",
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
     "strict": true,
     "noImplicitOverride": true,
+    "noImplicitReturns": true,
     "noEmit": true,
     "skipLibCheck": true,
     "types": [],
     "isolatedModules": true,
     "forceConsistentCasingInFileNames": true,
-    "paths": { "@jeff-aporta/iswc-base/*": ["./src/*"] }
+    "paths": {
+      "@jeff-aporta/iswc-base/*": [
+        "./src/*"
+      ],
+      "runonweb/core": [
+        "./src/ai/runonweb/core.d.ts"
+      ],
+      "runonweb/detect": [
+        "./src/ai/runonweb/detect.d.ts"
+      ],
+      "runonweb/stt": [
+        "./src/ai/runonweb/stt.d.ts"
+      ],
+      "runonweb/translate": [
+        "./src/ai/runonweb/translate.d.ts"
+      ],
+      "runonweb/tts": [
+        "./src/ai/runonweb/tts.d.ts"
+      ],
+      "runonweb/emoji": [
+        "./src/ai/runonweb/emoji.d.ts"
+      ],
+      "runonweb/image": [
+        "./src/ai/runonweb/image.d.ts"
+      ],
+      "runonweb/embed": [
+        "./src/ai/runonweb/embed.d.ts"
+      ],
+      "runonweb/classify": [
+        "./src/ai/runonweb/classify.d.ts"
+      ],
+      "runonweb/caption": [
+        "./src/ai/runonweb/caption.d.ts"
+      ],
+      "runonweb/clean": [
+        "./src/ai/runonweb/clean.d.ts"
+      ],
+      "runonweb/depth": [
+        "./src/ai/runonweb/depth.d.ts"
+      ],
+      "runonweb/ocr": [
+        "./src/ai/runonweb/ocr.d.ts"
+      ],
+      "runonweb/remove-bg": [
+        "./src/ai/runonweb/remove-bg.d.ts"
+      ]
+    },
+    "resolveJsonModule": true
   },
-  "include": ["src/**/*.ts"],
-  "exclude": ["node_modules/**", "dist/**"]
+  "include": [
+    "src/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules/**",
+    "dist/**"
+  ]
 }

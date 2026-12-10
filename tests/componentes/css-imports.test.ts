@@ -26,15 +26,17 @@ test('componentes/css-imports', async () => {
   const root = dirname(dirname(here));
   const dist = join(root, 'dist', 'cdn');
   
-  const failures = [];
-  const check = (cond, msg) => { if (!cond) failures.push(msg); };
+  const failures: string[] = [];
+  const check = (cond: boolean, msg: string): void => {
+    if (!cond) failures.push(msg);
+  };
   
   if (!existsSync(dist)) {
     console.log('css-imports.test.ts: SKIP — dist/cdn no existe (corre `deno run -A --no-check scripts/build.mjs`)');
     return;
   }
   
-  const walk = (dir, out = []) => {
+  const walk = (dir: string, out: string[] = []): string[] => {
     for (const name of readdirSync(dir)) {
       const full = join(dir, name);
       if (statSync(full).isDirectory()) { if (name !== 'assets') walk(full, out); }
@@ -68,7 +70,9 @@ test('componentes/css-imports', async () => {
   if (failures.length) {
     console.log('FAIL:');
     for (const f of failures) console.log(`  - ${f}`);
-    { const salida = 1; if (salida) throw new Error(`salida ${salida}`); return; }
+    const salida = 1;
+    if (salida) throw new Error(`salida ${salida}`);
+    return;
   }
   
   console.log(`css-imports.test.ts: PASS — ${imports} @import locales del CSS publicado resuelven a un archivo real`);

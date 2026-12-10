@@ -314,15 +314,13 @@ async function ensurePreviewDeps(tag: string, preview: PreviewLike): Promise<voi
   if (!L) return;
   let tags: string[] = [...new Set<string>([
     ...GALLERY_CHROME_TAGS,
-    ...(collectIsTags(preview.definition ?? preview) as string[]),
+    ...collectIsTags(preview.definition),
   ])];
   // Knobs JSON (target+controls) → hace falta el CE playground aunque no
   // figure en el HTML del demo (lo monta render.ts en runtime).
-  const def = (preview.definition ?? preview) as {
-    sections?: Array<{ blocks?: Array<{ target?: string; controls?: unknown[] }> }>;
-  };
-  const needsPg = (def.sections ?? []).some((s) =>
-    (s.blocks ?? []).some((b) => Boolean(b.target) && Array.isArray(b.controls) && b.controls.length > 0),
+  const def = preview.definition;
+  const needsPg = def.sections.some((s) =>
+    s.blocks.some((b) => b.kind === 'demo' && Boolean(b.target) && (b.controls?.length ?? 0) > 0),
   );
   if (needsPg) {
     tags.push(
@@ -378,10 +376,9 @@ async function showPreview(): Promise<void> {
     const preview = await loadPreview(tag);
     if (!preview) return;
     if (component.tag !== tag) return;
-    const previewLike = preview as unknown as PreviewLike;
-    await ensurePreviewDeps(tag, previewLike);
+    await ensurePreviewDeps(tag, preview);
     await customElements.whenDefined('iswc-preview-component');
-    setHostPreview(previewLike);
+    setHostPreview(preview);
     return;
   }
 
@@ -417,8 +414,8 @@ function updateUrl(): void {
   else delete next.panelsCompact;
 
   const dest = new URL(location.href);
-  const keys = Object.keys(next).filter((k) => next[k] !== undefined);
-  if (!keys.length) {
+  const defined = Object.entries(next).filter(([, v]) => v !== undefined);
+  if (!defined.length) {
     if (location.search) {
       dest.search = '';
       // Conserva hash solo si apunta a algo distinto de icons en home.

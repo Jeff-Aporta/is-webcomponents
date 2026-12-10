@@ -63,7 +63,8 @@ function mundo(manifiestos: Record<string, unknown> = { [SHA]: MANIFIESTO }) {
       pedidos.push(url);
       return url in respuestas ? Promise.resolve(respuestas[url]) : Promise.reject(new Error('HTTP 404'));
     },
-    importar(url) { importados.push(url); return Promise.resolve({ ruta: url }); },
+    importar(url) { importados.push(url);
+return Promise.resolve({ ruta: url }); },
     loadPlugin(o) {
       cargas.push(o);
       const info: PluginInfo = { app: o.app, repo: o.repo, sha: o.sha, prefijo: o.prefijo, raiz: raizDe(o.sha), tags: ['crm-chat'], alias: {} };
@@ -240,7 +241,8 @@ test('gobernanza/loader-plugin-externo: paleta por defecto y cambio en caliente'
     documentElement: { dataset: {} as Record<string, string> },
     head: { appendChild: (n: unknown) => n },
     createElement: () => hoja,
-    dispatchEvent: (e: Event) => { eventos.push(e.type); return true; },
+    dispatchEvent: (e: Event) => { eventos.push(e.type);
+return true; },
   };
   try {
     const m = await modulos();

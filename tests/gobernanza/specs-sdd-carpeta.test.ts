@@ -62,7 +62,10 @@ function lineaDe(texto, pos) {
     const buscar = (dir) => {
       for (const e of readdirSync(dir)) {
         const p = join(dir, e);
-        if (statSync(p).isDirectory()) { const r = buscar(p); if (r) return r; }
+        if (statSync(p).isDirectory()) {
+          const r = buscar(p);
+          if (r) return r;
+        }
         else if (e === name) return p;
       }
       return null;
@@ -191,7 +194,9 @@ function lineaDe(texto, pos) {
   if (failures.length) {
     console.error(`specs-sdd-carpeta.test.ts: FAIL — ${failures.length}\n`);
     for (const f of failures) console.error(`  - ${f}`);
-    { const salida = 1; if (salida) throw new Error(`salida ${salida}`); return; }
+    const salida = 1;
+    if (salida) throw new Error(`salida ${salida}`);
+    return;
   }
   
   console.log(

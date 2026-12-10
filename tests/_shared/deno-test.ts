@@ -7,11 +7,8 @@
 //   export default lista();
 //
 // category: "how"
-import type { CuerpoT, OpcionesT } from '../../src/vendor-distributions/shared/schemas.ts';
-
-type Registrar = (nombre: string, a?: OpcionesT | CuerpoT, b?: CuerpoT) => void;
-/** `timeout` (ms) es propio del registrador común (no de Deno.test): el de la prueba, en vez del del archivo. */
-type DenoDef = { name: string; fn: CuerpoT; ignore?: boolean; timeout?: number; sanitizeOps?: boolean; sanitizeResources?: boolean; sanitizeExit?: boolean };
+import type { CuerpoT } from '../../src/vendor-distributions/shared/schemas.ts';
+import type { DenoDef, Registrar } from './schemas/compartido.schemas.js';
 
 export function denoTestCon(test: Registrar) {
   return (a: string | DenoDef, b?: CuerpoT | { ignore?: boolean }, c?: CuerpoT): void => {

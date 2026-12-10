@@ -36,7 +36,7 @@ test('componentes/gradient-text', async () => {
   const SCAN = ['previews', 'styles', 'components'];
   const EXT = /\.(css|html)$/;
   
-  const walk = (dir, out = []) => {
+  const walk = (dir: string, out: string[] = []): string[] => {
     for (const name of readdirSync(dir)) {
       const full = join(dir, name);
       if (statSync(full).isDirectory()) walk(full, out);
@@ -45,7 +45,7 @@ test('componentes/gradient-text', async () => {
     return out;
   };
   
-  const files = [];
+  const files: string[] = [];
   for (const d of SCAN) {
     try { walk(join(root, d), files); } catch { /* carpeta ausente */ }
   }
@@ -127,7 +127,9 @@ test('componentes/gradient-text', async () => {
   if (failures.length) {
     console.log('FAIL:');
     for (const f of [...new Set(failures)]) console.log(`  - ${f}`);
-    { const salida = 1; if (salida) throw new Error(`salida ${salida}`); return; }
+    const salida = 1;
+    if (salida) throw new Error(`salida ${salida}`);
+    return;
   }
   
   console.log(`gradient-text.test.ts: PASS — ${files.length} archivos revisados, texto con degradado con fallback, @supports, sin sombra heredada y variante light`);

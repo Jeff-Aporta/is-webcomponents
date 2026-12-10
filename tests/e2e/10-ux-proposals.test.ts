@@ -37,8 +37,25 @@ import {
 } from '../.audit/e2e/harness.ts';
 import { b64urlDe } from '../.audit/e2e/estados.ts';
 import { esperarMs } from '../.audit/e2e/harness.ts';
-import type { Browser, Page } from 'playwright';
+import type { Browser, ConsoleMessage, Page, Response } from 'playwright';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
+import type {
+  DataGridElement,
+  DialogElement,
+  ElementoConAcciones,
+  ElementoConConfig,
+  ElementoConController,
+  EntradaCatalogo,
+  Mod,
+  VentanaE2E,
+} from './schemas/e2e.schemas.js';
+import type {
+  ElementoConOpen,
+  ElementoConShow,
+  ElementoConVerify,
+  ResultadoUxDetallado,
+  ToasterConCreate,
+} from './schemas/ux-proposals.schemas.js';
 
 const { test, lista, before, after } = coleccionPruebas({ categoria: 'what' });
 
@@ -47,34 +64,13 @@ const DISPONIBLE = true;
 const VIEWPORT = { width: 960, height: 720 };
 const BATCH_SIZE = 20;
 
-type EntradaCatalogo = {
-  json: string;
-  behavior?: string;
-  category: string;
-};
+/** Catalogo de previews visto con la forma que el recorrido necesita. */
+const catalogo: Record<string, EntradaCatalogo> = catalog;
 
 /** Solo tags con behavior (preview bundle): tienen demo renderizable. */
 function tagsConDemo(catalog: Record<string, EntradaCatalogo>): string[] {
   return Object.keys(catalog).filter((t) => !!catalog[t]?.behavior).sort();
 }
-
-type Resultado = {
-  tag: string;
-  categoria: string;
-  ok: boolean;
-  motivo?: string;
-  // Categorias del F0.3 con su detalle.
-  interaccion: { botones: number; responded: number; ok: boolean };
-  teclado: { tabOk: boolean; firstFocus: string };
-  aria: { hasRole: boolean; roles: string[] };
-  estados: { tested: boolean };
-  metricas: { texto: number; sections: number; interactivos: number };
-  errores: number;
-  warnings: number;
-  badHttp: number;
-  pageErrors: number;
-  rejections: number;
-};
 
 let browser: Browser | null = null;
 let serverReady: Promise<string> | null = null;
@@ -103,7 +99,7 @@ async function ensureServer(): Promise<string> {
 async function nuevoPage(): Promise<Page> {
   if (!browser) throw new Error('browser no inicializado');
   const ctx = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 1 });
-  return await ctx.newPage();
+  return ctx.newPage();
 }
 
 async function liberarPage(page: Page): Promise<void> {
@@ -133,26 +129,43 @@ async function abrirPreview(page: Page, base: string, tag: string): Promise<bool
 
 /** Inventario de elementos interactivos focuseables dentro del preview. */
 async function inventarioInteractivo(page: Page): Promise<Array<{ tag: string; id: string }>> {
-  return await page.evaluate(() => {
+  return page.evaluate(() => {
     const host = document.getElementById('previewHost');
     if (!host) return [];
     const sels = 'button,iswc-button,iswc-switch,iswc-copy-button,iswc-color-picker,iswc-input,iswc-textarea,iswc-select,iswc-checkbox,iswc-radio,a[href],[role="button"],[role="switch"],[role="tab"],[tabindex]:not([tabindex="-1"])';
     const set = new Set<string>();
+    // Ayudantes del navegador (viajan dentro del evaluate): no son globales.
+    const esMain = (p: ParentNode): boolean =>
+      p instanceof HTMLElement &&
+      (p.tagName.toLowerCase() === 'iswc-main' || p.classList.contains('main'));
+    const padreDe = (p: ParentNode): ParentNode | null => {
+      const padre = p instanceof HTMLElement ? p.parentElement : null;
+      if (padre) return padre;
+      const raiz = p.getRootNode();
+      return raiz instanceof ShadowRoot ? raiz.host : null;
+    };
+    const deshabilitado = (e: Element): boolean =>
+      ('disabled' in e && Boolean(e.disabled)) || e.getAttribute('aria-disabled') === 'true';
     const visit = (root: ParentNode) => {
-      const els = (root as any).querySelectorAll?.(sels) ?? [];
+      const els = root.querySelectorAll(sels);
       for (const el of Array.from(els)) {
         const e = el as HTMLElement;
-        if (e.disabled || e.getAttribute?.('aria-disabled') === 'true') continue;
+        if (deshabilitado(e)) continue;
         let p: ParentNode | null = e.parentElement;
         let inMain = false;
         for (let i = 0; i < 8 && p; i++) {
-          if ((p as HTMLElement).tagName?.toLowerCase() === 'iswc-main' || (p as HTMLElement).classList?.contains('main')) { inMain = true; break; }
-          p = (p as HTMLElement).parentElement ?? ((p as any).getRootNode?.().host ?? null);
+          if (esMain(p)) {
+            inMain = true;
+            break;
+          }
+          p = padreDe(p);
         }
         if (inMain) set.add(`${e.tagName.toLowerCase()}#${e.id ?? ''}`);
       }
-      const all = (root as any).querySelectorAll?.('*') ?? [];
-      for (const c of Array.from(all)) if ((c as any).shadowRoot) visit((c as any).shadowRoot);
+      const all = root.querySelectorAll('*');
+      for (const c of Array.from(all)) {
+        if (c.shadowRoot) visit(c.shadowRoot);
+      }
     };
     visit(host);
     return Array.from(set).map((k) => {
@@ -164,18 +177,28 @@ async function inventarioInteractivo(page: Page): Promise<Array<{ tag: string; i
 
 /** Click un interactivo via JS (shadow-piercing). Devuelve true si hizo click. */
 async function clickInteractivo(page: Page, sel: { tag: string; id: string }): Promise<boolean> {
-  return await page.evaluate((s) => {
+  return page.evaluate((s) => {
     const m = document.querySelector('iswc-main.main');
     if (!m) return false;
+    const deshabilitado = (e: Element): boolean =>
+      ('disabled' in e && Boolean(e.disabled)) || e.getAttribute('aria-disabled') === 'true';
     const tryFind = (root: ParentNode): boolean => {
-      const els = (root as any).querySelectorAll?.(s.tag) ?? [];
+      const els = root.querySelectorAll(s.tag);
       for (const el of Array.from(els)) {
         const e = el as HTMLElement;
-        if (s.id && e.id === s.id) { e.click(); return true; }
-        if (!s.id && (e.textContent ?? '').trim().length > 0 && !e.disabled) { e.click(); return true; }
+        if (s.id && e.id === s.id) {
+          e.click();
+          return true;
+        }
+        if (!s.id && (e.textContent ?? '').trim().length > 0 && !deshabilitado(e)) {
+          e.click();
+          return true;
+        }
       }
-      const subs = (root as any).querySelectorAll?.('*') ?? [];
-      for (const c of Array.from(subs)) if ((c as any).shadowRoot && tryFind((c as any).shadowRoot)) return true;
+      const subs = root.querySelectorAll('*');
+      for (const c of Array.from(subs)) {
+        if (c.shadowRoot && tryFind(c.shadowRoot)) return true;
+      }
       return false;
     };
     return tryFind(m);
@@ -189,14 +212,25 @@ async function tabOrdenOk(page: Page): Promise<{ ok: boolean; firstFocus: string
     if (m) (m as HTMLElement).focus();
   });
   await page.keyboard.press('Tab');
-  return await page.evaluate(() => {
+  return page.evaluate(() => {
     const ae = document.activeElement as HTMLElement | null;
     if (!ae) return { ok: false, firstFocus: '' };
+    const esMain = (p: ParentNode): boolean =>
+      p instanceof HTMLElement && p.tagName.toLowerCase() === 'iswc-main';
+    const padreDe = (p: ParentNode): ParentNode | null => {
+      const padre = p instanceof HTMLElement ? p.parentElement : null;
+      if (padre) return padre;
+      const raiz = p.getRootNode();
+      return raiz instanceof ShadowRoot ? raiz.host : null;
+    };
     let p: ParentNode | null = ae;
     let inMain = false;
     for (let i = 0; i < 8 && p; i++) {
-      if ((p as HTMLElement).tagName?.toLowerCase() === 'iswc-main') { inMain = true; break; }
-      p = (p as HTMLElement).parentElement ?? ((p as any).getRootNode?.().host ?? null);
+      if (esMain(p)) {
+        inMain = true;
+        break;
+      }
+      p = padreDe(p);
     }
     return { ok: inMain, firstFocus: `${ae.tagName.toLowerCase()}#${ae.id ?? ''}`.slice(0, 60) };
   });
@@ -204,7 +238,7 @@ async function tabOrdenOk(page: Page): Promise<{ ok: boolean; firstFocus: string
 
 /** Detecta roles ARIA presentes en el preview. */
 async function ariaRoles(page: Page): Promise<{ hasRole: boolean; roles: string[] }> {
-  return await page.evaluate(() => {
+  return page.evaluate(() => {
     const m = document.querySelector('iswc-main.main');
     if (!m) return { hasRole: false, roles: [] };
     const rolesEsperados = ['button', 'switch', 'tab', 'menu', 'listbox', 'option', 'dialog', 'alertdialog', 'region', 'grid', 'combobox', 'link'];
@@ -244,14 +278,16 @@ async function assertsPorCategoria(page: Page, categoria: string, tag: string): 
       const m = document.querySelector('iswc-main.main');
       if (!m) return { svg: 0, canvas: 0 };
       const visit = (root: ParentNode) => {
-        let svg = 0, canvas = 0;
+        let svg = 0;
+        let canvas = 0;
         const all = root.querySelectorAll('*');
         for (const e of all) {
           if (e.tagName.toLowerCase() === 'svg') svg++;
           if (e.tagName.toLowerCase() === 'canvas') canvas++;
-          if ((e as any).shadowRoot) {
-            const sub = visit((e as any).shadowRoot);
-            svg += sub.svg; canvas += sub.canvas;
+          if (e.shadowRoot) {
+            const sub = visit(e.shadowRoot);
+            svg += sub.svg;
+            canvas += sub.canvas;
           }
         }
         return { svg, canvas };
@@ -270,7 +306,7 @@ async function assertsPorCategoria(page: Page, categoria: string, tag: string): 
         let n = 0;
         for (const e of root.querySelectorAll('*')) {
           if (e.tagName.toLowerCase() === 'svg') n++;
-          if ((e as any).shadowRoot) n += visit((e as any).shadowRoot);
+          if (e.shadowRoot) n += visit(e.shadowRoot);
         }
         return n;
       };
@@ -285,15 +321,17 @@ async function assertsPorCategoria(page: Page, categoria: string, tag: string): 
       const m = document.querySelector('iswc-main.main');
       if (!m) return { video: 0, img: 0 };
       const visit = (root: ParentNode): { video: number; img: number } => {
-        let v = 0, i = 0;
+        let v = 0;
+        let i = 0;
         for (const e of root.querySelectorAll('video,img')) {
           if (e.tagName.toLowerCase() === 'video') v++;
           if (e.tagName.toLowerCase() === 'img') i++;
         }
         for (const e of root.querySelectorAll('*')) {
-          if ((e as any).shadowRoot) {
-            const sub = visit((e as any).shadowRoot);
-            v += sub.video; i += sub.img;
+          if (e.shadowRoot) {
+            const sub = visit(e.shadowRoot);
+            v += sub.video;
+            i += sub.img;
           }
         }
         return { video: v, img: i };
@@ -316,10 +354,10 @@ async function assertsPorCategoria(page: Page, categoria: string, tag: string): 
 
 test('UX/UI proposals: validaciones distribuidas sobre los demos del catálogo (tags con behavior)', { timeout: 3_600_000 }, async (t) => {
   if (!DISPONIBLE) return t.skip('faltan variables E2E');
-  const tags = tagsConDemo(catalog as Record<string, EntradaCatalogo>);
+  const tags = tagsConDemo(catalogo);
   const total = tags.length;
   const base = await ensureServer();
-  const resultados: Resultado[] = [];
+  const resultados: ResultadoUxDetallado[] = [];
 
   let page = await nuevoPage();
   let enLote = 0;
@@ -333,10 +371,10 @@ test('UX/UI proposals: validaciones distribuidas sobre los demos del catálogo (
     enLote++;
 
     const tag = tags[i];
-    const entry = catalog[tag] as EntradaCatalogo | undefined;
+    const entry = catalogo[tag];
     const categoria = categoriaDe(tag, entry);
 
-    const r: Resultado = {
+    const r: ResultadoUxDetallado = {
       tag,
       categoria,
       ok: false,
@@ -357,13 +395,15 @@ test('UX/UI proposals: validaciones distribuidas sobre los demos del catálogo (
     const consWarns: string[] = [];
     const pageErrs: string[] = [];
     const badHttp: string[] = [];
-    const onCons = (m: any) => {
+    const onCons = (m: ConsoleMessage) => {
       const t = m.text().slice(0, 240);
       if (m.type() === 'error') consErrs.push(t);
       else if (m.type() === 'warning') consWarns.push(t);
     };
-    const onErr = (e: any) => pageErrs.push(String(e).slice(0, 240));
-    const onResp = (r2: any) => { if (r2.status() >= 400) badHttp.push(`${r2.status()} ${r2.url().slice(0, 200)}`); };
+    const onErr = (e: Error) => pageErrs.push(String(e).slice(0, 240));
+    const onResp = (r2: Response) => {
+      if (r2.status() >= 400) badHttp.push(`${r2.status()} ${r2.url().slice(0, 200)}`);
+    };
     page.on('console', onCons);
     page.on('pageerror', onErr);
     page.on('response', onResp);
@@ -427,7 +467,7 @@ test('UX/UI proposals: validaciones distribuidas sobre los demos del catálogo (
               const textRect = t.getBoundingClientRect();
               if (textRect.width === 0 || textRect.width > 600) continue;
               const textCenterX = textRect.x + textRect.width / 2;
-              let parent = t.parentElement;
+              let parent: Element | null = t.parentElement;
               let boxCenterX = null;
               while (parent && parent !== svg && boxCenterX == null) {
                 const box = parent.querySelector('rect, path');
@@ -447,8 +487,8 @@ test('UX/UI proposals: validaciones distribuidas sobre los demos del catálogo (
             return { ok: checked === 0 || maxOffset <= 1.5, maxOffset, checked };
           }, `iswc-${tag.replace(/^iswc-/, '')}`);
           // Solo marcamos fail si realmente pudimos medir (checked > 0).
-          if (centered.checked > 0 && !centered.ok) r.estados.tested = false;
-          (r as any).textCenterOffset = centered.maxOffset;
+          if ((centered.checked ?? 0) > 0 && !centered.ok) r.estados.tested = false;
+          r.textCenterOffset = centered.maxOffset;
         }
 
         // Categoria 6: prefers-reduced-motion (transversal).
@@ -466,8 +506,8 @@ test('UX/UI proposals: validaciones distribuidas sobre los demos del catálogo (
               if (dur && dur !== '0s' && dur !== '0ms') {
                 return { dur, count: all.length };
               }
-              if ((el as any).shadowRoot) {
-                const sub = visit((el as any).shadowRoot);
+              if (el.shadowRoot) {
+                const sub = visit(el.shadowRoot);
                 if (sub) return sub;
               }
             }
@@ -480,7 +520,7 @@ test('UX/UI proposals: validaciones distribuidas sobre los demos del catálogo (
         });
         // Nota: reduced-motion solo se valida si tenemos un caso de prueba
         // que dispare la animacion. Por ahora solo registramos el valor.
-        (r as any).animNormalDuration = animCheck.normal;
+        r.animNormalDuration = animCheck.normal;
 
         // Categoria 7: Focus visible (transversal).
         // El demo debe tener al menos un elemento focuseable con outline
@@ -494,8 +534,8 @@ test('UX/UI proposals: validaciones distribuidas sobre los demos del catálogo (
             const f = root.querySelector(sels);
             if (f) return f;
             for (const el of root.querySelectorAll('*')) {
-              if ((el as any).shadowRoot) {
-                const sub = visit((el as any).shadowRoot);
+              if (el.shadowRoot) {
+                const sub = visit(el.shadowRoot);
                 if (sub) return sub;
               }
             }
@@ -503,6 +543,7 @@ test('UX/UI proposals: validaciones distribuidas sobre los demos del catálogo (
           };
           const first = visit(main);
           if (!first) return false;
+          if (!(first instanceof HTMLElement)) return false;
           first.focus();
           const cs = getComputedStyle(first);
           // outline-width > 0 y no 'none' indica outline visible.
@@ -510,7 +551,7 @@ test('UX/UI proposals: validaciones distribuidas sobre los demos del catálogo (
           const owStyle = cs.outlineStyle;
           return ow !== '0px' && owStyle !== 'none';
         });
-        (r as any).focusVisibleOk = focusVisible;
+        r.focusVisibleOk = focusVisible;
         if (!focusVisible && r.metricas.interactivos > 0) r.estados.tested = false;
 
         // Categoria 8: ARIA en inputs (forms).
@@ -532,16 +573,17 @@ test('UX/UI proposals: validaciones distribuidas sobre los demos del catálogo (
                 if (labelText.trim()) conLabel++;
               }
               for (const el of root.querySelectorAll('*')) {
-                if ((el as any).shadowRoot) {
-                  const sub = visit((el as any).shadowRoot);
-                  total += sub.total; conLabel += sub.conLabel;
+                if (el.shadowRoot) {
+                  const sub = visit(el.shadowRoot);
+                  total += sub.total;
+                  conLabel += sub.conLabel;
                 }
               }
               return { total, conLabel };
             };
             return visit(main);
           });
-          (r as any).formsAria = ariaInputs;
+          r.formsAria = ariaInputs;
           // Si hay inputs en el demo, todos deben tener label.
           if (ariaInputs.total > 0 && ariaInputs.conLabel < ariaInputs.total) r.estados.tested = false;
         }
@@ -559,10 +601,12 @@ test('UX/UI proposals: validaciones distribuidas sobre los demos del catálogo (
               const found: Element[] = [];
               const dialogs = root.querySelectorAll('[role="dialog"], [role="alertdialog"]');
               for (const d of Array.from(dialogs)) {
-                if ((d as any).open !== false && (d as any).hidden !== true) found.push(d);
+                const flagOpen = 'open' in d ? (d.open as boolean | undefined) : undefined;
+                const flagHidden = 'hidden' in d ? (d.hidden as boolean | undefined) : undefined;
+                if (flagOpen !== false && flagHidden !== true) found.push(d);
               }
               for (const el of root.querySelectorAll('*')) {
-                if ((el as any).shadowRoot) found.push(...visit((el as any).shadowRoot));
+                if (el.shadowRoot) found.push(...visit(el.shadowRoot));
               }
               return found;
             };
@@ -573,7 +617,7 @@ test('UX/UI proposals: validaciones distribuidas sobre los demos del catálogo (
             const after = visit(main).length;
             return after <= before; // no aumento (al menos no se abrieron nuevos)
           });
-          (r as any).escapeOk = escapeWorks;
+          r.escapeOk = escapeWorks;
           // Escape failing no es bloqueante por sí solo — el demo puede no
           // tener un overlay activo. Solo registramos.
         }
@@ -602,7 +646,7 @@ test('UX/UI proposals: validaciones distribuidas sobre los demos del catálogo (
             await new Promise((r) => setTimeout(r, 150));
             return { motivo: '', opened, focused };
           });
-          (r as any).hotkeyOk = hotkeyOk;
+          r.hotkeyOk = hotkeyOk;
           if (!hotkeyOk.motivo && (!hotkeyOk.opened || !hotkeyOk.focused)) r.estados.tested = false;
         }
 
@@ -624,7 +668,7 @@ test('UX/UI proposals: validaciones distribuidas sobre los demos del catálogo (
             const closed = !cp.hasAttribute('open');
             return { motivo: '', closed, ariaExpanded: cp.getAttribute('aria-expanded') };
           });
-          (r as any).escapeCmdOk = escapeCmd;
+          r.escapeCmdOk = escapeCmd;
           if (!escapeCmd.motivo && !escapeCmd.closed) r.estados.tested = false;
           if (!escapeCmd.motivo && escapeCmd.closed && escapeCmd.ariaExpanded !== 'false') {
             r.estados.tested = false;
@@ -688,7 +732,7 @@ test('UX/UI proposals: validaciones distribuidas sobre los demos del catálogo (
               aria0, aria1, firstAfterCycle, aad, total: optsAll.length,
             };
           });
-          (r as any).arrowNavOk = arrowOk;
+          r.arrowNavOk = arrowOk;
           if (!arrowOk.motivo && !arrowOk.ok) r.estados.tested = false;
         }
 
@@ -754,7 +798,7 @@ test('UX/UI proposals: validaciones distribuidas sobre los demos del catálogo (
               checks.inputControls === checks.listboxId;
             return { motivo: '', ok, checks, totalOpts: opts.length };
           });
-          (r as any).ariaOk = ariaOk;
+          r.ariaOk = ariaOk;
           if (!ariaOk.motivo && !ariaOk.ok) r.estados.tested = false;
         }
 
@@ -797,14 +841,14 @@ test('UX/UI proposals: validaciones distribuidas sobre los demos del catálogo (
               emptyRole: emptyMsg?.getAttribute('role') ?? '',
             };
           });
-          (r as any).liveOk = liveOk;
+          r.liveOk = liveOk;
           // Solo informativo; no rompe el gate (transversal de UX/UI).
         }
 
         // Categoria 16: pdf-viewer / window — iframe accesible + region ARIA
         // (proposals g14 transversales: aria-label, role=region).
         if (tag === 'iswc-pdf-viewer' || tag === 'iswc-window') {
-          let overlayAriaOk: any = { motivo: 'no aplica', ok: false };
+          let overlayAriaOk = { motivo: 'no aplica', ok: false };
           if (tag === 'iswc-pdf-viewer') {
             overlayAriaOk = await page.evaluate(() => {
               const main = document.querySelector('iswc-main.main');
@@ -845,7 +889,7 @@ test('UX/UI proposals: validaciones distribuidas sobre los demos del catálogo (
               };
             });
           }
-          (r as any).overlayAriaOk = overlayAriaOk;
+          r.overlayAriaOk = overlayAriaOk;
           // Solo informativo (no bloqueante para mantener el gate verde
           // en transicion: el componente puede no estar en el demo default).
         }
@@ -889,7 +933,7 @@ test('UX/UI proposals: validaciones distribuidas sobre los demos del catálogo (
                 if (lbl || txt) labels++;
               }
               for (const el of root.querySelectorAll('*')) {
-                if ((el as any).shadowRoot) visit((el as any).shadowRoot);
+                if (el.shadowRoot) visit(el.shadowRoot);
               }
             };
             visit(host.shadowRoot ?? host);
@@ -901,7 +945,7 @@ test('UX/UI proposals: validaciones distribuidas sobre los demos del catálogo (
               totalButtons: total,
             };
           }, tag);
-          (r as any).mediaKbd = kbOk;
+          r.mediaKbd = kbOk;
           if (!kbOk.motivo && !kbOk.ok) r.estados.tested = false;
         }
 
@@ -927,7 +971,7 @@ test('UX/UI proposals: validaciones distribuidas sobre los demos del catálogo (
               pressed += root.querySelectorAll('[aria-pressed="true"], [aria-pressed="false"]').length;
               current += root.querySelectorAll('[aria-current]').length;
               for (const el of root.querySelectorAll('*')) {
-                if ((el as any).shadowRoot) visit((el as any).shadowRoot);
+                if (el.shadowRoot) visit(el.shadowRoot);
               }
             };
             visit(host.shadowRoot ?? host);
@@ -943,7 +987,7 @@ test('UX/UI proposals: validaciones distribuidas sobre los demos del catálogo (
               currentCount: current,
             };
           }, tag);
-          (r as any).mediaState = stateOk;
+          r.mediaState = stateOk;
           if (!stateOk.motivo && !stateOk.ok) r.estados.tested = false;
         }
 
@@ -977,7 +1021,7 @@ test('UX/UI proposals: validaciones distribuidas sobre los demos del catálogo (
               hasStatusRegion,
             };
           }, tag);
-          (r as any).mediaBusy = busyOk;
+          r.mediaBusy = busyOk;
           if (!busyOk.motivo && !busyOk.ok) r.estados.tested = false;
         }
 
@@ -1007,8 +1051,8 @@ test('UX/UI proposals: validaciones distribuidas sobre los demos del catálogo (
                 if (cls.includes('go') || cls.includes('listen') || cls.includes('speak')) return b as HTMLElement;
               }
               for (const el of root.querySelectorAll('*')) {
-                if ((el as any).shadowRoot) {
-                  const r = findBtn((el as any).shadowRoot);
+                if (el.shadowRoot) {
+                  const r = findBtn(el.shadowRoot);
                   if (r) return r;
                 }
               }
@@ -1026,7 +1070,7 @@ test('UX/UI proposals: validaciones distribuidas sobre los demos del catálogo (
               ariaDisabled,
             };
           }, tag);
-          (r as any).mediaDisabled = disOk;
+          r.mediaDisabled = disOk;
           if (!disOk.motivo && !disOk.ok) r.estados.tested = false;
         }
 
@@ -1055,10 +1099,10 @@ test('UX/UI proposals: validaciones distribuidas sobre los demos del catálogo (
         r.warnings = consWarns.length;
         r.badHttp = badHttp.length;
         r.pageErrors = pageErrs.length;
-        r.rejections = await page.evaluate(() => (window as any).__rechazos?.length ?? 0);
+        r.rejections = await page.evaluate(() => (window as VentanaE2E).__rechazos?.length ?? 0);
         // Guardar detalle para diagnóstico.
-        (r as any).badHttpUrls = badHttp.slice(0, 5);
-        (r as any).erroresText = consErrs.slice(0, 3);
+        r.badHttpUrls = badHttp.slice(0, 5);
+        r.erroresText = consErrs.slice(0, 3);
         // Filtrar 404 que son del chrome (ver fuentes del codigo + icon cache + vendor).
         // Estos son ruido conocido del chrome de docs, no afectan al demo renderizado.
         const chromeRuido = (u: string) =>
@@ -1168,7 +1212,7 @@ test('g13 mega-menu: contrato ARIA/teclado/focus (proposals 1–25)', { timeout:
       if (!trigger) return { ok: false, motivo: 'no trigger' };
       // El trigger es <iswc-button>: su shadow expone el <button> interno.
       const before = trigger.getAttribute('aria-expanded');
-      const btn = (trigger as unknown as { shadowRoot?: ShadowRoot }).shadowRoot?.querySelector('button') || trigger;
+      const btn = trigger?.shadowRoot?.querySelector('button') || trigger;
       btn.click();
       const after = trigger.getAttribute('aria-expanded');
       const controls = trigger.getAttribute('aria-controls');
@@ -1189,7 +1233,7 @@ test('g13 mega-menu: contrato ARIA/teclado/focus (proposals 1–25)', { timeout:
       const m = document.querySelector<HTMLElement>('iswc-main.main')?.querySelector<HTMLElement>('iswc-mega-menu');
       if (!m) return;
       const trigger = m.shadowRoot?.querySelector<HTMLElement>('iswc-button.trigger');
-      const btn = (trigger as unknown as { shadowRoot?: ShadowRoot }).shadowRoot?.querySelector('button') || trigger;
+      const btn = trigger?.shadowRoot?.querySelector('button') || trigger;
       btn?.focus();
     });
 
@@ -1201,7 +1245,7 @@ test('g13 mega-menu: contrato ARIA/teclado/focus (proposals 1–25)', { timeout:
       if (!m) return { ok: false, motivo: 'no mega-menu' };
       const trigger = m.shadowRoot?.querySelector<HTMLElement>('iswc-button.trigger');
       const panel = m.shadowRoot?.querySelector<HTMLDialogElement>('dialog.panel');
-      const triggerBtn = (trigger as unknown as { shadowRoot?: ShadowRoot }).shadowRoot?.querySelector('button') || trigger;
+      const triggerBtn = trigger?.shadowRoot?.querySelector('button') || trigger;
       const ae = document.activeElement;
       // El activeElement puede ser el trigger o su <button> interno.
       const onTrigger = ae === trigger || ae === triggerBtn || (triggerBtn && triggerBtn.contains(ae));
@@ -1221,7 +1265,7 @@ test('g13 mega-menu: contrato ARIA/teclado/focus (proposals 1–25)', { timeout:
     await page.evaluate(() => {
       const m = document.querySelector<HTMLElement>('iswc-main.main')?.querySelector<HTMLElement>('iswc-mega-menu');
       const trigger = m?.shadowRoot?.querySelector<HTMLElement>('iswc-button.trigger');
-      const btn = (trigger as unknown as { shadowRoot?: ShadowRoot }).shadowRoot?.querySelector('button') || trigger;
+      const btn = trigger?.shadowRoot?.querySelector('button') || trigger;
       btn?.click();
     });
     await esperarMs(120);
@@ -1245,7 +1289,7 @@ test('g13 mega-menu: contrato ARIA/teclado/focus (proposals 1–25)', { timeout:
     await page.evaluate(() => {
       const m = document.querySelector<HTMLElement>('iswc-main.main')?.querySelector<HTMLElement>('iswc-mega-menu');
       const trigger = m?.shadowRoot?.querySelector<HTMLElement>('iswc-button.trigger');
-      const btn = (trigger as unknown as { shadowRoot?: ShadowRoot }).shadowRoot?.querySelector('button') || trigger;
+      const btn = trigger?.shadowRoot?.querySelector('button') || trigger;
       btn?.click();
     });
     await esperarMs(150);
@@ -1376,7 +1420,7 @@ test('g13 mega-menu: contrato ARIA/teclado/focus (proposals 1–25)', { timeout:
     await page.evaluate(() => {
       const m = document.querySelector<HTMLElement>('iswc-main.main')?.querySelector<HTMLElement>('iswc-mega-menu');
       const trigger = m?.shadowRoot?.querySelector<HTMLElement>('iswc-button.trigger');
-      const btn = (trigger as unknown as { shadowRoot?: ShadowRoot }).shadowRoot?.querySelector('button') || trigger;
+      const btn = trigger?.shadowRoot?.querySelector('button') || trigger;
       btn?.click();
     });
     await esperarMs(100);
@@ -1797,7 +1841,7 @@ test('g11 flex-options: role=toolbar, aria-orientation, roving tabindex + teclad
     // contenido determinístico.
     await page.evaluate(() => {
       const main = document.querySelector<HTMLElement>('iswc-main.main');
-      const fo = main?.querySelector<HTMLElement>('iswc-flex-options');
+      const fo = main?.querySelector<ElementoConAcciones>('iswc-flex-options');
       if (!fo) return;
       // forzar 3 botones en el toolbar.
       const actions = [
@@ -1805,8 +1849,8 @@ test('g11 flex-options: role=toolbar, aria-orientation, roving tabindex + teclad
         { icon: 'mdi:pencil', title: 'Editar', label: 'Editar', onClick: () => {} },
         { icon: 'mdi:delete', title: 'Eliminar', label: 'Eliminar', onClick: () => {} },
       ];
-      (fo as unknown as { actions: unknown[] }).actions = actions;
-      (fo as unknown as { label: string }).label = 'toolbar demo';
+      fo.actions = actions;
+      fo.label = 'toolbar demo';
     });
     await esperarMs(250);
 
@@ -1927,14 +1971,14 @@ test('g11 float-card: role=region, aria-label, Escape cierra el panel', { timeou
     // 2) Escape cierra el panel cuando está abierto.
     const escapeOk = await page.evaluate(async () => {
       const main = document.querySelector<HTMLElement>('iswc-main.main');
-      const fc = document.createElement('iswc-float-card');
+      const fc = document.createElement('iswc-float-card') as ElementoConOpen;
       fc.setAttribute('id', 'fc-escape');
       fc.setAttribute('label', 'toolbar');
       main?.appendChild(fc);
       // Esperar upgrade.
       await new Promise((r) => setTimeout(r, 100));
       const wasOpen = fc.hasAttribute('open');
-      (fc as unknown as { open: boolean }).open = true;
+      fc.open = true;
       await new Promise((r) => setTimeout(r, 50));
       const openedNow = fc.hasAttribute('open');
       // Disparar Escape desde dentro del componente.
@@ -2088,7 +2132,7 @@ test('g10 button: Enter activa, aria-busy, aria-live en loading', { timeout: 60_
       await new Promise((r) => setTimeout(r, 80));
       const duringAriaBusy = inner?.getAttribute('aria-busy');
       const srText = (sr?.textContent ?? '').trim();
-      const loadingState = (btn as unknown as { matches: (s: string) => boolean }).matches(':state(loading)');
+      const loadingState = btn.matches(':state(loading)');
       btn.removeAttribute('loading');
       await new Promise((r) => setTimeout(r, 80));
       const afterAriaBusy = inner?.getAttribute('aria-busy');
@@ -2369,12 +2413,12 @@ test('g10 confirm-delete: dialog role/aria-modal, focus trap, Escape, aria-inval
     // 1) role=dialog + aria-modal del <iswc-dialog> interno (proposal #1).
     const dialogOk = await page.evaluate(async () => {
       const main = document.querySelector<HTMLElement>('iswc-main.main');
-      const cd = main?.querySelector<HTMLElement>('iswc-confirm-delete');
+      const cd = main?.querySelector<ElementoConShow>('iswc-confirm-delete');
       if (!cd?.shadowRoot) return { ok: false, motivo: 'no confirm-delete' };
       const dlg = cd.shadowRoot.querySelector<HTMLElement>('dialog');
       if (!dlg) return { ok: false, motivo: 'no dialog' };
       // Abrimos el confirm-delete.
-      (cd as unknown as { show(): void }).show();
+      cd.show();
       await new Promise((r) => setTimeout(r, 200));
       const role = dlg.getAttribute('role');
       const ariaModal = dlg.getAttribute('aria-modal');
@@ -2387,16 +2431,16 @@ test('g10 confirm-delete: dialog role/aria-modal, focus trap, Escape, aria-inval
     // 2) aria-invalid + aria-describedby sobre el input de confirmación al haber mismatch.
     const ariaOk = await page.evaluate(async () => {
       const main = document.querySelector<HTMLElement>('iswc-main.main');
-      const cd = main?.querySelector<HTMLElement>('iswc-confirm-delete');
+      const cd = main?.querySelector<ElementoConShow>('iswc-confirm-delete');
       if (!cd?.shadowRoot) return { ok: false, motivo: 'no confirm-delete' };
       cd.setAttribute('confirm-value', 'EXPECTED-123');
-      (cd as unknown as { show(): void }).show();
+      cd.show();
       await new Promise((r) => setTimeout(r, 200));
       // Buscamos el input de confirmación (shadow del componente → shadow del <iswc-input>).
       const input = cd.shadowRoot.querySelector<HTMLElement>('iswc-input.confirm');
       if (!input?.shadowRoot) return { ok: false, motivo: 'no input shadow' };
       const inner = input.shadowRoot.querySelector<HTMLInputElement>('input, textarea')
-        ?? input.shadowRoot.querySelector<HTMLElement>('[tabindex]');
+        ?? input.shadowRoot.querySelector<HTMLInputElement>('[tabindex]');
       if (!inner) return { ok: false, motivo: 'no inner input' };
       // Tipeamos un valor incorrecto.
       const before = inner.getAttribute('aria-invalid');
@@ -2468,9 +2512,9 @@ test('g10 modal-verificacion: dialog ARIA, focus restoration, aria-live en resul
       const main = document.querySelector<HTMLElement>('iswc-main.main');
       const old = main?.querySelector<HTMLElement>('iswc-modal-verificacion');
       if (old) old.remove();
-      const mv = document.createElement('iswc-modal-verificacion');
+      const mv = document.createElement('iswc-modal-verificacion') as ElementoConController;
       mv.setAttribute('entity', 'factura');
-      (mv as unknown as { controller: unknown }).controller = {
+      mv.controller = {
         entrie: 'factura',
         actVerificar: async () => ({
           mensajes: [
@@ -2487,11 +2531,11 @@ test('g10 modal-verificacion: dialog ARIA, focus restoration, aria-live en resul
     // 2) role=dialog + aria-modal del <iswc-dialog> interno.
     const dialogOk = await page.evaluate(async () => {
       const main = document.querySelector<HTMLElement>('iswc-main.main');
-      const mv = main?.querySelector<HTMLElement>('iswc-modal-verificacion');
+      const mv = main?.querySelector<ElementoConShow>('iswc-modal-verificacion');
       if (!mv?.shadowRoot) return { ok: false, motivo: 'no mv' };
       const dlg = mv.shadowRoot.querySelector<HTMLElement>('iswc-dialog dialog');
       if (!dlg) return { ok: false, motivo: 'no dialog' };
-      (mv as unknown as { show(): void }).show();
+      mv.show();
       await new Promise((r) => setTimeout(r, 350));
       const role = dlg.getAttribute('role');
       const ariaModal = dlg.getAttribute('aria-modal');
@@ -2504,11 +2548,11 @@ test('g10 modal-verificacion: dialog ARIA, focus restoration, aria-live en resul
     // 3) aria-live en .results + sr-status con resumen agregado (proposal #8).
     const liveOk = await page.evaluate(async () => {
       const main = document.querySelector<HTMLElement>('iswc-main.main');
-      const mv = main?.querySelector<HTMLElement>('iswc-modal-verificacion');
+      const mv = main?.querySelector<ElementoConVerify>('iswc-modal-verificacion');
       if (!mv?.shadowRoot) return { ok: false, motivo: 'no mv' };
       // Re-disparar verify para forzar renderMensajes (la promesa del controller
       // ya se resolvió al show(); forzamos una segunda pasada).
-      await (mv as unknown as { verify(): Promise<unknown> }).verify();
+      await mv.verify();
       const results = mv.shadowRoot.querySelector<HTMLElement>('.results');
       const sr = mv.shadowRoot.querySelector<HTMLElement>('.sr-status');
       const live = results?.getAttribute('aria-live');
@@ -2633,7 +2677,7 @@ test('g04 data-grid: role=grid + aria-rowcount/colcount + aria-sort + aria-curre
       const main = document.querySelector<HTMLElement>('iswc-main.main');
       const old = main?.querySelectorAll<HTMLElement>('iswc-data-grid');
       old?.forEach((o) => o.remove());
-      const dg = document.createElement('iswc-data-grid') as HTMLElement & { columns?: unknown };
+      const dg = document.createElement('iswc-data-grid') as DataGridElement;
       dg.setAttribute('pagination', '');
       dg.setAttribute('page-size', '10');
       dg.setAttribute('row-count', '55');
@@ -2641,9 +2685,9 @@ test('g04 data-grid: role=grid + aria-rowcount/colcount + aria-sort + aria-curre
         { field: 'id', headerName: 'ID', width: 80 },
         { field: 'name', headerName: 'Nombre', sortable: true },
       ];
-      (dg as unknown as { columns: unknown }).columns = cols;
+      dg.columns = cols;
       const rows = Array.from({ length: 55 }, (_, i) => ({ id: String(i + 1), name: `Item ${i + 1}` }));
-      (dg as unknown as { rows: unknown }).rows = rows;
+      dg.rows = rows;
       main?.appendChild(dg);
       await new Promise((r) => setTimeout(r, 200));
       const pager = dg.shadowRoot?.querySelector<HTMLElement>('.pager');
@@ -3161,9 +3205,9 @@ test('g06 diagram-lightbox: ARIA + focus restoration (Cat 22)', { timeout: 60_00
 
     const dialogOk = await page.evaluate(async () => {
       const m = document.querySelector<HTMLElement>('iswc-main.main');
-      const lb = m?.querySelector<HTMLElement>('iswc-diagram-lightbox');
+      const lb = m?.querySelector<ElementoConOpen>('iswc-diagram-lightbox');
       if (!lb?.shadowRoot) return { ok: false, motivo: 'no lightbox' };
-      (lb as unknown as { open: boolean }).open = true;
+      lb.open = true;
       await new Promise((r) => setTimeout(r, 250));
       const dlg = lb.shadowRoot.querySelector<HTMLDialogElement>('.lb');
       if (!dlg) return { ok: false, motivo: 'no dialog' };
@@ -3304,12 +3348,12 @@ test('g07 toast: role/status|alert + aria-live polite|assertive segun color + Es
 
     const ariaOk = await page.evaluate(async () => {
       const main = document.querySelector<HTMLElement>('iswc-main.main');
-      const toaster = main?.querySelector<HTMLElement>('iswc-toast');
+      const toaster = main?.querySelector<ToasterConCreate>('iswc-toast');
       if (!toaster) return { ok: false, motivo: 'no toaster' };
       const out: Record<string, { role: string | null; live: string | null }> = {};
       const colors = ['success', 'warning', 'danger', 'info', 'brand', 'neutral'];
       for (const c of colors) {
-        const it = await (toaster as unknown as { create: (m: string, o: object) => Promise<HTMLElement>; }).create('g07-test-' + c, { color: c, duration: 8000 });
+        const it = await toaster.create('g07-test-' + c, { color: c, duration: 8000 });
         const base = it.shadowRoot?.querySelector<HTMLElement>('[data-toast-base]');
         out[c] = { role: base?.getAttribute('role') ?? null, live: base?.getAttribute('aria-live') ?? null };
       }
@@ -3327,9 +3371,9 @@ test('g07 toast: role/status|alert + aria-live polite|assertive segun color + Es
 
     const escapeOk = await page.evaluate(async () => {
       const main = document.querySelector<HTMLElement>('iswc-main.main');
-      const toaster = main?.querySelector<HTMLElement>('iswc-toast');
+      const toaster = main?.querySelector<ToasterConCreate>('iswc-toast');
       if (!toaster) return { ok: false, motivo: 'no toaster' };
-      const it = await (toaster as unknown as { create: (m: string, o: object) => Promise<HTMLElement>; }).create('escape-test', { color: 'info', duration: 60_000 });
+      const it = await toaster.create('escape-test', { color: 'info', duration: 60_000 });
       const close = it.shadowRoot?.querySelector<HTMLElement>('iswc-button.close');
       const closeBtn = close?.shadowRoot?.querySelector<HTMLElement>('button');
       if (closeBtn) closeBtn.focus();
@@ -3372,9 +3416,9 @@ test('g07 tooltip: role=tooltip + aria-describedby + Escape cierra', { timeout: 
 
     const escapeOk = await page.evaluate(async () => {
       const main = document.querySelector<HTMLElement>('iswc-main.main');
-      const tt = main?.querySelector<HTMLElement>('iswc-tooltip');
+      const tt = main?.querySelector<ElementoConShow>('iswc-tooltip');
       if (!tt) return { ok: false, motivo: 'no tooltip' };
-      (tt as unknown as { show(): void; }).show();
+      tt.show();
       await new Promise((r) => setTimeout(r, 150));
       const openBefore = tt.hasAttribute('open');
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
@@ -3401,13 +3445,13 @@ test('g07 popconfirm: role=dialog + aria-modal=false + focus al primer focusable
 
     const ok = await page.evaluate(async () => {
       const main = document.querySelector<HTMLElement>('iswc-main.main');
-      const pc = main?.querySelector<HTMLElement>('iswc-popconfirm');
+      const pc = main?.querySelector<ElementoConShow>('iswc-popconfirm');
       if (!pc) return { ok: false, motivo: 'no pc' };
       const pop = pc.shadowRoot?.querySelector<HTMLElement>('[role="dialog"]');
       if (!pop) return { ok: false, motivo: 'no pop' };
       const role = pop.getAttribute('role');
       const ariaModal = pop.getAttribute('aria-modal');
-      (pc as unknown as { show(): void; }).show();
+      pc.show();
       await new Promise((r) => requestAnimationFrame(() => r(null)));
       await new Promise((r) => setTimeout(r, 80));
       const focused = pc.shadowRoot?.activeElement as HTMLElement | null;
@@ -4336,7 +4380,7 @@ test('g15 theming: secciones con role=region + paneles dark/light accesibles', {
         const all = root.querySelectorAll('[data-panel-body]');
         for (const el of Array.from(all)) out.push(el);
         for (const el of root.querySelectorAll('*')) {
-          if ((el as any).shadowRoot) out.push(...visit((el as any).shadowRoot));
+          if (el.shadowRoot) out.push(...visit(el.shadowRoot));
         }
         return out;
       };
@@ -4836,12 +4880,11 @@ test('g09 ui: helpers region() y dialog() aplican role + aria-* (proposal ui #15
     const ok = await page.evaluate(async () => {
       // El bundle `ui.min.mjs` se carga por el gallery-app o el bundle all.
       // Lo importamos dinámicamente desde el CDN del propio repo.
-      const baseUrl = (window as unknown as { __DSH_BASE__?: string }).__DSH_BASE__
+      const baseUrl = (window as VentanaE2E).__DSH_BASE__
         || new URL('/dist/cdn/helpers/ui.min.mjs', document.baseURI).toString();
       // Importar el módulo dinámicamente y exponer IswcUi en window.
-      type Mod = { IswcUi?: { region: (l: string, c?: unknown) => HTMLElement; dialog: (l: string | object, c?: unknown) => HTMLElement } };
-      const mod: Mod = await import(/* @vite-ignore */ baseUrl);
-      const ui = mod.IswcUi || (window as unknown as { IswcUi?: Mod['IswcUi'] }).IswcUi;
+      const mod = await import(/* @vite-ignore */ baseUrl) as Mod;
+      const ui = mod.IswcUi || (window as VentanaE2E).IswcUi;
       if (!ui || typeof ui.region !== 'function' || typeof ui.dialog !== 'function') {
         return { ok: false, motivo: 'IswcUi.region/dialog no exportados', baseUrl };
       }
@@ -5244,10 +5287,9 @@ test('g03 md-editor: toolbar role+aria-label, role=textbox surface, host region 
       if (!host) return { ok: false, motivo: 'no host' };
       host.open();
       await new Promise((r) => setTimeout(r, 250));
-      const dlg = host.shadowRoot?.querySelector<HTMLElement>('.dlg');
+      const dlg = host.shadowRoot?.querySelector<DialogElement>('.dlg');
       if (!dlg) return { ok: false, motivo: 'no dlg' };
-      const dlgOpen = (dlg as unknown as { open: boolean }).open === true
-        || dlg.hasAttribute('open');
+      const dlgOpen = dlg.open === true || dlg.hasAttribute('open');
       return { ok: dlgOpen, motivo: dlgOpen ? '' : 'dlg no abrio' };
     });
     t.diagnostic(`[g03-md-open] ${JSON.stringify(opened)}`);
@@ -5510,11 +5552,11 @@ test('g02 charts: sr-status con aria-live polite se republica al cambiar dataset
     // 2) Cambiar el dataset y verificar que el sr-status republica (firma cambia).
     const after = await page.evaluate(async () => {
       const main = document.querySelector<HTMLElement>('iswc-main.main');
-      const wc = main?.querySelector<HTMLElement>('iswc-chart');
+      const wc = main?.querySelector<ElementoConConfig>('iswc-chart');
       if (!wc?.shadowRoot) return { ok: false, motivo: 'no chart' };
       const before = (wc.shadowRoot.querySelector('.sr-status')?.textContent ?? '').trim();
       // Cambio el tipo + series: nueva firma debe disparar republicación.
-      (wc as unknown as { config: unknown }).config = {
+      wc.config = {
         type: 'bar',
         data: {
           labels: ['A', 'B', 'C', 'D', 'E', 'F'],
