@@ -7,7 +7,7 @@
  * entrada) inlinea el core en cada salida: es lo que hacían `scripts/builds/{overlays,phase8,no-clean,demos}`,
  * borrados en F7b porque nadie los usaba.
  *
- * Regla: en `agents/scripts/`, `labs/` y `src/cdn/build/`, un archivo que importe esbuild o llame a `bundleMinJs` no nombra
+ * Regla: en `agents/scripts/` y `src/cdn/build/`, un archivo que importe esbuild o llame a `bundleMinJs` no nombra
  * la fuente de un tag (`components/<cat>/<tag>.ts|js`, o `'<cat>', '<tag>.ts'` en un `join`). Excepciones con motivo:
  * `bundle-kit.ts` (el build único), `build-classic.mjs` (artefacto IIFE opcional, D1) y `build-lote.mjs` (lote ESM
  * opcional que publica la app: un archivo, el core una vez). `lab-componente.mjs` recibe la entrada por argumento
@@ -21,7 +21,7 @@ import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testi
 const { test, lista } = coleccionPruebas({ categoria: 'how' });
 
 const RAIZ = join(import.meta.dirname ?? '.', '..', '..', '..');
-const CARPETAS = ['scripts', 'labs', join('src', 'cdn', 'build')];
+const CARPETAS = ['scripts', join('src', 'cdn', 'build')];
 const PERMITIDOS = new Set(['src/cdn/build/bundle-kit.ts', 'agents/scripts/build-classic.mjs', 'agents/scripts/build-lote.mjs']);
 /** Empaqueta (`build`/`context` de esbuild o `bundleMinJs`); `transform` solo compila un texto y no cuenta. */
 const USA_BUILD = /import\s*\{[^}]*\b(?:build|context)\b[^}]*\}\s*from\s*['"](?:npm:)?esbuild|\besbuild\.(?:build|context)\s*\(|\bbundleMinJs\s*\(/;

@@ -18,7 +18,7 @@ piezas reales: quién llama, qué controller atiende, qué POJO usa, qué tablas
 externos consulta. Todos los diagramas de todos los proyectos siguen estas mismas convenciones;
 si un caso no está aquí, se resuelve como el más parecido y se agrega la regla a este archivo.
 
-Spec del kit: `agents/specs/diagramas/spec.md` (WHAT). Ejemplo vivo: `labs/iss-ayudascpia-flujos/`
+Spec del kit: `agents/specs/diagramas/spec.md` (WHAT). Ejemplos: `agents/tests/fixtures/` de iswc-data-kit (flujos y secuencias).
 (`rutas-ricas.mjs` es el generador de referencia; sus payloads, los editables resultantes).
 
 ## 1. Fuentes de verdad, nunca copias

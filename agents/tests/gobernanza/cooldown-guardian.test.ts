@@ -32,7 +32,7 @@ const COOLDOWN = /from\s+['"][^'"]*\/(?:deno-test|test-cooldown|pruebas)\.(?:ts|
 //  `new Deno.Command(…, { args: ['test', …] })`): una lista cualquiera que empiece por 'test'
 //  (p. ej. `const nombres = ['test', 'lista']` del codemod a-definir-pruebas) no lanza nada.
 const LANZA_PRUEBAS = /['"`]deno test\b|(?:spawn|spawnSync|execFile|execFileSync)\s*\([^;]*?\[\s*['"]test['"]\s*,|args\s*:\s*\[\s*['"]test['"]\s*,|['"]--test['"]/;
-const RAICES = ['src', 'scripts', 'skills', 'demos', 'labs'];
+const RAICES = ['src', 'scripts', 'skills', 'demos'];
 const SALTAR = new Set(['node_modules', 'dist', 'vendor']);
 
 function sinComentarios(t: string): string {

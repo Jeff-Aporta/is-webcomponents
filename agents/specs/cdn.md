@@ -62,7 +62,7 @@ El kit se consume desde jsDelivr/GitHub Pages como módulos por tag. La galería
 | `<categoria>/<name>.classic.js` | Solo si se pide: artefacto clásico IIFE (`deno task build:classic`) |
 | `skills/<name>/SKILL.md` | Skills para agentes (copiado en build) |
 
-Íconos (4-nov-2026): **ninguna colección completa se versiona**. Solo viajan los que el kit, labs y apps usan de verdad, en `assets/iconify/<set>/<nombre>.svg` (fuera de `dist/`; los genera `deno task icons` = `assets/dl.js`, que barre el código, suma `extra` y poda lo que nadie usa). Las apps los sirven desde jsDelivr con `<html data-icons>`; lo que no esté ahí, y todo el catálogo del explorador de la galería (familias `/collections`, nombres `/collection?prefix=`, búsqueda `/search` y SVG por lotes `/<set>.json?icons=a,b`), lo sirve la API de Iconify vía `core/icon-loader`, cacheado en localStorage (TTL 15 días). `dist/assets/icons/` ya no existe (guardián `agents/tests/gobernanza/assets-copia-unica.test.ts`). **No** recrear `README.txt` en `dist/cdn/`: el consolidador del loader es el índice.
+Íconos (4-nov-2026): **ninguna colección completa se versiona**. Solo viajan los que el kit y las apps usan de verdad, en `assets/iconify/<set>/<nombre>.svg` (fuera de `dist/`; los genera `deno task icons` = `assets/dl.js`, que barre el código, suma `extra` y poda lo que nadie usa). Las apps los sirven desde jsDelivr con `<html data-icons>`; lo que no esté ahí, y todo el catálogo del explorador de la galería (familias `/collections`, nombres `/collection?prefix=`, búsqueda `/search` y SVG por lotes `/<set>.json?icons=a,b`), lo sirve la API de Iconify vía `core/icon-loader`, cacheado en localStorage (TTL 15 días). `dist/assets/icons/` ya no existe (guardián `agents/tests/gobernanza/assets-copia-unica.test.ts`). **No** recrear `README.txt` en `dist/cdn/`: el consolidador del loader es el índice.
 
 ### Build único con splitting
 
@@ -380,7 +380,7 @@ listo para que, al publicar, el alias resuelva igual desde `node_modules` que de
   `./is-base.css`/`./palettes.css` (y sus `.min.css`), `./deps.json`, `./importmap.json` y `./package.json`.
 - `sideEffects`: cada `<cat>/<tag>.min.mjs` del catálogo, `core/loader.min.mjs` (y su alias de raíz) y `**/*.css`;
   lo demás (chunks, `core/*`, `lib/*`) es puro para los bundlers.
-- `files: ["dist/cdn", "README.md"]`: el tarball no lleva `labs/`, `demos/`, `agents/tests/`, `.tmp*` ni `dist/assets`. Sin
+- `files: ["dist/cdn", "README.md"]`: el tarball no lleva `demos/`, `agents/tests/`, `.tmp*` ni `dist/assets`. Sin
   `scripts` ni `dependencies`; `zod` va como `peerDependencies` opcional (el kit trae el suyo en `lib/zod.min.mjs`).
   `license: "UNLICENSED"` mientras el repo no tenga `LICENSE` (README: uso interno); con `LICENSE` el build pone
   `SEE LICENSE IN LICENSE`.

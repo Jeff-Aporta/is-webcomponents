@@ -4,14 +4,14 @@
 // QUÉ exige este guardián (no CÓMO se pinta):
 //
 //   N1  El estilo se pide por su nombre canónico: `paradigm` (el de Visual Paradigm).
-//       Los editables del kit (labs) no piden el nombre viejo.
+//       Los editables del kit (agents/tests/fixtures) no piden el nombre viejo.
 //   N2  La skill de diagramas dice cuál es el nombre canónico y que el nombre viejo
 //       (`insoft`) queda como alias deprecado (avisa y se retira).
 //   N3  El visor del kit pide el estilo por el nombre canónico.
 //
 // El nombre viejo `insoft` es la marca que el kit ya no tiene: el guardián de
-// identidad (identidad.test.ts, I1) la prohíbe fuera de `labs/`; este guardián vigila
-// el otro extremo, que los labs no LO PIDAN (los labs conservan nombres propios del
+// identidad (identidad.test.ts, I1) la prohíbe; este guardián vigila
+// el otro extremo, que los editables no LO PIDAN (conservan nombres propios del
 // ISS, como `npm @ingenieria_insoft`, y esos no son el estilo).
 //
 // Uso:  deno test -A agents/tests/gobernanza/nombre-estilo-diagrama.test.ts
@@ -49,9 +49,9 @@ function ficheros(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-test('gobernanza/nombre-estilo-diagrama: N1 los labs piden el estilo por su nombre canónico', () => {
+test('gobernanza/nombre-estilo-diagrama: N1 los editables piden el estilo por su nombre canónico', () => {
   const ofensores: string[] = [];
-  for (const p of ficheros(join(RAIZ, 'labs'))) {
+  for (const p of ficheros(join(RAIZ, 'agents', 'tests', 'fixtures'))) {
     const texto = readFileSync(p, 'utf8');
     for (const m of texto.matchAll(VALOR_VIEJO)) {
       const linea = texto.slice(0, m.index).split('\n').length;
@@ -61,7 +61,7 @@ test('gobernanza/nombre-estilo-diagrama: N1 los labs piden el estilo por su nomb
   assert.deepEqual(
     ofensores,
     [],
-    `los labs piden el estilo "${CANONICO}", no el nombre viejo "${VIEJO}" (alias deprecado):\n  ${ofensores.join('\n  ')}`,
+    `los editables piden el estilo "${CANONICO}", no el nombre viejo "${VIEJO}" (alias deprecado):\n  ${ofensores.join('\n  ')}`,
   );
 });
 
@@ -77,7 +77,7 @@ test('gobernanza/nombre-estilo-diagrama: N2 la skill dice el nombre canónico y 
 
 test('gobernanza/nombre-estilo-diagrama: N3 el visor del kit pide el estilo canónico', () => {
   // El visor del kit (`server-api-docs`) se fue a la LIB iswc-ui. En el núcleo queda el
-  // renderizador de labs (los editables del kit), que también pide el estilo por su nombre
+  // renderizador de lotes (los editables del kit), que también pide el estilo por su nombre
   // canónico: ese es el punto del núcleo que este guardián sigue vigilando.
   const visor = readFileSync(join(RAIZ, 'src', 'vendor-distributions', 'client', 'tools', 'render-lab.ts'), 'utf8');
   assert.ok(

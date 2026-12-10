@@ -24,7 +24,7 @@
  * No tiene shell propio: su demo es la raíz (`index.html`) con el shell compartido del kit.
  *
  * Crea el esqueleto COMPLETO (registro de tags, base de componentes, Zod, SCSS, build con `?v=`, demo con el
- * shell del kit, gate de pruebas con sus casos base, sync, specs WHAT sembradas, .gitignore, labs y workflow)
+ * shell del kit, gate de pruebas con sus casos base, sync, specs WHAT sembradas, .gitignore y workflow)
  * y vendoriza las tools del kit al MISMO SHA del pin. Deja la LIB lista para `deno install` + `deno task build`.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, symlinkSync, writeFileSync } from 'node:fs';

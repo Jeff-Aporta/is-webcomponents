@@ -40,7 +40,6 @@
     "watch": "deno run -A --no-check agents/scripts/watch.mjs",
     "lab": "deno run -A --no-check agents/scripts/lab-componente.mjs",
     "dev:demos": "deno run -A --no-check agents/scripts/serve-demos.mjs",
-    "labs:render": "deno run -A --no-check --sloppy-imports agents/scripts/render-labs.mjs",
     "typecheck": "deno run -A agents/scripts/typecheck.mjs",
     "test": "deno run -A --no-check agents/tests/.audit/run.ts",
     "test:e2e": "deno run -A --no-check agents/tests/.audit/e2e/run.ts",

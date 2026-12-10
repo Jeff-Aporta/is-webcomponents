@@ -35,7 +35,7 @@ Orden en `src/core/icon-loader.ts` (`resolveIconRaw`):
 
 ## S-I4 Íconos versionados
 
-- `assets/iconify/<set>/<nombre>.svg`: los que el kit, labs y apps usan. Los genera `deno task icons` (`assets/dl.js`): barre `src/components`, `src/core` y `labs`, suma `extra` (íconos de las apps del VPS y los que el kit arma en tiempo de ejecución, p. ej. `mdi:close`, `mdi:weather-sunny`) y poda lo que nadie usa.
+- `assets/iconify/<set>/<nombre>.svg`: los que el kit y las apps usan. Los genera `deno task icons` (`assets/dl.js`): barre `src/components`, y `src/core`, suma `extra` (íconos de las apps del VPS y los que el kit arma en tiempo de ejecución, p. ej. `mdi:close`, `mdi:weather-sunny`) y poda lo que nadie usa.
 - **No** se versionan colecciones completas: `dist/assets/icons/` se retiró el 4-nov-2026 (13 635 archivos, ~15 MB del tarball de jsDelivr). Guardián: `agents/tests/gobernanza/assets-copia-unica.test.ts` (falla si reaparece o si `assets/iconify` pasa de 2 000 archivos).
 - Por proyecto: cada app tiene su `assets/dl.js` y corre la herramienta `download-iconify.ts` del kit.
 
@@ -68,14 +68,13 @@ Sin API (sin red o caída), el explorador muestra un aviso (`AVISO_SIN_API`) en 
 deno task icons
 ```
 
-Barre `src/components`, `src/core` y `labs`, suma `extra` de `assets/dl.js` (iconos de las
+Barre `src/components` y `src/core`, suma `extra` de `assets/dl.js` (iconos de las
 apps del VPS y los que el kit arma en tiempo de ejecucion), baja lo que falta a
 `assets/iconify/` y poda lo que nadie usa. Es idempotente. **No** bajes colecciones
 completas al repo: el guardian `assets-copia-unica` falla si `assets/iconify/` pasa
 de 2 000 archivos o si reaparece `dist/assets/icons/`.
 
 Detalle de la app (no del kit): `agents/skills/iswc-foundation/references/10-iconos.md`.
-Bench de raices: `labs/icon-cdn-bench/NOTES.md`.
 
 ## Contratos
 

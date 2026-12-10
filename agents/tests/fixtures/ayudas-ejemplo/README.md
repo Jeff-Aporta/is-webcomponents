@@ -6,7 +6,7 @@ aliases: [README, readme]
 
 # Fixture Kit (mínimo, versionado)
 
-Instantánea de los editables que los tests y los labs de diagramas leen como datos reales:
+Instantánea de los editables que los tests de diagramas leen como datos reales:
 `docs-experimental/diagramas/{componentes,der,der-conversaciones,clases}.json` y
 `docs-experimental/fuentes/codigo.json`.
 
@@ -16,4 +16,4 @@ la estructura (`diagramas/` y `fuentes/`) porque `clases.json` referencia `../fu
 
 Para refrescarlo: copiar esos cinco archivos desde un commit publicado del ISS y actualizar el
 SHA de arriba. Los editables `ruta-*.json` y de secuencia NO se copian: los genera el lab
-(`labs/iss-ayudascpia-flujos/payloads`, `labs/iss-ayudascpia-secuencias/payloads`).
+(`agents/tests/fixtures/flujos` y `secuencias` de iswc-data-kit).

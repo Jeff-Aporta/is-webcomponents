@@ -9,7 +9,7 @@
  * ~15 MB del tarball que empaqueta jsDelivr (tope 50 MB). Decisión del usuario: fuera del repo. El
  * explorador lee catálogo, nombres y SVG (por lotes) de la API de Iconify vía `core/icon-loader`.
  *
- * Lo que queda versionado son los íconos que el kit, labs y apps usan DE VERDAD, en `assets/iconify/`
+ * Lo que queda versionado son los íconos que el kit y las apps usan DE VERDAD, en `assets/iconify/`
  * (los genera `deno task icons` = `assets/dl.js`, que barre el código y poda lo que nadie usa). Este
  * test falla si:
  *   - reaparece `dist/assets/icons/` (o cualquier otra copia del set completo);

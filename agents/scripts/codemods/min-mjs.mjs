@@ -5,7 +5,7 @@
 //
 // Reescribe `<nombre>.min.js` → `<nombre>.min.mjs` cuando `<nombre>` es un módulo publicado del kit (componentes y
 // módulos de src/components, src/core, el loader, lib, src/ai y sus motores, los compañeros de doc-demo) en
-// src/**, agents/scripts/**, agents/skills/**, agents/tests/**, agents/specs/**, README.md, AGENTS.md, index.html, demos/** y labs/**.
+// src/**, agents/scripts/**, agents/skills/**, agents/tests/**, agents/specs/**, README.md, AGENTS.md, index.html y demos/****.
 // `_shared/base-sheets.min.js` (carpeta retirada) pasa a `core/iswc-element.min.mjs`.
 //
 // No se toca (NO_KIT / línea de compat):
@@ -27,7 +27,7 @@ import { fileURLToPath } from 'node:url';
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 
 /** Raíces barridas (carpetas o archivos, desde la raíz del repo). */
-const RAICES = ['src', 'scripts', 'skills', 'tests', 'specs', 'README.md', 'AGENTS.md', 'index.html', 'demos', 'labs'];
+const RAICES = ['src', 'scripts', 'skills', 'tests', 'specs', 'README.md', 'AGENTS.md', 'index.html', 'demos'];
 
 /** Carpetas que no se barren (por nombre, en cualquier nivel). */
 const SALTAR_CARPETAS = new Set(['node_modules', '.git', 'dist', '.shots', '.iswc-render-tmp', '.tmp']);

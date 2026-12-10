@@ -11,7 +11,6 @@
     "agents/tests/vistas/contrato-componentes.test.ts",
     "deno.json",
     "index.html",
-    "labs/README.md",
     "specs/foundation/30-galeria-y-estilos.md",
     "src/js/kit-tags.ts",
     "src/utils/build.ts",

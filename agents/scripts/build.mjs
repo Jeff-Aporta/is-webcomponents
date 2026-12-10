@@ -85,7 +85,7 @@ await import('./sondas/gen-shared-index.ts');
 // `src/` — `src/assets/` se eliminó para no duplicar.
 //
 // Íconos (4-nov-2026): ninguna colección completa viaja en el repo. Los que el kit,
-// labs y apps usan de verdad viven en `assets/iconify/` (los genera `deno task icons`,
+// y las apps usan de verdad viven en `assets/iconify/` (los genera `deno task icons`,
 // que corre antes de este script); el resto lo sirve la API de Iconify.
 //
 // Los assets fuera de dist/cdn/ evitan mezclar material estático con bundles CDN.

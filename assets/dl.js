@@ -7,8 +7,7 @@ import { descargarIconos } from '../src/vendor-distributions/client/tools/downlo
 
 await descargarIconos({
   raiz: new URL('..', import.meta.url),
-  // labs: los diagramas del lab (y sus íconos) se sirven en local, sin depender de la API.
-  roots: ['src/components', 'src/core', 'labs'],
+  roots: ['src/components', 'src/core'],
   // Apps del VPS (erp-sqlite-front, usrs-front, admn-vps, android-wc): sirven sus íconos desde esta
   // carpeta en jsDelivr (`<html data-icons>`, sin 429 de la API) y el barrido del kit no los ve.
   extra: [

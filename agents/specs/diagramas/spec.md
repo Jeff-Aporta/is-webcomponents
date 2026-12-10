@@ -112,7 +112,7 @@ que el DER publica en su build.
 | `_shared/diagram-grid.ts` | rejilla y geometría comunes: `snapDiagramGrid`, `ceilDiagramGrid`, `rectsOverlap(a, b, padX, padY)`, `boundsOf(rects)`; prohibido redefinir `snap8`/solapes por diagrama |
 | `_shared/diagram-graph.ts` | `aristasDeRetorno(ids, edges)` y `grafoDirigido(ids, edges, { orden, termina })` (`siguientes`, `alcanzables`, `reunion`, `fuentes`): todo recorrido del flujo (capas, reprocesos, índices, Seq derivada) usa este grafo |
 | `_shared/diagram-text-wrap.ts` | `estimateTextWidth(text, size, ratio)`: el único estimador sin DOM |
-| `vendor-distributions/client/tools/render-lab.ts` | `jobsDeEditables(dir, opts)` + `renderLab(lab, jobs, opts)`: todo `labs/*/render.mjs` es un wrapper de estas dos |
+| `vendor-distributions/client/tools/render-lab.ts` | `jobsDeEditables(dir, opts)` + `renderLab(lab, jobs, opts)`: todo `<lote>/render.mjs` es un wrapper de estas dos |
 | `_shared/diagram-curve.ts` | `styledEdgePath(d, estilo)`; no mueve tramos ni extremos; `BEZIER_MAX` = 40 |
 | `diagram-vocab.ts` | `edgeStyleFor(host, payload)`: el payload gana; la servilleta usa `bezier` |
 | `class-spec.ts` | `partirMiembro(row)` → `{ vis, firma, tipo }`; secciones con `members` |
@@ -127,7 +127,6 @@ que el DER publica en su build.
 | Estilos sobre el mismo recorrido | S-D2 | `rieles-curvos.test.ts` (plugin `iswc-diagrams`) |
 | Miembros como lista, nada fuera | S-D3 | `class-miembros.test.ts` (plugin `iswc-diagrams`) |
 | Refs con null fallan | S-D4 | `agents/tests/gobernanza/obj.test.ts` |
-| Lab visual de estilos | S-D2 | `labs/rieles-curvos/` (`render.mjs` + `index.html`) |
 | `-(O-` a componentes con interfaz | S-D6 | `flowchart-lanes.test.ts` (plugin `iswc-diagrams`) (K1) |
 | Ningún riel sobre una caja ajena | S-D6 | `flowchart-lanes.test.ts` (plugin `iswc-diagrams`) (X1) |
 | Vector estricto por columnas | S-D5b | `vector-flow.test.ts` (plugin `iswc-diagrams`) |
