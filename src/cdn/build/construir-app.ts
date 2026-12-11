@@ -105,6 +105,24 @@ function aliasAlPin(cdn: string): Plugin {
   };
 }
 
+/**
+ * Alias de OTRO plugin (`@jeff-aporta/iswc-ui-kit/`) → su base en el CDN: sus módulos quedan EXTERNOS
+ * (el navegador los pide por URL, una sola instancia en la página) en vez de fallar al empaquetar.
+ */
+function aliasExterno(aliases: Record<string, string>): Plugin {
+  const entradas = Object.entries(aliases ?? {});
+  return {
+    name: 'alias-externo',
+    setup(b) {
+      for (const [prefijo, base] of entradas) {
+        const filtro = new RegExp(`^${prefijo.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}`);
+        const raiz = base.endsWith('/') ? base : `${base}/`;
+        b.onResolve({ filter: filtro }, (a) => ({ path: raiz + a.path.slice(prefijo.length), external: true }));
+      }
+    },
+  };
+}
+
 /** `import.meta.url` de cada fuente de la app → su URL publicada, resuelta desde la raíz de `<salida>` (paso 2). */
 function metaUrlPublicada(raiz: string): Plugin {
   return {
@@ -261,7 +279,7 @@ export async function construirApp(opts: ConstruirAppOpts): Promise<InformeBuild
     define,
     external: externos,
     logLevel: 'warning' as const,
-    plugins: [aliasAlPin(cdn), cssVirtual({ staging, fuentes: raiz }), metaUrlPublicada(raiz)],
+    plugins: [aliasAlPin(cdn), aliasExterno(opts.aliases ?? {}), cssVirtual({ staging, fuentes: raiz }), metaUrlPublicada(raiz)],
   };
   const r = await build({ ...comun, entryPoints: entradas, splitting: true, metafile: true, chunkNames: `${CARPETA_CHUNKS}/[name]-[hash]` });
   const metafile: Metafile = r.metafile;
@@ -475,7 +493,7 @@ export async function construirApp(opts: ConstruirAppOpts): Promise<InformeBuild
       return f && existsSync(join(OUT, m.replace(/\.min\.mjs$/, '.css'))) && !USA_ISWC_CSS.test(readFileSync(f, 'utf8'));
     });
     const zod = `${cdn}lib/zod.min.mjs`;
-    const mapa = { imports: { [ALIAS_KIT]: cdn, zod, ...(opts.importMap ?? {}) } };
+    const mapa = { imports: { [ALIAS_KIT]: cdn, zod, ...(opts.aliases ?? {}), ...(opts.importMap ?? {}) } };
     const lineas = [
       `<script type="importmap">${JSON.stringify(mapa)}</script>`,
       ...(/^[0-9a-f]{40}$/.test(pin) ? [`<meta name="iswc-precargado" content="${pin}">`] : []),
