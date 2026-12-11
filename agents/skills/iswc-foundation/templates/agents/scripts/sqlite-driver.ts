@@ -1,4 +1,4 @@
-// @contexto INDICE.md · agents/scripts/README.md
+// @contexto INDICE.md · agents/skills/README.md
 /**
  * sqlite-driver.ts — REGISTRA el motor SQLite de esta app.
  *
