@@ -74,7 +74,7 @@ export const EXCEPCIONES_SIMBOLO: [string, string, string][] = [
   ['src/core/iswc-form-chrome.ts', 'IswcFormChrome', 'API pública del molde de los controles de form: la importa la LIB iswc-ui'],
   ['src/core/position.ts', 'PLACEMENTS_AUTO', 'API pública del posicionador: la importa la LIB iswc-ui (dropdown y opciones)'],
   ['src/core/position.ts', 'placementHaciaCentro', 'API pública del posicionador: la importa la LIB iswc-ui (select y combobox)'],
-  ['src/components/diagrams/utils/diagram-studio.ts', 'bootDiagramStudio', 'lo importan labs/DER por dist/cdn/diagrams/diagram-studio'],
+  ['src/components/diagrams/utils/diagram-studio.ts', 'bootDiagramStudio', 'lo importan las demos de diagramas por dist/cdn/diagrams/diagram-studio'],
   ['src/components/isp/utils/tree-view-context.ts', 'TTreeAdapterContext', 'lo reabre schemas/tree-view-context.schemas.ts con declare module (campos de __publicField)'],
   // F8b: las piezas opt-in del nucleo son API publica para los que las usan.
   ['src/core/ranuras.ts', 'conectarRanuras', 'API publica de las ranuras reactivas (F8b): la llama el componente que declara static ranuras'],

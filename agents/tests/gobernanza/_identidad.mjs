@@ -27,14 +27,14 @@ export const MARCA_VIEJA = new RegExp(
 /** Los nombres de las empresas de muestra (ficticios). */
 const MARCA_EJEMPLO = /acme|beta/i;
 
-/** Las carpetas de labs que conservan el nombre histórico (los labs son ejemplos del dueño).
- *  Se enmascaran con o sin barra delante: los labs se nombran en un solo trozo
- *  (`labs/iss-…-flujos`) o por segmentos (`join(LABS, 'iss-…-flujos', …)`). */
+/** Los datos de ejemplo que conservan el nombre histórico (son de otro dueño: el proyecto de
+ *  ejemplo del kit). Se enmascaran con o sin barra delante: el nombre se nombra en un solo trozo
+ *  (`iss-…-flujos`) o por segmentos. */
 const CARPETAS_LABS = new RegExp(`(?:labs[/\\\\])?iss-${E}${F}-[a-z]+`, 'g');
 
-/** Quita de un texto las rutas a los labs de nombre histórico (no cuentan: los labs son de otro dueño). */
+/** Quita de un texto las rutas a los datos de ejemplo de nombre histórico (no cuentan: son de otro dueño). */
 export function sinCarpetasLabs(texto) {
-  return texto.replace(CARPETAS_LABS, 'labs/<lab>');
+  return texto.replace(CARPETAS_LABS, 'datos-del-iss');
 }
 
 /**
@@ -54,7 +54,7 @@ export const EXCEPTO_MARCA_VIEJA = new Set([
   'agents/tests/gobernanza/nombre-estilo-diagrama.test.ts',
 ]);
 
-/** ¿El texto trae alguna marca que el kit ya no tiene? (sin contar las rutas a labs) */
+/** ¿El texto trae alguna marca que el kit ya no tiene? (sin contar los datos de ejemplo) */
 export function traeMarcaVieja(texto) {
   return MARCA_VIEJA.test(sinCarpetasLabs(texto));
 }

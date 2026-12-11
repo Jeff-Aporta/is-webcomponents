@@ -112,7 +112,7 @@ que el DER publica en su build.
 | `_shared/diagram-grid.ts` | rejilla y geometría comunes: `snapDiagramGrid`, `ceilDiagramGrid`, `rectsOverlap(a, b, padX, padY)`, `boundsOf(rects)`; prohibido redefinir `snap8`/solapes por diagrama |
 | `_shared/diagram-graph.ts` | `aristasDeRetorno(ids, edges)` y `grafoDirigido(ids, edges, { orden, termina })` (`siguientes`, `alcanzables`, `reunion`, `fuentes`): todo recorrido del flujo (capas, reprocesos, índices, Seq derivada) usa este grafo |
 | `_shared/diagram-text-wrap.ts` | `estimateTextWidth(text, size, ratio)`: el único estimador sin DOM |
-| `vendor-distributions/client/tools/render-lab.ts` | `jobsDeEditables(dir, opts)` + `renderLab(lab, jobs, opts)`: todo `<lote>/render.mjs` es un wrapper de estas dos |
+| `vendor-distributions/client/tools/render-lab.ts` | `jobsDeEditables(dir, opts)` + `renderLab(dir, jobs, opts)`: arma los jobs desde los editables de un proyecto y pinta el lote (SVG/PNG). Lo usan las apps para publicar sus diagramas |
 | `_shared/diagram-curve.ts` | `styledEdgePath(d, estilo)`; no mueve tramos ni extremos; `BEZIER_MAX` = 40 |
 | `diagram-vocab.ts` | `edgeStyleFor(host, payload)`: el payload gana; la servilleta usa `bezier` |
 | `class-spec.ts` | `partirMiembro(row)` → `{ vis, firma, tipo }`; secciones con `members` |
@@ -122,15 +122,16 @@ que el DER publica en su build.
 
 | Caso | Resultado | Verificación |
 |---|---|---|
-| Sentido del flujo por diagrama | S-D1 | `flow-anim-sentido.test.ts` (plugin `iswc-diagrams`) |
-| Flujo activo por defecto | S-D1 | `flowchart-lanes.test.ts` (plugin `iswc-diagrams`) (A1) |
-| Estilos sobre el mismo recorrido | S-D2 | `rieles-curvos.test.ts` (plugin `iswc-diagrams`) |
-| Miembros como lista, nada fuera | S-D3 | `class-miembros.test.ts` (plugin `iswc-diagrams`) |
+| Sentido del flujo por diagrama | S-D1 | `flow-anim-sentido.test.ts` (plugin `iswc-data-kit`) |
+| Flujo activo por defecto | S-D1 | `flowchart-lanes.test.ts` (plugin `iswc-data-kit`) (A1) |
+| Estilos sobre el mismo recorrido | S-D2 | `rieles-curvos.test.ts` (plugin `iswc-data-kit`) |
+| Miembros como lista, nada fuera | S-D3 | `class-miembros.test.ts` (plugin `iswc-data-kit`) |
 | Refs con null fallan | S-D4 | `agents/tests/gobernanza/obj.test.ts` |
-| `-(O-` a componentes con interfaz | S-D6 | `flowchart-lanes.test.ts` (plugin `iswc-diagrams`) (K1) |
-| Ningún riel sobre una caja ajena | S-D6 | `flowchart-lanes.test.ts` (plugin `iswc-diagrams`) (X1) |
-| Vector estricto por columnas | S-D5b | `vector-flow.test.ts` (plugin `iswc-diagrams`) |
-| Índices jerárquicos automáticos | S-D6 | `flowchart-indices.test.ts` (plugin `iswc-diagrams`) |
-| Clases resumidas (N más) | S-D6 | `class-miembros.test.ts` (plugin `iswc-diagrams`) (M5) |
-| El estilo se llama `paradigm` | S-D7 | `agents/tests/gobernanza/nombre-estilo-diagrama.test.ts` (kit) · `theme-paradigm` (plugin `iswc-diagrams`) |
-| `insoft` es alias deprecado (avisa) | S-D7 | `theme-paradigm` (plugin `iswc-diagrams`) |
+| Demo visual de estilos | S-D2 | `demos/diagramas/estilos-de-riel/` (los cuatro estilos del mismo recorrido) |
+| `-(O-` a componentes con interfaz | S-D6 | `flowchart-lanes.test.ts` (plugin `iswc-data-kit`) (K1) |
+| Ningún riel sobre una caja ajena | S-D6 | `flowchart-lanes.test.ts` (plugin `iswc-data-kit`) (X1) |
+| Vector estricto por columnas | S-D5b | `vector-flow.test.ts` (plugin `iswc-data-kit`) |
+| Índices jerárquicos automáticos | S-D6 | `flowchart-indices.test.ts` (plugin `iswc-data-kit`) |
+| Clases resumidas (N más) | S-D6 | `class-miembros.test.ts` (plugin `iswc-data-kit`) (M5) |
+| El estilo se llama `paradigm` | S-D7 | `agents/tests/gobernanza/nombre-estilo-diagrama.test.ts` (kit) · `theme-paradigm` (plugin `iswc-data-kit`) |
+| `insoft` es alias deprecado (avisa) | S-D7 | `theme-paradigm` (plugin `iswc-data-kit`) |

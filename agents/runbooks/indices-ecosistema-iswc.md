@@ -34,7 +34,7 @@ Detecta el equipo: si existe la carpeta de trabajo del PC (Windows) estás en el
 | LIB `iswc-diagrams` | `<raiz-local>\transversales\iswc-full\base\iswc-diagrams` | `/root/work/transversales/iswc-full/base/iswc-diagrams` |
 | APP `crm` | `<raiz-local>\projs\crm` | `/root/work/projs/crm` |
 | APP `muestralo` | `<raiz-local>\transversales\muestralo-full\base\muestralo-cli` | `/root/work/transversales/muestralo-full/base/muestralo-cli` |
-| Fuente del mapa | `<raiz-local>\transversales\iswc-full\base\is-webcomponents\scripts\ecosistema.json` | `/root/work/transversales/iswc-full/base/is-webcomponents/scripts/ecosistema.json` |
+| Fuente del mapa | `<raiz-local>\transversales\iswc-full\base\is-webcomponents\scripts\ecosistema.json` | `/root/work/transversales/iswc-full/base/is-webcomponents/agents/scripts/ecosistema.json` |
 | Este runbook | `<raiz-local>\transversales\iswc-full\base\is-webcomponents\runbooks\indices-ecosistema-iswc.md` | `/root/work/transversales/iswc-full/base/is-webcomponents/agents/runbooks/indices-ecosistema-iswc.md` |
 
 > La columna del PC lleva `<raiz-local>`: el guardián `W-HERM-01` prohíbe nombrar una carpeta local en lo

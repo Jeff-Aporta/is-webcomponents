@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es" class="theme-dark" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Demo — estilos de riel (edgeStyle) · iswc-base</title>
+<meta name="description" content="El mismo diagrama de componentes en los cuatro estilos de riel: orthogonal, curved, bezier y sketch." />
+<style>
+  html, body { margin: 0; padding: 0; min-height: 100%; background: #0c1118; color: #e2e8f0; font-family: ui-sans-serif, system-ui, sans-serif; }
+  body { display: grid; grid-template-rows: auto 1fr; }
+  header { padding: 16px 20px; border-bottom: 1px solid rgba(255,255,255,0.1); background: #0f1620; }
+  header h1 { font-size: 16px; font-weight: 700; margin: 0; }
+  header p { font-size: 12px; color: #94a3b8; margin: 4px 0 0 0; }
+  main { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px; }
+  figure { margin: 0; display: grid; grid-template-rows: auto 1fr; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; background: #0f1620; min-height: 320px; }
+  figcaption { padding: 8px 12px; font-size: 12px; color: #94a3b8; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  figcaption code { color: #e2e8f0; }
+  iswd-component-diagram { width: 100%; height: 100%; min-height: 260px; display: block; }
+  iswd-component-diagram:not(:defined) { visibility: hidden; }
+</style>
+<script type="importmap">{"imports":{"@jeff-aporta/iswc-base/":"../../../dist/cdn/","zod":"../../../dist/cdn/lib/zod.min.mjs"}}</script>
+<script type="module">
+  const { cargarDiagramas } = await import('../_plugin.js');
+  await cargarDiagramas(['iswd-component-diagram']);
+  await customElements.whenDefined('iswd-component-diagram');
+
+  /** El MISMO diagrama en los cuatro estilos: solo cambia `edgeStyle` (o el look, en `sketch`). */
+  const payload = {
+    componentDiagram: {
+      title: 'Autenticación',
+      subtitle: '3 componentes · 3 aristas · el mismo recorrido',
+      components: [
+        { id: 'api', name: 'AuthAPI', stereotype: 'component', x: 60, y: 40, w: 170, h: 60 },
+        { id: 'svc', name: 'AuthService', stereotype: 'component', x: 300, y: 150, w: 190, h: 60 },
+        { id: 'db', name: 'UserDB', stereotype: 'component', x: 560, y: 40, w: 140, h: 60 },
+        { id: 'mail', name: 'Mailer', stereotype: 'component', x: 300, y: 270, w: 190, h: 60 },
+      ],
+      edges: [
+        { id: 'e1', from: 'api', to: 'svc', kind: 'dependency' },
+        { id: 'e2', from: 'svc', to: 'db', kind: 'dependency' },
+        { id: 'e3', from: 'svc', to: 'mail', kind: 'dependency' },
+      ],
+    },
+  };
+
+  const ESTILOS = [
+    { id: 'orthogonal', titulo: 'orthogonal · el recorrido tal cual', attrs: {} },
+    { id: 'curved', titulo: 'curved · cada giro redondeado (radio 12 px)', attrs: {} },
+    { id: 'bezier', titulo: 'bezier · la curva más amplia que cabe (tope 40 px)', attrs: {} },
+    { id: 'sketch', titulo: 'sketch · look="sketch" (bezier + trazo a mano)', attrs: { look: 'sketch' } },
+  ];
+
+  const main = document.querySelector('main');
+  for (const estilo of ESTILOS) {
+    const fig = document.createElement('figure');
+    const cap = document.createElement('figcaption');
+    cap.innerHTML = `<code>${estilo.titulo}</code>`;
+    const el = document.createElement('iswd-component-diagram');
+    for (const [k, v] of Object.entries(estilo.attrs)) el.setAttribute(k, v);
+    // `sketch` no fija edgeStyle: lo elige el look (bezier).
+    el.payload = estilo.id === 'sketch' ? payload : { ...payload, edgeStyle: estilo.id };
+    fig.append(cap, el);
+    main.appendChild(fig);
+  }
+
+  document.documentElement.dataset.estilosDeRielReady = '1';
+</script>
+</head>
+<body>
+  <header>
+    <h1>Demo — estilos de riel (<code>edgeStyle</code>)</h1>
+    <p>El router no cambia entre estilos: las curvas siguen el mismo recorrido y los extremos quedan rectos.</p>
+  </header>
+  <main></main>
+</body>
+</html>

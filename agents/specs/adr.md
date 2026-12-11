@@ -65,7 +65,7 @@ Si el debate solo afecta un dominio, puede vivir como sección fija en `specs/<d
 
 **Decisión:** tres cosas, cada una con su generador y su guardián:
 - **`INDICE.md` generado** (`agents/scripts/indice-md.mjs`, `deno task indice`, regenerado por el build): recorre los md versionados, los agrupa por dominio en un orden fijo y escribe una fila por documento (título, ruta enlazada y URL raw). Es idempotente. La jerarquía para un agente es `AGENTS.md` (~150 líneas) → `INDICE.md` → `agents/specs/constitution.md` → skill principal → md del dominio.
-- **Cabecera `@contexto`** (`agents/scripts/codemods/cabecera-contexto.mjs`): cada fuente del kit lleva `// @contexto INDICE.md · <md del dominio>`, detrás del shebang, del `@vendor` y del `@doc`. Las 1 474 fuentes del kit la llevan; el alcance excluye `demos/`, `labs/` (cuyo contenido no se toca) y `dist/`.
+- **Cabecera `@contexto`** (`agents/scripts/codemods/cabecera-contexto.mjs`): cada fuente del kit lleva `// @contexto INDICE.md · <md del dominio>`, detrás del shebang, del `@vendor` y del `@doc`. Las 1 474 fuentes del kit la llevan; el alcance excluye `demos/` y `dist/`.
 - **Md de dominio**: 13 README nuevos (los dominios que no tenían uno) y 16 README de categoría de componentes, con la lista de componentes **generada** desde el manifest entre las marcas `<!-- generado:componentes -->`.
 - **JSON minificados**: lo que se publica va minificado (`src/cdn/build/json.ts`), lo que se edita queda legible. La URL de un md es `raw.githubusercontent.com`, nunca `blob/main`.
 

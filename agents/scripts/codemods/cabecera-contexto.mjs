@@ -30,9 +30,9 @@ function fuentes() {
   return execFileSync('git', ['ls-files', '*.ts', '*.mjs', '*.js'], { encoding: 'utf8' })
     .split('\n').map((s) => s.trim()).filter(Boolean)
     .filter((r) => !r.startsWith('dist/') && !r.startsWith('.tmp') && !r.includes('node_modules/'))
-    // El alcance es todo el codigo versionado menos lo que no es del repo: los labs son
+    // El alcance es todo el codigo versionado menos lo que no es del repo:
     // experimentos cuyo contenido no se toca, y los vendor-distributions son una copia.
-    .filter((r) => !r.startsWith('labs/') && !r.startsWith('src/vendor-distributions/'));
+    .filter((r) => !r.startsWith('src/vendor-distributions/'));
 }
 
 /** El md de contexto de una fuente, o null si no aplica. */

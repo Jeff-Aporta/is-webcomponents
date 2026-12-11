@@ -3,7 +3,7 @@
  * build.ts — `deno task build` (después de `build:scss`): el conversor del kit `construirApp`, al MISMO SHA que el pin
  * (`deno task pin` mueve esta URL con el resto). `src/js/**` y `view/**` → `dist/cdn/*.min.mjs` con splitting, `boot.ts`
  * en IIFE, `?v=`, `deps.json`, registrador `m2Loader.min.mjs` y bloque `iswc:precarga` de cada HTML.
- * Guía: skills/iswc-foundation/references/02-deno-y-build.md del kit.
+ * Guía: agents/skills/iswc-foundation/references/02-deno-y-build.md del kit.
  */
 import { join } from 'node:path';
 import { stop } from 'esbuild';

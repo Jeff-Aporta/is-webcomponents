@@ -140,7 +140,7 @@ Lecciones pagadas, agrupadas por tema. Cada fila: síntoma → regla/fix → gua
 | `TreeNode` local (tree-view) ≠ `TreeNode` imported (tree-layout) | Importar `TreeNode as ImportedTreeNode` desde `_shared/tree-layout.ts` y usar cast | `tree-node-unified` |
 | `sidesFor(from, to)` recibía `{x,y,w,h}` pero `pickSides` pide `{layer}` | Cambiar firma de `sidesFor` a `{layer}` (StateLayoutNode.layer ya existe) | `sides-for-layer` |
 | El estilo visual se llamaba `insoft` (marca del cliente) y los consumidores lo piden por ese nombre: renombrarlo a `paradigm` (el de Visual Paradigm) los dejaba sin estilo | Nombre canónico `paradigm`; `insoft` queda como **alias deprecado** (resuelve al mismo estilo y avisa por consola) hasta la próxima mayor | `theme-paradigm` (plugin) · `nombre-estilo-diagrama` (kit) |
-| Renombrar un estilo sin alias: el DER (y los labs) pintaban sin tema, sin error visible | El nombre viejo se mantiene como alias mientras viva un consumidor que lo pida; el aviso va por consola | `theme-paradigm` |
+| Renombrar un estilo sin alias: el DER (y los diagramas de ejemplo) pintaban sin tema, sin error visible | El nombre viejo se mantiene como alias mientras viva un consumidor que lo pida; el aviso va por consola | `theme-paradigm` |
 | Sin Edge en la máquina, las 22 pruebas de navegador ponían el gate en rojo por el entorno, no por el código | El runner marca saltadas (con motivo) las pruebas que no arrancan por falta de Edge; con Edge instalado se corren todas | `solo-edge` (canal) · S-T8.1 (spec) |
 
 ## Entorno (PowerShell, git, jsDelivr)

@@ -1,7 +1,7 @@
 // @vendor 2026-10-13T19:16:35.461Z Jeff-Aporta/is-webcomponents@main src/vendor-distributions/client/tools/render-lab.ts
 // @doc https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/src/cdn/loader.md
 /**
- * render-lab.ts — lo común de los `render.mjs` de `labs/`: arma los jobs desde los editables de una
+ * render-lab.ts — arma los jobs desde los editables de una
  * carpeta (o desde una lista), renderiza el lote con `renderDiagramBatch` sirviendo la raíz del kit
  * (dist/cdn) y escribe `<out>/<id>.svg` + `.png`. Devuelve cuántos fallaron (el lab hace `exit`).
  *

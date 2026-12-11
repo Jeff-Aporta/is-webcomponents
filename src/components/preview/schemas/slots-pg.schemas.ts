@@ -9,5 +9,5 @@ export type SlotsPgTab = 'simple' | 'slots';
 /** Valor público del atributo `default-tab`. */
 export type SlotsPgDefaultTab = 'auto' | SlotsPgTab;
 
-/** Eventos del componente (HOW-6): `declare static events` en la clase; los documenta scripts/sondas/eventos.ts. */
+/** Eventos del componente (HOW-6): `declare static events` en la clase; los documenta agents/scripts/sondas/eventos.ts. */
 export type SlotsPgEventos = { 'iswc-slots-pg-restart': { tag: string; slots: number } };

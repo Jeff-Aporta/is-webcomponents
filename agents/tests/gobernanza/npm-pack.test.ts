@@ -134,7 +134,7 @@ prueba({
     const r = empaquetar({ raiz: RAIZ, destino: relative(RAIZ, join(PRUEBA, 'pack')).replaceAll('\\', '/') });
     ctx.diag(`tarball ${basename(r.tarball)}: ${r.bytes} B, ${r.archivos.length} archivos`);
     ctx.expect('tarball < 5 MB', r.bytes < 5 * 1024 * 1024, `${r.bytes} B`);
-    ctx.expect('tarball sin labs/demos/tests/.tmp', !r.archivos.some((f: string) => /^(labs|demos|tests|\.tmp)/.test(f)), r.archivos.filter((f: string) => !f.startsWith('dist/cdn/')).join(', '));
+    ctx.expect('tarball sin demos/tests/.tmp', !r.archivos.some((f: string) => /^(demos|tests|\.tmp)/.test(f)), r.archivos.filter((f: string) => !f.startsWith('dist/cdn/')).join(', '));
     ctx.expect('tarball solo dist/cdn + README + package.json', r.archivos.every((f: string) => f.startsWith('dist/cdn/') || f === 'README.md' || f === 'package.json'));
     const app = join(PRUEBA, 'app');
     mkdirSync(app, { recursive: true });

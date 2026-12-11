@@ -15,7 +15,7 @@ Lo que se puede afirmar de cualquier componente: el contrato, el molde, el CSS c
 
 ## Pendiente de mover (2026-11-29)
 
-`png.ts` (comparador de PNG) y `rutas-reales.ts` (payloads de los flujos reales del lab) se quedaron
-sin consumidor cuando los diagramas salieron del kit al plugin `iswc-diagrams`. Siguen aquí como
-excepción con razón (`agents/tests/gobernanza/sin-codigo-muerto.test.ts`); lo propio es borrarlos del kit
-(`git rm`) cuando el plugin y los labs los hayan absorbido.
+`png.ts` (comparador de PNG) y `rutas-reales.ts` (payloads de los flujos reales del proyecto de
+ejemplo) se quedaron sin consumidor cuando los diagramas salieron del kit al plugin `iswc-data-kit`.
+Siguen aquí como excepción con razón (`agents/tests/gobernanza/sin-codigo-muerto.test.ts`); lo propio es
+borrarlos del kit (`git rm`) cuando el plugin los haya absorbido.

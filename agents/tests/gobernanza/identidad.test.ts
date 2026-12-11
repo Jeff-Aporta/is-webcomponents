@@ -3,16 +3,16 @@
 //
 // El kit ya no tiene la marca anterior: la suya es `iswc` (ISWC en prosa). Este guardián lo hace cumplir:
 //
-//   I1  Ningún archivo versionado fuera de `labs/` menciona la marca que el kit ya no tiene.
-//   I2  Ningún archivo versionado fuera de `labs/` se LLAMA con esa marca.
+//   I1  Ningún archivo versionado del kit menciona la marca que el kit ya no tiene.
+//   I2  Ningún archivo versionado del kit se LLAMA con esa marca.
 //   I3  Los cinco estilos de diagrama son `paradigm*` (el estilo de Visual Paradigm) y su
 //       `id` coincide con el archivo.
 //   I4  El paquete se sigue llamando `@jeff-aporta/iswc-base` y el alias del import.
 //   I5  La marca, en prosa, va en MAYÚSCULAS (`ISWC`); en los identificadores, en minúsculas.
 //   I6  Los datos de muestra usan el dominio ficticio (Acme/Beta), no nombres de marca viejos.
 //
-// Excepciones (las únicas): `labs/**` (los labs son ejemplos del dueño y conservan su nombre
-// a propósito), las rutas que APUNTAN a un lab de nombre histórico, los ficheros que
+// Excepciones (las únicas): las rutas que APUNTAN a datos de ejemplo de nombre histórico, los
+// ficheros que
 // documentan el alias deprecado del estilo de diagrama (`EXCEPTO_MARCA_VIEJA`) y `dist/`
 // (el build generado: el guardián mira el código fuente, no su copia).
 //
@@ -30,8 +30,8 @@ const { test, lista } = coleccionPruebas({ categoria: 'how' });
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const TEMAS = join(RAIZ, 'src', 'components', 'diagrams', 'utils', 'themes');
 
-/** Lo que no se barre: los labs (son de otro dueño). */
-const FUERA = [/^labs\//];
+/** Lo que no se barre: nada (los datos de ejemplo se enmascaran con `sinCarpetasLabs`). */
+const FUERA: RegExp[] = [];
 
 /** Los parches (`.patch`, `.diff`) no son contenido del repo: no se escanean. */
 const NO_REPO = /\.(patch|diff)$/;
@@ -54,7 +54,7 @@ function leer(ruta: string) {
   }
 }
 
-test('identidad: I1 ninguna marca vieja fuera de labs', () => {
+test('identidad: I1 ninguna marca vieja en el kit', () => {
   const ofensores = [];
   for (const ruta of rutasVersionadas(RAIZ)) {
     if (FUERA.some((r) => r.test(ruta))) continue;

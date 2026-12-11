@@ -33,7 +33,7 @@ function fuentes(): string[] {
   return execFileSync('git', ['ls-files', '*.ts', '*.mjs', '*.js'], { encoding: 'utf8' })
     .split('\n').map((s) => s.trim()).filter(Boolean)
     .filter((r) => !r.startsWith('dist/') && !r.startsWith('.tmp') && !r.includes('node_modules/'))
-    .filter((r) => !r.startsWith('labs/') && !r.startsWith('src/vendor-distributions/'))
+    .filter((r) => !r.startsWith('src/vendor-distributions/'))
     // Un fichero borrado en el arbol ya no esta: no hay cabecera que mirar.
     .filter((r) => existsSync(join(ROOT, r)));
 }
@@ -57,11 +57,11 @@ test('gobernanza/cabecera-contexto: K1 toda fuente del kit lleva la cabecera', a
 });
 
 test('gobernanza/cabecera-contexto: K6 el grep del handoff no deja ninguna fuente suelta', () => {
-  // El grep del handoff: `git ls-files '*.ts' '*.mjs' '*.js' | grep -v -E '^(dist|labs|node_modules|demos)/|vendor'`
+  // El grep del handoff: `git ls-files '*.ts' '*.mjs' '*.js' | grep -v -E '^(dist|node_modules|demos)/|vendor'`
   // seguido de `xargs grep -L "@contexto"` tiene que salir vacio.
   const todas = execFileSync('git', ['ls-files', '*.ts', '*.mjs', '*.js'], { encoding: 'utf8' })
     .split('\n').map((s) => s.trim()).filter(Boolean)
-    .filter((r) => !/^(dist|labs|node_modules|demos)\//.test(r) && !r.includes('vendor'));
+    .filter((r) => !/^(dist|node_modules|demos)\//.test(r) && !r.includes('vendor'));
   const sin: string[] = [];
   for (const r of todas) {
     const texto = readFileSync(join(ROOT, r), 'utf8');

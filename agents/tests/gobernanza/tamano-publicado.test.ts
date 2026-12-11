@@ -8,7 +8,7 @@
  *   - `git archive HEAD` ≤ MAX_ARCHIVO (lo medido tras sacar las colecciones completas de íconos + 10 %);
  *   - `dist/cdn` ≤ MAX_DIST_CDN (lo medido tras el build único de F3 + 20 %: el core ya no se duplica).
  *
- * Además reporta el peso por carpeta de primer nivel del repo (`git ls-tree`), `labs/` incluido: es la más pesada,
+ * Además reporta el peso por carpeta de primer nivel del repo (`git ls-tree`): la más pesada,
  * pero está fuera del tarball (`export-ignore`) y su destino lo decide el usuario.
  */
 import assert from 'node:assert/strict';

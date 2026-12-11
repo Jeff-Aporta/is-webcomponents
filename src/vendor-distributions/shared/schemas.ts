@@ -1061,7 +1061,7 @@ export type RenderElementHandle = {
 
 // ===== @seccion render-lab [requiere: render-diagram] =====
 /**
- * Tipos de los labs de render (`client/tools/render-lab.ts`).
+ * Tipos del render por lotes (`client/tools/render-lab.ts`).
  * Doc: https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/src/cdn/loader.md
  */
 
@@ -1108,7 +1108,7 @@ export type OpcionesLab = Partial<Omit<RenderDiagramOptions, 'chromium' | 'serve
  * Doc: https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/src/cdn/loader.md
  */
 
-/** Editable `<slug>.json` de la carpeta de diagramas (el mismo formato en ISS, ISW y los labs). */
+/** Editable `<slug>.json` de la carpeta de diagramas (el mismo formato en ISS e ISW). */
 export const EditableLoteSchema = z.object({
   /** Nombre de salida; por defecto el del archivo sin `.json`. */
   slug: z.string().optional(),

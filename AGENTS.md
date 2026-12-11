@@ -147,6 +147,7 @@ su enlace y una línea de para qué sirve. Cero huérfanos (lo vigila `migrar-ag
 - [README](agents/specs/README.md) — Specs ISWC (SDD)
 - [adr](agents/specs/adr.md) — ADR — decisiones cerradas
 - [spec](agents/specs/app-shell/spec.md) — Spec — Armazón de aplicación (app-shell)
+- [catalogo-variants](agents/specs/catalogo-variants.md) — Todo componente con **superficie propia** (fondo o borde que el consumidor ubica en su diseño) acepta
 - [cdn](agents/specs/cdn.md) — Spec — CDN y build
 - [README](agents/specs/commons/auditoria/README.md) — Auditoría recíproca — sistema feedback
 - [plantilla-feedback](agents/specs/commons/auditoria/plantilla-feedback.md) — Feedback — corrida <runid> (<proyecto>)
@@ -279,17 +280,31 @@ su enlace y una línea de para qué sirve. Cero huérfanos (lo vigila `migrar-ag
 ## Herramientas y scripts
 
 - [README](agents/scripts/README.md) — Las herramientas de los agentes del kit: escaneos, verificadores y pins, con --ayuda, salida JSON y códigos 0/1/2.
+- [mapa-herramientas](agents/scripts/mapa-herramientas.md) — scripts — las herramientas del repo
+- [README](agents/tests/.audit/motor/README.md) — Plugin auditor disciplinado, especializado en testear y probar las
+- [README](agents/tests/README.md) — Pruebas del kit
+- [README](agents/tests/_shared/README.md) — tests/shared — los ayudantes de las pruebas
+- [README](agents/tests/auditoria/README.md) — agents/tests/auditoria — la auditoria del repo
+- [README](agents/tests/componentes/README.md) — agents/tests/componentes — los componentes, uno a uno
+- [README](agents/tests/core/README.md) — README
+- [README](agents/tests/e2e/README.md) — agents/tests/e2e — el recorrido completo
+- [README](agents/tests/exhaustivo/README.md) — Todos los tests exhaustivos de una categoría
+- [README](agents/tests/fixtures/README.md) — agents/tests/fixtures — los datos de ejemplo
+- [README](agents/tests/fixtures/ayudas-ejemplo/README.md) — Fixture Kit (mínimo, versionado)
+- [README](agents/tests/gobernanza/README.md) — agents/tests/gobernanza — las reglas del repo
+- [README](agents/tests/navegador/README.md) — agents/tests/navegador — lo que pasa en el navegador
+- [README](agents/tests/server/README.md) — agents/tests/server — el servidor y el componente de API
 
 ## Subproyectos
 
 - [README](assets/README.md) — assets — los recursos que se descargan
 - [README](demos/README.md) — demos — las demos
+- [README](demos/diagramas/estilos-de-riel/README.md) — estilos-de-riel — la demo de los estilos de riel
 - [010-Que-es](docs/010-General/010-Que-es.md) — Qué es el kit iswc-base, las tareas de Deno que lo construyen y lo prueban, y qué reglas mandan.
 - [README](docs/README.md) — El índice de la documentación del kit: qué hay en cada sección de docs/ y para qué sirve cada documento.
 - [APLICAR](entregables/apps/APLICAR.md) — La sesión no pudo escribir fuera de `iswc-base` (el sandbox solo concede escritura en la carpeta de trabajo), así
 - [README](entregables/apps/cuestralo-v2/README.md) — App de web components (vanilla, sin framework) sobre el kit
 - [README](entregables/apps/front-crm/README.md) — App de web components (vanilla, sin framework) sobre el kit
-- [README](agents/scripts/README.md) — scripts — las herramientas del repo
 - [README](src/README.md) — src — el codigo del kit
 - [README](src/ai/README.md) — src/ai — las herramientas de IA del kit
 - [ai](src/ai/ai.md) — Utilidades del kit para correr modelos con `runonweb@0.1.0` sin servidor. No dependen de ninguna UI: cualquier componente las usa directo, y `<iswc-ai-tool>` es
@@ -338,28 +353,11 @@ su enlace y una línea de para qué sirve. Cero huérfanos (lo vigila `migrar-ag
 - [README](src/vendor-distributions/README.md) — vendor-distributions/ — todo lo que un consumidor trae del kit por vendor, separado por perfil
 - [README](src/vendor-distributions/server/README.md) — server/ — perfil server (APIs Deno)
 - [obj](src/vendor-distributions/shared/lib/obj.md) — Biblioteca común de ISWC (sin dependencias de DOM), en dos objetos separados:
-- [README](agents/tests/.audit/motor/README.md) — Plugin auditor disciplinado, especializado en testear y probar las
-- [README](agents/tests/README.md) — Pruebas del kit
-- [README](agents/tests/_shared/README.md) — tests/shared — los ayudantes de las pruebas
-- [README](agents/tests/auditoria/README.md) — agents/tests/auditoria — la auditoria del repo
-- [README](agents/tests/componentes/README.md) — agents/tests/componentes — los componentes, uno a uno
-- [README](agents/tests/core/README.md) — README
-- [README](agents/tests/e2e/README.md) — agents/tests/e2e — el recorrido completo
-- [README](agents/tests/exhaustivo/README.md) — Todos los tests exhaustivos de una categoría
-- [README](agents/tests/fixtures/README.md) — agents/tests/fixtures — los datos de ejemplo
-- [README](agents/tests/fixtures/ayudas-ejemplo/README.md) — Fixture Kit (mínimo, versionado)
-- [README](agents/tests/gobernanza/README.md) — agents/tests/gobernanza — las reglas del repo
-- [README](agents/tests/navegador/README.md) — agents/tests/navegador — lo que pasa en el navegador
-- [README](agents/tests/server/README.md) — agents/tests/server — el servidor y el componente de API
 
 ## Documentación
 
 - [INDICE](INDICE.md) — El indice de todo lo que hay que leer. La jerarquia para un agente es:
 - [README](README.md) — ISWC
-
-## Excepciones
-
-- Ninguna: `agents/scripts/` (build, deploy y herramientas) y `agents/tests/` (las pruebas) viven dentro de `agents/`.
 
 <!-- FIN ÍNDICE GENERADO POR migrar-agents.mjs -->
 

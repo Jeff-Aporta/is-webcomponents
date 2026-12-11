@@ -65,7 +65,7 @@ test('gobernanza/src-layout', async () => {
   
   const build = readFileSync(join(root, 'agents', 'scripts', 'build.mjs'), 'utf8');
   if (!/join\(root,\s*'src',\s*'components'\)/.test(build) && !/join\(root,\s*"src",\s*"components"\)/.test(build)) {
-    failures.push("scripts/build.mjs: compRoot debe ser join(root, 'src', 'components')");
+    failures.push("agents/scripts/build.mjs: compRoot debe ser join(root, 'src', 'components')");
   }
   
   function walkHtml(dir, out = []) {

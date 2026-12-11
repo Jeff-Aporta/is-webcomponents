@@ -375,7 +375,7 @@ export async function renderDiagram(
   }
 }
 
-/** Varios jobs en un solo browser (labs batch). */
+/** Varios jobs en un solo browser (lote). */
 export async function renderDiagramBatch(
   jobs: Array<{ id: string; job: SyntheticDiagramJob | PageDiagramJob }>,
   opts: RenderDiagramOptions,

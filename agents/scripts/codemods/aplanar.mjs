@@ -28,7 +28,7 @@ const ALIAS = '@jeff-aporta/iswc-base/';
 const EXTS = ['.ts', '.mjs', '.js'];
 const TEXTO = /\.(ts|mts|mjs|js|cjs|md|json|jsonc|html|yml|yaml|txt|scss|css)$/;
 // Los mapas de aplanar y el historial (agents/specs/health) conservan los nombres viejos a propósito.
-const FUERA = /^(dist|node_modules|\.tmp|\.audit|labs\/[^/]+\/out|assets|specs\/health)\/|^scripts\/codemods\/aplanar[^/]*\.(json|mjs)$|^tests\/gobernanza\/aplanar-codemod\.test\.ts$/;
+const FUERA = /^(dist|node_modules|\.tmp|\.audit|assets|specs\/health)\/|^(agents\/)?scripts\/codemods\/aplanar[^/]*\.(json|mjs)$|^(agents\/)?tests\/gobernanza\/aplanar-codemod\.test\.ts$/;
 
 const argumentos = Deno.args.filter((a) => !a.startsWith('--'));
 const dry = Deno.args.includes('--dry');
