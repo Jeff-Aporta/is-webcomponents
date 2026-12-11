@@ -1,8 +1,4 @@
-<<<<<<<< HEAD:dist/cdn/_chunks/chunk-OTQAWJQV.mjs
-import{h as f,k as M,l as R}from"./chunk-4UGJYICT.mjs";import{f as m,g as l,h,i as n,j as r}from"./chunk-7FKORVLD.mjs";var L=":host,.base{display:contents}";var C=document.createElement("template");C.innerHTML=`
-========
 import{h as f,k as M,l as R}from"./chunk-OCW2EYFY.mjs";import{f as m,g as l,h,i as n,j as r}from"./chunk-7FKORVLD.mjs";var L=":host,.base{display:contents}";var C=document.createElement("template");C.innerHTML=`
->>>>>>>> d091e2fd49 (chore(dist): publica el catalogo aglomerado y la capa del gateway):dist/cdn/_chunks/chunk-UCMQSAXY.mjs
   <div class="base" part="base">
     <slot></slot>
   </div>

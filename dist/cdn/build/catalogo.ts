@@ -21,6 +21,7 @@ import type {
   EntradaRegistro,
   OpcionesCatalogo,
   Registro,
+  VistaRegistro,
 } from './catalogo.schemas.ts';
 
 /** Carpeta publicada por defecto de una app o LIB. */
@@ -81,7 +82,7 @@ const pluginDelRegistro = (entrada: EntradaRegistro, opts: OpcionesCatalogo): Ca
   const vistas: Record<string, CatalogoVista> = {};
   for (const [nombre, cruda] of Object.entries(entrada.vistas ?? {})) {
     // El registro admite dos formas: el nombre solo (una app que aún no declara su ruta) y el objeto completo.
-    const vista = typeof cruda === 'string' ? { tags: [] as string[] } : cruda;
+    const vista: VistaRegistro = typeof cruda === 'string' ? { tags: [] } : cruda;
     vistas[nombre] = {
       plugin: entrada.app,
       url: vista.ruta ? urlRepo(entrada.repo, entrada.sha, vista.ruta, opts.cdnBase) : '',

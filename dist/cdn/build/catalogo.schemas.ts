@@ -22,7 +22,7 @@ export const VistaRegistroSchema = z.object({
   /** Título legible de la vista. */
   titulo: z.string().optional(),
   /** Ruta de la vista RELATIVA AL REPO (`view/panel/index.html`): la URL sale del repo + SHA. */
-  ruta: z.string().min(1),
+  ruta: z.string().min(1).optional(),
   /** Tags que la vista necesita para funcionar. */
   tags: z.array(z.string()).default([]),
   /** Layout (armazón) que la vista usa, si usa alguno. */
