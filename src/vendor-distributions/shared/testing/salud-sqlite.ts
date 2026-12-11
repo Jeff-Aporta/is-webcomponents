@@ -12,9 +12,9 @@
  * él: ninguno (solo `node:sqlite` y `node:fs`).
  * Skill: agents/skills/iswc-foundation/references/07-pruebas-y-gate.md
  */
-import { DatabaseSync } from "node:sqlite";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
+import type { EntradaCooldownLegacy, ResultadoMigracionCooldown, TSqliteDb } from "../schemas.ts";
 
 /** Días que vive un registro en el SQLite de logs antes de purgarse. */
 export const DIAS_RETENCION = 30;
@@ -84,16 +84,27 @@ export const TABLAS_SALUD: Record<string, string> = {
     salud_reconfirmaciones: "fin",
 };
 
-/** Abre (o crea) el SQLite de logs y aplica el esquema. */
-export function abrirLogsSqlite(rutaSqlite: string): DatabaseSync {
+/** `true` si el consumidor ha registrado el motor SQLite. */
+export function hayDriverSqlite(): boolean {
+    return typeof globalThis.__iswcAbrirSqlite === "function";
+}
+
+/**
+ * Abre (o crea) el SQLite de logs y aplica el esquema.
+ * El motor lo pone el consumidor (`globalThis.__iswcAbrirSqlite`): este codigo no importa
+ * `node:sqlite` a proposito (el typecheck de un consumidor con muchos modulos se rompe si lo hace).
+ */
+export function abrirLogsSqlite(rutaSqlite: string): TSqliteDb {
+    const abrir = globalThis.__iswcAbrirSqlite;
+    if (!abrir) throw new Error("salud: el consumidor no ha registrado el motor SQLite (globalThis.__iswcAbrirSqlite)");
     mkdirSync(dirname(rutaSqlite), { recursive: true });
-    const db = new DatabaseSync(rutaSqlite);
+    const db = abrir(rutaSqlite);
     db.exec(DDL_SALUD);
     return db;
 }
 
 /** Purga los registros con más de `dias` días; devuelve cuántos se fueron. */
-export function purgarLogsSqlite(db: DatabaseSync, dias = DIAS_RETENCION, ahora = Date.now()): number {
+export function purgarLogsSqlite(db: TSqliteDb, dias = DIAS_RETENCION, ahora = Date.now()): number {
     const limite = ahora - dias * 86_400_000;
     let total = 0;
     for (const [tabla, columna] of Object.entries(TABLAS_SALUD)) {
@@ -101,25 +112,6 @@ export function purgarLogsSqlite(db: DatabaseSync, dias = DIAS_RETENCION, ahora 
         total += Number(res.changes ?? 0);
     }
     return total;
-}
-
-/** Resultado de migrar los cooldowns del JSON legacy al SQLite. */
-export interface ResultadoMigracionCooldown {
-    /** Cuántos cooldowns vigentes se importaron. */
-    importados: number;
-    /** Cuántos se omitieron (vencidos o inválidos). */
-    omitidos: number;
-    /** Las claves importadas. */
-    rutas: string[];
-}
-
-/** La entrada del cooldown legacy (JSON): lo que hace falta para migrarla. */
-export interface EntradaCooldownLegacy {
-    durationMs?: number;
-    okAt?: number | null;
-    until: number;
-    cooldownMin?: number;
-    failAt?: number | null;
 }
 
 /**
@@ -130,7 +122,7 @@ export interface EntradaCooldownLegacy {
  * - Es idempotente: repetirla no cambia nada.
  */
 export function migrarCooldownsJsonSqlite(
-    db: DatabaseSync,
+    db: TSqliteDb,
     opciones: { rutaJson: string; app: string; contexto?: string; now?: () => number },
 ): ResultadoMigracionCooldown {
     const ahora = opciones.now ?? (() => Date.now());

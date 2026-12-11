@@ -13,7 +13,7 @@
  * Todo lo que entra por fuera (JSON de definiciones, filas de SQLite) se valida con Zod.
  */
 import { z } from "zod";
-import type { DatabaseSync } from "node:sqlite";
+import type { TSqliteDb } from "../../../src/vendor-distributions/shared/schemas.ts";
 import { DIAS_RETENCION } from "../../../src/vendor-distributions/shared/testing/salud-sqlite.ts";
 
 /** Los dos contextos del sistema de pruebas. */
@@ -183,7 +183,7 @@ export type TResumenConsistencia = z.infer<typeof ZResumenConsistencia>;
 /** El almacén de logs de tests (SQLite): las dos tablas de contexto y las de soporte. */
 export type TAlmacenSalud = {
     /** La base SQLite subyacente (la usan los que migran o consultan directo). */
-    db: DatabaseSync;
+    db: TSqliteDb;
     /** Registra una corrida y devuelve su id. */
     registrarCorrida(corrida: TCorrida): number;
     /** Registra el resultado de un caso base y devuelve su id. */
@@ -204,6 +204,8 @@ export type TAlmacenSalud = {
     purgar(dias: number, ahora?: number): number;
     /** Cuántas filas hay en una tabla. */
     contar(tabla: string): number;
+    /** Cuántas filas hay en una tabla de un contexto (`e2e` | `consistencia`). */
+    contarContexto(tabla: string, contexto: Contexto): number;
     /** Cierra la base. */
     cerrar(): void;
 };
