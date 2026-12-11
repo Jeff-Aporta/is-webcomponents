@@ -76,7 +76,7 @@ export const ZSuiteConsistencia = z.strictObject({
     app: z.string().min(1),
     api: z.string().min(1),
     admin: z.string().min(1),
-    intervaloMin: z.number().int().positive().default(15),
+    intervaloMin: z.number().int().positive().default(30),
     checks: z.array(ZChequeo).min(1),
 });
 

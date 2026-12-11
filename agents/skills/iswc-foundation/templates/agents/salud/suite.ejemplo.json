@@ -2,7 +2,7 @@
   "app": "api-ejemplo",
   "api": "api-ejemplo",
   "admin": "equipo-plataforma",
-  "intervaloMin": 15,
+  "intervaloMin": 30,
   "checks": [
     {
       "caso": "arranque-en-orden",
@@ -10,7 +10,7 @@
       "tipo": "comando",
       "comando": "deno task check",
       "criterio": "el comando sale con codigo 0",
-      "intervaloMin": 15,
+      "intervaloMin": 30,
       "timeoutMs": 60000
     },
     {
@@ -19,7 +19,7 @@
       "tipo": "endpoint",
       "endpoint": "https://api.example.com/health",
       "criterio": "http 200 y cuerpo con estado ok",
-      "intervaloMin": 15,
+      "intervaloMin": 30,
       "timeoutMs": 60000,
       "reconfirmacion": { "cadaMin": 1, "holguraMin": 2 }
     }
