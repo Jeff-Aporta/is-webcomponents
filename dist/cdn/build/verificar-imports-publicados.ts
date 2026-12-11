@@ -18,12 +18,13 @@
  * Salida: 0 si toda ruta existe · 1 si hay alguna rota (el informe dice cuáles y en qué archivo) ·
  * 2 si el uso es inválido.
  */
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
+import process from 'node:process';
 
 const ALIAS = '@jeff-aporta/iswc-base/';
 /** URL del kit en jsDelivr: `<base>/dist/cdn/<ruta>`. */
-const URL_CDN = /^https:\/\/cdn\.jsdelivr\.net\/gh\/[^/]+\/[^/@]+@[^/]+\/dist\/cdn\/([^"'\s)]+)/g;
+const URL_CDN = /https:\/\/cdn\.jsdelivr\.net\/gh\/[^/]+\/[^/@]+@[^/]+\/dist\/cdn\/([^"'\s)]+)/g;
 /** Especificador con alias (el que el build reescribe a la URL del pin). */
 const IMPORT_ALIAS = /(?:\bfrom\s*|\bimport\s*\(?\s*|\bimport\s*)(["'])(@jeff-aporta\/iswc-base\/[^"'\n]+)\1/g;
 
@@ -130,7 +131,7 @@ export async function verificar(dist: string, opciones: { kit?: string; kitCdn?:
 }
 
 function arg(nombre: string): string | undefined {
-  const a = Deno.args.find((x) => x.startsWith(`--${nombre}=`));
+  const a = process.argv.find((x) => x.startsWith(`--${nombre}=`));
   return a?.slice(nombre.length + 3);
 }
 
@@ -142,7 +143,7 @@ if ((import.meta as { main?: boolean }).main) {
   const kitCdn = arg('kit-cdn') ?? baseAlias;
   if (!existsSync(resolve(dist))) {
     console.error(`verificar-imports-publicados: no existe ${dist} (¿build?): 2`);
-    Deno.exit(2);
+    process.exit(2);
   }
   const informe = await verificar(resolve(dist), { kit, kitCdn, baseAlias });
   if (arg('json')) {
@@ -151,7 +152,7 @@ if ((import.meta as { main?: boolean }).main) {
     console.log(`rutas del kit en ${informe.dist}: ${informe.rutas} · rotas: ${informe.rotas.length}`);
     for (const r of informe.rotas) console.log(`  ROTA ${r.ruta} (${r.motivo})\n    ${r.usos.join('\n    ')}`);
   }
-  Deno.exit(informe.rotas.length ? 1 : 0);
+  process.exit(informe.rotas.length ? 1 : 0);
 }
 
 export default verificar;
