@@ -3,6 +3,7 @@
 // y su demo. Se apoya en `kit-tags.ts`: un componente nuevo entra solo a la auditoría.
 //
 //   W-COMP-08  cada tag registrado tiene .ts, .scss, .md y .json con su mismo nombre en la misma carpeta
+//               (los transversales en `src/js/components/<prefijo>/`; los de una vista, en `src/js/components/<prefijo>/<vista>/`)
 //   W-COMP-08  cada .md lleva front matter (name, description) y los H2 de la ficha; la Anatomía nunca se excluye
 //   W-COMP-08  cada .json es iswc-preview/v1 del mismo tag y está en la galería; si el .md declara API, trae controles
 import { definirPruebas } from '../../src/vendor/iswc-base/tools/pruebas.ts';
@@ -13,7 +14,7 @@ const SECCIONES = ['Anatomía', 'Atributos observados', 'Props', 'Eventos', 'Slo
 
 const componentes: { tag: string; base: URL }[] = [
   ...APP_TAGS.map((tag) => ({ tag, base: new URL(`src/js/components/${PREFIJO}/${tag}`, raiz) })),
-  ...Object.entries(VIEW_TAGS).flatMap(([vista, tags]) => tags.map((tag) => ({ tag, base: new URL(`view/${vista}/components/${tag}`, raiz) }))),
+  ...Object.entries(VIEW_TAGS).flatMap(([vista, tags]) => tags.map((tag) => ({ tag, base: new URL(`src/js/components/${PREFIJO}/${vista}/${tag}`, raiz) }))),
 ];
 
 const leer = (base: URL, ext: string): Promise<string | null> => Deno.readTextFile(new URL(`${base.href}.${ext}`)).catch(() => null);
@@ -46,7 +47,7 @@ export default definirPruebas([
     nombre: 'contrato W-COMP-08 cada demo tiene playground y entra en la galería',
     categoria: 'what',
     async correr({ expect }) {
-      const manifest = JSON.parse(await Deno.readTextFile(new URL('view/demo/manifest.json', raiz))) as { tag: string }[];
+      const manifest = JSON.parse(await Deno.readTextFile(new URL('demo/manifest.json', raiz))) as { tag: string }[];
       const enGaleria = new Set(manifest.map((m) => m.tag));
       for (const { tag, base } of componentes) {
         const texto = await leer(base, 'json');
@@ -57,7 +58,7 @@ export default definirPruebas([
         const md = (await leer(base, 'md')) ?? '';
         const sinApi = md.includes('exclude: Atributos observados') && md.includes('exclude: Props');
         expect(`${tag} playground`, sinApi || bloques.some((b) => b.kind === 'demo' && b.controls?.length), 'sin bloque demo con controles');
-        expect(`${tag} galería`, enGaleria.has(tag), 'falta en view/demo/manifest.json');
+        expect(`${tag} galería`, enGaleria.has(tag), 'falta en demo/manifest.json');
       }
     },
   },

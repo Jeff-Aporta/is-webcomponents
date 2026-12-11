@@ -17,7 +17,7 @@ todas las apps iswc.
 ```bash
 deno install                 # dependencias (npm: por deno.json; sin package.json)
 deno task icons              # íconos usados (+ extra de dl.js) → assets/iconify/<set>/<n>.svg (va dentro de build)
-deno task build              # icons + src/ + view/ → dist/cdn/ (SCSS, ?v=<hash>, registrador)
+deno task build              # icons + src/ + view/ + demo/ → dist/cdn/ (SCSS, ?v=<hash>, registrador)
 deno task dev                # build en vigilancia
 deno task serve              # http://127.0.0.1:__PUERTO__/
 deno task check              # typecheck
@@ -34,10 +34,11 @@ deno task sync:entregable    # solo si existe el par _entregable: gate en verde 
 2. UI con el kit (`iswc-*`): no reinventar botones, campos, diálogos, tablas, toasts, iconos ni formatos.
 3. Colores solo por tokens `--iswc-*`; estilos en `.scss` hermano del componente.
 4. Cada componente: `.ts` + `.scss` + `.md` + `.json`, registrado UNA vez en `src/js/kit-tags.ts` y en
-   `view/demo/manifest.json`.
+   `demo/manifest.json`. En `view/` **no** se define ningún componente: viven en
+   `src/js/components/<prefijo>/<vista>/` (y su lógica sin DOM, en `src/js/`).
 5. **La demo es la del kit**: shell `<iswc-doc-demo>` + la galería compartida (`montarDemoCompartida`) +
    el catálogo de la app. Nada de nav, layout ni playground propios (guardián `W-DEMO-01..04`:
-   `deno run -A src/vendor/iswc-base/tools/demo-compartida.ts`).
+   `deno task demo:verificar`). El playground vive en `demo/`, en la RAÍZ del repo.
 6. Tipos con Zod en `src/js/consts/schemas/*.schemas.ts`; datos externos se parsean, nunca `as`.
 7. Pines fijos: un SHA de 40 hex del kit en toda la app; tools vendorizadas al mismo SHA. Nunca `@main`.
 8. `src/vendor/` no se edita: se cambia en el kit y se re-vendoriza (`deno task vendor:ISWC`).
@@ -66,8 +67,12 @@ __APP__/
 │   ├── styles/                 ← _tokens.scss, _mixins.scss, app.scss
 │   ├── utils/build.ts          ← build
 │   └── vendor/iswc-base/       ← tools del kit (no editar)
-├── view/<vista>/               ← index.html, README.md, demo/, components/, utils/
-├── view/demo/                  ← LA DEMO (armazón del kit): index.html + manifest.json (catálogo)
+├── view/<vista>/               ← SOLO vistas: index.html + README.md (ni componentes ni lógica)
+├── demo/                       ← EL PLAYGROUND (armazón del kit), en la RAÍZ del repo:
+│   ├── index.html              ← la página (galería compartida del kit)
+│   ├── manifest.json           ← el catálogo (iswc-preview/v1), una línea por componente
+│   ├── <vista>/index.html      ← cada vista aislada, con datos de muestra
+│   └── components/             ← (opcional) el puente al módulo del kit
 ├── scripts/{build,gate,vendor}/
 ├── tests/<area>/*.test.ts      ← pruebas (formato común del kit)
 ├── specs/                      ← FOUNDATION, W2H, especificar-what, foundation/, iswc/

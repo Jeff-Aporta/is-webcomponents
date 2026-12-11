@@ -1,4 +1,4 @@
-// @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/templates/view/hola/components/__PREFIJO__-hola.ts
+// @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/templates/src/js/components/__PREFIJO__/hola/__PREFIJO__-hola.ts
 // @contexto INDICE.md · agents/skills/README.md
 /**
  * <__PREFIJO__-hola> — pantalla de bienvenida (shell de la vista `hola`).
@@ -7,7 +7,7 @@
  * «Ver cómo está hecha» abre un modal (`iswc-dialog`) con lo esencial del estándar.
  *
  * Patrones que muestra:
- *   - Datos desde `../utils/bienvenida.ts` (dominio sin DOM): el componente solo pinta.
+ *   - Datos desde `src/js/core/bienvenida.ts` (dominio sin DOM): el componente solo pinta.
  *   - `props.modal` abre/cierra el modal con REPINTADO PARCIAL (solo `open`), sin rehacer el shadow.
  *   - Abrir y cerrar pasan por el estado: botón y «Entendido» cambian `modal`; Esc o clic fuera llegan
  *     como `iswc-hide` del kit y hacen lo mismo. Cada cambio se avisa una vez con
@@ -16,9 +16,9 @@
  */
 import { define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import css from 'iswc:css';
-import { Componente, html } from '../../../src/js/base/componente.js';
-import type { __CLASE__HolaProps } from '../../../src/js/consts/schemas/componentes.schemas.js';
-import { caracteristicas, guionInicio } from '../utils/bienvenida.js';
+import { Componente, html } from '../../../base/componente.js';
+import type { __CLASE__HolaProps } from '../../../consts/schemas/componentes.schemas.js';
+import { caracteristicas, guionInicio } from '../../../core/bienvenida.js';
 import './__PREFIJO__-hola-mundo.js';
 
 class __CLASE__Hola extends Componente<__CLASE__HolaProps> {

@@ -10,7 +10,7 @@ deno task build
 deno task serve        # http://127.0.0.1:__PUERTO__/
 ```
 
-- Galería de componentes: `/view/demo/` (la **compartida del kit**: mismo shell, layout y navegación
-  que la demo de `iswc-base`; la app solo aporta su catálogo).
-- Vista de ejemplo aislada: `/view/hola/`.
+- Playground (galería de componentes): `/demo/` (la **compartida del kit**: mismo shell, layout y
+  navegación que la demo de `iswc-base`; la app solo aporta su catálogo, en `demo/manifest.json`).
+- Vista de ejemplo: `/view/hola/`; su página aislada con datos de muestra: `/demo/hola/`.
 - Agentes: [`AGENTS.md`](AGENTS.md). Specs: [`specs/`](specs/README.md).

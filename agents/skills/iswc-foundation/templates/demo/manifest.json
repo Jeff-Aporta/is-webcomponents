@@ -1,0 +1,5 @@
+[
+  { "tag": "__PREFIJO__-app", "file": "../src/js/components/__PREFIJO__/__PREFIJO__-app.json" },
+  { "tag": "__PREFIJO__-hola-mundo", "file": "../src/js/components/__PREFIJO__/hola/__PREFIJO__-hola-mundo.json" },
+  { "tag": "__PREFIJO__-hola", "file": "../src/js/components/__PREFIJO__/hola/__PREFIJO__-hola.json" }
+]

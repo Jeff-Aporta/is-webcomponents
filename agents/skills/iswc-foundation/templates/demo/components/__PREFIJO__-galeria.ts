@@ -1,4 +1,4 @@
-// @vendor 2026-10-14T16:13:19.844Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/templates/view/demo/components/__PREFIJO__-galeria.ts
+// @vendor 2026-10-14T16:13:19.844Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/templates/demo/components/__PREFIJO__-galeria.ts
 // @contexto INDICE.md · agents/skills/README.md
 /**
  * Galería de componentes `__PREFIJO__-*` (estándar iswc-foundation).
@@ -7,13 +7,13 @@
  * shell `<iswc-doc-demo>` y la galería del kit (`montarDemoCompartida`); este módulo solo valida el
  * catálogo de la app y le dice cómo se agrupan sus categorías en el nav.
  *
- *   demo: view/demo/index.html · catálogo: view/demo/manifest.json · armazón: el kit (iswc-base)
+ *   demo: demo/index.html · catálogo: demo/manifest.json · armazón: el kit (iswc-base)
  *
  * El módulo del kit se pide por la ruta publicada del propio loader (`L.selfBase`), así que va al
  * MISMO pin que el resto del kit y no hay ninguna URL escrita a mano.
  */
 import type { ModuloDemo } from "./schemas/__PREFIJO__-galeria.schemas.js";
-import { type LoaderGaleria, ManifestDemoSchema } from '../../../src/js/consts/schemas/demo.schemas.js';
+import { type LoaderGaleria, ManifestDemoSchema } from '../../src/js/consts/schemas/demo.schemas.js';
 
 const L = (globalThis as { iswcLoader?: LoaderGaleria }).iswcLoader;
 if (!L) throw new Error('galería: falta iswcLoader');

@@ -25,13 +25,16 @@ const opts = {
   prefijo: PREFIJO,
   plugin: { app: '__APP__', repo: '__APP_REPO__', titulo: '__TITULO__', version, paletas: 'src/palettes' },
   planos: ['src/js/boot.ts'],
+  // El playground (`demo/`) va en la RAÍZ del repo: sus módulos también se compilan.
+  entradas: ['src/js', 'view', 'demo'],
   tags: Object.fromEntries(Object.entries(mapaRutas()).map(([t, r]) => [t, fuente(r)])),
   html: [
     { archivo: 'index.html', kit: [...SHELL_CRITICO], app: [...tagsArranque(), MODULO_ARRANQUE] },
     { archivo: 'view/hola/index.html', ...hola },
-    { archivo: 'view/hola/demo/index.html', ...hola },
-    // La demo: el shell compartido del kit (`iswc-doc-demo`) + el catálogo de la app.
-    { archivo: 'view/demo/index.html', kit: ['iswc-doc-demo', ...KIT_TAGS], app: ['view/demo/components/__PREFIJO__-galeria.ts', MODULO_ARRANQUE] },
+    // La vista aislada con datos de muestra: vive en el playground (`demo/`), en la raíz.
+    { archivo: 'demo/hola/index.html', ...hola },
+    // El playground: el shell compartido del kit (`iswc-doc-demo`) + el catálogo de la app (`demo/manifest.json`).
+    { archivo: 'demo/index.html', kit: ['iswc-doc-demo', ...KIT_TAGS], app: ['demo/components/__PREFIJO__-galeria.ts', MODULO_ARRANQUE] },
   ],
 };
 await construirApp(opts);

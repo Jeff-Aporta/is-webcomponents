@@ -6,9 +6,9 @@ description: Escribir el playground .json (iswc-preview/v1) y registrar un compo
 
 # Demo de componente (`<tag>.json` + galería)
 
-La galería (`view/demo/index.html`) es la **compartida del kit** (el shell `<iswc-doc-demo>` + la
+El playground (`demo/index.html`, en la **raíz** del repo) es la **galería compartida del kit** (el shell `<iswc-doc-demo>` + la
 galería del kit): la app no pinta nav, ni layout, ni playground. Solo aporta su catálogo
-(`view/demo/manifest.json`), que el kit valida (Zod: la forma canónica completa es
+(`demo/manifest.json`), que el kit valida (Zod: la forma canónica completa es
 `@iswc/component-schemas`) y monta con `<iswc-preview-component>`. Lo que no valida se avisa y no se
 muestra. Contrato y ejemplo: [17-demo-compartida.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/iswc-foundation/references/17-demo-compartida.md).
 
@@ -54,8 +54,8 @@ muestra. Contrato y ejemplo: [17-demo-compartida.md](https://raw.githubuserconte
 
 - Al menos un bloque `demo` vivo con los controles de su API clave, y un bloque `html` con dos
   `iswc-callout`: «Cuándo usarlo» / «Cuándo no».
-- Todo componente tiene su línea en `view/demo/manifest.json` y viceversa (`{ "tag", "file" }`, `file`
-  relativo a `view/demo/`; admite `?v=<hash>`).
+- Todo componente tiene su línea en `demo/manifest.json` y viceversa (`{ "tag", "file" }`, `file`
+  relativo a `demo/`; admite `?v=<hash>`).
 - **Todo componente tiene demo con playground** (≥1 bloque `demo` con `controls`); sin excepción por tamaño.
 - El guardián `W-DEMO-01..04` (`deno run -A src/vendor/iswc-base/tools/demo-compartida.ts`) comprueba
   que la demo está armada con el kit y que el catálogo cubre **todos** los componentes registrados.

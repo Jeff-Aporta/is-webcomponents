@@ -16,7 +16,7 @@ a un backend, el build, los pines o una prueba que describe comportamiento.
 2. **WHAT primero**: un requisito por viñeta con ID nuevo `[W-<AREA>-NN]`.
 3. **HOW WEAK** solo si el WHAT no alcanza; **HOW STRONG** solo para contratos y tecnologías.
 4. **Componente o vista nuevos**: además de su spec, sus 4 archivos (`ts`, `scss`, `md`, `json`),
-   su registro en `src/js/kit-tags.ts` y su línea en `view/demo/manifest.json` (ver `iswc/`).
+   su registro en `src/js/kit-tags.ts` y su línea en `demo/manifest.json` (ver `iswc/`).
 5. **Pruebas**: actualiza la sección 6 (QUÉ se verifica) y escribe las pruebas con el formato común.
 6. Elimina lo obsoleto; deuda y contradicciones en la sección 7.
 7. Verifica: `deno task test:all` en verde.

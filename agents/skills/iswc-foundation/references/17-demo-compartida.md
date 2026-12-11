@@ -21,7 +21,7 @@ aliases: [demo-compartida]
 | Layout y navegación | los del kit (`iswc-split-panel`, `iswc-drawer`, nav por categorías) | los mismos |
 | Componente de la demo | `<iswc-preview-component>` + playground `iswc-preview/v1` | el mismo |
 | Tema y paletas | `<iswc-theme-toggle>` + `<iswc-palette-selector>` | los mismos |
-| Catálogo | el manifest del kit (`src/manifest.ts`) | **el de la app**: `view/demo/manifest.json` |
+| Catálogo | el manifest del kit (`src/manifest.ts`) | **el de la app**: `demo/manifest.json` |
 
 La demo de una app muestra **cada componente registrado**, con su playground, como la del kit.
 
@@ -29,26 +29,36 @@ La demo de una app muestra **cada componente registrado**, con su playground, co
 
 ### 2.1 Estructura de carpetas
 
+> **Regla de vistas y demo (autor, 10-dic-2026)**: el playground vive en **`demo/`, en la RAÍZ del
+> repo**, y `view/` contiene **solo vistas**.
+
 ```
 <app>/
 ├── index.html                    ← shell de la app (<p-app>) (ver 03)
-└── view/
-    ├── <vista>/…                 ← las vistas de la app
-    └── demo/                     ← LA DEMO (compartida con el kit)
-        ├── index.html            ← la página: <iswc-doc-demo> + el módulo compartido
-        ├── manifest.json         ← el catálogo: [{ "tag", "file" }]
-        └── components/
-            └── <p>-galeria.ts    ← (opcional) el puente: valida el catálogo y llama al kit
+├── view/
+│   └── <vista>/                  ← SOLO vistas: index.html, README.md y los recursos de la página
+│                                   (nada de componentes, ni de `utils/`: eso va a `src/js/`)
+└── demo/                         ← EL PLAYGROUND (en la raíz del repo)
+    ├── index.html                ← la página: <iswc-doc-demo> + el módulo compartido
+    ├── manifest.json             ← el catálogo: [{ "tag", "file" }]
+    ├── <vista>/index.html        ← cada vista aislada, con datos de muestra
+    └── components/
+        └── <p>-galeria.ts        ← (opcional) el puente: valida el catálogo y llama al kit
 ```
 
-Reglas de la carpeta `view/demo/`:
+Reglas de la carpeta `demo/`:
 
 - **`manifest.json`**: una línea por componente de la app, `{ "tag", "file" }`, con `file` relativo a
-  `view/demo/` (admite `?v=<hash>`). Un componente sin línea aquí **no aparece** en la demo.
-- **`index.html`**: la página de la demo. Solo el shell `<iswc-doc-demo>` y el módulo del kit. **Nada
-  de nav, layout ni playground propios.**
+  `demo/` (admite `?v=<hash>`). Un componente sin línea aquí **no aparece** en el playground.
+- **`index.html`**: la página del playground. Solo el shell `<iswc-doc-demo>` y el módulo del kit.
+  **Nada de nav, layout ni playground propios.**
+- **`<vista>/index.html`**: la vista aislada, con datos de muestra. El playground presenta **todas** las
+  vistas, no solo los componentes.
 - **`components/<p>-galeria.ts`**: opcional. Si existe, es un **puente** al módulo del kit (validar el
   catálogo y pasarle las categorías), no una galería reimplementada.
+
+Si el repo tenía la galería en la raíz (`index.html`), esa página pasa a `demo/index.html` y la raíz
+**redirige** a `demo/` conservando `?s=` y el ancla (es el patrón que usaba `view/demo/index.html`).
 
 ### 2.2 Qué importa la página de la demo
 
@@ -95,10 +105,13 @@ Con un pin anterior al armazón, la app **no puede** armar su demo: sube el pin
 
 ```json
 [
-  { "tag": "<p>-app", "file": "../../src/js/components/<p>/<p>-app.json" },
-  { "tag": "<p>-hola", "file": "../hola/components/<p>-hola.json" }
+  { "tag": "<p>-app", "file": "../src/js/components/<p>/<p>-app.json" },
+  { "tag": "<p>-hola", "file": "../src/js/components/<p>/hola/<p>-hola.json" }
 ]
 ```
+
+> Los componentes de una vista viven en `src/js/components/<p>/<vista>/` (no en `view/`): en `view/` solo
+> hay vistas.
 
 - `file` es la **definición** del componente (`iswc-preview/v1`): la que trae su demo y su playground.
 - El catálogo puede estar **en otro origen** (el de otra app, el de un plugin): `montarGaleria` acepta
@@ -120,7 +133,7 @@ Con un pin anterior al armazón, la app **no puede** armar su demo: sube el pin
 
 Tres archivos. Copiarlos tal cual (cambia `<p>` por el prefijo de tu app) y la demo ya es la del kit.
 
-**`view/demo/index.html`**
+**`demo/index.html`**
 
 ```html
 <!doctype html>
@@ -140,7 +153,7 @@ Tres archivos. Copiarlos tal cual (cambia `<p>` por el prefijo de tu app) y la d
 </head>
 <body>
   <!-- La MISMA demo que la del kit (iswc-base/index.html): shell <iswc-doc-demo> + galería compartida.
-       La app no pinta nav, ni layout, ni playground: solo aporta su catálogo (view/demo/manifest.json). -->
+       La app no pinta nav, ni layout, ni playground: solo aporta su catálogo (demo/manifest.json). -->
   <iswc-doc-demo
     brand="Mi App"
     brand-icon="mdi:apps-box"
@@ -158,23 +171,23 @@ Tres archivos. Copiarlos tal cual (cambia `<p>` por el prefijo de tu app) y la d
 </html>
 ```
 
-**`view/demo/manifest.json`**
+**`demo/manifest.json`**
 
 ```json
 [
-  { "tag": "miapp-app", "file": "../../src/js/components/miapp/miapp-app.json" },
-  { "tag": "miapp-hola", "file": "../hola/components/miapp-hola.json" }
+  { "tag": "miapp-app", "file": "../src/js/components/miapp/miapp-app.json" },
+  { "tag": "miapp-hola", "file": "../src/js/components/miapp/hola/miapp-hola.json" }
 ]
 ```
 
-**`view/demo/components/miapp-galeria.ts`** (opcional; solo si quieres validar el catálogo o poner rótulos)
+**`demo/components/miapp-galeria.ts`** (opcional; solo si quieres validar el catálogo o poner rótulos)
 
 ```ts
 // @contexto INDICE.md · agents/skills/iswc-foundation/SKILL.md
 /**
  * Galería de componentes `miapp-*`. NO es una galería propia: es el puente al armazón del kit.
  */
-import { type LoaderGaleria, ManifestDemoSchema } from '../../../src/js/consts/schemas/demo.schemas.js';
+import { type LoaderGaleria, ManifestDemoSchema } from '../../src/js/consts/schemas/demo.schemas.js';
 
 const L = (globalThis as { iswcLoader?: LoaderGaleria }).iswcLoader;
 if (!L) throw new Error('galería: falta iswcLoader');
@@ -197,7 +210,7 @@ Y el build de la app tiene que declarar la página (para que el import map y las
 
 ```ts
 // src/utils/build.ts
-{ archivo: 'view/demo/index.html', kit: ['iswc-doc-demo', ...KIT_TAGS], app: ['view/demo/components/miapp-galeria.ts', MODULO_ARRANQUE] },
+{ archivo: 'demo/index.html', kit: ['iswc-doc-demo', ...KIT_TAGS], app: ['demo/components/miapp-galeria.ts', MODULO_ARRANQUE] },
 ```
 
 ## 4. El guardián (W-DEMO-01..04)
@@ -213,13 +226,31 @@ deno task demo:verificar
 | Requisito | Qué mira |
 | --- | --- |
 | **W-DEMO-01** | la demo se monta con el armazón compartido (`<iswc-doc-demo>` + `doc-demo-galeria`/`demo-compartida`); una galería propia es un fallo |
-| **W-DEMO-02** | el catálogo (`view/demo/manifest.json`) existe y es `[{ tag, file }]` |
+| **W-DEMO-02** | el catálogo (`demo/manifest.json`) existe y es `[{ tag, file }]` |
 | **W-DEMO-03** | **todo componente registrado** (`APP_TAGS` + `VIEW_TAGS` de `src/js/kit-tags.ts`) está en el catálogo |
 | **W-DEMO-04** | cada entrada apunta a su definición `iswc-preview/v1`, del mismo tag, con al menos un bloque `demo` (el playground) |
+
+Como las rutas por defecto de la herramienta son las de la regla vieja (`view/demo/`), la app le pasa
+las suyas (`{ html: 'demo/index.html', manifest: 'demo/manifest.json' }`); la plantilla lo hace con
+`deno task demo:verificar` (`scripts/gate/demo-verificar.ts`).
 
 En la app entra en el gate por `tests/vistas/demo-compartida.test.ts` (`deno task test:all`).
 En el kit lo prueba `tests/gobernanza/demo-compartida.test.ts`, que además exige que **la plantilla**
 pase el guardián.
+
+### 4.1 El guardián de la regla de vistas y demo (`W-VD-01..05`)
+
+El guardián de la demo no mira la forma de `view/`. Eso lo vigila otra prueba, la del **QUÉ** de la
+regla de vistas y demo (autor, 10-dic-2026), sembrada en la plantilla como
+`tests/vistas/vistas-y-demo.test.ts`:
+
+| Requisito | Qué mira |
+| --- | --- |
+| **W-VD-01** | toda carpeta de `view/` tiene `index.html` |
+| **W-VD-02** | en `view/` no hay componentes: ni `.ts`/`.scss` de componente, ni `components/`, ni `utils/` |
+| **W-VD-03** | `demo/` existe en la raíz, con `index.html` y `manifest.json` |
+| **W-VD-04** | el catálogo lista todos los tags registrados (`APP_TAGS` + `VIEW_TAGS`) |
+| **W-VD-05** | el playground presenta las vistas (`demo/<vista>/index.html` y sus tags en el catálogo) |
 
 ## 5. Errores típicos
 

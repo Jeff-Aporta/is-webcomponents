@@ -13,7 +13,10 @@ export { APP_TAGS, PREFIJO, VIEW_TAGS };
  *   KIT_TAGS   → tags `iswc-*` del kit que la app pide al loader (solo padres registrables).
  *   SHELL_CRITICO → los de KIT_TAGS del primer pintado: su cierre se precarga desde el HTML (modulepreload).
  *   APP_TAGS   → componentes transversales → `dist/cdn/js/components/__PREFIJO__/<tag>.min.mjs`.
- *   VIEW_TAGS  → componentes de cada vista → `dist/cdn/view/<vista>/components/<tag>.min.mjs`.
+ *   VIEW_TAGS  → componentes de cada vista → `dist/cdn/js/components/__PREFIJO__/<vista>/<tag>.min.mjs`.
+ *
+ * En `view/` NO se define ningún componente (regla de vistas y demo, 10-dic-2026): los componentes
+ * de una vista viven en `src/js/components/__PREFIJO__/<vista>/` y su lógica sin DOM en `src/js/`.
  *
  * APP_TAGS y la unión de VIEW_TAGS son disjuntos: una vista no importa componentes de otra; lo
  * compartido sube a APP_TAGS. Se publica en `dist/cdn/js/kit-tags.min.mjs` para los hosts.
@@ -42,7 +45,7 @@ export const SHELL_CRITICO = ['iswc-theme-toggle', 'iswc-toast'] as const satisf
 export function rutaComponente(tag: string): string | null {
   if ((APP_TAGS as readonly string[]).includes(tag)) return `js/components/${PREFIJO}/`;
   for (const [vista, tags] of Object.entries(VIEW_TAGS)) {
-    if ((tags as readonly string[]).includes(tag)) return `view/${vista}/components/`;
+    if ((tags as readonly string[]).includes(tag)) return `js/components/${PREFIJO}/${vista}/`;
   }
   return null;
 }

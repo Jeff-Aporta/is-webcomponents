@@ -1,4 +1,4 @@
-<!-- @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/templates/view/demo/index.html -->
+<!-- @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/templates/demo/index.html -->
 <!doctype html>
 <html lang="es" data-theme="dark" data-palette="delfin">
 <head>
@@ -19,8 +19,9 @@
 </style>
 </head>
 <body>
-  <!-- La MISMA demo que la del kit (iswc-base/index.html): shell <iswc-doc-demo> + galería compartida.
-       La app no pinta nav, ni layout, ni playground: solo aporta su catálogo (view/demo/manifest.json). -->
+  <!-- La MISMA demo que la del kit (iswc-base/index.html): shell <iswc-doc-demo> + galería compartida
+       (`preview/demo-compartida.min.mjs`, montada por el puente `demo/components/__PREFIJO__-galeria.ts`).
+       La app no pinta nav, ni layout, ni playground: solo aporta su catálogo (`demo/manifest.json`). -->
   <iswc-doc-demo
     brand="__TITULO__"
     brand-icon="mdi:apps-box"
@@ -28,7 +29,7 @@
     sheets-cache="__PREFIJO__-sheets"
     storage-key-nav="__PREFIJO__-nav"
   ></iswc-doc-demo>
-  <script type="module" src="../../dist/cdn/view/demo/components/__PREFIJO__-galeria.min.mjs"></script>
+  <script type="module" src="../../dist/cdn/demo/components/__PREFIJO__-galeria.min.mjs"></script>
   <!-- La galería compartida marca `data-app-ready` al montar; el watchdog revela la página si falla. -->
   <script>setTimeout(function () { document.documentElement.setAttribute('data-app-ready', ''); }, 6000);</script>
 </body>

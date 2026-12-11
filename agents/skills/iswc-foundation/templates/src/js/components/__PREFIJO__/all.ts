@@ -6,6 +6,6 @@
  * quieren un solo <script>. El CSS de cada tag ya viaja dentro de su módulo (`iswc:css`); el kit
  * (`@jeff-aporta/iswc-base/…`) queda externo y lo resuelve el import map del HTML. Sin top-level await.
  */
-import '../../../../view/hola/components/__PREFIJO__-hola-mundo.js';
-import '../../../../view/hola/components/__PREFIJO__-hola.js';
+import './hola/__PREFIJO__-hola-mundo.js';
+import './hola/__PREFIJO__-hola.js';
 import './__PREFIJO__-app.js';

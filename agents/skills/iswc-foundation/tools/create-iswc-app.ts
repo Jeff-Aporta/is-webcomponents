@@ -158,7 +158,7 @@ Siguiente:
   cd ${carpeta}
   deno install
   deno task build
-  deno task serve        → http://127.0.0.1:${MARCAS.__PUERTO__}/  (galería: /view/demo/)
+  deno task serve        → http://127.0.0.1:${MARCAS.__PUERTO__}/  (playground: /demo/)
   deno task test:all
 
 Agentes: AGENTS.md → agents/specs/README.md → specs/iswc/ (nuevo-componente, demo-componente, nueva-vista, actualizar-pin).

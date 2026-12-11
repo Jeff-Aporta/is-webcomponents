@@ -14,7 +14,7 @@ export const KIT_TAGS = ['iswc-button', 'iswc-card', 'iswc-icon', …] as const;
 export const PREFIJO = 'mia';
 export const APP_TAGS = ['mia-app'] as const;                                     // transversales
 export const VIEW_TAGS = { hola: ['mia-hola'] } as const;                          // por vista (hijos antes que el shell)
-export function rutaComponente(tag): string | null;   // 'js/components/mia/' | 'view/<v>/components/'
+export function rutaComponente(tag): string | null;   // 'js/components/mia/' | 'js/components/mia/<v>/'
 export function mapaRutas(): Record<string, string>;  // tag → ruta del .js (exige el prefijo)
 export const tagsArranque = () => [...APP_TAGS, ...Object.values(VIEW_TAGS).flat()];
 ```
@@ -26,7 +26,7 @@ export const tagsArranque = () => [...APP_TAGS, ...Object.values(VIEW_TAGS).flat
 
 ## Arranque estándar (TODA página: raíz, vista aislada, demo, galería; kit F4+)
 
-Implementado en las plantillas (`index.html`, `view/<v>/index.html`, `view/<v>/demo/index.html`, `view/demo/index.html`):
+Implementado en las plantillas (`index.html`, `view/<v>/index.html`, `demo/<v>/index.html`, `demo/index.html`):
 es la referencia que copian las apps existentes al re-pinear (F5b).
 
 ```html

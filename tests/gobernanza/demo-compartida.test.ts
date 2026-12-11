@@ -68,7 +68,13 @@ function appDePrueba(compartida: boolean): string {
 }
 
 test('gobernanza/demo-compartida: la plantilla del kit pasa el guardián de la demo compartida', async () => {
-  const r = await verificarDemoCompartida({ raiz: join(ROOT, 'agents', 'skills', 'iswc-foundation', 'templates') });
+  // El playground vive en la RAÍZ del repo (`demo/`): se le pasan sus rutas (las de por defecto son
+  // las de la regla vieja, `view/demo/`).
+  const r = await verificarDemoCompartida({
+    raiz: join(ROOT, 'agents', 'skills', 'iswc-foundation', 'templates'),
+    html: 'demo/index.html',
+    manifest: 'demo/manifest.json',
+  });
   assert.deepEqual(r.fallas, [], 'la plantilla debe armar la demo con el kit');
 });
 

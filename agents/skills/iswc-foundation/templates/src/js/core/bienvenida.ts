@@ -1,10 +1,10 @@
-// @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/templates/view/hola/utils/bienvenida.ts
+// @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/templates/src/js/core/bienvenida.ts
 // @contexto INDICE.md · agents/skills/README.md
 /**
  * bienvenida.ts — dominio de la vista `hola`, sin DOM (importable y probable sin navegador).
  * El componente solo pinta lo que esto devuelve; los datos y las reglas viven aquí.
  */
-import type { Caracteristica, PasoInicio } from '../../../src/js/consts/schemas/componentes.schemas.js';
+import type { Caracteristica, PasoInicio } from '../consts/schemas/componentes.schemas.js';
 
 /** Las cuatro piezas del estándar que la portada presenta, en este orden. */
 export function caracteristicas(): Caracteristica[] {

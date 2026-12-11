@@ -29,10 +29,12 @@ de la misma versión, así la app nace con vendor = pin.
 
 - Shell `<p-app>`, vista `hola` con `<p-hola-mundo>` (un `<h1>`: el molde mínimo de componente) y
   `<p-hola>` (bienvenida tipo hero con piezas del kit y un modal: props Zod, repintado parcial,
-  eventos, dominio en `utils/`).
-- Galería `view/demo/` — la **compartida del kit** (`<iswc-doc-demo>` + `montarDemoCompartida`), con el
-  catálogo de la app validado con Zod (manifest validado con Zod), vista aislada y demo de vista.
-  Detalle: [[17-demo-compartida|17-demo-compartida.md]].
+  eventos, dominio sin DOM en `src/js/core/`). Los componentes de la vista van en
+  `src/js/components/<p>/hola/`; en `view/` no hay ni componentes ni lógica.
+- Playground `demo/` (en la RAÍZ del repo) — la **galería compartida del kit**
+  (`<iswc-doc-demo>` + `montarDemoCompartida`), con el catálogo de la app validado con Zod
+  (`demo/manifest.json`), la vista aislada (`view/hola/index.html`) y su página con datos de muestra
+  (`demo/hola/index.html`). Detalle: [[17-demo-compartida|17-demo-compartida.md]].
 - Build con `?v=<hash>`, registrador, `boot.js`, `app.css`.
 - Gate (`test:all`), e2e con Stagehand listo, sync a entregable, protocolo de pines.
 - Specs sembradas: `specs/{README,FOUNDATION,W2H,especificar-what}.md`, `specs/foundation/{10,20,70}`
@@ -47,7 +49,7 @@ de la misma versión, así la app nace con vendor = pin.
 
 ```bash
 cd <carpeta> && deno install && deno task build && deno task test:all
-deno task serve   # /  ·  /view/demo/  ·  /view/hola/
+deno task serve   # /  ·  /demo/  ·  /view/hola/
 ```
 
 ## ¿App o LIB?

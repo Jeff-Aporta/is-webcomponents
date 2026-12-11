@@ -110,7 +110,7 @@ La misma carga, pero la página **declara** el plugin en el HTML y el loader lo 
 Contrato: `src/cdn/loader.md` § «Forma declarativa».
 
 
-- Cada componente trae sus cuatro hermanos (.ts/.scss/.md/.json) y su línea en `view/demo/manifest.json`;
+- Cada componente trae sus cuatro hermanos (.ts/.scss/.md/.json) y su línea en `demo/manifest.json`;
   `.md` es la skill (6 H2 exactos) y `.json` el meta/preview `iswc-preview/v1` con playground (`controls`).
 - **Demos folderizadas**: `/demo` lista todos los componentes y `/demo/<componente>` muestra el suyo (segmento sin
   el prefijo). Se sirven con un componente que lee el manifest y las definiciones: el contrato es el mismo del kit.
