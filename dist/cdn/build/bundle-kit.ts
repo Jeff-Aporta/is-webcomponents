@@ -198,6 +198,17 @@ export function catalogoEnLoader(catalogo: Partial<CatalogoLoader>, hashes: Reco
   };
 }
 
+/**
+ * La ruta a `lib/zod.min.mjs` es RELATIVA al archivo publicado, así que cambia con su profundidad
+ * (`core/x.min.mjs` → `../lib/zod.min.mjs`; `previews/_kit/x.min.mjs` → `../../lib/zod.min.mjs`).
+ * El guardian de imports rotos (X7) falla si la ruta no resuelve: aquí se corrige al publicar.
+ */
+const RUTA_ZOD_RELATIVA = '../lib/zod.min.mjs';
+export function rutaZodPublicada(rel: string): string {
+  const ruta = barras(relative(dirname(rel), 'lib/zod.min.mjs'));
+  return ruta.startsWith('.') ? ruta : `./${ruta}`;
+}
+
 /** Un solo `esbuild.build` con todas las entradas. Escribe en `outdir` (con el banner de cada archivo) y devuelve el metafile. */
 export async function bundleKit(opts: BundleKitOptions): Promise<BundleKitResult> {
   const catalogo = catalogoCompacto(opts.catalogo ?? { aliases: {}, categories: {}, tags: {} });
@@ -227,7 +238,12 @@ export async function bundleKit(opts: BundleKitOptions): Promise<BundleKitResult
     const rel = barras(relative(opts.outdir, f.path));
     const banner = opts.banner?.(rel) ?? null;
     await mkdir(dirname(f.path), { recursive: true });
-    await writeFile(f.path, banner ? `${banner}\n${f.text}` : f.contents);
+    if (typeof f.text === 'string' && f.text.includes(RUTA_ZOD_RELATIVA)) {
+      const ruta = rutaZodPublicada(rel);
+      await writeFile(f.path, `${banner ? `${banner}\n` : ''}${f.text.split(RUTA_ZOD_RELATIVA).join(ruta)}`);
+    } else {
+      await writeFile(f.path, banner ? `${banner}\n${f.text}` : f.contents);
+    }
     archivos.push(rel);
   }
   return { metafile: r.metafile, archivos: archivos.sort() };

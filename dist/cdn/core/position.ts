@@ -431,34 +431,6 @@ export function isVirtualElement(v: unknown): boolean {
  *              de fuera).
  * @returns `{ attach, detach, get attached() }`
  */
-/**
- * BLOQUEOS DE `overflow: hidden` VIVOS (el `scrollLock` de los popups): un CONTADOR, no una bandera por popup.
- * Con una bandera, dos popups bloqueados a la vez se pisan: el primero en abrirse soltaba el `overflow` y el
- * segundo lo dejaba en `hidden` para siempre (la página sin scroll, sin haber nadie que lo bloquee).
- */
-let bloqueosOverflow = 0;
-let overflowGlobal: string | null = null;
-
-/** Bloquea el scroll del documento (contador). Devuelve el valor a reponer al soltar el último. */
-function bloquearOverflow(): void {
-  if (bloqueosOverflow === 0) {
-    overflowGlobal = document.documentElement.style.overflow;
-    document.documentElement.style.overflow = 'hidden';
-  }
-  bloqueosOverflow++;
-}
-
-/** Suelta un bloqueo: el scroll vuelve al cerrar el ÚLTIMO. */
-function soltarOverflow(): void {
-  if (bloqueosOverflow === 0) return;
-  bloqueosOverflow--;
-  if (bloqueosOverflow > 0) return;
-  if (overflowGlobal !== null) {
-    document.documentElement.style.overflow = overflowGlobal;
-    overflowGlobal = null;
-  }
-}
-
 export function createPopupDismiss(host: HTMLElement, opciones: PopupDismissOpciones = {}) {
   const {
     onEscape,
@@ -471,8 +443,8 @@ export function createPopupDismiss(host: HTMLElement, opciones: PopupDismissOpci
   } = opciones;
   let enganchado = false;
   let raf = 0;
-  /** ¿Este popup tiene el `overflow: hidden` del documento? (lo suelta al detach). */
-  let conBloqueo = false;
+  let overflowPrevio: string | null = null;
+
   const alPulsar = (e: KeyboardEvent) => {
     // Con capas apiladas (un select dentro de un dialog) Escape cierra solo la de arriba.
     if (e.key === 'Escape' && esCapaSuperior(host)) onEscape?.();
@@ -491,12 +463,10 @@ export function createPopupDismiss(host: HTMLElement, opciones: PopupDismissOpci
    * teclas de desplazamiento). Vale aunque el scroll viva en secciones y no en <html>. Dentro del popup sí, pero
    * sin encadenar: si su lista llega al tope, la página de detrás tampoco se mueve.
    *
-   * **Por defecto NO se bloquea** (`lockScroll: false`, como manda la spec de componentes: «No bloquear scroll por
+   * **Por defecto NO se bloquea** (`lockScroll: false`, como manda la spec de componentes: «no bloquear scroll por
    * defecto»): los popups que son un `<dialog showModal()>` ya bloquean la página por sí solos (capa superior del
-   * navegador) y los que no (un panel `position: fixed`) se reposicionan al hacer scroll.
-   *
-   * El bloqueo se SUELTA solo si el componente dueño desaparece con el popup abierto (lo suelta el primer
-   * evento): sin eso, un popup que muere con su componente dejaba la página sin scroll para siempre.
+   * navegador) y los que no (un panel `position: fixed`) se reposicionan al hacer scroll. El que lo quiera lo pide
+   * con `lockScroll: true`.
    */
   const puedeDesplazar = (camino: EventTarget[], dy: number): boolean => {
     for (const n of camino) {
@@ -510,30 +480,12 @@ export function createPopupDismiss(host: HTMLElement, opciones: PopupDismissOpci
   };
   let tocY = 0;
   const alTocar = (e: TouchEvent) => { tocY = e.touches[0]?.clientY ?? 0; };
-  const alRodar = (e: Event) => {
-    if (!host.isConnected) { soltar(); return; }
-    const camino = e.composedPath();
-    if (!camino.includes(host)) { e.preventDefault(); return; }
-    const dy = e instanceof WheelEvent ? e.deltaY : tocY - ((e as TouchEvent).touches[0]?.clientY ?? tocY);
-    if (!puedeDesplazar(camino, dy)) e.preventDefault();
-  };
-  const TECLAS_SCROLL = new Set(['PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown', ' ']);
-  const alTeclaScroll = (e: KeyboardEvent) => {
-    if (!host.isConnected) { soltar(); return; }
-    if (TECLAS_SCROLL.has(e.key) && !e.composedPath().includes(host)) e.preventDefault();
-  };
-
-  const alMover = () => {
-    if (!onReposition) return;
-    cancelAnimationFrame(raf);
-    raf = requestAnimationFrame(() => onReposition());
-  };
-
   /** Suelta el popup (lo llama `detach` y el propio bloqueo cuando el dueño desaparece). */
   function soltar(): void {
     if (!enganchado) return;
     enganchado = false;
     desapilar(host);
+
     document.removeEventListener('keydown', alPulsar, true);
     document.removeEventListener('pointerdown', alApuntar, true);
     if (onScroll) window.removeEventListener('scroll', onScroll, true);
@@ -544,11 +496,31 @@ export function createPopupDismiss(host: HTMLElement, opciones: PopupDismissOpci
     document.removeEventListener('touchmove', alRodar, true);
     document.removeEventListener('keydown', alTeclaScroll, true);
     cancelAnimationFrame(raf);
-    if (conBloqueo) {
-      conBloqueo = false;
-      soltarOverflow();
+
+    if (overflowPrevio !== null) {
+      document.documentElement.style.overflow = overflowPrevio;
+      overflowPrevio = null;
     }
   }
+
+  const alRodar = (e: Event) => {
+    // El dueño desapareció con el popup abierto: suelta el bloqueo (si no, la página se queda sin scroll).
+    if (!host.isConnected) { soltar(); return; }
+    const camino = e.composedPath();
+    if (!camino.includes(host)) { e.preventDefault(); return; }
+    const dy = e instanceof WheelEvent ? e.deltaY : tocY - ((e as TouchEvent).touches[0]?.clientY ?? tocY);
+    if (!puedeDesplazar(camino, dy)) e.preventDefault();
+  };
+  const TECLAS_SCROLL = new Set(['PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown', ' ']);
+  const alTeclaScroll = (e: KeyboardEvent) => {
+    if (TECLAS_SCROLL.has(e.key) && !e.composedPath().includes(host)) e.preventDefault();
+  };
+
+  const alMover = () => {
+    if (!onReposition) return;
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => onReposition());
+  };
 
   return {
     get attached() { return enganchado; },
@@ -568,8 +540,8 @@ export function createPopupDismiss(host: HTMLElement, opciones: PopupDismissOpci
         document.addEventListener('keydown', alTeclaScroll, true);
       }
       if (scrollLock) {
-        conBloqueo = true;
-        bloquearOverflow();
+        overflowPrevio = document.documentElement.style.overflow;
+        document.documentElement.style.overflow = 'hidden';
       } else {
         // capture: el scroll de un contenedor interno no burbujea hasta
         // window; en fase de captura sí se ve.
