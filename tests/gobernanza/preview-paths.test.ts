@@ -21,7 +21,7 @@ test('gobernanza/preview-paths', async () => {
   
   const SRC_RE = /<(?:script|link)\b[^>]*?\b(?:src|href)\s*=\s*["']([^"']+)["']/gi;
   
-  const SKIP = (url) => {
+  const SKIP = (url: string): boolean => {
     if (!url || url.startsWith('//')) return true;
     if (/^(?:https?|data|blob|mailto|tel|javascript):/i.test(url)) return true;
     if (url.includes('{{')) return true;

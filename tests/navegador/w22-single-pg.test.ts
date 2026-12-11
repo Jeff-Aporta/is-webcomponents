@@ -21,6 +21,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
+import type { DemoBloque, DemoJson } from './schemas/demo-json.schemas.js';
 
 const { test, lista } = coleccionPruebas({ categoria: 'what' });
 
@@ -29,7 +30,7 @@ test('navegador/w22-single-pg', async () => {
   const root = dirname(dirname(here));
   const COMPONENTS_ROOT = join(root, 'src', 'components');
   
-  async function walk(dir, results = []) {
+  async function walk(dir: string, results: string[] = []): Promise<string[]> {
     const entries = await readdir(dir, { withFileTypes: true });
     for (const e of entries) {
       if (e.name.startsWith('.')) continue;
@@ -39,28 +40,28 @@ test('navegador/w22-single-pg', async () => {
     }
     return results;
   }
-  
-  function blockIsPG(block) {
+
+  function blockIsPG(block: DemoBloque): boolean {
     if (!block) return false;
     if (Array.isArray(block.controls) && block.controls.length > 0) return true;
     if (typeof block.target === 'string' && block.target.length > 0) return true;
     return false;
   }
-  
+
   const all = await walk(COMPONENTS_ROOT);
   const violations = []; // { tag, path, pgIdxs, ids }
   let totalDemos = 0;
-  
+
   for (const path of all) {
-    let def;
+    let def: DemoJson;
     try { def = JSON.parse(await readFile(path, 'utf8')); } catch { continue; }
     if (!def || !Array.isArray(def.sections)) continue;
     totalDemos++;
-  
+
     const pgInfo = def.sections
       .map((s, i) => ({ idx: i, id: s ? s.id || '?' : '?', isPG: s && Array.isArray(s.blocks) && s.blocks.some(blockIsPG) }))
       .filter((x) => x.isPG);
-  
+
     // Aceptación: máximo 1 sección con controls/target.
     // El brief dice: "Cada demo tiene máximo 1 sección con controls".
     // Si hay >1 PGs en una sola demo, es duplicado.
@@ -69,7 +70,7 @@ test('navegador/w22-single-pg', async () => {
         tag: def.tag || '?',
         path: path.replace(root + '\\', ''),
         count: pgInfo.length,
-        ids: pgInfo.map((p) => `${p.id}@${p.index}`),
+        ids: pgInfo.map((p) => `${p.id}@${p.idx}`),
       });
     }
   }

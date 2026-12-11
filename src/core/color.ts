@@ -36,7 +36,7 @@ export function tkHueToCss(hue: number | null | undefined, saturation: number = 
   const serie = serieDe(hue);
   // Con otra luminosidad (niveles de un treemap) la serie se aclara u oscurece, sin cambiar de tono.
   if (serie) return lightness === 52 ? serie : `oklch(from ${serie} calc(l + ${(lightness - 52) / 100}) c h)`;
-  const h = normalizeTkHue(hue as unknown as number);
+  const h = normalizeTkHue(typeof hue === 'number' ? hue : null);
   if (h == null) return undefined;
   return `hsl(${h}, ${saturation}%, ${lightness}%)`;
 }
@@ -45,7 +45,7 @@ export function tkHueToCss(hue: number | null | undefined, saturation: number = 
 export function tkHueToHex(hue: number | null | undefined, saturation: number = 65, lightness: number = 52): string | undefined {
   const serie = serieDe(hue);
   if (serie) return serie;
-  const h = normalizeTkHue(hue as unknown as number);
+  const h = normalizeTkHue(typeof hue === 'number' ? hue : null);
   if (h == null) return undefined;
   const s = saturation / 100;
   const l = lightness / 100;

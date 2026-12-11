@@ -9,6 +9,7 @@
 // de código cuenta como consumido entero: lo cargan por ruta (tests, scripts, galería).
 //
 // category: "how"
+import type { Uso } from "./schemas/codigo-muerto.schemas.js";
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { basename, join, posix } from 'node:path';
@@ -82,7 +83,6 @@ function nombresDeImportEnvolvente(n: ts.Node): string[] | '*' {
 }
 
 /** Uso de un import: '*' = todos los exports. */
-type Uso = { especificador: string; nombres: string[] | '*' };
 
 /** Analiza un archivo de código: exports, usos (imports) y cadenas literales. */
 function analizarArchivo(ruta: string, texto: string): ArchivoAnalizado {
@@ -103,7 +103,7 @@ function analizarArchivo(ruta: string, texto: string): ArchivoAnalizado {
       let todos = false;
       if (c?.name) nombres.push('default');
       if (c?.namedBindings && ts.isNamespaceImport(c.namedBindings)) todos = true;
-      else if (c?.namedBindings) for (const e of c.namedBindings.elements) nombres.push((e.propertyName ?? e.name).text);
+      else if (c?.namedBindings && ts.isNamedImports(c.namedBindings)) for (const e of c.namedBindings.elements) nombres.push((e.propertyName ?? e.name).text);
       usos.push({ especificador: n.moduleSpecifier.text, nombres: todos ? '*' : nombres });
     }
     if (ts.isExportDeclaration(n) && n.moduleSpecifier && ts.isStringLiteral(n.moduleSpecifier)) {

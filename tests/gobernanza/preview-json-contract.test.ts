@@ -10,11 +10,15 @@
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import catalog from '../../src/previews/catalog.ts';
+import catalogRaw from '../../src/previews/catalog.ts';
+import type { CatalogEntry } from '../../src/previews/schemas/registry.schemas.js';
 import { default as manifest } from '../../src/manifest.js';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
 
 const { test, lista } = coleccionPruebas({ categoria: 'how' });
+
+/** El catálogo de previews (tag → ficha), con la forma que declara el schema del registro. */
+const catalog: Record<string, CatalogEntry> = catalogRaw;
 
 test('gobernanza/preview-json-contract', async () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -30,7 +34,7 @@ test('gobernanza/preview-json-contract', async () => {
   // El guardián valida la FUENTE (lo que el bundle copia/compila), así no depende
   // de que dist/ esté recién construido. Rutas de fuente (../pages/x.json) se
   // resuelven como antes, contra src/.
-  function resolveCatalogPath(p) {
+  function resolveCatalogPath(p: string): string {
     let m = p.match(/^(?:\.\.\/)+dist\/previews\/([^/]+)\/([^/]+)\.preview\.min\.js$/);
     if (m) return join(srcDir, 'components', m[1], 'utils', `${m[2]}.preview.ts`);
     m = p.match(/^(?:\.\.\/)+dist\/previews\/([^/]+)\/([^/]+\.json)$/);
@@ -43,7 +47,7 @@ test('gobernanza/preview-json-contract', async () => {
     return join(srcDir, clean);
   }
   /** Ruta de la fuente relativa a src/ (components/<cat>/<n>.json, pages/<n>.json). */
-  const srcRel = (p) => resolveCatalogPath(p).slice(srcDir.length + 1).replaceAll('\\', '/');
+  const srcRel = (p: string): string => resolveCatalogPath(p).slice(srcDir.length + 1).replaceAll('\\', '/');
   const failures = [];
   
   const KINDS = new Set(['demo', 'callout', 'code', 'html', 'table', 'lede']);
@@ -58,7 +62,7 @@ test('gobernanza/preview-json-contract', async () => {
     try {
       def = JSON.parse(readFileSync(jsonPath, 'utf8'));
     } catch (err) {
-      failures.push(`${tag}: JSON inválido — ${err.message}`);
+      failures.push(`${tag}: JSON inválido — ${err instanceof Error ? err.message : String(err)}`);
       continue;
     }
     if (def.$schema !== 'iswc-preview/v1') failures.push(`${tag}: $schema != iswc-preview/v1`);
@@ -94,7 +98,7 @@ test('gobernanza/preview-json-contract', async () => {
     const entry = catalog[m.tag];
     if (entry) {
       // manifest.page es relativo a catalog (antes ./<cat>/iswc-x.json). Normalizar ambos.
-      const norm = (p) => p.replace(/^\.\//, '').replace(/^\.\.\//, '').replace(/^components\//, '').replace(/^previews\//, '').replace(/^pages\//, '');
+      const norm = (p: string): string => p.replace(/^\.\//, '').replace(/^\.\.\//, '').replace(/^components\//, '').replace(/^previews\//, '').replace(/^pages\//, '');
       const pageNorm = norm(m.page);
       const catNorm = norm(srcRel(entry.json));
       const equivalent =
@@ -109,7 +113,7 @@ test('gobernanza/preview-json-contract', async () => {
     }
   }
   
-  function walkHtml(dir, acc = []) {
+  function walkHtml(dir: string, acc: string[] = []): string[] {
     for (const name of readdirSync(dir)) {
       const p = join(dir, name);
       if (statSync(p).isDirectory()) walkHtml(p, acc);

@@ -135,11 +135,11 @@ export async function publicarPlugin(): Promise<void> {
 
   // El HASH de contenido de lo que se publica: el del build (`asset-hashes.json`) para lo que ya selló, y
   // el del kit para lo que se escribió después (los chunks y las paletas).
-  const hashes: Record<string, string> = { ...v };
+  const hashesFinales: Record<string, string> = { ...v };
   for (const rel of [...Object.values(tags).map(sinSello), ...chunks, ...declaradas.map((p) => p.ruta)]) {
-    if (hashes[rel]) continue;
+    if (hashesFinales[rel]) continue;
     const h = hashDe(rel);
-    if (h) hashes[rel] = h;
+    if (h) hashesFinales[rel] = h;
   }
   // El hash sale del MISMO kit que el build (el pin): si no coinciden, el manifiesto mentiría.
   const control = Object.keys(v).find((rel) => hashDe(rel) !== null);
@@ -158,7 +158,7 @@ export async function publicarPlugin(): Promise<void> {
     tags,
     deps,
     ...(chunks.length ? { chunks } : {}),
-    hashes,
+    hashes: hashesFinales,
     ...(declaradas.length ? { paletas: declaradas } : {}),
   };
   await Deno.writeTextFile(ruta('dist/cdn/plugin.json'), `${JSON.stringify(manifiesto, null, 2)}\n`);

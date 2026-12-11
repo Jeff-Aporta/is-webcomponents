@@ -41,6 +41,7 @@ export default definirPruebas([
       const detectar = await detectorVendorizado();
       if (!detectar) {
         saltar('el detector de vendor no está vendorizado en la app (pin anterior a la herramienta): se salta');
+        return;
       }
       const hallazgos = await detectar(RAIZ, null);
       const detalle = hallazgos.map((h) => `${h.tipo} ${h.archivo}: ${h.detalle}`).join(' | ');

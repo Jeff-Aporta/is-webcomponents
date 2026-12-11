@@ -29,8 +29,13 @@ function faltas(a: (typeof archivos)[number]): string[] {
 
 test('eventos: E1 emitidos y declarados coinciden (pendientes solo bajan)', () => {
   const previo = existsSync(PENDIENTES) ? (JSON.parse(readFileSync(PENDIENTES, 'utf8')) as Record<string, number>) : {};
-  const detalle = Object.fromEntries(archivos.map((a) => [a.ruta, faltas(a)]));
-  const medido = Object.fromEntries(Object.entries(detalle).filter(([, f]) => f.length > 0).map(([r, f]) => [r, f.length]).sort(([a], [b]) => String(a).localeCompare(String(b))));
+  const detalle: Record<string, string[]> = Object.fromEntries(archivos.map((a): [string, string[]] => [a.ruta, faltas(a)]));
+  const medido: Record<string, number> = Object.fromEntries(
+    Object.entries(detalle)
+      .filter(([, f]) => f.length > 0)
+      .map(([r, f]): [string, number] => [r, f.length])
+      .sort(([a], [b]) => String(a).localeCompare(String(b))),
+  );
   const suben = Object.entries(medido).filter(([r, n]) => n > (previo[r] ?? 0)).map(([r, n]) => `${r}: ${n} (pendiente ${previo[r] ?? 0}) — ${detalle[r]!.join('; ')}`);
   assert.deepEqual(suben, [], 'declara el evento en `XEventos` (schemas) y enlázalo con `declare static events: XEventos;`');
   if (JSON.stringify(medido) !== JSON.stringify(previo)) writeFileSync(PENDIENTES, `${JSON.stringify(medido, null, 2)}\n`, 'utf8');

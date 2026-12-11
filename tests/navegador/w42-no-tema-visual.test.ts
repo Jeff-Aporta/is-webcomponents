@@ -39,6 +39,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
+import type { CampoTexto, DemoJson } from './schemas/demo-json.schemas.js';
 
 const { test, lista } = coleccionPruebas({ categoria: 'what' });
 
@@ -64,7 +65,7 @@ test('navegador/w42-no-tema-visual', async () => {
   // contenido (p.ej. "<code>is-base.css</code> tokens del tema"). Por eso
   // prohibimos específicamente las frases completas, no las palabras sueltas.
   
-  async function walk(dir, results = []) {
+  async function walk(dir: string, results: string[] = []): Promise<string[]> {
     const entries = await readdir(dir, { withFileTypes: true });
     for (const e of entries) {
       if (e.name.startsWith('.')) continue;
@@ -75,33 +76,38 @@ test('navegador/w42-no-tema-visual', async () => {
     }
     return results;
   }
-  
-  function gatherTextFields(node, out = []) {
-    if (!node || typeof node !== 'object') return out;
+
+  /** Los campos de texto que W42 prohibe (los mira en cualquier campo del JSON). */
+  const CAMPOS_TEXTO = ['title', 'lede', 'html', 'code', 'equivNote', 'equivHtml', 'id'];
+
+  /** Un objeto del JSON (no un array): sus campos se pueden leer por nombre. */
+  function esRegistro(v: unknown): v is Record<string, unknown> {
+    return typeof v === 'object' && v !== null && !Array.isArray(v);
+  }
+
+  function gatherTextFields(node: unknown, out: CampoTexto[] = []): CampoTexto[] {
     if (Array.isArray(node)) {
       for (const x of node) gatherTextFields(x, out);
       return out;
     }
-    if (typeof node.title === 'string') out.push({ field: 'title', value: node.title });
-    if (typeof node.lede === 'string') out.push({ field: 'lede', value: node.lede });
-    if (typeof node.html === 'string') out.push({ field: 'html', value: node.html });
-    if (typeof node.code === 'string') out.push({ field: 'code', value: node.code });
-    if (typeof node.equivNote === 'string') out.push({ field: 'equivNote', value: node.equivNote });
-    if (typeof node.equivHtml === 'string') out.push({ field: 'equivHtml', value: node.equivHtml });
-    if (typeof node.id === 'string') out.push({ field: 'id', value: node.id });
+    if (!esRegistro(node)) return out;
+    for (const campo of CAMPOS_TEXTO) {
+      const valor = node[campo];
+      if (typeof valor === 'string') out.push({ field: campo, value: valor });
+    }
     for (const v of Object.values(node)) gatherTextFields(v, out);
     return out;
   }
-  
+
   const allJson = [
     ...(await walk(SRC_ROOT)),
     ...(await walk(DIST_ROOT)),
   ];
-  
+
   const violations = [];
-  
+
   for (const path of allJson) {
-    let def;
+    let def: DemoJson;
     try {
       def = JSON.parse(await readFile(path, 'utf8'));
     } catch {

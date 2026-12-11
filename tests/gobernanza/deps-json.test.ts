@@ -73,7 +73,7 @@ test('gobernanza/deps-json: todo tag del catálogo tiene cierre y cada ruta exis
   if (!deps) return;
   assert.match(deps.sha, /^([0-9a-f]{40}|main)$/);
   for (const tag of await tagsDelCatalogo()) {
-    const cierre = deps.tags[tag];
+    const cierre: string[] = deps.tags[tag];
     assert.ok(Array.isArray(cierre) && cierre.length, `${tag}: sin cierre en deps/`);
     assert.deepEqual([...cierre].sort(), cierre, `${tag}: el cierre debe ir ordenado`);
     for (const ruta of cierre) assert.ok(existsSync(join(DIST, ruta)), `${tag}: ${ruta} no existe en dist/cdn`);
@@ -125,7 +125,7 @@ test('gobernanza/deps-json: el cierre del shell crítico de Avatar cabe en el pr
 test('gobernanza/deps-json: exports.json cubre todos los tags', () => {
   if (!existsSync(join(DIST, 'exports.json'))) return;
   const deps = leerDeps(DIST)!;
-  const exp = leer('exports.json');
+  const exp: Record<string, string> = leer('exports.json');
   assert.equal(exp['./loader'], './dist/cdn/core/loader.min.mjs');
   assert.equal(exp['./core/*'], './dist/cdn/core/*.min.mjs');
   const valores = new Set(Object.values(exp));

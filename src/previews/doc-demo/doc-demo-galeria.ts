@@ -121,7 +121,7 @@ async function cargarTags(L: Loader, tags: string[]): Promise<void> {
 
 /** Vuelca el shell como SPA: nav por categorías y selección en `?s=`; tema y paleta los pone el propio shell. */
 export async function montarGaleria({ manifest, categorias = {}, prefijo }: OpcionesGaleria): Promise<void> {
-  const L = (globalThis as unknown as { iswcLoader: Loader }).iswcLoader;
+  const L = Reflect.get(globalThis, 'iswcLoader') as Loader;
   await customElements.whenDefined('iswc-doc-demo');
   const shell = document.querySelector('iswc-doc-demo') as HTMLElement & { whenReady(): Promise<unknown> };
   await shell.whenReady();

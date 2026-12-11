@@ -15,19 +15,8 @@
  */
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { z } from 'zod';
-
-export const ZFichaManifest = z.object({
-  tag: z.string(),
-  category: z.string(),
-  /** Ruta del módulo: vacia en un componente de PLUGIN (sus ficheros estan en su repo). */
-  script: z.string(),
-  page: z.string(),
-});
-export type FichaManifest = z.infer<typeof ZFichaManifest>;
-
-export const ZFallo = z.object({ tag: z.string(), archivo: z.string(), mensaje: z.string() });
-export type Fallo = z.infer<typeof ZFallo>;
+import { ZFichaManifest } from './schemas/cuatro-archivos.schemas.js';
+import type { Definicion, FichaManifest, Fallo } from './schemas/cuatro-archivos.schemas.js';
 
 /** Otros frentes los están migrando: cumplen los archivos, y frontmatter y secciones se exigen al cerrar. */
 export const EN_MIGRACION = new Set([
@@ -59,14 +48,6 @@ export const INTERNOS = new Set<string>([]);
 
 /** Secciones de la ficha del kit. `API` admite también `Atributos`, y `Propósito` la abre siempre. */
 export const SECCIONES = ['Propósito', 'Cuándo usarlo', 'Cuándo no usarlo', 'Importación', 'Ejemplo mínimo', 'API', 'Comportamiento', 'Accesibilidad', 'Reglas para LLM'];
-
-type Definicion = {
-  $schema?: string;
-  tag?: string;
-  category?: string;
-  anatomy?: { scss?: string };
-  sections?: Array<{ blocks?: Array<{ kind?: string; controls?: unknown[] }> }>;
-};
 
 /** Tags públicos del manifest. Se lee como texto para no ejecutar nada ni depender de `dist/`. */
 export function leerManifest(raiz: string): FichaManifest[] {

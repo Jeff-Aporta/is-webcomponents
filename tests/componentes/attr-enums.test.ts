@@ -41,7 +41,7 @@ test('componentes/attr-enums', async () => {
   
   // ── 1. Recolectar componentes y sus enums ────────────────────────────────
   
-  async function walk(dir, filter, out = []) {
+  async function walk(dir: string, filter: RegExp, out: string[] = []): Promise<string[]> {
     let entries;
     try { entries = await readdir(dir, { withFileTypes: true }); }
     catch { return out; }
@@ -58,17 +58,16 @@ test('componentes/attr-enums', async () => {
   const componentFiles = await walk(join(root, 'src', 'components'), /\.ts$/);
   
   /** Vocabulario compartido, leído de su fuente real para que no se duplique aquí. */
+  const attrsSrc = await readFile(join(root, 'src/core/attrs.ts'), 'utf8');
+  const intentSrc = attrsSrc.match(/export const INTENT(?:_VALUES)? = Object\.freeze\(\[([\s\S]*?)\]\)/)?.[1] ?? '';
+  const toneSrc = attrsSrc.match(/export const TONE(?:_VALUES)? = Object\.freeze\(\[([\s\S]*?)\]\)/)?.[1] ?? '';
   const SHARED = {
-    INTENT: [...(await readFile(join(root, 'src/core/attrs.ts'), 'utf8'))
-      .match(/export const INTENT(?:_VALUES)? = Object\.freeze\(\[([\s\S]*?)\]\)/)[1]
-      .matchAll(/'([^']+)'/g)].map((m) => m[1]),
-    TONE: [...(await readFile(join(root, 'src/core/attrs.ts'), 'utf8'))
-      .match(/export const TONE(?:_VALUES)? = Object\.freeze\(\[([\s\S]*?)\]\)/)[1]
-      .matchAll(/'([^']+)'/g)].map((m) => m[1]),
+    INTENT: [...intentSrc.matchAll(/'([^']+)'/g)].map((m) => m[1]),
+    TONE: [...toneSrc.matchAll(/'([^']+)'/g)].map((m) => m[1]),
   };
   
   /** tag -> { attr -> Set(valores), origen } */
-  const registry = new Map();
+  const registry = new Map<string, Map<string, { values: Set<string>; origen: string }>>();
   
   for (const file of componentFiles) {
     const src = await readFile(file, 'utf8');
@@ -77,7 +76,7 @@ test('componentes/attr-enums', async () => {
     const tags = [...src.matchAll(/(?:(?:customElements\.define|defineElement)\(\s*|static\s+(?:override\s+)?tag\s*=\s*)['"]([\w-]+)['"]/g)].map((m) => m[1]);
     if (!tags.length) continue;
   
-    const attrs = new Map();
+    const attrs = new Map<string, { values: Set<string>; origen: string }>();
   
     // 1. const VALID_<ATTR> = ['a', 'b']  — también VALID_TG_PLACEMENT, etc.
     //
@@ -95,7 +94,7 @@ test('componentes/attr-enums', async () => {
       const attr = m[1].toLowerCase();
       if (!ENUM_ATTRS.has(attr)) continue;
       const rhs = m[2];
-      const vals = new Set();
+      const vals = new Set<string>();
       if (/\bINTENT\b/.test(rhs)) for (const v of SHARED.INTENT) vals.add(v);
       if (/\bTONE\b/.test(rhs)) for (const v of SHARED.TONE) vals.add(v);
       for (const q of rhs.matchAll(/['"]([^'"]+)['"]/g)) {
@@ -123,7 +122,7 @@ test('componentes/attr-enums', async () => {
   
     if (!attrs.size) continue;
     for (const tag of tags) {
-      const prev = registry.get(tag) || new Map();
+      const prev = registry.get(tag) || new Map<string, { values: Set<string>; origen: string }>();
       for (const [k, v] of attrs) if (!prev.has(k)) prev.set(k, v);
       registry.set(tag, prev);
     }
@@ -145,19 +144,27 @@ test('componentes/attr-enums', async () => {
   ];
 
   /** En un JSON el markup va escapado (`color=\"x\"`): se extraen sus strings. */
-  const textoDe = (file, raw) => {
+  const textoDe = (file: string, raw: string): string => {
     if (!file.endsWith('.json')) return raw;
-    const out = [];
-    const visitar = (v) => {
-      if (typeof v === 'string') out.push(v);
-      else if (Array.isArray(v)) v.forEach(visitar);
-      else if (v && typeof v === 'object') Object.values(v).forEach(visitar);
+    const out: string[] = [];
+    const visitar = (v: unknown): void => {
+      if (typeof v === 'string') {
+        out.push(v);
+        return;
+      }
+      if (Array.isArray(v)) {
+        for (const item of v) visitar(item);
+        return;
+      }
+      if (v && typeof v === 'object') {
+        for (const item of Object.values(v as Record<string, unknown>)) visitar(item);
+      }
     };
     try { visitar(JSON.parse(raw)); } catch { return raw; }
     return out.join('\n');
   };
   
-  const offenders = [];
+  const offenders: string[] = [];
   
   for (const file of previewFiles) {
     let src;

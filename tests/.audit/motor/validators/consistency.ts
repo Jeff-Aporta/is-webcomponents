@@ -371,11 +371,11 @@ export function ejecutarValidacionConsistencia(def: Def, meta: MetaComponente | 
   // 2. Para cada bloque demo con controls, verificar que el componente
   //    exponga el atributo o la prop declarada.
   secciones.forEach((sec, si) => {
-    const bloques: any[] = sec.blocks ?? [];
+    const bloques = sec.blocks ?? [];
     bloques.forEach((bloque, bi) => {
       if (!Array.isArray(bloque.controls)) return;
       const rutaBloque = `${rutaJson}#sections[${si}].blocks[${bi}].controls`;
-      (bloque.controls as any[]).forEach((ctrl, ci) => {
+      bloque.controls.forEach((ctrl, ci) => {
         const prop = String(ctrl.prop ?? '');
         const ctrlLabel = String(ctrl.label ?? prop);
         if (!prop) return;

@@ -131,8 +131,9 @@ async function conToast<T>(p: Pedido<T>): Promise<T> {
   const carga = p.cargar(() => {});
   try {
     await pedirTag('iswc-toast');
-    const toast = customElements.get('iswc-toast') as unknown as ToastEstatico | undefined;
-    void toast?.promise?.(carga, { loading: `Descargando ${p.nombre}…`, success: `${p.nombre} listo`, error: `No se pudo descargar ${p.nombre}` }).catch(() => {});
+    const toast = Reflect.get(customElements.get('iswc-toast') ?? {}, 'promise') as ToastEstatico['promise'] | undefined;
+    const aviso = toast ? { promise: toast } : undefined;
+    void aviso?.promise?.(carga, { loading: `Descargando ${p.nombre}…`, success: `${p.nombre} listo`, error: `No se pudo descargar ${p.nombre}` }).catch(() => {});
   } catch { /* sin DOM: solo falta el aviso */ }
   return carga;
 }

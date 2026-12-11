@@ -27,7 +27,7 @@ test('componentes/viewer-opt-in', async () => {
   const here = dirname(fileURLToPath(import.meta.url));
   const root = dirname(dirname(here));
   
-  const walk = (dir, out = []) => {
+  const walk = (dir: string, out: string[] = []): string[] => {
     for (const name of readdirSync(dir)) {
       const full = join(dir, name);
       if (statSync(full).isDirectory()) walk(full, out);
@@ -36,8 +36,8 @@ test('componentes/viewer-opt-in', async () => {
     return out;
   };
   
-  const rel = (f) => relative(root, f).split(sep).join('/');
-  const failures = [];
+  const rel = (f: string): string => relative(root, f).split(sep).join('/');
+  const failures: string[] = [];
   
   // ── 1. El atributo viejo no debe sobrevivir en ningun lado ──────────
   const scanned = [
@@ -78,7 +78,7 @@ test('componentes/viewer-opt-in', async () => {
   for (const f of cssConZoom) {
     const src = readFileSync(f, 'utf8');
     for (const [, selector] of src.matchAll(/([^{}]*)\{[^{}]*cursor:\s*zoom-in[^{}]*\}/g)) {
-      const sel = selector.trim().split('\n').pop().trim();
+      const sel = (selector.trim().split('\n').pop() ?? '').trim();
       if (!sel.includes('open-on-click')) {
         failures.push(
           `${rel(f)}: \`cursor: zoom-in\` en "${sel}" no esta condicionado a `

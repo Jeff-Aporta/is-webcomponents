@@ -18,7 +18,7 @@ import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 /** `querySelector` contra el template del módulo: el nodo existe siempre. */
-const QUERY_NO_NULA = [
+const QUERY_NO_NULA: Array<[RegExp, string]> = [
   // `this.#x = shadow.querySelector('…')` → `…')!`
   [/(\bshadow(?:Root)?\.querySelector\([^)]*\))(\s*;)/g, '$1!$2'],
   [/(\bthis\.shadowRoot\.querySelector\([^)]*\))(\s*;)/g, '$1!$2'],
@@ -33,7 +33,7 @@ const QUERY_NO_NULA = [
  * verdad necesitan un tipo más concreto (`HTMLInputElement`, `HTMLDialogElement`)
  * se anotan a mano y este patrón no los pisa porque ya llevan genérico.
  */
-const QUERY_TIPADA = [
+const QUERY_TIPADA: Array<[RegExp, string]> = [
   [/\.querySelector\((?!<)/g, '.querySelector<HTMLElement>('],
   [/\.querySelectorAll\((?!<)/g, '.querySelectorAll<HTMLElement>('],
 ];
@@ -43,12 +43,12 @@ const QUERY_TIPADA = [
  * todo componente hace `attachShadow` en su constructor: cuando se lee, existe.
  * El `!` documenta esa invariante en vez de repartir guardas que nunca fallan.
  */
-const SHADOW = [
+const SHADOW: Array<[RegExp, string]> = [
   [/this\.shadowRoot(?!!)(?=\s*[.),;\]])/g, 'this.shadowRoot!'],
 ];
 
 /** Parámetros de manejador: el nombre dice el tipo en todo el kit. */
-const PARAMS = [
+const PARAMS: Array<[RegExp, string]> = [
   [/\((e)\)\s*=>/g, '(e: Event) =>'],
   [/\((ev)\)\s*=>/g, '(ev: Event) =>'],
   [/#on(\w*)Key(\w*)\s*=\s*\(e: Event\)/g, '#on$1Key$2 = (e: KeyboardEvent)'],
@@ -56,7 +56,7 @@ const PARAMS = [
 ];
 
 /** Callbacks del ciclo de vida: firma fija del estándar. */
-const CICLO = [
+const CICLO: Array<[RegExp, string]> = [
   [/\battributeChangedCallback\((\w+)\)\s*\{/g, 'attributeChangedCallback($1: string): void {'],
   [/\battributeChangedCallback\((\w+),\s*(\w+),\s*(\w+)\)\s*\{/g,
    'attributeChangedCallback($1: string, $2: string | null, $3: string | null): void {'],
@@ -77,15 +77,15 @@ const CICLO = [
  * Solo actúa cuando la asignación es una consulta con genérico explícito: es el
  * único caso donde el tipo es inequívoco. Los demás campos se anotan a mano.
  */
-function tiparCamposPrivados(t) {
-  const tipos = new Map();
+function tiparCamposPrivados(t: string): string {
+  const tipos = new Map<string, string>();
   const RE_ASIG = /this\.(#\w+)\s*=\s*[\w.!]*\.querySelector(?:All)?<([^>]+)>\([^)]*\)(!?)/g;
   for (const m of t.matchAll(RE_ASIG)) {
     const todos = m[0].includes('querySelectorAll');
     tipos.set(m[1], todos ? `NodeListOf<${m[2]}>` : m[2] + (m[3] === '!' ? '' : ' | null'));
   }
   if (!tipos.size) return t;
-  return t.replace(/^(\s*)(#\w+);\s*$/gm, (linea, sangria, campo) => {
+  return t.replace(/^(\s*)(#\w+);\s*$/gm, (linea: string, sangria: string, campo: string): string => {
     const tipo = tipos.get(campo);
     return tipo ? `${sangria}${campo}!: ${tipo};` : linea;
   });
@@ -96,12 +96,12 @@ function tiparCamposPrivados(t) {
  * una lista de valores válidos, el `null` nunca está en la lista, así que el
  * `?? ''` no cambia el resultado y quita el error.
  */
-const ATRIBUTO_NULO = [
+const ATRIBUTO_NULO: Array<[RegExp, string]> = [
   [/\.includes\((this\.getAttribute\([^)]*\))\)/g, ".includes($1 ?? '')"],
 ];
 
-function ficheros(dir) {
-  const out = [];
+function ficheros(dir: string): string[] {
+  const out: string[] = [];
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     const p = join(dir, e.name);
     if (e.isDirectory()) out.push(...ficheros(p));

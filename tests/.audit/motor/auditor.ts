@@ -36,10 +36,16 @@ import {
 import { leerManifest, validarFicha } from './validators/cuatro-archivos.js';
 import { crearSesion } from '../engine/stagehand.js';
 import type { SesionStagehand } from '../engine/schemas/stagehand.schemas.js';
+import type { DefinicionPreview } from '../engine/schemas/cargar.schemas.js';
 import type { EstadoMotor } from "./schemas/auditor.schemas.js";
 
 /** Versión del motor (en header de cada reporte). */
 export const MOTOR_VERSION = '1.0.0';
+
+/** El mensaje de un error desconocido, sin `any`: `Error` si lo es, si no su texto. */
+function mensajeDe(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
+}
 
 /** Estado global del motor (config + acumulado). */
 
@@ -146,10 +152,10 @@ export async function auditarComponente(estado: EstadoMotor, entrada: EntradaCat
     try {
       const reporte = await estado.sesion.inspeccionarTag(tag, entrada.titulo);
       hallazgos.push(...reporte.hallazgos);
-    } catch (err: any) {
+    } catch (err) {
       hallazgos.push({
         categoria: 'runtime', severidad: 'warn', tag,
-        mensaje: `Stagehand no pudo inspeccionar: ${err?.message ?? String(err)}`,
+        mensaje: `Stagehand no pudo inspeccionar: ${mensajeDe(err)}`,
       });
     }
   }
@@ -187,11 +193,11 @@ export async function auditarCatalogo(estado: EstadoMotor): Promise<ReporteAudit
     try {
       const r = await auditarComponente(estado, entrada);
       estado.componentes.push(r);
-    } catch (err: any) {
+    } catch (err) {
       estado.erroresMotor.push({
         categoria: 'runtime', severidad: 'error', tag: entrada.tag,
-        mensaje: `Error inesperado al auditar: ${err?.message ?? String(err)}`,
-        detalle: { stack: err?.stack },
+        mensaje: `Error inesperado al auditar: ${mensajeDe(err)}`,
+        detalle: { stack: err instanceof Error ? err.stack : undefined },
       });
     }
   }
@@ -232,7 +238,7 @@ export async function prepararSesionBrowser(
   raiz: string,
   urlBase?: string,
   puerto?: number,
-): Promise<{ url: string; sesion: SesionStagehand | null; serverProceso?: any }> {
+): Promise<{ url: string; sesion: SesionStagehand | null; serverProceso?: unknown }> {
   // Si urlBase vino, no levantamos server.
   if (urlBase) {
     const sesion = await crearSesion(urlBase, raiz);
@@ -276,25 +282,25 @@ function contarSeveridades(arr: Hallazgo[]): Record<Severidad, number> {
   return acc;
 }
 
-function contarBloques(def: any): number {
+function contarBloques(def: DefinicionPreview): number {
   let n = 0;
-  for (const s of (def.sections ?? []) as Array<{ blocks?: any[] }>) {
+  for (const s of def.sections ?? []) {
     n += (s.blocks ?? []).length;
   }
   return n;
 }
 
-function contarPorKind(def: any, kind: string): number {
+function contarPorKind(def: DefinicionPreview, kind: string): number {
   let n = 0;
-  for (const s of (def.sections ?? []) as Array<{ blocks?: any[] }>) {
+  for (const s of def.sections ?? []) {
     for (const b of s.blocks ?? []) if (b.kind === kind) n++;
   }
   return n;
 }
 
-function contarControles(def: any): number {
+function contarControles(def: DefinicionPreview): number {
   let n = 0;
-  for (const s of (def.sections ?? []) as Array<{ blocks?: any[] }>) {
+  for (const s of def.sections ?? []) {
     for (const b of s.blocks ?? []) {
       if (Array.isArray(b.controls)) n += b.controls.length;
     }

@@ -136,7 +136,7 @@ export function renderBlock(block: PreviewBlock): HTMLElement {
         wrap.append(pg);
         const applySpec = (): void => {
           try {
-            (pg as unknown as { spec: unknown[] }).spec = controls;
+            Reflect.set(pg, 'spec', controls);
           } catch { /* CE aún no listo */ }
         };
         // Solo asignar `spec` con el CE ya definido; si no, la data-prop propia
@@ -520,7 +520,7 @@ export function renderDefinition(def: PreviewDefinition, targets: { main: HTMLEl
       // Asignamos por la API pública; el setter dispara #render() si el
       // elemento ya está conectado al DOM.
       try {
-        (c as unknown as { examples: unknown[] }).examples = def.examples;
+        Reflect.set(c, 'examples', def.examples);
       } catch (err) {
         // No propagamos: si un carousel concreto revienta, los demás siguen.
         console.warn('[renderDefinition] carousel no aceptó examples', err);

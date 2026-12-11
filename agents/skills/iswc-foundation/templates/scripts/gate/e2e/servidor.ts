@@ -8,6 +8,7 @@
  *     responde, se REUSA y se deja vivo (no se mata lo que no se encendió). Si no, se levanta (dueño)
  *     y se apaga al terminar. Si está ocupado por otra cosa, sube hasta +50.
  */
+import type { Servidor } from "./schemas/servidor.schemas.js";
 import { serveDir } from '@std/http/file-server';
 
 const vivo = async (url: string) => {
@@ -20,7 +21,6 @@ const vivo = async (url: string) => {
   }
 };
 
-export type Servidor = { base: string; apagar: () => Promise<void> };
 
 export async function asegurarServidor(raiz: string): Promise<Servidor> {
   const externa = Deno.env.get('E2E_BASE_URL');

@@ -50,9 +50,10 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { mkdir } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { localBrowser, Stagehand } from '@browserbasehq/stagehand';
+import { localBrowser, Stagehand, type Page } from '@browserbasehq/stagehand';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
 import { rutaEdge } from '../_shared/navegador.ts';
+import type { EntradaRed, ServidorDev } from './schemas/entorno-navegador.schemas.js';
 
 const { test, lista, before, after } = coleccionPruebas({ categoria: 'what' });
 
@@ -64,21 +65,23 @@ const REPO = join(here, '..', '..');
 const SERVE_ROOT = process.env.SERVE_ROOT || dirname(REPO);
 const APP_PATH = `/${basename(REPO)}`;
 
-let server;
-let serverPort;
-let stagehand;
-let page;
+// El dev server, su puerto y la pagina se montan en `before()`: la afirmacion se hace aqui, en el origen (S-TS4).
+let server!: ServidorDev['proc'];
+let serverPort!: number;
+let stagehand!: Stagehand;
+let page!: Page;
 
 /** Puerto libre que asigna el SO (listen(0)). `serve.mjs` no acepta 0 (cae a
  *  8391), así que se reserva uno libre y se le pasa; si otro proceso lo gana
  *  entre medias, `startDevServer` reintenta con otro. */
-async function puertoLibre() {
+async function puertoLibre(): Promise<number> {
   const { default: net } = await import('node:net');
-  return new Promise((resolve, reject) => {
+  return new Promise<number>((resolve, reject) => {
     const srv = net.createServer();
     srv.once('error', reject);
     srv.listen(0, '127.0.0.1', () => {
-      const { port } = srv.address();
+      const addr = srv.address();
+      const port = addr && typeof addr !== 'string' ? addr.port : 0;
       srv.close(() => resolve(port));
     });
   });
@@ -87,7 +90,7 @@ async function puertoLibre() {
 /** Arranca `scripts/serve.mjs` (el dev server real) en un puerto libre.
  *  `env` extra (p. ej. SERVE_ROOT). Devuelve { proc, port } o lanza con la
  *  salida del servidor para diagnosticar. */
-async function startDevServer(env = {}) {
+async function startDevServer(env: Record<string, string> = {}): Promise<ServidorDev> {
   let salida = '';
   for (let intento = 0; intento < 4; intento++) {
     const port = await puertoLibre();
@@ -98,7 +101,7 @@ async function startDevServer(env = {}) {
     );
     const ready = await new Promise((resolve) => {
       const t = setTimeout(() => resolve(false), 30000);
-      const leer = (chunk) => {
+      const leer = (chunk: Buffer) => {
         const s = chunk.toString();
         salida += s;
         if (s.includes('ISWC en http://')) { clearTimeout(t); resolve(true); }
@@ -225,14 +228,18 @@ test('stagehand: la página home carga sin colgar y sin errores de red', async (
   ).catch(() => null);
   assert.ok(ready, '<iswc-doc-demo> nunca llegó a data-ready="1" — la página está colgada');
 
-  const state = await page.evaluate(() => ({
-    iswcDocDemoDefined: Boolean(customElements.get('iswc-doc-demo')),
-    docReady: document.querySelector('iswc-doc-demo')?.dataset?.ready === '1',
-    hasShellBar: Boolean(document.querySelector('.shell-bar')),
-    hasNav: Boolean(document.querySelector('.shell-nav, [id="shellNav"]')),
-    hasLoader: Boolean(globalThis.iswcLoader),
-    log: window.__networkLog || [],
-  }));
+  const state = await page.evaluate(() => {
+    const g = globalThis as Record<string, unknown>;
+    const log: EntradaRed[] = Array.isArray(g['__networkLog']) ? g['__networkLog'] : [];
+    return {
+      iswcDocDemoDefined: Boolean(customElements.get('iswc-doc-demo')),
+      docReady: document.querySelector<HTMLElement>('iswc-doc-demo')?.dataset.ready === '1',
+      hasShellBar: Boolean(document.querySelector('.shell-bar')),
+      hasNav: Boolean(document.querySelector('.shell-nav, [id="shellNav"]')),
+      hasLoader: Boolean(g['iswcLoader']),
+      log,
+    };
+  });
 
   // Screenshot para debug (no se commitea — está bajo .shots/ y .gitignore).
   try {
@@ -242,7 +249,7 @@ test('stagehand: la página home carga sin colgar y sin errores de red', async (
     assert.ok(png && png.length > 0, 'screenshot vacío');
   } catch (e) {
     // El screenshot no es crítico para el PASS.
-    console.warn('[stagehand] screenshot no generado:', e.message);
+    console.warn('[stagehand] screenshot no generado:', e instanceof Error ? e.message : String(e));
   }
 
   // ===== Aserciones de contrato =====
@@ -261,10 +268,10 @@ test('stagehand: la página home carga sin colgar y sin errores de red', async (
   // 1) Recursos con status >= 400. PerformanceObserver expone
   //    `responseStatus` para entradas buffered de tipo 'resource'.
   const httpFails = state.log.filter(
-    (e) => e.kind === 'resource' && e.status >= 400,
+    (e) => e.kind === 'resource' && (e.status ?? 0) >= 400,
   );
   // Filtra api.github.com (red externa, fuera de scope y lenta en CI).
-  const localHttpFails = httpFails.filter((e) => !/api\.github\.com/.test(e.name));
+  const localHttpFails = httpFails.filter((e) => !/api\.github\.com/.test(e.name ?? ''));
   if (localHttpFails.length) {
     assert.fail(
       `Resources con status >= 400:\n${
@@ -322,7 +329,7 @@ test('stagehand: la página home carga sin colgar y sin errores de red', async (
     /\/dist\/cdn\/preview\/doc-demo\.min\.mjs(\?|$)/,
   ];
   for (const pat of criticals) {
-    const hit = names.find((n) => pat.test(n));
+    const hit = names.find((n) => pat.test(n ?? ''));
     assert.ok(hit, `recurso crítico no descargado: ${pat}`);
   }
 });

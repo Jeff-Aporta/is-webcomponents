@@ -80,7 +80,7 @@ export async function loadPreview(tag: string): Promise<IswcComponentPreviewLike
     }
   }
 
-  return new JsonPreview(definition as unknown as ConstructorParameters<typeof JsonPreview>[0], behavior);
+  return new JsonPreview(definition, behavior);
 }
 
 /** Vacía la caché de definiciones (tests / HMR manual). */

@@ -7,6 +7,20 @@ import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/
 
 const { test, lista } = coleccionPruebas({ categoria: 'how' });
 
+/**
+ * Un doble de elemento: el repo no trae DOM, asi que la prueba construye el objeto que
+ * `ensureDefaultColor` necesita. La guarda lo estrecha a `Element` (sin forzar el tipo).
+ */
+function esElemento(v: unknown): v is HTMLElement {
+  return typeof v === 'object' && v !== null;
+}
+
+/** El doble, ya visto como elemento (la API de `attrs.ts` pide un `Element`). */
+function comoElemento(v: unknown): HTMLElement {
+  if (!esElemento(v)) throw new Error('el doble de elemento no es un objeto');
+  return v;
+}
+
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = dirname(dirname(here));
@@ -85,10 +99,10 @@ test('ensureDefaultColor: sin atributo pone DEFAULT_INTENT (brand); con atributo
     attrs,
   });
   const vacio = fake({});
-  assert.equal(ensureDefaultColor(vacio as unknown as Element), 'brand');
+  assert.equal(ensureDefaultColor(comoElemento(vacio)), 'brand');
   assert.equal(vacio.attrs.color, 'brand');
   const danger = fake({ color: 'danger' });
-  ensureDefaultColor(danger as unknown as Element);
+  ensureDefaultColor(comoElemento(danger));
   assert.equal(danger.attrs.color, 'danger');
 });
 

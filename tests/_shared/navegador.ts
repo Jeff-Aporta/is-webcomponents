@@ -54,7 +54,7 @@ export async function lanzarChromium(opciones: LaunchOptions = {}): Promise<Brow
  * más): plazo corto, como `cerrarNavegador` de render-diagram.
  */
 export async function cerrarChromium(browser: Browser, ms = 2000): Promise<void> {
-  let reloj: number | undefined;
+  let reloj: ReturnType<typeof setTimeout> | undefined;
   const plazo = new Promise<void>((r) => { reloj = setTimeout(r, ms); });
   await Promise.race([browser.close().catch(() => {}), plazo]);
   clearTimeout(reloj);

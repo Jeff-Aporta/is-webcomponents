@@ -16,10 +16,11 @@
 // Cada test verifica el comportamiento QUE DEBERÍA tener. Si falla → bug real
 // que el captain decide si fixear o documentar como known limitation.
 import assert from 'node:assert/strict';
-import type { Page } from '@browserbasehq/stagehand';
+import type { PageE2E } from '../.audit/e2e/schemas/tipos.schemas.ts';
 import { arrancar, abrirGaleria, esperarMs, evidencia, crearTestE2E } from '../.audit/e2e/harness.ts';
 import { faltanRequisitos } from '../.audit/e2e/env.ts';
 import type { CtxE2E } from '../.audit/e2e/schemas/tipos.schemas.ts';
+import type { VentanaE2E } from './schemas/e2e.schemas.ts';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
 
 const { test, lista, before, after } = coleccionPruebas({ categoria: 'what' });
@@ -38,7 +39,7 @@ after(async () => {
   if (ctx) await ctx.cerrar();
 });
 
-function pagina(): Page {
+function pagina(): PageE2E {
   assert.ok(ctx, 'contexto no disponible');
   return ctx.page;
 }
@@ -55,7 +56,7 @@ testE2E(
     await abrirGaleria(page, 'iswc-toast', { ms: 4000 });
     // Disparar toast danger via API estática.
     const triggered = await page.evaluate(() => {
-      const w = window as unknown as { IswcToast?: { error: (m: string) => unknown; success: (m: string) => unknown } };
+      const w = window as VentanaE2E;
       if (!w.IswcToast?.error) return false;
       w.IswcToast.error('Test danger toast');
       w.IswcToast.success('Test info toast (control)');

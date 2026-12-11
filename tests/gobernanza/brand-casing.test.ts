@@ -33,7 +33,7 @@ test('gobernanza/brand-casing', async () => {
   const FILES = ['index.html', 'README.md'];
   const EXT = /\.(html|md|js|mjs|css)$/;
 
-  async function walk(dir, out = []) {
+  async function walk(dir: string, out: string[] = []): Promise<string[]> {
     let entries;
     try { entries = await readdir(dir, { withFileTypes: true }); }
     catch { return out; }

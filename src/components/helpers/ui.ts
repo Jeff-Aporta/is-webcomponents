@@ -174,7 +174,7 @@ export const html = (strings: TemplateStringsArray, ...values: unknown[]): Docum
       continue;
     }
 
-    const lista = Array.isArray(v) ? v as unknown[] : [v];
+    const lista: unknown[] = Array.isArray(v) ? v : [v];
     for (const item of lista) {
       if (item == null || item === false || item === true) continue;
       if (item instanceof Node) {

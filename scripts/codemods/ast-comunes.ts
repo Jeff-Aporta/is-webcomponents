@@ -5,7 +5,7 @@
  * POR QUÉ. Todos ellos terminan igual: reescriben el texto, lo vuelven a meter en el
  * parser y preguntan si el parser se quejó. Esa pregunta usa `parseDiagnostics`, que
  * es una API **interna** de TypeScript (no está en el tipo público), y por eso
- * el acceso se hacía con `as unknown as …`. Aquí se resuelve de una vez, con la
+ * el acceso se hacía con un casteo doble. Aquí se resuelve de una vez, con la
  * forma real declarada y sin castear a `unknown`.
  */
 import ts from 'typescript';

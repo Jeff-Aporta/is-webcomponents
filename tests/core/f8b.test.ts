@@ -33,20 +33,34 @@ function componenteFalso(clase: new () => object, slots: Record<string, unknown>
   return c;
 }
 
+/**
+ * Un doble de elemento (el repo no trae DOM): el núcleo lo trata como `HTMLElement`.
+ * Las guardas estrechan el doble sin cast: el dato se narrowea, no se fuerza.
+ */
+function esElemento(v: unknown): v is HTMLElement {
+  return typeof v === 'object' && v !== null;
+}
+
+/** El doble, ya visto como elemento (las APIs del núcleo piden `HTMLElement`). */
+function comoElemento(v: unknown): HTMLElement {
+  if (!esElemento(v)) throw new Error('el doble de elemento no es un objeto');
+  return v;
+}
+
 test('f8b: ranuras — el componente declara sus slots reactivos', () => {
   class ConRanuras { static ranuras = ['cuerpo', 'pie']; }
   class SinRanuras {}
-  assert.deepEqual(ranurasDe(componenteFalso(ConRanuras) as unknown as HTMLElement), ['cuerpo', 'pie']);
-  assert.deepEqual(ranurasDe(componenteFalso(SinRanuras) as unknown as HTMLElement), []);
+  assert.deepEqual(ranurasDe(comoElemento(componenteFalso(ConRanuras))), ['cuerpo', 'pie']);
+  assert.deepEqual(ranurasDe(comoElemento(componenteFalso(SinRanuras))), []);
 });
 
 test('f8b: ranuras — ranura() encuentra el slot pedido', () => {
   const slot = { nombre: 'cuerpo' };
   class ConRanuras { static ranuras = ['cuerpo']; }
   const c = componenteFalso(ConRanuras, { cuerpo: slot });
-  const encontrado = ranura(c as unknown as HTMLElement, 'cuerpo');
+  const encontrado = ranura(comoElemento(c), 'cuerpo');
   assert.equal(encontrado, slot);
-  assert.equal(ranura(c as unknown as HTMLElement, 'otro'), null);
+  assert.equal(ranura(comoElemento(c), 'otro'), null);
 });
 
 test('f8b: reemitir — el evento nativo sale como evento del componente', () => {
@@ -75,7 +89,7 @@ test('f8b: animar — hay una animacion por tipo, con su duracion', () => {
 });
 
 test('f8b: animar — sin Web Animations no rompe', async () => {
-  await animar({ animate: undefined } as unknown as HTMLElement, 'show');
+  await animar(comoElemento({ animate: undefined }), 'show');
 });
 
 test('f8b: anunciar — sin documento no rompe', () => {

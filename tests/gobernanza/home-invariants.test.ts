@@ -13,6 +13,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
+import type { HomeDef } from './schemas/home-invariants.schemas.js';
 
 const { test, lista } = coleccionPruebas({ categoria: 'how' });
 
@@ -20,9 +21,9 @@ const { test, lista } = coleccionPruebas({ categoria: 'how' });
 const __dirname = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'src');
 const homePath = join(__dirname, 'pages', 'home.json');
 const homeBeh = join(__dirname, 'pages', 'home.ts');
-const homeDef = JSON.parse(readFileSync(homePath, 'utf8'));
+const homeDef: HomeDef = JSON.parse(readFileSync(homePath, 'utf8'));
 /** Une `string | string[] | undefined` en un string. Si es array, lo une con `\n`. */
-const asText = (v) => Array.isArray(v) ? v.join('\n') : (typeof v === 'string' ? v : '');
+const asText = (v: unknown): string => Array.isArray(v) ? v.join('\n') : (typeof v === 'string' ? v : '');
 /** Contenido buscable: styles + demos JSON + behavior (scripts migrados). */
 const behSrc = readFileSync(homeBeh, 'utf8');
 const src = [asText(homeDef.styles), JSON.stringify(homeDef.sections), behSrc].join('\n');
@@ -33,7 +34,7 @@ const markup = homeDef.sections
   .join('\n');
 
 /** Extrae el primer bloque CSS cuyo selector empieza con `selectorPrefix`. */
-function extractBlock(prefix) {
+function extractBlock(prefix: string): string | null {
   // Soporta selectores compuestos: ".foo, .bar { ... }" o ".foo:hover { ... }".
   // Toma la primera ocurrencia de "selector {" y cuenta llaves hasta cerrar.
   // `(?![\w-])` evita que un prefijo corto capture un selector mas largo: sin
@@ -54,7 +55,7 @@ function extractBlock(prefix) {
 }
 
 /** Extrae el contenido de un bloque @media contando llaves anidadas. */
-function extractMediaBlock(mediaQuery) {
+function extractMediaBlock(mediaQuery: string): string | null {
   const start = src.indexOf(`@media ${mediaQuery}`);
   if (start === -1) return null;
   const braceStart = src.indexOf('{', start);

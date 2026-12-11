@@ -1,4 +1,5 @@
 // @contexto INDICE.md · src/components/helpers/popover.md
+import type { MutableProp } from "./schemas/popover.schemas.js";
 import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
 import { withStyleAttrs } from '@jeff-aporta/iswc-base/core/attrs.js';
 
@@ -212,7 +213,6 @@ import type { PopoverEventos } from './schemas/popover.schemas.js';
       else this.#popup.removeAttribute('flip-fallback-strategy');
       // Subset mutable de FloatingElement — sólo las props con setter público
       // que delegamos por nombre.
-      type MutableProp = 'flipPadding' | 'shiftPadding' | 'autoSizePadding';
       const tuple: ReadonlyArray<readonly [string, MutableProp]> = [
         ['flip-padding', 'flipPadding'],
         ['shift-padding', 'shiftPadding'],

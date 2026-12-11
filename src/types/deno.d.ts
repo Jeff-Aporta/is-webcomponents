@@ -4,10 +4,12 @@
  *
  * `import.meta.main` es de Deno; la `lib` de `tsconfig.json` es la del navegador
  * (DOM), así que sin esta declaración el typecheck del repo fallaría en los CLI
- * que se ejecutan como programa principal. Es una ampliación de la interfaz de la
- * plataforma, no un tipo de contrato: los contratos viven en los `*.schemas.ts`.
+ * que se ejecutan como programa principal. La declaración coincide con la de
+ * Deno (`main: boolean`, sin `readonly` y sin opcional) para que los dos
+ * typecheckers —el de Deno y el de `tsc`— vean lo mismo.
+ *
+ * No es un tipo de contrato: los contratos viven en los `*.schemas.ts`.
  */
 interface ImportMeta {
-  /** `true` cuando el módulo es el programa principal (Deno). */
-  readonly main?: boolean;
+  main: boolean;
 }

@@ -383,8 +383,8 @@ export function init(raiz: ParentNode = document): void {
   // infiere el parámetro como `Document`, pero la implementación interna
   // acepta cualquier Element/ParentNode/ShadowRoot.
   Promise.all([
-    preJs ? paint(preJs as unknown as Document) : null,
-    preB ? paint(preB as unknown as Document) : null,
+    preJs ? paint(preJs) : null,
+    preB ? paint(preB) : null,
   ]).catch(console.error);
 
   // Tabs.

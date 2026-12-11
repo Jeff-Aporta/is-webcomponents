@@ -16,16 +16,16 @@ const { test, lista } = coleccionPruebas({ categoria: 'what' });
 
 test('componentes/browser-native-apis', async () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-  const src = (...p) => readFileSync(join(root, 'src', 'components', ...p), 'utf8');
+  const src = (...p: string[]): string => readFileSync(join(root, 'src', 'components', ...p), 'utf8');
   
-  const checks = [
+  const checks: Array<[string, string[]]> = [
     // Los dominios `actions`, `forms` y `feedback` se fueron a la LIB `iswc-ui` (protocolo 17):
     // sus guardas viajan con el componente.
     ['helpers/wake-lock.ts', ["wakeLock.request('screen')", 'visibilitychange']],
     ['helpers/offscreen-canvas.ts', ['transferControlToOffscreen', 'new Worker']],
   ];
   
-  const failures = [];
+  const failures: string[] = [];
   for (const [file, needles] of checks) {
     const text = src(...file.split('/'));
     for (const n of needles) {

@@ -15,6 +15,7 @@
  *
  * Sin red y sin checkout: se comprueba lo que se puede (C1, C2, C4, C5) y lo demás se avisa.
  */
+import type { Plugin, Consumidor, Registro } from "./schemas/registro-consumidores.schemas.js";
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
@@ -42,9 +43,6 @@ const CHECKOUTS: Record<string, string> = {
   'Jeff-Aporta/iswc-medios': 'transversales/iswc-medios',
 };
 
-type Plugin = { app: string; repo: string; rama: string; prefijo: string; sha?: string; tags?: string[]; privado?: boolean };
-type Consumidor = { repo: string; archivo: string; pinea: string; comando: string };
-type Registro = { kit: { repo: string; rama: string }; plugins: Plugin[]; consumidores: Consumidor[] };
 
 const registro = (): Registro => JSON.parse(readFileSync(join(RAIZ, 'scripts', 'plugins.json'), 'utf8'));
 

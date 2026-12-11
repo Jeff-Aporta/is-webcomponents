@@ -9,6 +9,7 @@
 //   [W-PLAT-10] la paleta de MARCA de la app sale como paleta de plugin (se publica y se cachea con el resto)
 //   [HS-PLAT-06] cada HTML precarga el cierre del kit y de la app, y ningún módulo de la app se carga por
 //               <script> sin modulepreload previo (una cascada)
+import type { Manifiesto } from "./schemas/contrato-rendimiento.schemas.js";
 import { definirPruebas } from '../../src/vendor/iswc-base/tools/pruebas.ts';
 import { hashPorRuta } from '@jeff-aporta/iswc-base/build/hash.ts';
 import { PREFIJO } from '../../src/js/kit-tags.ts';
@@ -21,21 +22,6 @@ const MARCA_FIN = '<!-- iswc:precarga:fin -->';
 const leer = (url: URL): Promise<string | null> => Deno.readTextFile(url).catch(() => null);
 const existe = (url: URL): Promise<boolean> => Deno.stat(url).then(() => true).catch(() => false);
 
-type Manifiesto = {
-  schema: string;
-  app: string;
-  repo: string;
-  prefijo: string;
-  version?: string;
-  ruta?: string;
-  loader?: string;
-  tags: Record<string, string>;
-  deps?: Record<string, string[]>;
-  chunks?: string[];
-  hashes?: Record<string, string>;
-  paletas?: { nombre: string; ruta: string }[];
-  vistas?: Record<string, string[]>;
-};
 
 async function manifiesto(): Promise<Manifiesto> {
   const texto = await leer(new URL('plugin.json', rutaCdn));

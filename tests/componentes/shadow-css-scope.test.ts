@@ -35,12 +35,12 @@ test('componentes/shadow-css-scope', async () => {
   const root = dirname(dirname(here));
   const compRoot = join(root, 'src', 'components');
   
-  const failures = [];
+  const failures: string[] = [];
   
   /** Quita comentarios para no analizar ejemplos escritos en la documentacion. */
-  const stripComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const stripComments = (css: string): string => css.replace(/\/\*[\s\S]*?\*\//g, '');
   
-  const walk = (dir, out = []) => {
+  const walk = (dir: string, out: string[] = []): string[] => {
     for (const name of readdirSync(dir)) {
       const full = join(dir, name);
       if (statSync(full).isDirectory()) walk(full, out);
@@ -55,7 +55,7 @@ test('componentes/shadow-css-scope', async () => {
    * iswc-preview-component) no adopta nada: ahí `iswc-x .y {}` es la única forma de
    * estilarlo y no hay CSS muerto que perseguir.
    */
-  const tagsOf = (cssFile) => {
+  const tagsOf = (cssFile: string): string[] => {
     const jsFile = cssFile.replace(/\.css$/, '.js');
     if (!existsSync(jsFile)) return [];
     const js = readFileSync(jsFile, 'utf8');
@@ -65,7 +65,7 @@ test('componentes/shadow-css-scope', async () => {
   };
   
   /** Numero de linea de un indice de caracter, para poder citar file:line. */
-  const lineAt = (text, index) => text.slice(0, index).split('\n').length;
+  const lineAt = (text: string, index: number): number => text.slice(0, index).split('\n').length;
   
   for (const cssFile of walk(compRoot)) {
     const tags = tagsOf(cssFile);
@@ -79,7 +79,7 @@ test('componentes/shadow-css-scope', async () => {
       // Lo capturado arrastra las declaraciones previas del bloque padre
       // (`container-name: iswc-form; .y {`), y un valor de propiedad no es un
       // selector: quedarse solo con lo que sigue al último `;`.
-      const selector = match[1].split(';').pop().trim();
+      const selector = (match[1].split(';').pop() ?? '').trim();
       if (!selector || selector.startsWith('@')) continue;
       // :host(iswc-x) y ::slotted(iswc-x) son las formas CORRECTAS de nombrar el tag.
       const exposed = selector

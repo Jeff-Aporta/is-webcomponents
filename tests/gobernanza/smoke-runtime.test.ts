@@ -13,6 +13,7 @@
 // Antes (hasta F7) lanzaba el chrome.exe del sistema con `--dump-dom` contra una página que importaba las fuentes
 // `.js` (ya no existen): siempre salía SKIP. Plan carga modular F7, tarea 3.
 
+import type { Fila, VentanaSmoke } from "./schemas/smoke-runtime.schemas.js";
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -27,7 +28,6 @@ const { test, lista } = coleccionPruebas({ categoria: 'how' });
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DIST = join(RAIZ, 'dist');
 
-type Fila = { tag: string; ok: boolean; notas: string[] };
 
 /** Recorrido en la página: cada tag por el loader, construir, conectar, atributo observado y mover. */
 const PAGINA = `<!doctype html><html lang="es"><meta charset="utf-8"><title>smoke</title><link rel="icon" href="data:,">
@@ -90,7 +90,8 @@ test('gobernanza/smoke-runtime: cada tag del catálogo carga por el loader, se r
     page.on('pageerror', (e) => fatales.push(String(e.message ?? e).slice(0, 200)));
     await page.goto(`${srv.origen}/__smoke.html`);
     await page.waitForFunction(() => document.documentElement.hasAttribute('data-smoke-listo'), null, { timeout: 540_000 });
-    const filas = await page.evaluate(() => (window as unknown as { __filas: Fila[] }).__filas);
+    const filas = await page.evaluate(() => (window as VentanaSmoke).__filas);
+    assert.ok(filas, 'la pagina del smoke debe devolver el recorrido (window.__filas)');
     const rotos = filas.filter((f) => !f.ok);
     const avisos = filas.filter((f) => f.ok && f.notas.length);
     for (const f of rotos) console.log(`  ✗ ${f.tag}: ${f.notas.join('; ')}`);

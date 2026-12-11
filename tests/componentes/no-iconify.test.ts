@@ -43,7 +43,7 @@ test('componentes/no-iconify', async () => {
     'src/core/tk-text.ts',
   ]);
 
-  const walk = (dir, out = []) => {
+  const walk = (dir: string, out: string[] = []): string[] => {
     for (const name of readdirSync(dir)) {
       const full = join(dir, name);
       if (statSync(full).isDirectory()) walk(full, out);
@@ -52,19 +52,19 @@ test('componentes/no-iconify', async () => {
     return out;
   };
 
-  const files = [];
+  const files: string[] = [];
   for (const d of SCAN_DIRS) {
     try { walk(join(root, d), files); } catch { /* carpeta ausente */ }
   }
   files.push(join(root, 'index.html'));
 
   /** Quita comentarios de bloque, de linea y JSDoc para no leer prosa. */
-  const stripComments = (src) => src
+  const stripComments = (src: string): string => src
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/^\s*\/\/.*$/gm, '')
     .replace(/<!--[\s\S]*?-->/g, '');
 
-  const failures = [];
+  const failures: string[] = [];
 
   for (const file of files) {
     let src;

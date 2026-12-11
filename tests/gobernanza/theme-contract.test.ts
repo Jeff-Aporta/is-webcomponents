@@ -132,7 +132,7 @@ import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/
 const { test, lista } = coleccionPruebas({ categoria: 'how' });
 
 test('gobernanza/theme-contract', async () => {
-  async function walk(dir) {
+  async function walk(dir: string): Promise<string[]> {
     const out = [];
     for (const e of await readdir(dir, { withFileTypes: true })) {
       const p = join(dir, e.name);

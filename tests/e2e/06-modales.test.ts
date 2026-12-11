@@ -24,10 +24,11 @@
 //   - page.keyboard.press(...) simula teclado
 //   - esperarMs + reintentos absorben animaciones (default ~220ms open / ~180ms close)
 import assert from 'node:assert/strict';
-import type { Page } from '@browserbasehq/stagehand';
+import type { PageE2E } from '../.audit/e2e/schemas/tipos.schemas.ts';
 import { arrancar, abrirGaleria, esperarMs, evidencia, crearTestE2E } from '../.audit/e2e/harness.ts';
 import { faltanRequisitos } from '../.audit/e2e/env.ts';
 import type { CtxE2E } from '../.audit/e2e/schemas/tipos.schemas.ts';
+import type { OverlayMostrable, EstiloComputado } from './schemas/e2e.schemas.ts';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
 
 const { test, lista, before, after } = coleccionPruebas({ categoria: 'what' });
@@ -45,26 +46,26 @@ after(async () => {
   if (ctx) await ctx.cerrar();
 });
 
-function pagina(): Page {
+function pagina(): PageE2E {
   assert.ok(ctx, 'contexto no disponible');
   return ctx.page;
 }
 
-async function abrirDialogPorId(page: Page, id: string): Promise<boolean> {
+async function abrirDialogPorId(page: PageE2E, id: string): Promise<boolean> {
   // El botón "Abrir" del demo usa `onclick="document.getElementById('dlg').open = true"`
   // o está en una sección interactiva. Disparamos `show()` por API directa,
   // que es lo que hace cualquier consumidor real.
   return (await page.evaluate((dialogId: string) => {
-    const d = document.getElementById(dialogId) as HTMLElement | null;
-    if (d && typeof (d as unknown as { show?: () => void }).show === 'function') {
-      (d as unknown as { show: () => void }).show();
+    const d = document.getElementById(dialogId) as OverlayMostrable | null;
+    if (d && typeof d.show === 'function') {
+      d.show();
       return true;
     }
     return false;
   }, id)) as boolean;
 }
 
-async function esperarAbierto(page: Page, id: string, ms = 1500): Promise<boolean> {
+async function esperarAbierto(page: PageE2E, id: string, ms = 1500): Promise<boolean> {
   const fin = Date.now() + ms;
   while (Date.now() < fin) {
     const abierto = await page.evaluate(
@@ -77,7 +78,7 @@ async function esperarAbierto(page: Page, id: string, ms = 1500): Promise<boolea
   return false;
 }
 
-async function esperarCerrado(page: Page, id: string, ms = 2000): Promise<boolean> {
+async function esperarCerrado(page: PageE2E, id: string, ms = 2000): Promise<boolean> {
   const fin = Date.now() + ms;
   while (Date.now() < fin) {
     const cerrado = await page.evaluate(
@@ -239,7 +240,7 @@ testE2E(
 
     // 1) Sin light-dismiss: click en backdrop NO cierra.
     await page.evaluate((id: string) => {
-      (document.getElementById(id) as unknown as { show: () => void }).show();
+      (document.getElementById(id) as OverlayMostrable).show();
     }, standard.id);
     await esperarAbierto(page, standard.id);
     await page.evaluate((id: string) => {
@@ -253,12 +254,12 @@ testE2E(
       document.getElementById(id)?.hasAttribute('open') ?? false, standard.id);
     assert.ok(sigueAbierto, `dialog sin light-dismiss NO debe cerrar con click en backdrop (id=${standard.id})`);
     await page.evaluate((id: string) => {
-      (document.getElementById(id) as unknown as { hide: () => void }).hide();
+      (document.getElementById(id) as OverlayMostrable).hide();
     }, standard.id);
 
     // 2) Con light-dismiss: click en backdrop SÍ cierra.
     await page.evaluate((id: string) => {
-      (document.getElementById(id) as unknown as { show: () => void }).show();
+      (document.getElementById(id) as OverlayMostrable).show();
     }, dismissable.id);
     await esperarAbierto(page, dismissable.id);
     await page.evaluate((id: string) => {
@@ -289,7 +290,7 @@ testE2E(
     });
     assert.ok(preventId, 'docs debe tener dialog dlgPrevent (cancelable)');
     await page.evaluate((id: string) => {
-      (document.getElementById(id) as unknown as { show: () => void }).show();
+      (document.getElementById(id) as OverlayMostrable).show();
     }, preventId);
     await esperarAbierto(page, preventId);
     // Disparamos Escape → iswc-hide se emite, listener preventDefault → shake.
@@ -300,7 +301,7 @@ testE2E(
     assert.ok(sigueAbierto, 'preventDefault en iswc-hide debe impedir el cierre (cancelable)');
     // Forzamos el cierre con show=hide del consumidor (botón "Guardar y salir").
     const cerradoManual = await page.evaluate((id: string) => {
-      const d = document.getElementById(id) as unknown as { hide: () => void };
+      const d = document.getElementById(id) as OverlayMostrable;
       d?.hide?.();
       return !document.getElementById(id)?.hasAttribute('open');
     }, preventId);
@@ -324,7 +325,7 @@ testE2E(
       if (!d) return null;
       const bd = d.shadowRoot?.querySelector('.backdrop') as HTMLElement | null;
       if (!bd) return null;
-      const cs = getComputedStyle(bd);
+      const cs = getComputedStyle(bd) as EstiloComputado;
       return {
         background: cs.backgroundColor,
         filter: cs.backdropFilter || cs.webkitBackdropFilter || '',
@@ -430,21 +431,23 @@ testE2E(
         end: end?.id ?? null,
       };
     });
-    assert.ok(pair.start && pair.end, `docs debe tener drawers start+end, got ${JSON.stringify(pair)}`);
+    const startId = pair.start;
+    const endId = pair.end;
+    assert.ok(startId && endId, `docs debe tener drawers start+end, got ${JSON.stringify(pair)}`);
 
     await page.evaluate((id: string) => {
-      (document.getElementById(id) as unknown as { show: () => void }).show();
-    }, pair.start);
+      (document.getElementById(id) as OverlayMostrable).show();
+    }, startId);
     await page.evaluate((id: string) => {
-      (document.getElementById(id) as unknown as { show: () => void }).show();
-    }, pair.end);
+      (document.getElementById(id) as OverlayMostrable).show();
+    }, endId);
     await esperarMs(400);
     const ambosAbiertos = await page.evaluate((ids: { start: string; end: string }) => {
       return (
         document.getElementById(ids.start)?.hasAttribute('open') &&
         document.getElementById(ids.end)?.hasAttribute('open')
       );
-    }, pair);
+    }, { start: startId, end: endId });
     assert.ok(ambosAbiertos, 'ambos drawers deben estar abiertos a la vez');
 
     // Escape cierra SOLO el top (el último abierto).
@@ -453,7 +456,7 @@ testE2E(
     const despuesEscape = await page.evaluate((ids: { start: string; end: string }) => ({
       startOpen: document.getElementById(ids.start)?.hasAttribute('open') ?? false,
       endOpen: document.getElementById(ids.end)?.hasAttribute('open') ?? false,
-    }), pair);
+    }), { start: startId, end: endId });
     // Después de Escape, al menos uno debe estar cerrado; verificamos que el
     // primero sigue abierto (el de mayor z-index/más reciente se cierra).
     const algunoCerrado = !despuesEscape.endOpen || !despuesEscape.startOpen;
@@ -491,7 +494,7 @@ testE2E(
     assert.ok(found, 'docs debe tener drawer con un botón data-drawer="close"');
 
     await page.evaluate((id: string) => {
-      (document.getElementById(id) as unknown as { show: () => void }).show();
+      (document.getElementById(id) as OverlayMostrable).show();
     }, found.id);
     await esperarAbierto(page, found.id);
 

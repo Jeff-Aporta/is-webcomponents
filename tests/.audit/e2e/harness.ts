@@ -14,12 +14,29 @@ import { crearGeneradorMiniMax } from './minimax.ts';
 import { estadoDe } from './estados.ts';
 import { levantarServidor } from './server.ts';
 import { titulo } from './e2e-config.ts';
-import type { Page, Locator, StagehandCreateOptions } from '@browserbasehq/stagehand';
+import type { Locator, StagehandCreateOptions } from '@browserbasehq/stagehand';
 import type { TestContext } from 'node:test';
 import type { ServidorE2E } from './schemas/server.schemas.ts';
-import type { CtxE2E, RegistroConsola, RastroCodeMirror } from './schemas/tipos.schemas.ts';
+import type {
+  CtxE2E,
+  PageE2E,
+  PaginaTitulable,
+  RegistroConsola,
+  RastroCodeMirror,
+} from './schemas/tipos.schemas.ts';
 import { type OpcionesEspera } from './schemas/harness.schemas.js';
 import type { BotonVisible } from "./schemas/harness.schemas.js";
+
+/**
+ * El generador cumple el contrato de modelo de Stagehand.
+ *
+ * El contrato de Stagehand es un Zod muy estricto (el generador MiniMax cumple el contrato
+ * JSON de act/extract/observe, no la firma exacta), asi que el dato se estrecha con una guarda
+ * en vez de forzarse a mano.
+ */
+function esModeloStagehand(v: unknown): v is NonNullable<StagehandCreateOptions['model']> {
+  return typeof v === 'object' && v !== null && 'generate' in v && typeof v.generate === 'function';
+}
 
 /**
  * Wrapper de `node:test` que aplica la NORMA de título de pestaña a cada test:
@@ -29,7 +46,7 @@ import type { BotonVisible } from "./schemas/harness.schemas.js";
  * Cada suite lo crea con `crearTestE2E(() => ctx?.page ?? null)` y reemplaza
  * `test(` por `testE2E(`. Así todos los e2e informan el paso y su estado en vivo.
  */
-export function crearTestE2E(obtenerPagina: () => Page | null) {
+export function crearTestE2E(obtenerPagina: () => PaginaTitulable | null) {
   return (
     nombre: string,
     opciones: { timeout?: number } | ((t: TestContext) => void | Promise<void>),
@@ -45,7 +62,7 @@ export function crearTestE2E(obtenerPagina: () => Page | null) {
       cuerpo = fn as (t: TestContext) => void | Promise<void>;
     }
     test(nombre, { timeout: opts.timeout }, async (t: TestContext) => {
-      const p = obtenerPagina() as unknown as { evaluate?: (fn: (t: string) => void, arg: string) => Promise<unknown> } | null;
+      const p = obtenerPagina();
       await titulo(p, 'run', nombre);
       try {
         await cuerpo(t);
@@ -151,7 +168,7 @@ export async function esperarMs(ms: number): Promise<void> {
 
 /** Espera a que un selector exista y sea visible. Devuelve false al agotar. */
 export async function esperarVisible(
-  page: Page,
+  page: PageE2E,
   selector: string,
   { ms = ENV.esperaMs }: OpcionesEspera = {},
 ): Promise<boolean> {
@@ -172,7 +189,7 @@ export async function esperarVisible(
 
 /** Espera a que un selector contenga cierto texto (pierce de shadow incluido). */
 export async function esperarTexto(
-  page: Page,
+  page: PageE2E,
   selector: string,
   fragmento: string,
   { ms = ENV.esperaMs }: OpcionesEspera = {},
@@ -192,7 +209,7 @@ export async function esperarTexto(
 }
 
 /** Texto visible de un selector ('' si no existe). */
-export async function texto(page: Page, selector: string): Promise<string> {
+export async function texto(page: PageE2E, selector: string): Promise<string> {
   try {
     const n = await page.locator(selector).count();
     if (!n) return '';
@@ -228,7 +245,7 @@ function selectorAtributo(fragmento: string): string {
 }
 
 /** Botones/pestanas (con su texto visible); penetra shadow roots. */
-export async function botones(page: Page, contenedor: string | null = null): Promise<BotonVisible[]> {
+export async function botones(page: PageE2E, contenedor: string | null = null): Promise<BotonVisible[]> {
   const sel = contenedor ? `${contenedor} ${CLICABLES}` : CLICABLES;
   const total = await page.locator(sel).count().catch(() => 0);
   const out: BotonVisible[] = [];
@@ -246,7 +263,7 @@ export async function botones(page: Page, contenedor: string | null = null): Pro
 }
 
 export async function hayBotonConTexto(
-  page: Page,
+  page: PageE2E,
   etiqueta: string,
   { exacto = false, contenedor = null }: { exacto?: boolean; contenedor?: string | null } = {},
 ): Promise<boolean> {
@@ -263,7 +280,7 @@ export async function hayBotonConTexto(
 
 /** Busca entre los elementos clicables el primero cuyo texto coincida y hace clic. */
 export async function clicBotonConTexto(
-  page: Page,
+  page: PageE2E,
   contenedor: string | null,
   etiqueta: string,
   { exacto = false }: { exacto?: boolean } = {},
@@ -288,7 +305,7 @@ export async function clicBotonConTexto(
 }
 
 /** Clic en un item del nav de la galeria (boton con data-tag). */
-export async function clicTagNav(page: Page, tag: string): Promise<boolean> {
+export async function clicTagNav(page: PageE2E, tag: string): Promise<boolean> {
   const l = page.locator(`#shellNav .shell-nav__item[data-tag="${tag}"]`);
   const n = await l.count().catch(() => 0);
   if (!n) return false;
@@ -299,7 +316,7 @@ export async function clicTagNav(page: Page, tag: string): Promise<boolean> {
 // -- consola y rastro --------------------------------------------------------
 
 /** Registra la consola del navegador (evento `console` de Stagehand, CDP). */
-export async function vigilarConsola(page: Page): Promise<RegistroConsola[]> {
+export async function vigilarConsola(page: PageE2E): Promise<RegistroConsola[]> {
   const eventos: RegistroConsola[] = [];
   await page.on('console', (ev: unknown) => {
     eventos.push({
@@ -336,7 +353,7 @@ export function problemasDeConsola(eventos: RegistroConsola[]): RegistroConsola[
  * Stagehand v4 no expone peticiones de red (solo console); el rastro por DOM
  * y resource entries cubre la afirmacion sin red.
  */
-export async function rastroCodeMirror(page: Page): Promise<RastroCodeMirror> {
+export async function rastroCodeMirror(page: PageE2E): Promise<RastroCodeMirror> {
   return (await page.evaluate(() => {
     const esCM = (u: unknown): boolean => /codemirror|runmode|material-darker\.min\.css|mdn-like/.test(String(u ?? ''));
     const recursos: string[] = performance.getEntriesByType('resource')
@@ -347,7 +364,7 @@ export async function rastroCodeMirror(page: Page): Promise<RastroCodeMirror> {
       .filter(esCM);
     const nodos = [...document.querySelectorAll('*')]
       .filter((el) => /(^|\s)(CodeMirror|cm-s-|cm-editor)(\s|$)/.test(String((el as HTMLElement).className))).length;
-    const cmGlobal = typeof (globalThis as unknown as Record<string, unknown>).CodeMirror;
+    const cmGlobal = typeof (globalThis as Record<string, unknown>).CodeMirror;
     return { nodos, global: cmGlobal, recursos, tags, total: nodos + recursos.length + tags.length };
   })) as RastroCodeMirror;
 }
@@ -360,15 +377,15 @@ export function guardarArtefacto(nombre: string, bytes: Uint8Array): string {
 }
 
 /** Texto plano del arbol de accesibilidad (penetra todos los shadow roots). */
-export async function arbolTexto(page: Page): Promise<string> {
-  const s = await (page as unknown as { snapshot?: (o?: object) => Promise<{ formattedTree?: string } | null> })
+export async function arbolTexto(page: PageE2E): Promise<string> {
+  const s = await (page as { snapshot?: (o?: object) => Promise<{ formattedTree?: string } | null> })
     .snapshot?.({ includeIframes: true }).catch(() => null);
   return (s?.formattedTree ?? '').normalize('NFC');
 }
 
 /** Evidencia: captura PNG + arbol, devuelve rutas. */
-export async function evidencia(page: Page, nombre: string): Promise<{ png: string; arbol: string }> {
-  const bytes = await (page as unknown as { screenshot?: (o?: object) => Promise<Uint8Array> })
+export async function evidencia(page: PageE2E, nombre: string): Promise<{ png: string; arbol: string }> {
+  const bytes = await (page as { screenshot?: (o?: object) => Promise<Uint8Array> })
     .screenshot?.().catch(() => new Uint8Array()) ?? new Uint8Array();
   const ruta = guardarArtefacto(`${nombre}.png`, bytes);
   const arbol = await arbolTexto(page);
@@ -384,7 +401,7 @@ export async function evidencia(page: Page, nombre: string): Promise<{ png: stri
  * (iswc-split-panel.page > iswc-main.main > section.section ...). El home monta
  * su propia pagina (idem). Un host vacio o con solo el placeholder = no listo.
  */
-export async function contenidoCargado(page: Page): Promise<boolean> {
+export async function contenidoCargado(page: PageE2E): Promise<boolean> {
   try {
     const r = await page.evaluate(() => {
       const host = document.getElementById('previewHost');
@@ -410,7 +427,7 @@ export async function contenidoCargado(page: Page): Promise<boolean> {
 }
 
 /** Espera a que el preview del tag este montado (o el home si tag es null). */
-export async function esperarContenido(page: Page, { ms = ENV.esperaMs }: OpcionesEspera = {}): Promise<boolean> {
+export async function esperarContenido(page: PageE2E, { ms = ENV.esperaMs }: OpcionesEspera = {}): Promise<boolean> {
   const fin = Date.now() + ms;
   while (Date.now() < fin) {
     if (await contenidoCargado(page)) return true;
@@ -443,13 +460,18 @@ export async function arrancar({ etiqueta = 'e2e' }: { etiqueta?: string } = {})
   });
   // El contrato de modelo de Stagehand es un zod muy estricto; el generador
   // MiniMax cumple el contrato JSON de act/extract/observe (como en PatyIA).
-  const model: NonNullable<StagehandCreateOptions['model']> = { generate: generar } as unknown as NonNullable<StagehandCreateOptions['model']>;
+  const modelo = { generate: generar };
+  if (!esModeloStagehand(modelo)) throw new Error('el generador MiniMax no cumple el contrato de modelo de Stagehand');
   const stagehand = await Stagehand.create({
     browser,
-    model,
+    model: modelo,
     domSettleTimeoutMs: 600,
   });
-  const [page] = await browser.context.pages();
+  const [pageCrudo] = await browser.context.pages();
+  // Stagehand envuelve la pagina en su propio cliente RPC; los recorridos usan
+  // ademas la API de Playwright (`keyboard`, `emulateMedia`), que aqui queda
+  // declarada en `PageE2E` (ver schemas/tipos.schemas.ts).
+  const page = pageCrudo as PageE2E;
   const consola = await vigilarConsola(page);
 
   const cerrar = async (): Promise<void> => {
@@ -475,7 +497,7 @@ export async function arrancar({ etiqueta = 'e2e' }: { etiqueta?: string } = {})
  * que el contenido del preview este montado.
  */
 export async function abrirGaleria(
-  page: Page,
+  page: PageE2E,
   tag: string | null,
   { ms = ENV.asentarseMs, espera = 30000 }: { ms?: number; espera?: number } = {},
 ): Promise<boolean> {

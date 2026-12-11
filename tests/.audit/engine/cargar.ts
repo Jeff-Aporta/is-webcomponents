@@ -13,8 +13,9 @@
 
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import type { DefinicionPreview } from './schemas/cargar.schemas.js';
 
-const cache = new Map<string, { def: any; fuente: string } | null>();
+const cache = new Map<string, { def: DefinicionPreview; fuente: string } | null>();
 
 /**
  * Carga la definición JSON de un tag.
@@ -22,7 +23,7 @@ const cache = new Map<string, { def: any; fuente: string } | null>();
  * @param raiz raíz del proyecto (donde vive src/)
  * @returns objeto con `def` parseada y `fuente` raw, o null si no se pudo cargar.
  */
-export function cargarDefinicion(tag: string, raiz: string): { def: any; fuente: string } | null {
+export function cargarDefinicion(tag: string, raiz: string): { def: DefinicionPreview; fuente: string } | null {
   if (cache.has(tag)) return cache.get(tag)!;
 
   const candidatas: string[] = [];
@@ -40,11 +41,11 @@ export function cargarDefinicion(tag: string, raiz: string): { def: any; fuente:
       continue;
     }
     try {
-      const def = JSON.parse(limpiarJson(raw));
+      const def: DefinicionPreview = JSON.parse(limpiarJson(raw));
       const out = { def, fuente: raw };
       cache.set(tag, out);
       return out;
-    } catch (err) {
+    } catch {
       cache.set(tag, null);
       return null;
     }
@@ -55,7 +56,7 @@ export function cargarDefinicion(tag: string, raiz: string): { def: any; fuente:
 }
 
 /** Variante que solo parsea y devuelve la def o null. */
-export function leerDefinicion(tag: string, raiz: string): any | null {
+export function leerDefinicion(tag: string, raiz: string): DefinicionPreview | null {
   const c = cargarDefinicion(tag, raiz);
   return c ? c.def : null;
 }

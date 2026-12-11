@@ -26,7 +26,7 @@ function conTope<T>(promesa: Promise<T>, siTarda: T | null = null, ms: number = 
 /** JSON canónico: mismas claves en otro orden → mismo texto. */
 export function canonico(valor: unknown): string {
   if (valor === null || typeof valor !== 'object') return JSON.stringify(valor ?? null);
-  if (Array.isArray(valor)) return `[${(valor as unknown[]).map((v) => canonico(v)).join(',')}]`;
+  if (Array.isArray(valor)) return `[${valor.map((v) => canonico(v)).join(',')}]`;
   const obj = valor as Record<string, unknown>;
   const claves = Object.keys(obj).sort();
   return `{${claves.map((k) => `${JSON.stringify(k)}:${canonico(obj[k])}`).join(',')}}`;
@@ -111,7 +111,7 @@ export function createResponseCache(opts: CreateResponseCacheOpts = {}): Respons
       }
     }
     if (!fila) return null;
-    const rawRow = fila as unknown as { guardadoEn?: number; fetchedAt?: number; datos?: T; texto?: string };
+    const rawRow: { guardadoEn?: number; fetchedAt?: number; datos?: T; texto?: string } = fila;
     const cuando = Number(rawRow.guardadoEn ?? rawRow.fetchedAt) || 0;
     if (!cuando || Date.now() - cuando > VIDA_MS) {
       await borrar(clave);
@@ -136,7 +136,7 @@ export function createResponseCache(opts: CreateResponseCacheOpts = {}): Respons
     const fila: CachedRow<T> = { clave, texto, datos, guardadoEn: Date.now() };
     const db = await abrir();
     memoria.set(clave, fila as CachedRow<unknown>);
-    escribir(db, undefined, fila as unknown as CachedRow<unknown>);
+    escribir(db, undefined, fila);
     return true;
   }
 

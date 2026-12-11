@@ -13,6 +13,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
+import type { VscodeCustomData, WebTypes } from './schemas/web-types.schemas.js';
 
 const { test, lista } = coleccionPruebas({ categoria: 'how' });
 
@@ -52,8 +53,8 @@ test('gobernanza/web-types: van minificados', () => {
 
 test('gobernanza/web-types: sale un tag por cada componente del manifest', () => {
   if (!existsSync(VSCODE)) return;
-  const vscode = JSON.parse(readFileSync(VSCODE, 'utf8'));
-  const webtypes = JSON.parse(readFileSync(WEBTYPES, 'utf8'));
+  const vscode: VscodeCustomData = JSON.parse(readFileSync(VSCODE, 'utf8'));
+  const webtypes: WebTypes = JSON.parse(readFileSync(WEBTYPES, 'utf8'));
   const tags = tagsDelManifiesto();
   // El umbral baja con cada dominio que sale a una LIB: los 8 dominios de interfaz se fueron a
   // `iswc-ui` (protocolo 17) y con ellos sus tags. En el núcleo quedan los 23 componentes
@@ -67,7 +68,7 @@ test('gobernanza/web-types: sale un tag por cada componente del manifest', () =>
 
 test('gobernanza/web-types: las props vienen de los @prop de verdad', () => {
   if (!existsSync(VSCODE)) return;
-  const vscode = JSON.parse(readFileSync(VSCODE, 'utf8'));
+  const vscode: VscodeCustomData = JSON.parse(readFileSync(VSCODE, 'utf8'));
   // En el núcleo ya no queda ningún componente con `@prop` (los de interfaz se fueron a `iswc-ui`),
   // pero la regla sigue viva: toda prop publicada dice su tipo.
   for (const t of vscode.tags) {
@@ -77,7 +78,7 @@ test('gobernanza/web-types: las props vienen de los @prop de verdad', () => {
 
 test('gobernanza/web-types: los eventos y los slots tambien estan', () => {
   if (!existsSync(VSCODE)) return;
-  const vscode = JSON.parse(readFileSync(VSCODE, 'utf8'));
+  const vscode: VscodeCustomData = JSON.parse(readFileSync(VSCODE, 'utf8'));
   // `iswc-input` se fue a la LIB `iswc-ui`; en el nucleo el componente con eventos, slots y parts es el visor.
   const entrada = vscode.tags.find((t) => t.name === 'iswc-lightbox');
   assert.ok(entrada, 'iswc-lightbox debe estar');

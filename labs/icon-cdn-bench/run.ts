@@ -37,7 +37,7 @@ const lista = origenes({ owner, repo, sha, pages }).filter((o) => !solo || solo.
 console.log(`[bench] ${owner}/${repo}@${sha.slice(0, 10)} · set ${set} · lotes ${lotes.join(',')} · ${concurrencia} en vuelo · ${lista.map((o) => o.id).join(', ')}`);
 const filas = await correr({
   origenes: lista, set, nombres, lotes, concurrencia,
-  alAvanzar: (f: { lote: number; origen: string; fria: { total: number; err: number }; tibia: { total: number; err: number } }) =>
+  alAvanzar: (f: { lote: number; origen: string; nombre: string; fria: { total: number; err: number }; tibia: { total: number; err: number } }) =>
     console.log(`  ${String(f.lote).padStart(4)} ${f.origen.padEnd(9)} fría ${String(f.fria.total).padStart(6)} ms${f.fria.err ? ` (${f.fria.err} err)` : ''} · tibia ${String(f.tibia.total).padStart(6)} ms${f.tibia.err ? ` (${f.tibia.err} err)` : ''}`),
 });
 

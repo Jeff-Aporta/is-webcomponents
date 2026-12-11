@@ -22,7 +22,7 @@ import { setStringAttr } from '@jeff-aporta/iswc-base/core/attrs.js';
 // Los componentes que usa la plantilla (iswc-preview-controls, iswc-code, iswc-details) viven en la LIB
 // iswc-ui: el núcleo no importa plugins, los pide por tag (static deps) y los trae el loader.
 import css from 'iswc:css';
-import type { PlaygroundEventos } from './schemas/playground.schemas.js';
+import type { CodeEl, PlaygroundEventos, SpecItem } from './schemas/playground.schemas.js';
 
 (() => {
   const DEFAULT_STYLE_FORMAT = Object.freeze({
@@ -70,27 +70,6 @@ import type { PlaygroundEventos } from './schemas/playground.schemas.js';
 
   const OBSERVED = ['layout', 'title', 'heading', 'lede', 'target'];
 
-  type SpecItem = {
-    control: string;
-    prop: string;
-    label: string;
-    group?: string;
-    disclosure?: boolean;
-    options?: unknown[];
-    default?: unknown;
-    value?: unknown;
-    min?: number;
-    max?: number;
-    step?: number;
-    placeholder?: string;
-  };
-
-  type CodeEl = HTMLElement & {
-    value: string;
-    formatConfig: unknown;
-    format(config?: unknown): string;
-  };
-
   class IswcPlayground extends IswcElement {
     static override tag = 'iswc-playground';
     declare static events: PlaygroundEventos;
@@ -121,8 +100,8 @@ import type { PlaygroundEventos } from './schemas/playground.schemas.js';
     override onConnected(): void {
       // `spec` asignado pre-upgrade tapa el setter (data-prop propia).
       if (Object.prototype.hasOwnProperty.call(this, 'spec')) {
-        const raw = (this as unknown as { spec: unknown }).spec;
-        delete (this as unknown as { spec?: unknown }).spec;
+        const raw: unknown = Reflect.get(this, 'spec');
+        Reflect.deleteProperty(this, 'spec');
         this.spec = Array.isArray(raw) ? raw as SpecItem[] : [];
       }
       this.#syncChrome();
@@ -331,13 +310,13 @@ import type { PlaygroundEventos } from './schemas/playground.schemas.js';
       }
 
       if (prop.startsWith('props:')) {
-        (host as unknown as { props: Record<string, unknown> }).props = { [prop.slice(6)]: valorDeProps(def, valor) };
+        Reflect.set(host, 'props', { [prop.slice(6)]: valorDeProps(def, valor) });
         return;
       }
 
       const key = prop.startsWith('prop:') ? prop.slice(5) : prop;
       try {
-        (host as unknown as Record<string, unknown>)[key] = valor as never;
+        Reflect.set(host, key, valor);
       } catch {
         // Fallback attr si la prop no es writable.
         if (typeof valor === 'boolean') host.toggleAttribute(key, valor);

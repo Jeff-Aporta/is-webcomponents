@@ -12,6 +12,7 @@
  * y solo se comprueba su resolución (el objetivo es el subpath, no el runtime en Node). Nada se publica: no hay
  * cuenta ni token y aquí no se corre `npm publish`.
  */
+import type { Pkg } from "./schemas/npm-pack.schemas.js";
 import assert from 'node:assert/strict';
 import { execSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -30,7 +31,6 @@ mkdirSync(join(RAIZ, '.tmp'), { recursive: true });
 const BASE = mkdtempSync(join(RAIZ, '.tmp', 'npm-test-'));
 const PRUEBA = BASE;
 
-type Pkg = { name: string; version: string; exports: Record<string, string>; sideEffects: string[]; files: string[] };
 const leerPkg = (): Pkg => JSON.parse(readFileSync(PKG, 'utf8'));
 
 /** Tags del catálogo: los del manifest con fuente propia en src/components (igual que `catalogoLoader`). */

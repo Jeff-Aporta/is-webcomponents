@@ -3,7 +3,7 @@
 // componente y navegacion por el nav. Port del esquema de PatyIA 00-sesion
 // sin login/ISS: aqui el "estado" es el tag del componente (?s={component}).
 import assert from 'node:assert/strict';
-import type { Page } from '@browserbasehq/stagehand';
+import type { PageE2E } from '../.audit/e2e/schemas/tipos.schemas.ts';
 import { arrancar, abrirGaleria, clicTagNav, esperarMs, esperarTexto, esperarContenido, arbolTexto, evidencia, problemasDeConsola, crearTestE2E } from '../.audit/e2e/harness.ts';
 import { faltanRequisitos } from '../.audit/e2e/env.ts';
 import type { CtxE2E } from '../.audit/e2e/schemas/tipos.schemas.ts';
@@ -25,7 +25,7 @@ after(async () => {
   if (ctx) await ctx.cerrar();
 });
 
-function pagina(): Page {
+function pagina(): PageE2E {
   assert.ok(ctx, 'contexto no disponible');
   return ctx.page;
 }

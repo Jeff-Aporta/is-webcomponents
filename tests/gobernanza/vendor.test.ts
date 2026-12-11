@@ -64,7 +64,7 @@ denoTest('vendor: V1-V2 trae con cabecera ISO, queda al día y gana siempre lo m
 denoTest('vendor: V3 la configuración se valida', () => {
   assertThrows(() => ZConfigVendor.parse({ repo: 'sin-barra', archivos: [{ desde: 'a', hacia: 'b' }] }));
   assertEquals(ZConfigVendor.parse({ repo: 'a/b' }).archivos, [], 'sin altas: solo barrido (vendor.json es bootstrap)');
-  assertThrows(() => ZConfigVendor.parse({ repo: 'a/b', pin: { sha: 'abc' } }), undefined, undefined, 'pin.sha debe ser sha40');
+  assertThrows(() => ZConfigVendor.parse({ repo: 'a/b', pin: { sha: 'abc' } }), 'pin.sha debe ser sha40');
   assertEquals(ZConfigVendor.parse({ repo: 'a/b', archivos: [{ desde: 'a', hacia: 'b' }], extra: 1 }).rama, 'main');
 });
 
@@ -375,7 +375,7 @@ function webFalsa(pin: string, archivos: Record<string, string>, fechaPin = '203
     const m = url.match(/cdn\.jsdelivr\.net\/gh\/[^@]+@([0-9a-f]+)\/(.+)$/);
     if (m) return Promise.resolve(new Response(m[1] === pin && m[2]! in archivos ? archivos[m[2]!] : 'no', { status: m[1] === pin && m[2]! in archivos ? 200 : 404 }));
     return json({}, 404);
-  }) as unknown as typeof fetch;
+  }) as typeof fetch;
   return { fetchFn, pedidas };
 }
 

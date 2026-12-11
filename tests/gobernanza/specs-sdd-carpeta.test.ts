@@ -20,6 +20,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
 import { destinosDe, enlazaA, enlaces, normaliza } from '../_shared/enlaces.ts';
+import type { Enlace } from '../_shared/schemas/compartido.schemas.js';
 
 const { test, lista } = coleccionPruebas({ categoria: 'how' });
 
@@ -29,7 +30,7 @@ test('gobernanza/specs-sdd-carpeta', async () => {
   const TESTS = join(root, 'tests');
 
 /** La linea del texto que contiene la posicion `pos`. */
-function lineaDe(texto, pos) {
+function lineaDe(texto: string, pos: number): string {
   const antes = texto.slice(0, pos);
   const i = antes.lastIndexOf('\n');
   const j = texto.indexOf('\n', pos);
@@ -58,8 +59,8 @@ function lineaDe(texto, pos) {
   ]);
   
   // Los guardianes viven en tests/<carpeta>/ (antes src/utils/health/<sub>/). Buscar por basename.
-  function locateTest(name) {
-    const buscar = (dir) => {
+  function locateTest(name: string): string | null {
+    const buscar = (dir: string): string | null => {
       for (const e of readdirSync(dir)) {
         const p = join(dir, e);
         if (statSync(p).isDirectory()) {
@@ -86,7 +87,7 @@ function lineaDe(texto, pos) {
   
   const ENLACE_RE = /\[[^\]]*\]\(([^)\s]+)\)/g;
   
-  function archivosMd(dir) {
+  function archivosMd(dir: string): string[] {
     const salida = [];
     for (const nombre of readdirSync(dir)) {
       const ruta = join(dir, nombre);
@@ -141,7 +142,7 @@ function lineaDe(texto, pos) {
   // El nombre (dentro de agents/specs/) del doc al que apunta un enlace del mapa. Admite el
   // enlace relativo (`[cdn.md](cdn.md)`) y el wikilink (`[[…/specs/cdn|cdn]]`, con o sin
   // el prefijo del proyecto delante).
-  function nombreEnSpecs(e) {
+  function nombreEnSpecs(e: Enlace): string | null {
     for (const destino of destinosDe(e)) {
       const rel = normaliza(destino, readmePath, root, e.forma);
       if (rel && rel.startsWith('agents/specs/')) {

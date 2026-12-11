@@ -31,6 +31,7 @@ import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/
 import { medirCarga } from '../../scripts/medir-carga.mjs';
 import { rafagas } from '../_shared/rafagas.ts';
 import { rafagasEncadenadas } from '../_shared/rafagas.ts';
+import type { ResumenGaleria } from './schemas/medir-carga.schemas.js';
 
 const { test, lista } = coleccionPruebas({ categoria: 'what' });
 
@@ -79,6 +80,14 @@ const MEDIDAS_RAFAGAS = 3;
 
 const hayDist = () => existsSync(join(DIST, 'deps.json')) && existsSync(join(DIST, 'core', 'loader.min.mjs'));
 const br = (ruta: string) => brotliCompressSync(readFileSync(ruta)).length;
+
+/** El resumen de la galeria en frio (`scripts/medir-carga.mjs` es JavaScript: su forma llega sin tipos). */
+function esResumenGaleria(v: unknown): v is ResumenGaleria {
+  if (typeof v !== 'object' || v === null) return false;
+  if (!('readys' in v) || !Array.isArray(v.readys)) return false;
+  if (!('n' in v) || typeof v.n !== 'number') return false;
+  return true;
+}
 
 /** Módulo de cada tag del índice (`<cat>/<tag>.min.mjs`). */
 function modulosDeTag(): string[] {
@@ -157,7 +166,8 @@ test('navegador/carga: lote shell (17 tags) en ≤ 2 ráfagas, sin duplicados, s
     assert.equal(v.caches, 0, 'caches.open en el arranque');
     assert.equal(v.github, 0, 'peticiones a api.github.com');
     assert.equal(v.errores, 0, `errores de consola: ${v.detalle.errores.join(' | ')}`);
-    mejor = Math.min(mejor, v.rafagasTrasLoad);
+    // `rafagasTrasLoad` es null cuando la pagina no llego a `load()`: se cuenta como 0 (como antes).
+    mejor = Math.min(mejor, v.rafagasTrasLoad ?? 0);
   }
   assert.ok(mejor <= MAX_RAFAGAS_LOTE, `lote shell: ${mejor} ráfagas (la mejor de ${MEDIDAS_RAFAGAS} medidas) > ${MAX_RAFAGAS_LOTE}`);
 });
@@ -171,9 +181,12 @@ test('navegador/carga: galería local data-ready ≤ 1 500 ms en frío', { timeo
   for (let tanda = 1; tanda <= TANDAS_RELOJ && minimo > MAX_GALERIA_MS; tanda++) {
     if (tanda > 1) await new Promise((ok) => setTimeout(ok, PAUSA_TANDA_MS));
     const r = await medirCarga({ servir: RAIZ, url: '/', ready: 'iswc-doc-demo[data-ready="1"]', corridas: CORRIDAS_RELOJ, espera: 500, soloLocal: true, resolver: [], latencia: 0, warm: false, throttle: false, seo: false, lote: null, kit: null, json: null });
-    const v = r.resumen.frio;
+    const resumen = r.resumen;
+    if (!('frio' in resumen)) throw new Error('medir-carga: el resumen no trae la etiqueta "frio"');
+    const v = resumen.frio;
+    if (!esResumenGaleria(v)) throw new Error('medir-carga: el resumen "frio" no tiene la forma esperada');
     assert.ok(!v.readys.includes(null), `la galería no llegó a data-ready="1" (corridas: ${v.readys.join('/')})`);
-    minimo = Math.min(...v.readys);
+    minimo = Math.min(...v.readys.filter((t): t is number => t !== null));
     console.log(`  galería local (tanda ${tanda}): data-ready ${minimo} ms en frío (mínimo de ${v.n}: ${v.readys.join('/')}; mediana ${v.ready}; tope ${MAX_GALERIA_MS}) · ${v.peticiones} peticiones · ${v.kbTransferidos} KB · ráfagas ${v.rafagas} · duplicadas ${v.duplicadas}`);
   }
   assert.ok(minimo <= MAX_GALERIA_MS, `galería local: data-ready ${minimo} ms (mínimo de ${CORRIDAS_RELOJ} en cada una de ${TANDAS_RELOJ} tandas) > ${MAX_GALERIA_MS}`);

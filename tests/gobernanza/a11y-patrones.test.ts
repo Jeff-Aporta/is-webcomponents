@@ -14,6 +14,7 @@
 //      roles sin nombre (`generic`, `none`, `presentation`, `paragraph`…) no llevan `aria-label`/`aria-labelledby`.
 // Trinquete por archivo con `a11y-patrones-pendientes.json` (como `reactivo-pendientes.json`): las faltas solo bajan; un
 // archivo fuera de la lista tiene 0. Al bajar, la prueba reescribe el JSON con lo medido.
+import type { Nodo } from "./schemas/a11y-patrones.schemas.js";
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
@@ -94,7 +95,6 @@ const PADRES: Record<string, string[]> = {
 };
 const VACIOS = new Set('area base br col embed hr img input link meta param source track wbr'.split(' '));
 
-type Nodo = { tag: string; attrs: Map<string, string>; padre: Nodo | null; hijos: Nodo[] };
 
 const rel = (abs: string) => relative(KIT, abs).split(sep).join('/');
 

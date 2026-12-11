@@ -23,8 +23,9 @@ import { spawn } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright';
+import { chromium, type Browser, type Request, type Response } from 'playwright';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
+import type { ServidorDev } from './schemas/entorno-navegador.schemas.js';
 
 const { test, lista, before, after } = coleccionPruebas({ categoria: 'what' });
 
@@ -38,13 +39,14 @@ const APP_PATH = `/${basename(REPO)}`;
 /** Puerto libre que asigna el SO (listen(0)). `serve.mjs` no acepta 0 (cae a
  *  8391), así que se reserva uno libre y se le pasa; si otro proceso lo gana
  *  entre medias, `startDevServer` reintenta con otro. */
-async function puertoLibre() {
+async function puertoLibre(): Promise<number> {
   const { default: net } = await import('node:net');
-  return new Promise((resolve, reject) => {
+  return new Promise<number>((resolve, reject) => {
     const srv = net.createServer();
     srv.once('error', reject);
     srv.listen(0, '127.0.0.1', () => {
-      const { port } = srv.address();
+      const addr = srv.address();
+      const port = addr && typeof addr !== 'string' ? addr.port : 0;
       srv.close(() => resolve(port));
     });
   });
@@ -53,7 +55,7 @@ async function puertoLibre() {
 /** Arranca `scripts/serve.mjs` (el dev server real) en un puerto libre.
  *  `env` extra (p. ej. SERVE_ROOT). Devuelve { proc, port } o lanza con la
  *  salida del servidor para diagnosticar. */
-async function startDevServer(env = {}) {
+async function startDevServer(env: Record<string, string> = {}): Promise<ServidorDev> {
   let salida = '';
   for (let intento = 0; intento < 4; intento++) {
     const port = await puertoLibre();
@@ -64,7 +66,7 @@ async function startDevServer(env = {}) {
     );
     const ready = await new Promise((resolve) => {
       const t = setTimeout(() => resolve(false), 30000);
-      const leer = (chunk) => {
+      const leer = (chunk: Buffer) => {
         const s = chunk.toString();
         salida += s;
         if (s.includes('ISWC en http://')) { clearTimeout(t); resolve(true); }
@@ -85,8 +87,9 @@ async function lanzar() {
   return chromium.launch({ headless: true, channel: 'msedge' });
 }
 
-let server;
-let browser;
+// El dev server y el navegador se montan en `before()`: la affirmation se hace aqui, en el origen (S-TS4).
+let server!: ServidorDev;
+let browser!: Browser;
 
 before(async () => {
   server = await startDevServer({ SERVE_ROOT });
@@ -102,28 +105,31 @@ after(async () => {
 test('smoke: la página home carga sin errores de red', async () => {
   const url = `http://127.0.0.1:${server.port}${APP_PATH}/index.html`;
   const page = await browser.newPage();
-  const failed = [];
-  const errors = [];
-  page.on('response', (resp) => {
+  const failed: { status: number; url: string; reason?: string }[] = [];
+  const errors: string[] = [];
+  page.on('response', (resp: Response) => {
     if (resp.status() >= 400) failed.push({ status: resp.status(), url: resp.url() });
   });
-  page.on('requestfailed', (req) => {
+  page.on('requestfailed', (req: Request) => {
     failed.push({ status: 0, url: req.url(), reason: req.failure()?.errorText });
   });
-  page.on('pageerror', (err) => errors.push(err.message));
+  page.on('pageerror', (err: Error) => errors.push(err.message));
 
   await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 20000 });
   // Espera el atributo data-ready que el `<iswc-doc-demo>` setea en su
   // `T()` (private method equivalente a `markReady`).
   await page.waitForSelector('iswc-doc-demo[data-ready="1"]', { timeout: 15000 });
 
-  const state = await page.evaluate(() => ({
-    iswcDocDemoDefined: Boolean(customElements.get('iswc-doc-demo')),
-    docReady: document.querySelector('iswc-doc-demo')?.dataset?.ready === '1',
-    hasShellBar: Boolean(document.querySelector('.shell-bar')),
-    hasNav: Boolean(document.querySelector('.shell-nav, [id="shellNav"]')),
-    hasLoader: Boolean(globalThis.iswcLoader),
-  }));
+  const state = await page.evaluate(() => {
+    const g = globalThis as Record<string, unknown>;
+    return {
+      iswcDocDemoDefined: Boolean(customElements.get('iswc-doc-demo')),
+      docReady: document.querySelector<HTMLElement>('iswc-doc-demo')?.dataset.ready === '1',
+      hasShellBar: Boolean(document.querySelector('.shell-bar')),
+      hasNav: Boolean(document.querySelector('.shell-nav, [id="shellNav"]')),
+      hasLoader: Boolean(g['iswcLoader']),
+    };
+  });
 
   await page.close();
 

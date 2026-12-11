@@ -90,12 +90,14 @@ test('soft-format: el highlighter vigila el DOM: nada se queda sin colorear', ()
 test('soft-format: las salidas vivas del docs son pre.code o iswc-code (paint → editor)', () => {
   // `forms/rte.json` y `forms/doc-editor.json` se fueron con su dominio a la LIB `iswc-ui`:
   // allí los vigila su guardián. En el núcleo queda la página de theming.
-  const casos = [
+  const casos: Array<[string, string, string]> = [
     ['src/pages/theming.json', 'cssOut', 'css'],
   ];
   for (const [archivo, id, lang] of casos) {
     const raw = readFileSync(join(root, archivo), 'utf8');
-    const def = JSON.parse(raw);
+    const def = JSON.parse(raw) as {
+      sections?: Array<{ blocks?: Array<{ html?: string | string[] }> }>;
+    };
     const html = (def.sections ?? []).flatMap((s) => s.blocks ?? [])
       // `html` puede venir como string o como array de líneas.
       .map((b) => (Array.isArray(b.html) ? b.html.join('\n') : b.html))

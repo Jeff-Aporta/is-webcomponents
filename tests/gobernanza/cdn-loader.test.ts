@@ -2,6 +2,7 @@
 /**
  * tests/cdn-loader.test.ts — contrato del iswcLoader.
  */
+import type { Nodo } from "./schemas/cdn-loader.schemas.js";
 import { readFileSync, existsSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
@@ -190,7 +191,6 @@ test('F4 inferencia por extensión: .js → <script> clásico, .mjs → import()
   g.__IS_LOADER_CATALOG__ ??= { tags: {}, categories: {}, aliases: {} };
   g.__IS_ASSET_HASHES__ ??= {};
   g.__IS_BUILD_SHA__ ??= 'test';
-  type Nodo = { tagName: string; src?: string; type?: string; dataset: Record<string, string>; onload?: () => void; setAttribute: (k: string, v: string) => void; remove: () => void };
   const creados: Nodo[] = [];
   const crear = (tag: string): Nodo => ({ tagName: tag.toUpperCase(), dataset: {}, setAttribute() {}, remove() {} });
   g.document = {

@@ -11,7 +11,22 @@ export const SeveridadSchema = z.union([z.literal('fatal'), z.literal('error'), 
 export type Severidad = z.infer<typeof SeveridadSchema>;
 
 
-export const CategoriaHallazgoSchema = z.union([z.unknown() /* TODO: cannot convert */, z.unknown() /* TODO: cannot convert */, z.unknown() /* TODO: cannot convert */, z.unknown() /* TODO: cannot convert */, z.unknown() /* TODO: cannot convert */, z.unknown() /* TODO: cannot convert */, z.unknown() /* TODO: cannot convert */, z.unknown() /* TODO: cannot convert */, z.unknown() /* TODO: cannot convert */, z.unknown() /* TODO: cannot convert */, z.unknown() /* TODO: cannot convert */, z.literal('visual')]);
+/**
+ * Categorias de hallazgo del motor: el vocabulario cerrado que usan los
+ * validadores (`json-schema`, `json-contenido`, `json-complejidad`,
+ * `consistencia`, `runtime`) mas las del runner de Stagehand
+ * (`demo-html`, `playground`, `visual`).
+ */
+export const CategoriaHallazgoSchema = z.union([
+  z.literal('json-schema'),
+  z.literal('json-contenido'),
+  z.literal('json-complejidad'),
+  z.literal('consistencia'),
+  z.literal('runtime'),
+  z.literal('demo-html'),
+  z.literal('playground'),
+  z.literal('visual'),
+]);
 export type CategoriaHallazgo = z.infer<typeof CategoriaHallazgoSchema>;
 
 

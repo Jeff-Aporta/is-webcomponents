@@ -50,6 +50,7 @@
  * Eventos
  *   iswc-slots-pg-restart — al pulsar Restart. detail: { tag, slots }.
  */
+import type { SlotInfo } from "./schemas/slots-pg.schemas.js";
 import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
 import css from 'iswc:css';
 import type { SlotsPgDefaultTab, SlotsPgEventos, SlotsPgTab } from './schemas/slots-pg.schemas.js';
@@ -126,12 +127,6 @@ import type { SlotsPgDefaultTab, SlotsPgEventos, SlotsPgTab } from './schemas/sl
     </div>
   `;
 
-  type SlotInfo = {
-    /** Slot name ('' = default). */
-    name: string;
-    /** Initial HTML for the slot, captured at connect time. */
-    initialHtml: string;
-  };
 
   const OBSERVED = ['tag', 'title', 'default-tab'];
 
@@ -169,7 +164,7 @@ import type { SlotsPgDefaultTab, SlotsPgEventos, SlotsPgTab } from './schemas/sl
       const shadow = this.shadowRoot!;
       shadow.appendChild(TEMPLATE.content.cloneNode(true));
 
-      const root = shadow as unknown as Document | ShadowRoot;
+      const root: ParentNode = shadow;
       this.#titleEl = root.querySelector<HTMLElement>('.title')!;
       this.#ledeEl = root.querySelector<HTMLElement>('.lede')!;
       this.#tabSimple = root.querySelector<HTMLButtonElement>('.tab--simple')!;
@@ -289,8 +284,7 @@ import type { SlotsPgDefaultTab, SlotsPgEventos, SlotsPgTab } from './schemas/sl
         return;
       }
       // Intentar leer la plantilla estática del molde (`static template`; `__TEMPLATE` en código externo viejo).
-      const estaticos = ctor as unknown as { template?: HTMLTemplateElement | null; __TEMPLATE?: HTMLTemplateElement };
-      const tpl = estaticos.template ?? estaticos.__TEMPLATE;
+      const tpl: HTMLTemplateElement | null | undefined = Reflect.get(ctor, 'template') ?? Reflect.get(ctor, '__TEMPLATE');
       if (tpl && tpl.innerHTML) {
         this.#initialShadowTemplate = tpl.innerHTML.trim();
         this.#renderPanels();

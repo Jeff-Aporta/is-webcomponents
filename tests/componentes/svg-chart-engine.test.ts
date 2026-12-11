@@ -24,11 +24,14 @@ test('componentes/svg-chart-engine', async () => {
   const line = pathLine([{ x: 0, y: 0 }, { x: 10, y: 10 }], { curve: 'linear' });
   assert.strictEqual(line, 'M0,0 L10,10');
 
-  const area = pathArea([{ x: 0, y: 0 }, { x: 10, y: 10 }], 20, { curve: 'linear' });
+  // El motor declara `baselineY` y las coordenadas del arco como `string`
+  // (las convierte con `Number()` por dentro): se le pasan como texto, que es
+  // lo que acaba en la ruta SVG.
+  const area = pathArea([{ x: 0, y: 0 }, { x: 10, y: 10 }], '20', { curve: 'linear' });
   assert.ok(area.endsWith('Z'));
   assert.ok(area.includes('L10,20'));
 
-  const arcFull = pathArc(50, 50, 40, 0, 0, Math.PI * 2 - 0.001);
+  const arcFull = pathArc('50', '50', '40', 0, 0, Math.PI * 2 - 0.001);
   assert.ok(arcFull.startsWith('M'));
 
   const rect = roundedBarRect(0, 0, 20, 40, 4, 'top');

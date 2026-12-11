@@ -22,6 +22,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
+import type { ItemManifest } from './schemas/cdn-snippet-match.schemas.js';
 
 const { test, lista } = coleccionPruebas({ categoria: 'how' });
 
@@ -42,7 +43,7 @@ test('gobernanza/cdn-snippet-match', async () => {
     }
   }
   
-  const matchByBasename = (components, file) =>
+  const matchByBasename = (components: ItemManifest[], file: string): ItemManifest[] =>
     components.filter((c) => (c.page || '').split('/').pop() === file);
   
   const failures = [];

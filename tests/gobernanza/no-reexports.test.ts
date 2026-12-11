@@ -11,6 +11,7 @@
 //      resuelve sin barriles). Fuera: `agents/skills/` (las plantillas resuelven dentro de la app creada).
 // Excepciones (copia ÚNICA de Zod, no barriles): `vendor-distributions/shared/lib/zod.ts` publica `dist/cdn/lib/zod.min.mjs`,
 // la que importan todos los bundles de componentes (scripts/build.mjs); y `base/zod.ts` de la plantilla de apps.
+import type { Hallazgo } from "./schemas/no-reexports.schemas.js";
 import { assert, assertEquals } from 'jsr:@std/assert@1';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
@@ -74,7 +75,6 @@ function importados(codigo: string): Set<string> {
   return out;
 }
 
-type Hallazgo = { regla: 'X1' | 'X2' | 'X3'; linea: number; texto: string };
 
 /** Re-exports, barriles y alias de un fuente (sin comentarios ni strings). */
 function hallazgos(fuente: string): Hallazgo[] {

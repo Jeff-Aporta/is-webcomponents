@@ -334,7 +334,7 @@ test('reporter: aJson produce esquema iswc-audit/v1', () => {
       rutaJson: 'test.json',
       rutaModulo: 'test.ts',
       hallazgos: [{
-        categoria: 'json-schema', severidad: 'warn', tag: 'iswc-test',
+        categoria: 'json-schema' as const, severidad: 'warn' as const, tag: 'iswc-test',
         mensaje: 'Test warning',
       }],
       estado: 'warning' as const,
@@ -359,7 +359,7 @@ test('reporter: aMarkdown incluye secciones esperadas', () => {
       {
         tag: 'iswc-a', titulo: 'A', categoria: 'test', rutaJson: 'a.json',
         hallazgos: [{
-          categoria: 'consistencia', severidad: 'error', tag: 'iswc-a',
+          categoria: 'consistencia' as const, severidad: 'error' as const, tag: 'iswc-a',
           mensaje: 'Error A',
         }],
         estado: 'fail' as const,

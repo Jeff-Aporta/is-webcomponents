@@ -10,6 +10,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
+import type { PreviewDoc, SeccionPreview } from './schemas/helpers-intersection-observer.schemas.js';
 
 const { test, lista } = coleccionPruebas({ categoria: 'what' });
 
@@ -30,7 +31,7 @@ test('iswc-intersection-observer:  2. CSS hermano existe', () => {
 });
 
 test('iswc-intersection-observer:  3. JSON existe y respeta iswc-preview/v1', () => {
-  const json = JSON.parse(readFileSync(JSON_PATH, 'utf8'));
+  const json: PreviewDoc = JSON.parse(readFileSync(JSON_PATH, 'utf8'));
   assert.equal(json.tag, TAG);
   assert.equal(json.$schema, 'iswc-preview/v1');
 });
@@ -83,7 +84,8 @@ test('iswc-intersection-observer:  CSS tiene regla para display:contents o simil
 
 test('iswc-intersection-observer:  el JSON declara atributos en el panel reference', () => {
   const json = JSON.parse(readFileSync(JSON_PATH, 'utf8'));
-  const tieneRef = (json.sections || []).some((s: any) =>
+  const secciones: SeccionPreview[] = json.sections || [];
+  const tieneRef = secciones.some((s: SeccionPreview) =>
     /reference|referencia|api|atributos|attr/i.test((s.title || '') + ' ' + (s.id || ''))
   );
   assert.ok(tieneRef, 'debe tener una sección con tabla de atributos');

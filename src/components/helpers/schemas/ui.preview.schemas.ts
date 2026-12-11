@@ -9,6 +9,14 @@
  * API que `helpers/ui.ts` expone en globalThis (`IswcUi` / `Ui`): la
  * plantilla `html`, el escapador `esc`, `define` y `css`.
  */
+declare global {
+  interface Window {
+    IswcUi?: IswcUiApi;
+    Ui?: IswcUiApi;
+  }
+}
+
+/** La API que `helpers/ui.ts` expone en globalThis. */
 export type IswcUiApi = {
   html: (strings: TemplateStringsArray, ...values: unknown[]) => DocumentFragment;
   esc: (s: unknown) => string;

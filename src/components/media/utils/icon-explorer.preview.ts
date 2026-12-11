@@ -2,6 +2,27 @@
 import { iconApiUrl, listIconFamilies, listIconNames, prefetchIcons, resolveIconRaw, searchIconNames } from '@jeff-aporta/iswc-base/core/icon-loader.js';
 import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.js';
 import type { IconFamily } from '@jeff-aporta/iswc-base/core/schemas/icon-loader.schemas.js';
+import type {
+  CollectionMeta,
+  FamilyItem,
+  FilterValues,
+  IconListItem,
+  IconState,
+  IconsJson,
+  IswcButton,
+  IswcCheckbox,
+  IswcCode,
+  IswcColorPicker,
+  IswcCopyButton,
+  IswcDrawer,
+  IswcInput,
+  IswcInputDetail,
+  IswcSelect,
+  IswcSlider,
+  IswcToast,
+  OutDims,
+  SvgParsed,
+} from './schemas/icon-explorer.preview.schemas.js';
 
 /**
  * Behavior migrado desde HTML inline de icon-explorer.
@@ -32,105 +53,6 @@ export async function mount(ctx: import('@jeff-aporta/iswc-base/previews/_kit/sc
     return el;
   };
 
-  /** `<iswc-input>`: input de texto/número/search. */
-  interface IswcInput extends HTMLElement {
-    value: string;
-    error: boolean;
-  }
-
-  /** `<iswc-color-picker>`: igual que IswcInput pero emite `iswc-input` con `detail.value`. */
-  interface IswcColorPicker extends HTMLElement {
-    value: string;
-  }
-
-  /** `<iswc-select>`: value como string. */
-  interface IswcSelect extends HTMLElement {
-    value: string;
-  }
-
-  /** `<iswc-checkbox>`: checked como boolean. */
-  interface IswcCheckbox extends HTMLElement {
-    checked: boolean;
-  }
-
-  /** `<iswc-slider>`: value como string. */
-  interface IswcSlider extends HTMLElement {
-    value: string;
-  }
-
-  /** `<iswc-drawer>`: open como boolean. */
-  interface IswcDrawer extends HTMLElement {
-    open: boolean;
-  }
-
-  /** `<iswc-button>` / `<iswc-copy-button>`: disabled / value. */
-  interface IswcButton extends HTMLElement {
-    disabled: boolean;
-  }
-  interface IswcCopyButton extends HTMLElement {
-    value: string;
-  }
-
-  /** `<iswc-code>`: contenedor de código que admite `textContent` y opcionalmente `value`. */
-  interface IswcCode extends HTMLElement {
-    value?: string;
-  }
-
-  /** `<iswc-toast>` raíz (toaster): expone `create(message, opts)`. */
-  interface IswcToast extends HTMLElement {
-    create(message: string, opts?: { variant?: string }): void;
-  }
-
-  /** Detail de los eventos `iswc-input` / `iswc-change` que disparan los `<is-*>` con `value`. */
-  interface IswcInputDetail {
-    value: string;
-  }
-
-  /* ── Datos de la API de Iconify (vía core/icon-loader): familias, nombres y SVGs ── */
-
-  /** Metadatos de una familia (`/collections`): nombre, categoría, autor, licencia, grid y paleta. */
-  type CollectionMeta = Partial<IconFamily>;
-
-  type FamilyItem = IconFamily;
-
-  interface IconsJson {
-    icons: string[];
-  }
-
-  interface SvgParsed {
-    body: string;
-    left: number;
-    top: number;
-    w: number;
-    h: number;
-  }
-
-  interface IconListItem {
-    prefix: string;
-    name: string;
-  }
-
-  interface IconState {
-    prefix: string | null;
-    name: string | null;
-    list: IconListItem[];
-    pos: number;
-    svg: SvgParsed | null;
-  }
-
-  interface FilterValues {
-    q: string;
-    category: string;
-    author: string;
-    grid: string;
-    palette: string;
-    license: string;
-  }
-
-  interface OutDims {
-    w: string;
-    h: string;
-  }
 
   /* ── Helpers DOM (tipados) ─────────────────────────────────────────── */
 

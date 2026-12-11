@@ -207,7 +207,7 @@ class IswcExamplesCarousel extends IswcElement {
     const set = new Set<string>();
     const field = this.categoryField;
     for (const ex of this.#examples) {
-      const raw = (ex as unknown as Record<string, unknown>)[field];
+      const raw: unknown = Reflect.get(ex, field);
       if (typeof raw === 'string' && raw.trim()) set.add(raw.trim());
     }
     return [...set];
@@ -348,7 +348,7 @@ class IswcExamplesCarousel extends IswcElement {
       group.append(p);
     }
     // Forzar el panel "Todos" como activo.
-    (group as unknown as { active?: string }).active = '__all__';
+    Reflect.set(group, 'active', '__all__');
   }
 
   /**
@@ -441,7 +441,7 @@ class IswcExamplesCarousel extends IswcElement {
     }
     const prop = name.replace(/^prop:/, '');
     try {
-      (host as unknown as Record<string, unknown>)[prop] = value as never;
+      Reflect.set(host, prop, value);
     } catch {
       // Fallback a atributo.
       if (typeof value === 'boolean') {

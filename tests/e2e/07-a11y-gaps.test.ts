@@ -16,10 +16,11 @@
 // Estos tests son el "contrato a11y" del proyecto: si se rompe uno, hay regresión.
 // Hasta que se arreglen, son la documentación viva del trabajo pendiente.
 import assert from 'node:assert/strict';
-import type { Page } from '@browserbasehq/stagehand';
+import type { PageE2E } from '../.audit/e2e/schemas/tipos.schemas.ts';
 import { arrancar, abrirGaleria, esperarMs, evidencia, crearTestE2E } from '../.audit/e2e/harness.ts';
 import { faltanRequisitos } from '../.audit/e2e/env.ts';
 import type { CtxE2E } from '../.audit/e2e/schemas/tipos.schemas.ts';
+import type { VentanaE2E } from './schemas/e2e.schemas.ts';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
 
 const { test, lista, before, after } = coleccionPruebas({ categoria: 'what' });
@@ -38,7 +39,7 @@ after(async () => {
   if (ctx) await ctx.cerrar();
 });
 
-function pagina(): Page {
+function pagina(): PageE2E {
   assert.ok(ctx, 'contexto no disponible');
   return ctx.page;
 }
@@ -82,8 +83,12 @@ testE2E(
     const r = await page.evaluate(() => {
       const groups = [...document.querySelectorAll<HTMLElement>('#previewHost iswc-tab-group')];
       const issues: string[] = [];
+      // El contador vive fuera del bucle: `tabs` se declara dentro, asi que
+      // `tabs.length` fuera de el no existia (y el total nunca se reportaba).
+      let totalTabs = 0;
       for (const g of groups) {
         const tabs = [...g.querySelectorAll<HTMLElement>('iswc-tab')];
+        totalTabs += tabs.length;
         for (const t of tabs) {
           const panelName = t.getAttribute('panel');
           if (!panelName) continue;
@@ -93,7 +98,7 @@ testE2E(
           }
         }
       }
-      return { totalTabs: tabs.length, issues };
+      return { totalTabs, issues };
     });
     assert.deepEqual(r.issues, [], `gap a11y: ${r.issues.join('; ')}`);
   },
@@ -109,8 +114,12 @@ testE2E(
     const r = await page.evaluate(() => {
       const groups = [...document.querySelectorAll<HTMLElement>('#previewHost iswc-tab-group')];
       const issues: string[] = [];
+      // El contador vive fuera del bucle: `panels` se declara dentro, asi que
+      // `panels.length` fuera de el no existia (y el total nunca se reportaba).
+      let totalPanels = 0;
       for (const g of groups) {
         const panels = [...g.querySelectorAll<HTMLElement>('iswc-tab-panel')];
+        totalPanels += panels.length;
         for (const p of panels) {
           const al = p.getAttribute('aria-labelledby');
           if (!al) {
@@ -118,7 +127,7 @@ testE2E(
           }
         }
       }
-      return { totalPanels: panels.length, issues };
+      return { totalPanels, issues };
     });
     assert.deepEqual(r.issues, [], `gap a11y: ${r.issues.join('; ')}`);
   },
@@ -192,7 +201,7 @@ testE2E(
       host.querySelectorAll('iswc-toast-item, iswc-toast').forEach((el) => el.remove());
       // Llamar al método estático del toast para crear uno.
       // `IswcToast.error()` y `IswcToast.success()` están documentados.
-      const Toast = (window as unknown as { IswcToast?: { error: (msg: string) => unknown } }).IswcToast;
+      const Toast = (window as VentanaE2E).IswcToast;
       if (Toast?.error) {
         Toast.error('Test danger message');
         return { method: 'Toast.error' };

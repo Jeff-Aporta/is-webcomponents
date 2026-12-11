@@ -8,6 +8,8 @@
 // La caché del cliente se esquiva siempre (`cache: 'no-store'`): se mide la red, no el disco.
 
 /** @typedef {{ id: string, nombre: string, url: (set: string, n: string) => string, lote?: (set: string, ns: string[]) => string, loteTam?: number }} Origen */
+/** @typedef {{ total: number, ok: number, err: number, estados: Record<string, number>, p50: number, p95: number, bytes: number, peticiones: number }} Tiempos */
+/** @typedef {{ lote: number, origen: string, nombre: string, fria: Tiempos, tibia: Tiempos }} Fila */
 
 /** @param {{ owner: string, repo: string, sha: string, pages: string }} o @returns {Origen[]} */
 export function origenes({ owner, repo, sha, pages }) {
@@ -81,7 +83,7 @@ export async function pasada(origen, set, nombres, { concurrencia = 6, nonce = '
 /**
  * Benchmark completo: por cada tamaño de lote y origen, pasada fría y tibia.
  * Cada tamaño usa nombres DISTINTOS (no se reaprovecha el borde caliente de otro tamaño).
- * @param {{ origenes: Origen[], set: string, nombres: string[], lotes: number[], concurrencia?: number, alAvanzar?: (fila: object) => void }} o
+ * @param {{ origenes: Origen[], set: string, nombres: string[], lotes: number[], concurrencia?: number, alAvanzar?: (fila: Fila) => void }} o
  */
 export async function correr({ origenes, set, nombres, lotes, concurrencia = 6, alAvanzar = () => {} }) {
   const filas = [];

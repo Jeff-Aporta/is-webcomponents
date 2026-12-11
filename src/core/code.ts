@@ -3,6 +3,7 @@
  * code-text.js — utilidades de texto para código (sin CodeMirror ni editors).
  * Extraído para evitar ciclos highlight-code ↔ code ↔ code-format.
  */
+import type { Block } from "./schemas/code.schemas.js";
 import type { DiffLineKind, StatLineParts, FormatDiffCfg, CodeLangDef, LanguageSummary, CodeEditor } from './schemas/code.schemas.js';
 import { pedirTag } from './pedir-tag.js';
 
@@ -254,7 +255,6 @@ export function parseStatLine(line: string | null | undefined): StatLineParts | 
 export function formatDiff(text: string | null | undefined, cfg: FormatDiffCfg = {}): string {
   const eol = cfg.eol === 'crlf' ? '\r\n' : '\n';
   const lines = String(text ?? '').split(/\r?\n/);
-  type Block = { i: number; parts: StatLineParts };
   let bloque: Block[] = [];
   const out = lines.slice();
 
@@ -524,7 +524,7 @@ const paintOne = async (el: HTMLElement): Promise<void> => {
 
   if (el.localName !== 'pre' && !el.classList.contains('code')) return;
 
-  const ed = document.createElement('iswc-code') as unknown as CodeEditor;
+  const ed = document.createElement('iswc-code') as CodeEditor;
   ed.className = `${el.className} iswc-code-view`.replace(/\s+/g, ' ').trim();
   ed.setAttribute('readonly', '');
   // Opt-out: `data-no-compact` permite al consumidor mantener el scroll vertical

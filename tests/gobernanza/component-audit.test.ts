@@ -33,7 +33,7 @@ test('gobernanza/component-audit', async () => {
       encoding: 'utf8',
     });
   } catch (e) {
-    console.error('audit-components.ts no pudo ejecutarse:', e.message);
+    console.error('audit-components.ts no pudo ejecutarse:', e instanceof Error ? e.message : String(e));
     const salida = 1;
     if (salida) throw new Error(`salida ${salida}`);
     return;

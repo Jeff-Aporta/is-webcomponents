@@ -25,7 +25,7 @@ import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 /** `{string=}` y `{string|null}` son JSDoc; en TS se escriben distinto. */
-function aTipoTs(jsdoc) {
+function aTipoTs(jsdoc: string): { tipo: string; opcional: boolean } {
   let t = jsdoc.trim();
   let opcional = false;
   if (t.endsWith('=')) { opcional = true; t = t.slice(0, -1); }
@@ -35,7 +35,7 @@ function aTipoTs(jsdoc) {
 }
 
 /** Lee los `@param` del bloque JSDoc inmediatamente anterior a `indice`. */
-function paramsDelBloque(texto, indice) {
+function paramsDelBloque(texto: string, indice: number): Map<string, { tipo: string; opcional: boolean }> | null {
   const antes = texto.slice(0, indice);
   const fin = antes.lastIndexOf('*/');
   if (fin < 0) return null;
@@ -50,7 +50,7 @@ function paramsDelBloque(texto, indice) {
   return params.size ? params : null;
 }
 
-function anotar(texto) {
+function anotar(texto: string): string {
   // `function nombre(a, b)` y `nombre(a, b) {` de método/clase.
   const RE_FN = /(^|\n)(\s*)(?:export\s+)?(?:async\s+)?function\s+([\w$]+)\s*\(([^)]*)\)/g;
   let salida = texto;
@@ -60,7 +60,7 @@ function anotar(texto) {
     if (!args.trim() || args.includes(':')) continue;
     const params = paramsDelBloque(texto, m.index);
     if (!params) continue;
-    const nuevos = args.split(',').map((crudo) => {
+    const nuevos = args.split(',').map((crudo: string): string => {
       const nombre = crudo.trim().replace(/\s*=.*$/, '').replace(/^\.\.\./, '');
       const info = params.get(nombre);
       if (!info) return crudo;
@@ -78,8 +78,8 @@ function anotar(texto) {
   return salida;
 }
 
-function ficheros(dir) {
-  const out = [];
+function ficheros(dir: string): string[] {
+  const out: string[] = [];
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     const p = join(dir, e.name);
     if (e.isDirectory()) out.push(...ficheros(p));

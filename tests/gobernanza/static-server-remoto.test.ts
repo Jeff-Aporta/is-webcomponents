@@ -9,6 +9,7 @@
 //   R5 fallos pasajeros del remoto (500) se reintentan; R6 rutas que escapan de la raíz → 404.
 //   R7 ref inmutable (SHA) → lo traído queda en disco y sirve con el remoto caído; ref de rama → no queda.
 //   R8 `baseRemota`: un SHA de 40 hex fija esa ref; cualquier otra cosa cae a `main`.
+import type { Remoto, Caso } from "./schemas/static-server-remoto.schemas.js";
 import { assert, assertEquals } from 'jsr:@std/assert@1';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -25,7 +26,6 @@ const denoTest = denoTestCon(test);
 const SHA = 'c'.repeat(40);
 const SIN_SANITIZAR = { sanitizeResources: false, sanitizeOps: false };
 
-type Remoto = { base: (ref: string) => string; pedidos: string[]; cerrar: () => Promise<void> };
 
 /** "raw" falso: `respuestas[ruta]` es la lista de estados a devolver en orden (el último se repite); sin entrada → 404. */
 function remoto(respuestas: Record<string, number[]>, cuerpo = 'export const desdeRemoto = 1;'): Remoto {
@@ -51,7 +51,6 @@ function raiz(): string {
   return r;
 }
 
-type Caso = { id: string; pedir: string; respuestas: Record<string, number[]>; estado: number; tipo: string | null; texto: string | null; pedidos: number };
 
 const CASOS: Caso[] = [
   { id: 'R1 en disco', pedir: 'dist/cdn/local.min.js', respuestas: {}, estado: 200, tipo: 'text/javascript', texto: 'local = 1', pedidos: 0 },

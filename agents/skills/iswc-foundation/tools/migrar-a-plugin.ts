@@ -29,6 +29,7 @@
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
+import type { InformeMigracion } from './schemas/migrar-a-plugin.schemas.js';
 
 function parseArgs(argv: string[]): Record<string, string | true> {
   const out: Record<string, string | true> = {};
@@ -79,7 +80,7 @@ const PREFIJO = prefijoDelPlugin();
 /** Nombre estable del plugin (`plugin.app`): el de la carpeta, en minúsculas y guiones. */
 const APP = basename(PLUGIN).toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
 
-const informe: Record<string, unknown> = {
+const informe: InformeMigracion = {
   ok: true,
   simulado: SIMULAR,
   base: BASE,
@@ -92,13 +93,13 @@ const informe: Record<string, unknown> = {
   ficherosCopiados: 0,
   ficherosEliminados: 0,
   importsReescritos: 0,
-  depsAnadidos: 0 as number,
-  subcomponentes: [] as unknown[],
-  avisos: [] as string[],
-  errores: [] as string[],
+  depsAnadidos: 0,
+  subcomponentes: [],
+  avisos: [],
+  errores: [],
 };
-const avisos = informe.avisos as string[];
-const errores = informe.errores as string[];
+const avisos = informe.avisos;
+const errores = informe.errores;
 
 /** Ficheros de un dominio, con su ruta relativa (sin `src/components/<dominio>/`). */
 function listarDominio(origen: string): string[] {
@@ -210,7 +211,7 @@ for (const dominio of DOMINIOS) {
     }
     copiados.push(rel);
     if (compartido(dominio, rel)) compartidos.push(rel);
-    (informe.ficherosCopiados as number)++;
+    (informe.ficherosCopiados)++;
   }
   // Los tags del dominio (de sus fichas iswc-preview/v1, leídos del ORIGEN: en simulación no hay copia).
   // Un tag solo es COMPONENTE si tiene su propio `.ts` (los sub-tags, como `iswc-map-marker`, viven en el
@@ -245,9 +246,9 @@ for (const dominio of DOMINIOS) {
   copiadosPorDominio.set(dominio, copiados);
   compartidosPorDominio.set(dominio, compartidos);
   if (subcomponentes.length) {
-    (informe.subcomponentes as unknown[]).push(...subcomponentes.map((s) => ({ dominio, ...s })));
+    informe.subcomponentes.push(...subcomponentes.map((s) => ({ dominio, ...s })));
   }
-  (informe.dominios as unknown[]).push({ dominio, origen: relative(BASE, origen), destino: relative(PLUGIN, destino), ficheros: copiados.length, excluidos, compartidos, tags });
+  informe.dominios.push({ dominio, origen: relative(BASE, origen), destino: relative(PLUGIN, destino), ficheros: copiados.length, excluidos, compartidos, tags });
 }
 
 // ── (c) Reescritura de imports DENTRO del plugin ────────────────────────────
@@ -289,7 +290,7 @@ for (const [dominio, tags] of tagsPorDominio) {
     });
     if (texto !== original) {
       if (!SIMULAR) writeFileSync(ruta, texto);
-      (informe.importsReescritos as number)++;
+      (informe.importsReescritos)++;
     }
   }
   void tags;
@@ -310,7 +311,7 @@ for (const [dominio, copiados] of copiadosPorDominio) {
     });
     if (texto === original) continue;
     if (!SIMULAR) writeFileSync(ruta, texto);
-    (informe.importsReescritos as number)++;
+    (informe.importsReescritos)++;
   }
 }
 
@@ -336,7 +337,7 @@ for (const dominio of DOMINIOS) {
   if (!existsSync(origen)) continue;
   const aBorrar = listarDominio(origen).filter((rel) => !excluido(dominio, rel) && !compartido(dominio, rel));
   if (SIMULAR) {
-    (informe.ficherosEliminados as number)++;
+    (informe.ficherosEliminados)++;
     continue;
   }
   if (aBorrar.length) {
@@ -357,7 +358,7 @@ for (const dominio of DOMINIOS) {
       } catch { /* la carpeta no está vacía (queda algo excluido o compartido) */ }
     }
   }
-  (informe.ficherosEliminados as number)++;
+  (informe.ficherosEliminados)++;
 }
 
 // ── (c) En la BASE: los imports hacia los dominios movidos pasan a CARGA POR EL LOADER ──
@@ -390,12 +391,12 @@ for (const cat of readdirSync(join(BASE, 'src', 'components'), { withFileTypes: 
       const nuevo = etiquetaDe(texto, etiqueta, [...usados]);
       if (nuevo && nuevo !== texto) {
         texto = nuevo;
-        (informe.depsAnadidos as number)++;
+        (informe.depsAnadidos)++;
       }
     }
     if (texto !== original) {
       if (!SIMULAR) writeFileSync(ruta, texto);
-      (informe.importsReescritos as number)++;
+      (informe.importsReescritos)++;
     }
   }
 }
@@ -438,7 +439,7 @@ if (tagsPorDominio.size && SHA_PLUGIN) {
       const nuevo = insertarLinea(textoDen, /("imports"\s*:\s*\{)/, `"${ALIAS}": "${url}",`);
       if (nuevo) {
         if (!SIMULAR) writeFileSync(rutaDen, nuevo);
-        (informe.importsReescritos as number)++;
+        (informe.importsReescritos)++;
       } else avisos.push('deno.json de la base: no se encontró el bloque "imports" (revisa el alias a mano)');
     }
   }
@@ -446,7 +447,7 @@ if (tagsPorDominio.size && SHA_PLUGIN) {
 
 // ── (d)+(e) El plugin: APP_TAGS, RUTAS y el manifiesto de la demo ───────────
 const todosTags = [...tagsPorDominio.values()].flat();
-(informe.tags as string[]).push(...todosTags);
+informe.tags.push(...todosTags);
 if (tagsPorDominio.size) {
   // kit-tags.ts del plugin: APP_TAGS + RUTAS (se regeneran, es idempotente).
   const rutaTags = join(PLUGIN, 'src', 'js', 'kit-tags.ts');
@@ -482,7 +483,7 @@ if (tagsPorDominio.size) {
     mkdirSync(dirname(rutaManifest), { recursive: true });
     writeFileSync(rutaManifest, `${JSON.stringify(entradas, null, 2)}\n`);
   }
-  (informe.componentes as unknown[]).push(...entradas.map((e) => ({ tag: e.tag, file: e.file })));
+  informe.componentes.push(...entradas.map((e) => ({ tag: e.tag, file: e.file })));
 }
 
 // ── (f) Registro del plugin en la base + marca «Plugin» en src/manifest.ts ───

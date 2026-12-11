@@ -258,6 +258,27 @@ export type ElementoMostrable = HTMLElement & {
 };
 
 /**
+ * Vista de un overlay (`<iswc-dialog>`, `<iswc-drawer>`) cuya API de mostrar y
+ * ocultar ya esta comprobada: `show()` y `hide()` son obligatorios.
+ *
+ * Es el tipo que se usa al estrechar un `document.getElementById(...)`: el
+ * elemento real es un `HTMLElement`, y el cast a este tipo es unestrecho
+ * legitimo (el tipo destino es un subtipo del de origen), sin doblecast.
+ */
+export type OverlayMostrable = HTMLElement & {
+  show: () => void;
+  hide: () => void;
+};
+
+/**
+ * `getComputedStyle` con el prefijo de WebKit: algunos navegadores exponen
+ * `webkitBackdropFilter` y la lib de DOM todavia no lo declara.
+ */
+export type EstiloComputado = CSSStyleDeclaration & {
+  webkitBackdropFilter?: string;
+};
+
+/**
  * Modulo `IswcUi` que la galeria expone en `window` (para sus dialogos).
  */
 export type Mod = {
@@ -267,10 +288,16 @@ export type Mod = {
   };
 };
 
+/** La API estatica de toasts que la galeria expone en `window.IswcToast`. */
+export type ToastGlobal = {
+  error: (mensaje: string) => unknown;
+  success: (mensaje: string) => unknown;
+};
+
 /** Ventana del navegador con las bolsas que cruzan los `evaluate`. */
 export type VentanaE2E = Window & {
   __DSH_BASE__?: string;
   __rechazos?: unknown[];
-  IswcToast?: { error?: (mensaje: string) => unknown };
+  IswcToast?: ToastGlobal;
   IswcUi?: Mod["IswcUi"];
 };

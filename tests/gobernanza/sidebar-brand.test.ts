@@ -24,7 +24,7 @@ const cssDe = async () => compilado ??= (await import('sass')).compile(scssPath,
 }).css;
 
 // Tomamos el bloque de la regla `.sidebar { ... }` contando {} balanceados.
-function pickBlock(src, selector) {
+function pickBlock(src: string, selector: string): string | null {
   const idx = src.indexOf(`${selector} {`);
   if (idx < 0) return null;
   const start = src.indexOf('{', idx);

@@ -7,11 +7,33 @@ import type { Page, Stagehand, StagehandBrowser } from '@browserbasehq/stagehand
 /** Evento de consola ya normalizado (tipo + texto legible). */
 export type RegistroConsola = { tipo: string; texto: string };
 
+/**
+ * La página del navegador con la que trabajan los recorridos E2E.
+ *
+ * Stagehand v4 expone un `Page` de RPC (`goto`, `locator`, `evaluate`,
+ * `snapshot`...), pero los recorridos también usan la API de Playwright que
+ * el repo tenía antes de la migración a Stagehand (`keyboard.press`,
+ * `emulateMedia`). Aquí se declara la forma completa que necesitan el harness
+ * y las pruebas, para que el contrato quede escrito y no en la cabeza de nadie.
+ */
+export type PageE2E = Page & {
+  keyboard: { press: (tecla: string) => Promise<void> };
+  emulateMedia: (media: { reducedMotion?: 'reduce' | 'no-preference' | null }) => Promise<void>;
+};
+
+/**
+ * La mínima superficie que necesita el harness para poner el título de la
+ * pestaña: la cumplen tanto el `Page` de Stagehand como el de Playwright.
+ */
+export type PaginaTitulable = {
+  evaluate?: (fn: (texto: string) => void, arg: string) => Promise<unknown>;
+};
+
 /** Contexto que arrancar() devuelve a los tests. */
 export type CtxE2E = {
   browser: StagehandBrowser;
   stagehand: Stagehand;
-  page: Page;
+  page: PageE2E;
   consola: RegistroConsola[];
   cerrar: () => Promise<void>;
   etiqueta: string;

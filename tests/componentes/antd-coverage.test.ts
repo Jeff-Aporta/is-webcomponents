@@ -106,7 +106,7 @@ const ANT_DESIGN = [
 // Core de Ant Design SIN clon: backlog de producto (hay que construirlos), no
 // regresiones. Mantener aquí la lista exacta y con su motivo — el test de
 // cobertura exige que los core sin `ours` coincidan 1:1 con este mapa.
-const ROADMAP_CORE = {
+const ROADMAP_CORE: Record<string, string> = {
   Pagination: 'paginador standalone; hoy la paginación vive dentro de iswc-data-grid (pagination / page-size / page-size-options)',
   Cascader: 'selector jerárquico en cascada (p. ej. provincia/ciudad)',
   InputNumber: 'input numérico con steppers; iswc-input cubre type="number" + min/max/step pero sin botones +/-',

@@ -22,8 +22,11 @@
  * Reglas: cada prueba afirma algo o se salta con motivo (nunca un verde vacío); se limpia lo que se
  * crea; credenciales fuera del repo (falta = salto con motivo).
  */
+import type { Pagina } from "./schemas/harness.schemas.js";
+import { esErrorDeConsola, textoDeConsola } from "./schemas/harness.schemas.js";
 import { localBrowser, Stagehand } from '@browserbasehq/stagehand';
-import { type CredencialesMiniMax, crearGeneradorMiniMax } from './minimax.ts';
+import { crearGeneradorMiniMax } from './minimax.ts';
+import type { CredencialesMiniMax } from './schemas/minimax.schemas.js';
 
 /** Edge del sistema: Stagehand buscaría el Chrome del usuario si no se le da ruta (regla: siempre Edge). */
 const RUTAS_EDGE = [
@@ -34,11 +37,6 @@ const RUTAS_EDGE = [
 ];
 const rutaEdge = (): string | undefined => RUTAS_EDGE.find((r) => { try { return Deno.statSync(r).isFile; } catch { return false; } });
 
-type Pagina = {
-  goto(url: string, o?: { waitUntil?: string }): Promise<unknown>;
-  evaluate<T, A>(fn: (a: A) => T, arg: A): Promise<T>;
-  on(evento: string, fn: (m: { type(): string; text(): string }) => void): void;
-};
 
 /**
  * Abre la ruta (relativa a la raíz de la app) y espera a que el arranque marque `data-app-ready`.
@@ -53,10 +51,10 @@ export async function abrir(ruta = 'index.html', opciones: { llm?: CredencialesM
     browser,
     ...(opciones.llm ? { model: { generate: crearGeneradorMiniMax(opciones.llm) }, domSettleTimeoutMs: 600 } : {}),
   } as Parameters<typeof Stagehand.create>[0]);
-  const [page] = (await browser.context.pages()) as unknown as Pagina[];
+  const [page] = await browser.context.pages();
   if (!page) throw new Error('harness: el navegador no abrió página');
   const errores: string[] = [];
-  page.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
+  page.on('console', (ev: unknown) => { if (esErrorDeConsola(ev)) errores.push(textoDeConsola(ev)); });
   await page.goto(new URL(ruta, base).href, { waitUntil: 'load' });
   // La app marca `data-app-ready` al terminar el arranque (o a los 6 s por su watchdog).
   await esperar(page, () => document.documentElement.hasAttribute('data-app-ready'), 15_000);

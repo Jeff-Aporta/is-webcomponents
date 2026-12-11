@@ -9,6 +9,7 @@
 //   R4 sin `data-icons` → API directo: ni pedido local ni aviso.
 //   R5 un `data-icons` relativo no se usa (la base es siempre absoluta).
 //   R6 abortar a un llamador no cancela el fetch compartido de los demás.
+import type { Ruta } from "./schemas/icon-registry.schemas.js";
 import { assert, assertEquals, assertRejects } from 'jsr:@std/assert@1';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
 import { denoTestCon } from '../_shared/deno-test.ts';
@@ -18,7 +19,6 @@ const { test, lista } = coleccionPruebas({ categoria: 'how' });
 const denoTest = denoTestCon(test);
 
 
-type Ruta = (url: string) => Response | Promise<Response>;
 const rutas = new Map<string, Ruta>();
 const pedidos: string[] = [];
 const avisos: string[] = [];

@@ -9,11 +9,13 @@
  *
  * El repo no trae jsdom: el DOM es simulado (lo justo que usa la capa).
  */
+import type { ElSim } from "./schemas/loader-autoload.schemas.js";
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
 import { CAPAS_LOADER } from '../../src/cdn/build/bundle-kit.ts';
+import { comoNodo, comoRaiz as comoParentNode } from '../_shared/dom.ts';
 
 const { test, lista } = coleccionPruebas({ categoria: 'how' });
 
@@ -21,12 +23,6 @@ const RAIZ = join(import.meta.dirname ?? '.', '..', '..');
 const CDN = join(RAIZ, 'src', 'cdn');
 
 /** Elemento simulado: lo justo que usa la capa (`localName`, `nodeType` y descendientes). */
-type ElSim = {
-  nodeType: number;
-  localName: string;
-  hijos: ElSim[];
-  querySelectorAll(sel: string): ElSim[];
-};
 
 function el(localName: string, hijos: ElSim[] = []): ElSim {
   const nodo: ElSim = {
@@ -98,7 +94,7 @@ test('loader-autoload: observar pide ensure de los iswc-* sin definir y listos d
       definidos.add(tag);
       return Promise.resolve(true);
     };
-    const comoRaiz = raiz as unknown as ParentNode;
+    const comoRaiz = comoParentNode(raiz);
     assert.equal(listos(comoRaiz), false, 'con un iswc-button sin definir no estan todos listos');
     const tirador = observar(comoRaiz, ensure);
     await new Promise((r) => setTimeout(r, 0));
@@ -106,7 +102,7 @@ test('loader-autoload: observar pide ensure de los iswc-* sin definir y listos d
     assert.equal(listos(comoRaiz), true, 'tras el ensure el tag queda definido');
     // Un tag que aparece despues tambien se pide.
     const nuevo = el('iswc-input');
-    ObservadorSim.ultimo!.callback([{ addedNodes: [nuevo as unknown as Node] }]);
+    ObservadorSim.ultimo!.callback([{ addedNodes: [comoNodo(nuevo)] }]);
     await new Promise((r) => setTimeout(r, 0));
     assert.deepEqual(pedidos, ['iswc-button', 'iswc-input'], 'pide el tag que se monto despues');
     tirador.parar();

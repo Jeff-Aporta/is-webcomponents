@@ -6,6 +6,7 @@
  *   P3 el reintento con espera creciente y la escritura atómica NO se duplican aquí: el código usa el
  *      módulo compartido y no queda copia propia (ni espera a mano ni temporal con `renameSync`).
  */
+import type { Pin } from "./schemas/deno-utils-pin.schemas.js";
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -17,7 +18,6 @@ const RAIZ = join(import.meta.dirname ?? '.', '..', '..');
 const VENDOR = join(RAIZ, 'vendor', 'deno-utils');
 const MANIFIESTO = join(VENDOR, 'vendor.json');
 
-type Pin = { repo?: string; sha?: string; modulos?: string[]; ficheros?: string[] };
 
 const pin = (): Pin => JSON.parse(readFileSync(MANIFIESTO, 'utf8')) as Pin;
 

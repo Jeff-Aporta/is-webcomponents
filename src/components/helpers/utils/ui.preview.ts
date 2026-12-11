@@ -6,13 +6,6 @@
 import type { PreviewMountContext } from '@jeff-aporta/iswc-base/previews/_kit/schemas/preview.schemas.ts';
 import type { IswcUiApi } from "@jeff-aporta/iswc-base/components/helpers/schemas/ui.preview.schemas.js";
 
-declare global {
-  interface Window {
-    IswcUi?: IswcUiApi;
-    Ui?: IswcUiApi;
-  }
-}
-
 const getIsUi = (): IswcUiApi | undefined => {
   if (typeof globalThis === 'undefined') return undefined;
   const w = globalThis as { IswcUi?: IswcUiApi };
@@ -50,7 +43,7 @@ export async function mount(ctx: PreviewMountContext): Promise<void> {
     const { html } = IswcUi;
     let n = 0;
     const counter = html`<iswc-badge color="brand">${String(n)}</iswc-badge>`;
-    const counterEl = (counter as unknown as HTMLElement);
+    const counterEl = counter;
     const bump = (): void => {
       n += 1;
       counterEl.textContent = String(n);

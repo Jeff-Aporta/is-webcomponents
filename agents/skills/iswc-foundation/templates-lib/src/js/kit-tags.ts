@@ -35,16 +35,10 @@ export const KIT_TAGS = [
  */
 export const SHELL_CRITICO = ['iswc-theme-toggle', 'iswc-toast'] as const satisfies readonly (typeof KIT_TAGS)[number][];
 
-export const PREFIJO = '__PREFIJO__';
+import { APP_TAGS, PREFIJO, VIEW_TAGS } from "./schemas/kit-tags.schemas.js";
+import type { AppTag, Vista } from "./schemas/kit-tags.schemas.js";
 
-/** Componentes transversales del plugin (los que no son de una vista concreta). */
-export const APP_TAGS: readonly string[] = [];
-
-/** Componentes por vista del plugin. */
-export const VIEW_TAGS: Record<string, readonly string[]> = {};
-
-export type AppTag = string;
-export type Vista = string;
+export { APP_TAGS, PREFIJO, VIEW_TAGS };
 
 /**
  * Rutas publicadas de los tags propios (relativas a `dist/cdn/`, sin extensión): `js/components/<prefijo>/…`

@@ -6,6 +6,8 @@
  * NÚCLEO es el `core.js` real de DER (pinado por SHA), así que el cliente que se carga es el de
  * verdad y sus peticiones salen por la red.
  */
+import type { ServidorPrueba } from './schemas/servidor-der.schemas.ts';
+
 const SHA_DER = '66caa75281b8a268adc352b2d497fa8b52afc90b';
 /** La URL del núcleo real de DER (el `core.js` que el API sirve). */
 const CORE_DER = `https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@${SHA_DER}/src/02-controllers/public-controllers/core.js`;
@@ -39,18 +41,6 @@ export function crear(config) { return createClient(def, config); }
 }
 
 /** Un servidor DER de prueba: sirve el manifiesto, el núcleo real y los módulos (como DER). */
-interface ServidorPrueba {
-  /** La base del API (con su `basePath`). */
-  base: string;
-  /** Cuántas veces se pidió el manifiesto. */
-  manifiestos: number;
-  /** Cuántas veces se pidieron los archivos con hash (núcleo y módulos). */
-  archivos: number;
-  /** Cambia el módulo (y con él la versión): simula un despliegue del API. */
-  cambiaVersion(): Promise<void>;
-  /** Apaga el servidor. */
-  para(): void;
-}
 
 /** La raíz del repo (para servir el `dist` del kit en las pruebas de navegador). */
 const RAIZ = new URL('../../', import.meta.url).pathname;

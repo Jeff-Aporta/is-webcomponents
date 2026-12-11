@@ -132,7 +132,7 @@ function createSheetCache(opts: SheetCacheOpts = {}): SheetCacheApi | null {
     const data: unknown = await res.json();
     const key = manOpts.key || 'hojas';
     const relsRaw: unknown = (data as Record<string, unknown> | null)?.[key];
-    const dataArr: unknown = (data as unknown[]) || [];
+    const dataArr: unknown[] = Array.isArray(data) ? data : [];
     const rels: readonly string[] = Array.isArray(relsRaw)
       ? (relsRaw as readonly string[])
       : Array.isArray(dataArr)

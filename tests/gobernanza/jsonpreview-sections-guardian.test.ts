@@ -35,9 +35,9 @@ test('JsonPreview preserva las sections del definition (runtime)', () => {
     $schema: 'iswc-preview/v1',
     category: 'test',
     sections: [
-      { id: 'intro', blocks: [] },
-      { id: 'variants', blocks: [] },
-      { id: 'reference', blocks: [] },
+      { id: 'intro', title: 'Intro', blocks: [] },
+      { id: 'variants', title: 'Variantes', blocks: [] },
+      { id: 'reference', title: 'Referencia', blocks: [] },
     ],
   };
   const preview = new JsonPreview(definition, null);
@@ -62,7 +62,7 @@ test('JsonPreview conserva prelude, mainClass, styles del definition', () => {
     prelude: '<style>:root { --x: red; }</style>',
     mainClass: 'preview-main demo-page',
     styles: 'h1 { color: red; }',
-    sections: [{ id: 'a', blocks: [] }],
+    sections: [{ id: 'a', title: 'A', blocks: [] }],
   };
   const preview = new JsonPreview(definition, null);
   assert.equal(preview.definition.prelude, definition.prelude);

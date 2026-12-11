@@ -50,7 +50,7 @@ test('componentes/gradient-text', async () => {
     try { walk(join(root, d), files); } catch { /* carpeta ausente */ }
   }
   
-  const failures = [];
+  const failures: string[] = [];
   
   for (const file of files) {
     const src = readFileSync(file, 'utf8');
@@ -62,7 +62,7 @@ test('componentes/gradient-text', async () => {
     const clipped = [...src.matchAll(/([^{}]+)\{([^{}]*background-clip:\s*text[^{}]*)\}/g)];
   
     for (const [, selectorRaw, body] of clipped) {
-      const selector = selectorRaw.trim().split('\n').pop().trim();
+      const selector = (selectorRaw.trim().split('\n').pop() ?? '').trim();
       // El nombre de clase principal del selector recortado.
       const cls = (/\.([a-zA-Z0-9_-]+)/.exec(selector) || [])[1];
       if (!cls) continue;

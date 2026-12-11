@@ -121,30 +121,31 @@ test('gobernanza/cdn-folders', async () => {
   // Cada tag del manifest es alcanzable desde su carpeta de categoría: o bien
   // tiene su propio <tag>.min.mjs, o lo registra un módulo de la categoría o un chunk
   // (los hijos comparten archivo con su padre, p.ej. iswc-tab vive en tab-group.ts).
-  const { default: manifest } = await import(new URL('../../src/manifest.ts', import.meta.url));
-  const textosDe = (dir) => (existsSync(dir)
+  const { default: manifest } = await import('../../src/manifest.ts');
+  const textosDe = (dir: string): string => (existsSync(dir)
     ? readdirSync(dir).filter((f) => f.endsWith('.mjs')).map((f) => readFileSync(join(dir, f), 'utf8')).join('\n')
     : '');
   const chunks = textosDe(join(dist, '_chunks'));
-  const bundleSourceByCat = new Map();
-  const sourcesOf = (cat) => {
+  const bundleSourceByCat = new Map<string, string>();
+  const sourcesOf = (cat: string): string => {
     if (!bundleSourceByCat.has(cat)) bundleSourceByCat.set(cat, `${textosDe(join(dist, cat))}\n${chunks}`);
-    return bundleSourceByCat.get(cat);
+    return bundleSourceByCat.get(cat) ?? '';
   };
 
   // ¿Algún fuente de src/ define este tag como custom element?
-  let srcTexts = null;
-  const definesTag = (tagName) => {
+  let srcTexts: string[] | null = null;
+  const definesTag = (tagName: string): boolean => {
     if (!srcTexts) {
-      srcTexts = [];
-      const walk = (dir) => {
+      const texts: string[] = [];
+      const walk = (dir: string): void => {
         for (const name of readdirSync(dir)) {
           const full = join(dir, name);
           if (statSync(full).isDirectory()) walk(full);
-          else if (/\.(ts|js)$/.test(name)) srcTexts.push(readFileSync(full, 'utf8'));
+          else if (/\.(ts|js)$/.test(name)) texts.push(readFileSync(full, 'utf8'));
         }
       };
       walk(join(root, 'src'));
+      srcTexts = texts;
     }
     const re = new RegExp(`(?:(?:defineElement|customElements\\.define)\\(\\s*|static\\s+(?:override\\s+)?tag\\s*=\\s*)['"\`]${tagName}['"\`]`);
     return srcTexts.some((t) => re.test(t));
@@ -164,9 +165,11 @@ test('gobernanza/cdn-folders', async () => {
     // exigirse el bundle propio o el registro en la categoría).
     let metaPage = false;
     if (!own && !registered) {
-      const base = basename(c.script).replace(/\.(ts|js)$/, '');
+      // Sin `script` (solo los de plugin, ya saltados antes) no hay módulo propio: no es meta-página.
+      const script = c.script ?? '';
+      const base = basename(script).replace(/\.(ts|js)$/, '');
       // Los previews son de la galería y conservan `.min.js` (dist/previews).
-      const moduleOut = c.script.endsWith('.preview.ts')
+      const moduleOut = script.endsWith('.preview.ts')
         ? join(root, 'dist', 'previews', c.category, `${base}.min.js`)
         : join(dist, c.category, `${base}.min.mjs`);
       metaPage = existsSync(moduleOut) && !definesTag(c.tag);
@@ -183,7 +186,7 @@ test('gobernanza/cdn-folders', async () => {
   }
 
   const compRoot = join(root, 'src', 'components');
-  const walkSrc = (dir, out = []) => {
+  const walkSrc = (dir: string, out: string[] = []): string[] => {
     for (const name of readdirSync(dir)) {
       const full = join(dir, name);
       if (statSync(full).isDirectory()) { if (name !== '_shared') walkSrc(full, out); }
@@ -191,13 +194,13 @@ test('gobernanza/cdn-folders', async () => {
     }
     return out;
   };
-  const catByTag = new Map(manifest.map((c) => [c.tag.replace(/^iswc-/, ''), c.category]));
+  const catByTag = new Map(manifest.map((c) => [c.tag.replace(/^iswc-/, ''), c.category] as const));
   // build.mjs publica cada fuente como <carpeta>/<basename>.min.mjs: dos fuentes
   // con el mismo nombre (aunque una viva en utils/) se pisan en dist y el tag
   // pierde su bundle (pasó con isp/utils/tree-view/flex-options.ts, que tapaba
   // a <iswc-flex-options>).
-  const byBase = new Map();
-  const walkAll = (dir) => {
+  const byBase = new Map<string, string[]>();
+  const walkAll = (dir: string): void => {
     for (const name of readdirSync(dir)) {
       const full = join(dir, name);
       if (statSync(full).isDirectory()) walkAll(full);

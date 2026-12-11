@@ -148,7 +148,7 @@ export function parseLooseDate(raw: string|number|null|undefined) {
         opts.dateStyle = 'medium';
         opts.timeStyle = 'short';
       }
-      return opts as unknown as Intl.DateTimeFormatOptions;
+      return opts;
     }
 
     /**

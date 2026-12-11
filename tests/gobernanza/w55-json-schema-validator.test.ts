@@ -21,6 +21,7 @@
  * Output convention: `console.log('w55-json-schema-validator.test.ts: PASS — <summary>')`
  * so the runner can enumerate it (see AGENTS.md §7.3).
  */
+import type { Hallazgo, Reporte } from "./schemas/w55-json-schema-validator.schemas.js";
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
@@ -57,17 +58,7 @@ async function walk(dir: string): Promise<string[]> {
   return out.sort();
 }
 
-interface Hallazgo {
-  ruta: string;
-  issues: string[];
-}
 
-interface Reporte {
-  total: number;
-  validados: string[];
-  noValidados: Hallazgo[];
-  otrasSchemas: { ruta: string; schema: string }[];
-}
 
 /* ──────────────────────────────────────────────────────────────────────────
  * Helpers

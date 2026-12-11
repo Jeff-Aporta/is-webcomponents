@@ -22,8 +22,14 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { archivosDePrueba, codigoSalida, coleccionPruebas, correrPruebas, definirPruebas, esSaltada } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
 import type { ListaPruebas, Prueba } from '../../src/vendor-distributions/shared/schemas.ts';
+import type { PruebaFloja } from './schemas/pruebas.schemas.ts';
 
 const { test, lista } = coleccionPruebas({ categoria: 'how' });
+
+/** Una prueba invalida a proposito: el registro la debe rechazar (por eso el dato se afloja). */
+function pruebaInvalida(campos: PruebaFloja): Prueba {
+  return campos as Prueba;
+}
 
 const raiz = mkdtempSync(join(tmpdir(), 'pruebas-'));
 const db = join(raiz, 'cooldown.json');
@@ -48,9 +54,9 @@ test('P1 definirPruebas valida la lista', () => {
   assert.equal(definirPruebas([ok]).length, 1);
   assert.throws(() => definirPruebas([{ nombre: ' ', correr() {} }]), /nombre/);
   assert.throws(() => definirPruebas([ok, { ...ok }]), /repetido/);
-  assert.throws(() => definirPruebas([{ nombre: 'x' } as unknown as Prueba]), /correr/);
-  assert.throws(() => definirPruebas([{ nombre: 'x', categoria: 'otra', correr() {} } as unknown as Prueba]), /categoria/);
-  assert.throws(() => definirPruebas([{ nombre: 'x', nivel: 'grave', correr() {} } as unknown as Prueba]), /nivel/);
+  assert.throws(() => definirPruebas([pruebaInvalida({ nombre: 'x' })]), /correr/);
+  assert.throws(() => definirPruebas([pruebaInvalida({ nombre: 'x', categoria: 'otra', correr() {} })]), /categoria/);
+  assert.throws(() => definirPruebas([pruebaInvalida({ nombre: 'x', nivel: 'grave', correr() {} })]), /nivel/);
 });
 
 test('P2 verde, rojos y aviso', async () => {

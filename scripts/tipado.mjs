@@ -34,7 +34,13 @@ const SALTAR = new Set(['node_modules', '.git', 'dist', 'vendor', 'build', 'cove
 /** Zonas con código del repo (las de `src/` y las de herramientas y pruebas). */
 const ZONAS = ['src', 'tests', 'scripts', 'agents', 'labs', 'entregables'];
 
-const RE_ANY = /(?<![\w$])(?::\s*any\b|as\s+any\b|<any>|any\[\])/g;
+/**
+ * `any` explícito: `: any` (parámetro o retorno), `as any`, `<any>`, `any[]`,
+ * y los que van en una lista de tipos (`Record<string, any>`, `string | any`).
+ * El lookbehind va sobre el propio `any` (no sobre el `:`), para que también
+ * cuente `params: any` (un `any` detrás de un identificador).
+ */
+const RE_ANY = /(?::\s*any(?:\[\])?\b|\bas\s+any(?:\[\])?\b|<any(?:\[\])?>|,\s*any(?:\[\])?\b|\|\s*any(?:\[\])?\b|\bany\[\])/g;
 const RE_IGN = /@ts-(?:ignore|nocheck)/g;
 const RE_ASUNK = /\bas\s+unknown\b/g;
 const RE_RETAW = /\breturn\s+await\b/g;
@@ -62,7 +68,7 @@ function fuentes(dir) {
       if (SALTAR.has(e.name) || e.name.startsWith('.')) continue;
       if (existsSync(join(p, '.git'))) continue;
       out.push(...fuentes(p));
-    } else if (/\.(ts|tsx|mts)$/.test(e.name) && !e.name.endsWith('.d.ts')) {
+    } else if (/\.(ts|tsx|mts)$/.test(e.name) && !/\.d\.(ts|mts)$/.test(e.name)) {
       out.push(p);
     }
   }

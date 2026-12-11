@@ -24,6 +24,7 @@
 // (tag + categoría + descripción + lede + ruta a la captura) agrupadas por
 // categoría, y verifica que NINGÚN componente del catálogo quede sin demo.
 
+import type { EntradaCatalogo, Resultado } from "./schemas/05-cobertura-total.schemas.js";
 import {
   existsSync,
   mkdirSync,
@@ -40,11 +41,9 @@ import { faltanRequisitos } from '../.audit/e2e/env.ts';
 import { repoDir } from '../.audit/e2e/env.ts';
 import type { Browser, Page } from 'playwright';
 
-type EntradaCatalogo = {
-  json: string;
-  behavior?: string;
-  category: string;
-};
+// `before`/`after` se declaran ANTES de usarse: un `const` usado antes de su
+// declaracion cae en la zona muerta temporal y el fichero no arranca.
+const { test, lista, before, after } = coleccionPruebas({ categoria: 'what' });
 
 const DISPONIBLE = faltanRequisitos().length === 0;
 let serverReady: Promise<string> | null = null;
@@ -131,18 +130,6 @@ function categoriaDe(tag: string, entry: EntradaCatalogo | undefined): string {
   return 'pages';
 }
 
-type Resultado = {
-  tag: string;
-  categoria: string;
-  ok: boolean;
-  motivo?: string;
-  rutaImg: string;
-  titulo: string;
-  descripcion: string;
-  lede: string;
-  evidenciaDom: string;
-  bytes: number; // conservado para diagnóstico pero ya no se imprime en state.md
-};
 
 /**
  * Wrapper sobre abrirGaleriaHarness que:
@@ -171,8 +158,6 @@ async function abrirPreview(page: Page, tag: string): Promise<void> {
 
 import { b64urlDe } from '../.audit/e2e/estados.ts';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
-
-const { test, lista, before, after } = coleccionPruebas({ categoria: 'what' });
 
 function estadoDe(tag: string): string {
   return b64urlDe({ component: tag });
@@ -218,7 +203,9 @@ testE2E(
       enLote++;
 
       const tag = tags[i];
-      const entry = catalog[tag] as EntradaCatalogo;
+      // `catalog` tiene las claves del catalogo: `tag` viene de el, asi que se
+      // estrecha a una de esas claves antes de indexar.
+      const entry = catalog[tag as keyof typeof catalog] as EntradaCatalogo;
       const categoria = categoriaDe(tag, entry);
       const rutaCategoria = join(IMGS, categoria);
       mkdirSync(rutaCategoria, { recursive: true });

@@ -18,6 +18,7 @@
  *
  * Uso: deno task previews:catalog
  */
+import type { Entrada } from "./schemas/previews-catalog.schemas.js";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -26,15 +27,15 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const componentsRoot = join(root, 'src', 'components');
 const destino = join(root, 'src', 'previews', 'catalog.ts');
 
-interface Entrada {
-  json: string;
-  behavior?: string;
-  category: string;
-}
 
-/** Compara sin depender del locale (el resultado tiene que ser el mismo en cualquier maquina). */
-function menor(a: string, b: string): boolean {
-  return a < b;
+/**
+ * Compara sin depender del locale (el resultado tiene que ser el mismo en cualquier maquina).
+ * Devuelve un número (comparador de `sort`), no un booleano: con `boolean` el orden
+ * nunca sería negativo y el `sort` no ordenaría bien.
+ */
+function menor(a: string, b: string): number {
+  if (a === b) return 0;
+  return a < b ? -1 : 1;
 }
 
 /** La categoria logica de cada tag (la del manifest: `data-viz` es alias de `charts`). */

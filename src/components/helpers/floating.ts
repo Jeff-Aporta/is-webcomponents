@@ -500,9 +500,8 @@ import type { FloatingEventos } from './schemas/floating.schemas.js';
           accept(el);
         }
         for (const el of Array.from(root.querySelectorAll<HTMLElement>('*'))) {
-          if ((el as unknown as { shadowRoot?: ShadowRoot | null }).shadowRoot) {
-            visit((el as unknown as { shadowRoot: ShadowRoot }).shadowRoot);
-          }
+          const sombra = el.shadowRoot;
+          if (sombra) visit(sombra);
         }
       };
       // 1) Focuseables dentro del shadow del popup (incluye descendientes
@@ -518,9 +517,8 @@ import type { FloatingEventos } from './schemas/floating.schemas.js';
             for (const el of Array.from(a.querySelectorAll<HTMLElement>(sel))) {
               accept(el);
             }
-            if ((a as unknown as { shadowRoot?: ShadowRoot | null }).shadowRoot) {
-              visit((a as unknown as { shadowRoot: ShadowRoot }).shadowRoot);
-            }
+            const sombra = a.shadowRoot;
+            if (sombra) visit(sombra);
           }
         }
       }

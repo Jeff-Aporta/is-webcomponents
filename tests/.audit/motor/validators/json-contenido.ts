@@ -21,7 +21,7 @@
  */
 
 import type { Hallazgo } from '../schemas/types.schemas.js';
-import { type Def, type Bloque } from "./schemas/json-contenido.schemas.js";
+import type { BloquePreview, DefinicionPreview, SeccionPreview } from "../../engine/schemas/cargar.schemas.js";
 import type { OpcionesContenido } from "./schemas/json-contenido.schemas.js";
 
 /** Une `string | string[] | undefined` en un string. Si es array, lo une con `\n`. */
@@ -92,14 +92,14 @@ const COMPONENTES_QUE_REQUIEREN_JSON = new Set([
  *   - estos de acá abajo NO tienen JSON oficial pero igual deberían
  *     pasarse vía atributo o slot.
  */
-export function ejecutarValidacionContenido(def: Def, rutaJson: string, opciones: OpcionesContenido = {}): Hallazgo[] {
+export function ejecutarValidacionContenido(def: DefinicionPreview, rutaJson: string, opciones: OpcionesContenido = {}): Hallazgo[] {
   const hallazgos: Hallazgo[] = [];
   const tag = def.tag;
   const secciones = def.sections ?? [];
   const esModulo = opciones.esModulo === true;
 
   secciones.forEach((sec, si) => {
-    const bloques: Bloque[] = sec.blocks ?? [];
+    const bloques: BloquePreview[] = sec.blocks ?? [];
     bloques.forEach((bloque, bi) => {
       const ruta = `${rutaJson}#sections[${si}].blocks[${bi}]`;
       switch (bloque.kind) {
@@ -267,8 +267,8 @@ export const COMPONENTES_DATA_VIA_BEHAVIOR = new Set([
 /** Detecta si la sección tiene un bloque `code` con la API JS
  *  alternativa (`.config = {...}`). Si lo tiene, los demos sin JSON
  *  son intencionales. */
-function tieneCodeConJsConfig(sec: any): boolean {
-  for (const b of (sec.blocks ?? []) as Array<{ kind?: string; code?: string }>) {
+function tieneCodeConJsConfig(sec: SeccionPreview): boolean {
+  for (const b of sec.blocks ?? []) {
     if (b.kind === 'code' && typeof b.code === 'string') {
       // Patrones: ".config = {…}", "chart.config = {…}", "x = {…}",
       // "host.config = {…}", o asignación a una propiedad cualquiera.

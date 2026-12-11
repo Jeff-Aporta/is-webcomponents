@@ -69,7 +69,7 @@ const BASELINE = {
 const PROCESO = /\/(README|constitution|constraints|flujo-sdd|lessons|adr|testing|iswc-refactor)/;
 const IGNORAR_DIR = new Set(['wip-history', 'auditoria', 'plantillas']);
 
-function mdFiles(dir, out = []) {
+function mdFiles(dir: string, out: string[] = []): string[] {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     const p = join(dir, e.name);
     if (e.isDirectory()) {
@@ -79,7 +79,7 @@ function mdFiles(dir, out = []) {
   return out;
 }
 
-function testFiles(dir, out = []) {
+function testFiles(dir: string, out: string[] = []): string[] {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     const p = join(dir, e.name);
     if (e.isDirectory()) testFiles(p, out);
@@ -89,8 +89,8 @@ function testFiles(dir, out = []) {
 }
 
 /** { '/specs/x.md': ['S-X1', ...] } */
-function leerSpecs() {
-  const specs = {};
+function leerSpecs(): Record<string, string[]> {
+  const specs: Record<string, string[]> = {};
   for (const f of mdFiles(SPECS)) {
     const rel = f.slice(ROOT.length).replace(/\\/g, '/');
     if (PROCESO.test(rel)) continue;
@@ -104,7 +104,7 @@ const specs = leerSpecs();
 const corpus = testFiles(TESTS).map((f) => readFileSync(f, 'utf8')).join('\n\n');
 
 const sinIds = Object.entries(specs).filter(([, ids]) => ids.length === 0).map(([rel]) => rel).sort();
-const sinGuardian = [];
+const sinGuardian: string[] = [];
 for (const [rel, ids] of Object.entries(specs)) {
   for (const id of ids) if (!corpus.includes(id)) sinGuardian.push(rel + ' :: ' + id);
 }

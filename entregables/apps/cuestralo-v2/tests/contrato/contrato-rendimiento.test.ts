@@ -13,6 +13,7 @@
  *
  * Sin red y sin navegador: se mira lo publicado (`dist/cdn/`).
  */
+import type { Manifiesto } from "./schemas/contrato-rendimiento.schemas.js";
 import { hashPorRuta } from '@jeff-aporta/iswc-base/build/hash.ts';
 import { definirPruebas } from '../../src/vendor/iswc-base/tools/pruebas.ts';
 import { mapaRutas, PREFIJO } from '../../src/js/kit-tags.ts';
@@ -75,18 +76,6 @@ function htmls(): { rel: string; cuerpo: string }[] {
   return salida;
 }
 
-type Manifiesto = {
-  schema?: string;
-  app?: string;
-  repo?: string;
-  prefijo?: string;
-  loader?: string;
-  tags?: Record<string, string>;
-  deps?: Record<string, string[]>;
-  chunks?: string[];
-  hashes?: Record<string, string>;
-  paletas?: { nombre: string; ruta: string }[];
-};
 
 const manifiesto = (): Manifiesto | null => json<Manifiesto>('dist/cdn/plugin.json');
 const sinSello = (url: string): string => url.split('?')[0]!;

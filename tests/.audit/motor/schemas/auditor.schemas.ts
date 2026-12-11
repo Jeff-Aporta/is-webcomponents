@@ -6,15 +6,18 @@
  * entradas marcadas con TODO cuando se quiera validación runtime.
  */
 import { z } from "zod";
+import { EntradaCatalogoSchema } from "./catalog.schemas.js";
+import { HallazgoSchema, OpcionesRunnerSchema, ReporteComponenteSchema } from "./types.schemas.js";
+import { SesionStagehandSchema } from "../../engine/schemas/stagehand.schemas.js";
 
 export const EstadoMotorSchema = z.object({
   raiz: z.string(),
-  opciones: z.unknown() /* TODO: ref OpcionesRunner */,
-  entradas: z.array(z.unknown() /* TODO: ref EntradaCatalogo */),
-  componentes: z.array(z.unknown() /* TODO: ref ReporteComponente */),
+  opciones: OpcionesRunnerSchema,
+  entradas: z.array(EntradaCatalogoSchema),
+  componentes: z.array(ReporteComponenteSchema),
   inicio: z.number(),
-  erroresMotor: z.array(z.unknown() /* TODO: ref Hallazgo */),
-  sesion: z.union([z.unknown() /* TODO: ref SesionStagehand */, z.null()]).optional(),
+  erroresMotor: z.array(HallazgoSchema),
+  sesion: SesionStagehandSchema.nullable().optional(),
 });
 export type EstadoMotor = z.infer<typeof EstadoMotorSchema>;
 

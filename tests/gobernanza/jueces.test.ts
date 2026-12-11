@@ -56,11 +56,14 @@ test('jueces: J4 en cooldown no llama a la red; con -1 reintenta', async () => {
   olvidarCooldownsEnMemoria();
   const a = archivo({ jev: { apiKey: 'k', cooldownHasta: new Date(AHORA + 3600_000).toISOString() } });
   try {
-    let llamadas = 0;
+    let llamadas: number = 0;
     const f = () => { llamadas++;
 return respuesta(200, { answers: { util: { type: 'noul', noul: 1 } } }); };
     const v = await preguntarJev({ rutaLlaves: a.ruta, now: () => AHORA, fetchFn: f }, 'x', P);
-    assert.ok(!v.evaluado && /cooldown/.test(v.motivo) && llamadas === 0, 'J4 en cooldown');
+    // El contador va aparte: dentro del `assert.ok` el compilador lo estrecharía a `0`
+    // y la comparación posterior (`llamadas === 1`) saldría como imposible.
+    const sinLlamadas = llamadas === 0;
+    assert.ok(!v.evaluado && /cooldown/.test(v.motivo) && sinLlamadas, 'J4 en cooldown');
     const doc = a.leer();
     (doc.jev as Record<string, unknown>).cooldownHasta = -1;
     writeFileSync(a.ruta, JSON.stringify(doc));

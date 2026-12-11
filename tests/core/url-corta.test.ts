@@ -15,6 +15,7 @@
  * Los dobles (document, window, location, history, fetch) van en el propio archivo: no hace
  * falta navegador para probar el comportamiento.
  */
+import type { ElementoFalso, Entorno, Respuesta } from "./schemas/url-corta.schemas.js";
 import assert from 'node:assert/strict';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
 import { cargarIdioma } from '../../src/core/localize.ts';
@@ -27,33 +28,10 @@ import {
 
 const { test, lista } = coleccionPruebas({ categoria: 'what' });
 
-/** Un elemento falso: el tag y los atributos que se le ponen. */
-interface ElementoFalso {
-  tag: string;
-  atributos: Record<string, string>;
-  setAttribute(nombre: string, valor: string): void;
+/** Un valor cualquiera visto como registro (para leer y copiar sus claves). */
+function esRegistro(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null;
 }
-
-/** Lo que el doble del entorno deja ver de la app. */
-interface Entorno {
-  /** Las URLs pedidas al server, en orden. */
-  pedidas: string[];
-  /** Las URLs a las que se navegó. */
-  navegadas: string[];
-  /** Las URLs con las que se quitó el fragmento de la barra. */
-  reemplazadas: string[];
-  /** Los elementos pintados (el estado). */
-  pintados: ElementoFalso[];
-  /** Dispara el cambio de fragmento. */
-  cambiaFragmento(hash: string): void;
-  /** Cambia el fragmento actual (como si el usuario pegara otro enlace). */
-  pegaFragmento(hash: string): void;
-  /** Restaura los globales. */
-  restaura(): void;
-}
-
-/** Respuesta del server: el cuerpo, el status y si el cuerpo es JSON válido. */
-type Respuesta = { status: number; cuerpo: unknown };
 
 /**
  * El doble de la app: una página con un fragmento, un server y lo que el kit hace con ella.
@@ -106,7 +84,7 @@ function entorno(
       (escuchas[tipo] ??= []).push(fn);
     },
   };
-  const g = globalThis as unknown as Record<string, unknown>;
+  const g = globalThis as Record<string, unknown>;
   const antes = { document: g['document'], window: g['window'], location: g['location'], history: g['history'], fetch: g['fetch'] };
   g['document'] = doc;
   g['window'] = ventana;
@@ -201,7 +179,7 @@ test('url-corta: S-UC2 un enlace anulado, usado o vencido se distinguen', async 
     for (const estado of ['anulado', 'usado', 'vencido'] as const) {
       e.pedidas.length = 0;
       const server = { status: 410, cuerpo: { codigo: '000007', estado } };
-      (globalThis as unknown as Record<string, unknown>)['fetch'] = async (url: string) => {
+      (globalThis as Record<string, unknown>)['fetch'] = async (url: string) => {
         e.pedidas.push(String(url));
         return new Response(JSON.stringify(server.cuerpo), { status: server.status, headers: { 'content-type': 'application/json' } });
       };
@@ -219,7 +197,7 @@ test('url-corta: S-UC2 un enlace que no existe y un server que no responde se di
   try {
     const noExiste = await resolverUrlCorta('000007', { server: 'https://api.ejemplo.com/api' });
     assert.equal(noExiste.estado, 'inexistente');
-    (globalThis as unknown as Record<string, unknown>)['fetch'] = async () => {
+    (globalThis as Record<string, unknown>)['fetch'] = async () => {
       throw new TypeError('no se pudo conectar');
     };
     const caido = await resolverUrlCorta('000008', { server: 'https://api.ejemplo.com/api' });
@@ -288,7 +266,7 @@ test('url-corta: S-UC4 un enlace de un solo uso, abierto otra vez, muestra el es
     const primero = await resolverUrlCorta('000011', { server: 'https://api.ejemplo.com/api' });
     assert.equal(primero.estado, 'activo');
     assert.equal(primero.unSoloUso, true);
-    (globalThis as unknown as Record<string, unknown>)['fetch'] = async () =>
+    (globalThis as Record<string, unknown>)['fetch'] = async () =>
       new Response(JSON.stringify({ codigo: '000011', estado: 'usado' }), { status: 410, headers: { 'content-type': 'application/json' } });
     const segundo = await resolverUrlCorta('000011', { server: 'https://api.ejemplo.com/api' });
     assert.equal(segundo.estado, 'usado');
@@ -373,8 +351,10 @@ test('url-corta: S-UC7 los textos del estado salen en el idioma de la página', 
     const es = textoEstadoUrlCorta('vencido');
     assert.match(es.titulo, /caducado/i);
     await cargarIdioma('en');
-    (globalThis as unknown as Record<string, unknown>)['document'] = {
-      ...(globalThis as unknown as Record<string, unknown>)['document'],
+    const g = globalThis as Record<string, unknown>;
+    const documentoPrevio = g['document'];
+    g['document'] = {
+      ...(esRegistro(documentoPrevio) ? documentoPrevio : {}),
       documentElement: { dataset: {}, lang: 'en' },
     };
     const en = textoEstadoUrlCorta('vencido');

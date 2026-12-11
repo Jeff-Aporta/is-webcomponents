@@ -29,6 +29,7 @@
  *      Sin loader disponible, devuelve un result `requested: true`
  *      con `loaded: []`. Sin `loads` declarado, devuelve `null`.
  */
+import type { ManifestItem } from "./schemas/w56-json-loads.schemas.js";
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
@@ -51,9 +52,6 @@ const SRC_COMPONENTS = join(RAIZ, 'src', 'components');
  * manifest cambia de forma, caemos a un set vacío.
  * ──────────────────────────────────────────────────────────────────────── */
 
-interface ManifestItem {
-  tag: string;
-}
 
 async function readManifestTags(): Promise<Set<string>> {
   const out = new Set<string>();

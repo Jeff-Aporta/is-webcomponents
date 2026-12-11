@@ -33,18 +33,18 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const TEMA = ['is-base.css', 'palettes.css'].map(f => join(root, '.tmp-scss', 'src', 'styles', f));
 const COMPONENTES = join(root, '.tmp-scss', 'src', 'components');
 
-const cssBajo = (dir) => readdirSync(dir).flatMap((n) => {
+const cssBajo = (dir: string): string[] => readdirSync(dir).flatMap((n: string): string[] => {
   const p = join(dir, n);
   if (statSync(p).isDirectory()) return cssBajo(p);
   return n.endsWith('.css') ? [p] : [];
 });
 
 /** Nombres que un CSS DEFINE: `--iswc-color-x: …` al principio de declaracion. */
-const definidos = (txt) =>
+const definidos = (txt: string): string[] =>
   [...txt.matchAll(/(--iswc-color-[\w-]+)\s*:/g)].map(m => m[1]);
 
 /** Nombres que un CSS CONSUME: `var(--iswc-color-x …)`. */
-const consumidos = (txt) =>
+const consumidos = (txt: string): string[] =>
   [...txt.matchAll(/var\(\s*(--iswc-color-[\w-]+)/g)].map(m => m[1]);
 
 const tema = new Set(TEMA.flatMap(f => definidos(readFileSync(f, 'utf8'))));
@@ -57,12 +57,13 @@ test('la capa de tema define algun --iswc-color-*', () => {
 });
 
 test('ningun componente consume un --iswc-color-* que el tema no defina', () => {
-  const huerfanos = new Map();          // token -> [archivos]
+  const huerfanos = new Map<string, string[]>();          // token -> [archivos]
   for (const f of cssBajo(COMPONENTES)) {
     for (const tk of new Set(consumidos(readFileSync(f, 'utf8')))) {
       if (tema.has(tk)) continue;
-      if (!huerfanos.has(tk)) huerfanos.set(tk, []);
-      huerfanos.get(tk).push(relative(root, f));
+      const lista = huerfanos.get(tk) ?? [];
+      lista.push(relative(root, f));
+      huerfanos.set(tk, lista);
     }
   }
   if (huerfanos.size === 0) return;

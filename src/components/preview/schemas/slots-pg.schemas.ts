@@ -11,3 +11,10 @@ export type SlotsPgDefaultTab = 'auto' | SlotsPgTab;
 
 /** Eventos del componente (HOW-6): `declare static events` en la clase; los documenta scripts/sondas/eventos.ts. */
 export type SlotsPgEventos = { 'iswc-slots-pg-restart': { tag: string; slots: number } };
+
+  export type SlotInfo = {
+    /** Slot name ('' = default). */
+    name: string;
+    /** Initial HTML for the slot, captured at connect time. */
+    initialHtml: string;
+  };

@@ -17,6 +17,7 @@
  *
  * Sin red: `fetchJson`, `importar` y `loadPlugin` son dobles inyectados.
  */
+import type { Mundo } from "./schemas/loader-plugin-externo.schemas.js";
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -24,6 +25,7 @@ import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/
 import { CAPAS_LOADER } from '../../src/cdn/build/bundle-kit.ts';
 import type { PluginExternoDeps } from '../../src/cdn/schemas/plugin-externo.schemas.ts';
 import type { PluginInfo, PluginOpts } from '../../src/cdn/schemas/plugin.schemas.ts';
+import { comoRaiz } from '../_shared/dom.ts';
 
 const { test, lista } = coleccionPruebas({ categoria: 'how' });
 
@@ -44,7 +46,6 @@ const MANIFIESTO = {
 const PELIGRO = { label: 'Peligro 1', mood: 'Naranja de aviso.', h: 35, s: '95%', b: '52%', tint: 0.6 };
 const SUSPENDIDA = { label: 'Suspendida', h: 0, s: '0%', b: '50%', tint: 0 };
 
-type Mundo = ReturnType<typeof mundo>;
 
 /** Fetch, import y loadPlugin simulados; cuentan sus pedidos. */
 function mundo(manifiestos: Record<string, unknown> = { [SHA]: MANIFIESTO }) {
@@ -281,7 +282,7 @@ test('gobernanza/loader-plugin-externo: la forma declarativa carga lo que declar
     { tagName: 'SCRIPT', texto: '{ roto', attr: null as string | null },
     { tagName: 'DIV', texto: '', attr: JSON.stringify({ ...PETICION, sha: 'corto' }) },
   ];
-  const raiz = {
+  const raiz = comoRaiz({
     querySelectorAll: (sel: string) => {
       assert.equal(sel, '[data-iswc-plugin]', 'el loader lee los bloques declarativos por su atributo');
       return nodos.map((n) => ({
@@ -290,7 +291,7 @@ test('gobernanza/loader-plugin-externo: la forma declarativa carga lo que declar
         getAttribute: (a: string) => (a === 'data-iswc-plugin' ? n.attr : null),
       }));
     },
-  } as unknown as ParentNode;
+  });
   const r = await m.cargarDeclarativos(w.deps, raiz);
   assert.equal(r.cargados.length, 2, 'las dos entradas válidas se cargan');
   assert.equal(r.errores.length, 2, 'el bloque roto y el SHA corto no tumban la página');
@@ -308,13 +309,13 @@ test('gobernanza/loader-plugin-externo: la forma declarativa carga lo que declar
 
 test('gobernanza/loader-plugin-externo: leerDeclarativos acepta un objeto o una lista y salta lo vacío', async () => {
   const m = await modulos();
-  const raiz = {
+  const raiz = comoRaiz({
     querySelectorAll: () => [
       { tagName: 'SCRIPT', textContent: JSON.stringify({ usuario: 'Jeff-Aporta' }), getAttribute: () => null },
       { tagName: 'SCRIPT', textContent: '   ', getAttribute: () => null },
       { tagName: 'SCRIPT', textContent: JSON.stringify([{ usuario: 'a' }, { usuario: 'b' }]), getAttribute: () => null },
     ],
-  } as unknown as ParentNode;
+  });
   const leidas = m.leerDeclarativos(raiz);
   assert.equal(leidas.length, 3, 'el bloque vacío se salta; la lista se despliega');
   assert.deepEqual(leidas.map((l) => l.entrada), [{ usuario: 'Jeff-Aporta' }, { usuario: 'a' }, { usuario: 'b' }]);

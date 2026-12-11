@@ -6,6 +6,7 @@
  * snap a 8px salvo cuando rompe el teselado exacto (squarify).
  */
 
+import type { Remaining } from "./schemas/tree-layout.schemas.js";
 import { snapDiagramGrid } from './diagram-grid.js';
 import type { RawNode, TreeNode, TreeNodeOf, TreeMeasure, TreeMeasureOf, LayoutEntry, LayoutTreeOpts, PositionedTreeNode, LayoutTreeResult, LayoutRadialOpts, LayoutRadialResult, SquarifyItem, SquarifyResult } from "./schemas/tree-layout.schemas.js";
 /** Nodo crudo del que parte `buildTree`. */
@@ -328,7 +329,6 @@ export function squarify(items: readonly SquarifyItem[], x: number, y: number, w
 
   const total = sorted.reduce((s, it) => s + it.value, 0);
   const scale = (w * h) / total;
-  type Remaining = { item: SquarifyItem; area: number };
   let remaining: Remaining[] = sorted.map((item) => ({ item, area: item.value * scale }));
 
   const results: SquarifyResult[] = [];

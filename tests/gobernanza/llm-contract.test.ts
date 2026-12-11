@@ -100,7 +100,7 @@ test('gobernanza/llm-contract', async () => {
   // Ubicación real de cada guardián: las pruebas volvieron de
   // src/utils/health/<sub>/ a tests/<carpeta>/ (gobernanza, componentes, …).
   const TEST_DIRS = ['gobernanza', 'componentes', 'exhaustivo', 'navegador', 'diagramas', 'e2e'];
-  function locateGuardian(name) {
+  function locateGuardian(name: string): string | null {
     for (const sub of TEST_DIRS) {
       const p = join(root, 'tests', sub, name);
       if (existsSync(p)) return p;

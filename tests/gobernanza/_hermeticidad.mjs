@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 // Excepciones explícitas (ruta o prefijo de carpeta), cada una con su motivo.
+/** @type {string[]} */
 const IGNORAR = [];
 
 // Raíces de trabajo locales: un proyecto nunca debe nombrarlas.

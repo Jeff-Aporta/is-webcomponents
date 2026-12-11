@@ -53,16 +53,19 @@ denoTest('obj: Q2 getValue trae el valor exacto; null si no existe; la consulta 
 denoTest('obj: M1 update, insertIgnore y delete parciales; nada muta', () => {
   const base = { a: 1, b: { c: 2 }, l: [{ id: 'x', v: 1 }, { id: 'y', v: 2 }] };
   const congelado = JSON.stringify(base);
+  // `Obj.insertIgnore`/`delete`/`insert` declaran que devuelven el tipo de la base, pero su
+  // resultado real es más ancho (agrega claves) o más estrecho (quita hojas): la comparación va
+  // con `unknown` para que el compilador no imponga el tipo (engañoso) de la firma.
   assertEquals(Obj.update(base, { a: 9, z: 1, b: { c: 3, q: 1 } }), { a: 9, b: { c: 3 }, l: base.l });
+  assertEquals<unknown>(Obj.insertIgnore(base, { a: 9, z: 1, b: { c: 3, q: 1 } }), { a: 1, b: { c: 2, q: 1 }, l: base.l, z: 1 });
   assertEquals(Obj.update(base, { l: { '[id=y]': { v: 7 } } }).l, [{ id: 'x', v: 1 }, { id: 'y', v: 7 }]);
-  assertEquals(Obj.insertIgnore(base, { a: 9, z: 1, b: { c: 3, q: 1 } }), { a: 1, b: { c: 2, q: 1 }, l: base.l, z: 1 });
-  assertEquals(Obj.delete(base, { b: { c: true }, l: { '[id=x]': true } }), { a: 1, b: {}, l: [{ id: 'y', v: 2 }] });
+  assertEquals<unknown>(Obj.delete(base, { b: { c: true }, l: { '[id=x]': true } }), { a: 1, b: {}, l: [{ id: 'y', v: 2 }] });
   assertEquals(JSON.stringify(base), congelado, 'la base no cambió');
 });
 
 denoTest('obj: M2 insert profundo; null quita según el schema', () => {
   const S = z.object({ a: z.number().optional(), b: z.number().default(5), c: z.object({ d: z.string() }).optional() });
-  assertEquals(Obj.insert({ a: 1, b: 2, c: { d: 'x' } }, { a: null, b: null, c: { d: 'y' } }, S), { b: 5, c: { d: 'y' } });
+  assertEquals<unknown>(Obj.insert({ a: 1, b: 2, c: { d: 'x' } }, { a: null, b: null, c: { d: 'y' } }, S), { b: 5, c: { d: 'y' } });
   assertEquals(Obj.insertZod(S, { b: 1 }, { a: 3 }), { a: 3, b: 1 });
   assertEquals(Obj.insert({ x: { y: 1, z: 2 } }, { x: { y: 3 } }), { x: { y: 3, z: 2 } }, 'lo no mencionado se conserva');
 });

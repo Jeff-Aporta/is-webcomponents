@@ -12,7 +12,7 @@ import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/
 
 const { test, lista } = coleccionPruebas({ categoria: 'what' });
 
-const DIST = join(import.meta.dirname, '..', '..', 'dist');
+const DIST = join(import.meta.dirname ?? '.', '..', '..', 'dist');
 /**
  * Forma minificada de un registro: `defineElement('iswc-x', Clase, 'IswcX')` o el `static tag = 'iswc-x'` del molde
  * IswcElement (esbuild lo baja a `__publicField(Clase, "tag", "iswc-x")` o lo deja como `static (?:override )?tag="iswc-x"`).

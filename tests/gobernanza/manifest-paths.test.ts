@@ -76,7 +76,7 @@ test('gobernanza/manifest-paths', async () => {
     // Para validar, resolvemos los recursos desde la raiz del proyecto (src/),
     // y `page` directamente contra srcRoot (components/... o pages/...).
     const baseDir = srcRoot;
-    const fromPreview = (rel) => resolvePath(baseDir, rel);
+    const fromPreview = (rel: string): string => resolvePath(baseDir, rel);
   
     /**
      * El manifiesto nombra los módulos con `.js` porque son especificadores de
@@ -85,7 +85,7 @@ test('gobernanza/manifest-paths', async () => {
      * que se acepta cualquiera de las dos: lo que este guardián vigila es que el
      * módulo exista, no con qué extensión se le nombre.
      */
-    const existe = async (rel) => {
+    const existe = async (rel: string): Promise<boolean> => {
       // rel puede ser relativo a src/ o tener ./ para src/
       const base = rel.startsWith('./') ? srcRoot : baseDir;
       const candidatos = [resolvePath(base, rel)];
@@ -149,7 +149,7 @@ test('gobernanza/manifest-paths', async () => {
   
   console.log(`manifest-paths.test.ts: PASS — ${ok} componentes, paths validos`);
   
-  function assert(cond, msg) {
+  function assert(cond: boolean, msg: string): void {
     if (!cond) {
       console.error(`assert failed: ${msg}`);
       const salida = 1;

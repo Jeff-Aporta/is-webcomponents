@@ -32,6 +32,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
 import { BUTTON_SHAPE, BUTTON_SHAPE_ICON, MEDIA_SHAPE, MEDIA_SHAPE_ICON } from '../../src/core/attrs.ts';
+import type { DemoControl, DemoJson, DemoOpcion } from './schemas/demo-json.schemas.js';
 
 const { test, lista } = coleccionPruebas({ categoria: 'what' });
 
@@ -40,7 +41,7 @@ test('navegador/w29-shape-icons', async () => {
   const root = dirname(dirname(here));
   const COMPONENTS_ROOT = join(root, 'src', 'components');
   
-  async function walk(dir, results = []) {
+  async function walk(dir: string, results: string[] = []): Promise<string[]> {
     const entries = await readdir(dir, { withFileTypes: true });
     for (const e of entries) {
       if (e.name.startsWith('.')) continue;
@@ -50,31 +51,36 @@ test('navegador/w29-shape-icons', async () => {
     }
     return results;
   }
-  
-  function optionIcon(opt) {
+
+  function optionIcon(opt: DemoOpcion): string | undefined {
     if (typeof opt === 'string') return undefined;
     if (!opt || typeof opt !== 'object') return undefined;
     const icon = typeof opt.icon === 'string' ? opt.icon.trim() : '';
     return icon ? icon : undefined;
   }
-  
-  function walkControls(node, visit) {
+
+  /** Un array de controles (el `Array.isArray` de TypeScript no afina el tipo del elemento). */
+  function esControles(v: unknown): v is DemoControl[] {
+    return Array.isArray(v);
+  }
+
+  function walkControls(node: unknown, visit: (controls: DemoControl[]) => void): void {
     if (!node || typeof node !== 'object') return;
     if (Array.isArray(node)) {
       for (const x of node) walkControls(x, visit);
       return;
     }
-    if (Array.isArray(node.controls)) visit(node.controls);
+    if ('controls' in node && esControles(node.controls)) visit(node.controls);
     for (const v of Object.values(node)) walkControls(v, visit);
   }
-  
+
   const all = await walk(COMPONENTS_ROOT);
-  const jsonViolations = [];
+  const jsonViolations: { tag: string; path: string; value: string }[] = [];
   let shapeSelects = 0;
   let shapeOptions = 0;
-  
+
   for (const path of all) {
-    let def;
+    let def: DemoJson;
     try { def = JSON.parse(await readFile(path, 'utf8')); } catch { continue; }
     if (!def || !Array.isArray(def.sections)) continue;
   

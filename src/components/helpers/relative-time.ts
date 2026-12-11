@@ -1,4 +1,6 @@
 // @contexto INDICE.md · src/components/helpers/relative-time.md
+import type { FormatStyle, NumericStyle } from "./schemas/relative-time.schemas.js";
+import { VALID_FORMAT, VALID_NUMERIC } from "./schemas/relative-time.schemas.js";
 import { setStringAttr } from '@jeff-aporta/iswc-base/core/attrs.js';
 import { formato, resolverLocale } from '@jeff-aporta/iswc-base/core/localize.js';
 import { parseLooseDate } from './format-date.js';
@@ -23,10 +25,6 @@ import css from 'iswc:css';
   TEMPLATE.innerHTML = /* html */ `<time part="time" class="time"></time>`;
 
   const OBSERVED = ['date', 'format', 'numeric', 'locale', 'sync', 'label'];
-  const VALID_FORMAT = ['long', 'short', 'narrow'] as const;
-  type FormatStyle = (typeof VALID_FORMAT)[number];
-  const VALID_NUMERIC = ['always', 'auto'] as const;
-  type NumericStyle = (typeof VALID_NUMERIC)[number];
   const UNITS: ReadonlyArray<readonly [Intl.RelativeTimeFormatUnit, number]> = [
     ['year', 31536000],
     ['month', 2592000],

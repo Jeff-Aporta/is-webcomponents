@@ -21,7 +21,7 @@ const { test, lista } = coleccionPruebas({ categoria: 'how' });
 
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const read = (rel) => readFileSync(join(root, rel), 'utf8');
+const read = (rel: string): string => readFileSync(join(root, rel), 'utf8');
 
 // El behavior del toast se fue con el dominio feedback/ a la LIB `iswc-ui` (protocolo 17): su
 // guardián (que crea #toaster si el JSON no lo trae) vive alli.

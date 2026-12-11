@@ -474,10 +474,15 @@ export function createPopupDismiss(host: HTMLElement, opciones: PopupDismissOpci
     return false;
   };
   let tocY = 0;
-  const alTocar = (e: TouchEvent) => { tocY = e.touches[0]?.clientY ?? 0; };
+  const alTocar = (e: TouchEvent): void => {
+    tocY = e.touches[0]?.clientY ?? 0;
+  };
   const alRodar = (e: Event) => {
     const camino = e.composedPath();
-    if (!camino.includes(host)) { e.preventDefault(); return; }
+    if (!camino.includes(host)) {
+      e.preventDefault();
+      return;
+    }
     const dy = e instanceof WheelEvent ? e.deltaY : tocY - ((e as TouchEvent).touches[0]?.clientY ?? tocY);
     if (!puedeDesplazar(camino, dy)) e.preventDefault();
   };

@@ -320,7 +320,8 @@ function validarBloque(bloque: unknown, secIdx: number, bIdx: number, tag: strin
 
   // Controles: validar cada uno si está presente.
   if (Array.isArray(b.controls)) {
-    (b.controls as unknown[]).forEach((ctrl, ci) => {
+    const controles: unknown[] = b.controls;
+    controles.forEach((ctrl, ci) => {
       hallazgos.push(...validarControl(ctrl, `${base}.controls[${ci}]`, tag));
     });
   } else if (b.controls !== undefined) {

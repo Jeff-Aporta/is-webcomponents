@@ -45,7 +45,8 @@ function leerAtributo(el: Element, atributo: string, inicial: unknown): unknown 
   }
   if (typeof inicial === 'object' && inicial !== null) {
     try {
-      return JSON.parse(texto) as unknown;
+      const bruto: unknown = JSON.parse(texto);
+      return bruto;
     } catch {
       return inicial;
     }

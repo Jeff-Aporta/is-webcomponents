@@ -6,6 +6,7 @@
  * entradas marcadas con TODO cuando se quiera validación runtime.
  */
 import { z } from "zod";
+import { DefinicionPreviewSchema } from "../../../engine/schemas/cargar.schemas.js";
 
 export const MetaComponenteSchema = z.object({
   ruta: z.string(),
@@ -27,14 +28,10 @@ export type OpcionesConsistencia = z.infer<typeof OpcionesConsistenciaSchema>;
 /**
  * Definición del componente que se valida contra su módulo: el JSON de preview
  * (`iswc-preview/v1`) con el tag y sus secciones.
+ *
+ * Es la misma definición que carga el motor (`engine/schemas/cargar.schemas.ts`):
+ * aqui solo se le da el nombre que usa este validador.
  */
-export const DefSchema = z.object({
-  tag: z.string(),
-  sections: z.array(z.object({
-    id: z.string().optional(),
-    title: z.string().optional(),
-    blocks: z.array(z.unknown()).optional(),
-  })).optional(),
-});
+export const DefSchema = DefinicionPreviewSchema;
 export type Def = z.infer<typeof DefSchema>;
 

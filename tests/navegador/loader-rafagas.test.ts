@@ -17,6 +17,7 @@
  * `<link>`, sin fetch ni IndexedDB). Las ráfagas salen del reloj: se mide hasta 3 veces y vale la primera que cumple
  * (el tope no cambia); lo demás se exige en cada medida.
  */
+import type { Medida } from "./schemas/loader-rafagas.schemas.js";
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
@@ -38,7 +39,6 @@ const MAX_RAFAGAS = 2;
 const ORIGEN = 'http://iswc-rafagas.test';
 const MIME: Record<string, string> = { '.mjs': 'text/javascript', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
 
-type Medida = { peticiones: Peticion[]; cierre: Set<string>; base: string; idb: number; caches: number; github: number; definidos: boolean[]; errores: string[]; tLoad: number };
 
 const leerDeps = () => grafo(DIST)!;
 
@@ -51,7 +51,7 @@ async function medir(browser: Browser, base: string, precargaHtml = false): Prom
     : '';
   const ctx = await browser.newContext();
   await ctx.addInitScript(() => {
-    const w = window as unknown as Record<string, number>;
+    const w = window;
     w.__idb = 0;
     w.__caches = 0;
     try {
@@ -101,8 +101,8 @@ document.documentElement.setAttribute('data-app-ready', '');
     await page.goto(`${ORIGEN}/`);
     await page.waitForFunction(() => document.documentElement.hasAttribute('data-app-ready'), null, { timeout: 30_000 });
     const [idb, cachesN, definidos, tLoad] = await page.evaluate(() => {
-      const w = window as unknown as Record<string, unknown>;
-      return [w.__idb as number, w.__caches as number, w.__definidos as boolean[], w.__tLoad as number];
+      const w = window;
+      return [w.__idb, w.__caches, w.__definidos, w.__tLoad] as const;
     });
     return { peticiones, cierre, base, idb, caches: cachesN, github, definidos, errores, tLoad };
   } finally {

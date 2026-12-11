@@ -89,3 +89,17 @@ export type AjusteOrden = z.infer<typeof AjusteOrdenSchema>;
 export type IndiceItem = { clave: string[]; texto: string[]; plano: string };
 /** Un resultado de la búsqueda. `relevante`: pasa el umbral o coincide por palabra. */
 export type ResultadoOrden<M> = { item: ItemBuscable<M>; exacta: boolean; lexico: number; sentido: number; puntaje: number; relevante: boolean };
+
+/** La respuesta del clasificador: las probabilidades por etiqueta. */
+export const RespuestaClasificadorSchema = z.object({
+  probabilities: z.record(z.string(), z.number()),
+});
+export type RespuestaClasificador = z.infer<typeof RespuestaClasificadorSchema>;
+
+/** ¿El valor es una respuesta del clasificador (probabilidades por etiqueta)? */
+export function esRespuestaClasificador(v: unknown): v is RespuestaClasificador {
+  if (typeof v !== 'object' || v === null) return false;
+  const probabilidades = Reflect.get(v, 'probabilities');
+  if (typeof probabilidades !== 'object' || probabilidades === null) return false;
+  return Object.values(probabilidades as Record<string, unknown>).every((n) => typeof n === 'number');
+}

@@ -86,18 +86,16 @@ function leerValor(el: Element, def: ControlDef): unknown {
     if (def.control === 'boolean') return attrV !== null;
     if (attrV !== null) return attrV;
     // Getter del CE (p. ej. shape → "round" aunque no haya atributo).
-    const host = el as unknown as Record<string, unknown>;
     const camel = camelAttr(attr);
-    if (camel in host || typeof host[camel] !== 'undefined') {
-      const propV = host[camel];
+    if (camel in el) {
+      const propV: unknown = Reflect.get(el, camel);
       if (propV !== undefined && propV !== null && propV !== '') return propV;
     }
     return def.default ?? null;
   }
   const prop = def.prop.replace(/^prop:/, '');
-  const host = el as unknown as Record<string, unknown>;
-  if (prop in el || prop in host) {
-    const v = host[prop];
+  if (prop in el) {
+    const v: unknown = Reflect.get(el, prop);
     return v ?? def.default ?? null;
   }
   const attrV = el.getAttribute(prop);
@@ -135,10 +133,8 @@ function aplicarValor(el: Element, def: ControlDef, valor: unknown): void {
     return;
   }
   const prop = def.prop.replace(/^prop:/, '');
-  const host = el as unknown as Record<string, unknown>;
-  const esPropReal = prop in el || prop in host;
-  if (esPropReal) {
-    host[prop] = valor;
+  if (prop in el) {
+    Reflect.set(el, prop, valor);
     return;
   }
   // Sin propiedad en el host: reflejar como atributo si el valor es plano.
@@ -192,9 +188,8 @@ function opcionesValores(def: ControlDef): string[] {
 function valorDefault(el: Element, def: ControlDef): unknown {
   if (def.default !== undefined && def.default !== null && def.default !== '') return def.default;
   const attr = nombreAtributo(def.prop) ?? def.prop.replace(/^prop:/, '');
-  const host = el as unknown as Record<string, unknown>;
   const camel = camelAttr(attr);
-  const propV = host[camel];
+  const propV: unknown = Reflect.get(el, camel);
   if (propV !== undefined && propV !== null && propV !== '') return propV;
 
   const vals = opcionesValores(def);
@@ -282,7 +277,7 @@ async function montarPanel(contenedor: HTMLElement, _seccion: HTMLElement, defs:
   if (!customElements.get('iswc-preview-controls')) {
     await customElements.whenDefined('iswc-preview-controls');
   }
-  (panel as unknown as PanelConSpec).spec = spec;
+  Reflect.set(panel, 'spec', spec);
   const ancla = isDemo ?? contenedor;
   ancla.insertAdjacentElement('afterend', panel);
   panel.addEventListener('iswc-controls-change', ((e: Event) => {

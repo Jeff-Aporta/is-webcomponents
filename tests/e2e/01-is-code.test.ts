@@ -8,7 +8,7 @@
 //   - las marks se pintan nativas y el tooltip se abre por caret
 //   - el tema reacciona a data-theme/iswc-theme-change sin recargar nada de CM
 import assert from 'node:assert/strict';
-import type { Page } from '@browserbasehq/stagehand';
+import type { PageE2E } from '../.audit/e2e/schemas/tipos.schemas.ts';
 import { arrancar, abrirGaleria, esperarMs, rastroCodeMirror, problemasDeConsola, evidencia, crearTestE2E } from '../.audit/e2e/harness.ts';
 import { faltanRequisitos } from '../.audit/e2e/env.ts';
 import type { CtxE2E, EditorIsCode, ContadoresEventos, FasesMarks, RastroCodeMirror } from '../.audit/e2e/schemas/tipos.schemas.ts';
@@ -42,7 +42,7 @@ after(async () => {
   if (ctx) await ctx.cerrar();
 });
 
-function pagina(): Page {
+function pagina(): PageE2E {
   assert.ok(ctx, 'contexto no disponible');
   return ctx.page;
 }

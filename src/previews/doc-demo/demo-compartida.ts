@@ -28,7 +28,7 @@ import type { LoaderLike, OpcionesDemoCompartida } from './schemas/demo-comparti
 async function loader(): Promise<LoaderLike> {
   const href = new URL('../core/loader.min.mjs', import.meta.url).href;
   const mod = await import(/* @vite-ignore */ href) as { iswcLoader?: LoaderLike };
-  const L = mod.iswcLoader ?? (globalThis as unknown as { iswcLoader?: LoaderLike }).iswcLoader;
+  const L = mod.iswcLoader ?? (Reflect.get(globalThis, 'iswcLoader') as LoaderLike | undefined);
   if (!L) throw new Error('[demo-compartida] el loader del kit no está disponible');
   return L;
 }

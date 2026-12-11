@@ -59,7 +59,7 @@ test('navegador/toc-render', { timeout: 180_000 }, async () => {
   
   // ─── 1. Servidor estático efímero (réplica de scripts/serve.mjs) ────────
   
-  const TYPES = {
+  const TYPES: Record<string, string> = {
     '.html': 'text/html; charset=utf-8',
     '.js': 'text/javascript; charset=utf-8',
     '.mjs': 'text/javascript; charset=utf-8',
@@ -76,7 +76,7 @@ test('navegador/toc-render', { timeout: 180_000 }, async () => {
     '.ico': 'image/x-icon',
   };
   
-  async function resolveFile(urlPath) {
+  async function resolveFile(urlPath: string) {
     const rel = normalize(decodeURIComponent(urlPath.split('?')[0])).replace(/^[/\\]+/, '');
     if (rel.split(sep).includes('..')) return null;
     const target = join(root, rel);
@@ -136,7 +136,7 @@ test('navegador/toc-render', { timeout: 180_000 }, async () => {
         res.end(out.outputFiles[0].text);
       } catch (e) {
         res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' });
-        res.end(`error transpilando ${file}\n${e?.message ?? e}`);
+        res.end(`error transpilando ${file}\n${e instanceof Error ? e.message : String(e)}`);
       }
       return;
     }
@@ -149,12 +149,16 @@ test('navegador/toc-render', { timeout: 180_000 }, async () => {
   
   // Puerto libre que asigna el SO (listen(0)): un puerto fijo choca con el dev
   // server u otras corridas en paralelo (EADDRINUSE en doListen).
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const BASE_URL = `http://127.0.0.1:${server.address().port}`;
+  await new Promise<void>((resolve) => {
+    server.listen(0, '127.0.0.1', () => resolve());
+  });
+  const addr = server.address();
+  const puerto = addr && typeof addr !== 'string' ? addr.port : 0;
+  const BASE_URL = `http://127.0.0.1:${puerto}`;
   
   // ─── 2. Helper: URL de la galería con ?s=<base64url(component=...)> ──────
   
-  function galleryUrl(tag) {
+  function galleryUrl(tag: string) {
     // Mirror del formato `urlPreview()` en tests/.audit/engine/stagehand.ts.
     const state = { component: tag };
     const enc = Buffer.from(JSON.stringify(state))
@@ -192,7 +196,7 @@ throw e; });
         // hasta 30s para tolerar la variabilidad.
         await page.waitForFunction(
           () => {
-            const host = document.querySelector('iswc-preview-component');
+            const host = document.querySelector<HTMLElement>('iswc-preview-component');
             if (!host || host.hidden) return false;
             const spy = host.querySelector('iswc-scrollspy.docs-toc');
             return !!(spy && spy.querySelectorAll('a').length > 0);
@@ -282,7 +286,7 @@ throw e; });
         const clickedId = tocInfo.items[Math.min(2, tocInfo.items.length - 1)].href.slice(1);
         await page.evaluate((id) => {
           const host = document.querySelector('iswc-preview-component');
-          const link = host?.querySelector(`iswc-scrollspy.docs-toc a[href="#${CSS.escape(id)}"]`);
+          const link = host?.querySelector<HTMLAnchorElement>(`iswc-scrollspy.docs-toc a[href="#${CSS.escape(id)}"]`);
           if (link) link.click();
         }, clickedId);
         // El scroll-spy aplica el click optimistamente (`#setActive`); el
@@ -334,14 +338,14 @@ throw e; });
           `active(top)=${activeAtTop}, active(click)=${activeAfterClick}, active(bottom)=${activeAtBottom}`,
         );
       } catch (err) {
-        failures.push(`${tag}: error durante navegación Playwright — ${err?.message ?? err}`);
+        failures.push(`${tag}: error durante navegación Playwright — ${err instanceof Error ? err.message : String(err)}`);
       } finally {
         await page.close().catch(() => {});
       }
     }
   } catch (err) {
     console.error('toc-render.test.mjs: FAIL — error inesperado');
-    console.error(err?.stack || err);
+    console.error(err instanceof Error ? err.stack : String(err));
     exitCode = 1;
   } finally {
     await browser.close().catch(() => {});

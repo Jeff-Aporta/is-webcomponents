@@ -28,7 +28,7 @@ import type { Hallazgo } from '../motor/schemas/types.schemas.js';
 import type { EntradaCatalogo } from '../motor/schemas/catalog.schemas.js';
 import { leerDefinicion } from './cargar.js';
 import { rutaEdge } from '../../_shared/navegador.ts';
-import type { SesionStagehand, ReportePagina } from "./schemas/stagehand.schemas.js";
+import type { SesionStagehand, ReportePagina, ConstructorStagehand } from "./schemas/stagehand.schemas.js";
 
 /** Estado del browser que supervisa el motor. */
 
@@ -64,13 +64,14 @@ export async function crearSesion(baseUrl: string, raiz: string, opts: { verbose
   }
 
   // Import lazy: evita cargar Stagehand si el runner lo desactiva.
-  let StagehandCtor: any;
+  let StagehandCtor: ConstructorStagehand | null = null;
   try {
     StagehandCtor = (await import(stagehandPkg)).Stagehand;
   } catch (err) {
     if (opts.verbose) console.warn('[stagehand] no se pudo cargar Stagehand:', err);
     return null;
   }
+  if (!StagehandCtor) return null;
 
   // Configuración local (sin Browserbase API). Stagehand busca el navegador en CHROME_PATH: Edge del sistema
   // (regla del repo: nunca el Chrome del usuario).
@@ -106,12 +107,12 @@ export async function crearSesion(baseUrl: string, raiz: string, opts: { verbose
       const warningsConsola: string[] = [];
       const hallazgos: Hallazgo[] = [];
 
-      page.on('console', (msg: any) => {
+      page.on('console', (msg) => {
         const tipo = msg.type?.();
         if (tipo === 'error') erroresConsola.push(msg.text?.() ?? '');
         if (tipo === 'warning') warningsConsola.push(msg.text?.() ?? '');
       });
-      page.on('pageerror', (err: any) => {
+      page.on('pageerror', (err) => {
         erroresConsola.push(`pageerror: ${err?.message ?? String(err)}`);
       });
 
@@ -125,12 +126,12 @@ export async function crearSesion(baseUrl: string, raiz: string, opts: { verbose
           tag,
           { timeout: 10_000 },
         ).catch(() => {/* timeout: el componente no se define */});
-      } catch (err: any) {
+      } catch (err) {
         hallazgos.push({
           categoria: 'demo-html',
           severidad: 'error',
           tag,
-          mensaje: `No se pudo cargar el preview: ${err?.message ?? String(err)}`,
+          mensaje: `No se pudo cargar el preview: ${err instanceof Error ? err.message : String(err)}`,
           detalle: { url },
         });
         return {
@@ -216,7 +217,7 @@ function contarDemosEsperados(tag: string, raiz: string): number {
   const def = leerDefinicion(tag, raiz);
   if (!def) return 0;
   let n = 0;
-  for (const sec of (def.sections ?? []) as Array<{ blocks?: any[] }>) {
+  for (const sec of def.sections ?? []) {
     for (const b of sec.blocks ?? []) {
       if (b.kind === 'demo') n++;
     }
@@ -228,7 +229,7 @@ function contarControlesEsperados(tag: string, raiz: string): number {
   const def = leerDefinicion(tag, raiz);
   if (!def) return 0;
   let n = 0;
-  for (const sec of (def.sections ?? []) as Array<{ blocks?: any[] }>) {
+  for (const sec of def.sections ?? []) {
     for (const b of sec.blocks ?? []) {
       if (Array.isArray(b.controls) && b.controls.length) n++;
     }
@@ -288,10 +289,10 @@ export async function inspeccionarSinBrowser(
         controlesEsperados, controlesConectados: panels,
         hallazgos,
       });
-    } catch (err: any) {
+    } catch (err) {
       hallazgos.push({
         categoria: 'demo-html', severidad: 'error', tag: e.tag,
-        mensaje: `Fetch del preview falló: ${err?.message ?? String(err)}`,
+        mensaje: `Fetch del preview falló: ${err instanceof Error ? err.message : String(err)}`,
         detalle: { url },
       });
       reportes.push({

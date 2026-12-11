@@ -16,15 +16,15 @@ const outDir = path.join(root, 'src/previews');
 const outFile = path.join(outDir, 'shared-modules.json');
 
 /** Primera frase útil del bloque de comentario inicial. */
-function summarize(src, file) {
+function summarize(src: string, file: string): string {
   const m = src.match(/^\/\*\*?([\s\S]*?)\*\//);
   if (!m) return `Módulo compartido \`${file}\`.`;
   const lines = m[1]
     .split('\n')
-    .map((l) => l.replace(/^\s*\*\s?/, '').trim())
-    .filter((l) => l && !l.startsWith('@') && !/^[=─-]{3,}/.test(l));
+    .map((l: string) => l.replace(/^\s*\*\s?/, '').trim())
+    .filter((l: string) => l && !l.startsWith('@') && !/^[=─-]{3,}/.test(l));
   const title = lines[0]?.replace(/\.[jt]s\s*[—–-].*/, '').trim() || file;
-  const body = lines.slice(1).find((l) => l.length > 20) || lines[1] || '';
+  const body = lines.slice(1).find((l: string) => l.length > 20) || lines[1] || '';
   return body ? `${title} — ${body}` : title;
 }
 

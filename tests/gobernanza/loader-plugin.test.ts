@@ -18,6 +18,7 @@ import { join } from 'node:path';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
 import { CAPAS_LOADER } from '../../src/cdn/build/bundle-kit.ts';
 import type { PluginInfo, PluginLoaderApi } from '../../src/cdn/schemas/plugin.schemas.ts';
+import { comoRaiz } from '../_shared/dom.ts';
 
 const { test, lista } = coleccionPruebas({ categoria: 'how' });
 
@@ -168,7 +169,7 @@ test('gobernanza/loader-plugin: el autoloader pide tambien los tags de los prefi
   try {
     const { observar, listos } = await import('../../src/cdn/loader-autoload.ts');
     const el = (localName: string, hijos: unknown[] = []) => ({ nodeType: 1, localName, querySelectorAll: () => hijos });
-    const raiz = el('div', [el('crm-chat'), el('iswc-button'), el('span')]) as unknown as ParentNode;
+    const raiz = comoRaiz(el('div', [el('crm-chat'), el('iswc-button'), el('span')]));
     const pedidos: string[] = [];
     const ensure = (tag: string): Promise<boolean> => { pedidos.push(tag); definidos.add(tag);
 return Promise.resolve(true); };

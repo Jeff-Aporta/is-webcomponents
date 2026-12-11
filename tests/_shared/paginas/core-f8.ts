@@ -12,6 +12,11 @@ import { abrirCapaModal, cerrarCapaModal, createPopupDismiss } from '@jeff-aport
 const espera = () => new Promise((r) => setTimeout(r, 0));
 const fallo = (msg: string, ...vals: unknown[]) => `${msg} ${vals.map((v) => JSON.stringify(v)).join(' ')}`;
 
+/** El constructor de un custom element, si declara sus atributos observados (la lib no los tipa). */
+function conAtributosObservados(c: unknown): c is { observedAttributes: string[] } {
+  return typeof c === 'object' && c !== null && 'observedAttributes' in c && Array.isArray(c.observedAttributes);
+}
+
 class BaseF8 extends IswcReactive {
   @prop() accessor label = '';
   @prop({ type: 'bool' }) accessor open = false;
@@ -111,8 +116,14 @@ const nuevo = <T extends HTMLElement>(tag: string): T => {
   },
 
   async 'prop: observedAttributes incluye lo heredado en cada subclase'() {
-    const uno = (customElements.get('f8-uno') as unknown as { observedAttributes: string[] }).observedAttributes;
-    const dos = (customElements.get('f8-dos') as unknown as { observedAttributes: string[] }).observedAttributes;
+    const cUno = customElements.get('f8-uno');
+    const cDos = customElements.get('f8-dos');
+    // La lib no declara `observedAttributes` en el constructor: se estrecha con una guarda.
+    if (!conAtributosObservados(cUno) || !conAtributosObservados(cDos)) {
+      return fallo('sin observedAttributes');
+    }
+    const uno = cUno.observedAttributes;
+    const dos = cDos.observedAttributes;
     for (const a of ['label', 'open']) if (!uno.includes(a) || !dos.includes(a)) return fallo('falta', a, uno, dos);
     if (!uno.includes('prefix') || uno.includes('prefix-text')) return fallo('attr propio', uno);
     if (dos.includes('modo')) return 'f8-dos hereda un atributo de su hermana';
@@ -130,10 +141,10 @@ const nuevo = <T extends HTMLElement>(tag: string): T => {
     if (el.pintados !== base) return 'pintó en síncrono tras conectar';
     await el.actualizacionCompleta;
     if (el.pintados !== base + 1) return fallo('100 escrituras no coalescieron', el.pintados - base);
-    if (p.textContent !== 'v99') return fallo('texto final', p.textContent);
+    if (String(p.textContent) !== 'v99') return fallo('texto final', p.textContent);
     el.label = 'ya';
     el.actualizarAhora();
-    if (p.textContent !== 'ya') return 'actualizarAhora no vació la cola';
+    if (String(p.textContent) !== 'ya') return 'actualizarAhora no vació la cola';
     el.remove();
     return true;
   },
@@ -195,7 +206,7 @@ const nuevo = <T extends HTMLElement>(tag: string): T => {
     render(vista(2, true), raiz);
     if (raiz.querySelector('ul') !== ul || raiz.textContent !== 'A2') return fallo('anidada', raiz.innerHTML);
     render(vista(2, false), raiz);
-    if (raiz.textContent !== 'B') return fallo('cambio de literal', raiz.innerHTML);
+    if (String(raiz.textContent) !== 'B') return fallo('cambio de literal', raiz.innerHTML);
     const lista = (xs: number[]) => html`<ol>${xs.map((x) => html`<li>${x}</li>`)}</ol>`;
     render(lista([1, 2, 3]), raiz);
     render(lista([1, 2]), raiz);

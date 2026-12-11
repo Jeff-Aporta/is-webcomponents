@@ -33,6 +33,7 @@ import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
 import { cerrarChromium } from '../_shared/navegador.ts';
+import type { ServidorDev } from './schemas/entorno-navegador.schemas.js';
 
 const { test, lista } = coleccionPruebas({ categoria: 'what' });
 
@@ -41,13 +42,14 @@ const REPO = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 /** Puerto libre que asigna el SO (listen(0)). `serve.mjs` no acepta 0 (cae a
  *  8391), así que se reserva uno libre y se le pasa; si otro proceso lo gana
  *  entre medias, `startDevServer` reintenta con otro. */
-async function puertoLibre() {
+async function puertoLibre(): Promise<number> {
   const { default: net } = await import('node:net');
-  return new Promise((resolve, reject) => {
+  return new Promise<number>((resolve, reject) => {
     const srv = net.createServer();
     srv.once('error', reject);
     srv.listen(0, '127.0.0.1', () => {
-      const { port } = srv.address();
+      const addr = srv.address();
+      const port = addr && typeof addr !== 'string' ? addr.port : 0;
       srv.close(() => resolve(port));
     });
   });
@@ -56,7 +58,7 @@ async function puertoLibre() {
 /** Arranca `scripts/serve.mjs` (el dev server real) en un puerto libre.
  *  `env` extra (p. ej. SERVE_ROOT). Devuelve { proc, port } o lanza con la
  *  salida del servidor para diagnosticar. */
-async function startDevServer(env = {}) {
+async function startDevServer(env: Record<string, string> = {}): Promise<ServidorDev> {
   let salida = '';
   for (let intento = 0; intento < 4; intento++) {
     const port = await puertoLibre();
@@ -67,7 +69,7 @@ async function startDevServer(env = {}) {
     );
     const ready = await new Promise((resolve) => {
       const t = setTimeout(() => resolve(false), 30000);
-      const leer = (chunk) => {
+      const leer = (chunk: Buffer) => {
         const s = chunk.toString();
         salida += s;
         if (s.includes('ISWC en http://')) { clearTimeout(t); resolve(true); }
@@ -105,7 +107,7 @@ test('navegador/home-coverage', async () => {
   const manifestSet = new Set(manifestTags);
 
   // ─── 2. Verificar dev server arriba ───────────────────────────────────────
-  async function fetchWithTimeout(url, ms) {
+  async function fetchWithTimeout(url: string, ms: number): Promise<Response> {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), ms);
     try {
@@ -169,7 +171,7 @@ test('navegador/home-coverage', async () => {
     }
   } catch (err) {
     console.error('home-coverage.test.mjs: FAIL — error durante la navegación Playwright');
-    console.error(err?.stack || err);
+    console.error(err instanceof Error ? err.stack : String(err));
     exitCode = 1;
   } finally {
     // `browser.close()` del Chrome/Edge del sistema a veces no resuelve: se cierra con plazo.

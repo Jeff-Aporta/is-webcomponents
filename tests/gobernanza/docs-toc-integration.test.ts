@@ -13,6 +13,7 @@
 //
 // Uso: deno test -A --no-check tests/gobernanza/docs-toc-integration.test.ts
 
+import type { PreviewDoc, SeccionPreview, StandardEntry } from "./schemas/docs-toc-integration.schemas.js";
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -32,7 +33,6 @@ test('gobernanza/docs-toc-integracion', async () => {
   // Repetimos el bloque-canónico con [\s\S]*? (no greedy) hasta cerrar la
   // llave de la primera entry.
   
-  interface StandardEntry { label: string; ids: string[]; titles: string[]; }
   const STANDARD_TOC: StandardEntry[] = [];
   const entryRe = /label:\s*'([^']+)'\s*,\s*ids:\s*\[([^\]]*)\]\s*,\s*titles:\s*\[([^\]]*)\]/g;
   for (const m of renderSrc.matchAll(entryRe)) {
@@ -86,7 +86,7 @@ test('gobernanza/docs-toc-integracion', async () => {
    * excluida), si matchea con una entrada estándar se usa la etiqueta
    * canónica; si no, se usa `section.title || section.id` como fallback.
    */
-  function buildToc(def: any): string[] {
+  function buildToc(def: PreviewDoc): string[] {
     if (!Array.isArray(def?.sections)) return [];
     const labels: string[] = [];
     const used = new Set<string>();
@@ -120,7 +120,7 @@ test('gobernanza/docs-toc-integracion', async () => {
   let withoutToc = 0;
   
   for (const path of jsonFiles) {
-    let def: any;
+    let def: PreviewDoc;
     try {
       def = JSON.parse(readFileSync(path, 'utf8'));
     } catch {
@@ -158,7 +158,7 @@ test('gobernanza/docs-toc-integracion', async () => {
   // (excluyendo intro/anatomy/ejemplos): el primer item es el de la primera sección
   // navegable, con su título si no empareja con una entrada canónica.
   const formatFirstIdx = formatDef.sections.findIndex(
-    (s: any) => s?.id && !excludedIds.has(normId(String(s.id))),
+    (s: SeccionPreview) => s?.id && !excludedIds.has(normId(String(s.id))),
   );
   const formatFirstToc = formatTocUnique[0];
   const formatExpectedFirst =
@@ -175,11 +175,11 @@ test('gobernanza/docs-toc-integracion', async () => {
 
   // La etiqueta canónica va POR EL ID: una sección `api` se rotula «API JavaScript» aunque
   // su título sea otro (aquí «Referencia de atributos»).
-  const formatApiIdx = formatDef.sections.findIndex((s: any) => normId(String(s?.id)) === 'api');
+  const formatApiIdx = formatDef.sections.findIndex((s: SeccionPreview) => normId(String(s?.id)) === 'api');
   assert.ok(formatApiIdx >= 0, 'format.json: falta la sección `api`');
   const formatBeforeApi = formatDef.sections
     .slice(0, formatApiIdx)
-    .filter((s: any) => s?.id && !excludedIds.has(normId(String(s.id)))).length;
+    .filter((s: SeccionPreview) => s?.id && !excludedIds.has(normId(String(s.id)))).length;
   const formatApiTocIdx = formatTocUnique.indexOf('API JavaScript');
   assert.ok(
     formatApiTocIdx >= formatBeforeApi - 1 && formatApiTocIdx <= formatBeforeApi + 1,
@@ -194,7 +194,7 @@ test('gobernanza/docs-toc-integracion', async () => {
   assert.ok(mdEditorTocUnique.length >= 2, `md-editor.json: TOC debe tener al menos 2 items, got ${mdEditorTocUnique.length}`);
   if (mdEditorTocUnique.length >= 2) {
     const wFirst = mdEditorDef.sections.find(
-      (s: any) => s?.id && !excludedIds.has(normId(String(s.id))),
+      (s: SeccionPreview) => s?.id && !excludedIds.has(normId(String(s.id))),
     );
     const wExpected = wFirst
       ? (matchSection(String(wFirst.id), String(wFirst.title || '')) || String(wFirst.title || wFirst.id))

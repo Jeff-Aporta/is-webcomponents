@@ -39,16 +39,16 @@ test('gobernanza/preview-blocks', async () => {
   
   /** Lenguajes que entiende `resolveMode` en highlight-code.ts. */
   const LANGS = new Set(['html', 'htm', 'htmlmixed', 'xml', 'svg', 'js', 'javascript', 'ts', 'typescript', 'css']);
-  const esHtml = (lang) => ['html', 'htm', 'htmlmixed', 'xml', 'svg'].includes(String(lang).toLowerCase());
+  const esHtml = (lang: unknown) => ['html', 'htm', 'htmlmixed', 'xml', 'svg'].includes(String(lang).toLowerCase());
   
   /** Señales de JS/CSS en las primeras líneas, sin ambigüedad con HTML. */
-  const pareceJs = (t) => /^\s*(?:\/\/|\/\*|const |let |var |function |import |export |class |document\.|window\.)/.test(t)
+  const pareceJs = (t: string) => /^\s*(?:\/\/|\/\*|const |let |var |function |import |export |class |document\.|window\.)/.test(t)
     || /=>|addEventListener\(|querySelector(?:<[^>]+>)?\(/.test(t.slice(0, 200));
-  const pareceCss = (t) => /^\s*(?:[.#:@][\w-]|[a-z][\w-]*\s*\{)/.test(t) && /\{[^}]*:[^}]*;/.test(t);
+  const pareceCss = (t: string) => /^\s*(?:[.#:@][\w-]|[a-z][\w-]*\s*\{)/.test(t) && /\{[^}]*:[^}]*;/.test(t);
   /** Un `<script>` dentro de un ejemplo HTML: ahí htmlmixed es el modo correcto. */
-  const traeMarkup = (t) => /^\s*</.test(t) || /<\/[a-z][\w-]*>/i.test(t);
+  const traeMarkup = (t: string) => /^\s*</.test(t) || /<\/[a-z][\w-]*>/i.test(t);
   
-  function jsons(dir, acc = []) {
+  function jsons(dir: string, acc: string[] = []): string[] {
     for (const name of readdirSync(dir)) {
       const p = join(dir, name);
       if (statSync(p).isDirectory()) jsons(p, acc);
@@ -59,7 +59,7 @@ test('gobernanza/preview-blocks', async () => {
   
   /** Un `\uXXXX` sin resolver se lee tal cual: "categor\u00eda" en pantalla. */
   const ESCAPE_LITERAL = /\\u[0-9a-fA-F]{4}/;
-  function textosLiterales(valor, ruta, salida) {
+  function textosLiterales(valor: unknown, ruta: string, salida: string[]): void {
     if (typeof valor === 'string') {
       if (ESCAPE_LITERAL.test(valor)) salida.push(ruta);
       return;
@@ -81,11 +81,11 @@ test('gobernanza/preview-blocks', async () => {
     try {
       def = JSON.parse(readFileSync(archivo, 'utf8'));
     } catch (err) {
-      failures.push(`${rel}: JSON inválido — ${err.message}`);
+      failures.push(`${rel}: JSON inválido — ${err instanceof Error ? err.message : String(err)}`);
       continue;
     }
   
-    const escapes = [];
+    const escapes: string[] = [];
     textosLiterales(def, '', escapes);
     for (const ruta of escapes) failures.push(`${rel}: ${ruta} trae un \\uXXXX literal en vez del carácter`);
   

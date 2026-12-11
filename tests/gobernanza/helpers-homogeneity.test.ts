@@ -61,6 +61,7 @@ test('gobernanza/helpers-homogeneity', async () => {
   
   const navHelpers = manifest.filter((m) => m.category === 'helpers' && m.page);
   for (const entry of navHelpers) {
+    if (!entry.page) continue;
     const json = join(root, 'src', entry.page);
     if (!existsSync(json)) failures.push(`nav ${entry.tag}: JSON ausente ${entry.page}`);
   }

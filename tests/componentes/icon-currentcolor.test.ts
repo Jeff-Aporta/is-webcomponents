@@ -121,7 +121,10 @@ return new Response(svg, { status: 200 }); };
     } catch (e) {
       // Servidor no responde — omitir el test runtime (las reglas estáticas
       // arriba ya cubren el contrato).
-      console.log(`⚠ dev server no responde en :${PORT} — saltando verificación runtime (${e.code || e.message})`);
+      const err = e instanceof Error ? e : undefined;
+      const codigo = err && 'code' in err && typeof err.code === 'string' ? err.code : '';
+      const mensaje = err ? err.message : String(e);
+      console.log(`⚠ dev server no responde en :${PORT} — saltando verificación runtime (${codigo || mensaje})`);
     }
   }
 

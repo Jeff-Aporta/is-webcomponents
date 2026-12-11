@@ -15,6 +15,7 @@
 //      constructor (los casos de prueba están al final del archivo).
 //
 // Comando: deno task test -- --solo=atributos-constructor
+import type { Rango } from "./schemas/atributos-constructor.schemas.js";
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
@@ -180,7 +181,6 @@ function sinRuido(codigo: string): string {
   return out.join('');
 }
 
-type Rango = { ini: number; fin: number };
 
 /** Los cuerpos de los `constructor` del código (ya sin comentarios ni cadenas). */
 function cuerposDeConstructor(limpio: string): Rango[] {

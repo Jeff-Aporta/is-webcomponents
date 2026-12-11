@@ -5,8 +5,9 @@
 // rastro de CodeMirror. Cada hallazgo se reporta con la vista, el texto y una
 // captura como evidencia. Este test queda ROJO mientras existan problemas
 // reales en la galeria/componentes.
+import type { Hallazgo } from "./schemas/03-problemas.schemas.js";
 import assert from 'node:assert/strict';
-import type { Page } from '@browserbasehq/stagehand';
+import type { PageE2E } from '../.audit/e2e/schemas/tipos.schemas.ts';
 import { arrancar, abrirGaleria, arbolTexto, evidencia, problemasDeConsola, rastroCodeMirror, crearTestE2E } from '../.audit/e2e/harness.ts';
 import { faltanRequisitos, ENV } from '../.audit/e2e/env.ts';
 import type { CtxE2E } from '../.audit/e2e/schemas/tipos.schemas.ts';
@@ -27,11 +28,10 @@ after(async () => {
   if (ctx) await ctx.cerrar();
 });
 
-function pagina(): Page {
+function pagina(): PageE2E {
   assert.ok(ctx, 'contexto no disponible');
   return ctx.page;
 }
-type Hallazgo = { vista: string; tipo: string; texto: string; captura: string; };
 testE2E('barrido: ninguna vista del catalogo debe producir errores ni peligros', { timeout: 900000 }, async (t) => {
   if (!DISPONIBLE) return t.skip('faltan variables E2E');
   const page = pagina();

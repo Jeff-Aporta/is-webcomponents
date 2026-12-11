@@ -18,7 +18,7 @@ import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/
 const { test, lista } = coleccionPruebas({ categoria: 'how' });
 
 
-const RAIZ = join(import.meta.dirname, '..', '..');
+const RAIZ = join(import.meta.dirname ?? '.', '..', '..');
 const CDN = join(RAIZ, 'dist', 'cdn');
 const METAFILE = join(RAIZ, '.tmp', 'metafile-kit.json');
 /** Marca del runtime de Zod minificado (no aparece en código que solo lo importa). */

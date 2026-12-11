@@ -6,14 +6,16 @@
 // range/color/json) y verifica que el host del componente reacciona
 // (prop/attr) — el cambio SIEMPRE viaja JSON -> prop/attr, nunca otro sistema.
 // Filtro opcional: E2E_TAGS=iswc-button,iswc-code (coma separada).
+import type { Fallo } from "./schemas/04-controles.schemas.js";
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Page } from '@browserbasehq/stagehand';
+import type { PageE2E } from '../.audit/e2e/schemas/tipos.schemas.ts';
 import { arrancar, abrirGaleria, esperarMs, evidencia, problemasDeConsola, crearTestE2E } from '../.audit/e2e/harness.ts';
 import { faltanRequisitos } from '../.audit/e2e/env.ts';
 import { repoDir } from '../.audit/e2e/env.ts';
 import type { CtxE2E } from '../.audit/e2e/schemas/tipos.schemas.ts';
+import type { ControlVivo, PanelVivo, PreviewControls, TagConControles } from './schemas/e2e.schemas.ts';
 import { coleccionPruebas } from '../../src/vendor-distributions/shared/testing/pruebas.ts';
 
 const { test, lista, before, after } = coleccionPruebas({ categoria: 'what' });
@@ -31,13 +33,12 @@ after(async () => {
   if (ctx) await ctx.cerrar();
 });
 
-function pagina(): Page {
+function pagina(): PageE2E {
   assert.ok(ctx, 'contexto no disponible');
   return ctx.page;
 }
 
 const previewsDir = join(repoDir, 'src', 'previews');
-type TagConControles = { tag: string; cat: string; nControles: number; nPaneles: number; };
 /** Documentación .md del componente (si existe) para verificar objetivos. */
 function mdDelComponente(tag: string, cat: string): string | null {
   const base = tag.replace(/^iswc-/, '');
@@ -98,15 +99,13 @@ function listarTagsConControles(): TagConControles[] {
   const solo = process.env.E2E_TAGS?.split(',').map((s) => s.trim()).filter(Boolean) ?? [];
   return solo.length ? out.filter((t) => solo.includes(t.tag)) : out;
 }
-type ControlVivo = { control: string; prop: string; label: string; options?: Array<{ value: unknown; label: string }>; min?: number; max?: number; value?: unknown; };
-type PanelVivo = { idx: number; target: string; spec: ControlVivo[]; };
-async function panelesVivos(page: Page): Promise<PanelVivo[]> {
+async function panelesVivos(page: PageE2E): Promise<PanelVivo[]> {
   return (await page.evaluate(() => {
     const paneles = [...document.querySelectorAll('iswc-preview-controls')];
     return paneles.map((p, idx) => ({
       idx,
       target: (p as HTMLElement).dataset.target ?? '',
-      spec: (((p as unknown as { getSpec: () => unknown }).getSpec?.() ?? []) as ControlVivo[]).map((s) => ({ ...s })),
+      spec: ((p as PreviewControls).getSpec?.() ?? []).map((s) => ({ ...s })),
     }));
   })) as PanelVivo[];
 }
@@ -148,7 +147,7 @@ function nuevoValor(c: ControlVivo): { v: unknown; esperado: unknown } {
  * no se pudo resolver el host. Toda la lógica vive DENTRO del evaluate.
  */
 async function manipularYVerificar(
-  page: Page,
+  page: PageE2E,
   panelIdx: number,
   c: ControlVivo,
   v: unknown,
@@ -163,7 +162,7 @@ async function manipularYVerificar(
     if (!fila) return { ok: false, actual: '(sin fila en el panel)' };
 
     // 1) manipular el control (widgets iswc-* o nativos color/range/json)
-    const panelApi = panel as unknown as { setValor?: (p: string, v: unknown) => void };
+    const panelApi = panel as PreviewControls;
     if (typeof panelApi.setValor === 'function') {
       panelApi.setValor(prop, vRaw);
     } else {
@@ -193,8 +192,9 @@ async function manipularYVerificar(
     const leer = (el: Element, p: string): unknown => {
       if (p.startsWith('attr:')) return el.getAttribute(p.slice(5));
       const key = p.replace(/^prop:/, '');
-      const rec = el as unknown as Record<string, unknown>;
-      if (key in el || key in rec) return rec[key];
+      // `Element` no tiene indice: se estrecha al registro para leer la prop pedida.
+      const registro = el as Element & Record<string, unknown>;
+      if (key in el) return registro[key];
       return el.getAttribute(key);
     };
     const actual = leer(host, prop);
@@ -215,7 +215,6 @@ async function manipularYVerificar(
     return { ok, actual };
   }, { idx: panelIdx, control: c.control, prop: c.prop, vRaw: v, esp: esperado })) as { ok: boolean; actual: unknown } | null;
 }
-type Fallo = { tag: string; control: string; detalle: string; };
 testE2E('controles data-driven: cada control del panel reacciona en el host', { timeout: 1200000 }, async (t) => {
   if (!DISPONIBLE) return t.skip('faltan variables E2E');
   const page = pagina();

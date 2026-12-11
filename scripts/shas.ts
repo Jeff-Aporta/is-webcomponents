@@ -9,13 +9,8 @@
  * La lista vive en `scripts/plugins.json` (kit, plugins y consumidores con el archivo donde está el pin).
  * Consulta GitHub con `gh api` (repos privados incluidos si `gh` tiene acceso); sin red falla con mensaje claro.
  */
-import { z } from 'zod';
-
-const RepoSchema = z.object({ repo: z.string().regex(/^[\w.-]+\/[\w.-]+$/), rama: z.string().default('main') });
-const PluginSchema = RepoSchema.extend({ app: z.string(), prefijo: z.string(), privado: z.boolean().optional() });
-const ConsumidorSchema = z.object({ repo: z.string(), archivo: z.string(), pinea: z.string(), comando: z.string() });
-const ConfigSchema = z.object({ kit: RepoSchema, plugins: z.array(PluginSchema), consumidores: z.array(ConsumidorSchema) });
-type Config = z.infer<typeof ConfigSchema>;
+import { ConfigSchema, ConsumidorSchema } from "./schemas/shas.schemas.js";
+import type { Config, Consumidor } from "./schemas/shas.schemas.js";
 
 const SHA = /[0-9a-f]{40}/;
 
@@ -30,7 +25,7 @@ async function headDe(repo: string, rama: string): Promise<string> {
 }
 
 /** Pin vigente de `objetivo` ('kit' o app) leído del archivo del consumidor: el SHA pegado a su nombre de repo. */
-async function pinDe(c: z.infer<typeof ConsumidorSchema>, cfg: Config): Promise<string | null> {
+async function pinDe(c: Consumidor, cfg: Config): Promise<string | null> {
   const dest = c.pinea === 'kit' ? cfg.kit.repo : cfg.plugins.find((p) => p.app === c.pinea)?.repo;
   if (!dest) return null;
   const nombre = dest.split('/')[1]!;

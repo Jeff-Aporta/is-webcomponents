@@ -1295,7 +1295,7 @@ test('g13 mega-menu: contrato ARIA/teclado/focus (proposals 1–25)', { timeout:
     await esperarMs(150);
     const roles = await page.evaluate(() => {
       const m = document.querySelector<HTMLElement>('iswc-main.main')?.querySelector<HTMLElement>('iswc-mega-menu');
-      const panel = m?.shadowRoot?.querySelector<HTMLElement>('dialog.panel');
+      const panel = m?.shadowRoot?.querySelector<HTMLDialogElement>('dialog.panel');
       const slot = panel?.querySelector<HTMLSlotElement>('slot[name="column"]');
       const cols = slot ? [...slot.assignedElements({ flatten: true })] : [];
       const items: Element[] = [];
@@ -1318,7 +1318,7 @@ test('g13 mega-menu: contrato ARIA/teclado/focus (proposals 1–25)', { timeout:
     // ──────────── Proposal 7+8: Arrow keys navegan con roving tabindex ────────────
     const arrows = await page.evaluate(async () => {
       const m = document.querySelector<HTMLElement>('iswc-main.main')?.querySelector<HTMLElement>('iswc-mega-menu');
-      const panel = m?.shadowRoot?.querySelector<HTMLElement>('dialog.panel');
+      const panel = m?.shadowRoot?.querySelector<HTMLDialogElement>('dialog.panel');
       if (!panel?.open) return { ok: false, motivo: 'panel no abierto' };
       // Items: enumerar los menuitems slotted.
       const slot = panel.querySelector<HTMLSlotElement>('slot[name="column"]');
@@ -1355,7 +1355,7 @@ test('g13 mega-menu: contrato ARIA/teclado/focus (proposals 1–25)', { timeout:
     // ──────────── Proposal 9: Home/End ────────────
     const homeEnd = await page.evaluate(async () => {
       const m = document.querySelector<HTMLElement>('iswc-main.main')?.querySelector<HTMLElement>('iswc-mega-menu');
-      const panel = m?.shadowRoot?.querySelector<HTMLElement>('dialog.panel');
+      const panel = m?.shadowRoot?.querySelector<HTMLDialogElement>('dialog.panel');
       const slot = panel?.querySelector<HTMLSlotElement>('slot[name="column"]');
       const cols = slot ? [...slot.assignedElements({ flatten: true })] : [];
       const items: HTMLElement[] = [];
@@ -1397,7 +1397,7 @@ test('g13 mega-menu: contrato ARIA/teclado/focus (proposals 1–25)', { timeout:
     // ──────────── Proposal 13: iswc-select se emite una sola vez ────────────
     const selectOnce = await page.evaluate(async () => {
       const m = document.querySelector<HTMLElement>('iswc-main.main')?.querySelector<HTMLElement>('iswc-mega-menu');
-      const panel = m?.shadowRoot?.querySelector<HTMLElement>('dialog.panel');
+      const panel = m?.shadowRoot?.querySelector<HTMLDialogElement>('dialog.panel');
       const slot = panel?.querySelector<HTMLSlotElement>('slot[name="column"]');
       const cols = slot ? [...slot.assignedElements({ flatten: true })] : [];
       const firstLink = cols[0]?.querySelector<HTMLElement>('a[href]');
@@ -1426,7 +1426,7 @@ test('g13 mega-menu: contrato ARIA/teclado/focus (proposals 1–25)', { timeout:
     await esperarMs(100);
     const reducedOk = await page.evaluate(() => {
       const m = document.querySelector<HTMLElement>('iswc-main.main')?.querySelector<HTMLElement>('iswc-mega-menu');
-      const panel = m?.shadowRoot?.querySelector<HTMLElement>('dialog.panel');
+      const panel = m?.shadowRoot?.querySelector<HTMLDialogElement>('dialog.panel');
       if (!panel) return { ok: false, motivo: 'no panel' };
       const cs = getComputedStyle(panel);
       const dur = cs.transitionDuration;
@@ -2013,7 +2013,7 @@ test('g11 prefers-reduced-motion: transition-duration → 0s bajo reduce', { tim
       const reduceOk = await page.evaluate((selector) => {
         const main = document.querySelector<HTMLElement>('iswc-main.main');
         const comp = main?.querySelector<HTMLElement>(selector);
-        if (!comp) return { ok: false, motivo: 'no encontrado' };
+        if (!comp) return { ok: false, motivo: 'no encontrado', violators: [] as string[], total: 0 };
         // Recorremos TODOS los elementos del shadow (y light si los hay)
         // buscando cualquiera con transition-duration > 0s.
         const visit = (root: ParentNode): { violators: string[]; total: number } => {
@@ -2290,9 +2290,9 @@ test('g10 dropdown: aria-expanded, click-outside, Escape + focus restore, aria-c
       const main = document.querySelector<HTMLElement>('iswc-main.main');
       const dd = main?.querySelector<HTMLElement>('iswc-dropdown');
       if (!dd?.shadowRoot) return { ok: false, motivo: 'no dropdown' };
-      const trigger = dd.shadowRoot.querySelector<HTMLElement>('slot[name="trigger"]');
+      const trigger = dd.shadowRoot.querySelector<HTMLSlotElement>('slot[name="trigger"]');
       const triggers = trigger?.assignedElements({ flatten: true }) ?? [];
-      const items = dd.shadowRoot.querySelector<HTMLElement>('slot:not([name])');
+      const items = dd.shadowRoot.querySelector<HTMLSlotElement>('slot:not([name])');
       const assigned = items?.assignedElements({ flatten: true })
         .filter((el) => el.localName === 'iswc-dropdown-item') ?? [];
       return {
@@ -3156,7 +3156,7 @@ test('g06 diagrams: centrado vertical de textos en nodos (Cat 21)', { timeout: 1
           if (textRect.width === 0 || textRect.width > 600) continue;
           const tcx = textRect.x + textRect.width / 2;
           const tcy = textRect.y + textRect.height / 2;
-          let parent = t.parentElement;
+          let parent: Element | null = t.parentElement;
           let boxCx: number | null = null;
           let boxCy: number | null = null;
           while (parent && parent !== svg && boxCx == null) {
@@ -3801,12 +3801,12 @@ test('g05 heatmap: aria-label dinámico + aria-busy + sr-status anuncia celda', 
     const hover = await page.evaluate(async () => {
       const main = document.querySelector<HTMLElement>('iswc-main.main');
       const hm = main?.querySelector<HTMLElement>('iswc-heatmap');
-      if (!hm?.shadowRoot) return { ok: false, motivo: 'no heatmap shadow' };
+      if (!hm?.shadowRoot) return { ok: false, motivo: 'no heatmap shadow', before: '', after: '', y: '', x: '', v: '' };
       const sr = hm.shadowRoot.querySelector<HTMLElement>('.sr-status');
       const svg = hm.shadowRoot.querySelector<HTMLElement>('svg.chart-svg');
       const cells = svg?.querySelectorAll<HTMLElement>('.cell') ?? [];
       const target = cells[5] as HTMLElement | undefined; // segunda fila segunda col (60)
-      if (!target) return { ok: false, motivo: 'no cell[5]' };
+      if (!target) return { ok: false, motivo: 'no cell[5]', before: '', after: '', y: '', x: '', v: '' };
       const before = (sr?.textContent ?? '').trim();
       const evt = new PointerEvent('pointermove', {
         bubbles: true, cancelable: true, clientX: 0, clientY: 0,
@@ -3950,7 +3950,9 @@ test('g05 chart waterfall: aria-label container + aria-busy + sr-status + tabind
     const marks = await page.evaluate(() => {
       const main = document.querySelector<HTMLElement>('iswc-main.main');
       const wc = main?.querySelector<HTMLElement>('iswc-waterfall-chart, iswc-chart');
-      if (!wc?.shadowRoot) return { ok: false, motivo: 'no waterfall' };
+      if (!wc?.shadowRoot) {
+        return { ok: false, motivo: 'no waterfall', marksCount: 0, withTabCount: 0, withLabelCount: 0, sampleLabel: '', sampleTitle: '' };
+      }
       const group = wc.shadowRoot.querySelector<SVGGElement>('g.marks');
       const allMarks = group ? [...group.querySelectorAll<SVGElement>('.mark')] : [];
       const withTab = allMarks.filter((m) => m.getAttribute('tabindex') === '0');
@@ -3974,10 +3976,14 @@ test('g05 chart waterfall: aria-label container + aria-busy + sr-status + tabind
     const tabNav = await page.evaluate(async () => {
       const main = document.querySelector<HTMLElement>('iswc-main.main');
       const wc = main?.querySelector<HTMLElement>('iswc-waterfall-chart, iswc-chart');
-      if (!wc?.shadowRoot) return { ok: false, motivo: 'no waterfall' };
+      if (!wc?.shadowRoot) {
+        return { ok: false, motivo: 'no waterfall', beforeIsFirst: false, afterIsSecond: false, secondLabel: '', marksCount: 0 };
+      }
       const group = wc.shadowRoot.querySelector<SVGGElement>('g.marks');
       const marks = group ? [...group.querySelectorAll<SVGElement>('.mark[tabindex="0"]')] : [];
-      if (marks.length < 2) return { ok: false, motivo: 'pocos marks' };
+      if (marks.length < 2) {
+        return { ok: false, motivo: 'pocos marks', beforeIsFirst: false, afterIsSecond: false, secondLabel: '', marksCount: marks.length };
+      }
       // Enfocar el primer mark y desplazarlo por Tab real del navegador.
       marks[0].focus();
       const before = wc.shadowRoot.activeElement;
@@ -4297,7 +4303,7 @@ test('g15 ecosystem: secciones con role=region + ariaLabel + lista accesible', {
       const presentes = secciones.map((s) => s.id);
       const todos = esperado.every((id) => presentes.includes(id));
       const todasConRol = secciones.every((s) => s.role === 'region');
-      const todasConLabel = secciones.every((s) => s.ariaLabel.length > 8);
+      const todasConLabel = secciones.every((s) => (s.ariaLabel ?? '').length > 8);
       return {
         ok: todos && todasConRol && todasConLabel,
         secciones: detalle,
@@ -4361,7 +4367,7 @@ test('g15 theming: secciones con role=region + paneles dark/light accesibles', {
       const presentes = secciones.map((s) => s.id);
       const todos = esperado.every((id) => presentes.includes(id));
       const todasConRol = secciones.every((s) => s.role === 'region');
-      const todasConLabel = secciones.every((s) => s.ariaLabel.length > 8);
+      const todasConLabel = secciones.every((s) => (s.ariaLabel ?? '').length > 8);
       return {
         ok: todos && todasConRol && todasConLabel,
         secciones: detalle,
@@ -5596,7 +5602,9 @@ test('g02 charts: marks con aria-label + tabindex=0 + tooltip role=status (Cat 2
     const marks = await page.evaluate(async () => {
       const main = document.querySelector<HTMLElement>('iswc-main.main');
       const wc = main?.querySelector<HTMLElement>('iswc-bar-chart');
-      if (!wc?.shadowRoot) return { ok: false, motivo: 'no shadow' };
+      if (!wc?.shadowRoot) {
+        return { ok: false, motivo: 'no shadow', marksCount: 0, withTabCount: 0, withLabelCount: 0, sampleLabel: '' };
+      }
       const group = wc.shadowRoot.querySelector<SVGGElement>('g.marks');
       const allMarks = group ? [...group.querySelectorAll<SVGElement>('.mark')] : [];
       await new Promise((r) => setTimeout(r, 350));

@@ -1,4 +1,5 @@
 // @contexto INDICE.md · tests/_shared/README.md
+import type { Peticion } from './schemas/rafagas.schemas.ts';
 /**
  * rafagas.ts — agrupa las peticiones de una carga en ráfagas (plan carga modular, F4/F7).
  *
@@ -9,8 +10,9 @@
  * rápido que sea el disco local.
  */
 
+export type { Peticion };
+
 /** Una petición medida: URL, inicio y fin en ms desde el arranque de la medición. */
-export type Peticion = { url: string; inicio: number; fin: number | null };
 
 /** Ráfagas en orden de inicio; cada una con sus peticiones en orden. */
 export function rafagas(peticiones: readonly Peticion[], umbralMs = 50): Peticion[][] {

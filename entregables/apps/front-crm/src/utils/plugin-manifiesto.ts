@@ -20,6 +20,7 @@
  * Es ADITIVO y no reescribe nada de lo que ya trae el manifiesto. Cuando el build del kit acepte `version` y
  * `vistas` en `plugin`, esta funcion se borra y el build los pasa directo (ver specs/loader-plugin.md).
  */
+import type { VistasPlugin } from "./schemas/plugin-manifiesto.schemas.js";
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { hashPorRuta } from '@jeff-aporta/iswc-base/build/hash.ts';
@@ -27,7 +28,6 @@ import { APP_TAGS, PREFIJO, VIEW_TAGS } from '../js/kit-tags.ts';
 import { PLUGIN_RUTA, PLUGIN_VERSION } from '../js/consts/plugin.ts';
 
 /** Vista -> tags de la vista; `app` agrupa los transversales (`crm-app`, `crm-acceso`, ...). */
-export type VistasPlugin = Record<string, string[]>;
 
 /** Las vistas del manifiesto, derivadas del registro unico de tags (`kit-tags.ts`). */
 export function vistasDelPlugin(): VistasPlugin {

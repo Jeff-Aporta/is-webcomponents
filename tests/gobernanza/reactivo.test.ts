@@ -7,6 +7,7 @@
 //   R4 una propiedad `@prop` no repite su atributo en `static observed` (lo suma `IswcReactive`).
 // Las listas de pendientes solo bajan: cuando un archivo baja (o llega a 0), la prueba reescribe el JSON con lo medido
 // (trinquete, como `typecheckBaseline`); subir es rojo.
+import type { Pendientes } from "./schemas/reactivo.schemas.js";
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
@@ -18,7 +19,6 @@ const KIT = join(import.meta.dirname!, '..', '..');
 const COMPONENTES = join(KIT, 'src', 'components');
 const PENDIENTES = join(import.meta.dirname!, 'reactivo-pendientes.json');
 
-type Pendientes = { setters: Record<string, number>; forms: string[]; ariaLabel: Record<string, number> };
 
 /** Setter de una línea que escribe un atributo (la heurística de W2: 469 en el punto de partida). */
 const RE_SETTER = /^\s*set [A-Za-z_$][\w$]*\([^)]*\)[^{]*\{.*(?:Attribute|setStringAttr|setOptionalAttr|setEnumAttr|setBooleanAttr|setEnumToneAttr)\b.*\}\s*$/gm;
