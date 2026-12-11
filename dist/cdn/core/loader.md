@@ -42,6 +42,33 @@ La API pública (`iswcLoaderShape`) no cambia de forma: cada método de capa 2 e
 - `sheets.install()` devuelve una **promesa** de la API de la caché (antes la API); `sheets.get()` sigue síncrono.
 - Los hrefs sueltos de `load`, `ensure(tag, { href })`, `registerApp` y `loadPageModules` se cargan por extensión.
 
+## El GATEWAY: `L.gateway` (el catálogo aglomerado y el enrutado por ruta)
+
+El kit publica un **catálogo aglomerado** (`dist/cdn/catalogo.json`): todo el ecosistema en un fichero (plugin, repo,
+pin SHA, raíz de CDN con el pin dentro, tags con su URL, vistas, layouts y rutas). El **gateway** lo lee una vez por
+página y enruta: `ruta → app → vista → tags`. Capa 2 (`loader-gateway`, no pesa en el núcleo); fuente
+`src/cdn/loader-gateway.ts`, contratos en `src/cdn/schemas/gateway.schemas.ts`, catálogo en
+`src/cdn/build/catalogo.ts`.
+
+```js
+const L = globalThis.iswcLoader;
+
+const catalogo = await L.gateway.catalogo();   // el catálogo (plugins, tags, vistas, layouts, rutas)
+const res = await L.gateway.resolve('/panel'); // { ruta, app, vista, plugin, detalle, tags }
+await L.gateway.load('/panel');                // registra el plugin y carga los tags de la vista
+await L.gateway.routes();                      // [{ ruta, app, vista }, …] el mapa de rutas
+```
+
+- `catalogo(opts?)`: lee `catalogo.json` de la raíz del kit (una vez por página, memorizado). `opts.url` lo apunta a otro
+  sitio.
+- `resolve(ruta)`: qué app sirve la ruta, qué vista abre y qué tags necesita (sin cargar nada). `null` si nadie la sirve.
+- `load(ruta, opts?)`: lo anterior, y además registra el plugin de la app (por repo, SHA y prefijo, **con el pin**) y
+  carga los tags de la vista. `opts.hosts` sustituye la raíz de CDN de un plugin (desarrollo local y pruebas).
+- `routes()`: el mapa de rutas del ecosistema.
+
+**El kernel enruta y carga; la app sigue siendo dueña de su navegación** (el gateway no sustituye al router de la app:
+lo alimenta). Plan y auditoría: `agents/specs/plan-ecosistema-plugins.md`.
+
 ## Plugins: `L.loadPlugin()` (el kit como enrutador)
 
 `L.load('iswc-…')` carga los componentes del kit. Los de **otra app** (`crm-*`, `iswd-*`, `peon-*`…) no viven aquí: cada app
