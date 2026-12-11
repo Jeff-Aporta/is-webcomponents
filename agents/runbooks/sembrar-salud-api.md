@@ -112,7 +112,7 @@ un `checks` vacío.
 ### Paso 4 — Dar de alta un chequeo nuevo (uno por acción)
 
 ```bash
-cd <repo-de-la-app> && deno eval "const s = JSON.parse(await Deno.readTextFile('agents/salud/<api>.json')); s.checks.push({ caso: '<caso>', descripcion: '<que se mira>', tipo: 'endpoint', endpoint: 'https://<api>/<ruta>', criterio: '<como se sabe que esta bien>', intervaloMin: 15, timeoutMs: 60000, reconfirmacion: { cadaMin: 1, holguraMin: 2 } }); await Deno.writeTextFile('agents/salud/<api>.json', JSON.stringify(s, null, 2) + '\n')"
+cd <repo-de-la-app> && deno eval "const s = JSON.parse(await Deno.readTextFile('agents/salud/<api>.json')); s.checks.push({ caso: '<caso>', descripcion: '<que se mira>', tipo: 'endpoint', endpoint: 'https://<api>/<ruta>', criterio: '<como se sabe que esta bien>', intervaloMin: 30, timeoutMs: 60000, reconfirmacion: { cadaMin: 1, holguraMin: 2 } }); await Deno.writeTextFile('agents/salud/<api>.json', JSON.stringify(s, null, 2) + '\n')"
 ```
 
 **Verificación**: el `caso` es **nuevo** (no estaba) y los tipos son válidos: `comando` (con `comando`),
