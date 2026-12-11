@@ -69,6 +69,8 @@ test('gobernanza/cdn-folders', async () => {
     'exports.json',
     // REGISTRO de plugins del ecosistema: qué plugin trae cada tag (lo usa el loader para resolver un tag de plugin).
     'plugins.json',
+    // CATÁLOGO AGLOMERADO del ecosistema: plugins, tags, vistas, layouts, rutas y sus URLs con el pin (lo usa el gateway).
+    'catalogo.json',
   ]);
 
   // `loader.min.js` es la copia compat del loader (F5 la retira).

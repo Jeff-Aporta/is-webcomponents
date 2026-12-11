@@ -16,7 +16,7 @@ import { z } from "zod";
 import { PluginInfoSchema, PluginOptsSchema } from "./plugin.schemas.ts";
 import { PeticionExternaSchema } from "./plugin-externo.schemas.ts";
 import type { DeclarativosResultado, PluginExternoInfo } from "./plugin-externo.schemas.ts";
-import type { Catalogo } from "../build/catalogo.schemas.ts";
+import type { Catalogo } from "@jeff-aporta/iswc-base/cdn/build/catalogo.schemas.ts";
 import type { OpcionesCarga, OpcionesCatalogo, Resolucion, RutaCatalogo } from "./gateway.schemas.ts";
 
 /* --------------------------------------------------------------------------

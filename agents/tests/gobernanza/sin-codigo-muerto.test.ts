@@ -42,6 +42,7 @@ export const EXCEPCIONES_ARCHIVO: [string, string][] = [
   ['src/core/notificar.ts', 'permisoNotificaciones', 'API publica del kit: el estado del permiso lo consultan las apps'],
   ['src/core/iswc-storage.ts', 'capa 1 del loader'],
   ['src/core/cargar-controllers.ts', 'API pública del kit: cargarControllers (los controllers de cliente que sirve el API)'],
+  ['src/core/notificar.ts', 'API pública del kit: notificar() y el permiso de notificaciones (la usan las apps)'],
   ['src/core/schemas/cargar-controllers.schemas.ts', 'tipos públicos de cargarControllers (los importan las apps y el modulo)'],
   ['src/vendor-distributions/', 'herramientas vendorizadas en las apps'],
   ['agents/skills/', 'plantillas y tools que se vendorizan en las apps'],
@@ -87,6 +88,7 @@ export const EXCEPCIONES_SIMBOLO: [string, string, string][] = [
   ['src/core/dom.ts', 'readTheme', 'API publica del tema: la importa el plugin de medios (theme-img)'],
   ['src/core/dom.ts', 'watchThemeContainer', 'API publica del tema: la importa el plugin de medios (theme-img)'],
   ['src/ai/schemas/ai.schemas.ts', 'Caja', 'tipos publicos de la herramienta de IA: los importa el plugin de medios (ai-tool)'],
+  ['src/core/notificar.schemas.ts', 'TonoAviso', 'tipo publico del aviso: lo usan las apps que llaman a notificar()'],
   ['src/ai/schemas/ai.schemas.ts', 'Opcion', 'tipos publicos de la herramienta de IA: los importa el plugin de medios (ai-tool)'],
 ];
 

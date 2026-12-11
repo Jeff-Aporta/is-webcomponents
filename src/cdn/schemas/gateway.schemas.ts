@@ -5,7 +5,7 @@
  * El kernel no lleva Zod (pesa): aquí viven solo los TIPOS; la lectura del catálogo se valida a mano en
  * `loader-gateway.ts`.
  */
-import type { Catalogo, CatalogoPlugin, CatalogoVista } from '../build/catalogo.schemas.js';
+import type { CatalogoPlugin, CatalogoVista } from '@jeff-aporta/iswc-base/cdn/build/catalogo.schemas.ts';
 import type { PluginInfo, PluginOpts } from './plugin.schemas.js';
 
 /** El contexto que el núcleo le pasa a la capa 2 (misma forma que `PluginCtx`). */

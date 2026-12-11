@@ -36,6 +36,7 @@ Planes fechados de una sesión viven en `docs/superpowers/` (si existen). Al cer
 | Spec | [[transversales/iswc-full/base/is-webcomponents/agents/specs/public-controllers/spec|public-controllers/spec.md]] | ¿Cómo carga una app los controllers de cliente que sirve su API (`GET {api}/public-controllers`), cómo se cachean por versión y cómo se avisa cuando la versión cambia? |
 | Spec | [[transversales/iswc-full/base/is-webcomponents/agents/specs/urls-cortas/spec|urls-cortas/spec.md]] | ¿Qué pasa cuando una app se abre con un enlace corto (`#u-<código>`): a dónde lleva y qué se ve si ya no sirve? |
 | Spec | [[paridad-webawesome|paridad-webawesome.md]] | ¿Qué le falta al molde frente a Web Awesome (reactividad, form-associated, i18n, overlays, eventos, a11y) y cómo se migra (F8)? |
+| Reporte | [[catalogo-variants|catalogo-variants.md]] | Auditoría del catálogo común de variants (10-dic-2026): todo componente con superficie propia acepta el mismo catálogo |
 | Plan | [[iswc-refactor-plan|iswc-refactor-plan.md]] | Refactor ISWC 2026-09-08 (H1-H10 + S-PUERTO) |
 | Plan | [[plan-ecosistema-plugins|plan-ecosistema-plugins.md]] | El ecosistema como plugins de `iswc-base`: auditoría de redundancia, catálogo aglomerado y gateway (2026-12-11) |
 | Plan | [[transversales/iswc-full/base/is-webcomponents/agents/specs/cdn|cdn.md]] (F3/F7, el plan vive aqui) | Carga modular perezosa del kit, alias `@jeff-aporta/iswc-base`, loader en capas y retiro de `iswc-graficas` (2026-11-04) |

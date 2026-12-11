@@ -8,8 +8,8 @@ aliases: [plan-ecosistema-plugins, ecosystem-plugins]
 # Plan — el ecosistema ISWC como plugins de `iswc-base`
 
 > Decisión del autor (11-dic-2026): «todos los componentes de los proyectos se consolidan como plugin en
-> iswc base, se enrutan por gateway; auditoría de todos los componentes redundantes: eliminar y dejar solo uno;
-> todas las apps iswc se convierten en plugin en iswc base para que entre todas se retroalimenten como un
+> ISWC base, se enrutan por gateway; auditoría de todos los componentes redundantes: eliminar y dejar solo uno;
+> todas las apps ISWC se convierten en plugin en ISWC base para que entre todas se retroalimenten como un
 > ecosistema único».
 >
 > Ampliación (11-dic-2026): «además de los componentes, los layouts y vistas también deben quedar ahí como
@@ -235,7 +235,7 @@ gateway no sustituye al router de la app: lo alimenta).
 ## 7. Lo que queda encolado (fase 2)
 
 Cada encargo tiene su brief (GOAL/PLAN/ESTÁNDARES) en `briefs/<encargo>.md` de la cola de agentes y su dependencia.
-Todos con prioridad 32 (después de lo ya en cola) y con la línea `CARPETA:` (la canónica `D:/VPS/…`: sin ella el
+Todos con prioridad 32 (después de lo ya en cola) y con la línea `CARPETA:` (la ruta canónica del VPS: sin ella el
 encargo se migra al nodo equivocado).
 
 | Encargo | Qué hace | Depende de |

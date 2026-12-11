@@ -47,7 +47,7 @@ const PluginTagSchema = z.union([
 ]);
 
 /** Una vista de un plugin: la página que publica y los tags que necesita. */
-export const VistaPluginSchema = z.object({
+const VistaPluginSchema = z.object({
   /** Título legible de la vista. */
   titulo: z.string().optional(),
   /** Ruta de la vista RELATIVA AL REPO (`view/panel/index.html`): la URL sale del repo y del SHA. */
@@ -57,10 +57,10 @@ export const VistaPluginSchema = z.object({
   /** Layout (armazón) que la vista usa. */
   layout: z.string().optional(),
 });
-export type VistaPlugin = z.infer<typeof VistaPluginSchema>;
+type VistaPlugin = z.infer<typeof VistaPluginSchema>;
 
 /** Un layout (armazón) de un plugin: los tags con los que se monta. */
-export const LayoutPluginSchema = z.object({
+const LayoutPluginSchema = z.object({
   /** Título legible del layout. */
   titulo: z.string().optional(),
   /** Ruta del layout RELATIVA AL REPO, si se publica como página. */
@@ -68,27 +68,15 @@ export const LayoutPluginSchema = z.object({
   /** Tags que el layout necesita. */
   tags: z.array(z.string()).default([]),
 });
-export type LayoutPlugin = z.infer<typeof LayoutPluginSchema>;
 
 /**
  * Las vistas del manifiesto: la forma v1 (`vista → tags`) y la v2 (`vista → {ruta, tags, layout}`).
- * `normalizarVistas` deja siempre la v2.
+ * Quien las lea normaliza a la v2 (el loader lee el catálogo, que ya va en v2).
  */
-export const VistasPluginSchema = z.union([
+const VistasPluginSchema = z.union([
   z.record(z.string(), z.array(z.string())),
   z.record(z.string(), VistaPluginSchema),
 ]);
-
-/** Normaliza las vistas del manifiesto a la forma v2 (la v1 solo traía los tags). */
-export function normalizarVistas(vistas: unknown): Record<string, VistaPlugin> {
-  const salida: Record<string, VistaPlugin> = {};
-  if (!vistas || typeof vistas !== 'object') return salida;
-  for (const [nombre, valor] of Object.entries(vistas as Record<string, unknown>)) {
-    if (Array.isArray(valor)) salida[nombre] = { tags: valor.filter((t) => typeof t === 'string') };
-    else if (valor && typeof valor === 'object') salida[nombre] = VistaPluginSchema.parse(valor);
-  }
-  return salida;
-}
 
 /** `dist/cdn/plugin.json` de una app. */
 export const PluginManifestSchema = z.object({
