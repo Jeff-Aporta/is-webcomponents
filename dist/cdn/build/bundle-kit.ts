@@ -29,6 +29,19 @@ export const CARPETA_CHUNKS = '_chunks';
 /** Módulos de capa 2 del loader (`src/cdn/loader-<x>.ts` → `core/loader-<x>.min.mjs`), plan D7 / F4. */
 export const CAPAS_LOADER = ['sheets', 'store', 'mirrors', 'pages', 'ref', 'hashes', 'autoload', 'plugin', 'plugin-externo'];
 
+/**
+ * Módulos que el kit publica para que los CONSUMIDORES los importen por alias: la fuente (`src/…`)
+ * y la ruta pública (`<carpeta>/<nombre>.min`). Un plugin que importa `@jeff-aporta/iswc-base/<ruta>`
+ * necesita que esa ruta exista en `dist/cdn/` del pin; si no, el CDN responde 404.
+ */
+export const MODULOS_CONSUMIDOR: [string, string][] = [
+  ['src/styles/palette-build.ts', 'styles/palette-build.min'],
+  ['src/styles/palette-registry.ts', 'styles/palette-registry.min'],
+  ['src/previews/_kit/render.ts', 'previews/_kit/render.min'],
+  ['src/previews/_kit/anatomia.ts', 'previews/_kit/anatomia.min'],
+  ['src/cdn/collect-iswc-tags.ts', 'cdn/collect-iswc-tags.min'],
+];
+
 const barras = (p: string) => p.replaceAll('\\', '/');
 
 /** Fuente de `src/components` que se publica: ni índices, ni schemas, ni previews, ni los compañeros de doc-demo. */
@@ -86,6 +99,11 @@ export async function entradasKit(raiz: string, manifest: ItemManifestKit[]): Pr
       entradas.push({ in: join(opcionesRoot, f), out: `core/position/${f.replace(/\.ts$/, '')}.min` });
     }
   }
+  // Módulos que los CONSUMIDORES (plugins y apps) piden por alias y necesitan una ruta PUBLICADA
+  // (`@jeff-aporta/iswc-base/<ruta>`): sin esta entrada, ese import apunta a una ruta que el kit no
+  // publica y el CDN responde 404 (pasó con `styles/palette-build.js` y `styles/palette-registry.js`,
+  // que rompía `<iswc-palette-selector>`). Se publican como el resto del kit (`<ruta>.min.mjs`).
+  for (const [rel, out] of MODULOS_CONSUMIDOR) entradas.push({ in: join(raiz, rel), out });
   entradas.push({ in: join(raiz, 'src', 'cdn', 'loader.ts'), out: 'core/loader.min' });
   // Capa 2 del loader (F4): entradas propias para que su nombre sea estable (`core/loader-<x>.min.mjs`) y el núcleo
   // las pida con `import()` solo al primer uso.

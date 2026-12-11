@@ -72,6 +72,11 @@ export const ConstruirAppOptsSchema = z.object({
   tags: z.record(z.string(), z.string()).optional(),
   /** Especificadores que quedan externos y resuelve el import map (`zod` siempre). */
   externos: z.array(z.string()).optional(),
+  /**
+   * Alias de OTRO plugin (`@jeff-aporta/iswc-ui-kit/`) → su base en el CDN (con barra final): sus módulos
+   * quedan EXTERNOS (una sola instancia en la página) y el import map de cada página los declara.
+   */
+  aliases: z.record(z.string(), z.string()).optional(),
   /** Entradas extra del import map del bloque (`@avatar/vendor` → URL). */
   importMap: z.record(z.string(), z.string()).optional(),
   /** URLs extra con `modulepreload` en el bloque (destinos del import map que la página usa al arrancar). */
