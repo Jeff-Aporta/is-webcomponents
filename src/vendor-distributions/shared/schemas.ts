@@ -302,7 +302,7 @@ export interface OpcionesCorrida {
   categoria?: CategoriaPrueba;
   /** Desactiva el cooldown (corre todo y no registra). */
   sinCooldown?: boolean;
-  /** Ruta del JSON de cooldown. Default `.tmp/test-cooldown.json` de la raíz. */
+  /** Ruta de la base de cooldown (SQLite de logs; un `.json` usa la memoria legacy). Default `.tmp/test-cooldown.sqlite`. */
   cooldownDb?: string;
   /**
    * Reintentos de una prueba roja antes de darla por roja (default 1; `TEST_REINTENTOS` lo cambia).

@@ -1,6 +1,6 @@
 // @contexto INDICE.md · agents/tests/README.md
 // run.ts — `deno task test`: corre agents/tests/ con el sistema común del kit (el mismo de ISS e ISW):
-// definirPruebas, categoría what/how, cooldown por prueba (`.tmp/test-cooldown.json`) y cada
+// definirPruebas, categoría what/how, cooldown por prueba (SQLite de logs: `.tmp/test-cooldown.sqlite`) y cada
 // archivo en su propio proceso. `agents/tests/e2e/` (navegador real con Stagehand) va aparte:
 // `deno task test:e2e`.
 //

@@ -112,7 +112,7 @@ deno task test:foundation    # comprueba que las skills siguen siendo ciertas
 
 Filtrar una suite: `deno task test -- --solo=<id>` (el id es el prefijo del
 nombre de la prueba). El cooldown es obligatorio: no se salta con
-`--sin-cooldown` (para forzar, edita `.tmp/test-cooldown.json`).
+`--sin-cooldown` (para forzar, usa `node agents/runbooks/scripts/gate-verde-iswc-base/cooldown.mjs --todos`, que pone el `until` a -1 en el SQLite de logs).
 
 > **NO uses VS Code Live Server en este proyecto.** No transpila TypeScript ni
 > mapea specifiers `.js` -> `.ts`, asi que cualquier import de `*.ts` da 404 y la

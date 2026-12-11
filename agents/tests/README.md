@@ -12,7 +12,7 @@ Todas las pruebas del kit viven aquí y usan el sistema común que el kit public
 - cada `*.test.ts` exporta por defecto su lista (`definirPruebas`, o `coleccionPruebas(...).lista()`);
 - cada prueba tiene un `nombre` único (es su id y la llave de su cooldown), una `categoria`
   (`what` = caja negra, `how` = guardián de implementación) y, si gasta, un `factorCooldown`;
-- cooldown por prueba en `.tmp/test-cooldown.json` (1 min en verde = 24 h sin repetir);
+- cooldown por prueba en el SQLite de logs (`.tmp/test-cooldown.sqlite`, tabla `salud_cooldowns`; el JSON legacy se migra solo) (1 min en verde = 24 h sin repetir);
 - cada archivo corre en su propio proceso.
 
 ```bash
