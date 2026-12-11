@@ -149,26 +149,35 @@ test('smoke: la página home carga sin errores de red', async () => {
   }
 });
 
-test('smoke: doc-demo.min.mjs existe y es servible', async () => {
-  const url = `http://127.0.0.1:${server.port}${APP_PATH}/dist/cdn/preview/doc-demo.min.mjs`;
+/**
+ * QUÉ comprueba: que el módulo del preview del KIT se sirve y que su cierre (el índice de
+ * deps) lo declara con sus chunks.
+ *
+ * El preview es `iswc-playground` (del kit): `iswc-doc-demo` dejó de serlo cuando el dominio
+ * `layout/` salió a la LIB `iswc-ui` (protocolo 17) y el kit ya no publica su módulo.
+ */
+test('smoke: el módulo del preview del kit existe y es servible', async () => {
+  const TAG = 'iswc-playground';
+  const RUTA = 'preview/playground.min.mjs';
+  const url = `http://127.0.0.1:${server.port}${APP_PATH}/dist/cdn/${RUTA}`;
   const resp = await fetch(url);
-  assert.ok(resp.ok, `doc-demo.min.mjs no responde: ${resp.status}`);
+  assert.ok(resp.ok, `${RUTA} no responde: ${resp.status}`);
   const text = await resp.text();
-  assert.ok(text.length > 1000, `doc-demo.min.mjs demasiado pequeño: ${text.length} B`);
+  assert.ok(text.length > 1000, `${RUTA} demasiado pequeño: ${text.length} B`);
   // Build único con splitting (F3): el registro (`define` del molde → `customElements.define`) vive en un chunk
   // compartido del cierre del módulo. Se pide cada archivo del cierre (índice deps.json → deps/<cat>.json, F7) al
   // mismo servidor.
   const indice = await (await fetch(`http://127.0.0.1:${server.port}${APP_PATH}/dist/cdn/deps.json`)).json();
-  const deps = await (await fetch(`http://127.0.0.1:${server.port}${APP_PATH}/dist/cdn/deps/${indice.categorias['iswc-doc-demo']}.json`)).json();
-  const cierre: string[] = deps.tags['iswc-doc-demo'] ?? [];
-  assert.ok(cierre.includes('preview/doc-demo.min.mjs'), 'deps/<cat>.json: el cierre de iswc-doc-demo incluye su módulo');
+  const deps = await (await fetch(`http://127.0.0.1:${server.port}${APP_PATH}/dist/cdn/deps/${indice.categorias[TAG]}.json`)).json();
+  const cierre: string[] = deps.tags[TAG] ?? [];
+  assert.ok(cierre.includes(RUTA), `deps/<cat>.json: el cierre de ${TAG} incluye su módulo`);
   const todo = (await Promise.all(cierre.map(async (r) => {
     const res = await fetch(`http://127.0.0.1:${server.port}${APP_PATH}/dist/cdn/${r}`);
     assert.ok(res.ok, `${r} no responde: ${res.status}`);
     return res.text();
   }))).join('\n');
-  assert.match(todo, /["']iswc-doc-demo["']/, 'el cierre de doc-demo.min.mjs debe contener el string "iswc-doc-demo"');
-  assert.match(todo, /customElements\.define\s*\(/, 'el cierre de doc-demo.min.mjs debe contener una llamada a customElements.define');
+  assert.match(todo, new RegExp(`["']${TAG}["']`), `el cierre de ${RUTA} debe contener el string "${TAG}"`);
+  assert.match(todo, /customElements\.define\s*\(/, `el cierre de ${RUTA} debe contener una llamada a customElements.define`);
 });
 
 export default lista();
