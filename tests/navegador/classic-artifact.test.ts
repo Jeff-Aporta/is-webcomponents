@@ -50,7 +50,7 @@ test('navegador/classic-artifact: <script src> sin módulos define el componente
     const estado = await page.evaluate((tag) => {
       const el = document.getElementById('c') as HTMLElement & { shadowRoot: ShadowRoot | null };
       return {
-        definido: !!(globalThis as unknown as { customElements?: { get(n: string): unknown } }).customElements?.get(tag),
+        definido: !!customElements.get(tag),
         modulo: !!document.querySelector('script[type="module"]'),
         shadow: !!el.shadowRoot,
         ancho: el.getBoundingClientRect().width,
@@ -99,7 +99,7 @@ test('navegador/classic-artifact: L.load(…/componente.classic.js) lo carga com
       L.configure({ mirrors: [] });
       await L.load('/x/componente.classic.js');
       const s = [...document.scripts].find((x) => x.src.endsWith('/x/componente.classic.js'));
-      return { definido: !!(globalThis as unknown as { customElements?: { get(n: string): unknown } }).customElements?.get(tag), script: !!s, tipo: s?.type ?? null };
+      return { definido: !!customElements.get(tag), script: !!s, tipo: s?.type ?? null };
     }, TAG);
     assert.deepEqual(errores, [], `errores en la página: ${errores.join(' | ')}`);
     assert.equal(estado.script, true, 'el loader inyectó un <script src>');

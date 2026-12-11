@@ -40,17 +40,27 @@ export function startStaticServer(root: string, remoto?: string): Promise<Static
     const enMemoria = memoria.get(rel);
     if (enMemoria !== undefined) return enMemoria;
     const enDisco = join(absRoot, '.iswc-remoto', rel);
-    if (inmutable && existsSync(enDisco)) { const b = new Uint8Array(await readFile(enDisco)); memoria.set(rel, b); return b; }
+    if (inmutable && existsSync(enDisco)) {
+      const b = new Uint8Array(await readFile(enDisco));
+      memoria.set(rel, b);
+      return b;
+    }
     let cuerpo: Uint8Array | null = null;
     for (let i = 0; i < 3 && cuerpo === null; i++) {
       try {
         const r = await fetch(remoto + rel);
         if (r.ok) cuerpo = new Uint8Array(await r.arrayBuffer());
-        else { await r.body?.cancel(); if (r.status === 404) break; }
+        else {
+          await r.body?.cancel();
+          if (r.status === 404) break;
+        }
       } catch { /* red: reintento */ }
     }
     memoria.set(rel, cuerpo);
-    if (cuerpo && inmutable) { await mkdir(dirname(enDisco), { recursive: true }); await writeFile(enDisco, cuerpo); }
+    if (cuerpo && inmutable) {
+      await mkdir(dirname(enDisco), { recursive: true });
+      await writeFile(enDisco, cuerpo);
+    }
     return cuerpo;
   };
   return new Promise((resolvePromise) => {
@@ -64,10 +74,22 @@ export function startStaticServer(root: string, remoto?: string): Promise<Static
         'Cache-Control': 'no-store',
         'Access-Control-Allow-Origin': '*',
       });
-      if (!abs.startsWith(absRoot)) { res.writeHead(404); res.end('not found'); return; }
-      if (existsSync(abs)) { res.writeHead(200, cabeceras(abs)); createReadStream(abs).pipe(res); return; }
+      if (!abs.startsWith(absRoot)) {
+        res.writeHead(404);
+        res.end('not found');
+        return;
+      }
+      if (existsSync(abs)) {
+        res.writeHead(200, cabeceras(abs));
+        createReadStream(abs).pipe(res);
+        return;
+      }
       void traer(rel.split('\\').join('/')).then((cuerpo) => {
-        if (!cuerpo) { res.writeHead(404); res.end('not found'); return; }
+        if (!cuerpo) {
+          res.writeHead(404);
+          res.end('not found');
+          return;
+        }
         res.writeHead(200, cabeceras(rel));
         res.end(cuerpo);
       });

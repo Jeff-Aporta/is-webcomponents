@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T13:43:28.626Z",
+  "generatedAt": "2026-12-11T00:21:48.223Z",
   "count": 36,
   "modules": [
     {
@@ -30,7 +30,7 @@
       "id": "app-init",
       "path": "src/core/app-init.ts",
       "summary": "Módulo compartido `app-init.ts`.",
-      "bytes": 7285,
+      "bytes": 7177,
       "exports": [
         "APP_CFG_KEY",
         "PALETAS",
@@ -70,7 +70,7 @@
       "id": "cargar-controllers",
       "path": "src/core/cargar-controllers.ts",
       "summary": "Módulo compartido `cargar-controllers.ts`.",
-      "bytes": 9575,
+      "bytes": 9360,
       "exports": [
         "EVENTO_VERSION_CONTROLLERS",
         "cargarControllers"
@@ -81,7 +81,7 @@
       "id": "cdn-ref",
       "path": "src/core/cdn-ref.ts",
       "summary": "Módulo compartido `cdn-ref.ts`.",
-      "bytes": 5303,
+      "bytes": 5313,
       "exports": [
         "REPO_GITHUB",
         "NOMBRE_KIT",
@@ -102,7 +102,7 @@
       "id": "code-highlight",
       "path": "src/core/code-highlight.ts",
       "summary": "Módulo compartido `code-highlight.ts`.",
-      "bytes": 20162,
+      "bytes": 20679,
       "exports": [
         "normalizeLang",
         "emptyState",
@@ -119,7 +119,7 @@
       "id": "code",
       "path": "src/core/code.ts",
       "summary": "Módulo compartido `code.ts`.",
-      "bytes": 24193,
+      "bytes": 23584,
       "exports": [
         "dedent",
         "unwrapHandHighlight",
@@ -140,7 +140,7 @@
       "id": "color",
       "path": "src/core/color.ts",
       "summary": "Módulo compartido `color.ts`.",
-      "bytes": 6527,
+      "bytes": 6393,
       "exports": [
         "normalizeTkHue",
         "SERIE_HUES",
@@ -158,7 +158,7 @@
       "id": "diagram-grid",
       "path": "src/core/diagram-grid.ts",
       "summary": "Módulo compartido `diagram-grid.ts`.",
-      "bytes": 14549,
+      "bytes": 14246,
       "exports": [
         "TK_DIAGRAM_GRID",
         "TK_DIAGRAM_RADIUS_PX",
@@ -179,7 +179,7 @@
       "id": "doc-demo-estado",
       "path": "src/core/doc-demo-estado.ts",
       "summary": "Módulo compartido `doc-demo-estado.ts`.",
-      "bytes": 2160,
+      "bytes": 2106,
       "exports": [
         "b64urlEncode",
         "b64urlDecode",
@@ -214,7 +214,7 @@
       "id": "icon-loader",
       "path": "src/core/icon-loader.ts",
       "summary": "Módulo compartido `icon-loader.ts`.",
-      "bytes": 18540,
+      "bytes": 18645,
       "exports": [
         "iconApiUrl",
         "AVISO_FALTA_LOCAL",
@@ -235,7 +235,7 @@
       "id": "intl",
       "path": "src/core/intl.ts",
       "summary": "Módulo compartido `intl.ts`.",
-      "bytes": 1995,
+      "bytes": 1986,
       "exports": [
         "lista",
         "plural"
@@ -254,7 +254,7 @@
       "id": "iswc-element",
       "path": "src/core/iswc-element.ts",
       "summary": "Módulo compartido `iswc-element.ts`.",
-      "bytes": 22309,
+      "bytes": 21978,
       "exports": [
         "soportaHojasAdoptadas",
         "textoHojasBase",
@@ -285,7 +285,7 @@
       "id": "iswc-form-control",
       "path": "src/core/iswc-form-control.ts",
       "summary": "Módulo compartido `iswc-form-control.ts`.",
-      "bytes": 8535,
+      "bytes": 8493,
       "exports": [
         "IswcFormControl extends IswcReactive \n  static formAssociated"
       ]
@@ -295,7 +295,7 @@
       "id": "iswc-reactive",
       "path": "src/core/iswc-reactive.ts",
       "summary": "Módulo compartido `iswc-reactive.ts`.",
-      "bytes": 14419,
+      "bytes": 14276,
       "exports": [
         "registrarPintor",
         "prop",
@@ -309,7 +309,7 @@
       "id": "iswc-storage",
       "path": "src/core/iswc-storage.ts",
       "summary": "Módulo compartido `iswc-storage.ts`.",
-      "bytes": 6003,
+      "bytes": 6019,
       "exports": [
         "ISWC_PREFIX",
         "iswcKey",
@@ -377,7 +377,7 @@
       "id": "pedir-tag",
       "path": "src/core/pedir-tag.ts",
       "summary": "Módulo compartido `pedir-tag.ts`.",
-      "bytes": 1267,
+      "bytes": 1243,
       "exports": [
         "pedirTag"
       ]
@@ -400,7 +400,7 @@
       "id": "position",
       "path": "src/core/position.ts",
       "summary": "Módulo compartido `position.ts`.",
-      "bytes": 26473,
+      "bytes": 26501,
       "exports": [
         "PLACEMENTS",
         "PLACEMENTS_AUTO",
@@ -418,7 +418,7 @@
       "id": "prefs",
       "path": "src/core/prefs.ts",
       "summary": "Módulo compartido `prefs.ts`.",
-      "bytes": 13081,
+      "bytes": 13141,
       "exports": [
         "getComponentPrefs",
         "setComponentPrefs",
@@ -438,7 +438,7 @@
       "id": "props-element",
       "path": "src/core/props-element.ts",
       "summary": "Módulo compartido `props-element.ts`.",
-      "bytes": 4936,
+      "bytes": 4961,
       "exports": [
         "atributosDe"
       ]
@@ -471,7 +471,7 @@
       "id": "svg-chart-engine",
       "path": "src/core/svg-chart-engine.ts",
       "summary": "Módulo compartido `svg-chart-engine.ts`.",
-      "bytes": 7014,
+      "bytes": 6833,
       "exports": [
         "svgEl",
         "scaleLinear",
@@ -501,7 +501,7 @@
       "id": "tk-text",
       "path": "src/core/tk-text.ts",
       "summary": "Módulo compartido `tk-text.ts`.",
-      "bytes": 20630,
+      "bytes": 20708,
       "exports": [
         "TK_ICON_TOKEN_RE",
         "iconAssetPath",
@@ -522,7 +522,7 @@
       "id": "tree-layout",
       "path": "src/core/tree-layout.ts",
       "summary": "Módulo compartido `tree-layout.ts`.",
-      "bytes": 15551,
+      "bytes": 15577,
       "exports": [
         "buildTree",
         "layoutTree",
@@ -535,7 +535,7 @@
       "id": "url-corta",
       "path": "src/core/url-corta.ts",
       "summary": "Módulo compartido `url-corta.ts`.",
-      "bytes": 11029,
+      "bytes": 10792,
       "exports": [
         "detectarUrlCorta",
         "urlDeResolucion",

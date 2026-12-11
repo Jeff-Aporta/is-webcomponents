@@ -110,3 +110,5 @@ const SquarifyResultSchema = z.object({
 });
 export type SquarifyResult = z.infer<typeof SquarifyResultSchema>;
 
+
+  export type Remaining = { item: SquarifyItem; area: number };

@@ -28,12 +28,12 @@
 import { IswcElement, upgradeProperties } from './iswc-element.js';
 import { observarIdioma, resolverDir, resolverLocale, termino } from './localize.js';
 import type { Cambios, DefProp, MetaReactiva, OpcionesProp, TipoProp } from './schemas/iswc-reactive.schemas.js';
+import { META, metaReactiva, metodoVigia } from './schemas/iswc-reactive.schemas.js';
 import type { Resultado } from './schemas/plantilla.schemas.js';
 
-// Los decoradores estándar guardan su `context.metadata` en `Clase[Symbol.metadata]`; los motores que aún no lo
-// definen usan el mismo símbolo registrado que esbuild y TypeScript.
-(Symbol as { metadata?: symbol }).metadata ??= Symbol.for('Symbol.metadata');
-const META: symbol = (Symbol as unknown as { metadata: symbol }).metadata;
+// La llave de los metadatos vive en el módulo de contratos (`META`): los decoradores estándar guardan su
+// `context.metadata` en `Clase[Symbol.metadata]`; los motores que aún no lo definen usan el mismo símbolo
+// registrado que esbuild y TypeScript.
 
 /** Pinta la vista de `render()`; lo registra `core/plantilla.ts` al importarse (quien no pinta no lo carga). */
 let pintor: ((r: Resultado, raiz: Element | ShadowRoot, host: unknown) => void) | null = null;
@@ -56,7 +56,7 @@ function propsDe(ctx: { metadata?: unknown }): Record<string, DefProp> {
 
 /** Todas las definiciones (propias y heredadas) de una clase. */
 function definiciones(ctor: object): DefProp[] {
-  const props = ((ctor as Record<symbol, MetaReactiva | undefined>)[META])?.iswcProps;
+  const props = metaReactiva(ctor)?.iswcProps;
   const out: DefProp[] = [];
   for (const k in props) out.push(props[k]!);
   return out;
@@ -73,7 +73,8 @@ function desdeAtributo(d: DefProp, texto: string | null): unknown {
   }
   if (d.type === 'json') {
     try {
-      return JSON.parse(texto) as unknown;
+      const bruto: unknown = JSON.parse(texto);
+      return bruto;
     } catch {
       return d.defecto;
     }
@@ -191,7 +192,7 @@ export class IswcReactive extends IswcElement {
   escribirProp(d: DefProp, v: unknown, desdeSetter: boolean): void {
     const nuevo = d.type === 'json' && d.attr === false ? v : normalizar(d, v);
     // Desde el setter se compara con lo que devuelve el getter (el atributo, si se refleja), no con la caché.
-    const antes = desdeSetter ? (this as unknown as Record<string, unknown>)[d.prop] : this.#valores.get(d.prop);
+    const antes: unknown = desdeSetter ? Reflect.get(this, d.prop) : this.#valores.get(d.prop);
     if (this.#valores.has(d.prop) && Object.is(antes, nuevo)) return;
     this.#valores.set(d.prop, nuevo);
     // Escribir null/undefined QUITA el atributo aunque el valor vuelva al defecto (lo que hacían los setters a mano).
@@ -231,11 +232,14 @@ export class IswcReactive extends IswcElement {
     if (!this.isConnected) return false;
     const cambios = this.#cambios;
     this.#cambios = new Map();
-    const vigias = ((this.constructor as unknown as Record<symbol, MetaReactiva | undefined>)[META])?.iswcVigias ?? [];
-    const metodos = this as unknown as Record<string, (antes: unknown, ahora: unknown) => void>;
+    const vigias = metaReactiva(this.constructor)?.iswcVigias ?? [];
     for (const w of vigias) {
       if (w.esperar && !this.#pintado) continue;
-      for (const p of w.props) if (cambios.has(p)) metodos[w.metodo]!.call(this, cambios.get(p), this.#valores.get(p));
+      for (const p of w.props) {
+        if (!cambios.has(p)) continue;
+        const metodo = metodoVigia(this, w.metodo);
+        metodo?.call(this, cambios.get(p), this.#valores.get(p));
+      }
     }
     const vista = this.render();
     if (vista) pintor?.(vista, this.shadowRoot ?? this, this);
@@ -296,8 +300,7 @@ export class IswcReactive extends IswcElement {
   }
 
   override connectedCallback(): void {
-    const ctor = this.constructor as unknown as object;
-    const defs = definiciones(ctor);
+    const defs = definiciones(this.constructor);
     if (!this.#pintado) {
       upgradeProperties(this, defs.map((d) => d.prop));
       for (const d of defs) if (d.reflect && this.#valores.get(d.prop) !== d.defecto) this.#reflejar(d, this.#valores.get(d.prop));

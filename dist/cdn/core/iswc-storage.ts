@@ -44,7 +44,12 @@ export function readIswc(nombre: string, area: AreaIswc = 'local'): string | nul
 export function writeIswc(nombre: string, valor: string, area: AreaIswc = 'local'): boolean {
   const s = almacen(area);
   if (!s) return false;
-  try { s.setItem(iswcKey(nombre), valor); return true; } catch { return false; }
+  try {
+    s.setItem(iswcKey(nombre), valor);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** Borra `iswc:<nombre>`. */

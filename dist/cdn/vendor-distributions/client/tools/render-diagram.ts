@@ -223,7 +223,7 @@ async function capturePng(
 
 /** Edge headless del sistema (canal `msedge`): nunca el Chrome del usuario ni el Chromium descargado. */
 async function lanzarNavegador(chromium: RenderDiagramOptions['chromium']): Promise<RenderBrowser> {
-  return await chromium.launch({ headless: true, channel: 'msedge' });
+  return chromium.launch({ headless: true, channel: 'msedge' });
 }
 
 /**
@@ -367,7 +367,9 @@ export async function renderDiagram(
     }
 
     browser = await lanzarNavegador(opts.chromium);
-    return await runOnePage(browser, pageUrl, opts, 'one', !isPageJob(job));
+    // El `await` va dentro del `try`: el `finally` cierra el navegador DESPUÉS del render.
+    const resultado = await runOnePage(browser, pageUrl, opts, 'one', !isPageJob(job));
+    return resultado;
   } finally {
     if (browser) await cerrarNavegador(browser);
     if (server) server.close();

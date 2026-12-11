@@ -1233,7 +1233,7 @@ async function protocoloPines(cfg, raiz, log2 = console.log) {
   }
   const { opciones: opciones2, protocolo: protocolo2 } = await init_pin_update().then(() => pin_update_exports);
   const op = opciones2({ root: raiz, repo: cfg.repo, rama: cfg.rama, local: cfg.local, raices: cfg.pin?.raices, saltar: cfg.pin?.saltar, verificar: cfg.pin?.verificar });
-  return await protocolo2("ultimo", op);
+  return protocolo2("ultimo", op);
 }
 function esPrincipal2(url = import.meta.url, argv1 = process2.argv[1], main = import.meta.main) {
   if (main === true) return true;

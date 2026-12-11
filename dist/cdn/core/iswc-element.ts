@@ -31,6 +31,7 @@ import { styleAttrNames } from './attrs.js';
 import { routeThroughLoader } from '../build/asset-url.js';
 import type { StyleAttrMap } from './schemas/attrs.schemas.js';
 import type { ConstructorConTag, IswcElementStatics, LoaderDeps } from './schemas/iswc-element.schemas.js';
+import { esConstructorConTag, esEstaticas } from './schemas/iswc-element.schemas.js';
 
 
 // ── base-sheets ──
@@ -150,7 +151,7 @@ export function defineElement<T extends CustomElementConstructor>(
   if (!customElements.get(tag)) customElements.define(tag, ctor);
   const name = globalName === true ? globalNameFor(tag) : globalName;
   if (name && typeof window !== 'undefined') {
-    (window as unknown as Record<string, unknown>)[name] = ctor;
+    Object.assign(window, { [name]: ctor });
   }
   return ctor;
 }
@@ -283,16 +284,15 @@ export function emitCancelable<T = unknown>(
  * `null` y `undefined` se descartan; `false` y demás falsy sí se reasignan.
  */
 export function upgradeProperties(host: HTMLElement, props: readonly string[]): void {
-  const registro = host as unknown as Record<string, unknown>;
   for (const attr of props) {
     const camel = attr.replace(/-([a-z])/g, (_m, c: string) => c.toUpperCase());
     const propia = (k: string) => Object.prototype.hasOwnProperty.call(host, k);
     const key = propia(camel) ? camel : propia(attr) ? attr : null;
     if (key == null) continue;
-    const valor = registro[key];
-    delete registro[key];
+    const valor: unknown = Reflect.get(host, key);
+    Reflect.deleteProperty(host, key);
     if (valor == null) continue;
-    registro[camel] = valor;
+    Reflect.set(host, camel, valor);
   }
 }
 
@@ -312,7 +312,8 @@ function claseDelCss(ctor: object): object {
 }
 
 /** `CSSStyleSheet` construida del `static css`, memorizada; null si no hay texto o el navegador no la admite. */
-function hojaPropia(ctor: IswcElementStatics): CSSStyleSheet | null {
+function hojaPropia(ctor?: IswcElementStatics): CSSStyleSheet | null {
+  if (!ctor) return null;
   const clase = claseDelCss(ctor);
   if (HOJAS.has(clase)) return HOJAS.get(clase) ?? null;
   let hoja: CSSStyleSheet | null = null;
@@ -329,8 +330,8 @@ function hojaPropia(ctor: IswcElementStatics): CSSStyleSheet | null {
 }
 
 /** Plantilla de la clase: `template`, o los alias heredados de `ElementBase` (`TEMPLATE`, `__TEMPLATE`). */
-function plantillaDe(ctor: IswcElementStatics): HTMLTemplateElement | null {
-  return ctor.template ?? ctor.TEMPLATE ?? ctor.__TEMPLATE ?? null;
+function plantillaDe(ctor?: IswcElementStatics): HTMLTemplateElement | null {
+  return ctor?.template ?? ctor?.TEMPLATE ?? ctor?.__TEMPLATE ?? null;
 }
 
 export class IswcElement extends HTMLElement {
@@ -368,7 +369,7 @@ export class IswcElement extends HTMLElement {
 
   constructor() {
     super();
-    const init = (this.constructor as unknown as IswcElementStatics).shadowInit;
+    const init = esEstaticas(this.constructor) ? this.constructor.shadowInit : null;
     if (init) this.initShadow(init);
   }
 
@@ -389,7 +390,7 @@ export class IswcElement extends HTMLElement {
    */
   initShadow(options: ShadowRootInit = { mode: 'open' }): ShadowRoot {
     if (this.#shadow) return this.#shadow;
-    const ctor = this.constructor as unknown as IswcElementStatics;
+    const ctor = esEstaticas(this.constructor) ? this.constructor : undefined;
     const previo = this.shadowRoot;
     const shadow = previo ?? this.attachShadow(options);
     const tpl = previo ? null : plantillaDe(ctor);
@@ -400,21 +401,22 @@ export class IswcElement extends HTMLElement {
   }
 
   /** Hojas base + hoja propia; si no se pueden adoptar, un `<style>` con el mismo texto (cero peticiones). */
-  #adoptarEstilos(shadow: ShadowRoot, ctor: IswcElementStatics): void {
+  #adoptarEstilos(shadow: ShadowRoot, ctor?: IswcElementStatics): void {
     const base = sheetsBase();
     const propia = hojaPropia(ctor);
     const hojas = [...(base ?? []), ...(propia ? [propia] : [])];
     const adoptadas = hojas.length > 0 && adoptar(shadow, hojas);
     const faltaBase = !(adoptadas && base);
-    const faltaPropia = !!ctor.css && !(adoptadas && propia);
-    const respaldo = [faltaBase ? textoHojasBase() : '', faltaPropia ? ctor.css : ''].filter(Boolean).join('\n');
+    const cssPropia = ctor?.css ?? '';
+    const faltaPropia = !!cssPropia && !(adoptadas && propia);
+    const respaldo = [faltaBase ? textoHojasBase() : '', faltaPropia ? cssPropia : ''].filter(Boolean).join('\n');
     if (respaldo) {
       const estilo = document.createElement('style');
       estilo.textContent = respaldo;
       shadow.prepend(estilo);
       this.#estiloRespaldo = estilo;
     }
-    if (ctor.cssHref) {
+    if (ctor?.cssHref) {
       const link = document.createElement('link');
       link.rel = 'stylesheet';
       link.href = routeThroughLoader(ctor.cssHref);
@@ -433,10 +435,10 @@ export class IswcElement extends HTMLElement {
    * antes de que el tag se registrara) y la petición de `deps` (una vez por clase).
    */
   connectedCallback(): void {
-    const ctor = this.constructor as unknown as IswcElementStatics;
+    const ctor = esEstaticas(this.constructor) ? this.constructor : undefined;
     if (!this.#upgraded) {
       this.#upgraded = true;
-      upgradeProperties(this, ctor.observedAttributes ?? []);
+      upgradeProperties(this, ctor?.observedAttributes ?? []);
     }
     this.#mounted = true;
     const estilo = this.#estiloRespaldo;
@@ -455,7 +457,8 @@ export class IswcElement extends HTMLElement {
   }
 
   /** Pide al loader los hijos declarados que aún no estén definidos. Sin loader no hace nada (D4: lazy). */
-  #pedirDeps(ctor: IswcElementStatics): void {
+  #pedirDeps(ctor?: IswcElementStatics): void {
+    if (!ctor) return;
     const deps = ctor.deps ?? [];
     if (deps.length === 0 || DEPS_PEDIDAS.has(ctor)) return;
     const loader = (globalThis as { iswcLoader?: LoaderDeps }).iswcLoader;
@@ -484,7 +487,7 @@ export class IswcElement extends HTMLElement {
  * y, con `globalName`, expone la clase en `window` (`true` lo deriva del tag).
  */
 export function define<T extends CustomElementConstructor>(ctor: T, globalName?: string | true): T {
-  const tag = (ctor as unknown as ConstructorConTag).tag;
+  const tag = esConstructorConTag(ctor) ? ctor.tag : '';
   if (!tag) throw new Error(`define(${ctor.name}): falta static tag`);
   return defineElement(tag, ctor, globalName);
 }

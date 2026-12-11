@@ -7,18 +7,10 @@
  * `dev-token.example.json`). Sin ese archivo, las pruebas que piden LLM se saltan con motivo.
  * MiniMax acepta `response_format` pero lo ignora: el JSON se exige en el prompt y se normaliza.
  */
+import type { Bloque, CredencialesMiniMax, ParamsGenerador } from "./schemas/minimax.schemas.js";
+import { DevTokenSchema } from "./schemas/minimax.schemas.js";
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { z } from 'zod';
-
-export const DevTokenSchema = z.object({
-  minimax: z.object({
-    apiKey: z.string().min(10),
-    model: z.string().default('MiniMax-M3'),
-    baseUrl: z.string().url().default('https://api.minimax.io/v1'),
-  }),
-}).passthrough();
-export type CredencialesMiniMax = z.infer<typeof DevTokenSchema>['minimax'];
 
 /** Credenciales de `dev-token.json`, o `null` si no hay (la prueba se salta con motivo). */
 export function credencialesMiniMax(raiz = Deno.cwd()): CredencialesMiniMax | null {
@@ -45,7 +37,8 @@ function normalizarJson(texto: string): unknown {
     let fin = -1;
     for (let i = ini; i < t.length; i++) {
       if (t[i] === abre) prof++;
-      else if (t[i] === cierra && --prof === 0) { fin = i + 1; break; }
+      else if (t[i] === cierra && --prof === 0) { fin = i + 1;
+break; }
     }
     if (fin < 0) throw new Error(`JSON incompleto de MiniMax: ${texto.slice(0, 200)}`);
     t = t.slice(ini, fin);
@@ -53,9 +46,9 @@ function normalizarJson(texto: string): unknown {
   return JSON.parse(t);
 }
 
-type Bloque = { type?: string; text?: string; mimeType?: string; data?: string; content?: unknown[]; input?: unknown };
 function aPartes(bloques: unknown): Array<Record<string, unknown>> {
-  return (Array.isArray(bloques) ? bloques : [bloques]).flatMap((b: Bloque | string) => {
+  const lista: Array<Bloque | string> = Array.isArray(bloques) ? bloques : [bloques];
+  return lista.flatMap((b: Bloque | string): Array<Record<string, unknown>> => {
     if (typeof b === 'string') return [{ type: 'text', text: b }];
     if (!b || typeof b !== 'object') return [];
     if (b.type === 'text') return [{ type: 'text', text: b.text }];
@@ -67,8 +60,7 @@ function aPartes(bloques: unknown): Array<Record<string, unknown>> {
 /** Generador para `Stagehand.create({ browser, model: { generate } })`. */
 export function crearGeneradorMiniMax(c: CredencialesMiniMax) {
   const endpoint = `${c.baseUrl.replace(/\/+$/, '')}/chat/completions`;
-  // deno-lint-ignore no-explicit-any
-  return async function generar(params: any) {
+  return async function generar(params: ParamsGenerador) {
     const esquema = params?.responseFormat?.schema ? JSON.stringify(params.responseFormat.schema) : '';
     const avisoJson = '\n\nDevuelve UN SOLO objeto JSON válido que cumpla EXACTAMENTE el esquema, sin markdown ni texto extra.'
       + (esquema ? ` Esquema:\n${esquema}` : '');
@@ -91,7 +83,8 @@ export function crearGeneradorMiniMax(c: CredencialesMiniMax) {
       const d = await res.json().catch(() => ({}));
       if (!res.ok) {
         ultimo = new Error(`MiniMax ${res.status}: ${d?.base_resp?.status_msg ?? d?.error?.message ?? ''}`);
-        if (res.status === 429 || res.status >= 500) { await esperarMs(2000 * intento); continue; }
+        if (res.status === 429 || res.status >= 500) { await esperarMs(2000 * intento);
+continue; }
         throw ultimo;
       }
       const content = String(d?.choices?.[0]?.message?.content ?? '');

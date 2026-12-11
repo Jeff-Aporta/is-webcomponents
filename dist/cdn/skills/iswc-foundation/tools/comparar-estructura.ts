@@ -31,7 +31,7 @@ function parseArgs(argv: string[]): Record<string, string | true> {
   return out;
 }
 const args = parseArgs(Deno.args);
-const Flags = (a: string): string[] => (Array.isArray(a) ? a : String(a).split(',')).map((s) => s.trim()).filter(Boolean);
+const Flags = (a: string | true): string[] => (typeof a === 'string' ? a.split(',') : []).map((s) => s.trim()).filter(Boolean);
 
 if (!args.referencia || !args.candidato) {
   console.error('uso: comparar-estructura --referencia <dir> --candidato <dir> [--dominio <rel> ...] [--json]');

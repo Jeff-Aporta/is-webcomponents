@@ -1,3 +1,7 @@
+import type { AppTag, Vista } from "./schemas/kit-tags.schemas.js";
+import { APP_TAGS, PREFIJO, VIEW_TAGS } from "./schemas/kit-tags.schemas.js";
+
+export { APP_TAGS, PREFIJO, VIEW_TAGS };
 // @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/templates/src/js/kit-tags.ts
 // @contexto INDICE.md · agents/skills/README.md
 /**
@@ -32,16 +36,7 @@ export const KIT_TAGS = [
  */
 export const SHELL_CRITICO = ['iswc-theme-toggle', 'iswc-toast'] as const satisfies readonly (typeof KIT_TAGS)[number][];
 
-export const PREFIJO = '__PREFIJO__';
 
-export const APP_TAGS = ['__PREFIJO__-app'] as const;
-
-export const VIEW_TAGS = {
-  hola: ['__PREFIJO__-hola-mundo', '__PREFIJO__-hola'],
-} as const satisfies Record<string, readonly `__PREFIJO__-${string}`[]>;
-
-export type AppTag = (typeof APP_TAGS)[number] | (typeof VIEW_TAGS)[keyof typeof VIEW_TAGS][number];
-export type Vista = keyof typeof VIEW_TAGS;
 
 /** Carpeta publicada (relativa a `dist/cdn/`) de un componente propio; `null` si no es de la app. */
 export function rutaComponente(tag: string): string | null {

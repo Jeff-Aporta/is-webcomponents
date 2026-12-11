@@ -45,6 +45,11 @@ function parseArgs(argv: string[]): Record<string, string | true> {
   return out;
 }
 const args = parseArgs(Deno.args);
+/** Valor de una opción de línea de comandos: solo si trae texto (un flag sin valor es `true`). */
+function txt(args: Record<string, string | true>, clave: string): string | undefined {
+  const v = args[clave];
+  return typeof v === 'string' ? v : undefined;
+}
 const carpeta = Deno.args.find((a) => !a.startsWith('--'));
 if (!carpeta) {
   console.error('uso: create-iswc-lib <carpeta> [--prefijo=p] [--titulo=t] [--repo-lib=o/n] [--puerto=n] [--sha=sha40] [--repo=o/n] [--host=url]');
@@ -71,7 +76,7 @@ async function leer(url: URL): Promise<string> {
 }
 
 /** `dueño/repo` del kit: `--repo`, o el de la URL desde la que corre (raw/jsDelivr), o el nombre por defecto. */
-const REPO_KIT = args.repo ?? import.meta.url.match(/raw\.githubusercontent\.com\/([^/]+\/[^/]+)\//)?.[1]
+const REPO_KIT = txt(args, 'repo') ?? import.meta.url.match(/raw\.githubusercontent\.com\/([^/]+\/[^/]+)\//)?.[1]
   ?? import.meta.url.match(/cdn\.jsdelivr\.net\/gh\/([^/]+\/[^@]+)@/)?.[1] ?? 'Jeff-Aporta/is-webcomponents';
 
 /** SHA del checkout local (modo pruebas): el commit que hay en el árbol (el vendor sale de ahí). */
@@ -116,12 +121,12 @@ async function shaPorDefecto(): Promise<string> {
 const nombre = basename(destino);
 /** Identificador del plugin (`plugin.app`): minúsculas, dígitos y guiones (lo exige `loadPlugin`). */
 const appId = nombre.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '') || 'lib';
-const prefijo = (args.prefijo ?? appId.split('-')[0] ?? 'lib').toLowerCase();
+const prefijo = (txt(args, 'prefijo') ?? appId.split('-')[0] ?? 'lib').toLowerCase();
 if (!/^[a-z][a-z0-9]*$/.test(prefijo)) {
   console.error(`create-iswc-lib: prefijo inválido "${prefijo}" (minúsculas y dígitos, empieza por letra, sin guiones).`);
   Deno.exit(2);
 }
-const sha = args.sha ?? await shaPorDefecto();
+const sha = txt(args, 'sha') ?? await shaPorDefecto();
 if (!/^[0-9a-f]{40}$/.test(sha)) {
   console.error(`create-iswc-lib: --sha debe ser un SHA de 40 hex (pines fijos), no "${sha}".`);
   Deno.exit(2);
@@ -137,14 +142,14 @@ const MARCAS: Record<string, string> = {
   __APP_ID__: appId,
   __PREFIJO__: prefijo,
   __CLASE__: prefijo[0]!.toUpperCase() + prefijo.slice(1),
-  __TITULO__: args.titulo ?? nombre,
+  __TITULO__: txt(args, 'titulo') ?? nombre,
   __SHA__: sha,
   __REPO__: REPO_KIT,
   __REPO_LIB__: REPO_LIB,
-  __PUERTO__: args.puerto ?? '4300',
+  __PUERTO__: txt(args, 'puerto') ?? '4300',
 };
 const hostPorDefecto = `https://${REPO_LIB.split('/')[0]!.toLowerCase()}.github.io/${REPO_LIB.split('/')[1]}/`;
-const host = args.host ?? hostPorDefecto;
+const host = txt(args, 'host') ?? hostPorDefecto;
 if (!/^https?:\/\/\S+$/.test(host)) {
   console.error(`create-iswc-lib: --host debe ser una URL http(s), no "${host}".`);
   Deno.exit(2);

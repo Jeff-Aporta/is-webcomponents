@@ -962,7 +962,7 @@ async function capturePng(ctx, sano, hrefs, id) {
   }
 }
 async function lanzarNavegador(chromium) {
-  return await chromium.launch({ headless: true, channel: "msedge" });
+  return chromium.launch({ headless: true, channel: "msedge" });
 }
 var CIERRE_MS = 2e3;
 var HOJAS_MS = 3e4;

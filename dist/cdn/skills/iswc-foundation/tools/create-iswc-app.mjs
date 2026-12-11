@@ -433,6 +433,10 @@ var args = Object.fromEntries(Deno.args.filter((a) => a.startsWith("--")).map((a
   const [k, ...v] = a.slice(2).split("=");
   return [k, v.join("=") || "true"];
 }));
+function txt(args2, clave) {
+  const v = args2[clave];
+  return typeof v === "string" ? v : void 0;
+}
 var carpeta = Deno.args.find((a) => !a.startsWith("--"));
 if (!carpeta) {
   console.error("uso: create-iswc-app <carpeta> [--prefijo=p] [--titulo=t] [--puerto=n] [--sha=sha40] [--repo=o/n] [--host=url]");
@@ -452,7 +456,7 @@ async function leer(url) {
   if (!r.ok) throw new Error(`create-iswc-app: ${r.status} ${url.href}`);
   return r.text();
 }
-var REPO_KIT = args.repo ?? import.meta.url.match(/raw\.githubusercontent\.com\/([^/]+\/[^/]+)\//)?.[1] ?? import.meta.url.match(/cdn\.jsdelivr\.net\/gh\/([^/]+\/[^/@]+)@/)?.[1] ?? "Jeff-Aporta/is-webcomponents";
+var REPO_KIT = txt(args, "repo") ?? import.meta.url.match(/raw\.githubusercontent\.com\/([^/]+\/[^/]+)\//)?.[1] ?? import.meta.url.match(/cdn\.jsdelivr\.net\/gh\/([^/]+\/[^/@]+)@/)?.[1] ?? "Jeff-Aporta/is-webcomponents";
 async function shaPorDefecto() {
   const deUrl = import.meta.url.match(/@([0-9a-f]{40})\//)?.[1] ?? import.meta.url.match(/\/([0-9a-f]{40})\//)?.[1];
   if (deUrl) return deUrl;
@@ -473,12 +477,12 @@ async function shaPorDefecto() {
   throw new Error("create-iswc-app: no s\xE9 el SHA del kit; pasa --sha=<sha40>");
 }
 var nombre = basename(destino);
-var prefijo = (args.prefijo ?? nombre.split(/[^a-z0-9]+/i)[0] ?? "app").toLowerCase();
+var prefijo = (txt(args, "prefijo") ?? nombre.split(/[^a-z0-9]+/i)[0] ?? "app").toLowerCase();
 if (!/^[a-z][a-z0-9]*$/.test(prefijo)) {
   console.error(`create-iswc-app: prefijo inv\xE1lido "${prefijo}" (min\xFAsculas y d\xEDgitos, empieza por letra, sin guiones).`);
   Deno.exit(2);
 }
-var sha = args.sha ?? await shaPorDefecto();
+var sha = txt(args, "sha") ?? await shaPorDefecto();
 if (!/^[0-9a-f]{40}$/.test(sha)) {
   console.error(`create-iswc-app: --sha debe ser un SHA de 40 hex (pines fijos), no "${sha}".`);
   Deno.exit(2);
@@ -487,12 +491,12 @@ var MARCAS = {
   __APP__: nombre,
   __PREFIJO__: prefijo,
   __CLASE__: prefijo[0].toUpperCase() + prefijo.slice(1),
-  __TITULO__: args.titulo ?? nombre,
+  __TITULO__: txt(args, "titulo") ?? nombre,
   __SHA__: sha,
   __REPO__: REPO_KIT,
-  __PUERTO__: args.puerto ?? "4200"
+  __PUERTO__: txt(args, "puerto") ?? "4200"
 };
-var host = args.host ?? `https://${MARCAS.__REPO__.split("/")[0].toLowerCase()}.github.io/${nombre}/`;
+var host = txt(args, "host") ?? `https://${MARCAS.__REPO__.split("/")[0].toLowerCase()}.github.io/${nombre}/`;
 if (!/^https?:\/\/\S+$/.test(host)) {
   console.error(`create-iswc-app: --host debe ser una URL http(s), no "${host}".`);
   Deno.exit(2);

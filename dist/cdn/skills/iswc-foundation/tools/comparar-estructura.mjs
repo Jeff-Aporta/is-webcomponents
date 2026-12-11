@@ -16,7 +16,7 @@ function parseArgs(argv) {
   return out;
 }
 var args = parseArgs(Deno.args);
-var Flags = (a) => (Array.isArray(a) ? a : String(a).split(",")).map((s) => s.trim()).filter(Boolean);
+var Flags = (a) => (typeof a === "string" ? a.split(",") : []).map((s) => s.trim()).filter(Boolean);
 if (!args.referencia || !args.candidato) {
   console.error("uso: comparar-estructura --referencia <dir> --candidato <dir> [--dominio <rel> ...] [--json]");
   Deno.exit(2);

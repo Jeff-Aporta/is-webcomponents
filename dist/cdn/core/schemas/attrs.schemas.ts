@@ -22,9 +22,12 @@ export type StyleAttrDef = z.infer<typeof StyleAttrDefSchema>;
 const StyleAttrMapSchema = z.record(z.string(), StyleAttrDefSchema);
 export type StyleAttrMap = z.infer<typeof StyleAttrMapSchema>;
 
-/** Base que `withStyleAttrs` acepta: el molde `IswcElement` o cualquier constructor de `HTMLElement` (patrón mixin de TS: `any[]`). */
-// deno-lint-ignore no-explicit-any
-export type Constructor = new (...args: any[]) => HTMLElement;
+/**
+ * Base que `withStyleAttrs` acepta: el molde `IswcElement` o cualquier
+ * constructor de `HTMLElement` (el tipo `CustomElementConstructor` de la
+ * plataforma: cubre el patrón mixin sin meter `any` en el contrato).
+ */
+export type Constructor = CustomElementConstructor;
 
 
 // ── intent.schemas ──

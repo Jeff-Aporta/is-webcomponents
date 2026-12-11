@@ -196,7 +196,8 @@ export async function elegirProveedor(o: OpcionesElegirProveedor): Promise<Elecc
  */
 export async function elegirProveedorOpcional(o: OpcionesElegirProveedor): Promise<EleccionProveedor | { proveedor: null; motivo: string }> {
   try {
-    return await elegirProveedor(o);
+    const eleccion = await elegirProveedor(o);
+    return eleccion;
   } catch (e) {
     return { proveedor: null, motivo: e instanceof Error ? e.message : String(e) };
   }
@@ -219,7 +220,10 @@ export function normalizarJson(texto: string): unknown {
     for (let i = ini; i < t.length; i++) {
       const c = t[i];
       if (c === abierta) nivel++;
-      else if (c === cerrada && --nivel === 0) { fin = i + 1; break; }
+      else if (c === cerrada && --nivel === 0) {
+        fin = i + 1;
+        break;
+      }
     }
     if (fin < 0) throw new Error(`JSON incompleto del modelo: ${texto.slice(0, 200)}`);
     t = t.slice(ini, fin);

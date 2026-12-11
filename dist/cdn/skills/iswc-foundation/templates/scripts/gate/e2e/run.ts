@@ -14,7 +14,7 @@ import { asegurarServidor } from './servidor.ts';
 
 const raiz = Deno.cwd();
 const filtro = (Deno.env.get('E2E_FILES') ?? '').split(',').map((s) => s.trim()).filter(Boolean);
-const archivos = archivosDePrueba(join(raiz, 'tests', 'e2e')).filter((f) => !filtro.length || filtro.some((s) => f.includes(s)));
+const archivos = archivosDePrueba(join(raiz, 'tests', 'e2e')).filter((f: string) => !filtro.length || filtro.some((s: string) => f.includes(s)));
 
 const servidor = await asegurarServidor(raiz);
 Deno.env.set('E2E_BASE_URL', servidor.base);

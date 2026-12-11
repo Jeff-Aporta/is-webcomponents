@@ -66,3 +66,5 @@ const CodeEditorSchema = z.intersection(z.custom<HTMLElement>(), z.object({
   refresh: z.function({ input: [], output: z.void() }).optional(),
 }));
 export type CodeEditor = z.infer<typeof CodeEditorSchema>;
+
+  export type Block = { i: number; parts: StatLineParts };

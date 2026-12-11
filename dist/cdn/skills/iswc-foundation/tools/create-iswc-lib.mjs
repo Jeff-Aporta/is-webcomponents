@@ -442,6 +442,10 @@ function parseArgs(argv) {
   return out;
 }
 var args = parseArgs(Deno.args);
+function txt(args2, clave) {
+  const v = args2[clave];
+  return typeof v === "string" ? v : void 0;
+}
 var carpeta = Deno.args.find((a) => !a.startsWith("--"));
 if (!carpeta) {
   console.error("uso: create-iswc-lib <carpeta> [--prefijo=p] [--titulo=t] [--repo-lib=o/n] [--puerto=n] [--sha=sha40] [--repo=o/n] [--host=url]");
@@ -462,7 +466,7 @@ async function leer(url) {
   if (!r.ok) throw new Error(`create-iswc-lib: ${r.status} ${url.href}`);
   return r.text();
 }
-var REPO_KIT = args.repo ?? import.meta.url.match(/raw\.githubusercontent\.com\/([^/]+\/[^/]+)\//)?.[1] ?? import.meta.url.match(/cdn\.jsdelivr\.net\/gh\/([^/]+\/[^@]+)@/)?.[1] ?? "Jeff-Aporta/is-webcomponents";
+var REPO_KIT = txt(args, "repo") ?? import.meta.url.match(/raw\.githubusercontent\.com\/([^/]+\/[^/]+)\//)?.[1] ?? import.meta.url.match(/cdn\.jsdelivr\.net\/gh\/([^/]+\/[^@]+)@/)?.[1] ?? "Jeff-Aporta/is-webcomponents";
 function shaDelCheckout(ruta) {
   try {
     const r = new Deno.Command("git", { args: ["-C", ruta, "rev-parse", "HEAD"] }).outputSync();
@@ -498,12 +502,12 @@ async function shaPorDefecto() {
 }
 var nombre = basename(destino);
 var appId = nombre.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "") || "lib";
-var prefijo = (args.prefijo ?? appId.split("-")[0] ?? "lib").toLowerCase();
+var prefijo = (txt(args, "prefijo") ?? appId.split("-")[0] ?? "lib").toLowerCase();
 if (!/^[a-z][a-z0-9]*$/.test(prefijo)) {
   console.error(`create-iswc-lib: prefijo inv\xE1lido "${prefijo}" (min\xFAsculas y d\xEDgitos, empieza por letra, sin guiones).`);
   Deno.exit(2);
 }
-var sha = args.sha ?? await shaPorDefecto();
+var sha = txt(args, "sha") ?? await shaPorDefecto();
 if (!/^[0-9a-f]{40}$/.test(sha)) {
   console.error(`create-iswc-lib: --sha debe ser un SHA de 40 hex (pines fijos), no "${sha}".`);
   Deno.exit(2);
@@ -518,14 +522,14 @@ var MARCAS = {
   __APP_ID__: appId,
   __PREFIJO__: prefijo,
   __CLASE__: prefijo[0].toUpperCase() + prefijo.slice(1),
-  __TITULO__: args.titulo ?? nombre,
+  __TITULO__: txt(args, "titulo") ?? nombre,
   __SHA__: sha,
   __REPO__: REPO_KIT,
   __REPO_LIB__: REPO_LIB,
-  __PUERTO__: args.puerto ?? "4300"
+  __PUERTO__: txt(args, "puerto") ?? "4300"
 };
 var hostPorDefecto = `https://${REPO_LIB.split("/")[0].toLowerCase()}.github.io/${REPO_LIB.split("/")[1]}/`;
-var host = args.host ?? hostPorDefecto;
+var host = txt(args, "host") ?? hostPorDefecto;
 if (!/^https?:\/\/\S+$/.test(host)) {
   console.error(`create-iswc-lib: --host debe ser una URL http(s), no "${host}".`);
   Deno.exit(2);

@@ -99,8 +99,15 @@ function leerPersistido(key: string, ahora = Date.now()): string | null {
   if (!v) return null;
   try {
     const p: Partial<Persistido> | null = JSON.parse(v);
-    if (typeof p?.s !== 'string' || !p.s.includes('<svg') || typeof p.t !== 'number') { removeIswc(LS_PREFIJO + key); return null; }
-    if (ahora - p.t > LS_TTL_MS) { removeIswc(LS_PREFIJO + key); return null; } // vencido: se renueva
+    if (typeof p?.s !== 'string' || !p.s.includes('<svg') || typeof p.t !== 'number') {
+      removeIswc(LS_PREFIJO + key);
+      return null;
+    }
+    if (ahora - p.t > LS_TTL_MS) {
+      // vencido: se renueva
+      removeIswc(LS_PREFIJO + key);
+      return null;
+    }
     return p.s;
   } catch {
     removeIswc(LS_PREFIJO + key);
@@ -193,7 +200,10 @@ export async function resolveIconRaw(prefix: string, name: string, signal?: Abor
   if (cached !== undefined) return cached;
   // 1) localStorage: sin fetch.
   const persistido = leerPersistido(key);
-  if (persistido) { estado.svg.set(key, persistido); return persistido; }
+  if (persistido) {
+    estado.svg.set(key, persistido);
+    return persistido;
+  }
   // Ya abortado: ni se arranca el fetch (un abort nunca deja un fallo cacheado).
   if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
   // 2) y 3): un solo fetch en vuelo por ícono, compartido por todos los que lo piden.
@@ -239,7 +249,10 @@ async function conCatalogo<T>(clave: string, traer: () => Promise<T | null>, vac
   if (guardado !== null) return guardado;
   let p = catalogoEnMemoria.get(clave);
   if (!p) {
-    p = traer().then((d) => { if (d !== null) guardarCatalogo(clave, d); return d; });
+    p = traer().then((d) => {
+      if (d !== null) guardarCatalogo(clave, d);
+      return d;
+    });
     catalogoEnMemoria.set(clave, p);
   }
   const d = await p;
@@ -251,7 +264,8 @@ async function traerJson(url: string): Promise<unknown> {
   try {
     const res = await fetch(url, { cache: 'default' });
     if (!res.ok) return null;
-    return await res.json();
+    const datos = await res.json();
+    return datos;
   } catch {
     return null;
   }
@@ -364,7 +378,10 @@ export async function prefetchIcons(prefix: string, names: string[]): Promise<nu
     const key = `${prefix}:${nombre}`;
     if (!nombre || estado.svg.has(key) || estado.enVuelo.has(key)) return false;
     const persistido = leerPersistido(key);
-    if (persistido) { estado.svg.set(key, persistido); return false; }
+    if (persistido) {
+      estado.svg.set(key, persistido);
+      return false;
+    }
     return true;
   });
   let llegaron = 0;

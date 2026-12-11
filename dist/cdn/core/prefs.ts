@@ -170,21 +170,21 @@ export class ScrollMemory {
     this.host = host;
     this.tag = tag;
     this.restorePolicy = restorePolicy === 'always' ? 'always' : 'reload';
-    this.#saveTimer = 0;
+    this.#saveTimer = undefined;
     this.#onScroll = null;
     this.#bootedKey = null;
     this.#restoring = false;
-    this.#restoreTimer = 0;
+    this.#restoreTimer = undefined;
     this.#restoreUntil = 0;
     this.#onUserScrollIntent = null;
     this.#connected = false;
   }
 
-  #saveTimer: number;
+  #saveTimer: ReturnType<typeof setTimeout> | undefined;
   #onScroll: (() => void) | null;
   #bootedKey: string | null;
   #restoring: boolean;
-  #restoreTimer: number;
+  #restoreTimer: ReturnType<typeof setTimeout> | undefined;
   #restoreUntil: number;
   #onUserScrollIntent: (() => void) | null;
   #connected: boolean;
@@ -311,7 +311,7 @@ export class ScrollMemory {
       this.host.addEventListener(evt, this.#onUserScrollIntent, { passive: true });
     }
     const tick = (): void => {
-      this.#restoreTimer = 0;
+      this.#restoreTimer = undefined;
       if (!this.#restoring) return;
       const target = this.#savedTop();
       if (target <= 0) return this.#cancelRestore();
@@ -320,14 +320,14 @@ export class ScrollMemory {
         this.#cancelRestore();
         return;
       }
-      this.#restoreTimer = setTimeout(tick, RESTORE_STEP) as unknown as number;
+      this.#restoreTimer = setTimeout(tick, RESTORE_STEP);
     };
     tick();
   }
 
   #cancelRestore(): void {
     clearTimeout(this.#restoreTimer);
-    this.#restoreTimer = 0;
+    this.#restoreTimer = undefined;
     this.#restoring = false;
     if (this.#onUserScrollIntent) {
       for (const evt of USER_INTENT) {
@@ -352,7 +352,7 @@ export class ScrollMemory {
     if (!this.enabled) return;
     this.#onScroll = () => {
       clearTimeout(this.#saveTimer);
-      this.#saveTimer = setTimeout(() => this.saveScroll(), SAVE_DEBOUNCE_MS) as unknown as number;
+      this.#saveTimer = setTimeout(() => this.saveScroll(), SAVE_DEBOUNCE_MS);
     };
     this.host.addEventListener('scroll', this.#onScroll, { passive: true });
   }

@@ -15,7 +15,7 @@ export function lista(partes: readonly string[], locale?: string): string {
   const limpio = partes.map((p) => String(p).trim()).filter(Boolean);
   if (!limpio.length) return '';
   if (limpio.length === 1) return limpio[0]!;
-  const IntlList = (Intl as unknown as { ListFormat?: typeof Intl.ListFormat }).ListFormat;
+  const IntlList: typeof Intl.ListFormat | undefined = Reflect.get(Intl, 'ListFormat');
   if (typeof IntlList === 'function') {
     try {
       return new IntlList(locale, { style: 'long', type: 'conjunction' }).format(limpio);
@@ -35,7 +35,7 @@ export function plural(cantidad: number, formas: readonly string[], locale?: str
   const n = Math.abs(cantidad);
   if (formas.length === 1) return formas[0]!;
   if (n === 0 && formas.length > 2) return formas[2]!;
-  const IntlPlural = (Intl as unknown as { PluralRules?: typeof Intl.PluralRules }).PluralRules;
+  const IntlPlural: typeof Intl.PluralRules | undefined = Reflect.get(Intl, 'PluralRules');
   if (typeof IntlPlural === 'function') {
     try {
       const regla = new IntlPlural(locale);

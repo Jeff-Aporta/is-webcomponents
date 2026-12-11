@@ -27,10 +27,15 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const args = Object.fromEntries(Deno.args.filter((a) => a.startsWith('--')).map((a) => {
+const args: Record<string, string | true> = Object.fromEntries(Deno.args.filter((a) => a.startsWith('--')).map((a) => {
   const [k, ...v] = a.slice(2).split('=');
   return [k!, v.join('=') || 'true'];
 }));
+/** Valor de una opción de línea de comandos: solo si trae texto (un flag sin valor es `true`). */
+function txt(args: Record<string, string | true>, clave: string): string | undefined {
+  const v = args[clave];
+  return typeof v === 'string' ? v : undefined;
+}
 const carpeta = Deno.args.find((a) => !a.startsWith('--'));
 if (!carpeta) {
   console.error('uso: create-iswc-app <carpeta> [--prefijo=p] [--titulo=t] [--puerto=n] [--sha=sha40] [--repo=o/n] [--host=url]');
@@ -55,7 +60,7 @@ async function leer(url: URL): Promise<string> {
 }
 
 /** `dueño/repo` del kit: `--repo`, o el de la URL desde la que corre (raw/jsDelivr), o el nombre por defecto. */
-const REPO_KIT = args.repo ?? import.meta.url.match(/raw\.githubusercontent\.com\/([^/]+\/[^/]+)\//)?.[1]
+const REPO_KIT = txt(args, 'repo') ?? import.meta.url.match(/raw\.githubusercontent\.com\/([^/]+\/[^/]+)\//)?.[1]
   ?? import.meta.url.match(/cdn\.jsdelivr\.net\/gh\/([^/]+\/[^/@]+)@/)?.[1] ?? 'Jeff-Aporta/is-webcomponents';
 
 async function shaPorDefecto(): Promise<string> {
@@ -82,12 +87,12 @@ async function shaPorDefecto(): Promise<string> {
 }
 
 const nombre = basename(destino);
-const prefijo = (args.prefijo ?? nombre.split(/[^a-z0-9]+/i)[0] ?? 'app').toLowerCase();
+const prefijo = (txt(args, 'prefijo') ?? nombre.split(/[^a-z0-9]+/i)[0] ?? 'app').toLowerCase();
 if (!/^[a-z][a-z0-9]*$/.test(prefijo)) {
   console.error(`create-iswc-app: prefijo inválido "${prefijo}" (minúsculas y dígitos, empieza por letra, sin guiones).`);
   Deno.exit(2);
 }
-const sha = args.sha ?? await shaPorDefecto();
+const sha = txt(args, 'sha') ?? await shaPorDefecto();
 if (!/^[0-9a-f]{40}$/.test(sha)) {
   console.error(`create-iswc-app: --sha debe ser un SHA de 40 hex (pines fijos), no "${sha}".`);
   Deno.exit(2);
@@ -96,12 +101,12 @@ const MARCAS: Record<string, string> = {
   __APP__: nombre,
   __PREFIJO__: prefijo,
   __CLASE__: prefijo[0]!.toUpperCase() + prefijo.slice(1),
-  __TITULO__: args.titulo ?? nombre,
+  __TITULO__: txt(args, 'titulo') ?? nombre,
   __SHA__: sha,
   __REPO__: REPO_KIT,
-  __PUERTO__: args.puerto ?? '4200',
+  __PUERTO__: txt(args, 'puerto') ?? '4200',
 };
-const host = args.host ?? `https://${MARCAS.__REPO__!.split('/')[0]!.toLowerCase()}.github.io/${nombre}/`;
+const host = txt(args, 'host') ?? `https://${MARCAS.__REPO__!.split('/')[0]!.toLowerCase()}.github.io/${nombre}/`;
 if (!/^https?:\/\/\S+$/.test(host)) {
   console.error(`create-iswc-app: --host debe ser una URL http(s), no "${host}".`);
   Deno.exit(2);

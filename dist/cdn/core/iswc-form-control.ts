@@ -188,8 +188,7 @@ export class IswcFormControl extends IswcReactive {
   }
 
   formStateRestoreCallback(estado: string | File | FormData | null): void {
-    const host = this as unknown as { value?: unknown };
-    if (typeof estado === 'string' && 'value' in host) host.value = estado;
+    if (typeof estado === 'string' && 'value' in this) Reflect.set(this, 'value', estado);
   }
 
   /** Cambio hecho por el usuario: marca la interacción (solo en `change`) y emite `iswc-input` / `iswc-change`. */
