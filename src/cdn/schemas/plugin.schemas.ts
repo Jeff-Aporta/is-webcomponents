@@ -46,6 +46,50 @@ const PluginTagSchema = z.union([
   z.object({ href: z.string().min(1), css: z.array(z.string()).optional() }),
 ]);
 
+/** Una vista de un plugin: la página que publica y los tags que necesita. */
+export const VistaPluginSchema = z.object({
+  /** Título legible de la vista. */
+  titulo: z.string().optional(),
+  /** Ruta de la vista RELATIVA AL REPO (`view/panel/index.html`): la URL sale del repo y del SHA. */
+  ruta: z.string().optional(),
+  /** Tags que la vista necesita para funcionar. */
+  tags: z.array(z.string()).default([]),
+  /** Layout (armazón) que la vista usa. */
+  layout: z.string().optional(),
+});
+export type VistaPlugin = z.infer<typeof VistaPluginSchema>;
+
+/** Un layout (armazón) de un plugin: los tags con los que se monta. */
+export const LayoutPluginSchema = z.object({
+  /** Título legible del layout. */
+  titulo: z.string().optional(),
+  /** Ruta del layout RELATIVA AL REPO, si se publica como página. */
+  ruta: z.string().optional(),
+  /** Tags que el layout necesita. */
+  tags: z.array(z.string()).default([]),
+});
+export type LayoutPlugin = z.infer<typeof LayoutPluginSchema>;
+
+/**
+ * Las vistas del manifiesto: la forma v1 (`vista → tags`) y la v2 (`vista → {ruta, tags, layout}`).
+ * `normalizarVistas` deja siempre la v2.
+ */
+export const VistasPluginSchema = z.union([
+  z.record(z.string(), z.array(z.string())),
+  z.record(z.string(), VistaPluginSchema),
+]);
+
+/** Normaliza las vistas del manifiesto a la forma v2 (la v1 solo traía los tags). */
+export function normalizarVistas(vistas: unknown): Record<string, VistaPlugin> {
+  const salida: Record<string, VistaPlugin> = {};
+  if (!vistas || typeof vistas !== 'object') return salida;
+  for (const [nombre, valor] of Object.entries(vistas as Record<string, unknown>)) {
+    if (Array.isArray(valor)) salida[nombre] = { tags: valor.filter((t) => typeof t === 'string') };
+    else if (valor && typeof valor === 'object') salida[nombre] = VistaPluginSchema.parse(valor);
+  }
+  return salida;
+}
+
 /** `dist/cdn/plugin.json` de una app. */
 export const PluginManifestSchema = z.object({
   schema: z.literal("iswc-plugin/v1"),
@@ -82,8 +126,14 @@ export const PluginManifestSchema = z.object({
   paletas: z.array(z.object({ nombre: z.string(), ruta: z.string() })).optional(),
   /** Módulos de herramientas de la app (`cargarPlugin`, tipo herramientas): ruta relativa al manifiesto. */
   herramientas: z.array(z.object({ nombre: z.string(), ruta: z.string() })).optional(),
-  /** Vista → tags (informativo). */
-  vistas: z.record(z.string(), z.array(z.string())).optional(),
+  /** Vista → tags (informativo) o vista → `{ruta, tags, layout}` (v2). */
+  vistas: VistasPluginSchema.optional(),
+  /** Layout (armazón) → sus tags (v2). */
+  layouts: z.record(z.string(), LayoutPluginSchema).optional(),
+  /** Ruta pública → nombre de la vista que abre (v2). */
+  rutas: z.record(z.string(), z.string()).optional(),
+  /** De dónde saca la vista sus datos (v2, informativo): API, autenticación y endpoints. */
+  datos: z.record(z.string(), z.unknown()).optional(),
   /** Momento del build (ISO). */
   build: z.string().optional(),
 });

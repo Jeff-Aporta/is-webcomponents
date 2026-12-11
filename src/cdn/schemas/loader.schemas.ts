@@ -16,6 +16,8 @@ import { z } from "zod";
 import { PluginInfoSchema, PluginOptsSchema } from "./plugin.schemas.ts";
 import { PeticionExternaSchema } from "./plugin-externo.schemas.ts";
 import type { DeclarativosResultado, PluginExternoInfo } from "./plugin-externo.schemas.ts";
+import type { Catalogo } from "../build/catalogo.schemas.ts";
+import type { OpcionesCarga, OpcionesCatalogo, Resolucion, RutaCatalogo } from "./gateway.schemas.ts";
 
 /* --------------------------------------------------------------------------
  * Mirror — entrada del catálogo de espejos CDN.
@@ -353,6 +355,13 @@ export const iswcLoaderSchema = z.object({
   }),
   /** Plugins ya registrados con `loadPlugin`. */
   getPlugins: z.function({ input: [], output: z.array(PluginInfoSchema) }),
+  /** El GATEWAY (capa 2): el catálogo aglomerado del ecosistema y el enrutado por ruta. */
+  gateway: z.object({
+    catalogo: z.function({ input: [z.custom<OpcionesCatalogo>().optional()], output: z.promise(z.custom<Catalogo>()) }),
+    resolve: z.function({ input: [z.string()], output: z.promise(z.custom<Resolucion | null>()) }),
+    load: z.function({ input: [z.string(), z.custom<OpcionesCarga>().optional()], output: z.promise(z.custom<Resolucion>()) }),
+    routes: z.function({ input: [], output: z.promise(z.array(z.custom<RutaCatalogo>())) }),
+  }),
   /** `true` si todos los tags `iswc-*` de la raíz ya están definidos (equivalente a `allDefined()`). */
   listos: z.function({
     input: [z.custom<ParentNode>().optional()],

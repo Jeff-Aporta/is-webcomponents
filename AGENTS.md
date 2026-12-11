@@ -53,6 +53,7 @@ Este repo es una **LIB** (`iswc-base`). Alrededor hay mas LIBs y hay APPs, con f
 | [[componentes|agents/specs/componentes.md]] | La forma de un `iswc-*` |
 | [[transversales/iswc-full/base/is-webcomponents/agents/specs/cdn|agents/specs/cdn.md]] | Como se publica por CDN |
 | [[transversales/iswc-full/base/is-webcomponents/agents/specs/ecosistema/spec|agents/specs/ecosistema/spec.md]] | El ecosistema: LIBs y APPs, loader plugin, demos y que md cubre cada skill |
+| [[transversales/iswc-full/base/is-webcomponents/agents/specs/plan-ecosistema-plugins|agents/specs/plan-ecosistema-plugins.md]] | El ecosistema como plugins de iswc-base: auditoria de redundancia, catalogo aglomerado y gateway |
 | [[transversales/iswc-full/base/is-webcomponents/agents/specs/README|agents/specs/README.md]] | El indice de specs |
 | [[transversales/iswc-full/base/is-webcomponents/agents/skills/iswc-base/SKILL|agents/skills/iswc-base/SKILL.md]] | La skill principal: consumo del kit |
 | [[transversales/iswc-full/base/is-webcomponents/agents/skills/build-component/SKILL|agents/skills/build-component/SKILL.md]] | Construir y documentar un componente |
@@ -185,6 +186,7 @@ su enlace y una línea de para qué sirve. Cero huérfanos (lo vigila `migrar-ag
 - [iswc-refactor-plan](agents/specs/iswc-refactor-plan.md) — Plan de refactor ISWC — iswc-base (2026-09-08)
 - [lessons](agents/specs/lessons.md) — Lessons — catálogo de errores
 - [paridad-webawesome](agents/specs/paridad-webawesome.md) — Paridad con Web Awesome — F8 «nada que envidiarle» (2026-11-06)
+- [plan-ecosistema-plugins](agents/specs/plan-ecosistema-plugins.md) — Plan — el ecosistema ISWC como plugins de iswc-base (catálogo aglomerado + gateway)
 - [spec.template](agents/specs/plantillas/spec.template.md) — Copiar a `agents/specs/<dominio>/spec.md`. Plantilla canónica de este repo.
 - [tasks.template](agents/specs/plantillas/tasks.template.md) — Vive en `docs/superpowers/plans/AAAA-MM-DD-<tema>.md` mientras la feature está abierta.
 - [spec](agents/specs/public-controllers/spec.md) — Spec — Public-controllers (los controllers de cliente los sirve el API)

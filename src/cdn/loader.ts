@@ -42,6 +42,8 @@ import { ensureElement, isElementReady } from './ensure-element.js';
 import { ASSET_HASH_PARAM, ASSET_HASH_PARAM_LEGADO, esUrlInmutable, lookupHash, withAssetHash } from './build/asset-url.js';
 import type { DepsLoader, LoaderCtx } from './schemas/loader-capas.schemas.js';
 import type { PluginInfo, PluginOpts } from './schemas/plugin.schemas.js';
+import type { Catalogo } from './build/catalogo.schemas.js';
+import type { OpcionesCarga, OpcionesCatalogo, Resolucion, RutaCatalogo } from './schemas/gateway.schemas.js';
 import type { DeclarativosResultado, PluginExternoInfo, TipoPlugin } from './schemas/plugin-externo.schemas.js';
 
 import {
@@ -79,6 +81,7 @@ const hashesDiferidos = capa(() => import('@jeff-aporta/iswc-base/cdn/loader-has
 const autoload = capa(() => import('@jeff-aporta/iswc-base/cdn/loader-autoload.js'));
 const plugin = capa(() => import('@jeff-aporta/iswc-base/cdn/loader-plugin.js'));
 const pluginExterno = capa(() => import('@jeff-aporta/iswc-base/cdn/loader-plugin-externo.js'));
+const gatewayCapa = capa(() => import('@jeff-aporta/iswc-base/cdn/loader-gateway.js'));
 
 /**
  * SHA del script que se está ejecutando (`@abc…` en jsDelivr) o null.
@@ -990,6 +993,35 @@ export const iswcLoader: iswcLoaderShape = {
    */
   loadPlugin(opts: PluginOpts): Promise<PluginInfo> {
     return plugin().then((m) => m.cargarPlugin(iswcLoader, ctx, plugins, opts));
+  },
+
+  /**
+   * El GATEWAY (capa 2): el catálogo aglomerado del ecosistema y el enrutado por ruta.
+   *
+   *   `gateway.catalogo()` → el catálogo (plugins, tags, vistas, layouts, rutas y URLs con el pin SHA).
+   *   `gateway.resolve(ruta)` → qué app sirve la ruta, qué vista abre y qué tags necesita (sin cargar).
+   *   `gateway.load(ruta)` → lo anterior, y además registra el plugin y carga los tags de la vista.
+   *   `gateway.routes()` → el mapa de rutas del ecosistema.
+   *
+   * El kernel no sabe de sesiones ni de APIs: enruta y carga. La app sigue siendo dueña de su navegación.
+   */
+  gateway: {
+    catalogo(opts?: OpcionesCatalogo): Promise<Catalogo> {
+      return gatewayCapa().then((m) => m.cargarCatalogo(ctx, opts ?? {}));
+    },
+    resolve(ruta: string): Promise<Resolucion | null> {
+      return gatewayCapa().then((m) => m.cargarCatalogo(ctx).then((cat) => m.resolver(cat, ruta)));
+    },
+    load(ruta: string, opts?: OpcionesCarga): Promise<Resolucion> {
+      return gatewayCapa().then((m) =>
+        m.cargarCatalogo(ctx).then((cat) =>
+          m.cargarVista(cat, { loadPlugin: (o) => iswcLoader.loadPlugin(o), load: (...ids) => iswcLoader.load(...ids) }, ctx, ruta, opts ?? {})
+        )
+      );
+    },
+    routes(): Promise<RutaCatalogo[]> {
+      return gatewayCapa().then((m) => m.cargarCatalogo(ctx).then((cat) => m.rutas(cat)));
+    },
   },
 
   /**

@@ -14,6 +14,7 @@ import { aliasKit, ALIAS_KIT, reescribirAlias } from '@jeff-aporta/iswc-base/cdn
 import { cssVirtual } from '@jeff-aporta/iswc-base/cdn/build/css-virtual.ts';
 import { bundleMinJs, bundleMinCss, docsBanner } from '@jeff-aporta/iswc-base/cdn/build/bundle-min.ts';
 import { bundleKit, entradasKit, catalogoLoader, zodExterno } from '@jeff-aporta/iswc-base/cdn/build/bundle-kit.ts';
+import { construirCatalogo } from '@jeff-aporta/iswc-base/cdn/build/catalogo.ts';
 import { completarStaging } from './staging.mjs';
 import { soltarCerrojo, tomarCerrojo } from './lock.mjs';
 import { conVersiones, depsJson, exportsJson, partirDeps } from '@jeff-aporta/iswc-base/cdn/build/graph.ts';
@@ -514,6 +515,29 @@ let tagsKit;
     .map((p) => ({ app: p.app, repo: p.repo, sha: p.sha, prefijo: p.prefijo, tags: p.tags }));
   await writeJson(join(dist, 'plugins.json'), { plugins });
   console.log(`  ${'plugins.json'.padEnd(18)} ${plugins.length} plugins del ecosistema (${plugins.map((p) => p.app).join(', ') || 'ninguno'})`);
+}
+
+// ── catalogo.json: el CATÁLOGO AGLOMERADO (todo el ecosistema en un fichero) ─────────────────────
+// El registro dice QUÉ hay; el catálogo dice DÓNDE se compra cada cosa: un plugin con su raíz de CDN (el SHA
+// va dentro de la URL: el pin), sus tags con su URL, sus vistas, sus layouts y sus rutas. El gateway del loader
+// lo lee para enrutar una ruta a la app que la sirve.
+{
+  const cfg = JSON.parse(await readFile(join(root, 'agents', 'scripts', 'plugins.json'), 'utf8'));
+  const tagsKit = {};
+  for (const [tag, { category, file }] of Object.entries(loaderCatalog.tags)) {
+    if (!tag.startsWith('iswc-')) continue;
+    tagsKit[tag] = `${category}/${file}.min.mjs`;
+  }
+  const catalogo = construirCatalogo(cfg, {
+    repoKit: REPO_GITHUB,
+    shaKit: sha,
+    cdnKit: `https://cdn.jsdelivr.net/gh/${REPO_GITHUB}@${sha}/dist/cdn/`,
+    cdnBase: 'https://cdn.jsdelivr.net/gh/',
+    tagsKit,
+    generado: new Date().toISOString().replace(/\.\d+Z$/, 'Z'),
+  });
+  await writeJson(join(dist, 'catalogo.json'), catalogo);
+  console.log(`  ${'catalogo.json'.padEnd(18)} ${catalogo.plugins.length} plugins · ${Object.keys(catalogo.tags).length} tags · ${Object.keys(catalogo.vistas).length} vistas · ${Object.keys(catalogo.rutas).length} rutas`);
 }
 
 // ── hashes: sellar imports relativos de dist/cdn y escribir el mapa (asset-hashes.json) ────────
