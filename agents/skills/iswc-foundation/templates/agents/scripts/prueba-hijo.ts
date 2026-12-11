@@ -1,4 +1,4 @@
-// @contexto INDICE.md · agents/scripts/README.md
+// @contexto INDICE.md · agents/skills/README.md
 /**
  * prueba-hijo.ts — la ENTRADA de cada proceso hijo de pruebas de esta app.
  *

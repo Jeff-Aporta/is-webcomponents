@@ -1,4 +1,4 @@
-// @contexto INDICE.md · agents/tests/README.md
+// @contexto INDICE.md · agents/scripts/README.md
 /**
  * prueba-hijo.ts — la ENTRADA de cada proceso hijo de pruebas del kit.
  *
