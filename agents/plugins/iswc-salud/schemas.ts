@@ -39,6 +39,15 @@ export const RETENCION_DEFECTO = DIAS_RETENCION;
 /** Factor estándar de cooldown (mismo que el de los tests: 1 min de verde -> 24 h). */
 export const FACTOR_COOLDOWN = 1440;
 
+/**
+ * Intervalo por defecto (minutos) entre corridas de los chequeos de consistencia.
+ *
+ * Decisión del autor (11-dic-2026): 30 minutos es un tiempo prudente para ejecutar los tests con
+ * cooldown de inconsistencias. Es la ÚNICA fuente del valor por defecto: cada API lo sobreescribe
+ * en su suite JSON con `intervaloMin`.
+ */
+export const INTERVALO_DEFECTO_MIN = 30;
+
 /** Cómo se comprueba un caso de consistencia. */
 export const TIPOS_CHEQUEO = ["comando", "endpoint", "funcion"] as const;
 
@@ -76,7 +85,7 @@ export const ZSuiteConsistencia = z.strictObject({
     app: z.string().min(1),
     api: z.string().min(1),
     admin: z.string().min(1),
-    intervaloMin: z.number().int().positive().default(15),
+    intervaloMin: z.number().int().positive().default(INTERVALO_DEFECTO_MIN),
     checks: z.array(ZChequeo).min(1),
 });
 

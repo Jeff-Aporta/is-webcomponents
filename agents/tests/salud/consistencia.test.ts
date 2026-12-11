@@ -17,7 +17,7 @@ const SUITE: TSuiteConsistencia = {
     app: "app-demo",
     api: "api-demo",
     admin: "admin-demo",
-    intervaloMin: 15,
+    intervaloMin: 30,
     checks: [
         {
             caso: "cota-superada",
@@ -64,7 +64,7 @@ test("salud/consistencia: verde se omite en la vuelta siguiente; el rojo se reco
         assertEquals(segunda.corridos, 0, "C1 no se vuelve a correr");
 
         // C2 y C3: el caso falla y la falla persiste -> reconfirmación y reporte.
-        t += 16 * 60_000;
+        t += 31 * 60_000;
         const reportadas: TFallaConfirmada[] = [];
         let intentos = 0;
         const rojo = await correrConsistencia({
@@ -89,7 +89,7 @@ test("salud/consistencia: verde se omite en la vuelta siguiente; el rojo se reco
         assertEquals(almacen.contar("salud_reconfirmaciones"), 2, "C2 cada reconfirmación queda registrada");
 
         // C4: si la reconfirmación pasa, no se reporta.
-        t += 16 * 60_000;
+        t += 31 * 60_000;
         let llamadas = 0;
         const pasan = await correrConsistencia({
             definicion: SUITE,
