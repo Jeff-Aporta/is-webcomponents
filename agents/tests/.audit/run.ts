@@ -56,6 +56,9 @@ if (!cerrojo.ok) {
   process.exit(1);
 }
 process.on('exit', () => soltarCerrojo({ ruta: join(raiz, '.tmp', 'build.lock'), pid: cerrojo.pid }));
+// La entrada de cada proceso hijo: el envoltorio que registra el motor SQLite del kit
+// (`agents/scripts/prueba-hijo.ts`). El codigo compartido no importa `node:sqlite`.
+process.env['ISWC_TEST_ENTRY'] = join(raiz, 'agents', 'scripts', 'prueba-hijo.ts');
 const reporte = await correrCarpeta({
   carpeta: join(raiz, 'agents', 'tests'),
   excluir: ['e2e', '_shared'],

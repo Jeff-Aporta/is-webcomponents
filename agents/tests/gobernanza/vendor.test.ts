@@ -266,6 +266,7 @@ denoTest('vendor: V11 el mismo schemas.ts en dos carpetas se poda a lo que cada 
       { desde: `${VDS}/lib/obj.ts`, hacia: 'base/ISU/obj.ts' },
       { desde: `${VDS}/schemas.ts`, hacia: 'base/ISU/schemas.ts' },
       { desde: `${VDS}/testing/test-cooldown.ts`, hacia: 'tests/ISU/test-cooldown.ts' },
+      { desde: `${VDS}/testing/salud-sqlite.ts`, hacia: 'tests/ISU/salud-sqlite.ts' },
       { desde: `${VDS}/testing/deno-test.ts`, hacia: 'tests/ISU/deno-test.ts' },
       { desde: `${VDS}/schemas.ts`, hacia: 'tests/ISU/schemas.ts' },
       // El módulo compartido `deno-utils` (la escritura atómica) viaja con el kit, pineado por SHA.
@@ -274,7 +275,7 @@ denoTest('vendor: V11 el mismo schemas.ts en dos carpetas se poda a lo que cada 
   });
   assert(res.every((r) => r.estado === 'actualizado' && !r.faltan), JSON.stringify(res));
   assertEquals(res[1]!.secciones, ['comun', 'obj']);
-  assertEquals(res[4]!.secciones, ['comun', 'test-cooldown', 'deno-test']);
+  assertEquals(res[5]!.secciones, ['comun', 'test-cooldown', 'salud-sqlite', 'deno-test']);
   const obj = await Deno.readTextFile(join(app, 'base/ISU/obj.ts'));
   assert(obj.includes('from "./schemas.js"'), 'obj importa la copia de SU carpeta (.js: tsc de Node)');
   await Deno.remove(app, { recursive: true });

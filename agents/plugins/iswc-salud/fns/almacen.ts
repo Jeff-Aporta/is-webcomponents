@@ -9,7 +9,7 @@
  * El motor es `node:sqlite` (Node y Deno). El fichero se puede trackear en el repo de la app: es el
  * histórico de tests, no el estado de la app.
  */
-import type { DatabaseSync } from "node:sqlite";
+
 import type { TAlmacenSalud, TCooldown, Contexto, TCorrida, TFilaChequeo, TReconfirmacionFila } from "../schemas.ts";
 import { RETENCION_DEFECTO } from "../schemas.ts";
 import { abrirLogsSqlite, TABLAS_SALUD } from "../../../../src/vendor-distributions/shared/testing/salud-sqlite.ts";
@@ -151,9 +151,17 @@ export function abrirAlmacen(rutaSqlite: string, opciones: { diasRetencion?: num
         return entero(db.prepare(`SELECT COUNT(*) AS n FROM ${tabla}`).get()?.n ?? 0);
     };
 
+    const contarContexto = (tabla: string, contexto: Contexto): number => {
+        if (!Object.keys(TABLAS_SALUD).includes(tabla)) return 0;
+        if (tabla === "salud_cooldowns") {
+            return entero(db.prepare(`SELECT COUNT(*) AS n FROM ${tabla} WHERE contexto = ?`).get(contexto)?.n ?? 0);
+        }
+        return entero(db.prepare(`SELECT COUNT(*) AS n FROM ${tabla} WHERE contexto = ?`).get(contexto)?.n ?? 0);
+    };
+
     const cerrar = (): void => db.close();
 
     purgar(dias, opciones.ahora ?? Date.now());
 
-    return { db, registrarCorrida, registrarChequeo, registrarReconfirmacion, guardarCooldown, leerCooldown, cooldowns, ultimoChequeo, historialChequeo, purgar, contar, cerrar };
+    return { db, registrarCorrida, registrarChequeo, registrarReconfirmacion, guardarCooldown, leerCooldown, cooldowns, ultimoChequeo, historialChequeo, purgar, contar, contarContexto, cerrar };
 }

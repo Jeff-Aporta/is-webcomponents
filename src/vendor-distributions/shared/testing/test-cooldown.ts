@@ -47,7 +47,7 @@ import { basename, join } from "node:path";
 import process from "node:process";
 
 import { escribirAtomico } from "../../../../vendor/deno-utils/ficheros/atomico.mjs";
-import { abrirLogsSqlite, migrarCooldownsJsonSqlite } from "./salud-sqlite.ts";
+import { abrirLogsSqlite, hayDriverSqlite, migrarCooldownsJsonSqlite } from "./salud-sqlite.ts";
 import { ZEntradaLlave } from "../schemas.ts";
 import type { EstadoLlave, OpcionesCola, TEntradaLlave, TestCooldown, TestCooldownCheck, TestCooldownEntry, TestCooldownOptions, TestCooldownRun } from "../schemas.ts";
 
@@ -223,6 +223,8 @@ export function createTestCooldownSqlite(opts: TestCooldownOptions & { app?: str
  *   TEST_COOLDOWN=0   o `--sin-cooldown` en argv: corre todo y no registra.
  *
  * Si `TEST_COOLDOWN_DB` apunta a un `.json`, se usa la memoria legacy en JSON (compatibilidad).
+ * Si el consumidor no ha registrado el motor SQLite (`globalThis.__iswcAbrirSqlite`), se usa la
+ * memoria legacy en JSON: el cooldown nunca se pierde por no tener SQLite.
  * Al abrir el SQLite se migra el cooldown legacy (`.tmp/test-cooldown.json`): los cooldowns
  * vigentes conservan su `until`, así que el gate respeta lo que ya se había saltado.
  */
@@ -233,6 +235,7 @@ export function testCooldownFromEnv(opts: Partial<TestCooldownOptions> = {}): Te
         ...opts,
     };
     if (dbPath.endsWith(".json")) return createTestCooldown({ ...base, dbPath });
+    if (!hayDriverSqlite()) return createTestCooldown({ ...base, dbPath: join(process.cwd(), ".tmp", "test-cooldown.json") });
     const app = process.env.TEST_COOLDOWN_APP ?? basename(process.cwd());
     const cd = createTestCooldownSqlite({ ...base, dbPath, app });
     const legacy = join(process.cwd(), ".tmp", "test-cooldown.json");

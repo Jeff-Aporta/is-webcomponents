@@ -30,6 +30,7 @@ if (!pin) {
 export const ARCHIVOS = [
   ['tools/schemas.ts', 'vendor-distributions/shared/schemas.ts'],
   ['tools/test-cooldown.ts', 'vendor-distributions/shared/testing/test-cooldown.ts'],
+  ['tools/salud-sqlite.ts', 'vendor-distributions/shared/testing/salud-sqlite.ts'],
   ['tools/pruebas.ts', 'vendor-distributions/shared/testing/pruebas.ts'],
   ['tools/sync-entregable.ts', 'vendor-distributions/shared/tools/sync-entregable.ts'],
   ['tools/pin-update.mjs', 'vendor-distributions/shared/tools/pin-update.mjs'],

@@ -1,4 +1,4 @@
-// @contexto INDICE.md · agents/specs/testing.md
+// @contexto INDICE.md · agents/scripts/README.md
 /**
  * salud.ts — la CLI del sistema de pruebas con dos contextos (`e2e` | `consistencia`).
  *
@@ -17,6 +17,7 @@
  * casos base de la API (el que se siembra en cada API).
  */
 import { spawn } from "node:child_process";
+import { DatabaseSync } from "node:sqlite";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { abrirAlmacen } from "../plugins/iswc-salud/fns/almacen.ts";
@@ -24,6 +25,10 @@ import { migrarCooldownsJson } from "../plugins/iswc-salud/fns/cooldown.ts";
 import { correrConsistencia } from "../plugins/iswc-salud/fns/consistencia.ts";
 import type { TChequeo, TReportadorFalla, TResultadoChequeo } from "../plugins/iswc-salud/schemas.ts";
 import { ZSuiteConsistencia } from "../plugins/iswc-salud/schemas.ts";
+import type { TSqliteDb } from "../../src/vendor-distributions/shared/schemas.ts";
+
+// El motor SQLite lo pone el consumidor: el codigo compartido no importa `node:sqlite`.
+globalThis.__iswcAbrirSqlite = (rutaSqlite: string): TSqliteDb => new DatabaseSync(rutaSqlite);
 
 const RAIZ = Deno.cwd();
 
@@ -47,7 +52,7 @@ async function correrComando(comando: string, timeoutMs: number): Promise<{ ok: 
     const ejecutable = partes[0] ?? "";
     const args = partes.slice(1);
     if (!ejecutable) return { ok: false, detalle: "comando vacio" };
-    return await new Promise<{ ok: boolean; detalle: string }>((resolver) => {
+    return new Promise<{ ok: boolean; detalle: string }>((resolver) => {
         const hijo = spawn(ejecutable, args, { cwd: RAIZ });
         let salida = "";
         hijo.stdout.on("data", (d: Uint8Array) => salida += new TextDecoder().decode(d));
@@ -77,35 +82,44 @@ async function correrEndpoint(url: string, timeoutMs: number): Promise<{ ok: boo
 async function ejecutarChequeo(chequeo: TChequeo): Promise<TResultadoChequeo> {
     if (chequeo.tipo === "comando") {
         if (!chequeo.comando) return { ok: false, detalle: "chequeo de tipo comando sin comando" };
-        return await correrComando(chequeo.comando, chequeo.timeoutMs);
+        return correrComando(chequeo.comando, chequeo.timeoutMs);
     }
     if (chequeo.tipo === "endpoint") {
         if (!chequeo.endpoint) return { ok: false, detalle: "chequeo de tipo endpoint sin endpoint" };
-        return await correrEndpoint(chequeo.endpoint, chequeo.timeoutMs);
+        return correrEndpoint(chequeo.endpoint, chequeo.timeoutMs);
     }
     return { ok: false, detalle: `el tipo ${chequeo.tipo} necesita un ejecutor en proceso (no lo corre la CLI)` };
 }
 
 /** Reporta la falla confirmada al sistema de errores de DER (best effort: nunca rompe la vuelta). */
 function reportarA(baseUrl: string): TReportadorFalla {
+    const base = baseUrl.replace(/\/$/, "");
     return async (falla): Promise<void> => {
-        const cuerpo = {
-            titulo: `Salud de ${falla.api}: ${falla.caso}`,
-            descripcion: `Falla de consistencia confirmada (${falla.intentos} intentos): ${falla.criterio}. ${falla.detalle}`,
-            tipo: "test",
-            contexto: { app: falla.app, api: falla.api, caso: falla.caso, admin: falla.admin, evidencia: falla.evidencia ?? null },
-        };
+        const descripcion = `Falla de consistencia confirmada (${falla.intentos} intentos). Criterio: ${falla.criterio}. Detalle: ${falla.detalle}. App: ${falla.app}. Admin: ${falla.admin}. Evidencia: ${falla.evidencia ?? "sin evidencia"}.`;
         try {
-            const res = await fetch(`${baseUrl.replace(/\/$/, "")}/errores/reportarError`, {
+            const llave = await llaveDelDia(base);
+            const res = await fetch(`${base}/errores/reportar`, {
                 method: "POST",
                 headers: { "content-type": "application/json" },
-                body: JSON.stringify(cuerpo),
+                body: JSON.stringify({ titulo: `Salud de ${falla.api}: ${falla.caso}`, descripcion, llave }),
             });
             if (!res.ok) console.error(`[salud] el sistema de errores respondio ${res.status}: ${falla.caso}`);
         } catch (e) {
             console.error(`[salud] no se pudo reportar la falla de ${falla.caso}: ${e instanceof Error ? e.message : String(e)}`);
         }
     };
+}
+
+/** La llave publica del dia del sistema de errores (la pide el propio API: `GET /errores/llave`). */
+async function llaveDelDia(base: string): Promise<string> {
+    const dada = opcion("llave") ?? Deno.env.get("SALUD_LLAVE");
+    if (dada) return dada;
+    const res = await fetch(`${base}/errores/llave`);
+    if (!res.ok) throw new Error(`el API no dio la llave del dia (http ${res.status})`);
+    const doc: unknown = await res.json();
+    const llave = doc && typeof doc === "object" && !Array.isArray(doc) ? (doc as Record<string, unknown>)["llave"] : undefined;
+    if (typeof llave !== "string" || !llave) throw new Error("el API no devolvio la llave del dia");
+    return llave;
 }
 
 async function cmdMigrar(): Promise<number> {
@@ -144,9 +158,9 @@ async function cmdEstado(): Promise<number> {
     const salida: Record<string, unknown> = {};
     for (const contexto of ["e2e", "consistencia"] as const) {
         salida[contexto] = {
-            corridas: almacen.contar("salud_corridas"),
-            chequeos: almacen.contar("salud_chequeos"),
-            cooldowns: almacen.contar("salud_cooldowns"),
+            corridas: almacen.contarContexto("salud_corridas", contexto),
+            chequeos: almacen.contarContexto("salud_chequeos", contexto),
+            cooldowns: almacen.contarContexto("salud_cooldowns", contexto),
         };
     }
     almacen.cerrar();
@@ -165,10 +179,10 @@ async function cmdPurgar(): Promise<number> {
 
 async function main(): Promise<number> {
     const comando = Deno.args[0] ?? "estado";
-    if (comando === "migrar") return await cmdMigrar();
-    if (comando === "correr") return await cmdCorrer();
-    if (comando === "estado") return await cmdEstado();
-    if (comando === "purgar") return await cmdPurgar();
+    if (comando === "migrar") return cmdMigrar();
+    if (comando === "correr") return cmdCorrer();
+    if (comando === "estado") return cmdEstado();
+    if (comando === "purgar") return cmdPurgar();
     console.error("[salud] comandos: migrar | correr | estado | purgar");
     return 2;
 }

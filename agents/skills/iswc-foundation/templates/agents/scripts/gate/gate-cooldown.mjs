@@ -20,6 +20,8 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 
+// El motor SQLite lo pone la app (el codigo compartido no importa `node:sqlite`).
+await import("../sqlite-driver.ts");
 const { testCooldownFromEnv, formatMs } = await import("../../../src/vendor/iswc-base/tools/test-cooldown.ts");
 
 const IGNORAR = new Set(["node_modules", ".git", ".tmp", "dist", "coverage", ".cobertura"]);
