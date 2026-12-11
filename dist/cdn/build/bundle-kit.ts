@@ -27,7 +27,7 @@ export const EXT_MODULO = '.mjs';
 export const CARPETA_CHUNKS = '_chunks';
 
 /** Módulos de capa 2 del loader (`src/cdn/loader-<x>.ts` → `core/loader-<x>.min.mjs`), plan D7 / F4. */
-export const CAPAS_LOADER = ['sheets', 'store', 'mirrors', 'pages', 'ref', 'hashes', 'autoload', 'plugin', 'plugin-externo'];
+export const CAPAS_LOADER = ['sheets', 'store', 'mirrors', 'pages', 'ref', 'hashes', 'autoload', 'plugin', 'plugin-externo', 'gateway'];
 
 /**
  * Módulos que el kit publica para que los CONSUMIDORES los importen por alias: la fuente (`src/…`)

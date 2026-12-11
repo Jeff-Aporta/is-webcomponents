@@ -418,6 +418,38 @@ export async function construirApp(opts: ConstruirAppOpts): Promise<InformeBuild
       if (!existsSync(join(OUT, h.ruta))) throw new Error(`construirApp: plugin ${plug.app}: la herramienta ${h.nombre} apunta a ${h.ruta}, que no existe en ${relative(raiz, OUT)}`);
       return h;
     });
+    // Vistas, layouts y rutas: lo que hace que una app sea un plugin COMPLETO (el gateway enruta por ruta).
+    const vistas: Record<string, { titulo?: string; ruta: string; tags: string[]; layout?: string }> = {};
+    const layouts: Record<string, { titulo?: string; ruta?: string; tags: string[] }> = {};
+    const rutas: Record<string, string> = {};
+    for (const [nombre, layout] of Object.entries(opts.plugin.layouts ?? {})) {
+      if (layout.ruta && !existsSync(join(raiz, layout.ruta))) {
+        throw new Error(`construirApp: plugin ${opts.plugin.app}: el layout ${nombre} apunta a ${layout.ruta}, que no existe`);
+      }
+      layouts[nombre] = { ...(layout.titulo ? { titulo: layout.titulo } : {}), ...(layout.ruta ? { ruta: layout.ruta } : {}), tags: layout.tags };
+    }
+    for (const [nombre, vista] of Object.entries(opts.plugin.vistas ?? {})) {
+      if (!existsSync(join(raiz, vista.ruta))) {
+        throw new Error(`construirApp: plugin ${opts.plugin.app}: la vista ${nombre} apunta a ${vista.ruta}, que no existe`);
+      }
+      for (const tag of vista.tags) {
+        if (!(tag in pubTag)) throw new Error(`construirApp: plugin ${opts.plugin.app}: la vista ${nombre} pide el tag ${tag}, que la app no publica`);
+      }
+      if (vista.layout && !(vista.layout in layouts)) {
+        throw new Error(`construirApp: plugin ${opts.plugin.app}: la vista ${nombre} usa el layout ${vista.layout}, que no está declarado`);
+      }
+      vistas[nombre] = {
+        ...(vista.titulo ? { titulo: vista.titulo } : {}),
+        ruta: vista.ruta,
+        tags: vista.tags,
+        ...(vista.layout ? { layout: vista.layout } : {}),
+      };
+    }
+    for (const [ruta, nombreVista] of Object.entries(opts.plugin.rutas ?? {})) {
+      if (!ruta.startsWith('/')) throw new Error(`construirApp: plugin ${opts.plugin.app}: la ruta ${ruta} empieza por barra (/${ruta})`);
+      if (!(nombreVista in vistas)) throw new Error(`construirApp: plugin ${opts.plugin.app}: la ruta ${ruta} apunta a la vista ${nombreVista}, que no está declarada`);
+      rutas[ruta] = nombreVista;
+    }
     // Hash de contenido de lo que el plugin publica (registrador, entradas, chunks y paletas): el manifiesto lleva su
     // hash para que quien lo carga pueda sellar `?v=` y comprobar que el plugin trae hash (contrato de rendimiento).
     const rutasConHash = [...new Set([registrador, ...Object.values(pubTag), ...[...chunksPlugin].sort(), ...paletas.map((p) => p.ruta)])].sort();
@@ -432,6 +464,8 @@ export async function construirApp(opts: ConstruirAppOpts): Promise<InformeBuild
       ...(chunksPlugin.size ? { chunks: [...chunksPlugin].sort() } : {}),
       hashes: pluginHashes,
       ...(paletas.length ? { paletas } : {}), ...(herramientas.length ? { herramientas } : {}),
+      ...(vistas.length ? { vistas } : {}), ...(layouts.length ? { layouts } : {}), ...(rutas.length ? { rutas } : {}),
+      ...(opts.plugin.datos ? { datos: opts.plugin.datos } : {}),
     };
     for (const p of paletas) archivos.push(p.ruta);
     writeFileSync(join(OUT, 'plugin.json'), `${JSON.stringify(manifiesto)}

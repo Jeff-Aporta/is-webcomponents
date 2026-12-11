@@ -42,6 +42,26 @@ export const PluginAppSchema = z.object({
    * qué tags trae el plugin. Sin ella, un tag ajeno al prefijo hace fallar el build.
    */
   registra: z.array(z.string()).optional(),
+  /**
+   * Vistas de la app: nombre → `{ruta, tags, layout}`. La ruta es RELATIVA AL REPO (`view/panel/index.html`).
+   * Se publican en el manifiesto (`vistas`): el gateway del kit enruta la ruta y carga los tags de la vista.
+   */
+  vistas: z.record(z.string(), z.object({
+    titulo: z.string().optional(),
+    ruta: z.string(),
+    tags: z.array(z.string()).default([]),
+    layout: z.string().optional(),
+  })).optional(),
+  /** Layouts (armazones) de la app: nombre → `{ruta?, tags}`. */
+  layouts: z.record(z.string(), z.object({
+    titulo: z.string().optional(),
+    ruta: z.string().optional(),
+    tags: z.array(z.string()).default([]),
+  })).optional(),
+  /** Rutas públicas de la app → nombre de la vista que abren (`/panel` → `panel`). */
+  rutas: z.record(z.string(), z.string()).optional(),
+  /** De dónde saca sus datos la app (informativo): API, autenticación y endpoints. */
+  datos: z.record(z.string(), z.unknown()).optional(),
 });
 export type PluginApp = z.infer<typeof PluginAppSchema>;
 

@@ -36,6 +36,7 @@
     "./core/iswc-reactive": "./dist/cdn/core/iswc-reactive.min.mjs",
     "./core/iswc-storage": "./dist/cdn/core/iswc-storage.min.mjs",
     "./core/loader-autoload": "./dist/cdn/core/loader-autoload.min.mjs",
+    "./core/loader-gateway": "./dist/cdn/core/loader-gateway.min.mjs",
     "./core/loader-hashes": "./dist/cdn/core/loader-hashes.min.mjs",
     "./core/loader-mirrors": "./dist/cdn/core/loader-mirrors.min.mjs",
     "./core/loader-pages": "./dist/cdn/core/loader-pages.min.mjs",
