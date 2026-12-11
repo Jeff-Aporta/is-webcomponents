@@ -29,7 +29,7 @@ vendoriza.
 
 ## Qué vendoriza un server
 
-- `shared/testing/`: `pruebas.ts`, `test-cooldown.ts`, `jueces.ts`, `semantica.ts`, `proveedores-llm.ts` → su carpeta de
+- `shared/testing/`: `pruebas.ts`, `test-cooldown.ts`, `salud-sqlite.ts` (el SQLite de logs de tests), `jueces.ts`, `semantica.ts`, `proveedores-llm.ts` → su carpeta de
   tests (ISS: `tests/.audit/ISU/`), con el `shared/schemas.ts` único (podado a esas secciones).
 - `shared/tools/sync-entregable.ts` (lo importa el sync con tsx) y `shared/lib/obj.ts` + `schemas.ts` (sección `obj`) si
   el código lo usa.

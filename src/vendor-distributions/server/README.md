@@ -16,5 +16,6 @@ Lo neutro (pruebas con cooldown) vive en `shared/testing/` (perfil `shared`) y l
 
 - `shared/testing/pruebas.ts` — runner homogéneo de tests (cooldown, timeout, reporte JSON).
 - `shared/testing/test-cooldown.ts` — cooldown proporcional a la duración.
+- `shared/testing/salud-sqlite.ts` — el SQLite de logs de tests (contextos `e2e` y `consistencia`); el motor lo registra el consumidor (`globalThis.__iswcAbrirSqlite`).
 
 `render-shell.ts` es autocontenido (solo `node:*` y texto): al vendorizar no arrastra imports.
