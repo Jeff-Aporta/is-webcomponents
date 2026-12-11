@@ -234,18 +234,48 @@ gateway no sustituye al router de la app: lo alimenta).
 
 ## 7. Lo que queda encolado (fase 2)
 
-Cada encargo tiene su brief (GOAL/PLAN) y su dependencia. Prioridad 32 (después de lo ya en cola).
+Cada encargo tiene su brief (GOAL/PLAN/ESTÁNDARES) en `briefs/<encargo>.md` de la cola de agentes y su dependencia.
+Todos con prioridad 32 (después de lo ya en cola) y con la línea `CARPETA:` (la canónica `D:/VPS/…`: sin ella el
+encargo se migra al nodo equivocado).
 
 | Encargo | Qué hace | Depende de |
 |---|---|---|
-| `ecosistema-plugins-iswc` | El resto del gateway: manifiesto v2 completo, `datos`, alias `vista:<app>/<id>`, `iswc:ruta`, y el `iswc-docs-kit` registrado como plugin. | — (ya encolado en esta corrida) |
-| `consolidar-<componente>` (uno por grupo de §4.1) | Fusionar el grupo en la pieza que queda (con su `.md`, demo y prueba). | `ecosistema-plugins-iswc` |
-| `app-plugin-<app>` (uno por app de §3.2) | Convertir la app en plugin: vistas, layouts, rutas, `plugin.json` y su entrada en el registro. | `ecosistema-plugins-iswc` |
+| `ecosistema-plugins-iswc` | El resto del gateway: manifiesto con `datos`, alias `vista:<app>/<id>`, evento `iswc:ruta` y el catálogo siempre al día. | — |
+| `docs-kit-plugin` | Registrar `iswc-docs-kit` como plugin (hoy sus 25 tags no los enruta nadie). | `ecosistema-plugins-iswc` |
 | `manifest-tags-completos` | Meter en `src/manifest.ts` los 22 tags publicados que faltan (los 19 `iswd-*`, `iswdt-panel`, `iswm-estudio-medios`, `iswc-time-range-dial`) y arreglar la ficha de `iswc-time-range-dial`. | `ecosistema-plugins-iswc` |
-| `apartar-clones-iswc` | Apartar (no borrar) `iswc-ui`, `iswc-medios`, `iswc-datos`, `iswc-views`, `iswc-diagrams` y el clon de `cuestralo-crm`: paso 4 de `CONSOLIDACION.md`. | `consolidar-…` |
+| `consolidar-format` | Grupo 6: los formateadores son uno (`iswc-format` con su `type`). | `ecosistema-plugins-iswc` |
+| `consolidar-button` | Grupo 8: `iswc-fab` e `iswc-speed-dial` son variantes de `iswc-button`. | `ecosistema-plugins-iswc` |
+| `consolidar-dialog` | Grupo 9: las confirmaciones son un modo de `iswc-dialog`. | `ecosistema-plugins-iswc` |
+| `consolidar-date-input` | Grupo 10: elegir fecha tiene una entrada (`iswc-date-input`). | `ecosistema-plugins-iswc` |
+| `consolidar-time-input` | Grupo 11: elegir hora tiene una entrada (`iswc-time-input`). | `ecosistema-plugins-iswc` |
+| `consolidar-data-grid` | Grupo 12: las tablas son una (`iswc-data-grid` + `iswc-ag-grid`). | `ecosistema-plugins-iswc` |
+| `consolidar-progress` | Grupo 13: el progreso es una pieza (barra y anillo). | `ecosistema-plugins-iswc` |
+| `consolidar-loading` | Grupo 14: los estados de carga son una pieza. | `ecosistema-plugins-iswc` |
+| `consolidar-file-view` | Grupo 15: ver/editar ficheros tiene una puerta. | `ecosistema-plugins-iswc` |
+| `consolidar-doc-editor` | Grupo 16: editar documentos tiene un editor con modo. | `ecosistema-plugins-iswc` |
+| `consolidar-pagination` | Grupo 18: la paginación es una pieza. | `ecosistema-plugins-iswc` |
+| `consolidar-layout` | Grupo 19: los contenedores son dos (flex y rejilla). | `ecosistema-plugins-iswc` |
+| `consolidar-login` | Grupo 20: la sesión en la barra es una pieza con dos modos. | `ecosistema-plugins-iswc` |
+| `consolidar-demo` | Grupo 21: la demo de una app es una pieza. | `ecosistema-plugins-iswc` |
+| `consolidar-lightbox` | Grupo 25: el visor ampliado es `iswc-lightbox`. | `ecosistema-plugins-iswc` |
+| `consolidar-video` | Grupo 27: el vídeo es una pieza. | `ecosistema-plugins-iswc` |
+| `consolidar-avatar` | Grupo 28: la persona es `iswc-avatar` + texto. | `ecosistema-plugins-iswc` |
+| `consolidar-server-api-docs` | Grupo 22: el visor de API tiene un dueño (el docs-kit). | `docs-kit-plugin` |
+| `consolidar-doc-layout` | Grupo 23: el layout documental tiene un dueño (el docs-kit). | `docs-kit-plugin` |
+| `app-plugin-crm` | El CRM (`projs/crm`) publica vistas, layouts, rutas y datos. | `ecosistema-plugins-iswc` |
+| `app-plugin-cuestralo-crm` | El CRM del `muestralo-full` deja de ser un clon. | `ecosistema-plugins-iswc` |
+| `app-plugin-muestralo-cli` | La app de catálogo y pedidos (`m2-`) publica sus 8 vistas. | `ecosistema-plugins-iswc` |
+| `app-plugin-avatar` | El avatar publica sus 15 vistas y deja de duplicar el kit. | `ecosistema-plugins-iswc` |
+| `app-plugin-cocontable` | La contabilidad publica sus 7 vistas y `coco-tabla` desaparece. | `ecosistema-plugins-iswc` |
+| `app-plugin-data-kit` | El `iswc-data-kit` publica en su `plugin.json` las vistas que el kit ya registra. | `ecosistema-plugins-iswc` |
+| `app-plugin-panel-4399` | El panel del 4399 se sirve desde el plugin del kit. | `ecosistema-plugins-iswc` |
+| `apartar-clones-iswc` | Apartar (no borrar) `iswc-ui`, `iswc-medios`, `iswc-datos`, `iswc-views`, `iswc-diagrams` y el clon del CRM. | `ecosistema-plugins-iswc` |
+
+**30 encargos encolados** el 11-dic-2026 con `node gestor.mjs encolar <enc> <carpeta> 32 rw <canonica> <depende>`.
 
 No se pisan los encargos ya en cola (`idioma-*`, `consolidar-schemas`, `depurar-vendor`, `iswc-solo-cdn`,
-`estructura-repos`): los nuevos dependen de ellos cuando tocan el mismo fichero.
+`estructura-repos`): los nuevos dependen de ellos cuando tocan el mismo fichero, y cada brief avisa de que use
+worktree si hay otro agente en esa carpeta.
 
 ## 8. Las reglas que no se rompen
 
