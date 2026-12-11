@@ -24,7 +24,7 @@ import process from 'node:process';
 
 const ALIAS = '@jeff-aporta/iswc-base/';
 /** URL del kit en jsDelivr: `<base>/dist/cdn/<ruta>`. */
-const URL_CDN = /https:\/\/cdn\.jsdelivr\.net\/gh\/[^/]+\/[^/@]+@[^/]+\/dist\/cdn\/([^"'\s)]+)/g;
+const URL_CDN = /https:\/\/cdn\.jsdelivr\.net\/gh\/[^/]+\/[^/@]+@[^/]+\/dist\/cdn\/([^"'\s)`]+)/g;
 /** Especificador con alias (el que el build reescribe a la URL del pin). */
 const IMPORT_ALIAS = /(?:\bfrom\s*|\bimport\s*\(?\s*|\bimport\s*)(["'])(@jeff-aporta\/iswc-base\/[^"'\n]+)\1/g;
 
@@ -68,7 +68,7 @@ export function rutasDeUnArchivo(texto: string, baseAlias: string): string[] {
     const resto = m[2]!.slice(ALIAS.length);
     if (baseAlias && !resto.startsWith('http')) rutas.add(resto);
     else if (resto.startsWith('http')) {
-      const u = resto.match(/dist\/cdn\/([^"'\s)]+)/);
+      const u = resto.match(/dist\/cdn\/([^"'\s)`]+)/);
       if (u?.[1]) rutas.add(u[1]);
     }
   }

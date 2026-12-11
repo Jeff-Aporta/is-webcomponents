@@ -74,17 +74,49 @@ export function parseColor(css) {
     return null;
   }
   const rgb = /^rgba?\(([^)]*)\)$/.exec(t);
-  if (!rgb) return null;
-  const partes = rgb[1].split(/[\s,/]+/).filter(Boolean);
-  if (partes.length < 3) return null;
-  const numero = (v) => (v.endsWith('%') ? (parseFloat(v) * 255) / 100 : parseFloat(v));
-  const r = numero(partes[0]);
-  const g = numero(partes[1]);
-  const b = numero(partes[2]);
-  if (![r, g, b].every((n) => Number.isFinite(n))) return null;
-  const aCrudo = partes[3];
-  const a = aCrudo === undefined ? 1 : (aCrudo.endsWith('%') ? parseFloat(aCrudo) / 100 : parseFloat(aCrudo));
-  return { r, g, b, a: Number.isFinite(a) ? a : 1 };
+  if (rgb) {
+    const partes = rgb[1].split(/[\s,/]+/).filter(Boolean);
+    if (partes.length < 3) return null;
+    const numero = (v) => (v.endsWith('%') ? (parseFloat(v) * 255) / 100 : parseFloat(v));
+    const r = numero(partes[0]);
+    const g = numero(partes[1]);
+    const b = numero(partes[2]);
+    if (![r, g, b].every((n) => Number.isFinite(n))) return null;
+    const aCrudo = partes[3];
+    const a = aCrudo === undefined ? 1 : (aCrudo.endsWith('%') ? parseFloat(aCrudo) / 100 : parseFloat(aCrudo));
+    return { r, g, b, a: Number.isFinite(a) ? a : 1 };
+  }
+  // `color(srgb r g b [/ a])`: lo que el navegador devuelve para `color-mix()` y para los
+  // tokens del kit (que son color-mix/oklch). Sin esto, la superficie no se puede medir.
+  const srgb = /^color\(srgb\s+([^)]*)\)$/.exec(t);
+  if (srgb) {
+    const partes = srgb[1].split(/[\s,/]+/).filter(Boolean);
+    if (partes.length < 3) return null;
+    const numero = (v) => (v.endsWith('%') ? parseFloat(v) * 2.55 : parseFloat(v) * 255);
+    const r = numero(partes[0]);
+    const g = numero(partes[1]);
+    const b = numero(partes[2]);
+    if (![r, g, b].every((n) => Number.isFinite(n))) return null;
+    const aCrudo = partes[3];
+    const a = aCrudo === undefined ? 1 : (aCrudo.endsWith('%') ? parseFloat(aCrudo) / 100 : parseFloat(aCrudo));
+    return { r, g, b, a: Number.isFinite(a) ? a : 1 };
+  }
+  // `color(srgb-linear ...)`: la misma escala, pero lineal (0-1 ya linealizado).
+  const lineal = /^color\(srgb-linear\s+([^)]*)\)$/.exec(t);
+  if (lineal) {
+    const partes = lineal[1].split(/[\s,/]+/).filter(Boolean);
+    if (partes.length < 3) return null;
+    const aLineal = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+    const aCrudo = partes[3];
+    const a = aCrudo === undefined ? 1 : (aCrudo.endsWith('%') ? parseFloat(aCrudo) / 100 : parseFloat(aCrudo));
+    return {
+      r: aLineal(partes[0]) * 255,
+      g: aLineal(partes[1]) * 255,
+      b: aLineal(partes[2]) * 255,
+      a: Number.isFinite(a) ? a : 1,
+    };
+  }
+  return null;
 }
 
 /** Luminancia relativa (WCAG) de un color `[r, g, b]` (0-255). */
@@ -197,7 +229,7 @@ export function evaluar(informe) {
               color: s.texto,
               paleta: c.paleta,
               modo: c.modo,
-              motivo: `contraste ${ratio.toFixed(2)}:1 < ${UMBRRAL_CONTRASTE}:1 entre el texto y su fondo`,
+              motivo: `contraste ${ratio.toFixed(2)}:1 < ${UMBRAL_CONTRASTE}:1 entre el texto y su fondo`,
             });
           }
         }

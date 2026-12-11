@@ -17,7 +17,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
-import { contraste, evaluar, luminancia } from '../../scripts/coherencia-paleta.mjs';
+import { contraste, evaluar, luminancia, parseColor } from '../../scripts/coherencia-paleta.mjs';
 
 const { test, lista } = coleccionPruebas({ categoria: 'what' });
 
@@ -143,6 +143,22 @@ test('gobernanza/coherencia-paleta: el contraste WCAG da 21:1 (negro sobre blanc
   assert.equal(dos(contraste([255, 255, 255], [0, 0, 0])), 21, 'el ratio no depende del orden');
   assert.equal(Math.round(luminancia([255, 255, 255]) * 1000) / 1000, 1, 'la luminancia del blanco es 1');
   assert.equal(Math.round(luminancia([0, 0, 0]) * 1000) / 1000, 0, 'la luminancia del negro es 0');
+});
+
+test('gobernanza/coherencia-paleta: se entiende el color que devuelve el navegador (color(srgb ...))', () => {
+  // El navegador devuelve `color(srgb r g b)` para lo que viene de un `color-mix()`
+  // (los tokens del kit son color-mix/oklch): si no se entiende, la superficie no se mide.
+  const srgb = parseColor('color(srgb 0.952 0.976 1)');
+  assert.ok(srgb, 'el color del navegador tiene que entenderse');
+  assert.equal(Math.round(srgb.r), 243, 'el canal rojo');
+  assert.equal(Math.round(srgb.g), 249, 'el canal verde');
+  assert.equal(Math.round(srgb.b), 255, 'el canal azul');
+  assert.equal(srgb.a, 1, 'la opacidad');
+  const conAlfa = parseColor('color(srgb 0.5 0.5 0.5 / 0.4)');
+  assert.equal(conAlfa?.a, 0.4, 'la opacidad con barra');
+  const porcentual = parseColor('color(srgb 100% 0% 0%)');
+  assert.equal(Math.round(porcentual?.r ?? 0), 255, 'los porcentajes valen');
+  assert.equal(parseColor('color(srgb 0 0)'), null, 'un color incompleto no se inventa');
 });
 
 test('gobernanza/coherencia-paleta: una superficie con el mismo fondo en dark y light es un fallo de (a)', () => {
