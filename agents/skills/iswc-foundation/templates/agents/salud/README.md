@@ -26,7 +26,7 @@ Los dos comparten la misma infraestructura: cooldown, corrida, resultado, traza 
    - `app`: el nombre de la app (quien tiene los logs).
    - `api`: el nombre de la API (la que se vigila).
    - `admin`: **quién atiende los fallos** (persona o equipo; se mete en el reporte al sistema de errores).
-   - `intervaloMin`: cada cuánto se repasa la suite (15 por defecto).
+   - `intervaloMin`: cada cuánto se repasa la suite (30 por defecto).
 3. Añade un caso por cada chequeo en `checks`:
    - `caso`: el identificador del chequeo (estable: es la clave del cooldown y del historial).
    - `descripcion`: qué se mira, en una frase.
