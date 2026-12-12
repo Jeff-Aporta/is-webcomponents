@@ -16,7 +16,7 @@ Capa EXTRA de control de calidad para las pruebas de todas las apps del kit (ISS
 3. **Un juez caído es AVISO, nunca error.** Sin llave, sin saldo, key vencida, cuota o caída: la capa se salta con el motivo y la prueba sigue con lo determinista.
 4. **Prueba exclusiva de juez:** si no hay juez, se SALTA con el motivo. Nunca queda en rojo.
 5. **Cooldown de 24 h por llave.** Lo pone solo el fallo definitivo (saldo, key, cuota). Se reactiva a mano con `"cooldownHasta": -1`.
-6. **Nunca en el entregable.** Los jueces viven en `tests/` (o `src-experimental`) de cada app. Lo que el sync copia a `_entregable` no los importa ni los nombra. Cada app tiene un guardián que lo verifica.
+6. **Nunca en el entregable.** Los jueces viven en `agents/tests/` (o `src-experimental`) de cada app. Lo que el sync copia a `_entregable` no los importa ni los nombra. Cada app tiene un guardián que lo verifica.
 
 ## Umbrales estándar
 

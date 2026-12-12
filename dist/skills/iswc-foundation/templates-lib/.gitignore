@@ -6,7 +6,7 @@ Thumbs.db
 .env.*
 !.env.example
 
-# Secretos del dev (clave de MiniMax para act()/extract() de Stagehand). Formato: dev-token.example.json.
+# Secretos del dev (clave de MiniMax para act()/extract() de Stagehand). Formato: {"minimax":{"apiKey":"…"}}.
 dev-token.json
 
 # Staging del build (SCSS compilado). La fuente canonica es el .scss hermano.
@@ -17,8 +17,8 @@ view/**/*.css
 
 # Memoria de pruebas (cooldown, huellas del gate, reportes).
 .tmp/
-tests/e2e/.artifacts/
-tests/e2e/.cobertura/
+agents/tests/e2e/.artifacts/
+agents/tests/e2e/.cobertura/
 
 # Parciales del kit vendorizados (deno task vendor:scss): se regeneran, no se versionan.
 .cache/

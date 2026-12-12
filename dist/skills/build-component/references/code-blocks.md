@@ -14,7 +14,7 @@ código que falla. Esta referencia fija las reglas de los bloques
 
 ## Regla de oro: 标识 obligatoria
 
-Todo bloque lleva 标识. Sin excepciones. El highlighter (`scripts/highlight-pre.js`)
+Todo bloque lleva 标识. Sin excepciones. El highlighter (`agents/scripts/highlight-pre.js`)
 pinta los `<pre class="code">` con CodeMirror, y los 标识 determinan
 el lenguaje para syntax highlight y para el switch de tema.
 

@@ -26,7 +26,7 @@ deno task test:all:e2e --trigger   # …las variantes también lo aceptan
 
 Sin `--trigger` el gate se comporta **exactamente igual que antes**: no escribe nada ni lanza nada.
 
-En el kit, `test:all` es `deno task gate:run` (el runner `scripts/triggers/test-all.mjs`), que corre
+En el kit, `test:all` es `deno task gate:run` (el runner `agents/scripts/triggers/test-all.mjs`), que corre
 los mismos pasos que la antigua cadena `deno task typecheck && deno task test && deno task audit`, con
 el mismo atajo (corta en el primer rojo) y el mismo código de salida. Las variantes son
 `--variante=e2e|demos|full`.
@@ -38,7 +38,7 @@ salida**; los archivos de spec y de test; los últimos commits; y el diff resumi
 verde (con la marca `.tmp/ultimo-verde.json` como referencia).
 
 En el kit la plantilla vive en
-`agents/skills/iswc-foundation/templates/scripts/gate/plantilla-tests-dsh.ts`; en la app, en
+`agents/skills/iswc-foundation/templates/agents/scripts/gate/plantilla-tests-dsh.ts`; en la app, en
 `scripts/gate/plantilla-tests-dsh.ts` (la copia que deja `create-iswc-app`).
 
 ### Personalizarlo (la app manda)

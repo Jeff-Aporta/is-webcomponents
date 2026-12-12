@@ -17,7 +17,7 @@ Referencia viva: `<__PREFIJO__-hola>` (`view/hola/components/`). Copia su forma.
 
 ## 2. Los cuatro archivos hermanos (mismo nombre base, misma carpeta)
 
-Los exige `tests/vistas/contrato-componentes.test.ts`: un tag de `kit-tags.ts` sin alguno de ellos deja el gate en rojo.
+Los exige `agents/tests/vistas/contrato-componentes.test.ts`: un tag de `kit-tags.ts` sin alguno de ellos deja el gate en rojo.
 
 | Archivo | Contenido |
 | --- | --- |
@@ -91,5 +91,5 @@ define(__CLASE__X);
 
 ## 6. Cierre
 
-Pruebas WHAT de su comportamiento (`tests/componentes/` o `tests/vistas/`, formato común) y
+Pruebas WHAT de su comportamiento (`agents/tests/componentes/` o `agents/tests/vistas/`, formato común) y
 `deno task test:all` en verde. Actualiza la spec (`W2H.md`).

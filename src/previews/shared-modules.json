@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T01:54:40.818Z",
+  "generatedAt": "2026-12-12T02:34:47.588Z",
   "count": 37,
   "modules": [
     {
@@ -254,7 +254,7 @@
       "id": "iswc-element",
       "path": "src/core/iswc-element.ts",
       "summary": "Módulo compartido `iswc-element.ts`.",
-      "bytes": 21819,
+      "bytes": 21820,
       "exports": [
         "soportaHojasAdoptadas",
         "textoHojasBase",
@@ -344,7 +344,7 @@
       "id": "notificar",
       "path": "src/core/notificar.ts",
       "summary": "Módulo compartido `notificar.ts`.",
-      "bytes": 3274,
+      "bytes": 2858,
       "exports": [
         "permisoNotificaciones",
         "pedirPermisoNotificaciones",

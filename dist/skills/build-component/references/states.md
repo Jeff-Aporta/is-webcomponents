@@ -120,8 +120,8 @@ interna), no lo expongas: reduce la API pública y evita acoplamiento.
 ## 6. Tests
 
 Necesitan un navegador real (`:state()` no existe en Deno): página de casos
-en `tests/_shared/paginas/` corrida por `correrCasos()` (modelo:
-`tests/navegador/core-f8.test.ts`). Cubre al menos:
+en `agents/tests/_shared/paginas/` corrida por `correrCasos()` (modelo:
+`agents/tests/navegador/core-f8.test.ts`). Cubre al menos:
 
 1. `el.matches(':state(loading)')` es `true` con la propiedad activa y
    `false` al quitarla, **después** de `await el.actualizacionCompleta`.

@@ -6,7 +6,7 @@ aliases: [inventario]
 
 # Inventario de componentes ISWC
 
-Generado de los `.json` de `src/components`. Antes de crear algo, búscalo aquí. Total: 227.
+Generado de los `.json` de `src/components`. Antes de crear algo, búscalo aquí. Total: 213.
 
 ## actions (13)
 
@@ -199,31 +199,12 @@ Generado de los `.json` de `src/components`. Antes de crear algo, búscalo aquí
 | `iswc-ui` | Utilidad IswcUi: html, adoptCss y define para apps consumidoras del kit. |  | `src/components/helpers/ui.json` |
 | `iswc-wake-lock` | Mantiene la pantalla encendida con Screen Wake Lock mientras `active` está puesto. |  | `src/components/helpers/wake-lock.json` |
 
-## isp (15)
-
-| Tag | Para qué | Props principales | Archivo |
-| --- | --- | --- | --- |
-| `iswc-accordion-group` | Coordina varios iswc-details como acordeón: abrir uno puede cerrar los demás. | multiple | `src/components/isp/accordion-group.json` |
-| `iswc-block-layout` | Contenedor de diseño en bloque con espaciado y alineación configurables. | inline, cscroll | `src/components/isp/block-layout.json` |
-| `iswc-btn-ref` | Campo + modal de selección ISP (BtnRef). | label, required, multi | `src/components/isp/btn-ref.json` |
-| `iswc-catalogo-gen` | Catálogo CRUD genérico ISP con controller JSON. |  | `src/components/isp/catalogo-gen.json` |
-| `iswc-confirm-delete` | Confirmación de borrado que exige escribir un texto para habilitar la acción destructiva. | entity, pk-label, confirm-value, maxlength, case-sensitive | `src/components/isp/confirm-delete.json` |
-| `iswc-flex-layout` | Contenedor flex con dirección, separación, alineación y ajuste configurables. | gap, justify, align, wrap, max-width, grow | `src/components/isp/flex-layout.json` |
-| `iswc-flex-options` | Toolbar de acciones ISP pintada con iswc-button / iswc-dropdown. |  | `src/components/isp/flex-options.json` |
-| `iswc-float-card` | Panel flotante anclado (port FloatingComponent). Hover muestra tools ya montadas. |  | `src/components/isp/float-card.json` |
-| `iswc-form` | Ficha ISP — cuerpo en JSON compacto (json2html / html2json). | submit-label | `src/components/isp/form.json` |
-| `iswc-grid-layout` | Contenedor de rejilla con columnas, separación y comportamiento adaptable configurables. | cells, gap, cells-fit, items | `src/components/isp/grid-layout.json` |
-| `iswc-heading` | Título de sección (h1 a h6) con la tipografía y los tamaños del sistema de diseño. | level, color, mix, mix-with | `src/components/isp/heading.json` |
-| `iswc-loading-overlay` | Capa a pantalla completa con indicador de carga que bloquea la interacción mientras trabaja. | message, scroll-lock | `src/components/isp/loading-overlay.json` |
-| `iswc-modal-verificacion` | Diálogo de verificación que pide confirmar o validar una operación antes de continuar. |  | `src/components/isp/modal-verificacion.json` |
-| `iswc-text` | Texto con las variantes tipográficas, tamaños y colores del sistema de diseño. | color, mix, mix-with, lines | `src/components/isp/text.json` |
-| `iswc-tree-view` | Árbol editable ISP (port TreeRowView): drag, historial y ficha. | label-field | `src/components/isp/tree-view.json` |
-
-## layout (21)
+## layout (22)
 
 | Tag | Para qué | Props principales | Archivo |
 | --- | --- | --- | --- |
 | `iswc-app-shell` | Armazón de app: barra fija (marca, pestañas, sesión) y vista con scroll propio. Layout completo con iswc-app-n | brand, logo, brand-href, toast | `src/components/layout/app-shell.json` |
+| `iswc-heading` | Título de sección (h1 a h6) con la tipografía y los tamaños del sistema de diseño. | level, color, mix, mix-with | `src/components/layout/heading.json` |
 | `iswc-callout` | Recuadro destacado para avisos dentro del contenido (marca, neutro, éxito, advertencia o peligro), con ícono,  | color, variant | `src/components/layout/callout.json` |
 | `iswc-card` | Tarjeta contenedora con encabezado, cuerpo, pie e imagen opcionales para agrupar información relacionada. | variant | `src/components/layout/card.json` |
 | `iswc-demo` | Caja de los ejemplos de la galería. |  | `src/components/layout/demo.json` |

@@ -18,8 +18,10 @@ piezas reales: quién llama, qué controller atiende, qué POJO usa, qué tablas
 externos consulta. Todos los diagramas de todos los proyectos siguen estas mismas convenciones;
 si un caso no está aquí, se resuelve como el más parecido y se agrega la regla a este archivo.
 
-Spec del kit: `agents/specs/diagramas/spec.md` (WHAT). Ejemplo vivo: `labs/iss-ayudascpia-flujos/`
-(`rutas-ricas.mjs` es el generador de referencia; sus payloads, los editables resultantes).
+Spec del kit: `agents/specs/diagramas/spec.md` (WHAT). Ejemplos: `agents/tests/fixtures/` de iswc-data-kit (flujos y secuencias).
+Generador de referencia: el bundle online `rutas-ricas` (ver § «Scripts online»): compone las rutas
+ilustradas a partir de los editables de un proyecto. Los estilos de riel se ven en la demo
+`demos/diagramas/estilos-de-riel/` del kit (el mismo recorrido, cuatro estilos).
 
 ## 1. Fuentes de verdad, nunca copias
 
@@ -173,9 +175,28 @@ qué caso** se usa cada una (decisiones con la condición real del código: «¿
   cardinalidades de pata de gallo), componentes, clases, secuencia y flujo. El SVG que sale del
   render es estático (con el CSS del tema embebido): es lo que el DER publica en su build.
 
+## 8b. Decisiones del kit ya fijadas (no se reinventan)
+
+Recetas que el kit ya resuelve y que el proyecto **no** tiene que reimplementar:
+
+| Tema | Cómo lo hace el kit |
+| --- | --- |
+| Estilos de riel | `edgeStyle` en el payload (`layout.edgeStyle` también vale): `orthogonal` (tal cual), `curved` (radio 12 px), `bezier` (la curva más amplia que cabe, tope `BEZIER_MAX` = 40 px) y `sketch` (`look="sketch"`, que usa bezier). El router **no** cambia: las curvas siguen el mismo recorrido y los extremos quedan rectos, así ni las puntas ni los conectores se mueven. Sin `edgeStyle`, un host con `look="sketch"` usa `bezier`. Demo: `demos/diagramas/estilos-de-riel/` del kit. |
+| Diagrama de clases en modo paquetes | `classDiagram.packages: [{ id, name, stereotype?, parent?, palette?, accent?, cols? }]` y cada clase con su `package`. Los subpaquetes van en rejilla de `cols` (del padre) o de `layout.nestedCols`; en una rejilla de una sola fila cada subpaquete conserva su ancho, con varias filas se igualan para alinear columnas. |
+| Herencia en bus | Un padre con 3 o más hijos en otra franja recibe un **conjunto de generalización**: cada hijo sube a una barra común en el corredor entre franjas y un solo tronco llega al único triángulo (la barra es un riel compartido por aristas de la misma clave `padre::inheritance` a menos de 150 px de la punta). |
+| Estilo `card` | Tarjeta blanca con sombra, cabecera del acento y glifos de visibilidad de color: `layout.boxStyle: 'card'`. |
+| Color de arista | El de la arista es el del emisor (regla W60), calculado sobre copias para no tocar los rellenos. |
+| Estilos de tema | `paradigm` (Visual Paradigm) para todos los tipos de diagrama; `paradigm-cd` es su variante para **componentes**. `themes/paradigm.json` trae las paletas por rol (api, db, openai, ds, r2, apps, azure). |
+| Componentes | `layout.allowDiagonal: false` (solo aristas ortogonales); los endpoints `GET|PUT` del mismo grupo se consolidan en una fila; `invertAssembly` invierte quién expone (`-(`) y quién consume (`-O`); los `-(O-` sueltos se podan (solo interfaces cableadas). |
+| DER | Los cajones se distribuyen en **filas** (permutaciones × cortes); el corredor entre cajones es 2 × 40 de aire + 2 carriles (128 px); una tabla sin relaciones se anida en un cajón sin título y lo marca el ícono `mdi:link-variant-off`; un grupo declara `parent`, `external: true` y `palette` (clave del theme o `#RRGGBB`). |
+| Flujo (estilo `paradigm`) | Acciones de ángulos rectos (`flow.radius` 0), inicio círculo relleno, fin anillo + punto. La **decisión** se mide en un rectángulo inscrito en el rombo (`rw/W + rh/H ≤ 1`): si el rombo saldría aplastado (`H/W < 0.5`) se reparte (`H = 0.5·W`, `W = rw + rh/0.5`), con vértices laterales de ~53°. `flow.hueRotate: true` rota el tono de cada símbolo en OKLCH (137,5°) con la misma luminosidad; inicio, fin y nodos especiales no rotan. En el layout TB la columna principal queda recta y las ramas salen al costado libre. |
+| Secuencia | Con `diagram-style` la leyenda queda apagada (`legend: false` implícito): cada grupo lleva `icon` y su título se pinta, en su color y con su icono, bajo el arranque de su primera arista. `"legend": true` en el payload la vuelve a encender. Las regiones horizontales (`fragments`) marcan lo que ocurre junto, en stream o repetido. |
+| Clases | `TObject` (u otra base común) no se dibuja: los diez modelos que heredan de ella y sus flechas largas tapaban el diagrama; el título del paquete lo dice (`models · extienden TObject`). |
+
 ## 9. Antes de publicar
 
-1. Regenerar editables (`rutas-ricas.mjs --iss`, `eps-iss.mjs --iss`) y renderizar.
+1. Regenerar editables (`rutas-ricas` online, ver § «Scripts online»; `eps-iss.mjs --iss` del proyecto)
+   y renderizar.
 2. Guardianes del kit verdes (`flowchart-lanes.test.ts`: U4 abanico, U5 una punta, D1 rombo,
    K1 `-(O-`, X1 sin cruces, E2/E3 etiquetas; `class-miembros.test.ts`).
 3. Mirar el PNG: si algo se lee mal y no hay regla, se agrega aquí y un guardián en el kit.
@@ -184,10 +205,26 @@ qué caso** se usa cada una (decisiones con la condición real del código: «¿
 
 Regla (Jeff, 2026-10-13): los scripts de `tools/` de una skill y los CLI de `vendor-distributions/` (`vendor.ts`,
 `pin-update.mjs`, `download-iconify.ts`, `render-lote.ts`) NO se descargan nunca al consumidor: se ejecutan online con
-Deno desde `@main` del kit, y lo que se ejecuta es un BUNDLE autocontenido en `dist/cdn/…` (`scripts/build-online.mjs`:
+Deno desde `@main` del kit, y lo que se ejecuta es un BUNDLE autocontenido en `dist/cdn/…` (`agents/scripts/build-online.mjs`:
 schemas y pin-update inlineados, `zod` como `npm:`; sin imports relativos). `--reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/`
 es obligatorio (Deno cachea los módulos remotos para siempre). Nunca una ruta local del checkout ni un SHA en estos
 comandos: el pin del proyecto gobierna lo vendorizado, no los scripts.
+
+### `rutas-ricas` (online, desde `@main`)
+
+```bash
+deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/ https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/dist/cdn/skills/iswc-diagramas-enriquecidos/tools/rutas-ricas.mjs --dir=<carpeta de editables> [--fuentes=<carpeta de fuentes>] [--salida=<carpeta>] [--iss]
+```
+
+- **Qué hace y cuándo**: el GENERADOR DE REFERENCIA de los diagramas enriquecidos: compone los payloads
+  `ruta-<slug>.json` (las rutas ilustradas) a partir de los editables de un proyecto (`componentes.json`,
+  `der.json`, `clases.json`) y de su `codigo.json`. Úsalo cuando hay que rehacer las rutas ilustradas de
+  una documentación, no para dibujar a mano.
+- **Entradas**: `--dir` (carpeta de editables; por defecto `docs-experimental/diagramas` de la carpeta
+  actual), `--fuentes` (carpeta con `codigo.json`; por defecto `<dir>/../fuentes`), `--salida` (donde se
+  escriben los payloads; por defecto `./rutas-ricas`) y `--iss` (además, escribe en `--dir`).
+- **Salida**: un `ruta-<slug>.json` por ruta, con las referencias reescritas a `--fuentes` (nunca a una
+  carpeta local del checkout). 0 = ok · 1 si falta un editable o `codigo.json`.
 
 ### `render-lote` (online, desde `@main`)
 
@@ -204,9 +241,9 @@ deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcompone
 ## Los md que cubre esta skill
 
 Que documentos hay que leer cuando el encargo es de este dominio. La lista sale de
-`scripts/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
+`agents/scripts/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
 
 - **En este repo**: [agents/specs/diagramas/spec.md](../../agents/specs/diagramas/spec.md) · [src/components/helpers/utils/md-iswc-fences.md](../../src/components/helpers/utils/md-iswc-fences.md)
-- **En el repo de ISWC Diagrams**: [agents/specs/README.md](https://raw.githubusercontent.com/Jeff-Aporta/iswc-diagrams/main/agents/specs/README.md) · [src/js/diagrams/utils/vector-flow.md](https://raw.githubusercontent.com/Jeff-Aporta/iswc-diagrams/main/src/js/diagrams/utils/vector-flow.md) · [src/js/diagrams/utils/diagram-flow.md](https://raw.githubusercontent.com/Jeff-Aporta/iswc-diagrams/main/src/js/diagrams/utils/diagram-flow.md) · [src/js/diagrams/README.md](https://raw.githubusercontent.com/Jeff-Aporta/iswc-diagrams/main/src/js/diagrams/README.md)
-- La lib de diagramas (iswc-diagrams) es su repo: ahi estan las fichas de cada iswd-*.
+- **En el repo de ISWC Data Kit (datos y diagramas)**: [agents/specs/README.md](https://raw.githubusercontent.com/Jeff-Aporta/iswc-data-kit/main/agents/specs/README.md) · [src/js/diagrams/utils/vector-flow.md](https://raw.githubusercontent.com/Jeff-Aporta/iswc-data-kit/main/src/js/diagrams/utils/vector-flow.md) · [src/js/diagrams/utils/diagram-flow.md](https://raw.githubusercontent.com/Jeff-Aporta/iswc-data-kit/main/src/js/diagrams/utils/diagram-flow.md) · [src/js/diagrams/README.md](https://raw.githubusercontent.com/Jeff-Aporta/iswc-data-kit/main/src/js/diagrams/README.md)
+- La lib de datos y diagramas (iswc-data-kit, ex iswc-diagrams) es su repo: ahi estan las fichas de cada iswd-*.
 <!-- eco:fin -->

@@ -88,7 +88,7 @@ forma canónica lleva `--reload` del origen:
 deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/ https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/vendor-distributions/<ruta> …
 ```
 
-Lo que se ejecuta online es un BUNDLE autocontenido en `dist/cdn/…` (`scripts/build-online.mjs`, parte de `deno task build`
+Lo que se ejecuta online es un BUNDLE autocontenido en `dist/cdn/…` (`agents/scripts/build-online.mjs`, parte de `deno task build`
 y del hook pre-commit cuando cambian las fuentes): sin imports relativos (schemas y pin-update inlineados), `node:*`/`npm:*`
 externos, `zod` como `npm:zod`, y sin `fileURLToPath(import.meta.url)` para localizar hermanos (guardián
 `meta/skills-online.test.ts`). Las fuentes `.ts` siguen en `src/vendor-distributions/` (y en `dist/cdn/` como copia para
@@ -171,7 +171,7 @@ máquinas (ni `@local`, que amarra a una ruta de este PC, ni un sha, que ya est�
 | `.css` | `/* @vendor <ISO> <repo>@main <desde> */` y `/* @doc <url> */` |
 | `.json` | `"$vendor": "<ISO> <repo>@main <desde>"` y `"$doc": "<url>"` como PRIMERAS claves del objeto |
 
-En el kit, el hook `pre-commit` (`scripts/vendor-stamp.mjs`, instalado por `scripts/sync-pins.mjs --install-hook` junto
+En el kit, el hook `pre-commit` (`agents/scripts/vendor-stamp.mjs`, instalado por `agents/scripts/sync-pins.mjs --install-hook` junto
 al post-commit; `deno task vendor:stamp` lo aplica a todo) estampa `@vendor <ISO> Jeff-Aporta/is-webcomponents@main <ruta>`
 en lo staged de `src/vendor-distributions/**` y `agents/skills/**` con la hora del commit y lo re-añade al stage; así el
 consumidor compara fechas reales leyendo la cabecera (`fechaLocal` prefiere la cabecera del checkout y cae a

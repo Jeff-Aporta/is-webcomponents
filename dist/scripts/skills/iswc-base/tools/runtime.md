@@ -37,7 +37,7 @@ Guía larga: [`cdn/loader.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-
 **Fallback fijo:** jsDelivr → raw.githack → GitHub Pages (sticky del que responde).  
 **SHA:** quemado en el bundle; no hace falta `configure({ host })` si importas `@<sha>/…`.
 
-Pines de apps consumidoras: `deno task sync:pins` (`scripts/sync-pins.mjs`).
+Pines de apps consumidoras: `deno task sync:pins` (`agents/scripts/sync-pins.mjs`).
 
 ---
 
@@ -162,3 +162,30 @@ Reglas: nada de `runonweb` directo en una app ni en un componente; toda descarga
 - [ ] Lecturas remotas repetidas: `response-cache`, no un IndexedDB ad hoc.
 - [ ] IA en el navegador: `lib/ai/`, no `runonweb` directo ni descargas propias.
 - [ ] Tras commit del kit: `deno task sync:pins` en monorepo Acme.
+
+### Controllers del API (`core/cargar-controllers.min.mjs`)
+
+Si tu API es un DER con el endpoint `GET {api}/public-controllers`, la app **no vendoriza** los
+controllers de cliente: el kit los carga del API (por version), los cachea y avisa cuando el API
+despliega una version nueva.
+
+```js
+import { cargarControllers } from '<kit>/dist/cdn/core/cargar-controllers.min.mjs';
+
+const control = await cargarControllers('https://api.miapp.com/api');
+const catalogo = control.conectar('catalogo', { token });     // el cliente listo
+const items = await catalogo.controllers['items'].list();
+```
+
+| API | Efecto |
+| --- | --- |
+| `cargarControllers(api, opciones)` | Lee el manifiesto, importa los módulos por version y devuelve los clientes. |
+| `control.conectar(nombre, config)` | El cliente de un módulo (el token lo pone la app). |
+| `control.recargar()` | Revalida el manifiesto; si la version cambio, recarga y avisa. |
+| `control.vigilar(ms)` | Revalida solo cada `ms` (opt-in). |
+| `control.parar()` | Deja de vigilar. |
+
+El aviso de version nueva es el evento `iswc:controllers-version` en `window` (detalle: `api`,
+`version`, `anterior`, `modulos`) y la opcion `alCambiarVersion`.
+
+Spec: [[transversales/iswc-full/base/is-webcomponents/agents/specs/public-controllers/spec|agents/specs/public-controllers/spec.md]].

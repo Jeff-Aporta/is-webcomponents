@@ -30,12 +30,12 @@ aliases: [estructura]
 │   ├── <vista>/                  ← index.html, README.md, demo/, components/, utils/ (ver nueva-vista)
 │   └── demo/                     ← LA DEMO (armazón compartido del kit): index.html, manifest.json,
 │                                   components/<p>-galeria.ts (opcional: el puente al módulo del kit)
-├── scripts/
+├── agents/scripts/
 │   ├── build/                    ← build-scss.mjs
 │   ├── gate/                     ← run-test-all, gate-cooldown, test-health, sync-*, e2e/{run,servidor,harness}
 │   ├── vendor/                   ← vendor-iswc-tools.mjs
 │   └── calidad/ · diagnostico/ · migraciones/   ← (opcionales) scripts de mantenimiento
-├── tests/<area>/*.test.ts        ← pruebas (plataforma, componentes, vistas, e2e…)
+├── agents/tests/<area>/*.test.ts        ← pruebas (plataforma, componentes, vistas, e2e…)
 ├── specs/                        ← README, FOUNDATION, W2H, especificar-what, foundation/, iswc/
 └── dist/cdn/                     ← artefactos del build; se versionan (es lo que sirve el hosting)
 ```
