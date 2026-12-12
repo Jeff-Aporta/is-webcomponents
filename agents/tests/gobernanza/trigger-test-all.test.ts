@@ -272,6 +272,13 @@ for (const caso of [
             .replaceAll('__SHA__', 'a'.repeat(40));
           writeFileSync(destino, texto, 'utf8');
         }
+        // El gate de la app usa el driver de SQLite (lo importa gate-cooldown.mjs): sin el, el gate ni arranca.
+        {
+          const origen = join(TEMPLATES, '..', 'sqlite-driver.ts');
+          const destino = join(dir, 'agents', 'scripts', 'sqlite-driver.ts');
+          mkdirSync(join(dir, 'agents', 'scripts'), { recursive: true });
+          writeFileSync(destino, readFileSync(origen, 'utf8'), 'utf8');
+        }
         // El paso de e2e de la app de ejemplo (no es lo que se prueba aqui).
         mkdirSync(join(dir, 'agents', 'scripts', 'gate', 'e2e'), { recursive: true });
         writeFileSync(join(dir, 'agents', 'scripts', 'gate', 'e2e', 'run.ts'), "console.log('e2e ok');\n", 'utf8');
