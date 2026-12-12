@@ -529,7 +529,6 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | `<iswc-carousel-item>` | Lámina de <iswc-carousel>. | [navigation/carousel-item.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/navigation/carousel-item.md) |
 | `<iswc-tree>` | Orientación, movimiento entre vistas y navegación jerárquica o secuencial. | [navigation/tree.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/navigation/tree.md) |
 | `<iswc-tree-item>` | Nodo de <iswc-tree>. | [navigation/tree-item.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/navigation/tree-item.md) |
-| `<iswc-tree-view>` | Ver la guía del módulo antes de crear otro control. | — |
 | `<iswc-stepper>` | Orientación, movimiento entre vistas y navegación jerárquica o secuencial. | [navigation/stepper.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/navigation/stepper.md) |
 | `<iswc-stepper-step>` | Paso de <iswc-stepper>. | [navigation/stepper-step.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/navigation/stepper-step.md) |
 | `<iswc-pagination>` | Paginación numérica: pista de números desplazable (flechas, Shift+rueda, arrastre táctil) y selector de tamaño opcional. | [navigation/pagination.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/navigation/pagination.md) |
