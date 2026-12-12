@@ -54,7 +54,7 @@ export default definirPruebas([
       eq('la vista', entrada?.vistas?.panel?.ruta, 'view/panel/index.html');
       eq('el layout de la vista', entrada?.vistas?.panel?.layout, 'panel');
       eq('el armazón del layout', entrada?.layouts?.panel?.tags, ['iswc-app-shell']);
-      eq('la ruta', entrada?.rutas?.['/panel'], 'panel');
+      eq('la ruta', entrada?.rutas?.['/cola'], 'panel');
     },
   },
   {
@@ -70,8 +70,9 @@ export default definirPruebas([
       expect('la vista está en el catálogo', vista !== undefined);
       expect('la URL de la vista lleva el pin', (vista?.url ?? '').includes(plugin?.sha ?? ''));
       eq('los tags de la vista', vista?.tags, ['cola-panel']);
-      eq('la ruta enruta al plugin', catalogo.rutas?.['/panel']?.plugin, 'cola-agentes');
-      eq('la ruta abre la vista', catalogo.rutas?.['/panel']?.vista, 'panel');
+      eq('la ruta enruta al plugin', catalogo.rutas?.['/cola']?.plugin, 'cola-agentes');
+      eq('la ruta abre la vista', catalogo.rutas?.['/cola']?.vista, 'panel');
+      eq('la ruta del panel de datos la sigue sirviendo su app', catalogo.rutas?.['/panel']?.plugin, 'iswc-data-kit');
     },
   },
   {

@@ -894,7 +894,7 @@
       "repo": "Jeff-Aporta/cola-agentes",
       "rama": "main",
       "prefijo": "cola-",
-      "sha": "53ba9a6096681f80afd18ba7aa57332d610cf5f6",
+      "sha": "e999f9ec8de9799dee6a92a70b40b3d702f47560",
       "tags": [
         "cola-panel"
       ],
@@ -925,7 +925,7 @@
         }
       },
       "rutas": {
-        "/panel": "panel"
+        "/cola": "panel"
       },
       "docs": [
         "https://github.com/Jeff-Aporta/cola-agentes/blob/main/README.md"
