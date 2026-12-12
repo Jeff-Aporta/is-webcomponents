@@ -10,56 +10,219 @@
       "rama": "main",
       "prefijo": "crm-",
       "privado": true,
-      "sha": "1f91ea4d08800253ef0e45d57bf1ede87406750b",
+      "sha": "7086b5054d612734125f0b0dcad6594304ffa364",
       "tags": [
-        "crm-acceso",
-        "crm-reportar-error",
-        "crm-notificaciones",
+        "crm-acceso-telefono",
         "crm-app",
-        "crm-demo",
-        "crm-chat-modo",
-        "crm-chat-mensaje",
+        "crm-chat",
+        "crm-chat-adjuntos",
+        "crm-chat-bandeja",
         "crm-chat-borrador",
         "crm-chat-compositor",
         "crm-chat-contacto",
-        "crm-chat-observaciones",
         "crm-chat-conversacion",
-        "crm-chat-bandeja",
-        "crm-chat-adjuntos",
+        "crm-chat-mensaje",
+        "crm-chat-modo",
+        "crm-chat-observaciones",
         "crm-chat-presentador",
-        "crm-chat",
         "crm-contactos",
-        "crm-tiquetes",
-        "crm-empresa",
-        "crm-pagos-wompi",
-        "crm-pagos-transacciones",
         "crm-dashboard",
+        "crm-demo",
+        "crm-empresa",
         "crm-errores",
+        "crm-legal",
+        "crm-notificaciones",
+        "crm-pagos-transacciones",
+        "crm-pagos-wompi",
+        "crm-reportar-error",
         "crm-salud",
-        "crm-acceso-telefono",
-        "crm-legal"
+        "crm-tiquetes"
       ],
       "manifiesto": "front-crm/dist/cdn/plugin.json",
       "ruta": "front-crm/dist/cdn/",
       "loader": "crmLoader.min.mjs",
-      "vistas": [
-        "app",
-        "chat",
-        "contactos",
-        "tiquetes",
-        "empresa",
-        "pagos-wompi",
-        "pagos-transacciones",
-        "dashboard",
-        "errores",
-        "acceso",
-        "legal",
-        "cliente"
-      ],
+      "vistas": {
+        "app": {
+          "titulo": "CRM conversacional",
+          "ruta": "front-crm/index.html",
+          "tags": [
+            "crm-acceso-telefono",
+            "crm-reportar-error",
+            "crm-notificaciones",
+            "crm-app",
+            "crm-demo"
+          ],
+          "layout": "app"
+        },
+        "chat": {
+          "titulo": "Conversaciones",
+          "ruta": "front-crm/view/chat/index.html",
+          "tags": [
+            "crm-chat-modo",
+            "crm-chat-mensaje",
+            "crm-chat-borrador",
+            "crm-chat-compositor",
+            "crm-chat-contacto",
+            "crm-chat-observaciones",
+            "crm-chat-conversacion",
+            "crm-chat-bandeja",
+            "crm-chat-adjuntos",
+            "crm-chat-presentador",
+            "crm-chat"
+          ],
+          "layout": "app"
+        },
+        "contactos": {
+          "titulo": "Contactos",
+          "ruta": "front-crm/view/contactos/index.html",
+          "tags": [
+            "crm-contactos"
+          ],
+          "layout": "app"
+        },
+        "tiquetes": {
+          "titulo": "Tiquetes",
+          "ruta": "front-crm/view/tiquetes/index.html",
+          "tags": [
+            "crm-tiquetes"
+          ],
+          "layout": "app"
+        },
+        "empresa": {
+          "titulo": "Administración de la empresa",
+          "ruta": "front-crm/view/empresa/index.html",
+          "tags": [
+            "crm-empresa"
+          ],
+          "layout": "app"
+        },
+        "pagos-wompi": {
+          "titulo": "Configuración Wompi",
+          "ruta": "front-crm/view/pagos-wompi/index.html",
+          "tags": [
+            "crm-pagos-wompi"
+          ],
+          "layout": "app"
+        },
+        "pagos-transacciones": {
+          "titulo": "Transacciones Wompi",
+          "ruta": "front-crm/view/pagos-transacciones/index.html",
+          "tags": [
+            "crm-pagos-transacciones"
+          ],
+          "layout": "app"
+        },
+        "dashboard": {
+          "titulo": "Panel",
+          "ruta": "front-crm/view/dashboard/index.html",
+          "tags": [
+            "crm-dashboard"
+          ],
+          "layout": "app"
+        },
+        "errores": {
+          "titulo": "Errores reportados",
+          "ruta": "front-crm/view/errores/index.html",
+          "tags": [
+            "crm-errores",
+            "crm-salud"
+          ],
+          "layout": "app"
+        },
+        "legal": {
+          "titulo": "Documentos legales",
+          "ruta": "front-crm/view/legal/index.html",
+          "tags": [
+            "crm-legal"
+          ]
+        },
+        "demo": {
+          "titulo": "Demos de componentes",
+          "ruta": "front-crm/view/demo/index.html",
+          "tags": [
+            "crm-demo"
+          ]
+        },
+        "pagos-vista": {
+          "titulo": "Pago (la vista del cliente)",
+          "ruta": "front-crm/view/pagos-vista/index.html",
+          "tags": []
+        },
+        "cliente": {
+          "titulo": "Chat del CRM en modo cliente",
+          "tags": [
+            "crm-chat-conversacion",
+            "crm-chat-mensaje",
+            "crm-chat-compositor",
+            "crm-chat-presentador",
+            "crm-chat-adjuntos"
+          ]
+        },
+        "acceso": {
+          "titulo": "Acceso al CRM",
+          "tags": [
+            "crm-acceso-telefono"
+          ]
+        }
+      },
       "docs": [
         "https://github.com/Jeff-Aporta/muestralo-crm/blob/main/CONTEXTO-AGENTES.md",
         "https://github.com/Jeff-Aporta/muestralo-crm/blob/main/front-crm/AGENTS.md"
-      ]
+      ],
+      "modulos": {
+        "crm-acceso-telefono": "js/components/crm/crm-acceso-telefono.min.mjs",
+        "crm-app": "js/components/crm/crm-app.min.mjs",
+        "crm-chat": "view/chat/components/crm-chat.min.mjs",
+        "crm-chat-adjuntos": "view/chat/components/crm-chat-adjuntos.min.mjs",
+        "crm-chat-bandeja": "view/chat/components/crm-chat-bandeja.min.mjs",
+        "crm-chat-borrador": "view/chat/components/crm-chat-borrador.min.mjs",
+        "crm-chat-compositor": "view/chat/components/crm-chat-compositor.min.mjs",
+        "crm-chat-contacto": "view/chat/components/crm-chat-contacto.min.mjs",
+        "crm-chat-conversacion": "view/chat/components/crm-chat-conversacion.min.mjs",
+        "crm-chat-mensaje": "view/chat/components/crm-chat-mensaje.min.mjs",
+        "crm-chat-modo": "view/chat/components/crm-chat-modo.min.mjs",
+        "crm-chat-observaciones": "view/chat/components/crm-chat-observaciones.min.mjs",
+        "crm-chat-presentador": "view/chat/components/crm-chat-presentador.min.mjs",
+        "crm-contactos": "view/contactos/components/crm-contactos.min.mjs",
+        "crm-dashboard": "view/dashboard/components/crm-dashboard.min.mjs",
+        "crm-demo": "js/components/crm/crm-demo.min.mjs",
+        "crm-empresa": "view/empresa/components/crm-empresa.min.mjs",
+        "crm-errores": "view/errores/components/crm-errores.min.mjs",
+        "crm-legal": "view/legal/components/crm-legal.min.mjs",
+        "crm-notificaciones": "js/components/crm/crm-notificaciones.min.mjs",
+        "crm-pagos-transacciones": "view/pagos-transacciones/components/crm-pagos-transacciones.min.mjs",
+        "crm-pagos-wompi": "view/pagos-wompi/components/crm-pagos-wompi.min.mjs",
+        "crm-reportar-error": "js/components/crm/crm-reportar-error.min.mjs",
+        "crm-salud": "view/errores/components/crm-salud.min.mjs",
+        "crm-tiquetes": "view/tiquetes/components/crm-tiquetes.min.mjs"
+      },
+      "layouts": {
+        "app": {
+          "titulo": "CRM (el shell de la app)",
+          "ruta": "front-crm/index.html",
+          "tags": [
+            "crm-acceso-telefono",
+            "crm-reportar-error",
+            "crm-notificaciones",
+            "crm-app",
+            "crm-demo"
+          ]
+        }
+      },
+      "rutas": {
+        "/chat": "chat",
+        "/contactos": "contactos",
+        "/tiquetes": "tiquetes",
+        "/empresa": "empresa",
+        "/pagos/wompi": "pagos-wompi",
+        "/pagos/transacciones": "pagos-transacciones",
+        "/dashboard": "dashboard",
+        "/errores": "errores",
+        "/legal": "legal",
+        "/demo": "demo"
+      },
+      "titulo": "CRM conversacional",
+      "version": "1.0.0"
     },
     {
       "app": "muestralo-cli",
