@@ -23,7 +23,7 @@ Planes fechados de una sesión viven en `docs/superpowers/` (si existen). Al cer
 | Spec | [[transversales/iswc-full/base/is-webcomponents/agents/specs/cdn|cdn.md]] | ¿Cómo se publica por CDN? |
 | Spec | [[transversales/iswc-full/base/is-webcomponents/agents/specs/ecosistema/spec|ecosistema/spec.md]] | ¿Cómo se reparte el ecosistema ISWC (LIBs y APPs), cómo se distribuye por loader plugin, cómo son las demos y qué md cubre cada skill? |
 | Spec | [[componentes|componentes.md]] | ¿Qué forma tiene un `is-*`? |
-| Spec | [[catalogo-variants|catalogo-variants.md]] | ¿Qué componentes aceptan superficie propia (fondo o borde que el consumidor ubica)? |
+| Reporte | [[catalogo-variants|catalogo-variants.md]] | Auditoría del catálogo común de variants (10-dic-2026): qué componentes aceptan superficie propia |
 | Spec | [[iconos|iconos.md]] | ¿Cómo se resuelven los iconos? |
 | Spec | [[documentacion|documentacion.md]] | ¿Cómo se documenta para agentes? |
 | Spec | [[testing|testing.md]] | ¿Qué hace verde el gate? |

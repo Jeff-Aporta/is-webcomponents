@@ -69,8 +69,10 @@ function probar(ajuste: (carpeta: string) => void): string[] {
 }
 
 test('gobernanza/contrato-cuatro-archivos: el catálogo cumple', () => {
-  // El catalogo del NUCLEO son 192 tags: los de interfaz (card, button, tree-view...) se fueron a la LIB
-  // `iswc-ui-kit` con el protocolo 17, asi que el umbral baja (antes exigia > 200).
+  // El manifest cataloga el kit Y los componentes de los plugins: con el dominio `isp` fuera del
+  // ecosistema (decision del autor, 11-dic-2026) y los dominios de interfaz en la LIB `iswc-ui-kit`
+  // (protocolo 17), el catalogo paso de 206 a 192 entradas. El umbral es una comprobacion de vida
+  // (el manifest no esta vacio), no un catalogo cerrado.
   assert.ok(leerManifest(ROOT).length > 150, 'manifest con componentes');
   const fallos = auditarCuatroArchivos(ROOT).map((f) => `${f.tag} (${f.archivo}): ${f.mensaje}`);
   assert.deepEqual(fallos, []);
