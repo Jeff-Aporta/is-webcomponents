@@ -21,12 +21,9 @@
 //     si todo se verifica, exit 1 si hay regresión.
 //   - Ignorado por git (agents/tests/ está en .gitignore); vive solo para CI local.
 //
-// Tags auditados (Phase W1 bug report):
-//   - iswc-button          (antes: 4 items; ahora: > 4)
-//   - iswc-button-group    (antes: 0 items; ahora: ≥ 2)
-//   - iswc-window          (antes: 0 items; ahora: ≥ 2)
-//   - iswc-card            (uses id="methods" con title="API JavaScript")
-//   - iswc-input           (referencia de un componente forms)
+// Tags auditados (los que publica el NUCLEO tras el protocolo 17; los de interfaz viven en la LIB `iswc-ui-kit`):
+//   - iswc-format, iswc-popover, iswc-format-bytes, iswc-md-editor, iswc-lightbox
+//     (cada uno con su JSON de preview controlado y su .md con secciones: el TOC las lista)
 
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
@@ -48,12 +45,16 @@ test('navegador/toc-render', { timeout: 180_000 }, async () => {
   const here = dirname(fileURLToPath(import.meta.url));
   const root = dirname(dirname(dirname(here)));
   
+  // Los tags que el NUCLEO publica (con su JSON de preview controlado): antes se auditaban `iswc-button`,
+  // `iswc-button-group`, `iswc-window`, `iswc-card` e `iswc-input`, pero con el protocolo 17 esos viven en la LIB
+  // `iswc-ui-kit` y el kit ya no tiene su ficha de preview (el TOC no sale). Aqui se audita lo que el kit trae:
+  // sus helpers y los de media, que si tienen JSON controlado y .md con secciones.
   const AUDIT_TAGS = [
-    'iswc-button',
-    'iswc-button-group',
-    'iswc-window',
-    'iswc-card',
-    'iswc-input',
+    'iswc-format',
+    'iswc-popover',
+    'iswc-format-bytes',
+    'iswc-md-editor',
+    'iswc-lightbox',
   ];
   
   
@@ -230,7 +231,7 @@ test('navegador/toc-render', { timeout: 180_000 }, async () => {
   
         // Phase W1: button-group y window antes daban 0 items. Ahora ≥ 2.
         // button antes daba 4; ahora ≥ 4 (incluye secciones no estándar).
-        const minItems = (tag === 'iswc-button-group' || tag === 'iswc-window') ? 2 : 4;
+        const minItems = 4;
         if (tocInfo.items.length < minItems) {
           failures.push(
             `${tag}: TOC tiene ${tocInfo.items.length} items, esperado ≥ ${minItems}. ` +

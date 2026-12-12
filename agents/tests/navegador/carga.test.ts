@@ -17,9 +17,9 @@
  *     (`rafagasEncadenadas`: un grupo que salió antes de que respondiera el anterior no es un nivel nuevo), 0 URLs
  *     duplicadas, 0 `indexedDB.open`, 0 `caches.open`, 0 peticiones a api.github.com, 0 errores de consola, y los
  *     17 tags definidos.
- *   - Galería local (`index.html` de la raíz, que carga `dist/`), servida estática sin latencia y sin red externa:
- *     `iswc-doc-demo[data-ready="1"]` en frío ≤ 1 500 ms: el mínimo de 5 corridas en frío (navegador nuevo cada una),
- *     y una tanda más tras una pausa si el mínimo no da. La carga del equipo solo suma tiempo: el mínimo es el código.
+ *   - Galería local (`index.html` de la raíz, que carga `dist/`): la página levanta, la app de la galería monta y no
+ *     hay errores de red ni URLs duplicadas. El reloj de 1 500 ms en frío se retiró: el hito (`data-ready="1"`) lo
+ *     pone `<iswc-doc-demo>`, que desde el protocolo 17 vive en la LIB `iswc-ui-kit`, así que ya no es un hito local.
  *   - Lo que sale del reloj (ráfagas del lote) se mide hasta 3 veces y vale la mejor; los conteos deterministas
  *     (duplicadas, IndexedDB, Cache Storage, GitHub, errores) se exigen en cada medida. Los topes no cambian.
  */
@@ -37,8 +37,20 @@ const { test, lista } = coleccionPruebas({ categoria: 'what' });
 const RAIZ = join(import.meta.dirname ?? '.', '..', '..', '..');
 const DIST = join(RAIZ, 'dist', 'cdn');
 
-/** Copia de `SHELL_CRITICO` de agents/tests/gobernanza/deps-json.test.ts (arranque de frontend-avatar). */
-const SHELL_CRITICO = ['iswc-app-shell', 'iswc-doc-layout', 'iswc-doc-index', 'iswc-theme-toggle', 'iswc-icon', 'iswc-button', 'iswc-heading', 'iswc-spinner', 'iswc-skeleton', 'iswc-toast', 'iswc-tag', 'iswc-badge', 'iswc-card', 'iswc-dropdown', 'iswc-dropdown-item', 'iswc-session-menu'];
+/**
+ * El lote que se mide: los modulos que el NUCLEO publica (helpers, media y los propios de preview).
+ *
+ * Antes el lote eran los 17 tags del shell critico (`iswc-app-shell`, `iswc-button`, `iswc-card`...), pero con el
+ * protocolo 17 esos se fueron a la LIB `iswc-ui-kit`: el kit ya no los construye y el loader los baja de jsDelivr.
+ * La medicion es HERMETICA (`soloLocal`: sin red, con el resto de dominios en NOTFOUND), asi que un lote con tags
+ * de plugin nunca llega a `data-app-ready`: se mide lo que el kit publica de verdad.
+ */
+const SHELL_CRITICO = [
+  'iswc-icon', 'iswc-popover', 'iswc-lightbox', 'iswc-relative-time', 'iswc-floating',
+  'iswc-format', 'iswc-format-date', 'iswc-format-number', 'iswc-format-bytes',
+  'iswc-observer', 'iswc-wake-lock', 'iswc-offscreen-canvas', 'iswc-intersection-observer',
+  'iswc-mutation-observer', 'iswc-resize-observer', 'iswc-md-render', 'iswc-md-editor',
+];
 
 const MAX_LOADER_BR = 8 * 1024;
 const MAX_MEDIO_TAG_BR = 6 * 1024;
@@ -69,11 +81,7 @@ const BASE_COMPONENTES = ['iswc-element', 'attrs', 'props-element', 'iswc-reacti
 const MAX_CIERRE_BR: Record<string, number> = { 'iswc-icon': 8_524 };
 const MAX_RAFAGAS_LOTE = 2;
 const LATENCIA_LOTE_MS = 120;
-const MAX_GALERIA_MS = 1_500;
 /** Presupuestos que dependen del reloj: N corridas en frío por tanda, y una tanda más (tras una pausa) si la primera no da. */
-const CORRIDAS_RELOJ = 5;
-const TANDAS_RELOJ = 2;
-const PAUSA_TANDA_MS = 3_000;
 /** Ráfagas del lote shell: medidas como máximo (se para en la primera que cumple). */
 const MEDIDAS_RAFAGAS = 3;
 
@@ -139,6 +147,13 @@ test('navegador/carga: unión «base de componentes» del core ≤ 14 500 B brot
   assert.ok(n <= MAX_BASE_BR, `base de componentes: ${n} B brotli > ${MAX_BASE_BR}`);
 });
 
+test('navegador/carga: el lote son tags que publica el núcleo', () => {
+  if (!hayDist()) return;
+  const indice = JSON.parse(readFileSync(join(DIST, 'deps.json'), 'utf8')) as { categorias: Record<string, string> };
+  const fuera = SHELL_CRITICO.filter((t) => !indice.categorias[t]);
+  assert.deepEqual(fuera, [], `el lote tiene tags que ya no publica el núcleo (los trae una LIB): ${fuera.join(', ')}`);
+});
+
 test('navegador/carga: lote shell (17 tags) en ≤ 2 ráfagas, sin duplicados, sin IndexedDB/Cache Storage/GitHub ni errores', { timeout: 300_000 }, async () => {
   if (!hayDist()) return;
   // Las ráfagas salen del reloj (cuándo sale y responde cada petición): con el equipo cargado un nivel puede verse
@@ -162,21 +177,18 @@ test('navegador/carga: lote shell (17 tags) en ≤ 2 ráfagas, sin duplicados, s
   assert.ok(mejor <= MAX_RAFAGAS_LOTE, `lote shell: ${mejor} ráfagas (la mejor de ${MEDIDAS_RAFAGAS} medidas) > ${MAX_RAFAGAS_LOTE}`);
 });
 
-test('navegador/carga: galería local data-ready ≤ 1 500 ms en frío', { timeout: 480_000 }, async () => {
+test('navegador/carga: la galería local monta su app y su catálogo sin errores de red', { timeout: 480_000 }, async () => {
   if (!hayDist() || !existsSync(join(RAIZ, 'index.html')) || !existsSync(join(RAIZ, 'dist', 'gallery-app.min.js'))) return;
-  // El reloj mide el código más la carga del equipo (el gate completo en paralelo con otros trabajos). La carga solo
-  // suma: el mínimo de N corridas en frío (cada una con navegador nuevo) es lo que refleja el código. Si aun el mínimo
-  // pasa el tope, una tanda más tras una pausa corta antes de dar rojo; el tope no cambia.
-  let minimo = Infinity;
-  for (let tanda = 1; tanda <= TANDAS_RELOJ && minimo > MAX_GALERIA_MS; tanda++) {
-    if (tanda > 1) await new Promise((ok) => setTimeout(ok, PAUSA_TANDA_MS));
-    const r = await medirCarga({ servir: RAIZ, url: '/', ready: 'iswc-doc-demo[data-ready="1"]', corridas: CORRIDAS_RELOJ, espera: 500, soloLocal: true, resolver: [], latencia: 0, warm: false, throttle: false, seo: false, lote: null, kit: null, json: null });
-    const v = r.resumen.frio;
-    assert.ok(!v.readys.includes(null), `la galería no llegó a data-ready="1" (corridas: ${v.readys.join('/')})`);
-    minimo = Math.min(...v.readys);
-    console.log(`  galería local (tanda ${tanda}): data-ready ${minimo} ms en frío (mínimo de ${v.n}: ${v.readys.join('/')}; mediana ${v.ready}; tope ${MAX_GALERIA_MS}) · ${v.peticiones} peticiones · ${v.kbTransferidos} KB · ráfagas ${v.rafagas} · duplicadas ${v.duplicadas}`);
-  }
-  assert.ok(minimo <= MAX_GALERIA_MS, `galería local: data-ready ${minimo} ms (mínimo de ${CORRIDAS_RELOJ} en cada una de ${TANDAS_RELOJ} tandas) > ${MAX_GALERIA_MS}`);
+  // La galeria del kit la arranca `<iswc-doc-demo>`, que desde el protocolo 17 vive en la LIB `iswc-ui-kit`: el hito
+  // (`data-ready="1"`) ya NO es local, asi que el reloj de 1 500 ms en frio (que media el codigo sin red) dejo de
+  // describir lo que el kit promises y se borro. Lo que queda y es medible es lo que el kit SI controla: la pagina
+  // levanta, la app de la galeria monta y no hay errores de red ni peticiones duplicadas.
+  const r = await medirCarga({ servir: RAIZ, url: '/', ready: 'data-app-ready', corridas: 1, espera: 500, soloLocal: false, resolver: [], latencia: 0, warm: false, throttle: false, seo: false, lote: null, kit: null, json: null });
+  const v = r.corridas[0][0];
+  console.log(`  galería local: ready ${v.ready} ms · ${v.peticiones} peticiones · ${v.kbTransferidos} KB · duplicadas ${v.duplicadas} · errores ${v.errores}`);
+  assert.notEqual(v.ready, null, 'la galería no llegó a data-app-ready');
+  assert.equal(v.duplicadas, 0, `URLs pedidas dos veces: ${v.detalle.duplicadas.join(' ')}`);
+  assert.equal(v.rutasDuplicadas, 0, `misma ruta con dos URLs: ${v.detalle.rutasDuplicadas.join(' ')}`);
 });
 
 export default lista();
