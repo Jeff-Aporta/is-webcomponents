@@ -6,8 +6,8 @@
  * Scope: md-editor, popover, format (helpers). Estos archivos pasaron de 337
  * errores strict audit a 0 tras la migración a tipos explícitos.
  *
- * row-adapter-base y row-adapter-drag (tree-view) se fueron con el dominio
- * `isp` a la LIB `iswc-ui`: allí los vigila su guardián.
+ * LosRow-adapter del arbol (tree-view) se fueron con su dominio a la LIB
+ * `iswc-ui`: allí los vigila su guardián.
  *
  * Estrategia: análisis estático (regex sobre el código fuente). No levanta
  * DOM porque las dependencias (ElementBase, iswc-floating, iswc-dialog) requieren

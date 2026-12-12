@@ -9,7 +9,6 @@
   "src/components/feedback/badge.scss": "elipsis de una sola linea sin el overflow: no cabe en el mixin truncar",
   "src/components/forms/inline-edit.scss": "el outline va sin outline-offset: no cabe en el mixin foco-visible",
   "src/components/forms/pin-input.scss": "el outline va sin outline-offset: no cabe en el mixin foco-visible",
-  "src/components/isp/text.scss": "elipsis de una sola linea sin el overflow: no cabe en el mixin truncar",
   "src/components/layout/details.scss": "el outline va sin outline-offset: no cabe en el mixin foco-visible",
   "src/components/layout/divider.scss": "elipsis de una sola linea sin el overflow: no cabe en el mixin truncar",
   "src/components/layout/server-api-docs.scss": "elipsis de una sola linea sin el overflow: no cabe en el mixin truncar",

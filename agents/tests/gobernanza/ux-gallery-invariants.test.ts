@@ -63,8 +63,8 @@ test('ux-audit harness existe y no se confunde con .test.ts', () => {
   assert.match(src, /screenshot/);
 });
 
-// Los behaviors de isp/ (btn-ref, catalogo-gen) se fueron a la LIB `iswc-ui` (protocolo 17): sus
-// guardiánes (asignan controller, el catalog apunta a su bundle) viven alli.
+// Los behaviors de los dominios de interfaz (btn-ref, catalogo-gen) se fueron a la LIB `iswc-ui`
+// (protocolo 17): sus guardiánes (asignan controller, el catalog apunta a su bundle) viven alli.
 
 // El behavior del speed-dial se fue con el dominio actions/ a la LIB `iswc-ui` (protocolo 17):
 // su guardián vive alli.

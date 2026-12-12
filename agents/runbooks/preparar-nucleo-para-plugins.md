@@ -79,13 +79,13 @@ no se tocan: `media/icon` (el ícono se queda en el núcleo) y `overlays/pdf-vie
 
 ### Paso 2.1 — Frontera NUEVA: un dominio sale a una LIB de interfaz
 
-Cuando los dominios de interfaz salen a una LIB (hoy `iswc-ui`: `actions`, `code`, `feedback`, `forms`, `isp`,
+Cuando los dominios de interfaz salen a una LIB (hoy `iswc-ui`: `actions`, `code`, `feedback`, `forms`,
 `layout`, `navigation`, `overlays`), el cruce del núcleo cambia de forma: no basta con quitar el `import`, hay que
 **ampliar el guardián** para que vigile la frontera nueva, y el cruce perezoso se pide con `pedirTag` (no con
 `iswcLoader.ensure` directo, para que el módulo del núcleo se pueda importar en Deno sin DOM: `core/pedir-tag.ts`).
 
 ```bash
-cd <worktree> && grep -rn "components/\(actions\|code\|feedback\|forms\|isp\|layout\|navigation\|overlays\)/" src/components --include=*.ts | grep -v "@contexto"
+cd <worktree> && grep -rn "components/\(actions\|code\|feedback\|forms\|layout\|navigation\|overlays\)/" src/components --include=*.ts | grep -v "@contexto"
 ```
 
 **Verificación**: los cruces que quedan son los de los dominios que **se quedan** en el núcleo (`helpers/`,

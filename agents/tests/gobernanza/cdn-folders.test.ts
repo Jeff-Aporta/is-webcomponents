@@ -192,8 +192,7 @@ test('gobernanza/cdn-folders', async () => {
   const catByTag = new Map(manifest.map((c) => [c.tag.replace(/^iswc-/, ''), c.category]));
   // build.mjs publica cada fuente como <carpeta>/<basename>.min.mjs: dos fuentes
   // con el mismo nombre (aunque una viva en utils/) se pisan en dist y el tag
-  // pierde su bundle (pasó con isp/utils/tree-view/flex-options.ts, que tapaba
-  // a <iswc-flex-options>).
+  // pierde su bundle (pasó con un utils de un dominio que tapaba a su tag).
   const byBase = new Map();
   const walkAll = (dir) => {
     for (const name of readdirSync(dir)) {

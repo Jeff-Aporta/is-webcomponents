@@ -6,7 +6,7 @@
 // y los lectores de pantalla lo anuncian dos veces).
 //
 // Antes este guardián vivía en `contrato-estructura.test.ts`, que además vigilaba el
-// contrato de estructura de layout/, navigation/ e isp/: esos dominios se fueron a la LIB
+// contrato de estructura de layout/ y navigation/: esos dominios se fueron a la LIB
 // `iswc-ui` (protocolo 17), así que aquí solo queda la regla que el núcleo todavía puede
 // comprobar sobre sus propios componentes (helpers/, media/ y preview/).
 //

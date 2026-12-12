@@ -23,7 +23,7 @@ const [cdnBase, devBase] = (() => {
 
 /** Catálogo: tag → devPath (sin .js). El path CDN es <name>.min.mjs con mismo nombre. */
 const CATALOG = {
-  // Los dominios de interfaz (actions, code, feedback, forms, isp, layout, navigation, overlays) ya NO viven en el
+  // Los dominios de interfaz (actions, code, feedback, forms, layout, navigation, overlays) ya NO viven en el
   // kit: los publica la LIB `iswc-ui-kit` (protocolo 17). El kit los carga por el loader (el registro `plugins.json`
   // dice de que repo y SHA salen), no por este barril.
   // media

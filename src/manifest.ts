@@ -17,24 +17,7 @@
 
 import type { ComponentManifestItem } from "./manifest.schemas.js";
 const manifest: ComponentManifestItem[] = [
-  // isp — primitivas portadas de ISP-SvelteComponents (la librería Svelte de
-  // Acme). El orden del nav no sale de aquí sino de `categoryMeta` en
-  // index.html, donde `isp` es la última clave.
-  { tag: 'iswc-accordion-group', title: 'Accordion Group', category: 'isp', origin: 'isp', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
-  { tag: 'iswc-block-layout', title: 'Block Layout', category: 'isp', origin: 'isp', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
-  { tag: 'iswc-btn-ref', title: 'Btn Ref', category: 'isp', origin: 'isp', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
-  { tag: 'iswc-catalogo-gen', title: 'Catálogo Gen', category: 'isp', origin: 'isp', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
-  { tag: 'iswc-confirm-delete', title: 'Confirm Delete', category: 'isp', origin: 'isp', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
-  { tag: 'iswc-flex-layout', title: 'Flex Layout', category: 'isp', origin: 'isp', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
-  { tag: 'iswc-flex-options', title: 'Flex Options', category: 'isp', origin: 'isp', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
-  { tag: 'iswc-float-card', title: 'Float Card', category: 'isp', origin: 'isp', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
-  { tag: 'iswc-form', title: 'Form', category: 'isp', origin: 'isp', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
-  { tag: 'iswc-modal-verificacion', title: 'Modal Verificación', category: 'isp', origin: 'isp', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
-  { tag: 'iswc-grid-layout', title: 'Grid Layout', category: 'isp', origin: 'isp', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
-  { tag: 'iswc-heading', title: 'Heading', category: 'isp', origin: 'isp', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
-  { tag: 'iswc-loading-overlay', title: 'Loading Overlay', category: 'isp', origin: 'isp', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
-  { tag: 'iswc-text', title: 'Text', category: 'isp', origin: 'isp', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
-  { tag: 'iswc-tree-view', title: 'Tree View', category: 'isp', origin: 'isp', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
+  { tag: 'iswc-heading', title: 'Heading', category: 'layout', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
   { tag: 'iswc-button', title: 'Button', category: 'actions', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
   { tag: 'iswc-button-group', title: 'Button Group', category: 'actions', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
   { tag: 'iswc-copy-button', title: 'Copy Button', category: 'actions', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },

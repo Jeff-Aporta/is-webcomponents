@@ -62,7 +62,7 @@ iswc-share-button, iswc-check-icon-button. Todos aceptan los mismos `variant` y 
   iswc-dialog, iswc-drawer): su superficie es la capa del tema. Se ajustan con tokens. El diálogo ya
   tiene `backdrop-variant` (none/blur/dim), que es otro eje.
 - **Estructura de app** (iswc-app-shell, iswc-doc-layout, iswc-dock, iswc-app-nav, iswc-main,
-  iswc-split-panel, iswc-page-header, layouts isp): son el lienzo y no una pieza sobre él.
+  iswc-split-panel, iswc-page-header, layouts): son el lienzo y no una pieza sobre él.
 - **Controles atómicos** (checkbox, radio, switch, slider, rating, time-range-dial): se ajustan con
   `color` y el tamaño por `font-size`.
 - **Indicadores** (spinner, progress-bar, progress-ring, skeleton, loading): `color` basta.

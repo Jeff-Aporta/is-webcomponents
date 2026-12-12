@@ -36,7 +36,6 @@ estilos usan los mixins del kit (`src/styles/kit/`).
 | `files` | archivos y carpetas |
 | `forms` | los controles de formulario |
 | `helpers` | ayudas de md, flotantes |
-| `isp` | las piezas especificas de negocio |
 | `layout` | la estructura de la pagina |
 | `media` | imagen, audio, video |
 | `navigation` | menus, migas, paginacion |

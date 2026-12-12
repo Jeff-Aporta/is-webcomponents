@@ -18,7 +18,7 @@ Cada tag es un Custom Element con Shadow DOM. El inventario y rutas de build sal
 ## S-K1 Nomenclatura y categorías
 
 - Prefijo obligatorio: `is-`.
-- Categorías del manifest: `actions`, `feedback`, `forms`, `data`, `charts`, `diagrams`, `layout`, `navigation`, `helpers`, `media`, `isp`, `code`, …
+- Categorías del manifest: `actions`, `feedback`, `forms`, `data`, `charts`, `diagrams`, `layout`, `navigation`, `helpers`, `media`, `code`, …
 - Sub-tags (p. ej. `iswc-tab-panel`) comparten `page` con el padre en nav; no son tabs propios.
 - La categoría **lógica** puede diferir de la carpeta: seguir el `script` de `src/manifest.ts`, no el nombre de la categoría. `data-viz` es el caso típico (la mayoría de gráficas vive en `charts/`).
 
@@ -83,10 +83,9 @@ Cada tag es un Custom Element con Shadow DOM. El inventario y rutas de build sal
 - `helpers/` públicos = manifest + preview JSON + MD.
 - Barreras de alcance (CSS en shadow): NO `&[attr]` anidado dentro de `:host {}` (compila a `:host[attr]`, que nunca matchea el host — usar `:host([attr])` top-level en shadow root y hook de component). NO `mi-tag .algo` en la hoja adoptada por `mi-tag` (es CSS muerto: el host queda fuera del árbol; usar `:host(mi-tag) .algo` / `::slotted(mi-tag)`). NO estilar `otro-tag::part(x)` desde el shadow de un padre cuando el tag llega slotted.
 
-## S-K5 Diagramas e ISP
+## S-K5 Diagramas
 
 - Diagramas: payload declarativo + kind registry; no registrar `specs/` internos como CE. Reusar `node-link-layout.js`, `tree-layout.js`, `path-turtle.js`, `diagram-kinds.js`, `diagram-grid.js`, `tk-*.js`.
-- `isp/`: ports de ISP-SvelteComponents (`iswc-tree-view`, `iswc-form`, layouts…). Medición por contenedor vía `BreakpointHost` (`block-layout.js`).
 
 ## Convenciones por grupo
 
@@ -215,18 +214,20 @@ Cada tag es un Custom Element con Shadow DOM. El inventario y rutas de build sal
 - **No** crear wrappers nuevos sobre `Intl`/`Observer`/`position`: elegir el helper existente. `iswc-observer` unifica intersection/mutation/resize.
 - **Formatting de bytes:** `iswc-format-bytes autofit` — unidad más alta con valor ≥ 1 (`204800` → `200 KB`, no `0.2 MB`).
 
-### S-K15 isp
+### S-K15 isp (eliminado)
 
-> **Los componentes de isp ya NO viven en el kit** (protocolo 17): el dominio `isp/` se movió a la LIB **`iswc-ui`**
-> (`Jeff-Aporta/iswc-ui`, prefijo `iswu-`), que los publica con los tags `iswc-*` que ya existían (esos nombres no cambian).
-> El núcleo los carga por el loader: el registro del kit (`agents/scripts/plugins.json` → `dist/cdn/plugins.json`) dice de qué repo y
-> SHA sale cada tag. Lo que sigue describe el contrato que **sigue vigente**.
-
-- **Ports de ISP-SvelteComponents (Acme).** `block-layout.js` exporta `BreakpointHost` + helpers (`sizewFor`, `flagsFor`, `lerpFor`, `BREAKPOINTS`, `BREAKPOINT_W`). Los tres layouts heredan de ahí: reflejan `data-sizew`/`data-szw-*`, escriben `--clientw`/`--lerpw` y emiten `iswc-breakpoint`.
-- **Slot props de Svelte** (`sizew`, `boolszw`, `lerpw`) **no existen** en Web Components: su equivalente exacto está documentado en `block-layout.md`.
-- **Fallbacks de custom properties SIEMPRE a tokens del tema** (`--iswc-text`, `--iswc-accent`, …), **nunca** a un color literal. Verificar contra ISP con `data-palette="delfin"`.
-- **ISP no define tokens** (no tiene `app.css`/`:root`, ni tipografía, ni tema oscuro). Al portar, la fuente de verdad son los **fallbacks dentro de los `var()`** de cada `.svelte`, no un archivo de tema.
-- **No** `&[attr]` dentro de `:host`; **no** crear `size` colors ni un módulo por nivel de heading; **no** duplicar la maquinaria de breakpoints en cada layout.
+> **El dominio `isp/` ya NO existe en el ecosistema** (decisión del autor, 11-dic-2026: «esta folder de isp
+> considero que no se necesita y se puede eliminar»). Se repartió así:
+>
+> - `iswc-heading` (el único con uso vivo: lo consume Avatar) se mudó al dominio `layout/` de la LIB
+>   `iswc-ui-kit`; el tag y su API no cambian.
+> - Los otros 14 (accordion-group, block-layout, btn-ref, catalogo-gen, confirm-delete, flex-layout,
+>   flex-options, float-card, form, grid-layout, loading-overlay, modal-verificacion, text, tree-view) se
+>   eliminaron: nadie los usaba. Los que tienen equivalente en el kit se sustituyen por él
+>   (`iswc-confirm-modal` por `iswc-confirm-delete`, `iswc-loading` por `iswc-loading-overlay`,
+>   `iswc-tree`/`iswc-tree-item` por `iswc-tree-view`).
+>
+> El núcleo ya no los lista en `manifest.ts` ni en el registro de plugins (`agents/scripts/plugins.json`).
 
 ### S-K16 layout
 

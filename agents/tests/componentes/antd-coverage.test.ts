@@ -46,7 +46,7 @@ const ANT_DESIGN = [
   { antd: 'Checkbox',           ours: 'iswc-checkbox',             tier: 'core' },
   { antd: 'ColorPicker',        ours: 'iswc-color-picker',         tier: 'core' },
   { antd: 'DatePicker',         ours: 'iswc-date-picker',          tier: 'core' },
-  { antd: 'Form',               ours: 'iswc-form',                 tier: 'core' },
+  { antd: 'Form',               ours: null,                      tier: 'core' },
   { antd: 'Input',              ours: 'iswc-input',                tier: 'core' },
   { antd: 'InputNumber',        ours: null,                      tier: 'core' },   // tenemos input, falta spinbutton
   { antd: 'Mentions',           ours: null,                      tier: 'nice' },   // input con @-references
@@ -107,6 +107,7 @@ const ANT_DESIGN = [
 // cobertura exige que los core sin `ours` coincidan 1:1 con este mapa.
 const ROADMAP_CORE = {
   Pagination: 'paginador standalone; hoy la paginación vive dentro de iswc-data-grid (pagination / page-size / page-size-options)',
+  Form: 'contenedor de formulario (el kit tiene controles sueltos; el isp se elimino y falta el contenedor)',
   Cascader: 'selector jerárquico en cascada (p. ej. provincia/ciudad)',
   InputNumber: 'input numérico con steppers; iswc-input cubre type="number" + min/max/step pero sin botones +/-',
   Descriptions: 'lista clave/valor de un registro (definition list)',

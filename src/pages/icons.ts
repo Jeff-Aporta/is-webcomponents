@@ -22,7 +22,6 @@ const CAT_META: Record<string, { label: string; icon: string }> = {
   overlays: { label: 'Overlays', icon: 'mdi:layers-outline' },
   preview: { label: 'Preview', icon: 'mdi:eye-outline' },
   helpers: { label: 'Utilerías', icon: 'mdi:tools' },
-  isp: { label: 'ISP-SvelteComponents', icon: 'mdi:puzzle-outline' },
 };
 
 const CAT_ORDER = Object.keys(CAT_META);

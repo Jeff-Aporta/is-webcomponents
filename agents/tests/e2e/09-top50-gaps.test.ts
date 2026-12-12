@@ -6,10 +6,8 @@
 // Si falla → bug real del componente (el captain decide si fixear o documentar).
 //
 // Gaps cubiertos:
-//   - iswc-modal-verificacion (ISP): focus-trap, role=dialog, aria-modal
 //   - iswc-window: aria-modal, focus-trap, focus restoration
 //   - iswc-confirm-modal: focus inicial en Cancelar (alertdialog APG)
-//   - iswc-confirm-delete: focus-trap + foco en Cancelar
 //   - iswc-dropdown: aria-haspopup, aria-expanded, aria-activedescendant
 //   - iswc-select: aria-activedescendant cuando navega por teclado
 //   - iswc-radio-group: role=radiogroup, aria-checked en indicador
@@ -41,44 +39,6 @@ function pagina(): Page {
   assert.ok(ctx, 'contexto no disponible');
   return ctx.page;
 }
-
-// ──────────────────────────────────────────────────────────────────
-// iswc-modal-verificacion (ISP): role=dialog + aria-modal + focus-trap
-// ──────────────────────────────────────────────────────────────────
-testE2E(
-  'modal-verificacion: role="dialog" + aria-modal="true" + focus-trap',
-  { timeout: 60000 },
-  async (t) => {
-    if (!DISPONIBLE) return t.skip('faltan variables E2E');
-    const page = pagina();
-    await abrirGaleria(page, 'iswc-modal-verificacion', { ms: 4000 });
-    // Abrir el modal.
-    const opened = await page.evaluate(() => {
-      const m = document.querySelector<HTMLElement>('#previewHost iswc-modal-verificacion');
-      if (!m) return false;
-      const trigger = m.querySelector<HTMLElement>('button[slot="trigger"], iswc-button');
-      (trigger as HTMLElement)?.click?.();
-      return true;
-    });
-    if (!opened) {
-      t.diagnostic('modal-verificacion sin trigger accesible, skip');
-      return;
-    }
-    await esperarMs(400);
-    const r = await page.evaluate(() => {
-      const m = document.querySelector<HTMLElement>('#previewHost iswc-modal-verificacion');
-      const inner = m?.shadowRoot?.querySelector<HTMLElement>('[role="dialog"], .dialogo');
-      return {
-        role: inner?.getAttribute('role'),
-        ariaModal: inner?.getAttribute('aria-modal'),
-        ariaLabelledby: inner?.getAttribute('aria-labelledby'),
-        hasInert: !!m?.hasAttribute('inert'),
-      };
-    });
-    assert.equal(r.role, 'dialog', `modal-verificacion debe tener role="dialog", actual=${r.role}`);
-    assert.equal(r.ariaModal, 'true', `modal-verificacion debe tener aria-modal="true", actual=${r.ariaModal}`);
-  },
-);
 
 // ──────────────────────────────────────────────────────────────────
 // iswc-window: aria-modal + focus restoration

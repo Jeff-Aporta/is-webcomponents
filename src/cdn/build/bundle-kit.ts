@@ -66,7 +66,7 @@ const tagCorto = (tag: string) => tag.replace(/^iswc-/, '');
 
 /**
  * Entradas del build. Los módulos de `src/components` conservan su ruta pública de siempre (`<carpeta>/<nombre>.min`):
- * varios utils se consumen por URL (`diagrams/theme`, `helpers/md-lite`, `isp/customs-base`…). La carpeta es la
+ * varios utils se consumen por URL (`diagrams/theme`, `helpers/md-lite`…). La carpeta es la
  * categoría del manifest; los que no son tags usan su carpeta de primer nivel.
  */
 export async function entradasKit(raiz: string, manifest: ItemManifestKit[]): Promise<EntradaKit[]> {
