@@ -22,6 +22,9 @@
 //
 // Excepción documentada: una superficie cuyo fondo es EXACTAMENTE el color de marca de la paleta activa (los
 // botones primarios) se salta (a) y (b): la marca sigue a la paleta, no al modo.
+// Otra excepción, la de los COLORES SEMÁNTICOS del kit (éxito, aviso, peligro, info, error): son del tema y
+// no cambian con el modo a propósito (un verde de «terminado» es verde en oscuro y en claro), así que (a) y
+// (b) tampoco los miran. Lo que sí se mira es el contraste (c).
 //
 // Salida: 0 verde · 1 hay fallos · 2 uso inválido (o el navegador no se puede lanzar). Con `--json` el informe
 // sale en JSON. Las capturas van a `--salida` (por defecto `.tmp/coherencia-paleta`, carpeta temporal del repo:
@@ -47,6 +50,17 @@ const MAX_PROFUNDIDAD = 12;
 const MAX_NODOS = 3000;
 /** Espera de asentado tras cambiar el tema: dos cuadros + un descanso corto. */
 const ASENTADO_MS = 60;
+/**
+ * Los tokens SEMÁNTICOS del kit: los colores de estado (éxito, aviso, peligro, info, error). Son del tema, pero
+ * no cambian con el modo a propósito: un verde de «terminado» es verde en oscuro y en claro.
+ */
+export const TOKENS_SEMANTICOS = [
+  '--iswc-color-success',
+  '--iswc-color-warning',
+  '--iswc-color-danger',
+  '--iswc-color-info',
+  '--iswc-color-error',
+];
 
 // ─── Color (funciones puras: se prueban sin navegador) ────────────────────────
 
@@ -189,12 +203,18 @@ export function evaluar(informe) {
   // (c) contraste: el texto de la superficie contra su fondo efectivo.
   for (const c of combinaciones) {
     const marca = parseColor(c.marca ?? '');
+    const semanticos = (c.semanticos ?? []).map((x) => parseColor(x)).filter(Boolean);
+    const tema = (c.tema ?? []).map((x) => parseColor(x)).filter(Boolean);
+    const delTema = [...semanticos, ...tema];
     for (const s of c.superficies ?? []) {
       const propio = parseColor(s.fondo ?? '');
       const cadena = s.cadena?.length ? s.cadena : [s.fondo ?? ''];
       const efectivo = fondoEfectivo(cadena);
       const esMarca = !!(propio && marca && propio.a >= 1 && mismoColor(propio, marca));
-      if (propio && propio.a > 0 && !esMarca) {
+      // Un color del TEMA (un token `--iswc-*`: el fondo, la marca, el verde de «terminado»…) no es un color
+      // fijo ajeno: sale del tema. Lo que se busca es lo escrito a mano en el CSS de la app.
+      const esSemantico = !!(propio && propio.a > 0 && delTema.some((sc) => mismoColor(propio, sc)));
+      if (propio && propio.a > 0 && !esMarca && !esSemantico) {
         const lum = luminancia(efectivo);
         if (c.modo === 'light' && lum < UMBRAL_OSCURO) {
           anadir({
@@ -261,8 +281,16 @@ export function evaluar(informe) {
         if (!mismoColor(propio, p2)) { igual = false; break; }
       }
       if (!igual) continue;
-      const marca = parseColor(combinaciones.find((c) => c.paleta === paleta)?.marca ?? '');
+      const combinacion = combinaciones.find((c) => c.paleta === paleta);
+      const marca = parseColor(combinacion?.marca ?? '');
       if (marca && propio.a >= 1 && mismoColor(propio, marca)) continue; // excepción de la marca
+      // Excepción de los colores DEL TEMA: un token `--iswc-*` (el verde de «terminado», el aviso…) es del
+      // tema y no cambia con el modo a propósito. Lo que se busca es el color escrito a mano en la app.
+      const delTema = [
+        ...(combinacion?.semanticos ?? []),
+        ...(combinacion?.tema ?? []),
+      ].map((x) => parseColor(x)).filter(Boolean);
+      if (propio.a > 0 && delTema.some((sc) => mismoColor(propio, sc))) continue;
       anadir({
         regla: 'a',
         selector,
@@ -390,6 +418,7 @@ export function evaluar(informe) {
  */
 function recogerEnPagina(cfg) {
   const { maxProfundidad, maxNodos } = cfg;
+  const tokensSemanticos = cfg.semanticos ?? [];
   const html = document.documentElement;
   const colorDe = (el, prop) => getComputedStyle(el).getPropertyValue(prop).trim();
   const tieneTextoPropio = (el) => {
@@ -460,6 +489,50 @@ function recogerEnPagina(cfg) {
     return valor && valor !== 'rgba(0, 0, 0, 0)' ? valor : null;
   };
 
+  /** Los colores semanticos del kit, tal como estan en ESTE modo (cambian con la paleta, no con el modo). */
+  const semanticosDe = () => {
+    const probe = document.createElement('span');
+    probe.setAttribute('aria-hidden', 'true');
+    probe.style.cssText = 'position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;pointer-events:none;';
+    (document.body || html).appendChild(probe);
+    const salida = [];
+    for (const token of tokensSemanticos) {
+      probe.style.color = 'rgb(1, 2, 3)';
+      probe.style.color = `var(${token})`;
+      const valor = getComputedStyle(probe).color;
+      if (valor && valor !== 'rgb(1, 2, 3)') salida.push(valor);
+    }
+    probe.remove();
+    return salida;
+  };
+
+  /**
+   * Los colores del TEMA: el valor de cada token `--iswc-*` de la pagina, tal como queda en ESTE modo y ESTA
+   * paleta. Una superficie con uno de esos colores sale del tema (no es un color fijo ajeno): es lo que
+   * distingue «el verde de terminado» (del tema) de «#3fb950 escrito a mano en el CSS de la app» (ajeno).
+   */
+  const temaDe = () => {
+    const cs = getComputedStyle(html);
+    const nombres = [];
+    for (let i = 0; i < cs.length; i++) {
+      const n = cs[i];
+      if (n.startsWith('--iswc-')) nombres.push(n);
+    }
+    const probe = document.createElement('span');
+    probe.setAttribute('aria-hidden', 'true');
+    probe.style.cssText = 'position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;pointer-events:none;';
+    (document.body || html).appendChild(probe);
+    const salida = [];
+    for (const n of nombres) {
+      probe.style.color = 'rgb(1, 2, 3)'; // centinela: si el token no es un color, se queda
+      probe.style.color = `var(${n})`;
+      const valor = getComputedStyle(probe).color;
+      if (valor && valor !== 'rgb(1, 2, 3)') salida.push(valor);
+    }
+    probe.remove();
+    return salida;
+  };
+
   const elementos = [];
   const visitar = (raiz, prof) => {
     if (elementos.length >= maxNodos) return;
@@ -503,6 +576,8 @@ function recogerEnPagina(cfg) {
 
   return {
     marca: marcaDe(),
+    semanticos: semanticosDe(),
+    tema: temaDe(),
     dataPalette: html.getAttribute('data-palette'),
     dataTheme: html.getAttribute('data-theme'),
     superficies,
@@ -622,7 +697,11 @@ export async function medirCoherencia(op) {
           document.documentElement.setAttribute('data-theme', m);
         }, { p: paleta, m: modo });
         await page.evaluate((ms) => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, ms)))), ASENTADO_MS);
-        const datos = await page.evaluate(recogerEnPagina, { maxProfundidad: MAX_PROFUNDIDAD, maxNodos: MAX_NODOS });
+        const datos = await page.evaluate(recogerEnPagina, {
+          maxProfundidad: MAX_PROFUNDIDAD,
+          maxNodos: MAX_NODOS,
+          semanticos: TOKENS_SEMANTICOS,
+        });
         combinaciones.push({ paleta, modo, ...datos });
         if (!op.sinCapturas) {
           const evaluacion = evaluar({ paletas, modos, combinaciones });

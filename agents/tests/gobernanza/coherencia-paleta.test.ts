@@ -40,10 +40,12 @@ const combinacion = (
   modo: string,
   marca: string,
   superficies: ReturnType<typeof superficie>[],
+  semanticos: string[] = [],
 ) => ({
   paleta,
   modo,
   marca,
+  semanticos,
   dataPalette: paleta,
   dataTheme: modo,
   superficies,
@@ -204,6 +206,29 @@ test('gobernancia/coherencia-paleta: una superficie con fondo fijo oscuro en mod
   assert.ok(b, `el fondo fijo oscuro en claro tiene que fallar en (b): ${JSON.stringify(r.fallos)}`);
   assert.equal(b.modo, 'light', 'el fallo dice el modo');
   assert.match(b.motivo, /oscuro/, 'el fallo explica el motivo');
+});
+
+test('gobernanza/coherencia-paleta: un color SEMANTICO del kit (exito, aviso) no es un color fijo ajeno', () => {
+  // El verde de «terminado» es verde en oscuro y en claro: es del tema, no un color fijo.
+  const informe = {
+    paletas: ['delfin'],
+    modos: ['dark', 'light'],
+    combinaciones: [
+      combinacion('delfin', 'dark', 'rgb(0, 128, 255)', [
+        superficie('.estado', 'rgb(64, 192, 87)', 'rgb(255, 255, 255)'),
+        superficie('.fondo', 'rgb(10, 10, 10)', 'rgb(250, 250, 250)'),
+      ], ['rgb(64, 192, 87)']),
+      combinacion('delfin', 'light', 'rgb(0, 128, 255)', [
+        superficie('.estado', 'rgb(64, 192, 87)', 'rgb(255, 255, 255)'),
+        superficie('.fondo', 'rgb(250, 250, 250)', 'rgb(20, 20, 20)'),
+      ], ['rgb(64, 192, 87)']),
+    ],
+  };
+  const r = evaluar(informe);
+  const a = r.fallos.find((f) => f.regla === 'a' && f.selector === '.estado');
+  assert.equal(a, undefined, 'el color semantico no falla en (a)');
+  const b = r.fallos.find((f) => f.regla === 'b' && f.selector === '.estado');
+  assert.equal(b, undefined, 'el color semantico no falla en (b)');
 });
 
 test('gobernanza/coherencia-paleta: una marca que no cambia de paleta es un fallo de (d)', () => {
