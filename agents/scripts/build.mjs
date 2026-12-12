@@ -393,13 +393,26 @@ await copyFile(palettesOut, join(dist, 'palettes.min.css'));
   await bundleCss(join(cssRoot, 'styles', 'shell.css'), shellOut);
   await bundleCss(join(cssRoot, 'styles', 'presentation.css'), presentationOut);
 
-  const [b, h, sh, pr, dc] = await Promise.all([
+  // El renderer de previews (`src/previews/_kit/render.ts`) es API PUBLICA del kit: la LIB de interfaz
+  // (`iswc-preview-component`) lo importa por CDN (`@jeff-aporta/iswc-base/preview/render.min.mjs`) para
+  // pintar la ficha de un componente. Sin publicarlo, ese import da 404 y la galeria se queda colgada.
+  const renderIn = join(root, 'src', 'previews', '_kit', 'render.ts');
+  const renderOut = join(previewDist, 'render.min.mjs');
+  await bundleMinJs({
+    entry: renderIn,
+    outfile: renderOut,
+    format: 'esm',
+    banner: docsBanner([`md: ${GH_RAW}/src/previews/_kit/render.md`]),
+  });
+
+  const [b, h, sh, pr, dc, rd] = await Promise.all([
     stat(bootOut), stat(hostOut), stat(shellOut), stat(presentationOut),
-    stat(join(previewDist, 'demo-compartida.min.mjs')),
+    stat(join(previewDist, 'demo-compartida.min.mjs')), stat(renderOut),
   ]);
   console.log(`  ${'doc-demo-boot'.padEnd(18)} js ${String(b.size).padStart(6)}  (module)`);
   console.log(`  ${'doc-demo-host'.padEnd(18)} js ${String(h.size).padStart(6)}  (module)`);
   console.log(`  ${'demo-compartida'.padEnd(18)} js ${String(dc.size).padStart(6)}  (module)`);
+  console.log(`  ${'render'.padEnd(18)} js ${String(rd.size).padStart(6)}  (module)`);
   console.log(`  ${'doc-shell'.padEnd(18)} css ${String(sh.size).padStart(6)}`);
   console.log(`  ${'doc-presentation'.padEnd(18)} css ${String(pr.size).padStart(6)}`);
 }
