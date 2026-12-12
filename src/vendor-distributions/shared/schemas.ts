@@ -109,7 +109,7 @@ export interface TOpcionesResolver {
 export type TCodigoObj = "consulta" | "no-existe" | "varios" | "ninguno" | "ref" | "ciclo" | "carga";
 // ===== @fin obj =====
 
-// ===== @seccion test-cooldown =====
+// ===== @seccion test-cooldown [requiere: salud-sqlite] =====
 /**
  * Contratos del cooldown de tests y de la cola estándar (`test-cooldown.ts`), y del cooldown de llaves
  * de los jueces (mismo sistema, misma convención `-1`).
@@ -187,6 +187,56 @@ export interface EstadoLlave {
   motivo: string;
 }
 // ===== @fin test-cooldown =====
+
+// ===== @seccion salud-sqlite [requiere: nada] =====
+/** Resultado de migrar los cooldowns del JSON legacy al SQLite de logs. */
+export interface ResultadoMigracionCooldown {
+  /** Cuántos cooldowns vigentes se importaron. */
+  importados: number;
+  /** Cuántos se omitieron (vencidos o inválidos). */
+  omitidos: number;
+  /** Las claves importadas. */
+  rutas: string[];
+}
+
+/** La entrada del cooldown legacy (JSON): lo que hace falta para migrarla. */
+export interface EntradaCooldownLegacy {
+  durationMs?: number;
+  okAt?: number | null;
+  until: number;
+  cooldownMin?: number;
+  failAt?: number | null;
+}
+
+/** Los valores que una sentencia SQLite puede leer o escribir. */
+export type TSqliteValor = null | number | bigint | string | Uint8Array;
+
+/** Una sentencia preparada (la parte que usa el kit). */
+export interface TSqliteSentencia {
+  all(...params: TSqliteValor[]): Record<string, TSqliteValor>[];
+  get(...params: TSqliteValor[]): Record<string, TSqliteValor> | undefined;
+  run(...params: TSqliteValor[]): { changes: number | bigint; lastInsertRowid: number | bigint };
+}
+
+/** La base de datos SQLite (la parte que usa el kit). */
+export interface TSqliteDb {
+  exec(sql: string): void;
+  prepare(sql: string): TSqliteSentencia;
+  close(): void;
+}
+
+/** Como se abre la base SQLite (la pone el consumidor: Node 22.5+ o Deno 2.2+). */
+export type TAbrirSqlite = (rutaSqlite: string) => TSqliteDb;
+
+declare global {
+  /**
+   * El motor SQLite del consumidor. Lo registra el guion de arranque (`prueba-hijo.ts`) ANTES de
+   * importar el runner: el codigo compartido NO importa `node:sqlite` (para que el typecheck de
+   * un consumidor con muchos modulos no se rompa) y usa este global.
+   */
+  var __iswcAbrirSqlite: TAbrirSqlite | undefined;
+}
+// ===== @fin salud-sqlite =====
 
 // ===== @seccion deno-test [requiere: test-cooldown] =====
 /** Contratos de `deno-test.ts` (`deno test` por archivo con cola + cooldown). */
@@ -302,7 +352,7 @@ export interface OpcionesCorrida {
   categoria?: CategoriaPrueba;
   /** Desactiva el cooldown (corre todo y no registra). */
   sinCooldown?: boolean;
-  /** Ruta del JSON de cooldown. Default `.tmp/test-cooldown.json` de la raíz. */
+  /** Ruta de la base de cooldown (SQLite de logs; un `.json` usa la memoria legacy). Default `.tmp/test-cooldown.sqlite`. */
   cooldownDb?: string;
   /**
    * Reintentos de una prueba roja antes de darla por roja (default 1; `TEST_REINTENTOS` lo cambia).

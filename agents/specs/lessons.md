@@ -353,7 +353,7 @@ Detalles de **inventario por tag** (tablas de componentes de cada categoría), l
 
 | Lección | Regla | Guardián |
 |---|---|---|
-| Un guardián puede salir **verde sin haber corrido**: el runner tiene cooldown por prueba, así que la que se acaba de correr se salta y cuenta como `ok` | Antes de dar un verde por bueno, fuerza la entrada de esa prueba (`until: -1` en `.tmp/test-cooldown.json`); nunca uses `--sin-cooldown` | `test-cooldown` |
+| Un guardián puede salir **verde sin haber corrido**: el runner tiene cooldown por prueba, así que la que se acaba de correr se salta y cuenta como `ok` | Antes de dar un verde por bueno, fuerza la entrada de esa prueba (`until: -1` en el SQLite de logs: `node agents/runbooks/scripts/gate-verde-iswc-base/cooldown.mjs --todos`); nunca uses `--sin-cooldown` | `test-cooldown` |
 | `.git` es **carpeta** en un clon normal (el barrido la salta) pero **fichero** en un worktree o en un submódulo: su contenido es la ruta interna del repo y el barrido de nomenclatura la marca como si fuera fuente | El barrido salta también el fichero `.git` (`saltarArchivo`), no solo la carpeta | `nomenclatura` (N3) |
 | Un import de un componente que se va a una LIB se quita y se sustituye por el tag, pero el guardián solo vigila si su lista de dominios lo sabe: sin actualizarlo, la frontera nueva pasa desapercibida | Al mover dominios, añade los dominios nuevos a `DOMINIOS_MOVIDOS` del guardián y mira qué cruces lista | `nucleo-fronteras` |
 | El guardián salta los ficheros cuyo primer segmento es un dominio que se va: un dominio que se va **a medias** (como `media/`, que conserva el ícono) deja sus ficheros **sin vigilar** | Cuando un dominio se va a medias, sus cruces se buscan a mano: el guardián no los ve | `nucleo-fronteras` |

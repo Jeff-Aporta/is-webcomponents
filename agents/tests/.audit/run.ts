@@ -1,6 +1,6 @@
 // @contexto INDICE.md · agents/tests/README.md
 // run.ts — `deno task test`: corre agents/tests/ con el sistema común del kit (el mismo de ISS e ISW):
-// definirPruebas, categoría what/how, cooldown por prueba (`.tmp/test-cooldown.json`) y cada
+// definirPruebas, categoría what/how, cooldown por prueba (SQLite de logs: `.tmp/test-cooldown.sqlite`) y cada
 // archivo en su propio proceso. `agents/tests/e2e/` (navegador real con Stagehand) va aparte:
 // `deno task test:e2e`.
 //
@@ -56,6 +56,9 @@ if (!cerrojo.ok) {
   process.exit(1);
 }
 process.on('exit', () => soltarCerrojo({ ruta: join(raiz, '.tmp', 'build.lock'), pid: cerrojo.pid }));
+// La entrada de cada proceso hijo: el envoltorio que registra el motor SQLite del kit
+// (`agents/scripts/prueba-hijo.ts`). El codigo compartido no importa `node:sqlite`.
+process.env['ISWC_TEST_ENTRY'] = join(raiz, 'agents', 'scripts', 'prueba-hijo.ts');
 const reporte = await correrCarpeta({
   carpeta: join(raiz, 'agents', 'tests'),
   excluir: ['e2e', '_shared'],
