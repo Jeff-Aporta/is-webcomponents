@@ -12,7 +12,9 @@
  *
  * Todo lo que entra por fuera (JSON de definiciones, filas de SQLite) se valida con Zod.
  */
-import { z } from "zod";
+// `npm:` con la version fijada (no el `zod` del import map del kit): el plugin se consume
+// por CDN, donde el import map del consumidor no gobierna el `zod` del kit.
+import { z } from "npm:zod@^4.4.3";
 import type { TSqliteDb } from "../../../src/vendor-distributions/shared/schemas.ts";
 import { DIAS_RETENCION } from "../../../src/vendor-distributions/shared/testing/salud-sqlite.ts";
 
