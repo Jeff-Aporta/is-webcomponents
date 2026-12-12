@@ -276,7 +276,7 @@ encargo se migra al nodo equivocado).
 | `app-plugin-avatar` | El avatar publica sus 15 vistas y deja de duplicar el kit. | `ecosistema-plugins-iswc` |
 | `app-plugin-cocontable` | La contabilidad publica sus 7 vistas y `coco-tabla` desaparece. | `ecosistema-plugins-iswc` |
 | `app-plugin-data-kit` | El `iswc-data-kit` publica en su `plugin.json` las vistas que el kit ya registra. | `ecosistema-plugins-iswc` |
-| `app-plugin-panel-4399` | El panel del 4399 se sirve desde el plugin del kit. | `ecosistema-plugins-iswc` |
+| `app-plugin-panel-4399` | **Hecho (12-dic-2026)**: el panel del 4399 es el plugin `cola-agentes` (componente `cola-panel`, vista `view/panel/index.html`, layout con el armazón `iswc-app-shell` del kit y ruta `/cola`). El conversor del kit publicaba el manifiesto SIN vistas, layouts ni rutas (bug del `.length` de un `Record`): arreglado en el kit. | `ecosistema-plugins-iswc` |
 | `apartar-clones-iswc` | Apartar (no borrar) `iswc-ui`, `iswc-medios`, `iswc-datos`, `iswc-views`, `iswc-diagrams` y el clon del CRM. | `ecosistema-plugins-iswc` |
 
 **30 encargos encolados** el 11-dic-2026 con `node gestor.mjs encolar <enc> <carpeta> 32 rw <canonica> <depende>`.
