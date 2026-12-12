@@ -54,11 +54,15 @@ import './format.js';
 | `weekday` `era` `year` `month` `day` `hour` `minute` `second` | string | Opciones DateTimeFormat |
 | `time-zone` `time-zone-name` `hour-format` | string | Zona / ciclo horario |
 | `minimum-fraction-digits` `maximum-fraction-digits` | number | NumberFormat |
+| `minimum-integer-digits` | number | Ceros a la izquierda vía Intl (1–21) |
+| `pad-start` `pad-length` | string \| number | Relleno a la izquierda del texto (relleno "0" en number) |
 | `unit` | string | Bytes: byte…petabyte |
 | `display` | `short` \| `long` | Bytes |
 | `style` | `long` \| `short` \| `narrow` | Relative (attr `format` en alias) |
 | `numeric` | `always` \| `auto` | Relative |
 | `sync` | boolean | Relative: refresco periódico |
+| `label` | string | Etiqueta explícita del host (aria-label) |
+| `live` | `off` \| `polite` \| `assertive` | Región viva del host (aria-live) |
 
 #### Propiedades públicas
 

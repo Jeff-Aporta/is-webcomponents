@@ -14,6 +14,9 @@ preview: ./relative-time.json
 
 Fechas relativas con Intl.RelativeTimeFormat.
 
+Es un **alias** de `<iswc-format type="relative">`: la implementación vive una sola vez en el
+núcleo (`iswc-format`) y este tag solo fija el tipo. La API pública es la misma.
+
 Este módulo registra `<iswc-relative-time>`.
 
 ## Cuándo usarlo
@@ -111,13 +114,17 @@ No declara integración form-associated propia en este módulo.
 
 Documentación de cabecera preservada desde fuente:
 
-> <iswc-relative-time> — Web Component (vanilla).
-> Formatea fechas relativas con Intl.RelativeTimeFormat.
+> <iswc-relative-time> — alias de <iswc-format type="relative">.
+> La implementación vive UNA sola vez en `iswc-format` (el núcleo del kit);
+> este tag es el puente histórico: fija el tipo `relative` y conserva su API.
+>
 > Atributos
 >   date      string | number — ISO o timestamp
 >   format    long | short | narrow (default long)
 >   numeric   always | auto (default auto)
->   sync      boolean — actualiza periódicamente
+>   locale    BCP 47 — default: lang del documento → sistema → es
+>   sync      boolean — actualiza periódicamente (~30s)
+>   label     string — etiqueta explícita (aria-label del host)
 
 ## Dependencias y componentes relacionados
 

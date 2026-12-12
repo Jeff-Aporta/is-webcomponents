@@ -17,10 +17,3 @@ const ByteUnitSchema = z.union([
 ]);
 export type ByteUnit = z.infer<typeof ByteUnitSchema>;
 
-const FormatBytesOptionsSchema = z.object({
-  locale: z.string().optional(),
-  display: z.union([z.literal('short'), z.literal('long')]).optional(),
-  autofit: z.boolean().optional(),
-});
-export type FormatBytesOptions = z.infer<typeof FormatBytesOptionsSchema>;
-

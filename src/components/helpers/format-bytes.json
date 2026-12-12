@@ -343,5 +343,5 @@
       "states"
     ]
   },
-  "description": "Muestra un tamaño en bytes en la unidad legible más adecuada (KB, MB, GB…)."
+  "description": "Muestra un tamaño en bytes en la unidad legible más adecuada (KB, MB, GB…; alias de iswc-format type=\"bytes\")."
 }

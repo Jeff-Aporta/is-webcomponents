@@ -14,6 +14,9 @@ preview: ./format-date.json
 
 Formatea fechas con Intl.DateTimeFormat. Cualquier locale BCP 47 vía locale (o lang del documento).
 
+Es un **alias** de `<iswc-format type="date">`: la implementación vive una sola vez en el
+núcleo (`iswc-format`) y este tag solo fija el tipo. La API pública es la misma.
+
 Este módulo registra `<iswc-format-date>`.
 
 ## Cuándo usarlo
@@ -121,11 +124,17 @@ No declara integración form-associated propia en este módulo.
 
 Documentación de cabecera preservada desde fuente:
 
-> <iswc-format-date> — Web Component (vanilla).
-> Formatea fechas con Intl.DateTimeFormat.
-> Atributos: date, weekday, era, year, month, day, hour, minute, second,
->            time-zone, time-zone-name, hour-format (auto|12|24),
->            locale (BCP 47; default = lang del documento)
+> <iswc-format-date> — alias de <iswc-format type="date">.
+> La implementación vive UNA sola vez en `iswc-format` (el núcleo del kit);
+> este tag es el puente histórico: fija el tipo `date` y conserva su API.
+>
+> Atributos
+>   date      string | number — ISO, `YYYY-MM-DD` o timestamp (también `value`)
+>   weekday, era, year, month, day, hour, minute, second — opciones de Intl.DateTimeFormat
+>   time-zone, time-zone-name, hour-format — zona y ciclo horario
+>   locale    BCP 47 (default: html lang → sistema → es)
+>   label     string — etiqueta explícita (aria-label del host)
+>   live      off | polite | assertive — región viva para el lector de pantalla
 
 ## Dependencias y componentes relacionados
 

@@ -340,5 +340,5 @@
       "states"
     ]
   },
-  "description": "Muestra un número con separadores, decimales, moneda o porcentaje según la configuración regional."
+  "description": "Muestra un número con separadores, decimales, moneda o porcentaje según la configuración regional (alias de iswc-format type=\"number\")."
 }

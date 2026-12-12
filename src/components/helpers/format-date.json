@@ -352,5 +352,5 @@
       "states"
     ]
   },
-  "description": "Muestra una fecha con el formato y la configuración regional indicados."
+  "description": "Muestra una fecha con el formato y la configuración regional indicados (alias de iswc-format type=\"date\")."
 }

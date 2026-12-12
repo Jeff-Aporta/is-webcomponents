@@ -72,7 +72,7 @@ test('gobernanza/llm-contract', async () => {
     'palette-and-snippet-contract.test.ts',
     'llm-contract.test.ts',
     'prefs-contract.test.ts',
-    'format-bytes-autofit.test.ts',
+    'format-alias.test.ts',
     'ux-gallery-invariants.test.ts',
     'cdn-loader.test.ts',
     'load-plan.test.ts',

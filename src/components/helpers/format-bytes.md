@@ -14,6 +14,9 @@ preview: ./format-bytes.json
 
 Tamaños de archivo legibles. value se interpreta según unit (default byte).
 
+Es un **alias** de `<iswc-format type="bytes">`: la implementación vive una sola vez en el
+núcleo (`iswc-format`) y este tag solo fija el tipo. La API pública es la misma.
+
 Este módulo registra `<iswc-format-bytes>`.
 
 ## Cuándo usarlo
@@ -111,14 +114,18 @@ No declara integración form-associated propia en este módulo.
 
 Documentación de cabecera preservada desde fuente:
 
-> <iswc-format-bytes> — Web Component (vanilla).
-> Formatea tamaños de archivo legibles.
+> <iswc-format-bytes> — alias de <iswc-format type="bytes">.
+> La implementación vive UNA sola vez en `iswc-format` (el núcleo del kit);
+> este tag es el puente histórico: fija el tipo `bytes` y conserva su API.
+>
 > Atributos
->   value    number — bytes (o según unit)
->   unit     byte | kilobyte | megabyte | … (default byte)
+>   value    number — bytes (o según unit de entrada)
+>   unit     byte | kilobyte | megabyte | … (default byte) — unidad del `value` de entrada
 >   display  short | long (default short)
->   locale   override de locale (default document lang)
->   autofit  boolean — unidad más alta con valor ≥ 1 (200 KB, no 0.2 MB)
+>   locale   override de locale (default: html lang → sistema → es)
+>   autofit  boolean — elige la unidad más alta cuyo valor sea ≥ 1
+>            (200 KB, no 0.2 MB; desde 1 MB sí MB). Sin autofit conserva el
+>            escalado clásico con más decimales.
 
 ## Dependencias y componentes relacionados
 

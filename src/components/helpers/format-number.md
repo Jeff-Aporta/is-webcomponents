@@ -14,6 +14,9 @@ preview: ./format-number.json
 
 Números con Intl.NumberFormat. Locale = lang del documento.
 
+Es un **alias** de `<iswc-format type="number">`: la implementación vive una sola vez en el
+núcleo (`iswc-format`) y este tag solo fija el tipo. La API pública es la misma.
+
 Este módulo registra `<iswc-format-number>`.
 
 ## Cuándo usarlo
@@ -110,15 +113,20 @@ No declara integración form-associated propia en este módulo.
 
 Documentación de cabecera preservada desde fuente:
 
-> <iswc-format-number> — Web Component (vanilla).
-> Formatea números con Intl.NumberFormat.
+> <iswc-format-number> — alias de <iswc-format type="number">.
+> La implementación vive UNA sola vez en `iswc-format` (el núcleo del kit);
+> este tag es el puente histórico: fija el tipo `number` y conserva su API.
+>
 > Atributos
->   value                    number
+>   value                    number — el número a formatear
 >   type                     decimal | currency | percent | unit (default decimal)
 >   currency                 ISO 4217 (p.ej. USD, COP)
+>   locale                   BCP 47 (default: html lang → sistema → es)
 >   minimum-fraction-digits  number
 >   maximum-fraction-digits  number
-> Locale vía lang del documento.
+>   minimum-integer-digits   number — ceros a la izquierda vía Intl (1–21)
+>   pad-start                carácter de relleno (default "0" si hay pad-length)
+>   pad-length               longitud mínima del texto ya formateado (padStart)
 
 ## Dependencias y componentes relacionados
 

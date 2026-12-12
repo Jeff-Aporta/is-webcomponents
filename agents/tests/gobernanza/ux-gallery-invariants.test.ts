@@ -37,9 +37,11 @@ test('IswcComponentPreview.on no crashea con target null', () => {
 // (escribe solo dentro de ?s=) vive alli.
 
 test('format-bytes autofit', () => {
-  const fb = read('src/components/helpers/format-bytes.ts');
-  assert.match(fb, /autofit/);
-  assert.match(fb, /n\s*\/\s*1024\s*>=\s*1|scaleAutofit/);
+  // El autofit de bytes vive en el núcleo (iswc-format): el alias eswc-format-bytes
+  // delega en él. Su guardián (format-alias) lo verifica con el QUÉ.
+  const nucleo = read('src/components/helpers/format.ts');
+  assert.match(nucleo, /autofit/);
+  assert.match(nucleo, /n\s*\/\s*1024\s*>=\s*1|scaleAutofit/);
 
   // El <iswc-cdn-snippet> (que no debe traer el tamano del CDN) se fue a la LIB `iswc-ui`:
   // su guardián vive alli.

@@ -89,7 +89,9 @@ export function auditarRuntimeComponente(rutaModulo: string | null, tag: string,
 
   // 4. observedAttributes sin callback (o viceversa).
   // El molde IswcElement (y sus subclases) aporta attributeChangedCallback y lo enruta a onAttributeChanged.
-  const extendsBase = /extends\s+(IswcElement|IswcReactive|IswcFormControl|IswcFormChrome|Iswc\w*(?:Base|Lightbox|Chart)|ElementBase|PropsElement|ModalBase|DiagramElementBase|withStyleAttrs|PickerElement|DateFieldElement|BreakpointHost)/.test(src);
+  // Una fábrica de alias del kit (createFormatElement…) también: la clase hereda el molde a través de ella.
+  const extendsBase = /extends\s+(IswcElement|IswcReactive|IswcFormControl|IswcFormChrome|Iswc\w*(?:Base|Lightbox|Chart)|ElementBase|PropsElement|ModalBase|DiagramElementBase|withStyleAttrs|PickerElement|DateFieldElement|BreakpointHost)/.test(src)
+    || /extends\s+create[A-Z][A-Za-z0-9]*\s*\(/.test(src);
   if (!extendsBase) {
     const hasObserved = /static\s+(?:get\s+)?observedAttributes\s*(?:\(\s*\))?\s*(?::\s*[A-Za-z_$<>[\]|. ,]+\s*)?[\{:]/.test(src)
       // Variante: const OBSERVED = [...] (algunos componentes lo hacen así).

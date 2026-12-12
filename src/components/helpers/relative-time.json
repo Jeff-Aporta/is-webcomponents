@@ -222,5 +222,5 @@
       "states"
     ]
   },
-  "description": "Muestra cuánto tiempo pasó o falta respecto a ahora («hace 5 minutos») y se actualiza solo."
+  "description": "Muestra cuánto tiempo pasó o falta respecto a ahora («hace 5 minutos») y se actualiza solo (alias de iswc-format type=\"relative\")."
 }

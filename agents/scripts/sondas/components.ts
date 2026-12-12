@@ -47,6 +47,9 @@ const BASE_MOLDE =
   /extends\s+(IswcElement|IswcReactive|IswcFormControl|IswcFormChrome|ElementBase|ModalBase|DiagramElementBase|PropsElement|BreakpointHost)\b/;
 /** El mixin `withStyleAttrs(Base)` también aporta `attributeChangedCallback`. */
 const BASE_MIXIN = /extends\s+withStyleAttrs\s*\(/;
+/** Fábrica de alias del kit (createFormatElement, createObserverElement…): la clase
+ *  hereda el molde y su `attributeChangedCallback` a través de la fábrica. */
+const BASE_FABRICA = /extends\s+create[A-Z][A-Za-z0-9]*\s*\(/;
 /** Una clase de custom element: hay que anclar `extends` a la clase (en TS también hay genéricos). */
 const CLASE_KIT = /class\s+[A-Za-z_$][\w$]*\s+extends\s+(HTMLElement|Element)\b/;
 
@@ -209,7 +212,7 @@ for (const f of walk(compRoot)) {
   // mismo sus derivadas (ModalBase para dialog/drawer, DiagramElementBase para
   // los diagramas): ahí el componente implementa `onAttributeChanged`, no el
   // callback nativo. `withStyleAttrs(...)` también aporta attributeChangedCallback.
-  const extendsBase = BASE_MOLDE.test(src) || BASE_MIXIN.test(src);
+  const extendsBase = BASE_MOLDE.test(src) || BASE_MIXIN.test(src) || BASE_FABRICA.test(src);
   if (!extendsBase) {
     const hasObserved = /static\s+(?:override\s+)?observed\s*=/.test(src) ||
       /static get observedAttributes/.test(src) || /static observedAttributes/.test(src);

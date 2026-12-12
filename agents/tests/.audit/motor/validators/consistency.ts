@@ -304,7 +304,9 @@ export async function extraerMetaComponente(rutaModulo: string | null): Promise<
     || /\bdefine\(\s*[A-Za-z_$]/.test(src);
 
   // 7. Herencia.
-  const heredaBase = /extends\s+(IswcElement|IswcReactive|IswcFormControl|PropsElement|ElementBase|ModalBase|DiagramElementBase|withStyleAttrs|PickerElement|DateFieldElement|BreakpointHost)/.test(src);
+  // Herencia: el molde (o una fábrica de alias del kit, que ya lo trae) aporta los atributos.
+  const heredaBase = /extends\s+(IswcElement|IswcReactive|IswcFormControl|PropsElement|ElementBase|ModalBase|DiagramElementBase|withStyleAttrs|PickerElement|DateFieldElement|BreakpointHost)/.test(src)
+    || /extends\s+create[A-Z][A-Za-z0-9]*\s*\(/.test(src);
 
   return {
     ruta: rutaModulo,
