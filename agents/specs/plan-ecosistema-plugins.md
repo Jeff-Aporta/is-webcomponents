@@ -232,6 +232,14 @@ gateway no sustituye al router de la app: lo alimenta).
 | App piloto | `agents/scripts/plugins.json` (entrada `iswc-data-kit`) | Registrada con 4 vistas, 1 layout y 4 rutas. |
 | Pruebas | `agents/tests/gobernanza/catalogo.test.ts`, `agents/tests/navegador/gateway-catalogo.test.ts` | El catálogo sale del registro; y en Chromium headless, el gateway enruta `/panel`, carga el plugin y la vista se pinta. |
 
+### 6.1 El inventario del kit cubre lo publicado (12-dic-2026)
+
+| Pieza | Fichero | Qué |
+|---|---|---|
+| Inventario | `src/manifest.ts` | Los 22 tags que las LIBs del kit publicaban y que faltaban (los 19 `iswd-*`, `iswdt-panel`, `iswm-estudio-medios` e `iswc-time-range-dial`) entran con su categoría y su plugin. |
+| Guardián | `agents/tests/gobernanza/manifest-plugins.test.ts` | Todo tag que publica una LIB del kit tiene que estar en el inventario, con su categoría y su plugin; y el inventario no atribuye un tag al plugin que no lo trae. |
+| Índice | `agents/skills/iswc-base/SKILL.md` + `catalog.md` (+ `agents/scripts/sondas/sync-skill-catalog.mjs`) | Las filas de los tags de cualquier prefijo (`iswd-`, `iswdt-`, `iswm-`) sobreviven a la regeneración del catálogo. |
+
 ## 7. Lo que queda encolado (fase 2)
 
 Cada encargo tiene su brief (GOAL/PLAN/ESTÁNDARES) en `briefs/<encargo>.md` de la cola de agentes y su dependencia.
@@ -242,7 +250,7 @@ encargo se migra al nodo equivocado).
 |---|---|---|
 | `ecosistema-plugins-iswc` | El resto del gateway: manifiesto con `datos`, alias `vista:<app>/<id>`, evento `iswc:ruta` y el catálogo siempre al día. | — |
 | `docs-kit-plugin` | Registrar `iswc-docs-kit` como plugin (hoy sus 25 tags no los enruta nadie). | `ecosistema-plugins-iswc` |
-| `manifest-tags-completos` | Meter en `src/manifest.ts` los 22 tags publicados que faltan (los 19 `iswd-*`, `iswdt-panel`, `iswm-estudio-medios`, `iswc-time-range-dial`) y arreglar la ficha de `iswc-time-range-dial`. | `ecosistema-plugins-iswc` |
+| `manifest-tags-completos` | ~~Meter en `src/manifest.ts` los 22 tags publicados que faltan~~ **hecho el 12-dic-2026** (§6.1): los 22 están en el inventario, la descripción de `iswc-time-range-dial` ya no es la de `iswc-rating` y el guardián del inventario está en verde. | `ecosistema-plugins-iswc` |
 | `consolidar-format` | Grupo 6: los formateadores son uno (`iswc-format` con su `type`). | `ecosistema-plugins-iswc` |
 | `consolidar-button` | Grupo 8: `iswc-fab` e `iswc-speed-dial` son variantes de `iswc-button`. | `ecosistema-plugins-iswc` |
 | `consolidar-dialog` | Grupo 9: las confirmaciones son un modo de `iswc-dialog`. | `ecosistema-plugins-iswc` |

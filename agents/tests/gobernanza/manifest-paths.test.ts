@@ -47,7 +47,10 @@ test('gobernanza/manifest-paths', async () => {
       failures.push(`item invalido en manifest: ${JSON.stringify(item)}`);
       continue;
     }
-    if (!item.tag || !item.tag.startsWith('iswc-')) {
+    // El inventario del kit lleva los tags de TODAS sus LIBs: el prefijo no es solo `iswc-` (los
+    // diagramas son `iswd-`, el panel `iswdt-`, los medios `iswm-`). Solo se exige un nombre de
+    // custom element válido.
+    if (!item.tag || !/^[a-z][a-z0-9]*(-[a-z0-9]+)+$/.test(item.tag)) {
       failures.push(`tag invalido: ${item.tag}`);
       continue;
     }

@@ -183,7 +183,9 @@ for (const file of walk(comp)) {
 }
 
 const manifest = readFileSync(join(root, 'src', 'manifest.ts'), 'utf8');
-const orden = [...manifest.matchAll(/tag:\s*'(iswc-[^']+)'[\s\S]*?category:\s*'([^']+)'/g)].map((m) => ({
+// El inventario del kit (src/manifest.ts) trae los tags de TODOS los plugins (los del kit y los de sus
+// LIBs): el prefijo no es solo `iswc-` (los diagramas son `iswd-`, el panel `iswdt-`, los medios `iswm-`).
+const orden = [...manifest.matchAll(/tag:\s*'([\w-]+)'[\s\S]*?category:\s*'([^']+)'/g)].map((m) => ({
   tag: m[1],
   category: m[2],
 }));
@@ -200,7 +202,7 @@ for (const item of orden) {
 const pluginsRegistro = pluginsDelEcosistema();
 const skillPrevio = readFileSync(join(root, 'agents', 'skills', 'iswc-base', 'SKILL.md'), 'utf8');
 const bloquePrevio = skillPrevio.match(/<!-- catalogo:inicio -->([\s\S]*)<!-- catalogo:fin -->/)?.[1] ?? '';
-const filaPrevia = new Map([...bloquePrevio.matchAll(/^\| \`<(iswc-[\w-]+)>\` \| .*$/gm)].map((m) => [m[1], m[0]]));
+const filaPrevia = new Map([...bloquePrevio.matchAll(/^\| \`<([\w-]+)>\` \| .*$/gm)].map((m) => [m[1], m[0]]));
 
 const lineas = ['', 'Cada `.min.js` enlaza la guía de su fila y esta skill.', ''];
 for (const [category, items] of grupos) {
@@ -388,7 +390,7 @@ catOut.push('', '## Tags por categoría', '');
 // Los componentes de un PLUGIN (otra LIB) no tienen su .md en el kit: su fila, con el enlace a la ficha de su
 // repo, se CONSERVA (es a mano: el kit no sabe el nombre del fichero dentro del plugin).
 const catPrevio = existsSync(catPath) ? readFileSync(catPath, 'utf8') : '';
-const filaCatPrevia = new Map([...catPrevio.matchAll(/^\| .*· plugin .*\| .*<(iswc-[\w-]+)>`.*\|$/gm)].map((m) => [m[1], m[0]]));
+const filaCatPrevia = new Map([...catPrevio.matchAll(/^\| .*· plugin .*\| .*<([\w-]+)>`.*\|$/gm)].map((m) => [m[1], m[0]]));
 for (const [category, items] of grupos) {
   catOut.push(`### ${category}`, '', '| Doc | Tags |', '| --- | --- |');
   const byRel = new Map();
