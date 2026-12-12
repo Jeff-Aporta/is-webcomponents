@@ -1,4 +1,4 @@
-import{h as f,k as M,l as R}from"./chunk-ZXJ4BNXC.mjs";import{f as m,g as l,h,i as n,j as r}from"./chunk-7FKORVLD.mjs";var L=":host,.base{display:contents}";var C=document.createElement("template");C.innerHTML=`
+import{h as f,k as M,l as R}from"./chunk-77UT3FFX.mjs";import{f as m,g as l,h,i as n,j as r}from"./chunk-7FKORVLD.mjs";var L=":host,.base{display:contents}";var C=document.createElement("template");C.innerHTML=`
   <div class="base" part="base">
     <slot></slot>
   </div>
