@@ -69,7 +69,9 @@ function probar(ajuste: (carpeta: string) => void): string[] {
 }
 
 test('gobernanza/contrato-cuatro-archivos: el catálogo cumple', () => {
-  assert.ok(leerManifest(ROOT).length > 200, 'manifest con componentes');
+  // El catalogo del NUCLEO son 192 tags: los de interfaz (card, button, tree-view...) se fueron a la LIB
+  // `iswc-ui-kit` con el protocolo 17, asi que el umbral baja (antes exigia > 200).
+  assert.ok(leerManifest(ROOT).length > 150, 'manifest con componentes');
   const fallos = auditarCuatroArchivos(ROOT).map((f) => `${f.tag} (${f.archivo}): ${f.mensaje}`);
   assert.deepEqual(fallos, []);
 });

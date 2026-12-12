@@ -496,8 +496,6 @@
             "              <span class=\"collage-ribbon__dot\" aria-hidden=\"true\">◆</span>",
             "              <a class=\"collage-ribbon__item\" href=\"./_shell.html?tag=iswc-kanban\" target=\"_blank\" rel=\"noopener noreferrer\" title=\"Demo · iswc-kanban\">kanban</a>",
             "              <span class=\"collage-ribbon__dot\" aria-hidden=\"true\">◆</span>",
-            "              <a class=\"collage-ribbon__item\" href=\"./_shell.html?tag=iswc-tree-view\" target=\"_blank\" rel=\"noopener noreferrer\" title=\"Demo · iswc-tree-view\">tree-view</a>",
-            "              <span class=\"collage-ribbon__dot\" aria-hidden=\"true\">◆</span>",
             "              <a class=\"collage-ribbon__item\" href=\"./_shell.html?tag=iswc-code\" target=\"_blank\" rel=\"noopener noreferrer\" title=\"Demo · iswc-code\">code</a>",
             "              <span class=\"collage-ribbon__dot\" aria-hidden=\"true\">◆</span>",
             "              <a class=\"collage-ribbon__item\" href=\"./_shell.html?tag=iswc-input\" target=\"_blank\" rel=\"noopener noreferrer\" title=\"Demo · iswc-input\">input</a>",

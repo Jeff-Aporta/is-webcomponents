@@ -152,7 +152,7 @@ function unescapeHtml(s: string): string {
 
 /** Id de ancla estable para un encabezado (minúsculas, sin acentos, guiones). */
 export function slugMd(text: string): string {
-  return text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '-');
+  return text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '-');
 }
 
 /** Formato inline: código, imagen, enlace, tachado, negrita, cursiva (en ese orden,

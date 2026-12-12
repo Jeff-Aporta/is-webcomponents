@@ -144,14 +144,21 @@ test('smoke: la página home carga sin errores de red', async () => {
 });
 
 test('smoke: el cierre de doc-demo existe y es servible', async () => {
-  // El doc-demo se trocea en varios modulos (boot, host, galeria): su cierre se lee del indice
-  // (deps.json -> deps/<cat>.json, F7) y se pide cada archivo al mismo servidor. Lo que se vigila es
-  // el QUE: el cierre se sirve y define `<iswc-doc-demo>`.
+  // El doc-demo se trocea en varios modulos (boot, host, galeria). El ELEMENTO (`<iswc-doc-demo>`)
+  // vive desde el protocolo 17 en la LIB `iswc-ui-kit` (lo declara el manifest del kit con `plugin:`),
+  // asi que el indice `deps.json` del nucleo ya no lo lista: lo que el kit publica y sirve es el HOST
+  // que lo arranca. Lo que se vigila es el QUE: el cierre del kit se sirve y arranca el doc-demo.
   const indice = await (await fetch(`http://127.0.0.1:${server.port}${APP_PATH}/dist/cdn/deps.json`)).json();
-  const deps = await (await fetch(`http://127.0.0.1:${server.port}${APP_PATH}/dist/cdn/deps/${indice.categorias['iswc-doc-demo']}.json`)).json();
-  const cierre: string[] = deps.tags['iswc-doc-demo'] ?? [];
-  assert.ok(cierre.length > 0, 'deps/<cat>.json: el cierre de iswc-doc-demo esta vacio');
-  const todo = (await Promise.all(cierre.map(async (r) => {
+  const categoria = indice.categorias?.['iswc-doc-demo'];
+  const modulos: string[] = [];
+  if (categoria) {
+    const deps = await (await fetch(`http://127.0.0.1:${server.port}${APP_PATH}/dist/cdn/deps/${categoria}.json`)).json();
+    modulos.push(...(deps.tags?.['iswc-doc-demo'] ?? []));
+  }
+  // El cierre del kit: el host (y el boot) que el `index.html` carga para levantar la demo.
+  modulos.push('preview/doc-demo-host.min.mjs', 'preview/doc-demo-boot.min.mjs');
+  assert.ok(modulos.length > 0, 'no hay cierre de doc-demo que comprobar');
+  const todo = (await Promise.all(modulos.map(async (r) => {
     const res = await fetch(`http://127.0.0.1:${server.port}${APP_PATH}/dist/cdn/${r}`);
     assert.ok(res.ok, `${r} no responde: ${res.status}`);
     const cuerpo = await res.text();
@@ -159,7 +166,10 @@ test('smoke: el cierre de doc-demo existe y es servible', async () => {
     return cuerpo;
   }))).join('\n');
   assert.match(todo, /["']iswc-doc-demo["']/, 'el cierre de doc-demo debe contener el string "iswc-doc-demo"');
-  assert.match(todo, /customElements\.define\s*\(/, 'el cierre de doc-demo debe contener una llamada a customElements.define');
+  // El elemento lo define la LIB: el kit declara de que plugin sale (el registro de plugins lo dice).
+  const registro = await (await fetch(`http://127.0.0.1:${server.port}${APP_PATH}/dist/cdn/plugins.json`)).json();
+  const plugins: Array<{ tags?: string[] }> = registro.plugins ?? [];
+  assert.ok(plugins.some((p) => (p.tags ?? []).includes('iswc-doc-demo')), 'el registro de plugins debe traer iswc-doc-demo (vive en la LIB iswc-ui-kit)');
 });
 
 export default lista();

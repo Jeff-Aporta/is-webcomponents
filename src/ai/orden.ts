@@ -25,7 +25,7 @@ export function coseno(a: ArrayLike<number>, b: ArrayLike<number>): number {
 }
 
 /** Texto sin acentos, en minúsculas y con espacios simples. */
-export const normalizar = (s: string): string => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+export const normalizar = (s: string): string => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 
 /** Palabras sin peso en español e inglés: solo cuentan si la consulta no trae otras. */
 const VACIAS = new Set('a al con de del el en es la las lo los me mi mis para por que se su sus te tu un una uno y o ir quiero hay como mas muy estoy tengo tienes este esta esto eso ese ser son fue algo the an of to for on in at is are am i my your you and or it so very we'.split(' '));

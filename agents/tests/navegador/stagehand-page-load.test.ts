@@ -319,7 +319,9 @@ test('stagehand: la página home carga sin colgar y sin errores de red', async (
     // F3: el loader ya no pone `?v=` (mapa fuera del loader; F4 lo lee en diferido): se acepta con o sin query.
     /\/dist\/cdn\/(?:core\/)?loader\.min\.mjs(\?|$)/,
     /\/dist\/cdn\/preview\/doc-demo-boot\.min\.mjs(\?|$)/,
-    /\/dist\/cdn\/preview\/doc-demo\.min\.mjs(\?|$)/,
+    // El cierre del doc-demo se trocea en varios modulos (boot, host, galeria): el que arranca
+    // la demo en el kit es el HOST (el elemento en si vive en la LIB `iswc-ui-kit`).
+    /\/dist\/cdn\/preview\/doc-demo-host\.min\.mjs(\?|$)/,
   ];
   for (const pat of criticals) {
     const hit = names.find((n) => pat.test(n));
