@@ -625,7 +625,6 @@ código, paginador, diálogo), sin listas de tags ni un segundo CDN.
 | --- | --- | --- |
 | `iswc-doc-layout` | Layout documental común (navegación \| contenido \| índice) | `await L.ensure('iswc-doc-layout')` |
 | `iswc-md-docs-vault` | `docs/index.html` de un proyecto (hojas markdown como un libro) | `await L.ensure('iswc-md-docs-vault')` |
-| `iswc-server-api-docs` | `GET /api/docs` de un server (documento ISWC u OpenAPI 3, «Probar») | `await L.ensure('iswc-server-api-docs')` |
 
 ## Anti-redundancia
 

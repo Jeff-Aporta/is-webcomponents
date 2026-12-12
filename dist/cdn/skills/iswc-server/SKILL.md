@@ -33,7 +33,7 @@ vendoriza.
   tests (ISS: `tests/.audit/ISU/`), con el `shared/schemas.ts` único (podado a esas secciones).
 - `shared/tools/sync-entregable.ts` (lo importa el sync con tsx) y `shared/lib/obj.ts` + `schemas.ts` (sección `obj`) si
   el código lo usa.
-- Skills: `agents/skills/iswc-server` (esta) y, si renderiza docs con diagramas del kit, `agents/skills/iswc-diagramas-enriquecidos`; si sirve la documentación de su API (`GET /api/docs`), la sección «La página de la API» de esta misma skill (componente `<iswc-server-api-docs>` del kit por CDN, sin vendor).
+- Skills: `agents/skills/iswc-server` (esta) y, si renderiza docs con diagramas del kit, `agents/skills/iswc-diagramas-enriquecidos`; si sirve la documentación de su API (`GET /api/docs`), la sección «La página de la API» de esta misma skill (el visor del plugin `iswc-docs-kit` por CDN, sin vendor).
 - Online, nunca vendorizados: `vendor.ts`, `pin-update.mjs` (y `render-lote.ts` para docs), desde `@main` con `--reload`.
 
 `vendor.json` de un server: `"perfil": "server"` (bloquea `client/` y cualquier dependencia de navegador), `raices` =
@@ -73,26 +73,31 @@ deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcompone
 
 ## La pagina de la API (`GET /api/docs`)
 
-`<iswc-server-api-docs>` es un componente **solo para servers**: expone al estilo Swagger (tabla de endpoints,
-detalle con método, ruta, sesión, permiso, parámetros, cuerpo y respuestas con schema y ejemplo) y deja probar
-la API que el server expone. No es documentación en prosa. Vive en la LIB `iswc-ui` (`Jeff-Aporta/iswc-ui`) sobre el mismo layout documental
-(`iswc-doc-layout`) que los demos del kit y que `iswc-md-docs-vault` (la documentación en prosa de un proyecto).
-Ficha completa: [server-api-docs.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/layout/server-api-docs.md) (LIBR `iswc-ui`).
-Dominio puro y documento estricto (validar, parse estricto, normalizar, secuencia, cURL, login, OpenAPI):
-[[server-api-docs-md|server-api-docs-md.md]].
+El visor de API es del plugin **`iswc-docs-kit`** (`Jeff-Aporta/iswc-docs-kit`): `<docs-app>` (driver de lista por
+tags) y `<docs-minidoc>` (driver de una operación por página). Es el ÚNICO visor del ecosistema (decisión del
+autor, 12-dic-2026): el que vivía en la LIB de interfaz (`<iswc-server-api-docs>`) se eliminó y lo que era
+suyo (el contrato estricto del documento, el flujo por endpoint) vive ahora en el docs-kit.
+No es documentación en prosa: es la página de endpoints de un server (método, ruta, sesión, permiso, controller,
+parámetros, cuerpo y respuestas con schema y ejemplo) y deja probar la API contra el server real.
+
+Ficha completa: [LLM-CDN.md](https://github.com/Jeff-Aporta/iswc-docs-kit/blob/main/LLM-CDN.md) (plugin `iswc-docs-kit`).
+Contrato estricto del documento (ISWC v2, `validateStrictDocument`): `js/dominio/documento-estricto.schemas.js`
+del docs-kit (el server lo **vendoriza** y lo aplica al escribir el documento).
 
 ### Qué distingue a cada componente documental
 
 | Componente | Para | Entrada |
 | --- | --- | --- |
+| `docs-app` (plugin `iswc-docs-kit`) | `GET /api/docs` de un **server** (y de cualquier API) | Documento ISWC `kind:"config"` u OpenAPI 3 |
+| `docs-minidoc` (plugin `iswc-docs-kit`) | Un endpoint concreto, con el código fijo al lado | El mismo documento |
 | `iswc-doc-layout` | El layout (navegación \| contenido \| índice) que usan todos | Contenido propio en slots |
 | `iswc-md-docs-vault` | `docs/index.html` de un proyecto: hojas markdown como un libro | Lista de `.md` (JSON hijo) |
-| `iswc-server-api-docs` | `GET /api/docs` de un **server** | Documento ISWC `kind:"config"` u OpenAPI 3 |
 
 ### La página que sirve el server (contrato)
 
-Un solo CDN: el kit, pineado por SHA de 40 (nunca `@main`). Nada de `isc-swagger`/`iswc-docs`, `boot.js`,
-`hojas.js`, `all.min.js` ni listas de tags (`DOCS_KIT_TAGS`): el loader trae el componente y sus dependencias.
+Un solo CDN: el kit, pineado por SHA de 40 (nunca `@main`), y el plugin del docs-kit pineado por SHA de 40.
+Nada de `isc-swagger`/`iswc-docs`, `boot.js`, `hojas.js`, `all.min.js` ni listas de tags (`DOCS_KIT_TAGS`):
+el loader trae el plugin y sus tags.
 
 ```html
 <!doctype html>
@@ -101,52 +106,59 @@ Un solo CDN: el kit, pineado por SHA de 40 (nunca `@main`). Nada de `isc-swagger
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mi API · Documentación</title>
-<style>html, body { margin: 0; height: 100%; } iswc-server-api-docs { display: block; height: 100dvh; }</style>
+<style>html, body { margin: 0; height: 100%; } docs-app { display: block; height: 100dvh; }</style>
 <script type="module">
   const { iswcLoader: L } = await import("https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@<sha40>/dist/cdn/core/loader.min.mjs");
   await L.loadPageStyles(["iswc-palettes-default"]);
-  await L.load("iswc-server-api-docs", "iswc-theme-toggle");
+  await L.loadPlugin({ app: "iswc-docs-kit", repo: "Jeff-Aporta/iswc-docs-kit", sha: "<sha40>", prefijo: "docs-" });
 </script>
 </head>
 <body>
-<iswc-server-api-docs>
-  <iswc-theme-toggle slot="actions" scope="root"></iswc-theme-toggle>
+<docs-app>
   <script type="application/json">{ …documento, con "<" escapado como <… }</script>
-</iswc-server-api-docs>
+</docs-app>
 </body>
 </html>
 ```
 
 - El documento va en un `<script type="application/json">` **hijo** (o por propiedad: `el.doc = obj`, que se
-  acepta aunque el tag aún no esté definido; o por `src="/api/docs?v=json"`).
+  acepta aunque el tag aún no esté definido; o por `src="/api/docs?v=json"`, o por `conn.spec`).
 - Al serializar: `JSON.stringify(doc).replace(/</g, "\\u003c")` (y U+2028/U+2029): un `</script>` dentro de un
   markdown no corta la página.
-- Sin `api-base`, «Probar» usa `location.origin + "/api"`: el mismo host que sirve la página.
+- Sin `api-base`, «Probar» usa la base que el documento declara o el origen actual.
 - Login: `viewer.auth.provider` = `patyia-portal` (POST `<base><loginPath>` con la contraseña en claro; el
   server hace md5) u `orquestador` (contraseña envuelta). También se puede pegar un token JWT.
 
 ### El documento
 
-- Contrato: `server-api-docs-md.schemas.ts` (ISWC v2, todo `.strict()`, integridad referencial, solo `zod`).
-  El server lo **vendoriza** y lo aplica al escribir el documento (ISS: `src/sources/000 Base/ISU/server-api-docs-md.schemas.ts`,
-  fila `doc` de `patyia_sys_values` por el controller de sys values). El visor dice si el documento lo admite
-  (`estricto`) y, si no, muestra cada error con su ruta.
-- Para pintar, el visor también acepta documentos tolerantes (`server-api-docs.schemas.ts`, `.loose()`).
+- Contrato estricto: `js/dominio/documento-estricto.schemas.js` del plugin `iswc-docs-kit` (ISWC v2, todo
+  `.strict()`, integridad referencial, solo `zod`). El server lo **vendoriza** y lo aplica al escribir el
+  documento (ISS: fila `doc` de `patyia_sys_values` por el controller de sys values). El visor dice si el
+  documento lo admite y, si no, muestra cada error con su ruta.
+- Para pintar, el visor también acepta documentos tolerantes (`.loose()`).
 - Sin `kind:"config"`/`openapi` o sin `paths`: el visor muestra cada error con su ruta JSON y no pinta.
   Con problemas pero materializable: pinta y los lista en la portada (y en consola).
 - Templates de respuesta ISWC: `ok`, `auth`, `authForbidden`, `authNotFound`, `deleteEnvelope`, `raw`
   (el visor los expande a 200/401/403/404 con el sobre `encabezado`/`respuesta`).
 - Nada documental en el documento: `info.description` es una línea; sin `catalog.docs` ni markdown por
-  endpoint. Cada endpoint declara `permission` (con sesión) y `controller`; el visor genera su diagrama de
-  secuencia con `diagram-style="paradigm"`.
+  endpoint. Cada endpoint declara `permission` (con sesión) y `controller`; el visor enseña su ficha de
+  acceso y su flujo.
 
 ### Migrar desde el visor viejo (`<docs-viewer>` de isc-swagger / iswc-docs)
 
 1. Quitar el pin `…/iswc-docs@…` o `…/isc-swagger@…` y los `boot.js`, `hojas.js`, `styles/app.css`,
    `all.min.js` y `DOCS_KIT_TAGS`.
-2. Cargar solo el loader del kit y `L.load("iswc-server-api-docs")`.
-3. `<docs-viewer>` → `<iswc-server-api-docs>`; el documento como script hijo (o `.doc = obj`, igual que antes).
-4. Verificar: la portada es la tabla de endpoints, `validacion.ok` es `true` y `estricto.ok` también.
+2. Cargar solo el loader del kit y el plugin del docs-kit (`L.loadPlugin({ app: "iswc-docs-kit", … })`).
+3. `<docs-viewer>` → `<docs-app>`; el documento como script hijo (o `.doc = obj`, igual que antes).
+4. Verificar: la portada es la lista de endpoints por tag y el documento se pinta sin errores.
+
+### Migrar desde `<iswc-server-api-docs>` (el visor paralelo que se eliminó)
+
+1. `<iswc-server-api-docs>` → `<docs-app>` (el plugin `iswc-docs-kit`).
+2. El documento se sigue pasando igual (script hijo, `.doc = obj`, `src` o `conn.spec`).
+3. `api-base` sigue valiendo como atributo (puente con fecha: se retira el 11-ene-2027).
+4. El contrato estricto del documento se vendoriza ahora del docs-kit
+   (`js/dominio/documento-estricto.schemas.js`), no de la LIB de interfaz.
 
 ### Reglas
 
@@ -161,6 +173,6 @@ Que documentos hay que leer cuando el encargo es de este dominio. La lista sale 
 `agents/scripts/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
 
 - **En este repo**: [agents/specs/urls-cortas/spec.md](../../agents/specs/urls-cortas/spec.md) · [agents/skills/iswc-foundation/references/05-zod-y-tipos.md](../../agents/skills/iswc-foundation/references/05-zod-y-tipos.md) · [agents/skills/iswc-foundation/references/06-pines-y-vendor.md](../../agents/skills/iswc-foundation/references/06-pines-y-vendor.md) · [agents/skills/iswc-foundation/references/07-pruebas-y-gate.md](../../agents/skills/iswc-foundation/references/07-pruebas-y-gate.md) · [agents/skills/iswc-foundation/references/12-jueces.md](../../agents/skills/iswc-foundation/references/12-jueces.md)
-- **En el repo de ISWC UI Kit (interfaz, medios y vistas)**: [src/js/components/iswu/layout/server-api-docs.md](https://raw.githubusercontent.com/Jeff-Aporta/iswc-ui-kit/main/src/js/components/iswu/layout/server-api-docs.md)
+- **En el repo de ISWC Docs Kit (visor de APIs)**: [LLM-CDN.md](https://raw.githubusercontent.com/Jeff-Aporta/iswc-docs-kit/main/LLM-CDN.md)
 - Sus referencias propias se vendorizan al consumidor: no viven en este repo.
 <!-- eco:fin -->

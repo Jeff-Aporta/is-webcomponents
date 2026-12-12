@@ -42,7 +42,7 @@ Estas carpetas ya no son skills: su contenido vive en otra skill. Se conservan c
 ## Los md que cubre cada skill
 
 Cada skill dice que md cubre en su propio `SKILL.md` (bloque «Los md que cubre esta skill»).
-El mapa completo del ecosistema esta en [INDICE.md](../INDICE.md) y su fuente de verdad es
+El mapa completo del ecosistema esta en [INDICE.md](../../INDICE.md) y su fuente de verdad es
 `agents/scripts/ecosistema.json`.
 
 | Skill | Que cubre | Md que cubre |
