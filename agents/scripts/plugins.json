@@ -260,7 +260,6 @@
         "https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/README.md"
       ],
       "modulos": {
-        "iswc-accordion-group": "js/components/iswu/isp/accordion-group.min.mjs",
         "iswc-ai-tool": "js/components/iswm/media/ai-tool.min.mjs",
         "iswc-app-nav": "js/components/iswu/navigation/app-nav.min.mjs",
         "iswc-app-shell": "js/components/iswu/layout/app-shell.min.mjs",
@@ -268,17 +267,14 @@
         "iswc-badge": "js/components/iswu/feedback/badge.min.mjs",
         "iswc-barcode": "js/components/iswm/media/barcode.min.mjs",
         "iswc-barcode-scanner": "js/components/iswm/media/barcode-scanner.min.mjs",
-        "iswc-block-layout": "js/components/iswu/isp/block-layout.min.mjs",
         "iswc-breadcrumb": "js/components/iswu/navigation/breadcrumb.min.mjs",
         "iswc-breadcrumb-item": "js/components/iswu/navigation/breadcrumb-item.min.mjs",
-        "iswc-btn-ref": "js/components/iswu/isp/btn-ref.min.mjs",
         "iswc-button": "js/components/iswu/actions/button.min.mjs",
         "iswc-button-group": "js/components/iswu/actions/button-group.min.mjs",
         "iswc-callout": "js/components/iswu/layout/callout.min.mjs",
         "iswc-card": "js/components/iswu/layout/card.min.mjs",
         "iswc-carousel": "js/components/iswu/navigation/carousel.min.mjs",
         "iswc-carousel-item": "js/components/iswu/navigation/carousel.min.mjs",
-        "iswc-catalogo-gen": "js/components/iswu/isp/catalogo-gen.min.mjs",
         "iswc-cdn-snippet": "js/components/iswu/feedback/cdn-snippet.min.mjs",
         "iswc-check-icon-button": "js/components/iswu/actions/check-icon-button.min.mjs",
         "iswc-checkbox": "js/components/iswu/forms/checkbox.min.mjs",
@@ -286,7 +282,6 @@
         "iswc-color-picker": "js/components/iswu/forms/color-picker.min.mjs",
         "iswc-combobox": "js/components/iswu/forms/combobox.min.mjs",
         "iswc-command-palette": "js/components/iswu/overlays/command-palette.min.mjs",
-        "iswc-confirm-delete": "js/components/iswu/isp/confirm-delete.min.mjs",
         "iswc-confirm-modal": "js/components/iswu/feedback/confirm-modal.min.mjs",
         "iswc-context-menu": "js/components/iswu/actions/context-menu.min.mjs",
         "iswc-copy-button": "js/components/iswu/actions/copy-button.min.mjs",
@@ -322,19 +317,13 @@
         "iswc-file-edit": "js/components/iswm/files/file-edit.min.mjs",
         "iswc-file-input": "js/components/iswu/forms/file-input.min.mjs",
         "iswc-file-view": "js/components/iswm/files/file-view.min.mjs",
-        "iswc-flex-layout": "js/components/iswu/isp/flex-layout.min.mjs",
-        "iswc-flex-options": "js/components/iswu/isp/flex-options.min.mjs",
-        "iswc-float-card": "js/components/iswu/isp/float-card.min.mjs",
-        "iswc-form": "js/components/iswu/isp/form.min.mjs",
         "iswc-full-calendar": "js/components/iswu/forms/full-calendar.min.mjs",
-        "iswc-grid-layout": "js/components/iswu/isp/grid-layout.min.mjs",
-        "iswc-heading": "js/components/iswu/isp/heading.min.mjs",
+        "iswc-heading": "js/components/iswu/layout/heading.min.mjs",
         "iswc-image-editor": "js/components/iswm/media/image-editor.min.mjs",
         "iswc-inline-edit": "js/components/iswu/forms/inline-edit.min.mjs",
         "iswc-input": "js/components/iswu/forms/input.min.mjs",
         "iswc-json-dialog": "js/components/iswu/overlays/json-dialog.min.mjs",
         "iswc-loading": "js/components/iswu/feedback/loading.min.mjs",
-        "iswc-loading-overlay": "js/components/iswu/isp/loading-overlay.min.mjs",
         "iswc-login": "js/components/iswu/layout/login.min.mjs",
         "iswc-login-dropdown": "js/components/iswu/layout/login-dropdown.min.mjs",
         "iswc-login-gate": "js/components/iswu/layout/login-gate.min.mjs",
@@ -344,7 +333,6 @@
         "iswc-media-recorder": "js/components/iswm/media/media-recorder.min.mjs",
         "iswc-mega-menu": "js/components/iswu/navigation/mega-menu.min.mjs",
         "iswc-mention": "js/components/iswu/forms/mention.min.mjs",
-        "iswc-modal-verificacion": "js/components/iswu/isp/modal-verificacion.min.mjs",
         "iswc-month-calendar": "js/components/iswu/forms/month-calendar.min.mjs",
         "iswc-opcion": "js/components/iswu/actions/opciones.min.mjs",
         "iswc-opciones": "js/components/iswu/actions/opciones.min.mjs",
@@ -394,7 +382,6 @@
         "iswc-tab-panel": "js/components/iswu/navigation/tab-group.min.mjs",
         "iswc-tag": "js/components/iswu/feedback/tag.min.mjs",
         "iswc-tenant-selector": "js/components/iswu/forms/tenant-selector.min.mjs",
-        "iswc-text": "js/components/iswu/isp/text.min.mjs",
         "iswc-textarea": "js/components/iswu/forms/textarea.min.mjs",
         "iswc-theme-img": "js/components/iswm/media/theme-img.min.mjs",
         "iswc-theme-toggle": "js/components/iswu/feedback/theme-toggle.min.mjs",
@@ -407,14 +394,13 @@
         "iswc-tooltip": "js/components/iswu/feedback/tooltip.min.mjs",
         "iswc-tree": "js/components/iswu/navigation/tree.min.mjs",
         "iswc-tree-item": "js/components/iswu/navigation/tree.min.mjs",
-        "iswc-tree-view": "js/components/iswu/isp/tree-view.min.mjs",
         "iswc-txt-edit": "js/components/iswm/files/txt-edit.min.mjs",
         "iswc-txt-view": "js/components/iswm/files/txt-view.min.mjs",
         "iswc-video": "js/components/iswm/media/video.min.mjs",
         "iswc-video-playlist": "js/components/iswm/media/video-playlist.min.mjs",
         "iswc-window": "js/components/iswu/overlays/window.min.mjs",
         "iswc-year-calendar": "js/components/iswu/forms/year-calendar.min.mjs",
-        "iswm-estudio-medios": "view/estudio/components/iswm-estudio-medios.min.mjs"
+        "iswm-estudio-medios": "js/components/iswm/estudio/iswm-estudio-medios.min.mjs"
       },
       "titulo": "Kit de interfaz ISWC",
       "version": "0.1.0"
@@ -602,6 +588,144 @@
         "/estudio": "estudio",
         "/editores": "editores",
         "/vistas": "vistas"
+      }
+    },
+    {
+      "app": "iswc-docs-kit",
+      "repo": "Jeff-Aporta/iswc-docs-kit",
+      "rama": "main",
+      "prefijo": "docs-",
+      "sha": "d26c99c64f621e4631726e20dfd10a6fc0ffccc0",
+      "tags": [
+        "docs-method",
+        "docs-path",
+        "docs-json",
+        "docs-doc",
+        "docs-home",
+        "docs-params",
+        "docs-body",
+        "docs-try",
+        "docs-auth",
+        "docs-export",
+        "docs-doc-reload",
+        "docs-doc-actions",
+        "docs-layout",
+        "docs-driver-switch",
+        "docs-viewer",
+        "docs-responses",
+        "docs-operation",
+        "docs-tag-group",
+        "docs-info",
+        "docs-server",
+        "docs-nav",
+        "docs-app",
+        "docs-minidoc-code",
+        "docs-minidoc-view",
+        "docs-minidoc"
+      ],
+      "manifiesto": "dist/cdn/plugin.json",
+      "ruta": "dist/cdn/",
+      "loader": "docsLoader.min.mjs",
+      "titulo": "Visor de APIs ISWC",
+      "version": "0.1.0",
+      "vistas": {
+        "app": {
+          "titulo": "Visor app",
+          "ruta": "view/app/index.html",
+          "tags": [
+            "docs-app",
+            "docs-auth",
+            "docs-body",
+            "docs-doc",
+            "docs-doc-actions",
+            "docs-driver-switch",
+            "docs-info",
+            "docs-json",
+            "docs-method",
+            "docs-nav",
+            "docs-operation",
+            "docs-params",
+            "docs-path",
+            "docs-responses",
+            "docs-server",
+            "docs-tag-group",
+            "docs-try"
+          ],
+          "layout": "app"
+        },
+        "minidoc": {
+          "titulo": "Visor minidoc",
+          "ruta": "view/minidoc/index.html",
+          "tags": [
+            "docs-auth",
+            "docs-body",
+            "docs-doc",
+            "docs-doc-actions",
+            "docs-driver-switch",
+            "docs-home",
+            "docs-json",
+            "docs-layout",
+            "docs-method",
+            "docs-minidoc",
+            "docs-minidoc-code",
+            "docs-minidoc-view",
+            "docs-params",
+            "docs-path",
+            "docs-try"
+          ],
+          "layout": "minidoc"
+        }
+      },
+      "layouts": {
+        "app": {
+          "titulo": "Visor app",
+          "tags": [
+            "docs-app",
+            "docs-nav"
+          ]
+        },
+        "minidoc": {
+          "titulo": "Visor minidoc",
+          "tags": [
+            "docs-minidoc",
+            "docs-minidoc-view",
+            "docs-layout"
+          ]
+        }
+      },
+      "rutas": {
+        "/docs": "app",
+        "/docs/minidoc": "minidoc"
+      },
+      "docs": [
+        "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/main/LLM-CDN.md"
+      ],
+      "modulos": {
+        "docs-method": "js/components/docs/docs-method.js",
+        "docs-path": "js/components/docs/docs-path.js",
+        "docs-json": "js/components/docs/docs-json.js",
+        "docs-doc": "js/components/docs/docs-doc.js",
+        "docs-home": "js/components/docs/docs-home.js",
+        "docs-params": "js/components/docs/docs-params.js",
+        "docs-body": "js/components/docs/docs-body.js",
+        "docs-try": "js/components/docs/docs-try.js",
+        "docs-auth": "js/components/docs/docs-auth.js",
+        "docs-export": "js/components/docs/docs-export.js",
+        "docs-doc-reload": "js/components/docs/docs-doc-reload.js",
+        "docs-doc-actions": "js/components/docs/docs-doc-actions.js",
+        "docs-layout": "js/components/docs/docs-layout.js",
+        "docs-driver-switch": "js/components/docs/docs-driver-switch.js",
+        "docs-viewer": "js/components/docs/docs-viewer.js",
+        "docs-responses": "js/components/docs/docs-responses.js",
+        "docs-operation": "js/components/docs/docs-operation.js",
+        "docs-tag-group": "js/components/docs/docs-tag-group.js",
+        "docs-info": "js/components/docs/docs-info.js",
+        "docs-server": "js/components/docs/docs-server.js",
+        "docs-nav": "js/components/docs/docs-nav.js",
+        "docs-app": "js/components/docs/docs-app.js",
+        "docs-minidoc-code": "js/components/docs/docs-minidoc-code.js",
+        "docs-minidoc-view": "js/components/docs/docs-minidoc-view.js",
+        "docs-minidoc": "js/components/docs/docs-minidoc.js"
       }
     }
   ],
