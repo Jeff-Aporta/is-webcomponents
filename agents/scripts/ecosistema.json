@@ -268,7 +268,7 @@
       "url": "https://github.com/Jeff-Aporta/iswc-ui-kit",
       "raw": true,
       "prefijo": "iswu-",
-      "sha": "a0b18f2c8136a2e8003a6cfd4d247d5f29de2d2a",
+      "sha": "c49e5e7c0507b958c2f62106f2d9b8c89a185483",
       "distribucion": "loader plugin: el registro del kit (agents/scripts/plugins.json -> dist/cdn/plugins.json) dice de que repo y SHA sale cada tag; manifiesto dist/cdn/plugin.json (iswc-plugin/v1), loader iswuLoader.min.mjs",
       "skill": "agents/skills/iswc-base/SKILL.md",
       "nota": "Los dominios de interfaz (actions, code, feedback, forms, isp, layout, navigation, overlays) del kit: los publica esta LIB con los mismos tags iswc-* (el nucleo los pide por tag).",
