@@ -159,6 +159,7 @@ Skill general: [SKILL.md](SKILL.md) · Runtime sin tag: [tools/runtime.md](tools
 
 | Doc | Tags |
 | --- | --- |
+| `iswc-tree-view` | `<iswc-tree-view>` |
 | [navigation/breadcrumb.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/navigation/breadcrumb.md) · plugin `Jeff-Aporta/iswc-ui` | `<iswc-breadcrumb>` |
 | [navigation/pager.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/navigation/pager.md) · plugin `Jeff-Aporta/iswc-ui` | `<iswc-pager>` |
 | [navigation/doc-index.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/navigation/doc-index.md) · plugin `Jeff-Aporta/iswc-ui` | `<iswc-doc-index>` |

@@ -12,6 +12,7 @@
  * `tag` agrupa: una notificación nueva con el mismo tag reemplaza a la anterior (no se apilan recordatorios).
  */
 
+/** Los contratos viven en el fichero de schemas (W54): los tipos no se declaran aquí. */
 import type { NotificarNativo, OpcionesAviso } from './schemas/notificar.schemas.js';
 
 const soportada = () => typeof Notification !== 'undefined';
