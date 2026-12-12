@@ -1,4 +1,4 @@
-// @contexto INDICE.md · agents/specs/README.md
+// @contexto INDICE.md · agents/tests/README.md
 // agents/tests/gobernanza/catalogo-variants.test.ts
 //
 // Guardián del catálogo común de variants (QUÉ, no CÓMO): el spec
