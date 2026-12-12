@@ -1356,7 +1356,6 @@
       "rutas": {
         "/": "inicio",
         "/acceso": "acceso",
-        "/panel": "panel",
         "/canales": "canales",
         "/chat-demo": "chat-demo",
         "/correos": "correos",
