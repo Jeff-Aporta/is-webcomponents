@@ -113,9 +113,12 @@ export async function verificar(dist: string, opciones: { kit?: string; kitCdn?:
   return { rutas: usos.size, rotas, dist: resolve(dist) };
 }
 
+/** Un argumento con valor (`--nombre=valor`) o el flag suelto (`--nombre`, que vale ''). */
 function arg(nombre: string): string | undefined {
-  const a = process.argv.find((x) => x.startsWith(`--${nombre}=`));
-  return a?.slice(nombre.length + 3);
+  const prefijo = `--${nombre}=`;
+  const a = process.argv.find((x) => x.startsWith(prefijo));
+  if (a) return a.slice(prefijo.length);
+  return process.argv.includes(`--${nombre}`) ? '' : undefined;
 }
 
 if ((import.meta as { main?: boolean }).main) {
@@ -129,7 +132,7 @@ if ((import.meta as { main?: boolean }).main) {
     process.exit(2);
   }
   const informe = await verificar(resolve(dist), { kit, kitCdn, baseAlias });
-  if (arg('json')) {
+  if (arg('json') !== undefined) {
     console.log(JSON.stringify(informe, null, 2));
   } else {
     console.log(`rutas del kit en ${informe.dist}: ${informe.rutas} · rotas: ${informe.rotas.length}`);
