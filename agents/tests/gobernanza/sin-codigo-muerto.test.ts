@@ -88,7 +88,6 @@ export const EXCEPCIONES_SIMBOLO: [string, string, string][] = [
   ['src/core/dom.ts', 'readTheme', 'API publica del tema: la importa el plugin de medios (theme-img)'],
   ['src/core/dom.ts', 'watchThemeContainer', 'API publica del tema: la importa el plugin de medios (theme-img)'],
   ['src/ai/schemas/ai.schemas.ts', 'Caja', 'tipos publicos de la herramienta de IA: los importa el plugin de medios (ai-tool)'],
-  ['src/core/notificar.schemas.ts', 'TonoAviso', 'tipo publico del aviso: lo usan las apps que llaman a notificar()'],
   ['src/ai/schemas/ai.schemas.ts', 'Opcion', 'tipos publicos de la herramienta de IA: los importa el plugin de medios (ai-tool)'],
 ];
 
