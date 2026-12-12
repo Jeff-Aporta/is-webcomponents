@@ -240,6 +240,16 @@ gateway no sustituye al router de la app: lo alimenta).
 | Guardián | `agents/tests/gobernanza/manifest-plugins.test.ts` | Todo tag que publica una LIB del kit tiene que estar en el inventario, con su categoría y su plugin; y el inventario no atribuye un tag al plugin que no lo trae. |
 | Índice | `agents/skills/iswc-base/SKILL.md` + `catalog.md` (+ `agents/scripts/sondas/sync-skill-catalog.mjs`) | Las filas de los tags de cualquier prefijo (`iswd-`, `iswdt-`, `iswm-`) sobreviven a la regeneración del catálogo. |
 
+**Aprendizajes de la primera ola (12-dic-2026, el panel del 4399):**
+
+- El conversor del kit (`construirApp`) comprobaba `vistas.length`: como son `Record`, su `.length` es `undefined` y los
+  tres campos (vistas, layouts y rutas) NUNCA se publicaban en el manifiesto: el manifiesto de la app piloto tampoco
+  los tenía. Corregido con `Object.keys(...).length` (commit `1052808077`).
+- Una vista solo puede pedir los tags que publica la app: los tags del kit (el armazón `iswc-app-shell`) van en
+  `layouts`, no en `vistas[n].tags`.
+- **Una ruta la sirve UN solo plugin**: el catálogo encola una ruta por plugin y la segunda pisa a la primera. La ruta
+  `/panel` era de la app piloto (`iswc-data-kit`); el panel de la cola se enruta en `/cola`.
+
 ## 7. Lo que queda encolado (fase 2)
 
 Cada encargo tiene su brief (GOAL/PLAN/ESTÁNDARES) en `briefs/<encargo>.md` de la cola de agentes y su dependencia.
