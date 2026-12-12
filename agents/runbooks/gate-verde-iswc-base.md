@@ -142,7 +142,7 @@ disco**) y, si no debe volver, una línea en `.gitignore`. **No se borra el fich
 **Si lo que marca es una cita dentro de un `.md` de `.audit/`**: el diario de auditorías cita rutas de
 otros proyectos y también rutas que estaban rotas (es lo que se auditing). Si la cita quedó vieja porque
 el dominio se movió (p. ej. los diagramas, que estaban en `dist/cdn/diagrams/` del núcleo y ahora son el
-plugin `Jeff-Aporta/iswc-diagrams`, pineado por SHA en `demos/diagramas/_plugin.js`), se corrige **el
+plugin `Jeff-Aporta/iswc-data-kit`, pineado por SHA en `demos/diagramas/_plugin.js`), se corrige **el
 texto** a la realidad: el guardián sigue mirándolo todo, no se lo salta.
 
 > **Aviso**: este guardián puede quedar **tapado por el cooldown** (si su última entrada es verde y aún no

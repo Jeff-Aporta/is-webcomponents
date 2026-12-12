@@ -155,7 +155,7 @@ Los diagramas **no son del kit**: viven en el repo [`Jeff-Aporta/iswc-diagrams`]
 ```js
 await iswcLoader.loadPlugin({
   app: 'diagrams',
-  repo: 'Jeff-Aporta/iswc-diagrams',
+  repo: 'Jeff-Aporta/iswc-data-kit',
   sha: '<SHA de 40 hex>',
   prefijo: 'iswd-',
   tags: ['iswd-flowchart'],
@@ -404,90 +404,90 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | Tag | Resumen | Guía |
 | --- | --- | --- |
 | `<iswc-heading>` | Para los encabezados de una vista cuando se quiere el color tintado de la | [layout/heading.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/heading.md) |
-| `<iswc-split-panel>` | Dos paneles que el usuario redimensiona con el separador. | [layout/split-panel.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/layout/split-panel.md) |
-| `<iswc-main>` | Región principal desplazable de una página suelta. | [layout/main.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/layout/main.md) |
-| `<iswc-card>` | Agrupar información relacionada con encabezado, cuerpo, pie o imagen. | [layout/card.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/layout/card.md) |
-| `<iswc-callout>` | Avisos dentro del contenido que el usuario no debe pasar por alto: consejos, advertencias o errores de una sección. | [layout/callout.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/layout/callout.md) |
-| `<iswc-details>` | Contenido secundario que se pliega: una sección suelta o un bloque de ayuda. | [layout/details.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/layout/details.md) |
-| `<iswc-dialog>` | layout/dialog.md | [layout/dialog.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/layout/dialog.md) |
-| `<iswc-drawer>` | Menús, filtros o formularios secundarios que aparecen sin salir de la vista. | [layout/drawer.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/layout/drawer.md) |
-| `<iswc-login>` | - Login de una app ISWC con uno o varios proveedores. | [layout/login.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/layout/login.md) |
-| `<iswc-login-gate>` | Cortina de acceso: muestra el contenido público (o un mockup) y pide iniciar sesión antes de revelar la parte protegida. | [layout/login-gate.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/layout/login-gate.md) |
-| `<iswc-login-dropdown>` | Acceso compacto para la barra: un botón "Entrar" que despliega usuario/contraseña (y opcionalmente pegar un token), con paso de elección entre opciones (p. | [layout/login-dropdown.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/layout/login-dropdown.md) |
-| `<iswc-session-menu>` | Sesión del usuario en la barra. | [layout/session-menu.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/layout/session-menu.md) |
-| `<iswc-app-shell>` | Armazón de una aplicación: barra superior fija (marca, navegación, acciones) y una vista que hace scroll propio debajo. | [layout/app-shell.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/layout/app-shell.md) |
+| `<iswc-split-panel>` | Dos paneles que el usuario redimensiona con el separador. | [layout/split-panel.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/split-panel.md) |
+| `<iswc-main>` | Región principal desplazable de una página suelta. | [layout/main.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/main.md) |
+| `<iswc-card>` | Agrupar información relacionada con encabezado, cuerpo, pie o imagen. | [layout/card.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/card.md) |
+| `<iswc-callout>` | Avisos dentro del contenido que el usuario no debe pasar por alto: consejos, advertencias o errores de una sección. | [layout/callout.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/callout.md) |
+| `<iswc-details>` | Contenido secundario que se pliega: una sección suelta o un bloque de ayuda. | [layout/details.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/details.md) |
+| `<iswc-dialog>` | layout/dialog.md | [layout/dialog.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/dialog.md) |
+| `<iswc-drawer>` | Menús, filtros o formularios secundarios que aparecen sin salir de la vista. | [layout/drawer.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/drawer.md) |
+| `<iswc-login>` | - Login de una app ISWC con uno o varios proveedores. | [layout/login.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/login.md) |
+| `<iswc-login-gate>` | Cortina de acceso: muestra el contenido público (o un mockup) y pide iniciar sesión antes de revelar la parte protegida. | [layout/login-gate.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/login-gate.md) |
+| `<iswc-login-dropdown>` | Acceso compacto para la barra: un botón "Entrar" que despliega usuario/contraseña (y opcionalmente pegar un token), con paso de elección entre opciones (p. | [layout/login-dropdown.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/login-dropdown.md) |
+| `<iswc-session-menu>` | Sesión del usuario en la barra. | [layout/session-menu.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/session-menu.md) |
+| `<iswc-app-shell>` | Armazón de una aplicación: barra superior fija (marca, navegación, acciones) y una vista que hace scroll propio debajo. | [layout/app-shell.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/app-shell.md) |
 | `<iswm-estudio-medios>` | El shell de la vista «estudio»: los componentes de medios del plugin, juntos en una pantalla. | [estudio/iswm-estudio-medios.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/estudio/iswm-estudio-medios.md) |
-| `<iswc-divider>` | Separar grupos de contenido o de acciones, con o sin texto al centro. | [layout/divider.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/layout/divider.md) |
-| `<iswc-scrollspy>` | Resaltar en un índice propio la sección visible al desplazarse. | [layout/scrollspy.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/layout/scrollspy.md) |
-| `<iswc-demo>` | Caja de demostración de la galería. | [layout/demo.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/layout/demo.md) |
-| `<iswc-page-header>` | Fila de arriba de una vista: ícono, título, subtítulo, un slot para los botones y otro para una ilustración decorativa a la derecha. | [layout/page-header.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/layout/page-header.md) |
-| `<iswc-dock>` | Barra compacta de accesos frecuentes (navegación secundaria, launcher de | [layout/dock.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/layout/dock.md) |
-| `<iswc-dock-item>` | Ítem de <iswc-dock>. | [layout/dock-item.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/layout/dock-item.md) |
-| `<iswc-doc-layout>` | Layout documental común: navegación a la izquierda, contenido al centro e índice de la página a la derecha, con scroll-spy entre ambos. | [layout/doc-layout.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/layout/doc-layout.md) |
-| `<iswc-md-docs-vault>` | Lector de una documentación modular (norma documentacion-modular) como un libro: cada .md es una hoja, el README es la portada y se navega con índice, búsqueda, paso anterior/siguiente y enlaces compartibles. | [layout/md-docs-vault.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/layout/md-docs-vault.md) |
+| `<iswc-divider>` | Separar grupos de contenido o de acciones, con o sin texto al centro. | [layout/divider.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/divider.md) |
+| `<iswc-scrollspy>` | Resaltar en un índice propio la sección visible al desplazarse. | [layout/scrollspy.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/scrollspy.md) |
+| `<iswc-demo>` | Caja de demostración de la galería. | [layout/demo.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/demo.md) |
+| `<iswc-page-header>` | Fila de arriba de una vista: ícono, título, subtítulo, un slot para los botones y otro para una ilustración decorativa a la derecha. | [layout/page-header.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/page-header.md) |
+| `<iswc-dock>` | Barra compacta de accesos frecuentes (navegación secundaria, launcher de | [layout/dock.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/dock.md) |
+| `<iswc-dock-item>` | Ítem de <iswc-dock>. | [layout/dock-item.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/dock-item.md) |
+| `<iswc-doc-layout>` | Layout documental común: navegación a la izquierda, contenido al centro e índice de la página a la derecha, con scroll-spy entre ambos. | [layout/doc-layout.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/doc-layout.md) |
+| `<iswc-md-docs-vault>` | Lector de una documentación modular (norma documentacion-modular) como un libro: cada .md es una hoja, el README es la portada y se navega con índice, búsqueda, paso anterior/siguiente y enlaces compartibles. | [layout/md-docs-vault.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/md-docs-vault.md) |
 
 ### actions
 
 | Tag | Resumen | Guía |
 | --- | --- | --- |
-| `<iswc-button>` | Acciones, selección de comandos y menús interactivos. | [actions/button.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/actions/button.md) |
-| `<iswc-button-group>` | Acciones, selección de comandos y menús interactivos. | [actions/button-group.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/actions/button-group.md) |
-| `<iswc-copy-button>` | Acciones, selección de comandos y menús interactivos. | [actions/copy-button.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/actions/copy-button.md) |
-| `<iswc-share-button>` | Botón de compartir enlace, reporte o captura hacia WhatsApp, Mail, etc. | [actions/share-button.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/actions/share-button.md) |
-| `<iswc-check-icon-button>` | Acciones, selección de comandos y menús interactivos. | [actions/check-icon-button.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/actions/check-icon-button.md) |
-| `<iswc-dropdown>` | actions/dropdown.md | [actions/dropdown.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/actions/dropdown.md) |
-| `<iswc-dropdown-item>` | actions/dropdown-item.md | [actions/dropdown-item.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/actions/dropdown-item.md) |
-| `<iswc-opciones>` | Panel de opciones o de confirmación que se adapta a la pantalla: hoja inferior en móvil, desplegable anclado al disparador o modal centrado en escritorio. | [actions/opciones.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/actions/opciones.md) |
-| `<iswc-opcion>` | Declaración de una opción del panel de <iswc-opciones>: valor, etiqueta, icono, tono y estado deshabilitado. | [actions/opcion.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/actions/opcion.md) |
-| `<iswc-fab>` | Acciones, selección de comandos y menús interactivos. | [actions/fab.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/actions/fab.md) |
-| `<iswc-context-menu>` | Acciones, selección de comandos y menús interactivos. | [actions/context-menu.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/actions/context-menu.md) |
-| `<iswc-speed-dial>` | Acciones, selección de comandos y menús interactivos. | [actions/speed-dial.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/actions/speed-dial.md) |
-| `<iswc-speed-dial-action>` | Acción hija de <iswc-speed-dial>. | [actions/speed-dial-action.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/actions/speed-dial-action.md) |
+| `<iswc-button>` | Acciones, selección de comandos y menús interactivos. | [actions/button.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/button.md) |
+| `<iswc-button-group>` | Acciones, selección de comandos y menús interactivos. | [actions/button-group.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/button-group.md) |
+| `<iswc-copy-button>` | Acciones, selección de comandos y menús interactivos. | [actions/copy-button.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/copy-button.md) |
+| `<iswc-share-button>` | Botón de compartir enlace, reporte o captura hacia WhatsApp, Mail, etc. | [actions/share-button.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/share-button.md) |
+| `<iswc-check-icon-button>` | Acciones, selección de comandos y menús interactivos. | [actions/check-icon-button.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/check-icon-button.md) |
+| `<iswc-dropdown>` | actions/dropdown.md | [actions/dropdown.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/dropdown.md) |
+| `<iswc-dropdown-item>` | actions/dropdown-item.md | [actions/dropdown-item.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/dropdown-item.md) |
+| `<iswc-opciones>` | Panel de opciones o de confirmación que se adapta a la pantalla: hoja inferior en móvil, desplegable anclado al disparador o modal centrado en escritorio. | [actions/opciones.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/opciones.md) |
+| `<iswc-opcion>` | Declaración de una opción del panel de <iswc-opciones>: valor, etiqueta, icono, tono y estado deshabilitado. | [actions/opcion.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/opcion.md) |
+| `<iswc-fab>` | Acciones, selección de comandos y menús interactivos. | [actions/fab.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/fab.md) |
+| `<iswc-context-menu>` | Acciones, selección de comandos y menús interactivos. | [actions/context-menu.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/context-menu.md) |
+| `<iswc-speed-dial>` | Acciones, selección de comandos y menús interactivos. | [actions/speed-dial.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/speed-dial.md) |
+| `<iswc-speed-dial-action>` | Acción hija de <iswc-speed-dial>. | [actions/speed-dial-action.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/speed-dial-action.md) |
 
 ### media
 
 | Tag | Resumen | Guía |
 | --- | --- | --- |
 | `<iswc-icon>` | Iconos, identidad visual y reproducción de video. | [media/icon.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/media/icon.md) |
-| `<iswc-avatar>` | Iconos, identidad visual y reproducción de video. | [media/avatar.md](https://github.com/Jeff-Aporta/iswc-medios/blob/main/src/js/components/iswm/media/avatar.md) |
-| `<iswc-theme-img>` | Una sola imagen que muestra la variante dark o light según el contenedor de tema del kit (misma cascada que <iswc-theme-toggle>). | [media/theme-img.md](https://github.com/Jeff-Aporta/iswc-medios/blob/main/src/js/components/iswm/media/theme-img.md) |
-| `<iswc-figure>` | Figura de contenido: una imagen (con variante dark/light opcional), su pie y, si se pide, un enlace «abrir en una pestaña nueva». | [media/figure.md](https://github.com/Jeff-Aporta/iswc-medios/blob/main/src/js/components/iswm/media/figure.md) |
-| `<iswc-video>` | Iconos, identidad visual y reproducción de video. | [media/video.md](https://github.com/Jeff-Aporta/iswc-medios/blob/main/src/js/components/iswm/media/video.md) |
-| `<iswc-speech>` | Asistentes, dictado al campo, leer un resultado en voz alta. | [media/speech.md](https://github.com/Jeff-Aporta/iswc-medios/blob/main/src/js/components/iswm/media/speech.md) |
-| `<iswc-media-recorder>` | Notas de voz, captura de pantalla, clip de webcam. | [media/media-recorder.md](https://github.com/Jeff-Aporta/iswc-medios/blob/main/src/js/components/iswm/media/media-recorder.md) |
-| `<iswc-video-playlist>` | Iconos, identidad visual y reproducción de video. | [media/video-playlist.md](https://github.com/Jeff-Aporta/iswc-medios/blob/main/src/js/components/iswm/media/video-playlist.md) |
-| `<iswc-parallax-collage>` | Collage por capas, con imágenes y formas teñidas con la paleta activa. | [media/parallax-collage.md](https://github.com/Jeff-Aporta/iswc-medios/blob/main/src/js/components/iswm/media/parallax-collage.md) |
-| `<iswc-ai-tool>` | Una herramienta de IA que corre en el navegador con runonweb, elegida por props. | [media/ai-tool.md](https://github.com/Jeff-Aporta/iswc-medios/blob/main/src/js/components/iswm/media/ai-tool.md) |
-| `<iswc-person>` | Una persona en línea: avatar con iniciales, nombre (o usuario) y un detalle. | [media/person.md](https://github.com/Jeff-Aporta/iswc-medios/blob/main/src/js/components/iswm/media/person.md) |
-| `<iswc-barcode>` | Etiquetas de producto, tiquetes, remisiones: cualquier caso que necesite un | [media/barcode.md](https://github.com/Jeff-Aporta/iswc-medios/blob/main/src/js/components/iswm/media/barcode.md) |
-| `<iswc-barcode-scanner>` | Inventario, escanear un QR de producto. | [media/barcode-scanner.md](https://github.com/Jeff-Aporta/iswc-medios/blob/main/src/js/components/iswm/media/barcode-scanner.md) |
-| `<iswc-image-editor>` | Foto de perfil, logo de empresa, adjuntos que deban recortarse antes de | [media/image-editor.md](https://github.com/Jeff-Aporta/iswc-medios/blob/main/src/js/components/iswm/media/image-editor.md) |
+| `<iswc-avatar>` | Iconos, identidad visual y reproducción de video. | [media/avatar.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/media/avatar.md) |
+| `<iswc-theme-img>` | Una sola imagen que muestra la variante dark o light según el contenedor de tema del kit (misma cascada que <iswc-theme-toggle>). | [media/theme-img.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/media/theme-img.md) |
+| `<iswc-figure>` | Figura de contenido: una imagen (con variante dark/light opcional), su pie y, si se pide, un enlace «abrir en una pestaña nueva». | [media/figure.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/media/figure.md) |
+| `<iswc-video>` | Iconos, identidad visual y reproducción de video. | [media/video.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/media/video.md) |
+| `<iswc-speech>` | Asistentes, dictado al campo, leer un resultado en voz alta. | [media/speech.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/media/speech.md) |
+| `<iswc-media-recorder>` | Notas de voz, captura de pantalla, clip de webcam. | [media/media-recorder.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/media/media-recorder.md) |
+| `<iswc-video-playlist>` | Iconos, identidad visual y reproducción de video. | [media/video-playlist.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/media/video-playlist.md) |
+| `<iswc-parallax-collage>` | Collage por capas, con imágenes y formas teñidas con la paleta activa. | [media/parallax-collage.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/media/parallax-collage.md) |
+| `<iswc-ai-tool>` | Una herramienta de IA que corre en el navegador con runonweb, elegida por props. | [media/ai-tool.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/media/ai-tool.md) |
+| `<iswc-person>` | Una persona en línea: avatar con iniciales, nombre (o usuario) y un detalle. | [media/person.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/media/person.md) |
+| `<iswc-barcode>` | Etiquetas de producto, tiquetes, remisiones: cualquier caso que necesite un | [media/barcode.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/media/barcode.md) |
+| `<iswc-barcode-scanner>` | Inventario, escanear un QR de producto. | [media/barcode-scanner.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/media/barcode-scanner.md) |
+| `<iswc-image-editor>` | Foto de perfil, logo de empresa, adjuntos que deban recortarse antes de | [media/image-editor.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/media/image-editor.md) |
 | `<iswc-icon-explorer>` | Explorador de las familias e íconos de Iconify: buscar, filtrar por familia y copiar el nombre para <iswc-icon>. | [media/icon-explorer.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/media/icon-explorer.md) |
-| `<iswc-qrcode>` | Enlaces cortos, datos de contacto, referencias de pago: cualquier carga que | [media/qrcode.md](https://github.com/Jeff-Aporta/iswc-medios/blob/main/src/js/components/iswm/media/qrcode.md) |
+| `<iswc-qrcode>` | Enlaces cortos, datos de contacto, referencias de pago: cualquier carga que | [media/qrcode.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/media/qrcode.md) |
 
 ### feedback
 
 | Tag | Resumen | Guía |
 | --- | --- | --- |
-| `<iswc-spinner>` | Estado, progreso, confirmación, carga o resultado de operaciones. | [feedback/spinner.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/feedback/spinner.md) |
-| `<iswc-badge>` | Estado, progreso, confirmación, carga o resultado de operaciones. | [feedback/badge.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/feedback/badge.md) |
-| `<iswc-tag>` | Estado, progreso, confirmación, carga o resultado de operaciones. | [feedback/tag.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/feedback/tag.md) |
-| `<iswc-skeleton>` | Estado, progreso, confirmación, carga o resultado de operaciones. | [feedback/skeleton.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/feedback/skeleton.md) |
-| `<iswc-progress-bar>` | Estado, progreso, confirmación, carga o resultado de operaciones. | [feedback/progress-bar.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/feedback/progress-bar.md) |
-| `<iswc-progress-ring>` | Estado, progreso, confirmación, carga o resultado de operaciones. | [feedback/progress-ring.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/feedback/progress-ring.md) |
-| `<iswc-theme-toggle>` | Estado, progreso, confirmación, carga o resultado de operaciones. | [feedback/theme-toggle.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/feedback/theme-toggle.md) |
-| `<iswc-prefs-clear>` | Auditoría UX/UI, demos, o un control de “restablecer paneles” en herramientas internas. | [feedback/prefs-clear.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/feedback/prefs-clear.md) |
-| `<iswc-toast>` | Estado, progreso, confirmación, carga o resultado de operaciones. | [feedback/toast.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/feedback/toast.md) |
-| `<iswc-toast-item>` | Estado, progreso, confirmación, carga o resultado de operaciones. | [feedback/toast-item.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/feedback/toast-item.md) |
-| `<iswc-tooltip>` | Estado, progreso, confirmación, carga o resultado de operaciones. | [feedback/tooltip.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/feedback/tooltip.md) |
-| `<iswc-cdn-snippet>` | Panel de consumo por CDN con una sola estrategia: loader.min.mjs. | [feedback/cdn-snippet.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/feedback/cdn-snippet.md) |
-| `<iswc-popconfirm>` | Estado, progreso, confirmación, carga o resultado de operaciones. | [feedback/popconfirm.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/feedback/popconfirm.md) |
-| `<iswc-confirm-modal>` | Cuando la acción es destructiva o irreversible y conviene detener al usuario: | [feedback/confirm-modal.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/feedback/confirm-modal.md) |
-| `<iswc-stream-bubble>` | Burbuja de una respuesta que llega por partes: estado, pasos previos, escritura letra a letra y markdown ligero. | [feedback/stream-bubble.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/feedback/stream-bubble.md) |
-| `<iswc-status-pill>` | Pastilla de una línea para un paso de un proceso: spinner o ícono, la frase y el rótulo del estado. | [feedback/status-pill.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/feedback/status-pill.md) |
-| `<iswc-loading>` | Indicador de carga en línea: spinner y texto opcional. | [feedback/loading.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/feedback/loading.md) |
-| `<iswc-empty-state>` | Lo que se ve cuando una lista o un panel no tiene datos, está cargando o falló: ícono, título, texto y una acción opcional. | [feedback/empty-state.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/feedback/empty-state.md) |
-| `<iswc-palette-selector>` | Dejar que el usuario elija la paleta (y Panda) de la app o de un contenedor. | [feedback/palette-selector.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/feedback/palette-selector.md) |
+| `<iswc-spinner>` | Estado, progreso, confirmación, carga o resultado de operaciones. | [feedback/spinner.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/spinner.md) |
+| `<iswc-badge>` | Estado, progreso, confirmación, carga o resultado de operaciones. | [feedback/badge.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/badge.md) |
+| `<iswc-tag>` | Estado, progreso, confirmación, carga o resultado de operaciones. | [feedback/tag.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/tag.md) |
+| `<iswc-skeleton>` | Estado, progreso, confirmación, carga o resultado de operaciones. | [feedback/skeleton.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/skeleton.md) |
+| `<iswc-progress-bar>` | Estado, progreso, confirmación, carga o resultado de operaciones. | [feedback/progress-bar.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/progress-bar.md) |
+| `<iswc-progress-ring>` | Estado, progreso, confirmación, carga o resultado de operaciones. | [feedback/progress-ring.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/progress-ring.md) |
+| `<iswc-theme-toggle>` | Estado, progreso, confirmación, carga o resultado de operaciones. | [feedback/theme-toggle.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/theme-toggle.md) |
+| `<iswc-prefs-clear>` | Auditoría UX/UI, demos, o un control de “restablecer paneles” en herramientas internas. | [feedback/prefs-clear.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/prefs-clear.md) |
+| `<iswc-toast>` | Estado, progreso, confirmación, carga o resultado de operaciones. | [feedback/toast.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/toast.md) |
+| `<iswc-toast-item>` | Estado, progreso, confirmación, carga o resultado de operaciones. | [feedback/toast-item.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/toast-item.md) |
+| `<iswc-tooltip>` | Estado, progreso, confirmación, carga o resultado de operaciones. | [feedback/tooltip.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/tooltip.md) |
+| `<iswc-cdn-snippet>` | Panel de consumo por CDN con una sola estrategia: loader.min.mjs. | [feedback/cdn-snippet.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/cdn-snippet.md) |
+| `<iswc-popconfirm>` | Estado, progreso, confirmación, carga o resultado de operaciones. | [feedback/popconfirm.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/popconfirm.md) |
+| `<iswc-confirm-modal>` | Cuando la acción es destructiva o irreversible y conviene detener al usuario: | [feedback/confirm-modal.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/confirm-modal.md) |
+| `<iswc-stream-bubble>` | Burbuja de una respuesta que llega por partes: estado, pasos previos, escritura letra a letra y markdown ligero. | [feedback/stream-bubble.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/stream-bubble.md) |
+| `<iswc-status-pill>` | Pastilla de una línea para un paso de un proceso: spinner o ícono, la frase y el rótulo del estado. | [feedback/status-pill.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/status-pill.md) |
+| `<iswc-loading>` | Indicador de carga en línea: spinner y texto opcional. | [feedback/loading.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/loading.md) |
+| `<iswc-empty-state>` | Lo que se ve cuando una lista o un panel no tiene datos, está cargando o falló: ícono, título, texto y una acción opcional. | [feedback/empty-state.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/empty-state.md) |
+| `<iswc-palette-selector>` | Dejar que el usuario elija la paleta (y Panda) de la app o de un contenedor. | [feedback/palette-selector.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/palette-selector.md) |
 
 ### helpers
 
@@ -515,123 +515,123 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 
 | Tag | Resumen | Guía |
 | --- | --- | --- |
-| `<iswc-breadcrumb>` | Orientación, movimiento entre vistas y navegación jerárquica o secuencial. | [navigation/breadcrumb.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/navigation/breadcrumb.md) |
-| `<iswc-pager>` | Paso a la página anterior y a la siguiente, cada lado con un rótulo pequeño («← Anterior», «Siguiente →») y el título de la otra página. | [navigation/pager.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/navigation/pager.md) |
-| `<iswc-doc-index>` | Índice documental con búsqueda: lista páginas agrupadas (grupo → subgrupo → ítem) y, al escribir, busca en títulos, palabras clave y todo el texto, con los resultados por relevancia y el fragmento resaltado. | [navigation/doc-index.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/navigation/doc-index.md) |
-| `<iswc-breadcrumb-item>` | Orientación, movimiento entre vistas y navegación jerárquica o secuencial. | [navigation/breadcrumb-item.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/navigation/breadcrumb-item.md) |
-| `<iswc-app-nav>` | Pestañas de la barra de una app: una fila primaria y filas secundarias que dependen de ella (p. | [navigation/app-nav.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/navigation/app-nav.md) |
-| `<iswc-tab-group>` | Orientación, movimiento entre vistas y navegación jerárquica o secuencial. | [navigation/tab-group.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/navigation/tab-group.md) |
-| `<iswc-tab>` | Orientación, movimiento entre vistas y navegación jerárquica o secuencial. | [navigation/tab.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/navigation/tab.md) |
-| `<iswc-tab-panel>` | Orientación, movimiento entre vistas y navegación jerárquica o secuencial. | [navigation/tab-panel.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/navigation/tab-panel.md) |
-| `<iswc-scroller>` | Orientación, movimiento entre vistas y navegación jerárquica o secuencial. | [navigation/scroller.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/navigation/scroller.md) |
-| `<iswc-carousel>` | Orientación, movimiento entre vistas y navegación jerárquica o secuencial. | [navigation/carousel.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/navigation/carousel.md) |
-| `<iswc-carousel-item>` | Lámina de <iswc-carousel>. | [navigation/carousel-item.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/navigation/carousel-item.md) |
-| `<iswc-tree>` | Orientación, movimiento entre vistas y navegación jerárquica o secuencial. | [navigation/tree.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/navigation/tree.md) |
-| `<iswc-tree-item>` | Nodo de <iswc-tree>. | [navigation/tree-item.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/navigation/tree-item.md) |
-| `<iswc-stepper>` | Orientación, movimiento entre vistas y navegación jerárquica o secuencial. | [navigation/stepper.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/navigation/stepper.md) |
-| `<iswc-stepper-step>` | Paso de <iswc-stepper>. | [navigation/stepper-step.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/navigation/stepper-step.md) |
-| `<iswc-pagination>` | Paginación numérica: pista de números desplazable (flechas, Shift+rueda, arrastre táctil) y selector de tamaño opcional. | [navigation/pagination.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/navigation/pagination.md) |
-| `<iswc-mega-menu>` | Cabeceras con muchas secciones que no caben en un dropdown de una columna. | [navigation/mega-menu.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/navigation/mega-menu.md) |
+| `<iswc-breadcrumb>` | Orientación, movimiento entre vistas y navegación jerárquica o secuencial. | [navigation/breadcrumb.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/breadcrumb.md) |
+| `<iswc-pager>` | Paso a la página anterior y a la siguiente, cada lado con un rótulo pequeño («← Anterior», «Siguiente →») y el título de la otra página. | [navigation/pager.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/pager.md) |
+| `<iswc-doc-index>` | Índice documental con búsqueda: lista páginas agrupadas (grupo → subgrupo → ítem) y, al escribir, busca en títulos, palabras clave y todo el texto, con los resultados por relevancia y el fragmento resaltado. | [navigation/doc-index.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/doc-index.md) |
+| `<iswc-breadcrumb-item>` | Orientación, movimiento entre vistas y navegación jerárquica o secuencial. | [navigation/breadcrumb-item.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/breadcrumb-item.md) |
+| `<iswc-app-nav>` | Pestañas de la barra de una app: una fila primaria y filas secundarias que dependen de ella (p. | [navigation/app-nav.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/app-nav.md) |
+| `<iswc-tab-group>` | Orientación, movimiento entre vistas y navegación jerárquica o secuencial. | [navigation/tab-group.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/tab-group.md) |
+| `<iswc-tab>` | Orientación, movimiento entre vistas y navegación jerárquica o secuencial. | [navigation/tab.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/tab.md) |
+| `<iswc-tab-panel>` | Orientación, movimiento entre vistas y navegación jerárquica o secuencial. | [navigation/tab-panel.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/tab-panel.md) |
+| `<iswc-scroller>` | Orientación, movimiento entre vistas y navegación jerárquica o secuencial. | [navigation/scroller.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/scroller.md) |
+| `<iswc-carousel>` | Orientación, movimiento entre vistas y navegación jerárquica o secuencial. | [navigation/carousel.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/carousel.md) |
+| `<iswc-carousel-item>` | Lámina de <iswc-carousel>. | [navigation/carousel-item.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/carousel-item.md) |
+| `<iswc-tree>` | Orientación, movimiento entre vistas y navegación jerárquica o secuencial. | [navigation/tree.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/tree.md) |
+| `<iswc-tree-item>` | Nodo de <iswc-tree>. | [navigation/tree-item.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/tree-item.md) |
+| `<iswc-stepper>` | Orientación, movimiento entre vistas y navegación jerárquica o secuencial. | [navigation/stepper.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/stepper.md) |
+| `<iswc-stepper-step>` | Paso de <iswc-stepper>. | [navigation/stepper-step.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/stepper-step.md) |
+| `<iswc-pagination>` | Paginación numérica: pista de números desplazable (flechas, Shift+rueda, arrastre táctil) y selector de tamaño opcional. | [navigation/pagination.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/pagination.md) |
+| `<iswc-mega-menu>` | Cabeceras con muchas secciones que no caben en un dropdown de una columna. | [navigation/mega-menu.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/mega-menu.md) |
 
 ### forms
 
 | Tag | Resumen | Guía |
 | --- | --- | --- |
-| `<iswc-combobox>` | Captura, selección y validación de valores compatibles con formularios. | [forms/combobox.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/combobox.md) |
-| `<iswc-option>` | Captura, selección y validación de valores compatibles con formularios. | [forms/option.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/option.md) |
-| `<iswc-checkbox>` | Captura, selección y validación de valores compatibles con formularios. | [forms/checkbox.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/checkbox.md) |
-| `<iswc-switch>` | Captura, selección y validación de valores compatibles con formularios. | [forms/switch.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/switch.md) |
-| `<iswc-radio-group>` | Captura, selección y validación de valores compatibles con formularios. | [forms/radio-group.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/radio-group.md) |
-| `<iswc-radio>` | Captura, selección y validación de valores compatibles con formularios. | [forms/radio.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/radio.md) |
-| `<iswc-input>` | Captura, selección y validación de valores compatibles con formularios. | [forms/input.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/input.md) |
-| `<iswc-textarea>` | Captura, selección y validación de valores compatibles con formularios. | [forms/textarea.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/textarea.md) |
-| `<iswc-slider>` | Captura, selección y validación de valores compatibles con formularios. | [forms/slider.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/slider.md) |
-| `<iswc-rating>` | Captura, selección y validación de valores compatibles con formularios. | [forms/rating.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/rating.md) |
-| `<iswc-select>` | Captura, selección y validación de valores compatibles con formularios. | [forms/select.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/select.md) |
-| `<iswc-color-picker>` | Captura, selección y validación de valores compatibles con formularios. | [forms/color-picker.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/color-picker.md) |
-| `<iswc-file-input>` | Captura, selección y validación de valores compatibles con formularios. | [forms/file-input.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/file-input.md) |
-| `<iswc-date-picker>` | Captura, selección y validación de valores compatibles con formularios. | [forms/date-picker.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/date-picker.md) |
-| `<iswc-month-calendar>` | Captura, selección y validación de valores compatibles con formularios. | [forms/month-calendar.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/month-calendar.md) |
-| `<iswc-year-calendar>` | Captura, selección y validación de valores compatibles con formularios. | [forms/year-calendar.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/year-calendar.md) |
-| `<iswc-date-range-picker>` | Captura, selección y validación de valores compatibles con formularios. | [forms/date-range-picker.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/date-range-picker.md) |
-| `<iswc-time-clock>` | Captura, selección y validación de valores compatibles con formularios. | [forms/time-clock.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/time-clock.md) |
+| `<iswc-combobox>` | Captura, selección y validación de valores compatibles con formularios. | [forms/combobox.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/combobox.md) |
+| `<iswc-option>` | Captura, selección y validación de valores compatibles con formularios. | [forms/option.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/option.md) |
+| `<iswc-checkbox>` | Captura, selección y validación de valores compatibles con formularios. | [forms/checkbox.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/checkbox.md) |
+| `<iswc-switch>` | Captura, selección y validación de valores compatibles con formularios. | [forms/switch.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/switch.md) |
+| `<iswc-radio-group>` | Captura, selección y validación de valores compatibles con formularios. | [forms/radio-group.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/radio-group.md) |
+| `<iswc-radio>` | Captura, selección y validación de valores compatibles con formularios. | [forms/radio.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/radio.md) |
+| `<iswc-input>` | Captura, selección y validación de valores compatibles con formularios. | [forms/input.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/input.md) |
+| `<iswc-textarea>` | Captura, selección y validación de valores compatibles con formularios. | [forms/textarea.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/textarea.md) |
+| `<iswc-slider>` | Captura, selección y validación de valores compatibles con formularios. | [forms/slider.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/slider.md) |
+| `<iswc-rating>` | Captura, selección y validación de valores compatibles con formularios. | [forms/rating.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/rating.md) |
+| `<iswc-select>` | Captura, selección y validación de valores compatibles con formularios. | [forms/select.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/select.md) |
+| `<iswc-color-picker>` | Captura, selección y validación de valores compatibles con formularios. | [forms/color-picker.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/color-picker.md) |
+| `<iswc-file-input>` | Captura, selección y validación de valores compatibles con formularios. | [forms/file-input.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/file-input.md) |
+| `<iswc-date-picker>` | Captura, selección y validación de valores compatibles con formularios. | [forms/date-picker.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/date-picker.md) |
+| `<iswc-month-calendar>` | Captura, selección y validación de valores compatibles con formularios. | [forms/month-calendar.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/month-calendar.md) |
+| `<iswc-year-calendar>` | Captura, selección y validación de valores compatibles con formularios. | [forms/year-calendar.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/year-calendar.md) |
+| `<iswc-date-range-picker>` | Captura, selección y validación de valores compatibles con formularios. | [forms/date-range-picker.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/date-range-picker.md) |
+| `<iswc-time-clock>` | Captura, selección y validación de valores compatibles con formularios. | [forms/time-clock.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/time-clock.md) |
 | `<iswc-time-range-dial>` | Franja horaria (inicio → fin) sobre un reloj circular de 24 h, con la duración en el centro. | [forms/time-range-dial.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/time-range-dial.md) |
-| `<iswc-digital-clock>` | Captura, selección y validación de valores compatibles con formularios. | [forms/digital-clock.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/digital-clock.md) |
-| `<iswc-date-field>` | Captura, selección y validación de valores compatibles con formularios. | [forms/date-field.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/date-field.md) |
-| `<iswc-time-field>` | Captura, selección y validación de valores compatibles con formularios. | [forms/time-field.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/time-field.md) |
-| `<iswc-date-time-field>` | Captura, selección y validación de valores compatibles con formularios. | [forms/date-time-field.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/date-time-field.md) |
-| `<iswc-date-input>` | Captura, selección y validación de valores compatibles con formularios. | [forms/date-input.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/date-input.md) |
-| `<iswc-time-input>` | Captura, selección y validación de valores compatibles con formularios. | [forms/time-input.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/time-input.md) |
-| `<iswc-date-time-input>` | Captura, selección y validación de valores compatibles con formularios. | [forms/date-time-input.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/date-time-input.md) |
-| `<iswc-date-range-input>` | Captura, selección y validación de valores compatibles con formularios. | [forms/date-range-input.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/date-range-input.md) |
-| `<iswc-pin-input>` | Captura, selección y validación de valores compatibles con formularios. | [forms/pin-input.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/pin-input.md) |
-| `<iswc-tenant-selector>` | Selector del cliente activo (empresa, organización, espacio) para apps con varios clientes. | [forms/tenant-selector.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/tenant-selector.md) |
-| `<iswc-masked-input>` | Entrada de texto con formato fijo y verificable carácter a carácter. | [forms/masked-input.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/masked-input.md) |
-| `<iswc-inline-edit>` | Editar un campo suelto dentro de una vista de lectura (título de documento, | [forms/inline-edit.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/inline-edit.md) |
-| `<iswc-mention>` | Comentarios, notas y descripciones donde el usuario menciona personas o | [forms/mention.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/mention.md) |
-| `<iswc-duration-picker>` | Capturar una duración (tiempo trabajado, tiempo estimado, temporizador), no | [forms/duration-picker.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/duration-picker.md) |
-| `<iswc-dropzone>` | Para adjuntar varios archivos con retroalimentación visual: soportes de una | [forms/dropzone.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/dropzone.md) |
-| `<iswc-full-calendar>` | Mostrar y navegar una agenda: reservas, vencimientos, programación de tareas. | [forms/full-calendar.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/full-calendar.md) |
-| `<iswc-signature>` | Capturar una firma o un trazo libre para adjuntarlo a un documento | [forms/signature.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/signature.md) |
-| `<iswc-rte>` | Capturar contenido con formato (notas, descripciones, plantillas de correo) | [forms/rte.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/rte.md) |
-| `<iswc-doc-editor>` | Cuando el usuario necesita redactar contenido estructurado y libre — | [forms/doc-editor.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/doc-editor.md) |
+| `<iswc-digital-clock>` | Captura, selección y validación de valores compatibles con formularios. | [forms/digital-clock.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/digital-clock.md) |
+| `<iswc-date-field>` | Captura, selección y validación de valores compatibles con formularios. | [forms/date-field.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/date-field.md) |
+| `<iswc-time-field>` | Captura, selección y validación de valores compatibles con formularios. | [forms/time-field.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/time-field.md) |
+| `<iswc-date-time-field>` | Captura, selección y validación de valores compatibles con formularios. | [forms/date-time-field.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/date-time-field.md) |
+| `<iswc-date-input>` | Captura, selección y validación de valores compatibles con formularios. | [forms/date-input.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/date-input.md) |
+| `<iswc-time-input>` | Captura, selección y validación de valores compatibles con formularios. | [forms/time-input.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/time-input.md) |
+| `<iswc-date-time-input>` | Captura, selección y validación de valores compatibles con formularios. | [forms/date-time-input.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/date-time-input.md) |
+| `<iswc-date-range-input>` | Captura, selección y validación de valores compatibles con formularios. | [forms/date-range-input.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/date-range-input.md) |
+| `<iswc-pin-input>` | Captura, selección y validación de valores compatibles con formularios. | [forms/pin-input.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/pin-input.md) |
+| `<iswc-tenant-selector>` | Selector del cliente activo (empresa, organización, espacio) para apps con varios clientes. | [forms/tenant-selector.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/tenant-selector.md) |
+| `<iswc-masked-input>` | Entrada de texto con formato fijo y verificable carácter a carácter. | [forms/masked-input.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/masked-input.md) |
+| `<iswc-inline-edit>` | Editar un campo suelto dentro de una vista de lectura (título de documento, | [forms/inline-edit.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/inline-edit.md) |
+| `<iswc-mention>` | Comentarios, notas y descripciones donde el usuario menciona personas o | [forms/mention.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/mention.md) |
+| `<iswc-duration-picker>` | Capturar una duración (tiempo trabajado, tiempo estimado, temporizador), no | [forms/duration-picker.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/duration-picker.md) |
+| `<iswc-dropzone>` | Para adjuntar varios archivos con retroalimentación visual: soportes de una | [forms/dropzone.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/dropzone.md) |
+| `<iswc-full-calendar>` | Mostrar y navegar una agenda: reservas, vencimientos, programación de tareas. | [forms/full-calendar.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/full-calendar.md) |
+| `<iswc-signature>` | Capturar una firma o un trazo libre para adjuntarlo a un documento | [forms/signature.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/signature.md) |
+| `<iswc-rte>` | Capturar contenido con formato (notas, descripciones, plantillas de correo) | [forms/rte.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/rte.md) |
+| `<iswc-doc-editor>` | Cuando el usuario necesita redactar contenido estructurado y libre — | [forms/doc-editor.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/doc-editor.md) |
 
 ### code
 
 | Tag | Resumen | Guía |
 | --- | --- | --- |
-| `<iswc-code>` | - Editar o revisar snippets HTML/CSS/JS/TS/JSX/Python en la UI. | [code/code.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/code/code.md) |
+| `<iswc-code>` | - Editar o revisar snippets HTML/CSS/JS/TS/JSX/Python en la UI. | [code/code.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/code/code.md) |
 
 ### data
 
 | Tag | Resumen | Guía |
 | --- | --- | --- |
-| `<iswc-data-grid>` | data/data-grid.md | [data/data-grid.md](https://github.com/Jeff-Aporta/iswc-datos/blob/main/src/js/components/iswdt/data/data-grid.md) |
-| `<iswc-stat>` | Presentación, comparación, movimiento u organización de datos estructurados. | [data/stat.md](https://github.com/Jeff-Aporta/iswc-datos/blob/main/src/js/components/iswdt/data/stat.md) |
-| `<iswc-trace-log>` | Log de un proceso: cabecera plegable con el resumen y, desplegada, cada paso con su tiempo, nivel, etapa, mensaje, duración y datos. | [data/trace-log.md](https://github.com/Jeff-Aporta/iswc-datos/blob/main/src/js/components/iswdt/data/trace-log.md) |
-| `<iswc-stat-group>` | Fila de indicadores: iswc-stat en una rejilla que se acomoda al ancho. | [data/stat-group.md](https://github.com/Jeff-Aporta/iswc-datos/blob/main/src/js/components/iswdt/data/stat-group.md) |
-| `<iswc-meta-list>` | Lista de metadatos clave → valor, agrupada por secciones con título (ubicación, autor, estado, etiquetas, ruta…). | [data/meta-list.md](https://github.com/Jeff-Aporta/iswc-datos/blob/main/src/js/components/iswdt/data/meta-list.md) |
-| `<iswc-transfer>` | Presentación, comparación, movimiento u organización de datos estructurados. | [data/transfer.md](https://github.com/Jeff-Aporta/iswc-datos/blob/main/src/js/components/iswdt/data/transfer.md) |
-| `<iswc-transfer-item>` | Ítem de <iswc-transfer>. | [data/transfer-item.md](https://github.com/Jeff-Aporta/iswc-datos/blob/main/src/js/components/iswdt/data/transfer-item.md) |
+| `<iswc-data-grid>` | data/data-grid.md | [data/data-grid.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/data-grid.md) |
+| `<iswc-stat>` | Presentación, comparación, movimiento u organización de datos estructurados. | [data/stat.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/stat.md) |
+| `<iswc-trace-log>` | Log de un proceso: cabecera plegable con el resumen y, desplegada, cada paso con su tiempo, nivel, etapa, mensaje, duración y datos. | [data/trace-log.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/trace-log.md) |
+| `<iswc-stat-group>` | Fila de indicadores: iswc-stat en una rejilla que se acomoda al ancho. | [data/stat-group.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/stat-group.md) |
+| `<iswc-meta-list>` | Lista de metadatos clave → valor, agrupada por secciones con título (ubicación, autor, estado, etiquetas, ruta…). | [data/meta-list.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/meta-list.md) |
+| `<iswc-transfer>` | Presentación, comparación, movimiento u organización de datos estructurados. | [data/transfer.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/transfer.md) |
+| `<iswc-transfer-item>` | Ítem de <iswc-transfer>. | [data/transfer-item.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/transfer-item.md) |
 | `<iswdt-panel>` | Shell de la vista «panel»: indicadores, tabla y metadatos con los componentes de la LIB. | [panel/iswdt-panel.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/panel/iswdt-panel.md) |
-| `<iswc-kanban>` | Presentación, comparación, movimiento u organización de datos estructurados. | [data/kanban.md](https://github.com/Jeff-Aporta/iswc-datos/blob/main/src/js/components/iswdt/data/kanban.md) |
-| `<iswc-kanban-column>` | Columna de <iswc-kanban>. | [data/kanban-column.md](https://github.com/Jeff-Aporta/iswc-datos/blob/main/src/js/components/iswdt/data/kanban-column.md) |
-| `<iswc-kanban-card>` | Tarjeta de <iswc-kanban>. | [data/kanban-card.md](https://github.com/Jeff-Aporta/iswc-datos/blob/main/src/js/components/iswdt/data/kanban-card.md) |
-| `<iswc-pivot-table>` | - Cruzar dos dimensiones de un mismo conjunto de datos (ventas por vendedor × | [data/pivot-table.md](https://github.com/Jeff-Aporta/iswc-datos/blob/main/src/js/components/iswdt/data/pivot-table.md) |
-| `<iswc-spreadsheet>` | - El usuario necesita calcular y dar formato como en Excel: presupuestos, cuadres, simuladores. | [data/spreadsheet.md](https://github.com/Jeff-Aporta/iswc-datos/blob/main/src/js/components/iswdt/data/spreadsheet.md) |
-| `<iswc-ag-grid>` | Grillas densas con reorder/resize/pin/hide, filtros por columna, sidebar de columnas y estado | [data/ag-grid.md](https://github.com/Jeff-Aporta/iswc-datos/blob/main/src/js/components/iswdt/data/ag-grid.md) |
+| `<iswc-kanban>` | Presentación, comparación, movimiento u organización de datos estructurados. | [data/kanban.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/kanban.md) |
+| `<iswc-kanban-column>` | Columna de <iswc-kanban>. | [data/kanban-column.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/kanban-column.md) |
+| `<iswc-kanban-card>` | Tarjeta de <iswc-kanban>. | [data/kanban-card.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/kanban-card.md) |
+| `<iswc-pivot-table>` | - Cruzar dos dimensiones de un mismo conjunto de datos (ventas por vendedor × | [data/pivot-table.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/pivot-table.md) |
+| `<iswc-spreadsheet>` | - El usuario necesita calcular y dar formato como en Excel: presupuestos, cuadres, simuladores. | [data/spreadsheet.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/spreadsheet.md) |
+| `<iswc-ag-grid>` | Grillas densas con reorder/resize/pin/hide, filtros por columna, sidebar de columnas y estado | [data/ag-grid.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/ag-grid.md) |
 
 ### data-viz
 
 | Tag | Resumen | Guía |
 | --- | --- | --- |
-| `<iswc-chart>` | Ver la guía del módulo antes de crear otro control. | [charts/chart.md](https://github.com/Jeff-Aporta/iswc-diagrams/blob/main/src/js/components/iswd/charts/chart.md) |
-| `<iswc-bar-chart>` | Ver la guía del módulo antes de crear otro control. | [charts/bar-chart.md](https://github.com/Jeff-Aporta/iswc-diagrams/blob/main/src/js/components/iswd/charts/bar-chart.md) |
-| `<iswc-line-chart>` | Ver la guía del módulo antes de crear otro control. | [charts/line-chart.md](https://github.com/Jeff-Aporta/iswc-diagrams/blob/main/src/js/components/iswd/charts/line-chart.md) |
-| `<iswc-pie-chart>` | Ver la guía del módulo antes de crear otro control. | [charts/pie-chart.md](https://github.com/Jeff-Aporta/iswc-diagrams/blob/main/src/js/components/iswd/charts/pie-chart.md) |
-| `<iswc-doughnut-chart>` | Ver la guía del módulo antes de crear otro control. | [charts/doughnut-chart.md](https://github.com/Jeff-Aporta/iswc-diagrams/blob/main/src/js/components/iswd/charts/doughnut-chart.md) |
-| `<iswc-radar-chart>` | Ver la guía del módulo antes de crear otro control. | [charts/radar-chart.md](https://github.com/Jeff-Aporta/iswc-diagrams/blob/main/src/js/components/iswd/charts/radar-chart.md) |
-| `<iswc-polar-area-chart>` | Ver la guía del módulo antes de crear otro control. | [charts/polar-area-chart.md](https://github.com/Jeff-Aporta/iswc-diagrams/blob/main/src/js/components/iswd/charts/polar-area-chart.md) |
-| `<iswc-scatter-chart>` | Ver la guía del módulo antes de crear otro control. | [charts/scatter-chart.md](https://github.com/Jeff-Aporta/iswc-diagrams/blob/main/src/js/components/iswd/charts/scatter-chart.md) |
-| `<iswc-bubble-chart>` | Ver la guía del módulo antes de crear otro control. | [charts/bubble-chart.md](https://github.com/Jeff-Aporta/iswc-diagrams/blob/main/src/js/components/iswd/charts/bubble-chart.md) |
-| `<iswc-sparkline>` | Ver la guía del módulo antes de crear otro control. | [charts/sparkline.md](https://github.com/Jeff-Aporta/iswc-diagrams/blob/main/src/js/components/iswd/charts/sparkline.md) |
-| `<iswc-waterfall-chart>` | Ver la guía del módulo antes de crear otro control. | [charts/waterfall-chart.md](https://github.com/Jeff-Aporta/iswc-diagrams/blob/main/src/js/components/iswd/charts/waterfall-chart.md) |
-| `<iswc-funnel-chart>` | Ver la guía del módulo antes de crear otro control. | [charts/funnel-chart.md](https://github.com/Jeff-Aporta/iswc-diagrams/blob/main/src/js/components/iswd/charts/funnel-chart.md) |
-| `<iswc-treemap>` | Ver la guía del módulo antes de crear otro control. | [charts/treemap.md](https://github.com/Jeff-Aporta/iswc-diagrams/blob/main/src/js/components/iswd/charts/treemap.md) |
-| `<iswc-gauge>` | Presentación, comparación, movimiento u organización de datos estructurados. | [data/gauge.md](https://github.com/Jeff-Aporta/iswc-datos/blob/main/src/js/components/iswdt/data/gauge.md) |
-| `<iswc-heatmap>` | Ver la guía del módulo antes de crear otro control. | [data-viz/heatmap.md](https://github.com/Jeff-Aporta/iswc-diagrams/blob/main/src/js/components/iswd/data-viz/heatmap.md) |
-| `<iswc-maps>` | Ver la guía del módulo antes de crear otro control. | [data-viz/maps.md](https://github.com/Jeff-Aporta/iswc-diagrams/blob/main/src/js/components/iswd/data-viz/maps.md) |
-| `<iswc-map-marker>` | Marcador de <iswc-maps>. | [data-viz/map-marker.md](https://github.com/Jeff-Aporta/iswc-diagrams/blob/main/src/js/components/iswd/data-viz/map-marker.md) |
+| `<iswc-chart>` | Ver la guía del módulo antes de crear otro control. | [charts/chart.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswd/charts/chart.md) |
+| `<iswc-bar-chart>` | Ver la guía del módulo antes de crear otro control. | [charts/bar-chart.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswd/charts/bar-chart.md) |
+| `<iswc-line-chart>` | Ver la guía del módulo antes de crear otro control. | [charts/line-chart.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswd/charts/line-chart.md) |
+| `<iswc-pie-chart>` | Ver la guía del módulo antes de crear otro control. | [charts/pie-chart.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswd/charts/pie-chart.md) |
+| `<iswc-doughnut-chart>` | Ver la guía del módulo antes de crear otro control. | [charts/doughnut-chart.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswd/charts/doughnut-chart.md) |
+| `<iswc-radar-chart>` | Ver la guía del módulo antes de crear otro control. | [charts/radar-chart.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswd/charts/radar-chart.md) |
+| `<iswc-polar-area-chart>` | Ver la guía del módulo antes de crear otro control. | [charts/polar-area-chart.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswd/charts/polar-area-chart.md) |
+| `<iswc-scatter-chart>` | Ver la guía del módulo antes de crear otro control. | [charts/scatter-chart.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswd/charts/scatter-chart.md) |
+| `<iswc-bubble-chart>` | Ver la guía del módulo antes de crear otro control. | [charts/bubble-chart.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswd/charts/bubble-chart.md) |
+| `<iswc-sparkline>` | Ver la guía del módulo antes de crear otro control. | [charts/sparkline.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswd/charts/sparkline.md) |
+| `<iswc-waterfall-chart>` | Ver la guía del módulo antes de crear otro control. | [charts/waterfall-chart.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswd/charts/waterfall-chart.md) |
+| `<iswc-funnel-chart>` | Ver la guía del módulo antes de crear otro control. | [charts/funnel-chart.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswd/charts/funnel-chart.md) |
+| `<iswc-treemap>` | Ver la guía del módulo antes de crear otro control. | [charts/treemap.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswd/charts/treemap.md) |
+| `<iswc-gauge>` | Presentación, comparación, movimiento u organización de datos estructurados. | [data/gauge.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/gauge.md) |
+| `<iswc-heatmap>` | Ver la guía del módulo antes de crear otro control. | [data-viz/heatmap.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswd/data-viz/heatmap.md) |
+| `<iswc-maps>` | Ver la guía del módulo antes de crear otro control. | [data-viz/maps.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswd/data-viz/maps.md) |
+| `<iswc-map-marker>` | Marcador de <iswc-maps>. | [data-viz/map-marker.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswd/data-viz/map-marker.md) |
 
 ### overlays
 
 | Tag | Resumen | Guía |
 | --- | --- | --- |
-| `<iswc-json-dialog>` | Ver o editar un documento como JSON en un diálogo. | [overlays/json-dialog.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/overlays/json-dialog.md) |
-| `<iswc-semantic-search>` | Búsqueda global: un botón que abre iswc-command-palette (Ctrl+K) con los comandos de la app. | [overlays/semantic-search.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/overlays/semantic-search.md) |
-| `<iswc-command-palette>` | Paleta de comandos, visor de documentos y ventanas flotantes. | [overlays/command-palette.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/overlays/command-palette.md) |
-| `<iswc-pdf-viewer>` | Paleta de comandos, visor de documentos y ventanas flotantes. | [overlays/pdf-viewer.md](https://github.com/Jeff-Aporta/iswc-medios/blob/main/src/js/components/iswm/overlays/pdf-viewer.md) |
-| `<iswc-window>` | Paleta de comandos, visor de documentos y ventanas flotantes. | [overlays/window.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/overlays/window.md) |
+| `<iswc-json-dialog>` | Ver o editar un documento como JSON en un diálogo. | [overlays/json-dialog.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/overlays/json-dialog.md) |
+| `<iswc-semantic-search>` | Búsqueda global: un botón que abre iswc-command-palette (Ctrl+K) con los comandos de la app. | [overlays/semantic-search.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/overlays/semantic-search.md) |
+| `<iswc-command-palette>` | Paleta de comandos, visor de documentos y ventanas flotantes. | [overlays/command-palette.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/overlays/command-palette.md) |
+| `<iswc-pdf-viewer>` | Paleta de comandos, visor de documentos y ventanas flotantes. | [overlays/pdf-viewer.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/overlays/pdf-viewer.md) |
+| `<iswc-window>` | Paleta de comandos, visor de documentos y ventanas flotantes. | [overlays/window.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/overlays/window.md) |
 
 ### diagrams
 
@@ -661,22 +661,22 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 
 | Tag | Resumen | Guía |
 | --- | --- | --- |
-| `<iswc-txt-view>` | Muestra un archivo de texto plano en monoespaciada, con saltos respetados y estado vacío o de error. | [files/txt-view.md](https://github.com/Jeff-Aporta/iswc-medios/blob/main/src/js/components/iswm/files/txt-view.md) |
-| `<iswc-txt-edit>` | Editor de texto plano con la misma carga que iswc-txt-view; publica cada cambio. | [files/txt-edit.md](https://github.com/Jeff-Aporta/iswc-medios/blob/main/src/js/components/iswm/files/txt-edit.md) |
-| `<iswc-csv-view>` | Muestra un CSV como tabla de solo lectura; la primera fila es el encabezado. | [files/csv-view.md](https://github.com/Jeff-Aporta/iswc-medios/blob/main/src/js/components/iswm/files/csv-view.md) |
-| `<iswc-csv-edit>` | Edita un CSV en una tabla: celdas editables, agregar o quitar la última fila o columna y exportar. | [files/csv-edit.md](https://github.com/Jeff-Aporta/iswc-medios/blob/main/src/js/components/iswm/files/csv-edit.md) |
-| `<iswc-docx-view>` | Previsualiza un documento Word (.docx) convertido a HTML con mammoth, cargado desde CDN la primera vez. | [files/docx-view.md](https://github.com/Jeff-Aporta/iswc-medios/blob/main/src/js/components/iswm/files/docx-view.md) |
-| `<iswc-pptx-view>` | Previsualiza una presentación (.pptx) como lista de diapositivas con su texto. | [files/pptx-view.md](https://github.com/Jeff-Aporta/iswc-medios/blob/main/src/js/components/iswm/files/pptx-view.md) |
-| `<iswc-file-view>` | Elige y monta el visor adecuado según type, name o la extensión de src. | [files/file-view.md](https://github.com/Jeff-Aporta/iswc-medios/blob/main/src/js/components/iswm/files/file-view.md) |
-| `<iswc-file-edit>` | Elige y monta el editor adecuado según type, name o la extensión de src. | [files/file-edit.md](https://github.com/Jeff-Aporta/iswc-medios/blob/main/src/js/components/iswm/files/file-edit.md) |
+| `<iswc-txt-view>` | Muestra un archivo de texto plano en monoespaciada, con saltos respetados y estado vacío o de error. | [files/txt-view.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/files/txt-view.md) |
+| `<iswc-txt-edit>` | Editor de texto plano con la misma carga que iswc-txt-view; publica cada cambio. | [files/txt-edit.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/files/txt-edit.md) |
+| `<iswc-csv-view>` | Muestra un CSV como tabla de solo lectura; la primera fila es el encabezado. | [files/csv-view.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/files/csv-view.md) |
+| `<iswc-csv-edit>` | Edita un CSV en una tabla: celdas editables, agregar o quitar la última fila o columna y exportar. | [files/csv-edit.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/files/csv-edit.md) |
+| `<iswc-docx-view>` | Previsualiza un documento Word (.docx) convertido a HTML con mammoth, cargado desde CDN la primera vez. | [files/docx-view.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/files/docx-view.md) |
+| `<iswc-pptx-view>` | Previsualiza una presentación (.pptx) como lista de diapositivas con su texto. | [files/pptx-view.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/files/pptx-view.md) |
+| `<iswc-file-view>` | Elige y monta el visor adecuado según type, name o la extensión de src. | [files/file-view.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/files/file-view.md) |
+| `<iswc-file-edit>` | Elige y monta el editor adecuado según type, name o la extensión de src. | [files/file-edit.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/files/file-edit.md) |
 
 ### preview
 
 | Tag | Resumen | Guía |
 | --- | --- | --- |
-| `<iswc-preview-component>` | Shell de la galería. | [layout/preview-component.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/layout/preview-component.md) |
-| `<iswc-doc-demo>` | Shell homogéneo de documentación y demos: barra, navegación, vista previa y drawer. | [layout/doc-demo.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/layout/doc-demo.md) |
-| `<iswc-preview-controls>` | Panel de knobs del playground de la galería. | [layout/preview-controls.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/layout/preview-controls.md) |
+| `<iswc-preview-component>` | Shell de la galería. | [layout/preview-component.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/preview-component.md) |
+| `<iswc-doc-demo>` | Shell homogéneo de documentación y demos: barra, navegación, vista previa y drawer. | [layout/doc-demo.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/doc-demo.md) |
+| `<iswc-preview-controls>` | Panel de knobs del playground de la galería. | [layout/preview-controls.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/preview-controls.md) |
 | `<iswc-playground>` | Playground homogeneo (stage + knobs) para galeria y apps. | [preview/playground.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/preview/playground.md) |
 | `<iswc-slots-pg>` | Estándar W11: cualquier componente que tenga slots debe envolver su playground en <iswc-slots-pg tag="<iswc-x>"> con dos tabs: 1. | [preview/slots-pg.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/preview/slots-pg.md) |
 | `<iswc-examples-carousel>` | Carrusel de ejemplos predefinidos de un playground. | [preview/examples-carousel.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/preview/examples-carousel.md) |

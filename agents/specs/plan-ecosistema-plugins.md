@@ -53,8 +53,8 @@ tags` y cargue.
 | `iswc-ui-kit` (`iswu-`) | 147 | interfaz: acciones, formularios, layout, navegación, overlays, ISP. |
 | `iswc-data-kit` (`iswdt-`/`iswd-`) | 46 | datos (tablas, KPI, gráficas) y diagramas. |
 | `iswc-docs-kit` | 25 | visor de documentación (`docs-*`). **No está en el registro de plugins.** |
-| `iswc-ui`, `iswc-medios`, `iswc-datos`, `iswc-views` (clones viejos) | 122 + 23 + 11 + 0 | Ya absorbidos por `iswc-ui-kit`/`iswc-data-kit` (`CONSOLIDACION.md`, 10-dic-2026); el paso de archivarlos sigue pendiente. |
-| `iswc-diagrams` | 0 | Carpeta vacía: el código vive en `iswc-data-kit`. |
+| `iswc-ui`, `iswc-medios`, `iswc-datos`, `iswc-views` (clones viejos) | 122 + 23 + 11 + 0 | Ya absorbidos por `iswc-ui-kit`/`iswc-data-kit` (`CONSOLIDACION.md`, 10-dic-2026) y **apartados** el 11-dic-2026 (renombrados a `zz-vacio-*`, privados y archivados). |
+| `iswc-diagrams` | 0 | Apartado el 11-dic-2026 (`zz-vacio-iswc-diagrams`): el código vive en `iswc-data-kit`. |
 
 **Total: 397 entradas de componente · 241 tags distintos · 7 repos con código (+2 sin).**
 
@@ -91,11 +91,11 @@ modo/alias de esa, o se aparta (nunca se borra un repo: se aparta).
 
 | # | Grupo | Piezas | Qué queda | Destino | Acción |
 |---|---|---|---|---|---|
-| 1 | Repo duplicado | `iswc-ui` (122 tags) | `iswc-ui-kit` | `iswu-` | Apartar el clon viejo. |
-| 2 | Repo duplicado | `iswc-medios` (23) | `iswc-ui-kit` | `iswu-` | Apartar el clon viejo. |
-| 3 | Repo duplicado | `iswc-datos` (15) | `iswc-data-kit` | `iswdt-` | Apartar el clon viejo. |
-| 4 | Repo duplicado | `iswc-diagrams` (19 `iswd-*`) | `iswc-data-kit` | `iswdt-` | Apartar la carpeta vacía. |
-| 5 | Repo duplicado | `iswc-views` (0) | `iswc-ui-kit` | `iswu-` | Apartar el clon viejo. |
+| 1 | Repo duplicado | `iswc-ui` (122 tags) | `iswc-ui-kit` | `iswu-` | Apartado el 11-dic-2026 (`zz-vacio-iswc-ui`). |
+| 2 | Repo duplicado | `iswc-medios` (23) | `iswc-ui-kit` | `iswu-` | Apartado el 11-dic-2026 (`zz-vacio-iswc-medios`). |
+| 3 | Repo duplicado | `iswc-datos` (15) | `iswc-data-kit` | `iswdt-` | Apartado el 11-dic-2026 (`zz-vacio-iswc-datos`). |
+| 4 | Repo duplicado | `iswc-diagrams` (19 `iswd-*`) | `iswc-data-kit` | `iswdt-` | Apartado el 11-dic-2026 (`zz-vacio-iswc-diagrams`). |
+| 5 | Repo duplicado | `iswc-views` (0) | `iswc-ui-kit` | `iswu-` | Apartado el 11-dic-2026 (`zz-vacio-iswc-views`). |
 | 6 | Formateadores | `iswc-format`, `-date`, `-number`, `-bytes`, `iswc-relative-time` | `iswc-format` | núcleo | Los otros 4 pasan a alias con `type` fijo. |
 | 7 | Observadores | `iswc-observer`, `iswc-intersection/mutation/resize-observer` | `iswc-observer` | núcleo | Ya son alias: no son piezas. |
 | 8 | Botones y acciones | `iswc-button`, `-group`, `-copy`, `-share`, `-check-icon`, `iswc-fab`, `iswc-speed-dial`, `iswc-prefs-clear`, `iswc-confirm-delete` | `iswc-button` | `iswu-` | `fab` y `speed-dial` como variantes; las de una acción, como `iswc-button` con slot. |
@@ -287,7 +287,7 @@ encargo se migra al nodo equivocado).
 | `app-plugin-cocontable` | La contabilidad publica sus 7 vistas y `coco-tabla` desaparece. | `ecosistema-plugins-iswc` |
 | `app-plugin-data-kit` | El `iswc-data-kit` publica en su `plugin.json` las vistas que el kit ya registra. | `ecosistema-plugins-iswc` |
 | `app-plugin-panel-4399` | **Hecho (12-dic-2026)**: el panel del 4399 es el plugin `cola-agentes` (componente `cola-panel`, vista `view/panel/index.html`, layout con el armazón `iswc-app-shell` del kit y ruta `/cola`). El conversor del kit publicaba el manifiesto SIN vistas, layouts ni rutas (bug del `.length` de un `Record`): arreglado en el kit. | `ecosistema-plugins-iswc` |
-| `apartar-clones-iswc` | Apartar (no borrar) `iswc-ui`, `iswc-medios`, `iswc-datos`, `iswc-views`, `iswc-diagrams` y el clon del CRM. | `ecosistema-plugins-iswc` |
+| `apartar-clones-iswc` | Apartar (no borrar) `iswc-ui`, `iswc-medios`, `iswc-datos`, `iswc-views`, `iswc-diagrams` y el clon del CRM. **Hecho el 11-dic-2026**. | `ecosistema-plugins-iswc` |
 
 **30 encargos encolados** el 11-dic-2026 con `node gestor.mjs encolar <enc> <carpeta> 32 rw <canonica> <depende>`.
 

@@ -946,30 +946,6 @@
       "comando": "deno task pin --nuevo=<sha>"
     },
     {
-      "repo": "Jeff-Aporta/iswc-diagrams",
-      "archivo": "deno.json",
-      "pinea": "kit",
-      "comando": "deno task pin --nuevo=<sha>"
-    },
-    {
-      "repo": "Jeff-Aporta/iswc-datos",
-      "archivo": "deno.json",
-      "pinea": "kit",
-      "comando": "deno task pin --nuevo=<sha>"
-    },
-    {
-      "repo": "Jeff-Aporta/iswc-medios",
-      "archivo": "deno.json",
-      "pinea": "kit",
-      "comando": "deno task pin --nuevo=<sha>"
-    },
-    {
-      "repo": "Jeff-Aporta/iswc-ui",
-      "archivo": "deno.json",
-      "pinea": "kit",
-      "comando": "deno task pin --nuevo=<sha>"
-    },
-    {
       "repo": "Jeff-Aporta/is-webcomponents",
       "archivo": "deno.json",
       "pinea": "iswc-ui-kit",

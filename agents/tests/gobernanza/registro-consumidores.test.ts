@@ -37,9 +37,8 @@ const CHECKOUTS: Record<string, string> = {
   'Jeff-Aporta/muestralo-api': 'transversales/muestralo-api',
   'Jeff-Aporta/muestralo-wpp': 'transversales/whatsapp-bot',
   'Jeff-Aporta/muestralo-tg': 'transversales/muestralo-tg',
-  'Jeff-Aporta/iswc-diagrams': 'transversales/iswc-diagrams',
-  'Jeff-Aporta/iswc-datos': 'transversales/iswc-datos',
-  'Jeff-Aporta/iswc-medios': 'transversales/iswc-medios',
+  'Jeff-Aporta/iswc-ui-kit': 'transversales/iswc-full/base/iswc-ui-kit',
+  'Jeff-Aporta/iswc-data-kit': 'transversales/iswc-full/base/iswc-data-kit',
 };
 
 type Plugin = { app: string; repo: string; rama: string; prefijo: string; sha?: string; tags?: string[]; privado?: boolean };

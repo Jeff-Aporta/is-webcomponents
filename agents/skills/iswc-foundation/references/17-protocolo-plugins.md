@@ -129,7 +129,7 @@ cada tag, de qué repo y con qué SHA. El registro vive en `agents/scripts/plugi
 y solo cuando le piden un tag que no está en su catálogo.
 
 ```jsonc
-{ "app": "datos", "repo": "Jeff-Aporta/iswc-datos", "rama": "main", "prefijo": "iswdt-",
+{ "app": "datos", "repo": "Jeff-Aporta/iswc-data-kit", "rama": "main", "prefijo": "iswdt-",
   "sha": "<40 hex>",            // el pin con el que el kit carga el plugin (UN solo sitio)
   "tags": ["iswc-meta-list", "iswc-ag-grid"] }   // los tags que trae (para que el loader sepa de quién son)
 ```
@@ -148,7 +148,7 @@ renombra tags), así que el build fallaba.
 
 ```ts
 // src/utils/build.ts (de la LIB)
-plugin: { app: 'datos', repo: 'Jeff-Aporta/iswc-datos', titulo: 'Datos ISWC',
+plugin: { app: 'datos', repo: 'Jeff-Aporta/iswc-data-kit', titulo: 'Datos ISWC',
           registra: ['iswc-meta-list', 'iswc-ag-grid', …] },
 ```
 
@@ -231,7 +231,7 @@ El script es idempotente: correrlo dos veces no rompe nada.
 
 **Lo que NO hace el script** (toca a mano, y avisa):
 - el pin del plugin que se importa (p. ej. `iswc-datos` → `iswc-diagrams`): se añade a `deno.json` → `imports`
-  como `"@jeff-aporta/iswc-diagrams/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/iswc-diagrams@<sha40>/dist/cdn/"`
+  como `"@jeff-aporta/iswc-data-kit/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/iswc-data-kit@<sha40>/dist/cdn/"`
   (SHA de 40 hex, y **publicado**: jsDelivr da 404 a un SHA que no esté en GitHub). OJO: el proxy del entorno
   bloquea el CDN ("CONNECT tunnel failed, response 403"): `deno`, `git`, `gh` y `curl` se corren **sin proxy**
   (`env -u https_proxy -u HTTPS_PROXY -u http_proxy -u HTTP_PROXY -u all_proxy -u ALL_PROXY <comando>`);
