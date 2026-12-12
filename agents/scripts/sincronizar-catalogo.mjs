@@ -19,6 +19,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { layoutsDelRegistro, vistasDelRegistro } from '@jeff-aporta/iswc-base/cdn/build/catalogo.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = dirname(dirname(here));
@@ -31,37 +32,6 @@ const sinSello = (ruta) => String(ruta ?? '').split('?')[0];
 
 /** La raíz publicada de un plugin (con barra final). */
 const raizDe = (p) => `${CDN_BASE}${p.repo}@${p.sha}/${String(p.ruta ?? RUTA_POR_DEFECTO).replace(/^\/+/, '')}`;
-
-/** Normaliza las vistas del manifiesto (v1: `vista → tags`; v2: `vista → {ruta, tags, layout}`). */
-const vistasDe = (manifiesto) => {
-  const salida = {};
-  for (const [nombre, valor] of Object.entries(manifiesto?.vistas ?? {})) {
-    if (Array.isArray(valor)) salida[nombre] = { tags: valor.filter((t) => typeof t === 'string') };
-    else if (valor && typeof valor === 'object') {
-      salida[nombre] = {
-        ...(valor.titulo ? { titulo: valor.titulo } : {}),
-        ...(valor.ruta ? { ruta: valor.ruta } : {}),
-        tags: Array.isArray(valor.tags) ? valor.tags : [],
-        ...(valor.layout ? { layout: valor.layout } : {}),
-      };
-    }
-  }
-  return salida;
-};
-
-/** Los layouts del manifiesto. */
-const layoutsDe = (manifiesto) => {
-  const salida = {};
-  for (const [nombre, valor] of Object.entries(manifiesto?.layouts ?? {})) {
-    if (!valor || typeof valor !== 'object') continue;
-    salida[nombre] = {
-      ...(valor.titulo ? { titulo: valor.titulo } : {}),
-      ...(valor.ruta ? { ruta: valor.ruta } : {}),
-      tags: Array.isArray(valor.tags) ? valor.tags : [],
-    };
-  }
-  return salida;
-};
 
 const args = process.argv.slice(2);
 const verificar = args.includes('--verificar');
@@ -90,8 +60,8 @@ for (const plugin of registro.plugins ?? []) {
     const ruta = typeof href === 'string' ? href : href?.href;
     if (ruta) modulos[tag] = sinSello(ruta);
   }
-  const vistas = vistasDe(manifiesto);
-  const layouts = layoutsDe(manifiesto);
+  const vistas = vistasDelRegistro(manifiesto?.vistas);
+  const layouts = layoutsDelRegistro(manifiesto?.layouts);
   const nuevos = {};
   if (Object.keys(modulos).length) nuevos.modulos = modulos;
   if (Object.keys(vistas).length) nuevos.vistas = vistas;

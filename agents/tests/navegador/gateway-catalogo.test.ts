@@ -1,6 +1,6 @@
 // @contexto INDICE.md · agents/tests/README.md
 /**
- * gateway-catalogo.test.ts — el GATEWAY enruta una vista de una app piloto (Chromium headless).
+ * gateway-catalogo.test.ts — el GATEWAY enruta una vista de una app piloto (Chromium headless, sin red).
  *
  * Qué afirma (caja negra, con navegador real):
  *   G1. La página lee el CATÁLOGO AGLOMERADO publicado por el kit (`dist/cdn/catalogo.json`).
@@ -11,7 +11,10 @@
  *   G5. El mapa de rutas del ecosistema incluye la ruta de la app piloto.
  *
  * La app piloto es `iswc-data-kit` (el panel de datos): la registra el kit como plugin con vistas, layout y rutas.
- * El plugin se carga de su CDN con el pin del catálogo (jsDelivr); el kit se sirve desde `dist/cdn/` local.
+ *
+ * HERMÉTICO: el plugin NO se baja de jsDelivr (la red no es del test): el servidor de la prueba hace de CDN del
+ * plugin con un loader de mentira que registra EXACTAMENTE los tags que el registro del kit le atribuye (se leen
+ * de `dist/cdn/plugins.json`). El kit sí se sirve de verdad, desde `dist/cdn/`.
  */
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -20,6 +23,7 @@ import { cerrarChromium, lanzarChromium } from '../_shared/navegador.ts';
 
 const RAIZ = join(import.meta.dirname ?? '.', '..', '..', '..');
 const DIST = join(RAIZ, 'dist', 'cdn');
+const APP = 'iswc-data-kit';
 
 /** MIME por extensión (lo mínimo para servir el CDN del kit). */
 const MIME: Record<string, string> = {
@@ -33,7 +37,7 @@ const MIME: Record<string, string> = {
 };
 
 /** La página de la prueba: pide el catálogo, resuelve la ruta, la carga y monta la vista. */
-const PAGINA = `<!doctype html>
+const PAGINA = (hostPlugin: string) => `<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><title>gateway</title></head>
 <body><div id="caja"></div>
 <script type="module" src="/kit/core/loader.min.mjs"></script>
@@ -48,7 +52,7 @@ try {
   salida.app = res ? res.app : null;
   salida.vista = res ? res.vista : null;
   salida.tags = res ? res.tags : [];
-  const carga = await L.gateway.load('/panel');
+  const carga = await L.gateway.load('/panel', { hosts: { '${APP}': '${hostPlugin}' } });
   salida.appCarga = carga.app;
   salida.definido = Boolean(customElements.get('iswdt-panel'));
   const el = document.createElement('iswdt-panel');
@@ -62,12 +66,57 @@ globalThis.__resultado = salida;
 </script>
 </body></html>`;
 
-/** Servidor efímero: el CDN del kit en `/kit/` y la página en `/`. */
-function servidor(): { base: string; cerrar: () => Promise<void> } {
+/** Los tags que el registro del kit atribuye al plugin de la app piloto (los tiene que registrar su loader). */
+async function tagsDelPlugin(): Promise<string[]> {
+  const registro = JSON.parse(await readFile(join(DIST, 'plugins.json'), 'utf8')) as {
+    plugins?: { app: string; tags?: string[] }[];
+  };
+  const entrada = (registro.plugins ?? []).find((p) => p.app === APP);
+  return entrada?.tags ?? [];
+}
+
+/** El loader de mentira del plugin: registra los tags del registro y cada uno es un módulo que los define. */
+function loaderDeMentira(tags: string[]): string {
+  const lista = JSON.stringify(tags);
+  return `const tags = ${lista};
+const href = new URL('./stub.min.mjs', import.meta.url).href;
+globalThis.iswcLoader.registerApp(Object.fromEntries(tags.map((t) => [t, { href, type: 'module' }])), { installSheets: false });
+`;
+}
+
+/** El módulo de mentira: define un custom element por cada tag (con un shadow pintado). */
+function stubDeMentira(tags: string[]): string {
+  const lista = JSON.stringify(tags);
+  return `const tags = ${lista};
+for (const tag of tags) {
+  if (customElements.get(tag)) continue;
+  customElements.define(tag, class extends HTMLElement {
+    constructor() {
+      super();
+      this.attachShadow({ mode: 'open' });
+      this.shadowRoot.innerHTML = '<p>pintado</p>';
+    }
+  });
+}
+`;
+}
+
+/** Servidor efímero: el CDN del kit en `/kit/`, el plugin de mentira en `/plugin/` y la página en `/`. */
+function servidor(tags: string[]): { base: string; cerrar: () => Promise<void> } {
+  const pagina = PAGINA('__HOST_PLUGIN__');
   const srv = Deno.serve({ port: 0, hostname: '127.0.0.1', onListen() {} }, async (req) => {
     const url = new URL(req.url);
+    const base = `http://127.0.0.1:${srv.addr.port}`;
     if (url.pathname === '/' || url.pathname === '/pagina.html') {
-      return new Response(PAGINA, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+      return new Response(pagina.replaceAll('__HOST_PLUGIN__', `${base}/plugin/`), {
+        headers: { 'Content-Type': 'text/html; charset=utf-8' },
+      });
+    }
+    if (url.pathname === '/plugin/iswdtLoader.min.mjs') {
+      return new Response(loaderDeMentira(tags), { headers: { 'Content-Type': MIME['.mjs'] } });
+    }
+    if (url.pathname === '/plugin/stub.min.mjs') {
+      return new Response(stubDeMentira(tags), { headers: { 'Content-Type': MIME['.mjs'] } });
     }
     if (!url.pathname.startsWith('/kit/')) return new Response('no', { status: 404 });
     const rel = decodeURIComponent(url.pathname.slice('/kit/'.length));
@@ -89,7 +138,9 @@ export default definirPruebas([
     categoria: 'what',
     factorCooldown: 5,
     async correr({ expect, eq }) {
-      const srv = servidor();
+      const tags = await tagsDelPlugin();
+      expect('el registro del kit atribuye tags a la app piloto', tags.length > 0);
+      const srv = servidor(tags);
       const navegador = await lanzarChromium();
       try {
         const pagina = await navegador.newPage();
@@ -111,7 +162,7 @@ export default definirPruebas([
         }).__resultado);
         eq('la página no debe fallar', salida.error, null);
         expect('el catálogo tiene plugins', salida.catalogo > 0);
-        eq('la ruta la sirve la app piloto', salida.app, 'iswc-data-kit');
+        eq('la ruta la sirve la app piloto', salida.app, APP);
         eq('la vista es la del panel', salida.vista, 'panel');
         expect('la vista pide el tag del shell', salida.tags.includes('iswdt-panel'));
         eq('el tag de la vista queda definido', salida.definido, true);

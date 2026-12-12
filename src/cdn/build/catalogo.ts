@@ -19,6 +19,7 @@ import type {
   CatalogoTag,
   CatalogoVista,
   EntradaRegistro,
+  LayoutRegistro,
   OpcionesCatalogo,
   Registro,
   VistaRegistro,
@@ -52,6 +53,44 @@ export const urlRepo = (repo: string, sha: string, ruta: string, cdnBase = CDN_B
 /** Quita el sello `?v=` de una ruta de módulo (el manifiesto lo lleva; la URL del catálogo no). */
 export const sinSello = (ruta: string): string => ruta.split('?')[0] ?? ruta;
 
+/**
+ * Las vistas del registro admiten TRES formas y salen siempre como un mapa nombre → vista:
+ *   - un arreglo de nombres (`["panel", "chat"]`): la app aún no declara sus rutas;
+ *   - un mapa nombre → ruta (`{ "panel": "view/panel/index.html" }`);
+ *   - un mapa nombre → objeto (`{ "panel": { ruta, tags, layout, titulo } }`).
+ * La forma la decide el REGISTRO; aquí se normaliza una sola vez (el script que sincroniza el registro usa
+ * estas mismas funciones: no hay dosimplementaciones de la misma regla).
+ */
+export function vistasDelRegistro(vistas: EntradaRegistro['vistas'] | Record<string, unknown>): Record<string, VistaRegistro> {
+  const salida: Record<string, VistaRegistro> = {};
+  if (Array.isArray(vistas)) {
+    for (const nombre of vistas) if (typeof nombre === 'string' && nombre) salida[nombre] = { tags: [] };
+    return salida;
+  }
+  for (const [nombre, cruda] of Object.entries(vistas ?? {})) {
+    if (typeof cruda === 'string') salida[nombre] = { ruta: cruda, tags: [] };
+    else if (Array.isArray(cruda)) salida[nombre] = { tags: cruda.filter((t): t is string => typeof t === 'string') };
+    else if (cruda && typeof cruda === 'object') {
+      const objeto = cruda as VistaRegistro;
+      salida[nombre] = { ...objeto, tags: objeto.tags ?? [] };
+    } else salida[nombre] = { tags: [] };
+  }
+  return salida;
+}
+
+/** Los layouts del registro: mapa nombre → layout (misma normalización que las vistas). */
+export function layoutsDelRegistro(layouts: EntradaRegistro['layouts'] | Record<string, unknown>): Record<string, LayoutRegistro> {
+  const salida: Record<string, LayoutRegistro> = {};
+  for (const [nombre, layout] of Object.entries(layouts ?? {})) {
+    if (Array.isArray(layout)) salida[nombre] = { tags: layout.filter((t): t is string => typeof t === 'string') };
+    else if (layout && typeof layout === 'object') {
+      const objeto = layout as LayoutRegistro;
+      salida[nombre] = { ...objeto, tags: objeto.tags ?? [] };
+    }
+  }
+  return salida;
+}
+
 /** El kit también es un plugin: sus tags salen de su propio CDN. */
 const pluginDelKit = (opts: OpcionesCatalogo): CatalogoPlugin => {
   const tags: Record<string, string> = {};
@@ -80,9 +119,7 @@ const pluginDelRegistro = (entrada: EntradaRegistro, opts: OpcionesCatalogo): Ca
     tags[tag] = `${cdn}${rutaRelativa(modulo)}`;
   }
   const vistas: Record<string, CatalogoVista> = {};
-  for (const [nombre, cruda] of Object.entries(entrada.vistas ?? {})) {
-    // El registro admite dos formas: el nombre solo (una app que aún no declara su ruta) y el objeto completo.
-    const vista: VistaRegistro = typeof cruda === 'string' ? { tags: [] } : cruda;
+  for (const [nombre, vista] of Object.entries(vistasDelRegistro(entrada.vistas))) {
     vistas[nombre] = {
       plugin: entrada.app,
       url: vista.ruta ? urlRepo(entrada.repo, entrada.sha, vista.ruta, opts.cdnBase) : '',
@@ -92,7 +129,7 @@ const pluginDelRegistro = (entrada: EntradaRegistro, opts: OpcionesCatalogo): Ca
     };
   }
   const layouts: Record<string, CatalogoLayout> = {};
-  for (const [nombre, layout] of Object.entries(entrada.layouts ?? {})) {
+  for (const [nombre, layout] of Object.entries(layoutsDelRegistro(entrada.layouts))) {
     layouts[nombre] = {
       plugin: entrada.app,
       url: layout.ruta ? urlRepo(entrada.repo, entrada.sha, layout.ruta, opts.cdnBase) : undefined,
