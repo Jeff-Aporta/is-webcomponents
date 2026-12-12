@@ -1378,6 +1378,143 @@
       },
       "titulo": "Avatar",
       "version": "1.0.0"
+    },
+    {
+      "app": "front-cocontable",
+      "repo": "Jeff-Aporta/front-cocontable",
+      "rama": "main",
+      "prefijo": "coco-",
+      "sha": "ab38da757ce090a0686088fc6aa22557c06a75bf",
+      "tags": [
+        "coco-acceso",
+        "coco-ajustes",
+        "coco-app",
+        "coco-caja",
+        "coco-cartera",
+        "coco-catalogo",
+        "coco-comprobantes",
+        "coco-documentos",
+        "coco-factura",
+        "coco-ficha",
+        "coco-galeria",
+        "coco-informes",
+        "coco-inicio"
+      ],
+      "manifiesto": "dist/cdn/plugin.json",
+      "ruta": "dist/cdn/",
+      "loader": "cocoLoader.min.mjs",
+      "titulo": "CoContable (contabilidad para Colombia)",
+      "version": "0.1.0",
+      "docs": [
+        "https://github.com/Jeff-Aporta/front-cocontable/blob/main/AGENTS.md"
+      ],
+      "modulos": {
+        "coco-acceso": "js/app/app.min.mjs",
+        "coco-ajustes": "js/app/app.min.mjs",
+        "coco-app": "js/app/app.min.mjs",
+        "coco-caja": "js/app/app.min.mjs",
+        "coco-cartera": "js/app/app.min.mjs",
+        "coco-catalogo": "js/app/app.min.mjs",
+        "coco-comprobantes": "js/app/app.min.mjs",
+        "coco-documentos": "js/app/app.min.mjs",
+        "coco-factura": "js/app/app.min.mjs",
+        "coco-ficha": "js/app/app.min.mjs",
+        "coco-galeria": "view/demo/components/coco-galeria.min.mjs",
+        "coco-informes": "js/app/app.min.mjs",
+        "coco-inicio": "js/app/app.min.mjs"
+      },
+      "vistas": {
+        "app": {
+          "titulo": "CoContable (la app entera)",
+          "ruta": "index.html",
+          "tags": [
+            "coco-app",
+            "coco-acceso",
+            "coco-ficha",
+            "coco-catalogo"
+          ],
+          "layout": "app"
+        },
+        "inicio": {
+          "titulo": "Inicio (el tablero del mes)",
+          "ruta": "view/inicio/index.html",
+          "tags": [
+            "coco-inicio"
+          ],
+          "layout": "app"
+        },
+        "ventas": {
+          "titulo": "Ventas (documentos y digitación)",
+          "ruta": "view/ventas/index.html",
+          "tags": [
+            "coco-factura",
+            "coco-documentos"
+          ],
+          "layout": "app"
+        },
+        "cartera": {
+          "titulo": "Cartera y cierre de caja",
+          "ruta": "view/cartera/index.html",
+          "tags": [
+            "coco-cartera",
+            "coco-caja"
+          ],
+          "layout": "app"
+        },
+        "informes": {
+          "titulo": "Informes",
+          "ruta": "view/informes/index.html",
+          "tags": [
+            "coco-informes"
+          ],
+          "layout": "app"
+        },
+        "contabilidad": {
+          "titulo": "Comprobantes",
+          "ruta": "view/contabilidad/index.html",
+          "tags": [
+            "coco-comprobantes"
+          ],
+          "layout": "app"
+        },
+        "ajustes": {
+          "titulo": "Ajustes (empresas, equipo y agentes)",
+          "ruta": "view/ajustes/index.html",
+          "tags": [
+            "coco-ajustes"
+          ],
+          "layout": "app"
+        },
+        "demo": {
+          "titulo": "Galería de componentes",
+          "ruta": "view/demo/index.html",
+          "tags": [
+            "coco-galeria"
+          ],
+          "layout": "app"
+        }
+      },
+      "layouts": {
+        "app": {
+          "titulo": "CoContable (el shell de la app)",
+          "ruta": "index.html",
+          "tags": [
+            "coco-app",
+            "coco-acceso",
+            "coco-ficha",
+            "coco-catalogo"
+          ]
+        }
+      },
+      "rutas": {
+        "/inicio": "inicio",
+        "/ventas": "ventas",
+        "/cartera": "cartera",
+        "/informes": "informes",
+        "/contabilidad": "contabilidad",
+        "/ajustes": "ajustes",
+        "/demo": "demo"
+      }
     }
   ],
   "consumidores": [
