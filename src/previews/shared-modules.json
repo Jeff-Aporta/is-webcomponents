@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T01:54:40.818Z",
+  "generatedAt": "2026-12-12T02:49:41.295Z",
   "count": 37,
   "modules": [
     {
@@ -344,7 +344,7 @@
       "id": "notificar",
       "path": "src/core/notificar.ts",
       "summary": "Módulo compartido `notificar.ts`.",
-      "bytes": 3274,
+      "bytes": 2858,
       "exports": [
         "permisoNotificaciones",
         "pedirPermisoNotificaciones",

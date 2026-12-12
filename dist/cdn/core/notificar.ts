@@ -12,12 +12,7 @@
  * `tag` agrupa: una notificación nueva con el mismo tag reemplaza a la anterior (no se apilan recordatorios).
  */
 
-/** Tono del aviso (mismo vocabulario que iswc-toast). */
-export type TonoAviso = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
-/** Opciones del aviso. */
-export type OpcionesAviso = { body?: string; tag?: string; tono?: TonoAviso; icon?: string; soloOculta?: boolean; duracion?: number; alClic?: () => void };
-/** Puente nativo opcional (apps empaquetadas). Devuelve true si mostró el aviso. */
-export type NotificarNativo = (titulo: string, o: OpcionesAviso) => boolean | Promise<boolean>;
+import type { NotificarNativo, OpcionesAviso } from './schemas/notificar.schemas.js';
 
 const soportada = () => typeof Notification !== 'undefined';
 
