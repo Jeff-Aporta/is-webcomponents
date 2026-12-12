@@ -67,8 +67,6 @@ Skill general: [SKILL.md](SKILL.md) · Runtime sin tag: [tools/runtime.md](tools
 | [layout/page-header.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/page-header.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-page-header>` |
 | [layout/dock.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/dock.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-dock>` |
 | [layout/dock-item.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/dock-item.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-dock-item>` |
-| [layout/doc-layout.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/doc-layout.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-doc-layout>` |
-| [layout/md-docs-vault.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/md-docs-vault.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-md-docs-vault>` |
 
 ### actions
 
@@ -160,7 +158,6 @@ Skill general: [SKILL.md](SKILL.md) · Runtime sin tag: [tools/runtime.md](tools
 | --- | --- |
 | [navigation/breadcrumb.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/breadcrumb.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-breadcrumb>` |
 | [navigation/pager.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/pager.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-pager>` |
-| [navigation/doc-index.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/doc-index.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-doc-index>` |
 | [navigation/breadcrumb-item.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/breadcrumb-item.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-breadcrumb-item>` |
 | [navigation/app-nav.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/app-nav.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-app-nav>` |
 | [navigation/tab-group.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/tab-group.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-tab-group>` |

@@ -1364,7 +1364,6 @@
       "rutas": {
         "/": "inicio",
         "/acceso": "acceso",
-        "/panel": "panel",
         "/canales": "canales",
         "/chat-demo": "chat-demo",
         "/correos": "correos",
@@ -1375,8 +1374,7 @@
         "/rrhh": "rrhh",
         "/organizacion": "organizacion",
         "/asistente": "asistente",
-        "/admin": "admin",
-        "/demo": "demo"
+        "/admin": "admin"
       },
       "titulo": "Avatar",
       "version": "1.0.0"

@@ -185,10 +185,12 @@ export function construirCatalogo(registro: Registro, opts: OpcionesCatalogo): C
   }
 
   // Las rutas se declaran en el registro: cada ruta dice qué vista abre (de qué plugin).
+  // Una ruta tiene UN dueno: si dos plugins la declaran, gana el primero del registro (el orden manda).
   for (const entrada of registro.plugins ?? []) {
     const plugin = plugins.find((p) => p.app === entrada.app);
     if (!plugin) continue;
     for (const [ruta, nombreVista] of Object.entries(entrada.rutas ?? {})) {
+      if (rutas[ruta]) continue;
       const vista = plugin.vistas[nombreVista];
       if (!vista) continue;
       rutas[ruta] = { plugin: entrada.app, vista: nombreVista, tags: vista.tags ?? [] };

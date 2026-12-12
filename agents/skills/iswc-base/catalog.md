@@ -205,6 +205,9 @@ Skill general: [SKILL.md](SKILL.md) · Runtime sin tag: [tools/runtime.md](tools
 | [forms/date-time-input.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/date-time-input.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-date-time-input>` |
 | [forms/date-range-input.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/date-range-input.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-date-range-input>` |
 | [forms/md-editor.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/md-editor.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-md-editor>` |
+| [layout/doc-index.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/doc-index.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-doc-index>` |
+| [layout/doc-layout.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/doc-layout.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-doc-layout>` |
+| [layout/md-docs-vault.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/md-docs-vault.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-md-docs-vault>` |
 | [forms/pin-input.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/pin-input.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-pin-input>` |
 | [forms/tenant-selector.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/tenant-selector.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-tenant-selector>` |
 | [forms/masked-input.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/masked-input.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-masked-input>` |
