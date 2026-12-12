@@ -222,7 +222,6 @@ Generado de los `.json` de `src/components`. Antes de crear algo, búscalo aquí
 | `iswc-md-docs-vault` | Lector de documentación modular como un libro: índice, búsqueda, hoja anterior/siguiente y enlaces compartible | main | `src/components/layout/md-docs-vault.json` |
 | `iswc-page-header` | Cabecera de una vista: ícono, título, subtítulo y acciones. | titulo, subtitulo, icono | `src/components/layout/page-header.json` |
 | `iswc-scrollspy` | Resalta en un índice la sección que está visible mientras se desplaza la página. |  | `src/components/layout/scrollspy.json` |
-| `iswc-server-api-docs` | Endpoints de la API de un server al estilo Swagger: valida su documento con Zod (y dice si admite el parse est | api-base | `src/components/layout/server-api-docs.json` |
 | `iswc-session-menu` | Sesión en la barra: acceso sin sesión; con logged, avatar, perfil, items propios y Cerrar sesión (iswc-logout) | logged, name, subtitle, avatar, logout-label, modes | `src/components/layout/session-menu.json` |
 | `iswc-split-panel` | Divide el espacio en dos paneles redimensionables con un separador arrastrable, horizontal o vertical. | storage-key, orientation, primary, snap, disabled | `src/components/layout/split-panel.json` |
 

@@ -425,7 +425,6 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | `<iswc-dock-item>` | Ítem de <iswc-dock>. | [layout/dock-item.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/layout/dock-item.md) |
 | `<iswc-doc-layout>` | Layout documental común: navegación a la izquierda, contenido al centro e índice de la página a la derecha, con scroll-spy entre ambos. | [layout/doc-layout.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/layout/doc-layout.md) |
 | `<iswc-md-docs-vault>` | Lector de una documentación modular (norma documentacion-modular) como un libro: cada .md es una hoja, el README es la portada y se navega con índice, búsqueda, paso anterior/siguiente y enlaces compartibles. | [layout/md-docs-vault.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/layout/md-docs-vault.md) |
-| `<iswc-server-api-docs>` | Expone los endpoints de la API de un server al estilo Swagger (solo para servers: el ISS la sirve en GET /api/docs). | [layout/server-api-docs.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/layout/server-api-docs.md) |
 
 ### actions
 

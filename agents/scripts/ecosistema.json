@@ -139,9 +139,9 @@
       "nota": "Sus referencias propias se vendorizan al consumidor: no viven en este repo.",
       "mdExternos": [
         {
-          "proyecto": "iswc-ui-kit",
+          "proyecto": "iswc-docs-kit",
           "rutas": [
-            "src/js/components/iswu/layout/server-api-docs.md"
+            "LLM-CDN.md"
           ]
         }
       ]
@@ -380,10 +380,8 @@
         "src/js/components/iswu/layout/preview-component.md",
         "src/js/components/iswu/layout/preview-controls.md",
         "src/js/components/iswu/layout/scrollspy.md",
-        "src/js/components/iswu/layout/server-api-docs.md",
         "src/js/components/iswu/layout/session-menu.md",
         "src/js/components/iswu/layout/split-panel.md",
-        "src/js/components/iswu/layout/utils/server-api-docs-md.md",
         "src/js/components/iswu/navigation/app-nav.md",
         "src/js/components/iswu/navigation/breadcrumb-item.md",
         "src/js/components/iswu/navigation/breadcrumb.md",
@@ -416,6 +414,28 @@
       "demos": [
         "index.html"
       ]
+    },
+    {
+      "id": "iswc-docs-kit",
+      "nombre": "ISWC Docs Kit (visor de APIs)",
+      "tipo": "LIB",
+      "repo": "Jeff-Aporta/iswc-docs-kit",
+      "rama": "main",
+      "url": "https://github.com/Jeff-Aporta/iswc-docs-kit",
+      "raw": true,
+      "prefijo": "docs-",
+      "distribucion": "loader plugin: iswcLoader.loadPlugin({ app: 'iswc-docs-kit', repo: 'Jeff-Aporta/iswc-docs-kit', sha: '<40 hex>', prefijo: 'docs-' }); manifiesto dist/cdn/plugin.json (iswc-plugin/v1)",
+      "nota": "El ÚNICO visor de API del ecosistema (decision del autor, 12-dic-2026): el que vivia en la LIB de interfaz se elimino.",
+      "componentes": [],
+      "skill": "agents/skills/iswc-server/SKILL.md",
+      "md": [
+        "LLM-CDN.md",
+        "README.md"
+      ],
+      "demos": [
+        "demo/index.html"
+      ],
+      "sha": ""
     }
   ],
   "apps": [

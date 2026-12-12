@@ -204,7 +204,6 @@ const manifest: ComponentManifestItem[] = [
   { tag: 'iswc-dock-item', title: 'Dock Item', category: 'layout', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
   { tag: 'iswc-doc-layout', title: 'Doc Layout', category: 'layout', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
   { tag: 'iswc-md-docs-vault', title: 'MD Docs Vault', category: 'layout', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
-  { tag: 'iswc-server-api-docs', title: 'Server API Docs', category: 'layout', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
   { tag: 'iswc-masked-input', title: 'Masked Input', category: 'forms', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
   { tag: 'iswc-inline-edit', title: 'Inline Edit', category: 'forms', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
   { tag: 'iswc-mention', title: 'Mention', category: 'forms', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },

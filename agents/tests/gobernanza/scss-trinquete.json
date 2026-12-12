@@ -11,7 +11,6 @@
   "src/components/forms/pin-input.scss": "el outline va sin outline-offset: no cabe en el mixin foco-visible",
   "src/components/layout/details.scss": "el outline va sin outline-offset: no cabe en el mixin foco-visible",
   "src/components/layout/divider.scss": "elipsis de una sola linea sin el overflow: no cabe en el mixin truncar",
-  "src/components/layout/server-api-docs.scss": "elipsis de una sola linea sin el overflow: no cabe en el mixin truncar",
   "src/components/navigation/breadcrumb-item.scss": "el outline va sin outline-offset: no cabe en el mixin foco-visible",
   "src/components/navigation/scroller.scss": "el scrollbar es del scroller: no cabe en el mixin scrollbar del kit",
   "src/components/overlays/json-dialog.scss": "el scrollbar es del visor JSON: no cabe en el mixin scrollbar del kit",
