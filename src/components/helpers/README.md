@@ -22,7 +22,6 @@ Ayudantes: formato, observadores y utilidades sin interfaz propia.
 | `iswc-mutation-observer` | Observador de mutación | [mutation-observer.md](mutation-observer.md) |
 | `iswc-resize-observer` | Resize Observer | [resize-observer.md](resize-observer.md) |
 | `iswc-md-render` | Render Markdown | [md-render.md](md-render.md) |
-| `iswc-md-editor` | Editor Markdown | [md-editor.md](md-editor.md) |
 | `iswc-floating` | Floating (interno) | [floating.md](floating.md) |
 <!-- /generado:componentes -->
 

@@ -1,6 +1,6 @@
 {
   "name": "@jeff-aporta/iswc-base",
-  "version": "0.0.0-20261212.4367660",
+  "version": "0.0.0-20261212.37b30e8",
   "description": "iswc-base: web components del kit ISWC, un módulo ES por tag (dist/cdn).",
   "type": "module",
   "license": "UNLICENSED",
@@ -74,7 +74,6 @@
     "./helpers/format": "./dist/cdn/helpers/format.min.mjs",
     "./helpers/intersection-observer": "./dist/cdn/helpers/intersection-observer.min.mjs",
     "./helpers/lightbox": "./dist/cdn/helpers/lightbox.min.mjs",
-    "./helpers/md-editor": "./dist/cdn/helpers/md-editor.min.mjs",
     "./helpers/md-render": "./dist/cdn/helpers/md-render.min.mjs",
     "./helpers/mutation-observer": "./dist/cdn/helpers/mutation-observer.min.mjs",
     "./helpers/observer": "./dist/cdn/helpers/observer.min.mjs",
@@ -124,7 +123,6 @@
     "./dist/cdn/helpers/format.min.mjs",
     "./dist/cdn/helpers/intersection-observer.min.mjs",
     "./dist/cdn/helpers/lightbox.min.mjs",
-    "./dist/cdn/helpers/md-editor.min.mjs",
     "./dist/cdn/helpers/md-render.min.mjs",
     "./dist/cdn/helpers/mutation-observer.min.mjs",
     "./dist/cdn/helpers/observer.min.mjs",

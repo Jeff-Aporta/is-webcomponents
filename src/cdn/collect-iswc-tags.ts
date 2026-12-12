@@ -8,7 +8,6 @@ export const GALLERY_CHROME_TAGS = [
   'iswc-icon',
   'iswc-button',
   'iswc-cdn-snippet',
-  'iswc-md-editor',
   'iswc-format-bytes',
   'iswc-tooltip',
   'iswc-dialog',

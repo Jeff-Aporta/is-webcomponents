@@ -273,14 +273,14 @@ test('guard: consistency extrae observedAttributes con type annotation TS', asyn
   }
 });
 
-test('guard: consistency extrae observedAttributes de md-editor (TS type)', async () => {
-  const ruta = join(RAIZ, 'src', 'components', 'helpers', 'md-editor.ts');
+test('guard: consistency extrae observedAttributes de md-render (TS type)', async () => {
+  const ruta = join(RAIZ, 'src', 'components', 'helpers', 'md-render.ts');
   const meta = await extraerMetaComponente(ruta);
-  assert.ok(meta, 'meta de iswc-md-editor debe existir');
+  assert.ok(meta, 'meta de iswc-md-render debe existir');
   for (const attr of ['value', 'can-edit', 'readonly', 'placeholder']) {
     assert.ok(
       meta.atributosObservados.has(attr),
-      `iswc-md-editor debería declarar '${attr}' como observado`,
+      `iswc-md-render debería declarar '${attr}' como observado`,
     );
   }
 });

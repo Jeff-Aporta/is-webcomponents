@@ -50,7 +50,7 @@ const SHELL_CRITICO = [
   'iswc-icon', 'iswc-popover', 'iswc-lightbox', 'iswc-relative-time', 'iswc-floating',
   'iswc-format', 'iswc-format-date', 'iswc-format-number', 'iswc-format-bytes',
   'iswc-observer', 'iswc-wake-lock', 'iswc-offscreen-canvas', 'iswc-intersection-observer',
-  'iswc-mutation-observer', 'iswc-resize-observer', 'iswc-md-render', 'iswc-md-editor',
+  'iswc-mutation-observer', 'iswc-resize-observer', 'iswc-md-render',
 ];
 
 const MAX_LOADER_BR = 8 * 1024;

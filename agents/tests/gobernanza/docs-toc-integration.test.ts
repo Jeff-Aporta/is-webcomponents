@@ -187,23 +187,22 @@ test('gobernanza/docs-toc-integracion', async () => {
     `TOC idx=${formatApiTocIdx}, esperado ~${formatBeforeApi}, TOC=${JSON.stringify(formatTocUnique)}`,
   );
 
-  // helpers/md-editor.json: `intro` + `api` → 1 sección navegable con etiqueta canónica.
-  const mdEditorDef = JSON.parse(readFileSync(join(componentsDir, 'helpers', 'md-editor.json'), 'utf8'));
-  const mdEditorTocUnique = buildToc(mdEditorDef);
-  assert.ok(mdEditorTocUnique.includes('API JavaScript'), `md-editor.json: API JavaScript faltante, got ${JSON.stringify(mdEditorTocUnique)}`);
-  assert.ok(mdEditorTocUnique.length >= 2, `md-editor.json: TOC debe tener al menos 2 items, got ${mdEditorTocUnique.length}`);
-  if (mdEditorTocUnique.length >= 2) {
-    const wFirst = mdEditorDef.sections.find(
+  // helpers/md-render.json: la pieza de markdown que sigue en el nucleo.
+  const mdRenderDef = JSON.parse(readFileSync(join(componentsDir, 'helpers', 'md-render.json'), 'utf8'));
+  const mdRenderTocUnique = buildToc(mdRenderDef);
+  assert.ok(mdRenderTocUnique.length >= 2, `md-render.json: TOC debe tener al menos 2 items, got ${mdRenderTocUnique.length}`);
+  if (mdRenderTocUnique.length >= 2) {
+    const wFirst = mdRenderDef.sections.find(
       (s: any) => s?.id && !excludedIds.has(normId(String(s.id))),
     );
     const wExpected = wFirst
       ? (matchSection(String(wFirst.id), String(wFirst.title || '')) || String(wFirst.title || wFirst.id))
       : '';
     assert.strictEqual(
-      mdEditorTocUnique[0],
+      mdRenderTocUnique[0],
       wExpected,
-      `md-editor.json: el primer item del TOC debe ser el de la primera section navegable, ` +
-      `esperado "${wExpected}", got "${mdEditorTocUnique[0]}"`,
+      `md-render.json: el primer item del TOC debe ser el de la primera section navegable, ` +
+      `esperado "${wExpected}", got "${mdRenderTocUnique[0]}"`,
     );
   }
 
@@ -219,7 +218,7 @@ test('gobernanza/docs-toc-integracion', async () => {
 
   console.log(
     `docs-toc-integration.test.ts: PASS — ${withToc} con TOC, ${withoutToc} sin TOC; ` +
-      `format=${formatTocUnique.length} (≥4, orden JSON), md-editor=${mdEditorTocUnique.length} (≥2), ` +
+      `format=${formatTocUnique.length} (≥4, orden JSON), md-render=${mdRenderTocUnique.length} (≥2), ` +
       `popover=${popoverTocUnique.length} (≥2), observer=${observerTocUnique.length} matches`,
   );
   return;

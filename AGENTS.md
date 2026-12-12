@@ -327,7 +327,6 @@ su enlace y una línea de para qué sirve. Cero huérfanos (lo vigila `migrar-ag
 - [format](src/components/helpers/format.md) — tag: iswc-format
 - [intersection-observer](src/components/helpers/intersection-observer.md) — tag: iswc-intersection-observer
 - [lightbox](src/components/helpers/lightbox.md) — tag: iswc-lightbox
-- [md-editor](src/components/helpers/md-editor.md) — tag: iswc-md-editor
 - [md-render](src/components/helpers/md-render.md) — tag: iswc-md-render
 - [mutation-observer](src/components/helpers/mutation-observer.md) — tag: iswc-mutation-observer
 - [observer](src/components/helpers/observer.md) — tag: iswc-observer

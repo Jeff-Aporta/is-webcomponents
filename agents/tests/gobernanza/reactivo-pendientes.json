@@ -3,7 +3,6 @@
     "src/components/helpers/floating.ts": 17,
     "src/components/helpers/format-bytes.ts": 1,
     "src/components/helpers/lightbox.ts": 4,
-    "src/components/helpers/md-editor.ts": 7,
     "src/components/helpers/md-render.ts": 3,
     "src/components/helpers/observer.ts": 1,
     "src/components/helpers/offscreen-canvas.ts": 2,
@@ -18,7 +17,6 @@
   "forms": [],
   "ariaLabel": {
     "src/components/helpers/lightbox.ts": 5,
-    "src/components/helpers/md-editor.ts": 9,
     "src/components/preview/examples-carousel.ts": 3,
     "src/components/preview/playground.ts": 1,
     "src/components/preview/slots-pg.ts": 2

@@ -3,7 +3,7 @@
  * types-strong-wt0052.test.ts — verificación estructural de los archivos
  * tipados por WT-0052 (Tanda 5) que siguen en el núcleo.
  *
- * Scope: md-editor, popover, format (helpers). Estos archivos pasaron de 337
+ * Scope: popover, format (helpers). Estos archivos pasaron de 337
  * errores strict audit a 0 tras la migración a tipos explícitos.
  *
  * LosRow-adapter del arbol (tree-view) se fueron con su dominio a la LIB
@@ -31,7 +31,6 @@ const { test, lista } = coleccionPruebas({ categoria: 'what' });
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..', '..');
 
-const MD_EDITOR         = join(ROOT, 'src', 'components', 'helpers', 'md-editor.ts');
 const POPOVER           = join(ROOT, 'src', 'components', 'helpers', 'popover.ts');
 const FORMAT            = join(ROOT, 'src', 'components', 'helpers', 'format.ts');
 
@@ -76,55 +75,6 @@ function cuerpoSchema(ruta: string, nombre: string): string {
   const fin = s.indexOf(`type ${nombre}`, i);
   return s.slice(i, fin > i ? fin : undefined);
 }
-
-// ── md-editor.ts ──────────────────────────────────────────────────────────
-
-test('WT-0052 / md-editor: archivo existe y registra iswc-md-editor', () => {
-  assert.ok(existsSync(MD_EDITOR), `${MD_EDITOR} debe existir`);
-  const src = readFileSync(MD_EDITOR, 'utf8');
-  assert.match(src, /class\s+IswcMdEditor\b/, 'declara IswcMdEditor');
-  assert.match(src, /(?:defineElement\s*\(\s*|static\s+(?:override\s+)?tag\s*=\s*|createObserverElement\(\s*'\w+',\s*)['"]iswc-md-editor['"]/, 'registra iswc-md-editor');
-  assert.match(src, /extends\s+(?:IswcElement|ElementBase)\b/, 'extiende el molde IswcElement');
-});
-
-test('WT-0052 / md-editor: tipos del contrato declarados (md-editor.schemas)', () => {
-  for (const t of ['IswcMdEditorDocument', 'IswcMdEditorApiConfig', 'IswcMdEditorActions']) {
-    tipoDeSchemas(MD_EDITOR, t);
-  }
-});
-
-test('WT-0052 / md-editor: subset tipado de wrappers (Dialog, Switch, Copy, Textarea)', () => {
-  for (const t of ['DialogElement', 'SwitchElement', 'CopyButtonElement', 'TextareaElement']) {
-    tipoDeSchemas(MD_EDITOR, t);
-  }
-  assert.match(cuerpoSchema(MD_EDITOR, 'DialogElement'), /\bopen:\s*z\.boolean\(\)/, 'DialogElement.open: boolean');
-  assert.match(cuerpoSchema(MD_EDITOR, 'SwitchElement'), /\bchecked:\s*z\.boolean\(\)/, 'SwitchElement.checked: boolean');
-});
-
-test('WT-0052 / md-editor: detalles de eventos custom (LoadDetail, ErrorDetail, PersistDetail)', () => {
-  const src = readFileSync(MD_EDITOR, 'utf8');
-  assert.match(src, /interface\s+LoadDetail\b/, 'declara LoadDetail');
-  assert.match(src, /interface\s+ErrorDetail\b/, 'declara ErrorDetail');
-  assert.match(src, /interface\s+PersistDetail\b/, 'declara PersistDetail');
-});
-
-test('WT-0052 / md-editor: handlers firmados (MouseEvent, KeyboardEvent)', () => {
-  const src = readFileSync(MD_EDITOR, 'utf8');
-  assert.match(src, /\bonPreviewActivate\s*\(\s*e:\s*MouseEvent\b/, 'onPreviewActivate firma MouseEvent');
-  assert.match(src, /\bonEditorKeyDown\s*\(\s*e:\s*KeyboardEvent\b/, 'onEditorKeyDown firma KeyboardEvent');
-});
-
-test('WT-0052 / md-editor: usa narrowing instanceof Element', () => {
-  const src = readFileSync(MD_EDITOR, 'utf8');
-  assert.match(src, /instanceof\s+Element/, 'usa instanceof Element');
-  assert.match(src, /instanceof\s+HTMLElement/, 'usa instanceof HTMLElement');
-});
-
-test('WT-0052 / md-editor: NO usa `any` en firmas', () => {
-  const src = readFileSync(MD_EDITOR, 'utf8');
-  const matches = src.match(/:\s*any\b|\bas\s+any\b|<any>/g) ?? [];
-  assert.ok(matches.length <= 3, `esperado ≤3 usos de any, encontró ${matches.length}`);
-});
 
 // ── popover.ts ────────────────────────────────────────────────────────────
 
@@ -239,8 +189,8 @@ test('WT-0052 / format: NO usa `any` en firmas', () => {
 
 // ── Verificación cruzada ──────────────────────────────────────────────────
 
-test('WT-0052 / total: los 3 archivos tienen clases y usan tipos explícitos', () => {
-  for (const f of [MD_EDITOR, POPOVER, FORMAT]) {
+test('WT-0052 / total: los 2 archivos tienen clases y usan tipos explícitos', () => {
+  for (const f of [POPOVER, FORMAT]) {
     const src = readFileSync(f, 'utf8');
     assert.ok(/class\s+\w+/.test(src), `${f} debe contener una clase`);
     // Estos archivos registran el custom element vía defineElement / define.

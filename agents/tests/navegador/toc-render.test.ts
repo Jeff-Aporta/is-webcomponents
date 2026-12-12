@@ -22,7 +22,7 @@
 //   - Ignorado por git (agents/tests/ está en .gitignore); vive solo para CI local.
 //
 // Tags auditados (los que publica el NUCLEO tras el protocolo 17; los de interfaz viven en la LIB `iswc-ui-kit`):
-//   - iswc-format, iswc-popover, iswc-format-bytes, iswc-md-editor, iswc-lightbox
+//   - iswc-format, iswc-popover, iswc-format-bytes, iswc-md-render, iswc-lightbox
 //     (cada uno con su JSON de preview controlado y su .md con secciones: el TOC las lista)
 
 import assert from 'node:assert/strict';
@@ -53,7 +53,7 @@ test('navegador/toc-render', { timeout: 180_000 }, async () => {
     'iswc-format',
     'iswc-popover',
     'iswc-format-bytes',
-    'iswc-md-editor',
+    'iswc-md-render',
     'iswc-lightbox',
   ];
   

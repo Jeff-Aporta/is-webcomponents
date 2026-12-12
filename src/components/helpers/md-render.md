@@ -158,7 +158,6 @@ idempotente: un tag ya definido o en vuelo no se vuelve a pedir.
 - [`./md-hydrate.js`](./utils/md-hydrate.js) — carga perezosa de los componentes de la hoja.
 - [`./md-iswc-fences.js`](./utils/md-iswc-fences.js) — mapa `iswc-*` → tag.
 - [`../_shared/prompt-md.js`](./utils/prompt-md.js)
-- [`./md-editor.md`](./md-editor.md) — editor completo con herramientas y API.
 
 ## Accesibilidad
 

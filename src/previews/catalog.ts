@@ -34,10 +34,6 @@ export default {
     "behavior": "../../dist/previews/helpers/lightbox.preview.min.js",
     "category": "helpers"
   },
-  "iswc-md-editor": {
-    "json": "../../dist/previews/helpers/md-editor.json",
-    "category": "helpers"
-  },
   "iswc-md-render": {
     "json": "../../dist/previews/helpers/md-render.json",
     "category": "helpers"
