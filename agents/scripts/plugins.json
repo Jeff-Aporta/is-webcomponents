@@ -888,6 +888,48 @@
         "docs-minidoc-view": "js/components/docs/docs-minidoc-view.js",
         "docs-minidoc": "js/components/docs/docs-minidoc.js"
       }
+    },
+    {
+      "app": "cola-agentes",
+      "repo": "Jeff-Aporta/cola-agentes",
+      "rama": "main",
+      "prefijo": "cola-",
+      "sha": "53ba9a6096681f80afd18ba7aa57332d610cf5f6",
+      "tags": [
+        "cola-panel"
+      ],
+      "manifiesto": "dist/cdn/plugin.json",
+      "ruta": "dist/cdn/",
+      "loader": "colaLoader.min.mjs",
+      "modulos": {
+        "cola-panel": "js/components/cola/panel/cola-panel.min.mjs"
+      },
+      "titulo": "Cola de agentes (el panel del 4399)",
+      "version": "0.1.0",
+      "vistas": {
+        "panel": {
+          "titulo": "Panel de la cola de agentes",
+          "ruta": "view/panel/index.html",
+          "tags": [
+            "cola-panel"
+          ],
+          "layout": "panel"
+        }
+      },
+      "layouts": {
+        "panel": {
+          "titulo": "Armazón del panel (el del plugin de interfaz del kit)",
+          "tags": [
+            "iswc-app-shell"
+          ]
+        }
+      },
+      "rutas": {
+        "/panel": "panel"
+      },
+      "docs": [
+        "https://github.com/Jeff-Aporta/cola-agentes/blob/main/README.md"
+      ]
     }
   ],
   "consumidores": [

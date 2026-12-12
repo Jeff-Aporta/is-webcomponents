@@ -464,7 +464,7 @@ export async function construirApp(opts: ConstruirAppOpts): Promise<InformeBuild
       ...(chunksPlugin.size ? { chunks: [...chunksPlugin].sort() } : {}),
       hashes: pluginHashes,
       ...(paletas.length ? { paletas } : {}), ...(herramientas.length ? { herramientas } : {}),
-      ...(vistas.length ? { vistas } : {}), ...(layouts.length ? { layouts } : {}), ...(rutas.length ? { rutas } : {}),
+      ...(Object.keys(vistas).length ? { vistas } : {}), ...(Object.keys(layouts).length ? { layouts } : {}), ...(Object.keys(rutas).length ? { rutas } : {}),
       ...(opts.plugin.datos ? { datos: opts.plugin.datos } : {}),
     };
     for (const p of paletas) archivos.push(p.ruta);
