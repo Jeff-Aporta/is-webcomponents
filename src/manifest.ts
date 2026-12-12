@@ -78,6 +78,7 @@ const manifest: ComponentManifestItem[] = [
   { tag: 'iswc-carousel-item', title: 'Carousel Item', category: 'navigation', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
   { tag: 'iswc-tree', title: 'Tree', category: 'navigation', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
   { tag: 'iswc-tree-item', title: 'Tree Item', category: 'navigation', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
+  { tag: 'iswc-tree-view', title: 'Tree View', category: 'navigation', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
   { tag: 'iswc-stepper', title: 'Stepper', category: 'navigation', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
   { tag: 'iswc-stepper-step', title: 'Stepper Step', category: 'navigation', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
   { tag: 'iswc-combobox', title: 'Combobox', category: 'forms', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
