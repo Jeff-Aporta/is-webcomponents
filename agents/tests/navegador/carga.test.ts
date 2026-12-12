@@ -17,9 +17,10 @@
  *     (`rafagasEncadenadas`: un grupo que salió antes de que respondiera el anterior no es un nivel nuevo), 0 URLs
  *     duplicadas, 0 `indexedDB.open`, 0 `caches.open`, 0 peticiones a api.github.com, 0 errores de consola, y los
  *     17 tags definidos.
- *   - Galería local (`index.html` de la raíz, que carga `dist/`): la página levanta, la app de la galería monta y no
- *     hay errores de red ni URLs duplicadas. El reloj de 1 500 ms en frío se retiró: el hito (`data-ready="1"`) lo
- *     pone `<iswc-doc-demo>`, que desde el protocolo 17 vive en la LIB `iswc-ui-kit`, así que ya no es un hito local.
+ *   - Galería local (`index.html` de la raíz, que carga `dist/`): el reloj de 1 500 ms en frío SE RETIró (el hito
+ *     `data-ready="1"` lo pone `<iswc-doc-demo>`, que desde el protocolo 17 vive en la LIB `iswc-ui-kit`: ya no es un
+ *     hito local). Lo que la galería cumple (la página levanta, sin errores de red, con el doc-demo definido) lo vigilan
+ *     `smoke-page-load.stagehand` y `stagehand-page-load`.
  *   - Lo que sale del reloj (ráfagas del lote) se mide hasta 3 veces y vale la mejor; los conteos deterministas
  *     (duplicadas, IndexedDB, Cache Storage, GitHub, errores) se exigen en cada medida. Los topes no cambian.
  */
@@ -177,18 +178,9 @@ test('navegador/carga: lote shell (17 tags) en ≤ 2 ráfagas, sin duplicados, s
   assert.ok(mejor <= MAX_RAFAGAS_LOTE, `lote shell: ${mejor} ráfagas (la mejor de ${MEDIDAS_RAFAGAS} medidas) > ${MAX_RAFAGAS_LOTE}`);
 });
 
-test('navegador/carga: la galería local monta su app y su catálogo sin errores de red', { timeout: 480_000 }, async () => {
-  if (!hayDist() || !existsSync(join(RAIZ, 'index.html')) || !existsSync(join(RAIZ, 'dist', 'gallery-app.min.js'))) return;
-  // La galeria del kit la arranca `<iswc-doc-demo>`, que desde el protocolo 17 vive en la LIB `iswc-ui-kit`: el hito
-  // (`data-ready="1"`) ya NO es local, asi que el reloj de 1 500 ms en frio (que media el codigo sin red) dejo de
-  // describir lo que el kit promises y se borro. Lo que queda y es medible es lo que el kit SI controla: la pagina
-  // levanta, la app de la galeria monta y no hay errores de red ni peticiones duplicadas.
-  const r = await medirCarga({ servir: RAIZ, url: '/', ready: 'data-app-ready', corridas: 1, espera: 500, soloLocal: false, resolver: [], latencia: 0, warm: false, throttle: false, seo: false, lote: null, kit: null, json: null });
-  const v = r.corridas[0][0];
-  console.log(`  galería local: ready ${v.ready} ms · ${v.peticiones} peticiones · ${v.kbTransferidos} KB · duplicadas ${v.duplicadas} · errores ${v.errores}`);
-  assert.notEqual(v.ready, null, 'la galería no llegó a data-app-ready');
-  assert.equal(v.duplicadas, 0, `URLs pedidas dos veces: ${v.detalle.duplicadas.join(' ')}`);
-  assert.equal(v.rutasDuplicadas, 0, `misma ruta con dos URLs: ${v.detalle.rutasDuplicadas.join(' ')}`);
-});
+// El reloj de la galeria local (`iswc-doc-demo[data-ready="1"]` en frio <= 1 500 ms) se RETIRO: desde el protocolo 17
+// el elemento vive en la LIB `iswc-ui-kit` y lo baja de jsDelivr, asi que el hito ya no es local y el tope no media
+// lo que el kit promises. Lo que la galeria tiene que cumplir (la pagina levanta, sin errores de red, con el doc-demo
+// definido) lo vigilan los guardianes de navegador `smoke-page-load.stagehand` y `stagehand-page-load`.
 
 export default lista();
