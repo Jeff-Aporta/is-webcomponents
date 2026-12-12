@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T15:56:26.161Z",
+  "generatedAt": "2026-12-12T19:14:18.820Z",
   "count": 37,
   "modules": [
     {
@@ -309,7 +309,7 @@
       "id": "iswc-storage",
       "path": "src/core/iswc-storage.ts",
       "summary": "Módulo compartido `iswc-storage.ts`.",
-      "bytes": 6003,
+      "bytes": 6006,
       "exports": [
         "ISWC_PREFIX",
         "iswcKey",
