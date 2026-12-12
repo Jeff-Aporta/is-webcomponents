@@ -581,7 +581,7 @@ Hito 5 (eventos tipados, 7-nov-2026). Variante de cero bytes en runtime: cada co
 de una línea en `schemas/<tag>.schemas.ts` (`export type CheckboxEventos = IswcFormControlEventos & { 'iswc-change': … };`)
 y lo enlaza en la clase con `declare static events: CheckboxEventos;` (un campo `declare` no se emite: el cierre no
 cambia ni un byte). Los que heredan suman el tipo de la base (`DialogEventos = ModalBaseEventos`; los de forms suman
-`IswcFormControlEventos` de `core/schemas/iswc-form-control.schemas.ts`, el `iswc-invalid` del molde). No se declara
+`IswcFormControlEventos` de `core/schemas.ts`, el `iswc-invalid` del molde). No se declara
 `HTMLElementEventMap` global: `iswc-change` lleva otro `detail` en cada componente y la fusión de interfaces lo
 rechaza (TS2717); queda para F8b con `web-types.json`. El tipado de `emit` del molde con el mapa queda fuera: su
 firma es contrato de D4 (`molde-iswc-element` M5) y cambiarla toca la API pública. `agents/scripts/sondas/eventos.ts` escribe desde la fuente el `"events"` de cada ficha `.json` (antes de

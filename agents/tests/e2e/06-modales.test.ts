@@ -27,7 +27,7 @@ import assert from 'node:assert/strict';
 import type { Page } from '@browserbasehq/stagehand';
 import { arrancar, abrirGaleria, esperarMs, evidencia, crearTestE2E } from '../.audit/e2e/harness.ts';
 import { faltanRequisitos } from '../.audit/e2e/env.ts';
-import type { CtxE2E } from '../.audit/e2e/schemas/tipos.schemas.ts';
+import { type CtxE2E } from '../.audit/e2e/schemas.ts';
 import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
 
 const { test, lista, before, after } = coleccionPruebas({ categoria: 'what' });

@@ -18,7 +18,7 @@
 
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative, basename, dirname } from 'node:path';
-import type { EntradaCatalogo, OpcionesEnumerador, ManifestItemCrudo, CatalogItemCrudo } from "./schemas/catalog.schemas.js";
+import { type EntradaCatalogo, type OpcionesEnumerador, type ManifestItemCrudo, type CatalogItemCrudo } from './schemas.ts';
 
 /** Entrada enumerada de un componente del catálogo. */
 

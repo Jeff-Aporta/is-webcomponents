@@ -35,30 +35,11 @@ import {
   raizYCore,
 } from '@jeff-aporta/iswc-base/core/cdn-ref.js';
 import { createRegistry, planLoads, commitLoads, resolveTagId, isTagCovered } from './load-plan.js';
-import { type Catalog } from './schemas/load-plan.schemas.js';
-import type { LoadJob } from "./schemas/load-plan.schemas.js";
-import type { SheetCacheApi } from './schemas/sheet-cache.schemas.js';
+import { type Catalog, type LoadJob, type SheetCacheApi, type DepsLoader, type LoaderCtx, type PluginInfo, type PluginOpts, type OpcionesCarga, type OpcionesCatalogo, type Resolucion, type RutaCatalogo, type DeclarativosResultado, type PluginExternoInfo, type TipoPlugin, type AppComponentEntry, type AutoloadObserver, type ConfigureOpts, type iswcLoaderShape, type LoadedSnapshot, type LoadResult, type LoaderSheets, type LoaderState, type Mirror, type PageModuleKind, type PageModuleSpec } from './schemas.ts';
 import { ensureElement, isElementReady } from './ensure-element.js';
 import { ASSET_HASH_PARAM, ASSET_HASH_PARAM_LEGADO, esUrlInmutable, lookupHash, withAssetHash } from './build/asset-url.js';
-import type { DepsLoader, LoaderCtx } from './schemas/loader-capas.schemas.js';
-import type { PluginInfo, PluginOpts } from './schemas/plugin.schemas.js';
 import type { Catalogo } from './build/catalogo.schemas.js';
-import type { OpcionesCarga, OpcionesCatalogo, Resolucion, RutaCatalogo } from './schemas/gateway.schemas.js';
-import type { DeclarativosResultado, PluginExternoInfo, TipoPlugin } from './schemas/plugin-externo.schemas.js';
 
-import {
-  type AppComponentEntry,
-  type AutoloadObserver,
-  type ConfigureOpts,
-  type iswcLoaderShape,
-  type LoadedSnapshot,
-  type LoadResult,
-  type LoaderSheets,
-  type LoaderState,
-  type Mirror,
-  type PageModuleKind,
-  type PageModuleSpec,
-} from './schemas/loader.schemas.js';
 
 declare const __IS_LOADER_CATALOG__: Catalog;
 declare const __IS_ASSET_HASHES__: Record<string, string>;

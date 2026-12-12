@@ -35,7 +35,7 @@
  *                                           un fetch por página del grid; quedan en memoria y localStorage
  */
 import { iswcKey, listIswcKeys, readIswc, registerMemoryCache, removeIswc, writeIswc } from './iswc-storage.js';
-import type { CatalogoPersistido, EstadoIconos, IconFamily, LoteIconify, Persistido } from "./schemas/icon-loader.schemas.js";
+import { type CatalogoPersistido, type EstadoIconos, type IconFamily, type LoteIconify, type Persistido } from './schemas.ts';
 
 const API_ICONOS = 'https://api.iconify.design/';
 const urlApi = (prefix: string, name: string): string =>

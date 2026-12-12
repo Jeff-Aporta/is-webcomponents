@@ -24,11 +24,10 @@
 
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Hallazgo } from '../motor/schemas/types.schemas.js';
-import type { EntradaCatalogo } from '../motor/schemas/catalog.schemas.js';
+import { type Hallazgo, type EntradaCatalogo } from '../motor/schemas.ts';
+import { type SesionStagehand, type ReportePagina } from './schemas.ts';
 import { leerDefinicion } from './cargar.js';
 import { rutaEdge } from '../../_shared/navegador.ts';
-import type { SesionStagehand, ReportePagina } from "./schemas/stagehand.schemas.js";
 
 /** Estado del browser que supervisa el motor. */
 

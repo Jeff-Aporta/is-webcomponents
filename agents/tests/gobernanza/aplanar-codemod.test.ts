@@ -22,12 +22,12 @@ const RAIZ = join(import.meta.dirname ?? '.', '..', '..', '..');
 const CODEMOD = join(RAIZ, 'agents', 'scripts', 'codemods', 'aplanar.mjs');
 
 const ARCHIVOS: Record<string, string> = {
-  'src/core/a.ts': "/**\n * a.ts — parte A.\n */\nimport type { TipoA } from './schemas/a.schemas.js';\nimport { helperB } from './b.js';\nimport { z } from 'zod';\n\n/** Doble de A. */\nexport function dobleA(x: TipoA): number {\n  return helperB(x) * 2 + z.number().parse(0);\n}\n",
+  'src/core/a.ts': "/**\n * a.ts — parte A.\n */\nimport type { TipoA } from './schemas.ts';\nimport { helperB } from './b.js';\nimport { z } from 'zod';\n\n/** Doble de A. */\nexport function dobleA(x: TipoA): number {\n  return helperB(x) * 2 + z.number().parse(0);\n}\n",
   'src/core/b.ts': "// b.ts — parte B.\nimport { z } from 'zod';\nimport { otra } from '@jeff-aporta/iswc-base/core/c.js';\n\nexport function helperB(x: number): number {\n  return otra(x) + z.number().parse(1);\n}\n",
   'src/core/c.ts': 'export function otra(x: number): number {\n  return x;\n}\n',
   'src/core/json-html.ts': "import { otra } from './c.js';\n\nexport const jh = otra(1);\n",
-  'src/core/schemas/a.schemas.ts': 'export type TipoA = number;\n',
-  'src/core/schemas/b.schemas.ts': 'export type TipoB = string;\n',
+  'src/core/schemas.ts': 'export type TipoA = number;\n',
+  'src/core/schemas.ts': 'export type TipoB = string;\n',
   'src/components/isp/utils/form.ts': "import { dobleA } from '@jeff-aporta/iswc-base/core/a.js';\nimport { helperB } from '@jeff-aporta/iswc-base/core/b.js';\nimport { jh } from '@jeff-aporta/iswc-base/core/json-html.js';\nexport const r = dobleA(helperB(jh));\n",
   'tests/a.test.ts': "import { dobleA } from '../src/core/a.ts';\nconst ruta = 'src/core/b.ts';\nexport default [dobleA, ruta];\n",
   'README.md': '# Doc\nVer `core/a`, `src/core/b.ts` y `dist/cdn/core/b.min.mjs`.\n',
@@ -79,7 +79,7 @@ test('gobernanza/aplanar-codemod: A2–A4 fusiona, reescribe consumidores y es i
     assert.ok(!/from '\.\/b\.js'|from '\.\/ab\.js'/.test(ab), 'sin import entre partes');
     assert.match(ab, /import type \{ TipoA \} from '\.\/schemas\/ab\.schemas\.js';/);
     assert.match(ab, /\n\/\/ ── b ──\n\/\/ b\.ts — parte B\.\nexport function helperB/);
-    assert.match(leer(dir, 'src/core/schemas/ab.schemas.ts'), /TipoA[\s\S]*TipoB/);
+    assert.match(leer(dir, 'src/core/schemas.ts'), /TipoA[\s\S]*TipoB/);
     assert.match(leer(dir, 'src/components/isp/utils/isp-json.ts'), /from '@jeff-aporta\/iswc-base\/core\/c\.js'/, 'relativo que sale de carpeta → alias');
     const form = leer(dir, 'src/components/isp/utils/form.ts');
     assert.match(form, /import \{ dobleA, helperB \} from '@jeff-aporta\/iswc-base\/core\/ab\.js';/);

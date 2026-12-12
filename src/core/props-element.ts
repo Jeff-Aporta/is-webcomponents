@@ -14,7 +14,7 @@
  */
 import { upgradeProperties } from './iswc-element.js';
 import { IswcReactive } from './iswc-reactive.js';
-import type { EsquemaProps } from './schemas/props-element.schemas.js';
+import { type EsquemaProps } from './schemas.ts';
 
 const aKebab = (clave: string): string => clave.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 

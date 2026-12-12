@@ -16,10 +16,7 @@ import { levantarServidor } from './server.ts';
 import { titulo } from './e2e-config.ts';
 import type { Page, Locator, StagehandCreateOptions } from '@browserbasehq/stagehand';
 import type { TestContext } from 'node:test';
-import type { ServidorE2E } from './schemas/server.schemas.ts';
-import type { CtxE2E, RegistroConsola, RastroCodeMirror } from './schemas/tipos.schemas.ts';
-import { type OpcionesEspera } from './schemas/harness.schemas.js';
-import type { BotonVisible } from "./schemas/harness.schemas.js";
+import { type ServidorE2E, type CtxE2E, type RegistroConsola, type RastroCodeMirror, type OpcionesEspera, type BotonVisible } from './schemas.ts';
 
 /**
  * Wrapper de `node:test` que aplica la NORMA de título de pestaña a cada test:

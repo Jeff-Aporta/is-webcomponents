@@ -47,21 +47,8 @@
  * el bundle de producción (visible en la consola del navegador).
  */
 import { FichaSchema, inspectFicha, SECTION_IDS } from '@jeff-aporta/iswc-base/utils/section-schema.ts';
-import type {
-  PreviewDefinition,
-  PreviewSection,
-  PreviewBlock,
-} from './schemas/preview.schemas.ts';
+import { PreviewCodeEjemploCellSchema, PreviewDefinitionSchema, type PreviewDefinition, type PreviewSection, type PreviewBlock, type Ficha, type FichaPlayground, type FichaLikeDefinition, type FichaSection, type SectionId } from './schemas.ts';
 import { asText } from './text-like.ts';
-import {
-  PreviewCodeEjemploCellSchema,
-  PreviewDefinitionSchema,
-  type Ficha,
-  type FichaPlayground,
-  type FichaLikeDefinition,
-  type FichaSection,
-  type SectionId,
-} from "./schemas/ficha-bridge.schemas.js";
 
 /** Tag del schema ficha dedicado. */
 export const FICHA_SCHEMA = 'iswc-ficha/v1';

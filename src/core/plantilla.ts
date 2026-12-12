@@ -14,7 +14,7 @@
  * como pintor de `IswcReactive`.
  */
 import { registrarPintor } from './iswc-reactive.js';
-import type { DescParte, Instancia, ParteViva, Preparada, Repeticion, Resultado, TipoParte } from './schemas/plantilla.schemas.js';
+import { type DescParte, type Instancia, type ParteViva, type Preparada, type Repeticion, type Resultado, type TipoParte } from './schemas.ts';
 
 
 /** Plantilla HTML: `render()` la devuelve y el molde la pinta con diff por parte. */

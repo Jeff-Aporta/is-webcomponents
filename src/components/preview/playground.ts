@@ -22,7 +22,7 @@ import { setStringAttr } from '@jeff-aporta/iswc-base/core/attrs.js';
 // Los componentes que usa la plantilla (iswc-preview-controls, iswc-code, iswc-details) viven en la LIB
 // iswc-ui: el núcleo no importa plugins, los pide por tag (static deps) y los trae el loader.
 import css from 'iswc:css';
-import type { PlaygroundEventos } from './schemas/playground.schemas.js';
+import { type PlaygroundEventos } from './schemas.ts';
 
 (() => {
   const DEFAULT_STYLE_FORMAT = Object.freeze({

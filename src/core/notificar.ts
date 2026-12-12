@@ -13,7 +13,7 @@
  */
 
 /** Los contratos viven en el fichero de schemas (W54): los tipos no se declaran aquí. */
-import type { NotificarNativo, OpcionesAviso } from './schemas/notificar.schemas.js';
+import { type NotificarNativo, type OpcionesAviso } from './schemas.ts';
 
 const soportada = () => typeof Notification !== 'undefined';
 

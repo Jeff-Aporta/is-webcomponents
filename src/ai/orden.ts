@@ -4,7 +4,7 @@
  * coseno y un empujón léxico que aguanta prefijos y errores de tecleo. Ordena, no oculta: `relevante` dice qué es hallazgo.
  */
 import { aplanar } from './aplanado.js';
-import type { AjusteOrden, CorpusAplanado, IndiceItem, ItemBuscable, ResultadoOrden } from './schemas/ai.schemas.js';
+import { type AjusteOrden, type CorpusAplanado, type IndiceItem, type ItemBuscable, type ResultadoOrden } from './schemas.ts';
 
 /** Punto de partida medido con emojis (recall@5 0,73 en 90 KB): un corpus nuevo lo hereda y solo cambia lo que mida. */
 export const ORDEN_DEFECTO: AjusteOrden = { exacta: 'palabra', minimoExacta: 2, pesoLexico: 0.8, pesoTexto: 0.5, tipificar: false, umbral: 3 };

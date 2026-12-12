@@ -1,9 +1,9 @@
 // @contexto INDICE.md · src/components/media/README.md
 /**
  * Cablea el iframe del explorador de iconos dentro del preview iswc-icon.
- * @param {import('@jeff-aporta/iswc-base/previews/_kit/schemas/preview.schemas.ts').PreviewMountContext} ctx
+ * @param {import('@jeff-aporta/iswc-base/previews/_kit/schemas.ts').PreviewMountContext} ctx
  */
-export async function mount(ctx: import('@jeff-aporta/iswc-base/previews/_kit/schemas/preview.schemas.ts').PreviewMountContext) {
+export async function mount(ctx: import('@jeff-aporta/iswc-base/previews/_kit/schemas.ts').PreviewMountContext) {
   const frame = ctx.main.querySelector<HTMLIFrameElement>('#xpFrame');
   const openBtn = ctx.main.querySelector<HTMLElement>('#xpOpen');
   if (!frame) return;

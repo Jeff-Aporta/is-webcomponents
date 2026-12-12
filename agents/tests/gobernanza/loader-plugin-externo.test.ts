@@ -22,8 +22,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
 import { CAPAS_LOADER } from '../../../src/cdn/build/bundle-kit.ts';
-import type { PluginExternoDeps } from '../../../src/cdn/schemas/plugin-externo.schemas.ts';
-import type { PluginInfo, PluginOpts } from '../../../src/cdn/schemas/plugin.schemas.ts';
+import { type PluginExternoDeps, type PluginInfo, type PluginOpts } from '../../../src/cdn/schemas.ts';
 
 const { test, lista } = coleccionPruebas({ categoria: 'how' });
 

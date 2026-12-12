@@ -6,7 +6,7 @@
 import { crearNodo } from '@jeff-aporta/iswc-base/core/dom.js';
 import { readIswc, writeIswc } from '@jeff-aporta/iswc-base/core/iswc-storage.js';
 import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.js';
-import type { DialogoDescarga, Pedido, ToastEstatico } from './schemas/ai.schemas.js';
+import { type DialogoDescarga, type Pedido, type ToastEstatico } from './schemas.ts';
 
 export const LIMITE_MB = 20;
 

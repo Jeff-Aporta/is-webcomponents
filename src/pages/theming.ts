@@ -10,12 +10,9 @@
  *   - "Restaurar defaults" borra el LS y vuelve a DEFAULTS.
  */
 import { readIswc, removeIswc, writeIswc } from '@jeff-aporta/iswc-base/core/iswc-storage.js';
-import type {
-  PreviewMountContext,
-  IswcComponentPreviewLike,
-} from '@jeff-aporta/iswc-base/previews/_kit/schemas/preview.schemas.ts';
+import { type PreviewMountContext, type IswcComponentPreviewLike } from '@jeff-aporta/iswc-base/previews/_kit/schemas.ts';
+import { type Rgb, type Oklab, type Seed, type OklchTriplet, type PersistedData, type TokenMap, type BuildTokensResult, type ColorPicker, type TextEditor, type CheckboxEl } from './schemas.ts';
 import { BRAND_DERIVE, applyBrandVars, seedCss } from '@jeff-aporta/iswc-base/styles/palette-build.js';
-import type { Rgb, Oklab, Seed, OklchTriplet, PersistedData, TokenMap, BuildTokensResult, ColorPicker, TextEditor, CheckboxEl } from "./schemas/theming.schemas.js";
 
 /** Tripleta RGB lineal (0..1). */
 /** Tripleta OKLab (L, a, b). */

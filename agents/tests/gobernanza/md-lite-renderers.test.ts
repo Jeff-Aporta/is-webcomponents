@@ -11,7 +11,7 @@
  */
 import assert from 'node:assert/strict';
 import { mdToHtml } from '../../../src/components/helpers/utils/md-lite.ts';
-import type { DatosPorTipoMd } from '../../../src/components/helpers/schemas/md-lite.schemas.ts';
+import { type DatosPorTipoMd } from '../../../src/components/helpers/schemas.ts';
 import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
 
 const { test, lista } = coleccionPruebas({ categoria: 'how' });

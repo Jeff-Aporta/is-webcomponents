@@ -55,7 +55,7 @@ const SANO = {
   'src/a.ts': `import 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/iswc-base@${A}/dist/cdn/loader.min.mjs';`,
   'deno.json': JSON.stringify({
     iswc: { host: 'https://jeff-aporta.github.io/mi-app/' },
-    imports: { '@iswc/x': `https://raw.githubusercontent.com/Jeff-Aporta/iswc-base/${A}/src/cdn/schemas/loader.schemas.ts` },
+    imports: { '@iswc/x': `https://raw.githubusercontent.com/Jeff-Aporta/iswc-base/${A}/src/cdn/schemas.ts` },
   }),
 };
 

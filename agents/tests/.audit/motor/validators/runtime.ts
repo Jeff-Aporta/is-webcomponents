@@ -21,8 +21,8 @@
 
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import type { Hallazgo } from '../schemas/types.schemas.js';
-import type { OpcionesRuntime } from "./schemas/runtime.schemas.js";
+import { type Hallazgo } from '../schemas.ts';
+import { type OpcionesRuntime } from './schemas.ts';
 
 /**
  * Revisa el módulo del componente en busca de patrones problemáticos.

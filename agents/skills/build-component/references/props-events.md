@@ -157,7 +157,7 @@ bytes en runtime):
 export type FooEventos = { 'iswc-click': { originalEvent: MouseEvent }; 'iswc-before-hide': void; 'iswc-hide': void };
 
 // foo.ts
-import type { FooEventos } from './schemas/foo.schemas.js';
+import type { FooEventos } from './schemas.ts';
 class IswcFoo extends IswcReactive {
   declare static events: FooEventos;
 }

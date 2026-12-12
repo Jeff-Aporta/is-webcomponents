@@ -1,12 +1,12 @@
 // @contexto INDICE.md · src/core/README.md
 /**
- * hover-bridge.schemas.ts — contratos de `hover-bridge.ts` (W54: los tipos viven en *.schemas.ts).
+ * hover-bridge.schemas.ts — contratos de `hover-bridge.ts` (W54: los tipos viven en `schemas.ts`).
  *
  * El módulo de código (`hover-bridge.ts`) los importa con `import type`; aquí solo viven las
  * formas: ni lógica ni validación runtime.
  */
 
-import type { Rect } from '@jeff-aporta/iswc-base/core/schemas/position.schemas.js';
+import { type Rect } from '@jeff-aporta/iswc-base/core/schemas.ts';
 
 /** Lo que hace falta para colocar el puente. */
 export type PuenteEntrada = {

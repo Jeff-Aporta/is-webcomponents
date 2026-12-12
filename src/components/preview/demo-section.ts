@@ -39,7 +39,7 @@
 import { setStringAttr } from '@jeff-aporta/iswc-base/core/attrs.js';
 import { IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
 import css from 'iswc:css';
-import type { DemoSectionAs } from './schemas/demo-section.schemas.js';
+import { type DemoSectionAs } from './schemas.ts';
 
 (() => {
   const TEMPLATE = document.createElement('template');

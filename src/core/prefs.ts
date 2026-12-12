@@ -16,7 +16,7 @@
 /** Forma del root de prefs: mapa de `tag -> key -> prefs`. */
 
 /** Entrada individual: objeto plano `{ clave: valor }`. */
-import type { PrefsRoot, PrefsEntry, ClearAllPrefsResult, RestorePolicy, ScrollMemoryOpts } from './schemas/prefs.schemas.js';
+import { type PrefsRoot, type PrefsEntry, type ClearAllPrefsResult, type RestorePolicy, type ScrollMemoryOpts } from './schemas.ts';
 import { iswcKey, readIswc, removeIswc, writeIswc } from './iswc-storage.js';
 
 const ROOT_NOMBRE = 'root';

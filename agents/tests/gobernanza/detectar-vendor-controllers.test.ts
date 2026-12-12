@@ -40,7 +40,7 @@ async function tiposDe(front: string): Promise<string[]> {
 test('detectar-vendor-controllers: un front limpio no da ningún hallazgo', async () => {
   const front = frontDePrueba({
     'src/js/app.ts': 'export const app = "hola";\n',
-    'src/js/consts/schemas/todo.schemas.ts': 'export const Z = { a: 1 };\n',
+    'src/js/consts/schemas.ts': 'export const Z = { a: 1 };\n',
   });
   try {
     assert.deepEqual(await tiposDe(front), []);
@@ -89,7 +89,7 @@ test('detectar-vendor-controllers: importar DER en el codigo del front es import
 
 test('detectar-vendor-controllers: un schemas que redeclara una entidad del contrato es schemas-duplicados', async () => {
   const front = frontDePrueba({
-    'src/js/consts/schemas/cliente.schemas.ts': 'export const Z = { "cliente": "texto" };\n',
+    'src/js/consts/schemas.ts': 'export const Z = { "cliente": "texto" };\n',
   });
   const contrato = join(front, 'contrato.json');
   writeFileSync(contrato, JSON.stringify({ entidades: [{ singular: 'cliente', plural: 'clientes' }] }));
@@ -97,7 +97,7 @@ test('detectar-vendor-controllers: un schemas que redeclara una entidad del cont
     const hallazgos = await detectarVendor(front, contrato);
     const duplicados = hallazgos.filter((h) => h.tipo === 'schemas-duplicados');
     assert.equal(duplicados.length, 1, `esperaba 1 schemas-duplicados: ${JSON.stringify(hallazgos)}`);
-    assert.equal(duplicados[0]!.archivo, 'src/js/consts/schemas/cliente.schemas.ts');
+    assert.equal(duplicados[0]!.archivo, 'src/js/consts/schemas.ts');
     assert.ok(duplicados[0]!.detalle.includes('cliente'));
   } finally {
     rmSync(front, { recursive: true, force: true });

@@ -4,7 +4,7 @@
  * Cada job es un `<cat>/<file>.min.mjs`. Categoría / `all` se expanden a tags.
  */
 
-import type { TagEntry, Catalog, LoadRegistry, LoadJob, PlanLoadsResult } from "./schemas/load-plan.schemas.js";
+import { type TagEntry, type Catalog, type LoadRegistry, type LoadJob, type PlanLoadsResult } from './schemas.ts';
 function resolveCategoryId(id: string, catalog: Catalog): string | null {
   const raw = String(id || '').trim().toLowerCase();
   if (!raw) return null;

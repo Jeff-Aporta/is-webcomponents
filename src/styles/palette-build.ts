@@ -1,9 +1,8 @@
 // @contexto INDICE.md · src/styles/README.md
 import palettes from './palettes.json' with { type: 'json' };
 import { brandRampRules, brandFamilyBlock, ISWC_COLOR_VARIANTS } from './color-tokens.ts';
-import { type IswcColorVariant } from './schemas/color-tokens.schemas.ts';
+import { type IswcColorVariant, type ContrastFailure, type PaletteConfig, type PaletteFamily, type PaletteSeedInput, type ResolvedSurfaces, type Rgb, type SurfaceRecipe } from './schemas.ts';
 import { chartDerive } from './chart-tokens.ts';
-import type { ContrastFailure, PaletteConfig, PaletteFamily, PaletteSeedInput, ResolvedSurfaces, Rgb, SurfaceRecipe } from "./schemas/palette-build.schemas.js";
 
 /**
  * palette-build.ts — fuente única de las 25 paletas del kit.

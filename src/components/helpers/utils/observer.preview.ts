@@ -1,9 +1,9 @@
 // @contexto INDICE.md · src/components/helpers/README.md
 /**
  * Behavior del preview <iswc-observer>.
- * @param {import('@jeff-aporta/iswc-base/previews/_kit/schemas/preview.schemas.ts').PreviewMountContext} ctx
+ * @param {import('@jeff-aporta/iswc-base/previews/_kit/schemas.ts').PreviewMountContext} ctx
  */
-export async function mount(ctx: import('@jeff-aporta/iswc-base/previews/_kit/schemas/preview.schemas.ts').PreviewMountContext) {
+export async function mount(ctx: import('@jeff-aporta/iswc-base/previews/_kit/schemas.ts').PreviewMountContext) {
   const root = ctx.main;
 
   const pushLog = (logEl: HTMLElement | null, cls: string, text: string): void => {

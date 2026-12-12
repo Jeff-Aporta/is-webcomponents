@@ -267,7 +267,7 @@ Patrón mínimo:
 // src/components/actions/foo.ts
 import { define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
 import { IswcReactive, prop } from '@jeff-aporta/iswc-base/core/iswc-reactive.js';
-import type { FooEventos } from './schemas/foo.schemas.js';
+import type { FooEventos } from './schemas.ts';
 import css from 'iswc:css';
 
 class IswcFoo extends IswcReactive {
@@ -380,7 +380,7 @@ import { define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
 import { IswcReactive, prop, state } from '@jeff-aporta/iswc-base/core/iswc-reactive.js';
 import { html } from '@jeff-aporta/iswc-base/core/plantilla.js';
 import { registrarTerminos } from '@jeff-aporta/iswc-base/core/localize.js';
-import type { FooEventos } from './schemas/foo.schemas.js';
+import type { FooEventos } from './schemas.ts';
 import css from 'iswc:css';
 
 registrarTerminos('es', { quitar: 'Quitar' });

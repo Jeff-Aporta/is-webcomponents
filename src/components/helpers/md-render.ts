@@ -8,10 +8,8 @@ import {
   surfaceHasRawVarTokens,
 } from './utils/prompt-md.js';
 import { hydrateMdEmbeds } from './utils/md-hydrate.js';
-import type { HidratacionMd } from './schemas/md-hydrate.schemas.js';
-import type { RenderersMd } from './schemas/md-lite.schemas.js';
+import { type HidratacionMd, type RenderersMd, type MdRenderEventos } from './schemas.ts';
 import css from 'iswc:css';
-import type { MdRenderEventos } from './schemas/md-render.schemas.js';
 
 /**
  * <iswc-md-render> — render inline de markdown/HTML + chips {{var}}.

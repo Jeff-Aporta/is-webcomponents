@@ -1,7 +1,7 @@
 // @contexto INDICE.md · src/components/helpers/offscreen-canvas.md
 import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
 import css from 'iswc:css';
-import type { OffscreenCanvasEventos } from './schemas/offscreen-canvas.schemas.js';
+import { type OffscreenCanvasEventos } from './schemas.ts';
 
 /**
  * <iswc-offscreen-canvas> — transferControlToOffscreen; worker-src opcional.

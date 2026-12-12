@@ -1,7 +1,7 @@
 // @contexto INDICE.md · src/components/helpers/wake-lock.md
 import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
 import css from 'iswc:css';
-import type { WakeLockEventos } from './schemas/wake-lock.schemas.js';
+import { type WakeLockEventos } from './schemas.ts';
 
 /**
  * <iswc-wake-lock> — Screen Wake Lock. Host display:contents.

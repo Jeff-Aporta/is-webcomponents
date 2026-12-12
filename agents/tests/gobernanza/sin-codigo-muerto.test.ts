@@ -24,7 +24,7 @@ const RAIZ = join(import.meta.dirname ?? '.', '..', '..', '..');
 export const EXCEPCIONES_ARCHIVO: [string, string][] = [
   ['src/cdn/loader.ts', 'API de iswcLoader (capa 1), contrato con las apps'],
   ['src/cdn/loader-*', 'capa 2 del loader: se carga por import() con nombre estable'],
-  ['src/cdn/schemas/loader.schemas.ts', 'tipos públicos de iswcLoader'],
+  ['src/cdn/schemas.ts', 'tipos públicos de iswcLoader'],
   ['src/cdn/build/', 'herramientas publicadas en dist/cdn/build/ para consumidores'],
   ['src/core/iswc-element.ts', 'molde público de componentes'],
   ['src/core/props-element.ts', 'molde público de componentes'],
@@ -36,14 +36,14 @@ export const EXCEPCIONES_ARCHIVO: [string, string][] = [
   ['src/core/attrs.ts', 'atributos públicos del molde'],
   ['src/core/app-init.ts', 'lo pinean las apps (DER docs, Avatar)'],
   ['src/core/cdn-ref.ts', 'capa 1 del loader'],
-  ['src/core/schemas/notificar.schemas.ts', 'TonoAviso', 'tipo del tono del aviso: lo usa OpcionesAviso (mismo fichero) y lo nombran las apps al tipar sus avisos'],
+  ['src/core/schemas.ts', 'TonoAviso', 'tipo del tono del aviso: lo usa OpcionesAviso (mismo fichero) y lo nombran las apps al tipar sus avisos'],
   ['src/core/notificar.ts', 'notificar', 'API publica del kit: el aviso multi-canal (sistema, nativo o toast) lo importan las apps'],
   ['src/core/notificar.ts', 'pedirPermisoNotificaciones', 'API publica del kit: el permiso de notificaciones lo piden las apps'],
   ['src/core/notificar.ts', 'permisoNotificaciones', 'API publica del kit: el estado del permiso lo consultan las apps'],
   ['src/core/iswc-storage.ts', 'capa 1 del loader'],
   ['src/core/cargar-controllers.ts', 'API pública del kit: cargarControllers (los controllers de cliente que sirve el API)'],
   ['src/core/notificar.ts', 'API pública del kit: notificar() y el permiso de notificaciones (la usan las apps)'],
-  ['src/core/schemas/cargar-controllers.schemas.ts', 'tipos públicos de cargarControllers (los importan las apps y el modulo)'],
+  ['src/core/schemas.ts', 'tipos públicos de cargarControllers (los importan las apps y el modulo)'],
   ['src/vendor-distributions/', 'herramientas vendorizadas en las apps'],
   ['agents/skills/', 'plantillas y tools que se vendorizan en las apps'],
   ['src/previews/', 'galería: la resuelve por nombre (registry, bundle-scripts)'],
@@ -87,8 +87,8 @@ export const EXCEPCIONES_SIMBOLO: [string, string, string][] = [
   // importa desde dist/cdn (el tema del contenedor y los tipos de la herramienta de IA).
   ['src/core/dom.ts', 'readTheme', 'API publica del tema: la importa el plugin de medios (theme-img)'],
   ['src/core/dom.ts', 'watchThemeContainer', 'API publica del tema: la importa el plugin de medios (theme-img)'],
-  ['src/ai/schemas/ai.schemas.ts', 'Caja', 'tipos publicos de la herramienta de IA: los importa el plugin de medios (ai-tool)'],
-  ['src/ai/schemas/ai.schemas.ts', 'Opcion', 'tipos publicos de la herramienta de IA: los importa el plugin de medios (ai-tool)'],
+  ['src/ai/schemas.ts', 'Caja', 'tipos publicos de la herramienta de IA: los importa el plugin de medios (ai-tool)'],
+  ['src/ai/schemas.ts', 'Opcion', 'tipos publicos de la herramienta de IA: los importa el plugin de medios (ai-tool)'],
 ];
 
 const EXCEPCIONES: Excepciones = { archivo: EXCEPCIONES_ARCHIVO, simbolo: EXCEPCIONES_SIMBOLO };

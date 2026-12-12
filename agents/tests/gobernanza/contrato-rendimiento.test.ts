@@ -17,7 +17,7 @@ import { dirname, join } from 'node:path';
 import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
 import { resumenContrato, verificarContratoRendimiento } from '../../../src/cdn/build/contrato-rendimiento.ts';
 import type { Incumplimiento } from '../../../src/cdn/build/contrato-rendimiento.schemas.ts';
-import type { PluginExternoDeps } from '../../../src/cdn/schemas/plugin-externo.schemas.ts';
+import { type PluginExternoDeps } from '../../../src/cdn/schemas.ts';
 
 const { test, lista, after } = coleccionPruebas({ categoria: 'how' });
 

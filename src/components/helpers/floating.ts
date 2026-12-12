@@ -3,10 +3,10 @@ import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-elem
 import { withStyleAttrs } from '@jeff-aporta/iswc-base/core/attrs.js';
 
 import { computePosition, PLACEMENTS, isVirtualElement } from '@jeff-aporta/iswc-base/core/position.js';
-import { type AnchorLike, type ComputePositionResult } from '@jeff-aporta/iswc-base/core/schemas/position.schemas.js';
+import { type AnchorLike, type ComputePositionResult } from '@jeff-aporta/iswc-base/core/schemas.ts';
+import { type FloatingEventos } from './schemas.ts';
 import type { PuenteCaja, PuenteEntrada } from '@jeff-aporta/iswc-base/core/position/hover-bridge.schemas.js';
 import css from 'iswc:css';
-import type { FloatingEventos } from './schemas/floating.schemas.js';
 
 /**
  * <iswc-floating> — building block interno de posicionamiento anclado.

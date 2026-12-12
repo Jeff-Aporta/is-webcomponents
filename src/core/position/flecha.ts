@@ -5,7 +5,7 @@
  * Módulo aparte a propósito: `core/position.ts` no lo trae de serie. Se pide con `import()` cuando la
  * opción está activa y, al importarse, se registra (`position/registro.ts`) para que `computePosition` lo use.
  */
-import type { ArrowOffset, Coords, Rect, Size } from '@jeff-aporta/iswc-base/core/schemas/position.schemas.js';
+import { type ArrowOffset, type Coords, type Rect, type Size } from '@jeff-aporta/iswc-base/core/schemas.ts';
 import { registrarFlecha } from './registro.js';
 
 /** Lado del placement (`top`, `bottom`, `left`, `right`). */

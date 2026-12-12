@@ -4,7 +4,7 @@
  * bienvenida.ts — dominio de la vista `hola`, sin DOM (importable y probable sin navegador).
  * El componente solo pinta lo que esto devuelve; los datos y las reglas viven aquí.
  */
-import type { Caracteristica, PasoInicio } from '../../../src/js/consts/schemas/componentes.schemas.js';
+import { type Caracteristica, type PasoInicio } from '../../../src/js/consts/schemas.ts';
 
 /** Las cuatro piezas del estándar que la portada presenta, en este orden. */
 export function caracteristicas(): Caracteristica[] {

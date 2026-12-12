@@ -1,7 +1,6 @@
 // @contexto INDICE.md · src/components/helpers/format.md
 import { formato, resolverLocale } from '@jeff-aporta/iswc-base/core/localize.js';
-import type { ByteUnit } from './schemas/format-bytes.schemas.js';
-import type { ExcelPreset, RelativeUnit, NumberFormatKind, RelativeStyle, RelativeNumeric, TextCase, FormatType, FormatBytesOpts } from "./schemas/format.schemas.js";
+import { type ByteUnit, type ExcelPreset, type RelativeUnit, type NumberFormatKind, type RelativeStyle, type RelativeNumeric, type TextCase, type FormatType, type FormatBytesOpts } from './schemas.ts';
 import { IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
 import css from 'iswc:css';
 

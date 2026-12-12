@@ -13,8 +13,7 @@
  * El kernel NO sabe de sesiones ni de APIs: enruta y carga. La app sigue siendo dueña de su navegación.
  */
 import type { Catalogo, CatalogoPlugin, CatalogoRuta, CatalogoVista } from './build/catalogo.schemas.js';
-import type { GatewayApi, GatewayCtx, OpcionesCarga, OpcionesCatalogo, Resolucion } from './schemas/gateway.schemas.js';
-import type { PluginOpts } from './schemas/plugin.schemas.js';
+import { type GatewayApi, type GatewayCtx, type OpcionesCarga, type OpcionesCatalogo, type Resolucion, type PluginOpts } from './schemas.ts';
 
 const esObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const texto = (v: unknown): string => (typeof v === 'string' ? v : '');

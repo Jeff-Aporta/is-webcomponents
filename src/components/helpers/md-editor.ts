@@ -17,13 +17,11 @@ import {
   parseApiConfig,
 } from './utils/md-editor-api.js';
 import { hydrateMdEmbeds } from './utils/md-hydrate.js';
-import type { HidratacionMd } from './schemas/md-hydrate.schemas.js';
+import { type HidratacionMd, type IswcMdEditorDocument, type IswcMdEditorApiConfig, type IswcMdEditorActions, type DialogElement, type SwitchElement, type CopyButtonElement, type TextareaElement, type EditorHistory, type MdEditorEventos } from './schemas.ts';
 // Tipos del contrato — declarados aquí localmente (en lugar de re-exportarlos
 // desde md-editor-api.js, que sigue siendo JSDoc-only). El `.d.ts` paralelo
 // sigue siendo la documentación canónica del consumidor externo.
-import type { IswcMdEditorDocument, IswcMdEditorApiConfig, IswcMdEditorActions, DialogElement, SwitchElement, CopyButtonElement, TextareaElement, EditorHistory } from "./schemas/md-editor.schemas.js";
 import css from 'iswc:css';
-import type { MdEditorEventos } from './schemas/md-editor.schemas.js';
 
 /**
  * <iswc-md-editor> — preview MD + diálogo fullscreen (edición / revisión).

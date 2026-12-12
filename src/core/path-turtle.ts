@@ -2,7 +2,7 @@
 import { tkHueToHex, contrastFontColor } from './color.js';
 import { inlineMdWeb } from './tk-inline-md.js';
 import { svgEl } from './svg-chart-engine.js';
-import type { TurtleMessage, TurtleTheme, TurtleState, TurtleReport, TurtleDataOpts, TurtleMeasure } from "./schemas/path-turtle.schemas.js";
+import { type TurtleMessage, type TurtleTheme, type TurtleState, type TurtleReport, type TurtleDataOpts, type TurtleMeasure } from './schemas.ts';
 
 /**
  * Dot "tortuga cometa" controlable: recorre los flujos en orden, con cola de cometa

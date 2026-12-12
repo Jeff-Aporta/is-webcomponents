@@ -39,7 +39,7 @@ Cada tag es un Custom Element con Shadow DOM. El inventario y rutas de build sal
   import { IswcReactive, prop, state } from '@jeff-aporta/iswc-base/core/iswc-reactive.js';
   import { html } from '@jeff-aporta/iswc-base/core/plantilla.js';       // solo si pinta con render()
   import { registrarTerminos } from '@jeff-aporta/iswc-base/core/localize.js';
-  import type { FooEventos } from './schemas/foo.schemas.js';
+  import type { FooEventos } from './schemas.ts';
   import css from 'iswc:css';                // .css compilado hermano, lo incrusta el build (plugin cssVirtual)
 
   registrarTerminos('es', { quitarFiltro: 'Quitar filtro' });   // y `quitarFiltro: 'Remove filter'` en core/i18n/en.ts

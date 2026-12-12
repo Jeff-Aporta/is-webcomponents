@@ -245,7 +245,7 @@ El script es idempotente: correrlo dos veces no rompe nada.
 
 | Lista | Qué hace | Ejemplo (fila 3) |
 | --- | --- | --- |
-| `--excluir <dominio/ruta,…>` | **NO** se copia al plugin y **SE QUEDA** en el núcleo (el ícono es del núcleo) | `media/icon`, `media/icon-explorer`, `media/utils/icon.preview.ts`, `overlays/command-palette`, `overlays/schemas/window.schemas.ts` |
+| `--excluir <dominio/ruta,…>` | **NO** se copia al plugin y **SE QUEDA** en el núcleo (el ícono es del núcleo) | `media/icon`, `media/icon-explorer`, `media/utils/icon.preview.ts`, `overlays/command-palette`, `overlays/schemas.ts` |
 | `--compartir <dominio/ruta,…>` | Se **copia** al plugin y **TAMBIÉN se queda** en el núcleo (lo usan los dos) | `overlays/utils/_surface-bar.scss` (la usa `pdf-viewer.scss` y `window.scss`) |
 
 Lo que hace la herramienta con esas listas (arreglado el 2-dic-2026, fila 3):
