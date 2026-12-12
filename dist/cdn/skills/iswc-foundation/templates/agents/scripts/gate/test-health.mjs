@@ -7,9 +7,12 @@
 //   deno task test:health [--solo=a,b] [--categoria=what|how] [--sin-cooldown]
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import process from 'node:process';
 import { codigoSalida, correrCarpeta, opcionesDeArgv, resumirReporte } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
 
 const raiz = Deno.cwd();
+// La entrada de cada proceso hijo: el envoltorio que registra el motor SQLite de la app.
+process.env['ISWC_TEST_ENTRY'] = join(raiz, 'agents', 'scripts', 'prueba-hijo.ts');
 // Cada archivo en su proceso: varios instalan DOM, localStorage o fetch globales.
 const reporte = await correrCarpeta({
   carpeta: join(raiz, 'agents', 'tests'),

@@ -3,4 +3,4 @@
  * kit-skill: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/iswc-base/SKILL.md
  * cdn-install: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/is-cdn-install/SKILL.md
  */
-import{b as a,c as b}from"../_chunks/chunk-ZSGCSJH6.mjs";import"../_chunks/chunk-7FKORVLD.mjs";export{b as Obj,a as ObjError};
+import{b as a,c as b}from"../_chunks/chunk-TM3X7OG6.mjs";import"../_chunks/chunk-7FKORVLD.mjs";export{b as Obj,a as ObjError};

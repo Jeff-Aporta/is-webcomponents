@@ -303,7 +303,10 @@ function correrAislado(o: OpcionesCorrida, archivo: string, log: (l: string) => 
   const [cmd, ...flags] = o.aislar?.comando ?? [];
   if (!cmd) return Promise.reject(new Error('pruebas: `aislar.comando` vacío; se necesita el ejecutable (p. ej. ["node", "--import", "tsx"])'));
   return new Promise((resolver) => {
-    const p = spawn(cmd, [...flags, hijo, '--hijo', JSON.stringify(opciones)], { cwd: o.raiz, env: process.env, stdio: ['ignore', 'pipe', 'pipe'] });
+    // La entrada del hijo puede ser OTRA (el consumidor): `ISWC_TEST_ENTRY` la pone. Asi el consumidor
+  // registra su motor (SQLite) antes de que el codigo compartido lo use, sin que este lo importe.
+  const entrada = process.env.ISWC_TEST_ENTRY ?? hijo;
+  const p = spawn(cmd, [...flags, entrada, '--hijo', JSON.stringify(opciones)], { cwd: o.raiz, env: process.env, stdio: ['ignore', 'pipe', 'pipe'] });
     // En un objeto: el narrowing de TS no sigue asignaciones hechas dentro de los callbacks.
     const estado: { reporte: ReportePruebas | null } = { reporte: null };
     let resto = '';
@@ -370,6 +373,9 @@ export function opcionesDeArgv(argv: string[] = process.argv.slice(2)): Pick<Opc
 function esHijo(): boolean {
   const i = process.argv.indexOf('--hijo');
   if (i < 0 || !process.argv[i + 1] || !process.argv[1]) return false;
+  // Con `ISWC_TEST_ENTRY` la entrada es el envoltorio del consumidor (el que registra su motor):
+  // entonces el hijo es este proceso aunque la entrada no sea este fichero.
+  if (process.env.ISWC_TEST_ENTRY) return true;
   try { return resolve(process.argv[1]) === fileURLToPath(import.meta.url); } catch { return false; }
 }
 
