@@ -14,7 +14,7 @@
  *
  * Migración (una vez por página, al cargar el módulo): las llaves del formato viejo
  * (`iswc-app-cfg`, `iswc-root`, `iswc-icon:*`, `iswc-diagram:*`, `iswc-wc-asset-hashes`,
- * `iswc-theming-seeds`, `<clave>:paneles` de iswc-doc-layout) se copian a `iswc:<nombre>` (sin pisar
+ * `iswc-theming-seeds`, `<clave>:paneles` del layout documental) se copian a `iswc:<nombre>` (sin pisar
  * una nueva que ya exista) y la vieja se borra. `iswc-theme`/`iswc-palette` las absorbe `app-cfg.ts`.
  */
 import type { AreaIswc, GlobalIswcStorage, LimpiezaIswc, MigracionIswc } from './schemas/iswc-storage.schemas.js';

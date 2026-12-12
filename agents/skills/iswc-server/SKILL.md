@@ -90,8 +90,7 @@ del docs-kit (el server lo **vendoriza** y lo aplica al escribir el documento).
 | --- | --- | --- |
 | `docs-app` (plugin `iswc-docs-kit`) | `GET /api/docs` de un **server** (y de cualquier API) | Documento ISWC `kind:"config"` u OpenAPI 3 |
 | `docs-minidoc` (plugin `iswc-docs-kit`) | Un endpoint concreto, con el código fijo al lado | El mismo documento |
-| `iswc-doc-layout` | El layout (navegación \| contenido \| índice) que usan todos | Contenido propio en slots |
-| `iswc-md-docs-vault` | `docs/index.html` de un proyecto: hojas markdown como un libro | Lista de `.md` (JSON hijo) |
+| `docs-layout` · `docs-nav` · `docs-viewer` (plugin `iswc-docs-kit`) | El layout documental (navegación \| contenido \| índice) que usan todos | Contenido propio en slots |
 
 ### La página que sirve el server (contrato)
 

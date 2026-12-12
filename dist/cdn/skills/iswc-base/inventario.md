@@ -211,7 +211,6 @@ Generado de los `.json` de `src/components`. Antes de crear algo, búscalo aquí
 | `iswc-details` | Bloque plegable con un resumen siempre visible que muestra u oculta su contenido, con animación y control por  | variant, icon-placement, open, disabled | `src/components/layout/details.json` |
 | `iswc-dialog` | Ventana modal con foco atrapado, cierre por Escape o clic fuera (opcional), y ranuras para título, contenido y |  | `src/components/layout/dialog.json` |
 | `iswc-divider` | Línea divisoria horizontal o vertical, con texto opcional en el centro. | opacity, color | `src/components/layout/divider.json` |
-| `iswc-doc-layout` | Layout documental: navegación, contenido e índice de la página con scroll-spy; responsive y redimensionable. | toc, toc-title, no-bar, hide-start | `src/components/layout/doc-layout.json` |
 | `iswc-dock` | Barra de íconos al estilo del Dock de macOS que agranda los elementos cercanos al puntero. | label, active, position | `src/components/layout/dock.json` |
 | `iswc-dock-item` | Elemento de un iswc-dock con ícono y etiqueta que crece al acercar el puntero. |  | `src/components/layout/dock-item.json` |
 | `iswc-drawer` | Panel lateral deslizable (izquierda, derecha, arriba o abajo) para navegación o formularios sin salir de la vi |  | `src/components/layout/drawer.json` |
@@ -219,7 +218,6 @@ Generado de los `.json` de `src/components`. Antes de crear algo, búscalo aquí
 | `iswc-login-dropdown` | Acceso compacto en un desplegable: usuario/contraseña o token y elección entre opciones. Emite iswc-login-subm | label, heading, modes, placement, remember, open | `src/components/layout/login-dropdown.json` |
 | `iswc-login-gate` | Cortina de acceso: contenido público + login antes de revelar la parte protegida. Reusa <iswc-login>. | logged, busy, error, heading | `src/components/layout/login-gate.json` |
 | `iswc-main` | Contenedor principal desplazable de la página, equivalente a la etiqueta main. |  | `src/components/layout/main.json` |
-| `iswc-md-docs-vault` | Lector de documentación modular como un libro: índice, búsqueda, hoja anterior/siguiente y enlaces compartible | main | `src/components/layout/md-docs-vault.json` |
 | `iswc-page-header` | Cabecera de una vista: ícono, título, subtítulo y acciones. | titulo, subtitulo, icono | `src/components/layout/page-header.json` |
 | `iswc-scrollspy` | Resalta en un índice la sección que está visible mientras se desplaza la página. |  | `src/components/layout/scrollspy.json` |
 | `iswc-session-menu` | Sesión en la barra: acceso sin sesión; con logged, avatar, perfil, items propios y Cerrar sesión (iswc-logout) | logged, name, subtitle, avatar, logout-label, modes | `src/components/layout/session-menu.json` |
@@ -255,7 +253,6 @@ Generado de los `.json` de `src/components`. Antes de crear algo, búscalo aquí
 | `iswc-breadcrumb-item` | Paso individual de una ruta de migas de pan, con enlace o como posición actual. |  | `src/components/navigation/breadcrumb-item.json` |
 | `iswc-carousel` | Carrusel de diapositivas con flechas, indicadores y avance automático opcional. | loop, autoplay, slides-per-page, vertical, aspect-ratio, without-indicators, without-controls | `src/components/navigation/carousel.json` |
 | `iswc-carousel-item` | Diapositiva individual de un iswc-carousel. |  | `src/components/navigation/carousel-item.json` |
-| `iswc-doc-index` | Índice documental agrupado con búsqueda de texto completo y fragmento resaltado. | placeholder, current | `src/components/navigation/doc-index.json` |
 | `iswc-mega-menu` | Menú amplio de varias columnas con encabezados y enlaces, para portales con mucho contenido. | label, hover | `src/components/navigation/mega-menu.json` |
 | `iswc-pager` | Paso a la página anterior / siguiente con el título de cada una. | prev, next, prev-label, next-label, next-href | `src/components/navigation/pager.json` |
 | `iswc-pagination` | Paginación numérica con pista desplazable y selector de tamaño. | page, pages, page-size, elements-per-page, hide-page-size, compact, disabled, variant, color | `src/components/navigation/pagination.json` |
