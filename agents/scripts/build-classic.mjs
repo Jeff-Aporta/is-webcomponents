@@ -37,6 +37,9 @@ export async function construirClasico({ tags, outdir = join(RAIZ, 'dist', 'cdn'
       minify: true,
       format: 'iife',
       target: 'es2020',
+      // ASCII puro: un `<script src>` sin `charset` se decodifica con la del servidor (a veces latin-1) y un
+      // literal no-ASCII se convierte en otro carácter (los rangos Unicode dejan de ser un rango).
+      charset: 'ascii',
       legalComments: 'none',
       logLevel: 'error',
       // `import.meta` no existe en un script clásico: esbuild lo deja vacío y el código del kit ya cae en sus
