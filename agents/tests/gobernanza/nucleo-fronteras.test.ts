@@ -3,11 +3,11 @@
  * nucleo-fronteras.test.ts — las FRONTERAS del núcleo (protocolo 17, sección 2: preparar el reparto en plugins).
  *
  *   (a) el núcleo NO importa los dominios que se van a un plugin (`charts`, `data-viz`, `data`, `files`, `media`
- *       menos `icon`, y ahora `actions`, `code`, `feedback`, `forms`, `isp`, `layout`, `navigation` y `overlays`):
+ *       menos `icon`, y ahora `actions`, `code`, `feedback`, `forms`, `layout`, `navigation` y `overlays`):
  *       el que los necesita los pide por tag (`static deps`) y los trae el loader;
  *   (b) el núcleo solo importa el núcleo: ninguna referencia a otro repo (`@jeff-aporta/<otro>/`);
  *   (c) los cruces de la sección 2 declaran su tag: `iswc-md-docs-vault` → `iswc-meta-list` e
- *       `iswc-catalogo-gen` → `iswc-ag-grid`.
+ *       `iswc-meta-list` → `iswc-meta-list`.
  *
  * Excepciones (decididas en el protocolo): `media/icon` se queda en el núcleo (el ícono no se va) y
  * `overlays/pdf-viewer.*` se va ENTERO a `iswc-medios` (con `files/`, que usa): sus imports no son del núcleo.
@@ -28,7 +28,7 @@ const COMPONENTES = join(RAIZ, 'src', 'components');
 const DOMINIOS_MOVIDOS = [
   'charts', 'data-viz', 'data', 'files', 'media',
   // La LIB `iswc-ui` (prefijo `iswu-`): los dominios de interfaz salen del núcleo.
-  'actions', 'code', 'feedback', 'forms', 'isp', 'layout', 'navigation', 'overlays',
+  'actions', 'code', 'feedback', 'forms', 'layout', 'navigation', 'overlays',
 ];
 /** Lo que se queda en el núcleo de `media`: el ícono. */
 const SE_QUEDAN = ['media/icon'];
@@ -92,11 +92,10 @@ test('gobernanza/nucleo-fronteras: el nucleo solo importa el nucleo (nunca un pl
 
 test('gobernanza/nucleo-fronteras: los cruces de la seccion 2 se fueron con su dominio', () => {
   // El tercer cruce (data/spreadsheet.ts → iswc-chart) se fue con el dominio data a la LIB iswc-datos;
-  // los dos que quedaban se fueron con `layout/` e `isp/` a la LIB `iswc-ui`: ahora los pide el plugin,
-  // no el nucleo. Si alguno volviera al nucleo, tiene que declarar su tag en `static deps`.
+  // el que quedaba se fue con `layout/` a la LIB `iswc-ui`: ahora lo pide el plugin, no el nucleo.
+  // Si volviera al nucleo, tiene que declarar su tag en `static deps`.
   const cruces: [string, string][] = [
     ['layout/md-docs-vault.ts', 'iswc-meta-list'],
-    ['isp/catalogo-gen.ts', 'iswc-ag-grid'],
   ];
   const fallos: string[] = [];
   for (const [rel, tag] of cruces) {

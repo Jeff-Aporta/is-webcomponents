@@ -232,7 +232,7 @@ propios.
   abierto dentro de un `dialog` se cierra primero.
 - La caja lleva `role="dialog"` (o `alertdialog`) + `aria-modal="true"` +
   `aria-labelledby` (o `aria-label` por `t()`); lo vigila
-  `tests/gobernanza/a11y-patrones.test.ts`.
+  `agents/tests/gobernanza/a11y-patrones.test.ts`.
 - Clic fuera (`light-dismiss`) y Escape pasan por el mismo cierre, con
   `iswc-hide` cancelable.
 

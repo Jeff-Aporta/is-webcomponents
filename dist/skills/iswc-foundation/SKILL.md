@@ -134,14 +134,14 @@ deno run -A src/vendor/iswc-base/tools/demo-compartida.ts   # 0 verde · 1 rojo 
 ```
 
 En la app entra en el gate por `tests/vistas/demo-compartida.test.ts`; en el kit lo prueba
-`tests/gobernanza/demo-compartida.test.ts` (que además exige que la plantilla lo pase).
+`agents/tests/gobernanza/demo-compartida.test.ts` (que además exige que la plantilla lo pase).
 Detalle: [[17-demo-compartida|references/17-demo-compartida.md]].
 
 ## Scripts online (Deno, siempre `@main` con `--reload`)
 
 Regla (Jeff, 2026-10-13): los scripts de `tools/` de una skill y los CLI de `vendor-distributions/` (`vendor.ts`,
 `pin-update.mjs`, `download-iconify.ts`, `render-lote.ts`) NO se descargan nunca al consumidor: se ejecutan online con
-Deno desde `@main` del kit, y lo que se ejecuta es un BUNDLE autocontenido en `dist/cdn/…` (`scripts/build-online.mjs`:
+Deno desde `@main` del kit, y lo que se ejecuta es un BUNDLE autocontenido en `dist/cdn/…` (`agents/scripts/build-online.mjs`:
 schemas y pin-update inlineados, `zod` como `npm:`; sin imports relativos). `--reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/`
 es obligatorio (Deno cachea los módulos remotos para siempre). Nunca una ruta local del checkout ni un SHA en estos
 comandos: el pin del proyecto gobierna lo vendorizado, no los scripts.
@@ -183,7 +183,7 @@ deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcompone
 ## Los md que cubre esta skill
 
 Que documentos hay que leer cuando el encargo es de este dominio. La lista sale de
-`scripts/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
+`agents/scripts/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
 
 - **En este repo**: [agents/specs/app-shell/spec.md](../../agents/specs/app-shell/spec.md) · [agents/specs/galeria/spec.md](../../agents/specs/galeria/spec.md) · [agents/specs/galeria/preview-cdn.md](../../agents/specs/galeria/preview-cdn.md) · [agents/specs/documentacion.md](../../agents/specs/documentacion.md) · [agents/specs/repo/spec.md](../../agents/specs/repo/spec.md) · [agents/specs/typescript/spec.md](../../agents/specs/typescript/spec.md) · [agents/skills/iswc-foundation/references/01-estructura.md](../../agents/skills/iswc-foundation/references/01-estructura.md) · [agents/skills/iswc-foundation/references/02-deno-y-build.md](../../agents/skills/iswc-foundation/references/02-deno-y-build.md) · [agents/skills/iswc-foundation/references/03-registro-y-carga.md](../../agents/skills/iswc-foundation/references/03-registro-y-carga.md) · [agents/skills/iswc-foundation/references/04-estilos.md](../../agents/skills/iswc-foundation/references/04-estilos.md) · [agents/skills/iswc-foundation/references/05-zod-y-tipos.md](../../agents/skills/iswc-foundation/references/05-zod-y-tipos.md) · [agents/skills/iswc-foundation/references/06-pines-y-vendor.md](../../agents/skills/iswc-foundation/references/06-pines-y-vendor.md) · [agents/skills/iswc-foundation/references/07-pruebas-y-gate.md](../../agents/skills/iswc-foundation/references/07-pruebas-y-gate.md) · [agents/skills/iswc-foundation/references/08-sync-entregable.md](../../agents/skills/iswc-foundation/references/08-sync-entregable.md) · [agents/skills/iswc-foundation/references/09-alinear-app.md](../../agents/skills/iswc-foundation/references/09-alinear-app.md) · [agents/skills/iswc-foundation/references/10-iconos.md](../../agents/skills/iswc-foundation/references/10-iconos.md) · [agents/skills/iswc-foundation/references/11-stagehand.md](../../agents/skills/iswc-foundation/references/11-stagehand.md) · [agents/skills/iswc-foundation/references/12-jueces.md](../../agents/skills/iswc-foundation/references/12-jueces.md) · [agents/skills/iswc-foundation/references/13-crear-app.md](../../agents/skills/iswc-foundation/references/13-crear-app.md) · [agents/skills/iswc-foundation/references/14-herramientas-de-test.md](../../agents/skills/iswc-foundation/references/14-herramientas-de-test.md) · [agents/skills/iswc-foundation/references/15-spa-y-paginas-sueltas.md](../../agents/skills/iswc-foundation/references/15-spa-y-paginas-sueltas.md) · [agents/skills/iswc-foundation/references/16-patrones-de-producto.md](../../agents/skills/iswc-foundation/references/16-patrones-de-producto.md) · [agents/skills/iswc-foundation/references/17-demo-compartida.md](../../agents/skills/iswc-foundation/references/17-demo-compartida.md) · [agents/skills/iswc-foundation/references/17-protocolo-plugins.md](../../agents/skills/iswc-foundation/references/17-protocolo-plugins.md) · [agents/skills/iswc-foundation/references/19-triggers-testall.md](../../agents/skills/iswc-foundation/references/19-triggers-testall.md) · [agents/skills/iswc-foundation/TRIAJE-REFACTOR.md](../../agents/skills/iswc-foundation/TRIAJE-REFACTOR.md)
 - **En el repo de Muestralo**: [agents/specs/README.md](https://github.com/Jeff-Aporta/muestralo-v2/blob/main/agents/specs/README.md) · [specs/FOUNDATION.md](https://github.com/Jeff-Aporta/muestralo-v2/blob/main/specs/FOUNDATION.md) · [specs/foundation/80-demo-compartida.md](https://github.com/Jeff-Aporta/muestralo-v2/blob/main/specs/foundation/80-demo-compartida.md)

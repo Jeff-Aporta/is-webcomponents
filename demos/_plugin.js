@@ -1,7 +1,7 @@
 // @contexto INDICE.md · demos/README.md
 /**
  * _plugin.js — los componentes de INTERFAZ ya no son del kit: los dominios de interfaz (actions, code, feedback,
- * forms, isp, layout, navigation y overlays) los publica la LIB `iswc-ui` y se cargan como PLUGIN con
+ * forms, layout, navigation y overlays) los publica la LIB `iswc-ui` y se cargan como PLUGIN con
  * `iswcLoader.loadPlugin`, fijados por SHA (el SHA vive aquí, en un solo sitio; `deno task shas` dice cuál es el
  * último). Cada demo muestra de dónde sale el componente: repo, SHA y enlace.
  *

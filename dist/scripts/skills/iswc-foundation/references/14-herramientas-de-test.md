@@ -25,7 +25,7 @@ Fijado por Jeff el 2026-10-13.
    testeable, y se cubre completo. Siempre más WHAT que HOW.
 4. **Todo con cooldown, por test atómico.** Ningún procedimiento de salud corre fuera del runner común
    del kit ([[07-pruebas-y-gate|07]]): verde de 1 min = 24 h sin repetirse (x1440), un rojo corre
-   siempre, memoria en `.tmp/test-cooldown.json` por id de test (nunca por lote ni por archivo). La
+   siempre, memoria en el SQLite de logs (`.tmp/test-cooldown.sqlite`, tabla `salud_cooldowns`) por id de test (nunca por lote ni por archivo). La
    Las que gastan tokens de OpenAI se penalizan con `factorCooldown: FACTOR_OPENAI` (x3: 1 min = 72 h);
    si el test puede inyectar el cliente, se migra a MiniMax (llave y base URL solo en el test) y queda x1.
    única puerta es `test:all` y es exactamente lo que ejecuta el sync al entregable.
@@ -79,7 +79,7 @@ Zod, permisos, conteos, orden de listas, fechas.
 | `shared/schemas.ts` | shared | todos los Zod de lo anterior, por secciones; el vendor poda lo que la app no usa |
 | `shared/tools/vendor.ts`, `pin-update.mjs` | shared | distribución y pines ([[06-pines-y-vendor|06]]) |
 
-Todo lo de jueces vive en `tests/` (o `src-experimental/`) de la app: nunca llega al entregable
+Todo lo de jueces vive en `agents/tests/` (o `src-experimental/`) de la app: nunca llega al entregable
 (guardián en cada app).
 
 ## 5. Checklist al crear o auditar un test

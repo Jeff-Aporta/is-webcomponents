@@ -26,10 +26,10 @@ test('gobernanza/component-sources', async () => {
   
   const noStyle = resolveSourceFiles({
     tag: 'iswc-x',
-    script: '../../components/isp/heading.js',
+    script: '../../components/helpers/md-render.js',
   });
-  check(noStyle.css?.repoPath === 'src/components/isp/heading.scss', 'css inferido desde script');
-  check(noStyle.md?.repoPath === 'src/components/isp/heading.md', 'md inferido desde script');
+  check(noStyle.css?.repoPath === 'src/components/helpers/md-render.scss', 'css inferido desde script');
+  check(noStyle.md?.repoPath === 'src/components/helpers/md-render.md', 'md inferido desde script');
   
   if (failures.length) {
     console.error(`component-sources.test.ts: FAIL — ${failures.length}`);

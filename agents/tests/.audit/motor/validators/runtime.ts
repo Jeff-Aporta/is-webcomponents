@@ -92,7 +92,7 @@ export function auditarRuntimeComponente(rutaModulo: string | null, tag: string,
   const extendsBase = /extends\s+(IswcElement|IswcReactive|IswcFormControl|IswcFormChrome|Iswc\w*(?:Base|Lightbox|Chart)|ElementBase|PropsElement|ModalBase|DiagramElementBase|withStyleAttrs|PickerElement|DateFieldElement|BreakpointHost)/.test(src);
   if (!extendsBase) {
     const hasObserved = /static\s+(?:get\s+)?observedAttributes\s*(?:\(\s*\))?\s*(?::\s*[A-Za-z_$<>[\]|. ,]+\s*)?[\{:]/.test(src)
-      // Variante: const OBSERVED = [...] (común en isp/*).
+      // Variante: const OBSERVED = [...] (algunos componentes lo hacen así).
       || /(?:const|let|var)\s+(OBSERVED|OBSERVED_ATTRS|ATTRS)(?:\s*:\s*[A-Za-z_$<>[\]|. ,]+)?\s*[:=]\s*\[/.test(src);
     const hasCallback = /attributeChangedCallback\s*\(/.test(src);
     if (hasObserved && !hasCallback) {

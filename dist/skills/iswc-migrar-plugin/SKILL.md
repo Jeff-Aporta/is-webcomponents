@@ -82,7 +82,7 @@ Y lo que hay que tener a mano (el verificador lo dice si falta):
 4. Registrar los tags en `kit-tags.ts` del plugin (`APP_TAGS` + `RUTAS`) y en `plugin.registra` (los que no llevan su prefijo).
 5. Demo y galería (copiar `iswc-diagrams/index.html`, manifest con todos los componentes).
 6. Publicar: commit, `gh repo create … --public --push`, GitHub Pages; anotar el SHA.
-7. **iswc-base consume el plugin por el loader**: la entrada en `scripts/plugins.json` del kit (con `sha` y `tags`; es el
+7. **iswc-base consume el plugin por el loader**: la entrada en `agents/scripts/plugins.json` del kit (con `sha` y `tags`; es el
    registro que publica `dist/cdn/plugins.json` y usa el loader), la marca «Plugin» en `src/manifest.ts` (+ su schema),
    `INDICE.md` y el catálogo (`agents/skills/iswc-base/catalog.md`: cada componente movido, con enlace a su `.md` en el repo del plugin).
 8. Buscar consumidores y escribir el informe con el formato fijo.
@@ -91,12 +91,12 @@ Y lo que hay que tener a mano (el verificador lo dice si falta):
 
 El núcleo **ya no importa** los dominios que se van: `md-docs-vault` pide `iswc-meta-list`, `catalogo-gen` pide
 `iswc-ag-grid` y `spreadsheet` pide `iswc-chart` por `static deps` (lo trae el loader). El guardián
-`tests/gobernanza/nucleo-fronteras.test.ts` lo vigila. **No toques esos imports**: si un componente del núcleo necesita un
+`agents/tests/gobernanza/nucleo-fronteras.test.ts` lo vigila. **No toques esos imports**: si un componente del núcleo necesita un
 tag de un plugin, se pide por `static deps` (o por `iswcLoader.ensure(tag)`), nunca importándolo.
 
 El loader ya resuelve un **tag de plugin** por su nombre (`L.load('iswc-meta-list')`): busca el tag en el **registro del
-kit** (`dist/cdn/plugins.json`, que sale de `scripts/plugins.json`), carga ese plugin y su tag. Por eso el paso 7 mete en
-`scripts/plugins.json` la entrada del plugin con su `sha` (40 hex) y la lista de `tags` que trae.
+kit** (`dist/cdn/plugins.json`, que sale de `agents/scripts/plugins.json`), carga ese plugin y su tag. Por eso el paso 7 mete en
+`agents/scripts/plugins.json` la entrada del plugin con su `sha` (40 hex) y la lista de `tags` que trae.
 
 ## Las 6 reglas (si dudas, vuelve aquí)
 1. **No reescribes lógica.** Solo MUEVES archivos y cambias texto de rutas y registros. Si algo pide cambiar lógica: PARA y repórtalo.
@@ -117,7 +117,7 @@ kit** (`dist/cdn/plugins.json`, que sale de `scripts/plugins.json`), carga ese p
 **Un plugin publica tags que NO llevan su prefijo (RESUELTO, 2-dic-2026):** los plugins del ecosistema publican tags
 `iswc-*` (el kit no renombra tags) con su propio prefijo (`iswd-`, `iswdt-`…). El build lo acepta si la app declara esos
 tags en `plugin.registra` (`src/utils/build.ts`): `registra: ['iswc-chart', …]`. El manifiesto los publica en `registra` y
-el REGISTRO del kit (`scripts/plugins.json`) lista **los mismos tags** en su entrada: si no, `loadPlugin` falla con
+el REGISTRO del kit (`agents/scripts/plugins.json`) lista **los mismos tags** en su entrada: si no, `loadPlugin` falla con
 «no registró <tag>».
 
 > **El verificador mira la carpeta real de una LIB:** `src/js/components/<prefijo>/<dominio>/` (el prefijo lo saca del
@@ -162,7 +162,7 @@ llevar ninguna ruta `file://`**, y el grafo de módulos (`deps.json` + `deps/<ca
 ## Los md que cubre esta skill
 
 Que documentos hay que leer cuando el encargo es de este dominio. La lista sale de
-`scripts/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
+`agents/scripts/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
 
 - **En este repo**: [agents/skills/iswc-foundation/references/17-protocolo-plugins.md](../../agents/skills/iswc-foundation/references/17-protocolo-plugins.md) · [src/cdn/loader.md](../../src/cdn/loader.md) · [agents/specs/cdn.md](../../agents/specs/cdn.md) · [agents/runbooks/crear-lib-iswc.md](../../agents/runbooks/crear-lib-iswc.md) · [agents/runbooks/preparar-nucleo-para-plugins.md](../../agents/runbooks/preparar-nucleo-para-plugins.md)
 - El protocolo canonico esta en la referencia 17 de iswc-foundation.

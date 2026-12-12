@@ -1,24 +1,21 @@
 // @contexto INDICE.md · src/core/README.md
 /**
- * notificar.schemas.ts — Zod schemas para los tipos públicos de `notificar()` (avisos del kit).
+ * notificar.schemas.ts — tipos de `core/notificar.ts` (el aviso multi-canal).
  */
-import { z } from 'zod';
 
 /** Tono del aviso (mismo vocabulario que iswc-toast). */
-export const TonoAvisoSchema = z.enum(['neutral', 'info', 'success', 'warning', 'danger']);
-export type TonoAviso = z.infer<typeof TonoAvisoSchema>;
+export type TonoAviso = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
 
 /** Opciones del aviso. */
-export const OpcionesAvisoSchema = z.object({
-  body: z.string().optional(),
-  tag: z.string().optional(),
-  tono: TonoAvisoSchema.optional(),
-  icon: z.string().optional(),
-  soloOculta: z.boolean().optional(),
-  duracion: z.number().optional(),
-  alClic: z.function().optional(),
-});
-export type OpcionesAviso = z.infer<typeof OpcionesAvisoSchema> & { alClic?: () => void };
+export type OpcionesAviso = {
+  body?: string;
+  tag?: string;
+  tono?: TonoAviso;
+  icon?: string;
+  soloOculta?: boolean;
+  duracion?: number;
+  alClic?: () => void;
+};
 
-/** Puente nativo opcional (apps empaquetadas). Devuelve true si mostró el aviso. */
+/** Puente nativo opcional (apps empaquetadas). Devuelve true si mostro el aviso. */
 export type NotificarNativo = (titulo: string, o: OpcionesAviso) => boolean | Promise<boolean>;

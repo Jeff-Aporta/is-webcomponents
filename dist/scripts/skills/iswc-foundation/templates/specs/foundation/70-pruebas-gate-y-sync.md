@@ -23,11 +23,11 @@ ejecutable: si `src/` y `view/` se reconstruyen, el catálogo de la sección 6 d
 
 ## 4. Contratos HOW STRONG
 
-- [HS-PRU-01] Tools vendorizadas del kit en `src/vendor/iswc-base/tools/` (`pruebas`, `test-cooldown`, `sync-entregable`, `pin-update`), al SHA del pin.
-- [HS-PRU-02] Pruebas en `tests/<area>/*.test.ts`, cada archivo `export default definirPruebas([...])`; `nombre` único (incluye el `[W-*]`), `categoria: 'what'|'how'`.
-- [HS-PRU-03] `test:all` = `scripts/gate/run-test-all.mjs` (build → check → pin → test:health → test:e2e) con `gate-cooldown.mjs` (huella de entradas en `.tmp/gate-huellas.json`).
-- [HS-PRU-04] E2E: `scripts/gate/e2e/run.ts` (autoservidor 8851+, reusa uno vivo) + `harness.ts` (Stagehand 4.1, atraviesa shadow roots, sin LLM en el gate).
-- [HS-PRU-05] El trigger del gate: `scripts/gate/trigger-dsh.mjs` (marca, contexto y llamada), `scripts/gate/plantilla-tests-dsh.ts` (la plantilla del contexto, una función pura que la app personaliza) y `scripts/gate/triaje-refactor.ts` (el umbral, como función pura). El texto del triaje: `specs/TRIAJE-REFACTOR.md`.
+- [HS-PRU-01] Tools vendorizadas del kit en `src/vendor/iswc-base/tools/` (`pruebas`, `test-cooldown`, `sync-entregable`, `pin-update`, `detectar-vendor-controllers`), al SHA del pin.
+- [HS-PRU-02] Pruebas en `agents/tests/<area>/*.test.ts`, cada archivo `export default definirPruebas([...])`; `nombre` único (incluye el `[W-*]`), `categoria: 'what'|'how'`.
+- [HS-PRU-03] `test:all` = `agents/scripts/gate/run-test-all.mjs` (build → check → pin → test:health → test:e2e) con `gate-cooldown.mjs` (huella de entradas en `.tmp/gate-huellas.json`).
+- [HS-PRU-04] E2E: `agents/scripts/gate/e2e/run.ts` (autoservidor 8851+, reusa uno vivo) + `harness.ts` (Stagehand 4.1, atraviesa shadow roots, sin LLM en el gate).
+- [HS-PRU-05] El trigger del gate: `agents/scripts/gate/trigger-dsh.mjs` (marca, contexto y llamada), `agents/scripts/gate/plantilla-tests-dsh.ts` (la plantilla del contexto, una función pura que la app personaliza) y `agents/scripts/gate/triaje-refactor.ts` (el umbral, como función pura). El texto del triaje: `specs/TRIAJE-REFACTOR.md`.
 - [HS-SYNC-01] `deno task sync:entregable` (`--check` drift, `--dry-run` plan) sobre `sync-entregable.ts`; gate `sync-protocolo.mjs`; checkpoint commit+push del mirror; el entregable nunca recibe commits automáticos.
 
 ## 5. Casos borde y errores
@@ -42,6 +42,12 @@ ejecutable: si `src/` y `view/` se reconstruyen, el catálogo de la sección 6 d
 
 ## 7. Notas
 
-La app recién creada trae los casos base: `tests/e2e/00.bienvenida` (Stagehand determinista),
-`tests/e2e/01.bienvenida-llm` (mismo flujo con `act()` de MiniMax; se salta sin `dev-token.json`) y
-`tests/vistas/bienvenida` (dominio). Cada requisito nuevo suma su prueba con el mismo formato.
+La app recién creada trae los casos base: `agents/tests/e2e/00.bienvenida` (Stagehand determinista),
+`agents/tests/e2e/01.bienvenida-llm` (mismo flujo con `act()` de MiniMax; se salta sin `dev-token.json`) y
+`agents/tests/vistas/bienvenida` (dominio). Cada requisito nuevo suma su prueba con el mismo formato.
+
+`agents/tests/gobernanza/vendor-controllers.test.ts` es otro caso base: el gate del front. Corre el detector
+de vendor del kit (vendorizado en `src/vendor/iswc-base/tools/detectar-vendor-controllers.ts`) sobre el
+código de la app y falla si encuentra controllers de DER vendorizados, un import directo de DER o
+schemas que redeclaran entidades del contrato. El front consume los módulos que sirve su API
+(`GET public-controllers`), así que no puede traer los controllers de DER.

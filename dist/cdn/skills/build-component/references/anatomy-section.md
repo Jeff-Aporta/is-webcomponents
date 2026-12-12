@@ -63,7 +63,7 @@ import './foo.js';
 | --- | --- | --- | --- |
 | `tag` | string | sí | Tag principal sin `<>`. Coincide con `customElements.define`. |
 | `tags` | string[] | sí | Lista de tags asociados. Suele ser un único elemento igual a `tag`. |
-| `category` | string | sí | Carpeta lógica: `actions`, `feedback`, `forms`, `data`, `charts`, `diagrams`, `layout`, `navigation`, `helpers`, `media`, `isp`. |
+| `category` | string | sí | Carpeta lógica: `actions`, `feedback`, `forms`, `data`, `charts`, `diagrams`, `layout`, `navigation`, `helpers`, `media`. |
 | `status` | enum | sí | `public` (API de producto) o `internal` (building block, no usar desde apps). |
 | `source` | path | sí | Relativo al MD: `./foo.js`. |
 | `style` | path | sí | Relativo al MD: `./foo.css`. Si no hay CSS, poner `./foo.css` y dejar el archivo vacío. |

@@ -359,14 +359,6 @@ iswc-doc-demo { display: contents; }
       align-items: center;
       gap: 0.35em;
     }
-    & .shell-nav__isp-dot {
-      flex: 0 0 auto;
-      inline-size: 0.35em;
-      block-size: 0.35em;
-      border-radius: 50%;
-      background: color-mix(in srgb, var(--iswc-text-dim) 70%, transparent);
-      box-shadow: 0 0 0 1px color-mix(in srgb, var(--iswc-border) 50%, transparent);
-    }
     & .shell-nav__tag {
       font-family: var(--iswc-mono);
       font-size: 0.72em;

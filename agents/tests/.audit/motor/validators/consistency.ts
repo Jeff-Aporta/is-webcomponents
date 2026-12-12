@@ -134,7 +134,7 @@ export async function extraerMetaComponente(rutaModulo: string | null): Promise<
   }
   // 1c. Variante: const OBSERVED = [...]; (sin static getter). Algunos
   // componentes definen la lista en una constante y luego la usan en el
-  // getter (común en isp/*).
+  // getter (algunos componentes lo hacen así).
   if (atributosObservados.size === 0) {
     for (const m of src.matchAll(/(?:const|let|var)\s+(OBSERVED|OBSERVED_ATTRS|ATTRS)(?:\s*:\s*[A-Za-z_$<>\[|\], ]+)?\s*=\s*\[([^\]]*)\]/g)) {
       for (const s of m[2].matchAll(/['"`]([a-zA-Z0-9-]+)['"`]/g)) atributosObservados.add(s[1]);

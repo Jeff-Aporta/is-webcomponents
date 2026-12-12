@@ -52,7 +52,7 @@ const tagsDe = (ts) => [...(leer(ts) ?? '').matchAll(/static\s+(?:override\s+)?(
 
 function paso1() {
   // `specs` puede estar en la raíz o bajo `agents/`: el estándar `agents/` (ESTANDAR-AGENTES.md) las movió a `agents/specs`.
-  const plantilla = [['deno.json'], ['src/js/kit-tags.ts'], ['index.html'], ['AGENTS.md'], ['specs', 'agents/specs'], ['tests'], ['scripts/gate']];
+  const plantilla = [['deno.json'], ['src/js/kit-tags.ts'], ['index.html'], ['AGENTS.md'], ['specs', 'agents/specs'], ['tests', 'agents/tests'], ['scripts/gate', 'agents/scripts/gate']];
   for (const [f, ...alt] of plantilla) {
     const encontrado = [f, ...alt].find((c) => existsSync(join(PLUG, c)));
     encontrado
@@ -133,7 +133,7 @@ function paso6() {
 }
 function paso7() {
   const head = git(PLUG, 'rev-parse', 'HEAD') ?? '';
-  const regs = ['src/cdn/plugins.json', 'scripts/plugins.json', 'plugins.json'].filter((f) => existsSync(join(BASE, f)));
+  const regs = ['src/cdn/plugins.json', 'agents/scripts/plugins.json', 'plugins.json'].filter((f) => existsSync(join(BASE, f)));
   if (git(BASE, 'ls-files', '--error-unmatch', 'plugins.json') === null && existsSync(join(BASE, 'plugins.json')))
     falla('iswc-base tiene un plugins.json NUEVO en la raíz', 'bórralo: el registro es el archivo que ya existía (el mismo donde está iswc-diagrams)');
   const conDiagrams = regs.find((f) => (leer(join(BASE, f)) ?? '').includes('iswc-diagrams'));

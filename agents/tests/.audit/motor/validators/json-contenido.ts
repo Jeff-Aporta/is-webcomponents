@@ -250,7 +250,7 @@ export function requiereJsonEmbebido(tag: string): boolean {
 /** Tags que tienen API basada en slots en lugar de JSON. La auditoría
  *  los considera válidos sin requerir script type=application/json. */
 export const COMPONENTES_BASADOS_EN_SLOTS = new Set([
-  'iswc-tree', 'iswc-tree-item', 'iswc-tree-view',
+  'iswc-tree', 'iswc-tree-item',
   'iswc-date-picker', 'iswc-month-calendar', 'iswc-year-calendar', 'iswc-full-calendar',
 ]);
 

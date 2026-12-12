@@ -55,25 +55,24 @@ const DOMINIO_POR_DEFECTO = [
   'src/js/consts/schemas', // los schemas (los del dominio)
   'src/palettes', // las paletas (contenido)
   'view', // las vistas (salvo view/demo): se filtra por regla de segundo nivel
-  'tests', // las pruebas del dominio (salvo iconos/ y vistas/): se filtra por regla de segundo nivel
-  'labs', // los labs (salvo README.md)
+  'agents/tests', // las pruebas del dominio (salvo iconos/ y vistas/): se filtra por regla de segundo nivel
   'assets/iconify', // los iconos bajados (generados)
   'src/vendor', // las tools del kit vendorizadas (generadas)
   'specs/iswc/kit', // la skill del kit vendorizada (generada)
-  'scripts/gen-import-map.mjs', // herramienta del dominio
-  'scripts/migrar-fichas.mjs', // herramienta del dominio
+  'agents/scripts/gen-import-map.mjs', // herramienta del dominio
+  'agents/scripts/migrar-fichas.mjs', // herramienta del dominio
 ];
 
 /** Ficheros generados que nunca cuentan. */
 const GENERADOS = new Set(['deno.lock', 'dev-token.json', 'package-lock.json', '.DS_Store']);
 
-/** Sub-carpetas que SÍ son estructura (el resto de `tests/`, `view/` y `src/js/` es del dominio). */
+/** Sub-carpetas que SÍ son estructura (el resto de `agents/tests/`, `view/` y `src/js/` es del dominio). */
 const ESTRUCTURA_TESTS = new Set(['iconos', 'vistas']);
 const ESTRUCTURA_VIEWS = new Set(['demo']);
 const ESTRUCTURA_SRC_JS = new Set(['base', 'consts']);
 
-/** Ficheros de `tests/` que son estructura (el resto, del dominio). */
-const ESTRUCTURA_TESTS_FICHEROS = new Set(['tests/vistas/contrato-componentes.test.ts']);
+/** Ficheros de `agents/tests/` que son estructura (el resto, del dominio). */
+const ESTRUCTURA_TESTS_FICHEROS = new Set(['agents/tests/vistas/contrato-componentes.test.ts']);
 
 const dominioExtra = Flags(args.dominio ?? '');
 
@@ -96,16 +95,14 @@ function esDominio(rel: string): boolean {
     const vista = rel.split('/')[1] ?? '';
     if (vista && !ESTRUCTURA_VIEWS.has(vista)) return true;
   }
-  // `tests/<carpeta>/`: solo `iconos/` y `vistas/` son estructura, y en `vistas/` solo el contrato de componentes.
-  if (rel.startsWith('tests/')) {
-    const carpeta = rel.split('/')[1] ?? '';
+  // `agents/tests/<carpeta>/`: solo `iconos/` y `vistas/` son estructura, y en `vistas/` solo el contrato de componentes.
+  if (rel.startsWith('agents/tests/')) {
+    const carpeta = rel.split('/')[2] ?? '';
     if (carpeta && !ESTRUCTURA_TESTS.has(carpeta)) return true;
     if (carpeta === 'vistas' && !ESTRUCTURA_TESTS_FICHEROS.has(rel)) return true;
   }
-  // `labs/`: el README es estructura; el resto, experimentos del dominio.
-  if (rel.startsWith('labs/') && rel !== 'labs/README.md') return true;
   for (const d of DOMINIO_POR_DEFECTO) {
-    if (d === 'view' || d === 'tests' || d === 'labs') continue;
+    if (d === 'view' || d === 'agents/tests') continue;
     if (rel === d || rel.startsWith(`${d}/`)) return true;
   }
   return false;

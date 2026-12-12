@@ -54,9 +54,9 @@ de tres o más ítems.
 
 ### Tabla de eventos
 
-No se escribe a mano: la genera `scripts/sondas/eventos.ts` desde el tipo
+No se escribe a mano: la genera `agents/scripts/sondas/eventos.ts` desde el tipo
 `XEventos` + `declare static events` del componente, entre los marcadores
-`<!-- eventos: generado por scripts/sondas/eventos.ts desde declare static events -->`
+`<!-- eventos: generado por agents/scripts/sondas/eventos.ts desde declare static events -->`
 y `<!-- /eventos -->`. Su forma:
 
 ```md

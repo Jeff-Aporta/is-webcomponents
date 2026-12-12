@@ -34,7 +34,7 @@ Las fuentes viven en `src/`. En la raíz del repo **no** se recrean `components/
 <repo>/
 ├── src/
 │   ├── components/<categoria>/   # un modulo por tag (actions, charts, code, data, data-viz,
-│   │                             #   diagrams, feedback, files, forms, helpers, isp, layout,
+│   │                             #   diagrams, feedback, files, forms, helpers, layout,
 │   │                             #   media, navigation, overlays, preview)
 │   ├── core/                     # IswcElement, IswcReactive, IswcFormControl, i18n, cdn-ref, code.js
 │   ├── styles/                   # is-base.scss (tokens), palettes.scss, presentation.scss,
@@ -181,7 +181,7 @@ espera; un cerrojo de un proceso que ya no existe no bloquea a nadie.
 - Cada componente es `<iswc-{nombre}>` (siempre prefijo `iswc-`).
 - Categorias validas (en `src/manifest.ts`): `actions`, `feedback`, `forms`, `data`,
   `charts`, `diagrams`, `layout`, `navigation`, `helpers`, `media`, `code`,
-  `overlays`, `files`, `preview`, `isp`. `data-viz` figura en el manifest como
+  `overlays`, `files`, `preview`. `data-viz` figura en el manifest como
   **legacy alias** de `charts/` (solo conserva `heatmap` + `maps`); si ves
   `data-viz` en un preview, la categoria logica sigue siendo `charts`.
 - Los sub-componentes (`iswc-kanban-card`, `iswc-tab-panel`) no aparecen en el

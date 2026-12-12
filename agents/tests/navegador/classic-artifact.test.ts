@@ -2,8 +2,10 @@
 /**
  * classic-artifact.test.ts — el artefacto clásico opcional (F3, `deno task build:classic`).
  *
- * Genera `actions/button.classic.js` en una carpeta temporal y comprueba en Edge headless que un `<script src>` SIN
- * `type="module"` define `iswc-button` (IIFE autosuficiente: core, zod y estilos dentro) y que el botón se pinta.
+ * Genera `helpers/md-render.classic.js` en una carpeta temporal y comprueba en Edge headless que un `<script src>` SIN
+ * `type="module"` define `iswc-md-render` (IIFE autosuficiente: core, zod y estilos dentro) y que el bloque se pinta.
+ * (El fixture es un componente DEL KIT: desde el protocolo 17 los dominios de interfaz viven en la LIB
+ * `iswc-ui-kit` y el artefacto clásico solo se puede construir con un tag del núcleo.)
  */
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
@@ -16,12 +18,12 @@ import { construirClasico } from '../../scripts/build-classic.mjs';
 
 const { test, lista } = coleccionPruebas({ categoria: 'what' });
 
-test('navegador/classic-artifact: <script src> sin módulos define iswc-button', { timeout: 120_000 }, async () => {
+test('navegador/classic-artifact: <script src> sin módulos define iswc-md-render', { timeout: 120_000 }, async () => {
   const dir = await mkdtemp(join(tmpdir(), 'iswc-classic-'));
   const browser = await chromium.launch({ headless: true, channel: 'msedge' });
   try {
-    const [archivo] = await construirClasico({ tags: ['iswc-button'], outdir: dir });
-    assert.ok(archivo.replaceAll('\\', '/').endsWith('/actions/button.classic.js'), archivo);
+    const [archivo] = await construirClasico({ tags: ['iswc-md-render'], outdir: dir });
+    assert.ok(archivo.replaceAll('\\', '/').endsWith('/helpers/md-render.classic.js'), archivo);
     const codigo = await readFile(archivo, 'utf8');
     assert.doesNotMatch(codigo, /^\s*(import|export)\s/m, 'un script clásico no lleva import/export de nivel superior');
 
@@ -31,15 +33,15 @@ test('navegador/classic-artifact: <script src> sin módulos define iswc-button',
     const base = 'http://iswc-classic.test';
     await page.route(`${base}/**`, (r) => {
       const url = new URL(r.request().url());
-      if (url.pathname === '/button.classic.js') return r.fulfill({ contentType: 'text/javascript', body: codigo });
-      if (url.pathname === '/') return r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>clásico</title><script src="/button.classic.js"></script><iswc-button id="b">Hola</iswc-button>' });
+      if (url.pathname === '/md-render.classic.js') return r.fulfill({ contentType: 'text/javascript', body: codigo });
+      if (url.pathname === '/') return r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>clásico</title><script src="/md-render.classic.js"></script><iswc-md-render id="b">Hola</iswc-md-render>' });
       return r.fulfill({ status: 404, body: '' });
     });
     await page.goto(`${base}/`);
     const estado = await page.evaluate(() => {
       const b = document.getElementById('b') as HTMLElement & { shadowRoot: ShadowRoot | null };
       return {
-        definido: !!customElements.get('iswc-button'),
+        definido: !!customElements.get('iswc-md-render'),
         modulo: !!document.querySelector('script[type="module"]'),
         shadow: !!b.shadowRoot,
         ancho: b.getBoundingClientRect().width,
@@ -47,23 +49,23 @@ test('navegador/classic-artifact: <script src> sin módulos define iswc-button',
     });
     assert.deepEqual(errores, [], `errores en la página: ${errores.join(' | ')}`);
     assert.equal(estado.modulo, false, 'la página no usa type="module"');
-    assert.equal(estado.definido, true, 'iswc-button definido por el script clásico');
-    assert.equal(estado.shadow, true, 'el botón monta su shadow');
-    assert.ok(estado.ancho > 0, 'el botón se pinta');
+    assert.equal(estado.definido, true, 'iswc-md-render definido por el script clásico');
+    assert.equal(estado.shadow, true, 'el bloque monta su shadow');
+    assert.ok(estado.ancho > 0, 'el bloque se pinta');
   } finally {
     await cerrarChromium(browser);
     await rm(dir, { recursive: true, force: true });
   }
 });
 
-// F4 (D2): el loader infiere el tipo por extensión. `L.load('…/button.classic.js')` (fuera del catálogo, termina en
+// F4 (D2): el loader infiere el tipo por extensión. `L.load('…/md-render.classic.js')` (fuera del catálogo, termina en
 // `.js`) va por `<script src>` clásico, no por `import()` (que fallaría: el IIFE no es un módulo ES).
-test('navegador/classic-artifact: L.load(…/button.classic.js) lo carga como script clásico', { timeout: 120_000 }, async () => {
+test('navegador/classic-artifact: L.load(…/md-render.classic.js) lo carga como script clásico', { timeout: 120_000 }, async () => {
   const dir = await mkdtemp(join(tmpdir(), 'iswc-classic-loader-'));
   const dist = join(import.meta.dirname ?? '.', '..', '..', '..', 'dist', 'cdn');
   const browser = await chromium.launch({ headless: true, channel: 'msedge' });
   try {
-    const [archivo] = await construirClasico({ tags: ['iswc-button'], outdir: dir });
+    const [archivo] = await construirClasico({ tags: ['iswc-md-render'], outdir: dir });
     const codigo = await readFile(archivo, 'utf8');
     const page = await browser.newPage();
     const errores: string[] = [];
@@ -71,8 +73,8 @@ test('navegador/classic-artifact: L.load(…/button.classic.js) lo carga como sc
     const base = 'http://iswc-classic.test';
     await page.route(`${base}/**`, async (r) => {
       const url = new URL(r.request().url());
-      if (url.pathname === '/x/button.classic.js') return r.fulfill({ contentType: 'text/javascript', body: codigo });
-      if (url.pathname === '/') return r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>clásico por loader</title><iswc-button id="b">Hola</iswc-button>' });
+      if (url.pathname === '/x/md-render.classic.js') return r.fulfill({ contentType: 'text/javascript', body: codigo });
+      if (url.pathname === '/') return r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>clásico por loader</title><iswc-md-render id="b">Hola</iswc-md-render>' });
       if (url.pathname.startsWith('/dist/cdn/')) {
         const ruta = join(dist, ...url.pathname.slice('/dist/cdn/'.length).split('/'));
         try {
@@ -86,14 +88,14 @@ test('navegador/classic-artifact: L.load(…/button.classic.js) lo carga como sc
     const estado = await page.evaluate(async () => {
       const { iswcLoader: L } = await import('/dist/cdn/core/loader.min.mjs' as string);
       L.configure({ mirrors: [] });
-      await L.load('/x/button.classic.js');
-      const s = [...document.scripts].find((x) => x.src.endsWith('/x/button.classic.js'));
-      return { definido: !!customElements.get('iswc-button'), script: !!s, tipo: s?.type ?? null };
+      await L.load('/x/md-render.classic.js');
+      const s = [...document.scripts].find((x) => x.src.endsWith('/x/md-render.classic.js'));
+      return { definido: !!customElements.get('iswc-md-render'), script: !!s, tipo: s?.type ?? null };
     });
     assert.deepEqual(errores, [], `errores en la página: ${errores.join(' | ')}`);
     assert.equal(estado.script, true, 'el loader inyectó un <script src>');
     assert.equal(estado.tipo, '', 'sin type="module"');
-    assert.equal(estado.definido, true, 'iswc-button definido por el script clásico');
+    assert.equal(estado.definido, true, 'iswc-md-render definido por el script clásico');
   } finally {
     await cerrarChromium(browser);
     await rm(dir, { recursive: true, force: true });

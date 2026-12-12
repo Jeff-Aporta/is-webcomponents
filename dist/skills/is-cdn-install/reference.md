@@ -61,7 +61,7 @@ Atributos relevantes:
 | `base` | Override de CDN (opcional; ignora espejo) |
 | `config` | JSON `{ docs: [{ label, url }] }` |
 
-El panel auto-inyectado (`data-auto-cdn`) lo monta `scripts/cdn-panel.js` en `iswc-preview-ready`.
+El panel auto-inyectado (`data-auto-cdn`) lo monta `agents/scripts/cdn-panel.js` en `iswc-preview-ready`.
 
 ## Content-Type de MD
 

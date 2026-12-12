@@ -11,7 +11,6 @@
 //   - <iswc-command-palette>: focus NO se restaura al cerrar (gap crítico UX)
 //   - <iswc-dropdown>: Home/End NO navega al primer/último item (gap vs button-group)
 //   - <iswc-fab>: sin aria-label ni texto slotted queda mudo para AT
-//   - <iswc-modal-verificacion>: no preventDefault el cierre durante operación async
 //
 // Cada test verifica el comportamiento QUE DEBERÍA tener. Si falla → bug real
 // que el captain decide si fixear o documentar como known limitation.

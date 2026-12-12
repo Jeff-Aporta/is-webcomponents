@@ -110,8 +110,7 @@ const catalog: CatalogItem[] = [HOME, ICONS, THEMING, ECOSYSTEM, ...components];
 const navSkip = new Set<string>();
 const categoryMeta: Record<string, CategoryMeta> = {
   // El orden de estas claves ES el orden del nav (categoryOrder las lee
-  // con Object.keys), así que isp va al final a propósito: son las
-  // primitivas portadas, no el catálogo propio.
+  // con Object.keys).
   actions: { id: 'actions', label: 'Acciones' },
   media: { id: 'media', label: 'Media' },
   feedback: { id: 'feedback', label: 'Feedback' },
@@ -126,7 +125,6 @@ const categoryMeta: Record<string, CategoryMeta> = {
   overlays: { id: 'overlays', label: 'Overlays' },
   preview: { id: 'preview', label: 'Preview' },
   helpers: { id: 'helpers', label: 'Utilerías' },
-  isp: { id: 'isp', label: 'ISP-SvelteComponents' },
 };
 const categoryOrder: string[] = Object.keys(categoryMeta);
 
@@ -228,16 +226,7 @@ for (const key of categoryOrder) {
     item.setAttribute('aria-label', `${component.title} ${component.tag}`);
     const title = document.createElement('span');
     title.className = 'shell-nav__title';
-    // Dot sutil: origen ISP-SvelteComponents (aunque viva en otra categoría).
-    if (component.origin === 'isp' || component.category === 'isp') {
-      const dot = document.createElement('span');
-      dot.className = 'shell-nav__isp-dot';
-      dot.setAttribute('aria-hidden', 'true');
-      dot.title = 'Origen ISP-SvelteComponents';
-      title.append(dot, document.createTextNode(component.title));
-    } else {
-      title.textContent = component.title;
-    }
+    title.textContent = component.title;
     const tag = document.createElement('span');
     tag.className = 'shell-nav__tag';
     tag.textContent = component.plugin ? 'Plugin' : `<${component.tag}>`;

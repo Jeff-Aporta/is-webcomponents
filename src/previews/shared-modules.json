@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T02:49:41.295Z",
+  "generatedAt": "2026-12-12T02:34:47.588Z",
   "count": 37,
   "modules": [
     {
@@ -254,7 +254,7 @@
       "id": "iswc-element",
       "path": "src/core/iswc-element.ts",
       "summary": "Módulo compartido `iswc-element.ts`.",
-      "bytes": 21819,
+      "bytes": 21820,
       "exports": [
         "soportaHojasAdoptadas",
         "textoHojasBase",

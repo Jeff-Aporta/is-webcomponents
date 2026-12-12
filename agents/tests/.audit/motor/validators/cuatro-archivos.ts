@@ -47,7 +47,6 @@ export const SIN_PLAYGROUND = new Set([
   'iswc-examples-carousel', 'iswc-demo-section',
   // Se usan por API o dependen de la página: un atributo no cambia nada visible en un escenario.
   'iswc-toast', 'iswc-main', 'iswc-scrollspy', 'iswc-resize-observer', 'iswc-drawer', 'iswc-lightbox', 'iswc-diagram-lightbox',
-  'iswc-modal-verificacion',
   // Datos que pinta el padre: sus controles están en el demo del padre.
   'iswc-tab-panel', 'iswc-transfer-item', 'iswc-map-marker',
   // Bloques de ejemplo estatico: su demo no tiene controles que cambiar.

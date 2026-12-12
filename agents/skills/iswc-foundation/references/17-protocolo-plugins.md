@@ -93,7 +93,7 @@ publicó el repo y pineó «main»). Desde entonces **ningún paso se marca hech
 pruebas no completó el runbook). Toda carpeta o repo de prueba (pilotos, `*-piloto`, `iswc-diagrams2` de calibración) se borra al
 terminar la prueba; nunca quedan duplicados.
 
-Se queda en el núcleo (`iswc-base`): `actions`, `code`, `feedback`, `forms`, `helpers`, `isp`, `layout`, `navigation`,
+Se queda en el núcleo (`iswc-base`): `actions`, `code`, `feedback`, `forms`, `helpers`, `layout`, `navigation`,
 `overlays` (menos `pdf-viewer`), `preview`, y `media/icon*`.
 
 Prefijo de tags: **sigue siendo `iswc-`** (no se renombra nada). Prefijo del registrador del plugin: `iswd` (iswc-diagrams),
@@ -107,7 +107,6 @@ importa un plugin):
 | Archivo del núcleo | Import que se quita | Lo que queda |
 | --- | --- | --- |
 | `layout/md-docs-vault.ts` | `import '…/components/data/meta-list.js'` | `static deps = […, 'iswc-meta-list']` (el loader lo trae del plugin) |
-| `isp/catalogo-gen.ts` | `import '…/components/data/ag-grid.js'` | `static deps = […, 'iswc-ag-grid']` |
 | `data/spreadsheet.ts` (mientras `data` siga en el núcleo) | `import(…)` de los seis `charts/*-chart.js` | `static deps = […, 'iswc-chart']`; las variantes (`iswc-bar-chart`…) se piden **por tag** al loader (`pedirPorTag`) |
 | `actions/utils/button.preview.ts` | `import '…/components/media/icon.js'` | nada: `icon` se queda en el núcleo |
 | `overlays/pdf-viewer.ts` | (se mueve entero a iswc-medios) | nada: se va con `files/`, que usa |

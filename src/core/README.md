@@ -42,7 +42,7 @@ el acceso al CDN. Si algo lo usan mas de un componente y no es un componente, vi
 
 ## Estilos
 
-- `host-base.scss`, `focus-ring.scss`, `isp-modal-chrome.scss`, `diagram-kit.scss` — el CSS que
+- `host-base.scss`, `focus-ring.scss`, `diagram-kit.scss` — el CSS que
   comparten los componentes. Los estilos que se repiten en varios van a `src/styles/_kit.scss`.
 
 ## Reglas

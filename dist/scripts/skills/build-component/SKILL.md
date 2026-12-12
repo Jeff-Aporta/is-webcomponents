@@ -46,8 +46,8 @@ Casos especiales, declarados en el `.json`:
 - **Sin playground posible** (API imperativa, chrome de la galería): entrada en
   `SIN_PLAYGROUND`, con el motivo. Es la excepción, no un atajo.
 
-Lo verifica `tests/.audit/motor/validators/cuatro-archivos.ts`, tanto en
-`tests/gobernanza/contrato-cuatro-archivos.test.ts` como en `deno task audit`. Un tag
+Lo verifica `agents/tests/.audit/motor/validators/cuatro-archivos.ts`, tanto en
+`agents/tests/gobernanza/contrato-cuatro-archivos.test.ts` como en `deno task audit`. Un tag
 registrado con `define(Clase)` y fuera de `src/manifest.ts` también falla.
 
 Estructura canónica del `.md` (mínimo):
@@ -173,7 +173,7 @@ de foco (`foco-visible`) y el resto de patrones que se repiten. El resto es del 
 
 Cuando el bloque es **de este componente** (su geometria, sus tokens propios, sus estados
 propios). Cuando el bloque es **del kit** (un patron que ya tienen otros componentes), es un
-`@include`. El guardian `tests/gobernanza/scss-simple.test.ts` avisa de los bloques de 4 o mas
+`@include`. El guardian `agents/tests/gobernanza/scss-simple.test.ts` avisa de los bloques de 4 o mas
 declaraciones repetidos entre archivos, y de los `.scss` que usan un patron del kit sin cargar
 el modulo.
 
@@ -294,7 +294,7 @@ estáticos (`tag`, `css`, `template`, `shadowInit`, `observed`, `deps`). El repo
 tiene `noImplicitOverride` en `tsconfig.json` (lo ve el gate) y en `deno.json`
 (lo ve el editor): un miembro sin `override` es un error **TS4114** en los dos
 lados, y el gate y el LSP deben coincidir. Para migrar código viejo:
-`deno run -A scripts/codemods/override.mjs` (es idempotente y añade el
+`deno run -A agents/scripts/codemods/override.mjs` (es idempotente y añade el
 modificador donde falte).
 
 Detalle: [[states|references/states.md]].
@@ -347,7 +347,7 @@ Convenciones:
   para reaccionar `(anterior, nuevo)` antes de pintar.
 - **Nunca** un par get/set que lee y escribe el atributo a mano, ni
   `static observed` con un atributo que ya es `@prop` (lo suma `IswcReactive`
-  a `observedAttributes`). Lo vigila `tests/gobernanza/reactivo.test.ts`.
+  a `observedAttributes`). Lo vigila `agents/tests/gobernanza/reactivo.test.ts`.
 - Booleanos: presencia de atributo ⇒ `true`. **Nunca** `attr="false"`.
 - **DOM que depende del estado**: `render()` devuelve `` html`…` `` de
   `core/plantilla.ts` (`${x}` hijo, `a=${x}`, `?a=${x}`, `.p=${x}`,
@@ -363,7 +363,7 @@ Convenciones:
   en `schemas/<tag>.schemas.ts`:
   `export type FooEventos = { 'iswc-x': { value: string } };` enlazado con
   `declare static events: FooEventos;`. La tabla «Eventos» del `.md` y el
-  campo `events` del `.json` los genera `scripts/sondas/eventos.ts`.
+  campo `events` del `.json` los genera `agents/scripts/sondas/eventos.ts`.
 - Refleja al host solo lo que el usuario ve (`disabled` ⇒
   `aria-disabled`, `loading` ⇒ `aria-busy`); **no** expongas detalles
   internos.
@@ -493,21 +493,21 @@ Detalle: [[transversales/iswc-full/base/is-webcomponents/agents/skills/build-com
 
 Convenciones (ver [[testing|agents/specs/testing.md]], S-T1 y S-T3):
 
-- Nombre: `tests/<area>.test.ts`. Patrón
+- Nombre: `agents/tests/<area>.test.ts`. Patrón
   [`node:test`](https://nodejs.org/api/test.html) con
   `import assert from 'node:assert/strict'`.
 - Si el test depende de un servidor, arráncalo con
   [`node:http`](https://nodejs.org/api/http.html) en `await using` o
-  `try/finally`. No asumas que `scripts/serve.mjs` está corriendo.
+  `try/finally`. No asumas que `agents/scripts/serve.mjs` está corriendo.
 - Exit code distinto de 0 en el primer fallo. Mensajes de `assert`
   útiles, incluyendo archivo + ruta + valor real.
-- **No** crees snapshots binarios (Playwright traces, etc.). `tests/`
+- **No** crees snapshots binarios (Playwright traces, etc.). `agents/tests/`
   está tracked en git (no en `.gitignore`).
 - Lo que necesita DOM real (repintado, `:state()`, foco, `FormData`) va en
-  `tests/navegador/`: una página de casos en `tests/_shared/paginas/<x>.ts`
+  `agents/tests/navegador/`: una página de casos en `agents/tests/_shared/paginas/<x>.ts`
   (cada caso devuelve `true` o el motivo) que `correrCasos()` de
-  `tests/_shared/pagina.ts` empaqueta y corre en Edge headless (modelo:
-  `tests/navegador/core-f8.test.ts`). Tras escribir una propiedad,
+  `agents/tests/_shared/pagina.ts` empaqueta y corre en Edge headless (modelo:
+  `agents/tests/navegador/core-f8.test.ts`). Tras escribir una propiedad,
   `await el.actualizacionCompleta` antes de leer el shadow. Cada caso
   prepara su propio estado: nunca depender del caso anterior (el cooldown
   salta los verdes).
@@ -573,7 +573,7 @@ Reglas de una página aparte en `demos/`:
   `../../dist/cdn/core/is-base.min.css?h=<pin>`. Las demos cargan el
   bundle ya construido.
 - **Cero** `npm install` / `vite` / bundler. Sirve con
-  `deno task dev` (puerto 8391) o `node scripts/serve.mjs`.
+  `deno task dev` (puerto 8391) o `node agents/scripts/serve.mjs`.
 - **Tokens `--iswc-*`** en el CSS del demo. Hex solo en `:host` como
   fallback final.
 - Estructura interna recomendada:
@@ -691,7 +691,7 @@ Hay dos formatos y cada uno tiene su guardián:
 | --- | --- | --- |
 | Frontmatter | `tag`, `tags`, `category`, `status`, `source`, `style`, `preview` | `name`, `description` |
 | H2 obligatorios | `Propósito`, `Cuándo usarlo`, `Cuándo no usarlo`, `Importación`, `Ejemplo mínimo`, `API` (o `Atributos`), `Comportamiento`, `Accesibilidad`, `Reglas para LLM` | `Anatomía`, `Atributos observados`, `Props`, `Eventos`, `Slots`, `Ejemplos` |
-| Guardián | `tests/gobernanza/contrato-cuatro-archivos.test.ts` y `deno task audit` | `tests/vistas/contrato-componentes.test.ts` |
+| Guardián | `agents/tests/gobernanza/contrato-cuatro-archivos.test.ts` y `deno task audit` | `tests/vistas/contrato-componentes.test.ts` |
 
 La ficha del kit se lee sin conocer la app, por eso dice cuándo usarlo y cómo importarlo.
 Lo que sigue describe el contenido común de ambas.
@@ -746,14 +746,14 @@ dejarla vacía.
 Dos sub-secciones:
 
 - **Eventos emitidos** — tabla `Evento | detail | cancelable` **generada**,
-  no escrita a mano: la escribe la sonda `scripts/sondas/eventos.ts` desde el
+  no escrita a mano: la escribe la sonda `agents/scripts/sondas/eventos.ts` desde el
   tipo `XEventos` de `schemas/<tag>.schemas.ts` enlazado con
   `declare static events` (incluye los de la base, p. ej. `iswc-invalid` de
   `IswcFormControlEventos`). Va entre los marcadores
-  `<!-- eventos: generado por scripts/sondas/eventos.ts desde declare static events -->`
+  `<!-- eventos: generado por agents/scripts/sondas/eventos.ts desde declare static events -->`
   y `<!-- /eventos -->`; la misma sonda escribe el campo `events` de la
   ficha `.json`. Para cambiar un evento se cambia el tipo y se corre
-  `deno run -A --no-check scripts/sondas/eventos.ts` (`--comprobar` solo
+  `deno run -A --no-check agents/scripts/sondas/eventos.ts` (`--comprobar` solo
   informa). Todos burbujean y son `composed` salvo excepción documentada
   en prosa.
 - **Eventos escuchados** — lista corta de eventos que el componente
@@ -825,10 +825,10 @@ Los enlaces a la skill del kit van con la ruta desde `skills/`:
 
 Antes de mergear cambios en la ficha de un componente:
 
-1. `tests/gobernanza/contrato-cuatro-archivos.test.ts`: frontmatter, rutas y secciones.
-2. `tests/gobernanza/eventos.test.ts`: la tabla «Eventos» y el `events` de la
+1. `agents/tests/gobernanza/contrato-cuatro-archivos.test.ts`: frontmatter, rutas y secciones.
+2. `agents/tests/gobernanza/eventos.test.ts`: la tabla «Eventos» y el `events` de la
    ficha coinciden con la sonda (E2) y lo emitido con lo declarado (E1).
-3. `tests/gobernanza/preview-paths.test.ts` si la ficha cambia ejemplos que
+3. `agents/tests/gobernanza/preview-paths.test.ts` si la ficha cambia ejemplos que
    referencian archivos del preview.
 4. `deno task audit`: incluye la misma regla por componente.
 
@@ -879,11 +879,11 @@ Antes de abrir PR con un componente nuevo, verifica:
       con `enum`, DOM por `render()` + `html` si depende del estado, textos
       por `t()` con sus términos en `core/i18n/en.ts`, eventos en el tipo
       `XEventos` + `declare static events` y la sonda
-      `scripts/sondas/eventos.ts` corrida.
+      `agents/scripts/sondas/eventos.ts` corrida.
 - [ ] §6 CSS sin hex literales (solo en fallback de variables `--iswc-*`).
 - [ ] §7 a11y: `attachShadow({ delegatesFocus: true })`, reenvío de
       `aria-*`, atajos de teclado documentados.
-- [ ] §8 `tests/<area>.test.ts` pasa y termina con
+- [ ] §8 `agents/tests/<area>.test.ts` pasa y termina con
       `...: PASS — <resumen>`.
 - [ ] §9 `.json` `iswc-preview/v1` con playground (`target` y `controls`), y entrada en
       `src/manifest.ts` y `src/previews/catalog.ts`.
@@ -891,9 +891,9 @@ Antes de abrir PR con un componente nuevo, verifica:
 - [ ] Ninguna estructura de UI del componente o de sus consumidores queda como HTML suelto
       fuera de un shadow (todo es componente).
 - [ ] §10 `.md` hermano con frontmatter, secciones y "Reglas para LLM".
-- [ ] `tests/gobernanza/contrato-cuatro-archivos.test.ts`,
-      `tests/gobernanza/reactivo.test.ts`, `tests/gobernanza/eventos.test.ts`,
-      `tests/gobernanza/a11y-patrones.test.ts` y `deno task test:all` pasan
+- [ ] `agents/tests/gobernanza/contrato-cuatro-archivos.test.ts`,
+      `agents/tests/gobernanza/reactivo.test.ts`, `agents/tests/gobernanza/eventos.test.ts`,
+      `agents/tests/gobernanza/a11y-patrones.test.ts` y `deno task test:all` pasan
       en verde.
 
 ## Referencias
@@ -926,7 +926,7 @@ Antes de abrir PR con un componente nuevo, verifica:
 ## Los md que cubre esta skill
 
 Que documentos hay que leer cuando el encargo es de este dominio. La lista sale de
-`scripts/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
+`agents/scripts/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
 
 - **En este repo**: [agents/specs/componentes.md](../../agents/specs/componentes.md) · [agents/specs/testing.md](../../agents/specs/testing.md) · [agents/specs/iconos.md](../../agents/specs/iconos.md) · [agents/specs/typescript/spec.md](../../agents/specs/typescript/spec.md) · [agents/specs/repo/spec.md](../../agents/specs/repo/spec.md) · [agents/specs/lessons.md](../../agents/specs/lessons.md) · [src/components/README.md](../../src/components/README.md) · [agents/skills/build-component/references/accessibility.md](../../agents/skills/build-component/references/accessibility.md) · [agents/skills/build-component/references/anatomy-section.md](../../agents/skills/build-component/references/anatomy-section.md) · [agents/skills/build-component/references/code-blocks.md](../../agents/skills/build-component/references/code-blocks.md) · [agents/skills/build-component/references/css-tokens.md](../../agents/skills/build-component/references/css-tokens.md) · [agents/skills/build-component/references/custom-states.md](../../agents/skills/build-component/references/custom-states.md) · [agents/skills/build-component/references/lifecycle.md](../../agents/skills/build-component/references/lifecycle.md) · [agents/skills/build-component/references/parts-slots.md](../../agents/skills/build-component/references/parts-slots.md) · [agents/skills/build-component/references/props-events.md](../../agents/skills/build-component/references/props-events.md) · [agents/skills/build-component/references/states.md](../../agents/skills/build-component/references/states.md) · [agents/skills/build-component/references/visual-style.md](../../agents/skills/build-component/references/visual-style.md)
 - Cubre el COMO se construye un componente: la forma de la ficha, el molde reactivo y el gate.

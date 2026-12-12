@@ -139,7 +139,7 @@ test('gobernanza/docs-toc-integracion', async () => {
   
   // ─── Casos concretos: los JSON que quedan en el NÚCLEO ─────────────────
   //
-  // Los dominios de interfaz (actions, code, feedback, forms, isp, layout, navigation,
+  // Los dominios de interfaz (actions, code, feedback, forms, layout, navigation,
   // overlays) se fueron a la LIB `iswc-ui`: sus JSON (button.json, window.json, card.json,
   // button-group.json) ya no están aquí. Los casos concretos se hacen ahora con los JSON
   // del núcleo (helpers/ y preview/): el algoritmo es el mismo y lo que se vigila es la

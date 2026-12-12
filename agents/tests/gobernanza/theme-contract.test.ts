@@ -25,7 +25,7 @@ const html = await readFile(join(root, 'index.html'), 'utf8');
 const isBase = await readFile(join(root, 'src', 'styles', 'is-base.scss'), 'utf8');
 const palettes = await readFile(join(root, 'src', 'styles', 'palettes.scss'), 'utf8');
 const styles = `${isBase}\n${palettes}`;
-// Los dominios de interfaz (actions, code, feedback, forms, isp, layout, navigation, overlays)
+// Los dominios de interfaz (actions, code, feedback, forms, layout, navigation, overlays)
 // se fueron a la LIB `iswc-ui`: en el núcleo quedan helpers/, media/ y preview/. El contrato de
 // tema se comprueba sobre lo que QUEDA: todas las fuentes de componente del núcleo.
 const categorias = await readdir(join(root, 'src', 'components'), { withFileTypes: true });

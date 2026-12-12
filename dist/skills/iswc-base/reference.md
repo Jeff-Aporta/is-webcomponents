@@ -62,7 +62,7 @@ Usar este mapa al elegir tag. API exacta: MD del módulo en el repo.
 | Formato fecha/número/bytes | `iswc-format-*` / `iswc-relative-time` | Intl wrappers propios |
 | Form Acme | `iswc-form` (+ json2html/html2json) | form React |
 | Toolbar de acciones ISP | `iswc-flex-options` | flex de botones nativos / reinventar FlexOptions |
-| Tools hover ancladas | `iswc-float-card` | `display:none` + recrear DOM; `iswc-floating` interno; `iswc-popover` (es click) |
+| Tools hover ancladas | `iswc-popover` | `display:none` + recrear DOM; `iswc-floating` interno; `iswc-popover` (es click) |
 | Título / texto ISP | `iswc-heading` / `iswc-text` | typography casera en apps ISP |
 | Superficie contenido | `iswc-card` | card div |
 | Colapsable | `iswc-details` | accordion casero |

@@ -133,11 +133,11 @@ for (const rel of manifest.archivos) {
   writeFileSync(salida, marcar(texto));
 }
 
-// 2) Tools del kit al MISMO SHA del pin: las baja el propio `scripts/vendor/vendor-iswc-tools.mjs` de la app
+// 2) Tools del kit al MISMO SHA del pin: las baja el propio `agents/scripts/vendor/vendor-iswc-tools.mjs` de la app
 //    (una sola lista de archivos), siempre del CDN/raw fijado al SHA publicado: la app nace hermética.
 {
   const r = await new Deno.Command(Deno.execPath(), {
-    args: ['run', '-A', join('scripts', 'vendor', 'vendor-iswc-tools.mjs')],
+    args: ['run', '-A', join('agents', 'scripts', 'vendor', 'vendor-iswc-tools.mjs')],
     cwd: destino,
     stdout: 'inherit',
     stderr: 'inherit',

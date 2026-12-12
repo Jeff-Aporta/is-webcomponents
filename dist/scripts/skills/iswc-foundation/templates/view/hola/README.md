@@ -19,5 +19,5 @@ view/hola/
 
 - **Shell**: `<__PREFIJO__-hola>`; la app solo conoce el shell (`SHELLS` en `__PREFIJO__-app.ts`).
 - **Registro**: `VIEW_TAGS.hola` en `src/js/kit-tags.ts`.
-- **Pruebas**: en `tests/vistas/` (unitarias de `utils/`) y `tests/e2e/` (UI con Stagehand).
+- **Pruebas**: en `agents/tests/vistas/` (unitarias de `utils/`) y `agents/tests/e2e/` (UI con Stagehand).
 - Una vista no importa componentes de otra; lo compartido sube a `src/js/components/__PREFIJO__/`.

@@ -185,7 +185,7 @@ node tests/theme-contract.test.mjs
 Este test:
 
 - Verifica que los 2 temas (`light`, `dark`) están definidos.
-- Verifica que las 25 paletas (`deno run -A --no-check scripts/verify-theme-contract.cjs`)
+- Verifica que las 25 paletas (`deno run -A --no-check agents/scripts/verify-theme-contract.cjs`)
   declaran las ramps `--iswc-color-brand-*`, `--iswc-color-success-*`,
   etc.
 - Busca hex literales en CSS de componentes que **no** estén dentro
