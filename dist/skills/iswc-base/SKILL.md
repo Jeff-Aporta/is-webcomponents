@@ -416,6 +416,7 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | `<iswc-login-dropdown>` | Acceso compacto para la barra: un botón "Entrar" que despliega usuario/contraseña (y opcionalmente pegar un token), con paso de elección entre opciones (p. | [layout/login-dropdown.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/layout/login-dropdown.md) |
 | `<iswc-session-menu>` | Sesión del usuario en la barra. | [layout/session-menu.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/layout/session-menu.md) |
 | `<iswc-app-shell>` | Armazón de una aplicación: barra superior fija (marca, navegación, acciones) y una vista que hace scroll propio debajo. | [layout/app-shell.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/layout/app-shell.md) |
+| `<iswm-estudio-medios>` | El shell de la vista «estudio»: los componentes de medios del plugin, juntos en una pantalla. | [estudio/iswm-estudio-medios.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/estudio/iswm-estudio-medios.md) |
 | `<iswc-divider>` | Separar grupos de contenido o de acciones, con o sin texto al centro. | [layout/divider.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/layout/divider.md) |
 | `<iswc-scrollspy>` | Resaltar en un índice propio la sección visible al desplazarse. | [layout/scrollspy.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/layout/scrollspy.md) |
 | `<iswc-demo>` | Caja de demostración de la galería. | [layout/demo.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/layout/demo.md) |
@@ -528,7 +529,6 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | `<iswc-carousel-item>` | Lámina de <iswc-carousel>. | [navigation/carousel-item.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/navigation/carousel-item.md) |
 | `<iswc-tree>` | Orientación, movimiento entre vistas y navegación jerárquica o secuencial. | [navigation/tree.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/navigation/tree.md) |
 | `<iswc-tree-item>` | Nodo de <iswc-tree>. | [navigation/tree-item.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/navigation/tree-item.md) |
-| `<iswc-tree-view>` | Ver la guía del módulo antes de crear otro control. | — |
 | `<iswc-stepper>` | Orientación, movimiento entre vistas y navegación jerárquica o secuencial. | [navigation/stepper.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/navigation/stepper.md) |
 | `<iswc-stepper-step>` | Paso de <iswc-stepper>. | [navigation/stepper-step.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/navigation/stepper-step.md) |
 | `<iswc-pagination>` | Paginación numérica: pista de números desplazable (flechas, Shift+rueda, arrastre táctil) y selector de tamaño opcional. | [navigation/pagination.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/navigation/pagination.md) |
@@ -556,6 +556,7 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | `<iswc-year-calendar>` | Captura, selección y validación de valores compatibles con formularios. | [forms/year-calendar.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/year-calendar.md) |
 | `<iswc-date-range-picker>` | Captura, selección y validación de valores compatibles con formularios. | [forms/date-range-picker.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/date-range-picker.md) |
 | `<iswc-time-clock>` | Captura, selección y validación de valores compatibles con formularios. | [forms/time-clock.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/time-clock.md) |
+| `<iswc-time-range-dial>` | Franja horaria (inicio → fin) sobre un reloj circular de 24 h, con la duración en el centro. | [forms/time-range-dial.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/time-range-dial.md) |
 | `<iswc-digital-clock>` | Captura, selección y validación de valores compatibles con formularios. | [forms/digital-clock.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/digital-clock.md) |
 | `<iswc-date-field>` | Captura, selección y validación de valores compatibles con formularios. | [forms/date-field.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/date-field.md) |
 | `<iswc-time-field>` | Captura, selección y validación de valores compatibles con formularios. | [forms/time-field.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/forms/time-field.md) |
@@ -593,6 +594,7 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | `<iswc-meta-list>` | Lista de metadatos clave → valor, agrupada por secciones con título (ubicación, autor, estado, etiquetas, ruta…). | [data/meta-list.md](https://github.com/Jeff-Aporta/iswc-datos/blob/main/src/js/components/iswdt/data/meta-list.md) |
 | `<iswc-transfer>` | Presentación, comparación, movimiento u organización de datos estructurados. | [data/transfer.md](https://github.com/Jeff-Aporta/iswc-datos/blob/main/src/js/components/iswdt/data/transfer.md) |
 | `<iswc-transfer-item>` | Ítem de <iswc-transfer>. | [data/transfer-item.md](https://github.com/Jeff-Aporta/iswc-datos/blob/main/src/js/components/iswdt/data/transfer-item.md) |
+| `<iswdt-panel>` | Shell de la vista «panel»: indicadores, tabla y metadatos con los componentes de la LIB. | [panel/iswdt-panel.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/panel/iswdt-panel.md) |
 | `<iswc-kanban>` | Presentación, comparación, movimiento u organización de datos estructurados. | [data/kanban.md](https://github.com/Jeff-Aporta/iswc-datos/blob/main/src/js/components/iswdt/data/kanban.md) |
 | `<iswc-kanban-column>` | Columna de <iswc-kanban>. | [data/kanban-column.md](https://github.com/Jeff-Aporta/iswc-datos/blob/main/src/js/components/iswdt/data/kanban-column.md) |
 | `<iswc-kanban-card>` | Tarjeta de <iswc-kanban>. | [data/kanban-card.md](https://github.com/Jeff-Aporta/iswc-datos/blob/main/src/js/components/iswdt/data/kanban-card.md) |
@@ -631,6 +633,30 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | `<iswc-command-palette>` | Paleta de comandos, visor de documentos y ventanas flotantes. | [overlays/command-palette.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/overlays/command-palette.md) |
 | `<iswc-pdf-viewer>` | Paleta de comandos, visor de documentos y ventanas flotantes. | [overlays/pdf-viewer.md](https://github.com/Jeff-Aporta/iswc-medios/blob/main/src/js/components/iswm/overlays/pdf-viewer.md) |
 | `<iswc-window>` | Paleta de comandos, visor de documentos y ventanas flotantes. | [overlays/window.md](https://github.com/Jeff-Aporta/iswc-ui/blob/main/src/js/components/iswu/overlays/window.md) |
+
+### diagrams
+
+| Tag | Resumen | Guía |
+| --- | --- | --- |
+| `<iswd-block-diagram>` | Diagrama de bloques en SVG generado desde datos declarativos, sin Mermaid. | [vistas/iswd-block-diagram.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswd/vistas/iswd-block-diagram.md) |
+| `<iswd-class-diagram>` | Diagrama de clases UML en SVG con paquetes, atributos, métodos y relaciones, sin Mermaid. | [vistas/iswd-class-diagram.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswd/vistas/iswd-class-diagram.md) |
+| `<iswd-component-diagram>` | Diagrama de componentes UML en SVG con paquetes y conexiones ruteadas, sin Mermaid. | [vistas/iswd-component-diagram.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswd/vistas/iswd-component-diagram.md) |
+| `<iswd-diagram-lightbox>` | Visor ampliado de diagramas: abre un diagrama a pantalla completa con zoom y desplazamiento. | [vistas/iswd-diagram-lightbox.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswd/vistas/iswd-diagram-lightbox.md) |
+| `<iswd-er-diagram>` | Diagrama entidad-relación en SVG con tablas, columnas y cardinalidades, sin Mermaid. | [vistas/iswd-er-diagram.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswd/vistas/iswd-er-diagram.md) |
+| `<iswd-er-editor>` | Editor visual de entidad-relación: dibuja el diagrama y comparte el resultado con un enlace. | [editores/iswd-er-editor.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswd/editores/iswd-er-editor.md) |
+| `<iswd-flowchart>` | Diagrama de flujo en SVG con carriles, decisiones y rutas ortogonales, sin Mermaid. | [vistas/iswd-flowchart.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswd/vistas/iswd-flowchart.md) |
+| `<iswd-gantt>` | Diagrama de Gantt en SVG con tareas, fechas, dependencias e hitos, sin Mermaid. | [vistas/iswd-gantt.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswd/vistas/iswd-gantt.md) |
+| `<iswd-journey-map>` | Mapa de recorrido de usuario en SVG: etapas, acciones y nivel de satisfacción, sin Mermaid. | [vistas/iswd-journey-map.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswd/vistas/iswd-journey-map.md) |
+| `<iswd-mindmap>` | Mapa mental en SVG que parte de una idea central y se ramifica en subtemas, sin Mermaid. | [vistas/iswd-mindmap.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswd/vistas/iswd-mindmap.md) |
+| `<iswd-org-chart>` | Organigrama jerárquico de arriba hacia abajo a partir de un árbol de personas o áreas, sin Mermaid. | [vistas/iswd-org-chart.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswd/vistas/iswd-org-chart.md) |
+| `<iswd-quadrant-chart>` | Matriz de cuatro cuadrantes en SVG para clasificar elementos según dos ejes, sin Mermaid. | [vistas/iswd-quadrant-chart.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswd/vistas/iswd-quadrant-chart.md) |
+| `<iswd-sankey-diagram>` | Diagrama de Sankey en SVG que muestra flujos entre nodos con grosor proporcional al valor, sin Mermaid. | [vistas/iswd-sankey-diagram.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswd/vistas/iswd-sankey-diagram.md) |
+| `<iswd-sequence-diagram>` | Diagrama de secuencia en SVG con participantes, mensajes numerados y fragmentos de activación, sin Mermaid. | [vistas/iswd-sequence-diagram.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswd/vistas/iswd-sequence-diagram.md) |
+| `<iswd-state-diagram>` | Diagrama de estados en SVG con transiciones etiquetadas entre estados, sin Mermaid. | [vistas/iswd-state-diagram.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswd/vistas/iswd-state-diagram.md) |
+| `<iswd-swimlane-diagram>` | Diagrama de carriles en SVG que reparte los pasos de un proceso por responsable, sin Mermaid. | [vistas/iswd-swimlane-diagram.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswd/vistas/iswd-swimlane-diagram.md) |
+| `<iswd-timeline>` | Línea de tiempo de hitos en SVG, ordenados por fecha, sin Mermaid. | [vistas/iswd-timeline.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswd/vistas/iswd-timeline.md) |
+| `<iswd-use-case-diagram>` | Diagrama de casos de uso UML en SVG con actores, casos y relaciones, sin Mermaid. | [vistas/iswd-use-case-diagram.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswd/vistas/iswd-use-case-diagram.md) |
+| `<iswd-venn-diagram>` | Diagrama de Venn de dos o tres conjuntos en SVG con sus intersecciones, sin Mermaid. | [vistas/iswd-venn-diagram.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswd/vistas/iswd-venn-diagram.md) |
 
 ### files
 
