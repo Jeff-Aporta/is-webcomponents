@@ -10,7 +10,6 @@
     "agents/scripts/gate/e2e/harness.ts",
     "agents/scripts/gate/e2e/minimax.ts",
     "agents/scripts/gate/e2e/run.ts",
-    "agents/scripts/gate/e2e/servidor.ts",
     "agents/scripts/gate/gate-cooldown.mjs",
     "agents/scripts/gate/plantilla-tests-dsh.ts",
     "agents/scripts/gate/run-test-all.mjs",

@@ -10,7 +10,7 @@
  */
 import { join } from 'node:path';
 import { archivosDePrueba, codigoSalida, correrPruebas, opcionesDeArgv, resumirReporte } from '../../../../src/vendor/iswc-base/tools/pruebas.ts';
-import { asegurarServidor } from './servidor.ts';
+import { asegurarServidor } from '../../../../src/vendor/iswc-base/tools/servidor-e2e.ts';
 
 const raiz = Deno.cwd();
 const filtro = (Deno.env.get('E2E_FILES') ?? '').split(',').map((s) => s.trim()).filter(Boolean);
