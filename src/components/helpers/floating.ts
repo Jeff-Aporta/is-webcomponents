@@ -94,6 +94,11 @@ import css from 'iswc:css';
     #anchorRef: AnchorLike | null = null;
     #mounted = false;
     #ro: ResizeObserver | null = null;
+    /** Observador del Tamaño del panel (su contenido puede llegar tarde). */
+    #roPanel: ResizeObserver | null = null;
+    /** Ultimo tamaño medido del panel (para no recolocarlo si no cambio de verdad). */
+    #ultimoAncho = 0;
+    #ultimoAlto = 0;
     #raf = 0;
     #measuring = false;
     #bridgeBound = false;
@@ -433,6 +438,9 @@ import css from 'iswc:css';
     #syncActive(): void {
       if (this.active) {
         this.#popup.hidden = false;
+        // El tamaño medido se reinicia al abrir: el panel va a medir otra vez.
+        this.#ultimoAncho = 0;
+        this.#ultimoAlto = 0;
         this.#setupListeners();
         // Recordar el foco activo antes de tomar el control del foco. Se
         // restaura en la rama `else` (modal) — proposal g09 floating.
@@ -632,6 +640,24 @@ import css from 'iswc:css';
         const a = this.#getAnchorTarget();
         if (a instanceof Element) this.#ro.observe(a);
       }
+
+      // El TAMAÑO del panel se observa aparte: su contenido puede llegar TARDE (un calendario que se
+      // monta perezoso) y, sin recolocarlo, el panel se queda con la medida vieja y se sale de la
+      // ventana. Solo se recoloca cuando el tamaño cambia de verdad (el motor puede recortar el panel
+      // y eso tambien cambia su tamaño: se ignora ese cambio, que el motor ya sabe).
+      if (typeof ResizeObserver !== 'undefined') {
+        this.#roPanel = new ResizeObserver((entradas) => {
+          const entrada = entradas[entradas.length - 1];
+          if (!entrada || entrada.target !== this.#popup) return;
+          const ancho = entrada.contentRect.width;
+          const alto = entrada.contentRect.height;
+          if (Math.abs(ancho - this.#ultimoAncho) < 1 && Math.abs(alto - this.#ultimoAlto) < 1) return;
+          this.#ultimoAncho = ancho;
+          this.#ultimoAlto = alto;
+          if (!this.#measuring) this.#schedule();
+        });
+        this.#roPanel.observe(this.#popup);
+      }
     }
 
     #onScroll: (() => void) | null = null;
@@ -644,6 +670,8 @@ import css from 'iswc:css';
       this.#onResize = null;
       this.#ro?.disconnect();
       this.#ro = null;
+      this.#roPanel?.disconnect();
+      this.#roPanel = null;
       cancelAnimationFrame(this.#raf);
       if (hide) {
         this.#popup.hidden = true;

@@ -96,6 +96,35 @@ for (const { nombre, esq } of ESQUINAS) {
   });
 }
 
+registrar('un panel que crece despues de colocarse vuelve a colocarse entero', async () => {
+  const idAncla = 'ancla-crece';
+  ancla(idAncla, 'bl');
+  const pop = popover(idAncla, 'pop-crece', 320, 120);
+  await abrir(pop);
+  // El contenido llega TARDE (un calendario que se monta perezoso): el panel crece y tiene que
+  // volver a colocarse, o se queda con la medida vieja y se sale de la ventana.
+  const tardio = document.createElement('div');
+  tardio.style.height = '420px';
+  tardio.style.background = 'var(--iswc-bg-elev, #eee)';
+  const cuerpoEl = cuerpo(pop);
+  cuerpoEl.appendChild(tardio);
+  await dosFrames();
+  await new Promise((r) => setTimeout(r, 300));
+  await dosFrames();
+  const cajaEl = caja(pop);
+  const r = cajaEl.getBoundingClientRect();
+  const margen = MARGEN_EM * (parseFloat(getComputedStyle(cajaEl).fontSize) || 16);
+  const tol = 1;
+  const fuera: string[] = [];
+  if (r.left < margen - tol) fuera.push(`left ${r.left.toFixed(1)} < ${margen}`);
+  if (r.top < margen - tol) fuera.push(`top ${r.top.toFixed(1)} < ${margen}`);
+  if (r.right > window.innerWidth - margen + tol) fuera.push(`right ${r.right.toFixed(1)} > ${window.innerWidth - margen}`);
+  if (r.bottom > window.innerHeight - margen + tol) fuera.push(`bottom ${r.bottom.toFixed(1)} > ${window.innerHeight - margen}`);
+  cerrar(pop);
+  if (fuera.length) return `el panel que se crece se sale de la ventana: ${fuera.join('; ')}`;
+  return true;
+});
+
 registrar('un panel con ancho en línea conserva su ancho y queda entero en la ventana', async () => {
   const idAncla = 'ancla-ancho';
   const elAncla = ancla(idAncla, 'br');
