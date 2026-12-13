@@ -1,23 +1,23 @@
 <!doctype html>
-<html lang="es" class="theme-dark" data-theme="dark">
+<html lang="es" data-theme="dark" data-palette="delfin">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title><iswc-format-date> · iswc-base</title>
 <meta name="description" content="Demo del helper <iswc-format-date>: formatea fechas con Intl.DateTimeFormat (weekday, year, month, day, hour, etc.)." />
 <style>
-  html, body { margin: 0; padding: 0; height: 100%; background: #0c1118; color: #e2e8f0; font-family: ui-sans-serif, system-ui, sans-serif; }
+  html, body { margin: 0; padding: 0; height: 100%; background: var(--iswc-bg); color: var(--iswc-text); font-family: var(--iswc-sans); }
   body { display: grid; grid-template-rows: auto 1fr; }
   header {
-    padding: 16px 20px; border-bottom: 1px solid rgba(255,255,255,0.1);
-    background: #0f1620;
+    padding: 1em 1.25em; border-bottom: 0.0625em solid var(--iswc-border);
+    background: var(--iswc-bg-soft);
   }
-  header h1 { font-size: 16px; font-weight: 700; margin: 0; }
-  header p { font-size: 12px; color: #94a3b8; margin: 6px 0 0; }
-  header code { background: rgba(255,255,255,0.06); padding: 2px 6px; border-radius: 4px; font: 12px ui-monospace, Menlo, Consolas, monospace; }
-  main { padding: 16px 20px; display: grid; gap: 8px; align-content: start; }
-  .row { display: grid; grid-template-columns: 320px 1fr; gap: 12px; align-items: baseline; }
-  .row code { color: #94a3b8; font-size: 12px; }
+  header h1 { font-size: 1em; font-weight: 700; margin: 0; }
+  header p { font-size: 0.75em; color: var(--iswc-text-soft); margin: 0.375em 0 0; }
+  header code { background: var(--iswc-code-bg); padding: 0.125em 0.375em; border-radius: 0.25em; font: 0.75em ui-monospace, Menlo, Consolas, monospace; }
+  main { padding: 1em 1.25em; display: grid; gap: 0.5em; align-content: start; }
+  .row { display: grid; grid-template-columns: 20em 1fr; gap: 0.75em; align-items: baseline; }
+  .row code { color: var(--iswc-text-soft); font-size: 0.75em; }
   iswc-format-date:not(:defined) { visibility: hidden; }
 </style>
 <script type="module">
@@ -52,6 +52,11 @@
 
   document.documentElement.dataset.formatDateReady = '1';
 </script>
+  <link rel="stylesheet" href="../../../dist/cdn/is-base.min.css" />
+  <link rel="stylesheet" href="../../../dist/cdn/palettes.min.css" />
+  <link rel="stylesheet" href="../../_demo.css" />
+  <link rel="stylesheet" href="../../_pie.css" />
+  <script type="module" src="../../_pie.js"></script>
 </head>
 <body>
 <header>

@@ -1,24 +1,24 @@
 <!doctype html>
-<html lang="es" class="theme-dark" data-theme="dark">
+<html lang="es" data-theme="dark" data-palette="delfin">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Demo &lt;iswc-icon&gt; · iswc-base</title>
 <meta name="description" content="Sistema de iconos unificado. Carga SVG inline desde el bundle propio (sin iconify-icon). Soporta currentColor, themes dark/light, iconos multicolor (banderas) y atributo src para SVG custom." />
 <style>
-  html, body { margin: 0; padding: 0; min-height: 100%; background: #0c1118; color: #e2e8f0; font-family: ui-sans-serif, system-ui, sans-serif; }
+  html, body { margin: 0; padding: 0; min-height: 100%; background: var(--iswc-bg); color: var(--iswc-text); font-family: var(--iswc-sans); }
   body { display: grid; grid-template-rows: auto 1fr auto; }
-  header { padding: 16px 20px; border-bottom: 1px solid rgba(255,255,255,0.1); background: #0f1620; }
-  header h1 { font-size: 16px; font-weight: 700; margin: 0; }
-  header p { font-size: 12px; color: #94a3b8; margin: 4px 0 0 0; }
-  main { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 20px; align-content: start; }
-  section { background: #0f1620; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 16px; min-height: 160px; }
-  section h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; margin: 0 0 12px 0; color: #94a3b8; font-weight: 600; }
-  .row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 1.6rem; color: #e2e8f0; }
-  .row.lg { font-size: 2.6rem; }
-  .swatch-light { background: #e2e8f0; color: #142033; padding: 8px 10px; border-radius: 6px; }
-  footer { padding: 12px 20px; border-top: 1px solid rgba(255,255,255,0.1); background: #0f1620; font-size: 11px; color: #94a3b8; }
-  footer code { background: rgba(255,255,255,0.06); padding: 1px 5px; border-radius: 3px; font: 11px ui-monospace, Menlo, Consolas, monospace; }
+  header { padding: 1em 1.25em; border-bottom: 0.0625em solid var(--iswc-border); background: var(--iswc-bg-soft); }
+  header h1 { font-size: 1em; font-weight: 700; margin: 0; }
+  header p { font-size: 0.75em; color: var(--iswc-text-soft); margin: 0.25em 0 0 0; }
+  main { display: grid; grid-template-columns: 1fr 1fr; gap: 1em; padding: 1.25em; align-content: start; }
+  section { background: var(--iswc-bg-soft); border: 0.0625em solid var(--iswc-border); border-radius: 0.5em; padding: 1em; min-height: 10em; }
+  section h2 { font-size: 0.75em; text-transform: uppercase; letter-spacing: 0.08em; margin: 0 0 0.75em 0; color: var(--iswc-text-soft); font-weight: 600; }
+  .row { display: flex; align-items: center; gap: 1em; flex-wrap: wrap; font-size: 1.6em; color: var(--iswc-text); }
+  .row.lg { font-size: 2.6em; }
+  .swatch-light { background: var(--iswc-text); color: var(--iswc-bg); padding: 0.5em 0.625em; border-radius: 0.375em; }
+
+
   /* Anti-FOUC */
   iswc-icon:not(:defined) { visibility: hidden; }
 </style>
@@ -33,6 +33,11 @@
 
   document.documentElement.dataset.iconReady = '1';
 </script>
+  <link rel="stylesheet" href="../../../dist/cdn/is-base.min.css" />
+  <link rel="stylesheet" href="../../../dist/cdn/palettes.min.css" />
+  <link rel="stylesheet" href="../../_demo.css" />
+  <link rel="stylesheet" href="../../_pie.css" />
+  <script type="module" src="../../_pie.js"></script>
 </head>
 <body>
 <header>
@@ -44,39 +49,39 @@
     <h2>Monocromáticos (currentColor)</h2>
     <div class="row lg">
       <iswc-icon icon="mdi:home" label="Inicio"></iswc-icon>
-      <iswc-icon icon="mdi:account" label="Cuenta"></iswc-icon>
-      <iswc-icon icon="mdi:cog-outline" label="Ajustes"></iswc-icon>
+      <iswc-icon icon="mdi:account-circle" label="Cuenta"></iswc-icon>
+      <iswc-icon icon="mdi:cogs" label="Ajustes"></iswc-icon>
       <iswc-icon icon="mdi:star" label="Favorito"></iswc-icon>
-      <iswc-icon icon="mdi:bell-outline" label="Notificaciones"></iswc-icon>
+      <iswc-icon icon="mdi:alert-outline" label="Notificaciones"></iswc-icon>
       <iswc-icon icon="mdi:magnify" label="Buscar"></iswc-icon>
     </div>
   </section>
   <section>
     <h2>Con label (accesible)</h2>
     <div class="row lg">
-      <iswc-icon icon="mdi:play" label="Reproducir"></iswc-icon>
-      <iswc-icon icon="mdi:pause" label="Pausar"></iswc-icon>
-      <iswc-icon icon="mdi:skip-next" label="Siguiente"></iswc-icon>
+      <iswc-icon icon="mdi:rocket-launch" label="Reproducir"></iswc-icon>
+      <iswc-icon icon="mdi:capsule" label="Pausar"></iswc-icon>
+      <iswc-icon icon="mdi:chevron-right" label="Siguiente"></iswc-icon>
     </div>
   </section>
   <section>
     <h2>Sobre fondo claro (legibilidad)</h2>
     <div class="row lg swatch-light">
       <iswc-icon icon="mdi:home"></iswc-icon>
-      <iswc-icon icon="mdi:cog-outline"></iswc-icon>
+      <iswc-icon icon="mdi:cogs"></iswc-icon>
       <iswc-icon icon="mdi:star"></iswc-icon>
     </div>
   </section>
   <section>
     <h2>Compat name + library</h2>
     <div class="row lg">
-      <iswc-icon name="github" library="mdi" label="GitHub"></iswc-icon>
-      <iswc-icon name="robot" library="mdi"></iswc-icon>
-      <iswc-icon name="cloud" library="mdi"></iswc-icon>
+      <iswc-icon name="android" library="mdi" label="GitHub"></iswc-icon>
+      <iswc-icon name="puzzle-outline" library="mdi"></iswc-icon>
+      <iswc-icon name="weather-sunny" library="mdi"></iswc-icon>
     </div>
   </section>
 </main>
-<footer>
+<footer class="iswc-pie">
   Atributos: <code>icon</code> ("grupo:nombre"), <code>name</code>+<code>library</code>, <code>label</code> (a11y), <code>src</code> (SVG custom).
 </footer>
 <script>

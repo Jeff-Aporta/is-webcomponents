@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es" class="theme-dark" data-theme="dark">
+<html lang="es" data-theme="dark" data-palette="delfin">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -11,14 +11,14 @@
   html, body { margin: 0; padding: 0; height: 100%; background: var(--iswc-bg); color: var(--iswc-text); font-family: var(--iswc-ui, ui-sans-serif, system-ui, sans-serif); }
   body { display: grid; grid-template-rows: auto 1fr; }
   header {
-    padding: 12px 20px; border-bottom: 1px solid var(--iswc-border);
-    display: flex; align-items: center; gap: 14px; background: var(--iswc-bg-elev);
+    padding: 0.75em 1.25em; border-bottom: 0.0625em solid var(--iswc-border);
+    display: flex; align-items: center; gap: 0.875em; background: var(--iswc-bg-elev);
   }
-  header h1 { font-size: 15px; font-weight: 700; margin: 0; }
-  header p { font-size: 12px; color: var(--iswc-text-soft); margin: 0; }
+  header h1 { font-size: 0.9375em; font-weight: 700; margin: 0; }
+  header p { font-size: 0.75em; color: var(--iswc-text-soft); margin: 0; }
   header .spacer { flex: 1; }
-  header kbd { background: var(--iswc-control-bg); border: 1px solid var(--iswc-border); padding: 1px 5px; border-radius: 4px; font: 11px var(--iswc-mono, ui-monospace, Menlo, Consolas, monospace); }
-  main { display: grid; place-items: stretch; min-height: 0; padding: 12px; }
+  header kbd { background: var(--iswc-control-bg); border: 0.0625em solid var(--iswc-border); padding: 0.0625em 0.3125em; border-radius: 0.25em; font: 0.6875em var(--iswc-mono, ui-monospace, Menlo, Consolas, monospace); }
+  main { display: grid; place-items: stretch; min-height: 0; padding: 0.75em; }
   iswd-er-editor { width: 100%; height: 100%; }
   /* Anti-FOUC */
   iswd-er-editor:not(:defined) { visibility: hidden; }
@@ -77,6 +77,9 @@
   document.querySelector('main').appendChild(editor);
   document.documentElement.dataset.erEditorReady = '1';
 </script>
+  <link rel="stylesheet" href="../../_demo.css" />
+  <link rel="stylesheet" href="../../_pie.css" />
+  <script type="module" src="../../_pie.js"></script>
 </head>
 <body>
 <header>
