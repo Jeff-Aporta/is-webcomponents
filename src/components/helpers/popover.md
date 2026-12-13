@@ -16,6 +16,8 @@ Panel flotante con contenido interactivo. Ancla con for.
 Cierra con Escape, click fuera o data-popover="close".
 El posicionamiento (flip, shift, auto-size, arrow) lo hace un `<iswc-floating>` interno — el wrapper aporta ancla declarativa, ciclo de vida y accesibilidad.
 
+Filosofía (13-dic-2026): el panel que se sale de la ventana se voltea o se desplaza para quedar **completo** dentro de ella, con un margen de `0.5em` (`margin-em`); si es más alto que la ventana, se recorta a la altura disponible y el contenido hace scroll interno (`fit`). `flip` y `shift` vienen **encendidos** (se apagan con `flip="false"` / `shift="false"`).
+
 Este módulo registra `<iswc-popover>`.
 
 ## Cuándo usarlo
@@ -52,6 +54,8 @@ import './popover.js';
 | --- | --- | --- |
 | `for` | string (id) | Elemento ancla del panel. |
 | `open` | boolean | Fuente define default/restricción. |
+| `margin-em` | number | Margen del panel contra el borde de la ventana, en em (0.5 por defecto). |
+| `fit` | boolean | Recorta el panel al espacio disponible (con scroll interno) cuando no cabe. |
 
 #### Propiedades públicas
 

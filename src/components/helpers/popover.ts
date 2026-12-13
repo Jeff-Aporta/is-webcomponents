@@ -64,6 +64,7 @@ import css from 'iswc:css';
     'flip', 'shift', 'auto-size', 'boundary',
     'flip-fallback-placements', 'flip-fallback-strategy',
     'flip-padding', 'shift-padding', 'auto-size-padding',
+    'margin-em', 'fit',
   ];
 
   const OBSERVED: readonly string[] = ['for', 'open', ...POPUP_DELEGATED];
@@ -198,8 +199,10 @@ import css from 'iswc:css';
       this.#popup.skidding = Number(this.getAttribute('skidding')) || 0;
       this.#popup.arrow = !this.hasAttribute('without-arrow');
       this.#popup.strategy = this.getAttribute('strategy') || 'fixed';
-      this.#popup.flip = this.hasAttribute('flip');
-      this.#popup.shift = this.hasAttribute('shift');
+      // FILOSOFIA (13-dic-2026): el panel se voltea y se desplaza para quedar COMPLETO en la ventana.
+      // Encendido por defecto; se apaga con flip="false" / shift="false".
+      this.#popup.flip = this.getAttribute('flip') !== 'false';
+      this.#popup.shift = this.getAttribute('shift') !== 'false';
       this.#popup.boundary = this.getAttribute('boundary') === 'scroll' ? 'scroll' : 'viewport';
       const auto = this.getAttribute('auto-size');
       if (auto) this.#popup.autoSize = auto; else this.#popup.removeAttribute('auto-size');
@@ -220,6 +223,12 @@ import css from 'iswc:css';
       for (const [attr, prop] of tuple) {
         const v = this.getAttribute(attr);
         if (v != null) (this.#popup[prop] as string | number) = v;
+        else this.#popup.removeAttribute(attr);
+      }
+      // Margen contra el borde de la ventana (em) y recorte al espacio disponible.
+      for (const attr of ['margin-em', 'fit'] as const) {
+        const v = this.getAttribute(attr);
+        if (v != null) this.#popup.setAttribute(attr, v);
         else this.#popup.removeAttribute(attr);
       }
     }
