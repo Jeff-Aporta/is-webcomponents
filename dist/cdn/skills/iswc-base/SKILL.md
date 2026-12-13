@@ -469,6 +469,7 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | `<iswc-icon-explorer>` | Explorador de las familias e íconos de Iconify: buscar, filtrar por familia y copiar el nombre para <iswc-icon>. | [media/icon-explorer.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/media/icon-explorer.md) |
 | `<iswc-qrcode>` | Enlaces cortos, datos de contacto, referencias de pago: cualquier carga que | [media/qrcode.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/media/qrcode.md) |
 | `<iswc-media-assign>` | La imagen de cada producto (o de cada nodo de la jerarquía): la galería de imágenes, la vista previa del resultado y el guardado. | [media-assign.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/media/media-assign.md) |
+| `<iswc-ai-chat-panel>` | El panel de **pregunta y respuesta sobre los datos del negocio**: la persona pregunta en lenguaje natural y la respuesta trae el. | [ai-chat-panel.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/media/ai-chat-panel.md) |
 
 ### feedback
 
@@ -493,6 +494,7 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | `<iswc-loading>` | Indicador de carga en línea: spinner y texto opcional. | [feedback/loading.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/loading.md) |
 | `<iswc-empty-state>` | Lo que se ve cuando una lista o un panel no tiene datos, está cargando o falló: ícono, título, texto y una acción opcional. | [feedback/empty-state.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/empty-state.md) |
 | `<iswc-palette-selector>` | Dejar que el usuario elija la paleta (y Panda) de la app o de un contenedor. | [feedback/palette-selector.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/palette-selector.md) |
+| `<iswc-offline-indicator>` | El estado de conexión de la app (en línea, caída o forzado) y el aviso del riesgo de perder información cuando no hay conexión. | [offline-indicator.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/offline/offline-indicator.md) |
 
 ### helpers
 
@@ -584,6 +586,9 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | `<iswc-modifier-picker>` | Los extras (los modificadores) de un producto: los lista con su precio, deja elegir entre un mínimo y un máximo, admite una nota. | [modifier-picker.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/modifier-picker.md) |
 | `<iswc-money-input>` | Campo de importe con su moneda y sus decimales: normaliza lo que se escribe, muestra el importe con su moneda y avisa del valor. | [money-input.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/money-input.md) |
 | `<iswc-tips-input>` | La propina de un cobro: por porcentaje sobre el consumo o por importe escrito, con los porcentajes sugeridos y el cálculo sobre. | [tips-input.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/tips-input.md) |
+| `<iswc-api-credentials>` | La credencial (clave de API) de una integración: la guarda en la base de datos del navegador, la enmascara y avisa si la copia. | [api-credentials.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/api-credentials.md) |
+| `<iswc-branch-selector>` | El selector de local de una cadena: la jerarquía (cadena → zona → local), el camino del nodo activo y el aviso del alcance de los. | [branch-selector.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/locales/branch-selector.md) |
+| `<iswc-reservation-form>` | El alta y la edición de una reserva: la fecha, la hora, la mesa, el turno y el cliente. | [reservation-form.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/reservas/reservation-form.md) |
 
 ### code
 
@@ -624,6 +629,16 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | `<iswc-prep-checklist>` | El checklist de preparación de un plato: los puntos de su receta, con los que ya están hechos marcados. | [prep-checklist.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/kds/prep-checklist.md) |
 | `<iswc-ticket-item-row>` | La línea de comanda: el plato, la cantidad, la nota de cocción (en rojo) y el estado de preparación. | [ticket-item-row.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/kds/ticket-item-row.md) |
 | `<iswc-ticket-preview>` | La vista imprimible de la comanda o de la precuenta: los ítems, las notas y los totales, con la forma de un papel. | [ticket-preview.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/ticket/ticket-preview.md) |
+| `<iswc-coupon-list>` | La lista de cupones: la vigencia, el estado, los usos y el historial de canje de cada uno. | [coupon-list.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/crm/coupon-list.md) |
+| `<iswc-customer-profile>` | La ficha del cliente: sus datos, el historial de compra, los canjes y el valor acumulado. | [customer-profile.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/crm/customer-profile.md) |
+| `<iswc-fiscal-document-list>` | El historial de documentos fiscales: la lista de lo emitido, con el filtro por fecha, por tipo y por estado. | [fiscal-document-list.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/fiscal/fiscal-document-list.md) |
+| `<iswc-fiscal-document-view>` | El documento fiscal: el QR, el folio, el CUFE y los datos del emisor, listo para imprimir y para reimprimir. | [fiscal-document-view.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/fiscal/fiscal-document-view.md) |
+| `<iswc-integration-catalog>` | El catálogo de integraciones: la lista filtrable por país, por categoría y por estado, con la ficha de cada integración. | [integration-catalog.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/integraciones/integration-catalog.md) |
+| `<iswc-order-void>` | Anula una orden cerrada y reinicia sus pagos: pide un motivo **obligatorio**, avisa de lo que va a pasar y deja la orden anulada. | [order-void.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/ventas/order-void.md) |
+| `<iswc-promotion-builder>` | El asistente de creación de una promoción: tres pasos (beneficio, audiencia y especificaciones), el resumen al lado y el guardado. | [promotion-builder.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/crm/promotion-builder.md) |
+| `<iswc-reservation-board>` | La agenda de reservas por día: la lista del día, el estado de cada reserva, el filtro por estado y por turno y la ficha de la. | [reservation-board.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/reservas/reservation-board.md) |
+| `<iswc-segment-picker>` | Elige la audiencia de una promoción: un grupo de clientes, un segmento (con su criterio a la vista) o nadie. | [segment-picker.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/crm/segment-picker.md) |
+| `<iswc-sync-queue>` | La cola de lo pendiente de sincronizar: lo que falta por salir, en ORDEN DE SALIDA (el primero en la cola es el primero que sale). | [sync-queue.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/sincronizacion/sync-queue.md) |
 
 ### data-viz
 
