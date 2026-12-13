@@ -5,7 +5,7 @@
  * multiplicar por la matriz y cuantizar. El ajuste vive en `aplanado-ajuste.ts`. No sabe de ninguna tabla: cualquier
  * app hornea su corpus con esto.
  */
-import type { Aplanado, AplanadoJson, CorpusAplanado, CorpusAplanadoJson, Empaque } from './schemas/ai.schemas.js';
+import type { Aplanado, AplanadoJson, CorpusAplanado, CorpusAplanadoJson, Empaque } from './schemas.ts';
 
 const BYTES = { 8: Int8Array, 16: Int16Array } as const;
 const TOPE = { 8: 127, 16: 32767 } as const;

@@ -38,7 +38,7 @@ deno task sync:entregable    # solo si existe el par _entregable: gate en verde 
 5. **La demo es la del kit**: shell `<iswc-doc-demo>` + la galería compartida (`montarDemoCompartida`) +
    el catálogo de la app. Nada de nav, layout ni playground propios (guardián `W-DEMO-01..04`:
    `deno run -A src/vendor/iswc-base/tools/demo-compartida.ts`).
-6. Tipos con Zod en `src/js/consts/schemas/*.schemas.ts`; datos externos se parsean, nunca `as`.
+6. Tipos con Zod en `src/js/consts/schemas.ts`; datos externos se parsean, nunca `as`.
 7. Pines fijos: un SHA de 40 hex del kit en toda la app; tools vendorizadas al mismo SHA. Nunca `@main`.
 8. `src/vendor/` no se edita: se cambia en el kit y se re-vendoriza (`deno task vendor:ISWC`).
 9. Specs WHAT primero; pruebas de caja negra en `agents/tests/` con el formato común del kit.
@@ -60,7 +60,7 @@ __APP__/
 │   │   ├── kit-tags.ts         ← REGISTRO ÚNICO de tags (kit, app, vistas)
 │   │   ├── boot.ts             ← tema antes del primer pintado (script plano)
 │   │   ├── base/               ← componente.ts, zod.ts, props-registro.ts
-│   │   ├── consts/schemas/     ← *.schemas.ts (Zod; los tipos salen de aquí)
+│   │   ├── consts/schemas.ts    ← Zod (los tipos salen de aquí)
 │   │   ├── core/ · dominio/    ← lógica compartida sin DOM
 │   │   └── components/__PREFIJO__/    ← componentes transversales + all.ts
 │   ├── styles/                 ← _tokens.scss, _mixins.scss, app.scss

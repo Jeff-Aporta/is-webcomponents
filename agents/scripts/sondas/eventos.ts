@@ -2,7 +2,7 @@
 // eventos.ts — sonda de eventos tipados (agents/specs/paridad-webawesome.md HOW-6, F8 hito 5).
 //
 // Contrato (cero bytes en runtime): cada componente declara sus eventos con un tipo de una línea en su
-// `schemas/<tag>.schemas.ts` (`export type CheckboxEventos = { 'iswc-change': { checked: boolean } };`) y lo enlaza en
+// `schemas.ts` (`export type CheckboxEventos = { 'iswc-change': { checked: boolean } };`) y lo enlaza en
 // la clase con `declare static events: CheckboxEventos;` (un campo `declare` no se emite: esbuild y tsc lo borran).
 // Un tipo puede sumar los de su base: `DialogEventos = ModalBaseEventos & { … }`.
 //
@@ -74,7 +74,7 @@ function partir(texto: string, separadores: string): string[] {
 /** Los `export type XEventos = …;` de una línea de todos los `.schemas.ts` de src. */
 function tiposEventos(raiz = KIT): Map<string, string> {
   const tipos = new Map<string, string>();
-  for (const f of recorrer(join(raiz, 'src'), (n) => n.endsWith('.schemas.ts'))) {
+  for (const f of recorrer(join(raiz, 'src'), (n) => n.endsWith('.schemas.ts') || n === 'schemas.ts')) {
     for (const m of readFileSync(f, 'utf8').matchAll(/^export type (\w+Eventos) = (.+);\s*$/gm)) tipos.set(m[1]!, m[2]!.trim());
   }
   return tipos;

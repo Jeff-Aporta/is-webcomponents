@@ -174,7 +174,7 @@ Tres archivos. Copiarlos tal cual (cambia `<p>` por el prefijo de tu app) y la d
 /**
  * Galería de componentes `miapp-*`. NO es una galería propia: es el puente al armazón del kit.
  */
-import { type LoaderGaleria, ManifestDemoSchema } from '../../../src/js/consts/schemas/demo.schemas.js';
+import { type LoaderGaleria, ManifestDemoSchema } from '../../../src/js/consts/schemas.ts';
 
 const L = (globalThis as { iswcLoader?: LoaderGaleria }).iswcLoader;
 if (!L) throw new Error('galería: falta iswcLoader');

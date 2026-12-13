@@ -2,7 +2,7 @@
 // alias-imports.test.ts — guardián del alias `@jeff-aporta/iswc-base/<ruta>` (specs/plan-carga-modular.md §D3, fase F1;
 // regla en agents/specs/typescript/spec.md, uso en agents/specs/cdn.md §Alias).
 //   L1 en `src/**` (fuera de `vendor-distributions/`) ningún import relativo SUBE de carpeta (`'../`) hacia un archivo de
-//      `src/`: va por alias. Quedan relativos los de la misma carpeta (`./x.js`, `./schemas/…`) y los que salen de `src/`
+//      `src/`: va por alias. Quedan relativos los de la misma carpeta (`./x.js`, `./schemas.ts`) y los que salen de `src/`
 //      (p. ej. `../../dist/cdn/core/loader.min.mjs`), que el alias no cubre.
 //   L2 todo especificador con alias en `src/` y `agents/scripts/` apunta a un archivo que existe (`.js` nombra la fuente `.ts`).
 //   L3 `deno.json` mapea el alias a `./src/` y `tsconfig.json` lo declara en `paths` (Deno, tsc y tests lo resuelven igual).

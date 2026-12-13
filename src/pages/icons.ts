@@ -3,7 +3,7 @@
  * Behavior del catálogo de componentes (`#icons` / tag `icons`).
  * Cada categoría = <iswc-demo-section>: título flotante + card neon-glass.
  */
-import type { PreviewMountContext, IswcComponentPreviewLike } from '@jeff-aporta/iswc-base/previews/_kit/schemas/preview.schemas.ts';
+import type { PreviewMountContext, IswcComponentPreviewLike } from '@jeff-aporta/iswc-base/previews/_kit/schemas.ts';
 import components from '@jeff-aporta/iswc-base/manifest.js';
 import type { ComponentManifestItem } from "@jeff-aporta/iswc-base/manifest.schemas.js";
 

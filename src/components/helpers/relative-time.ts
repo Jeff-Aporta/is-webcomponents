@@ -1,6 +1,6 @@
 // @contexto INDICE.md · src/components/helpers/relative-time.md
 import { define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
-import type { RelativeStyle, RelativeNumeric } from './schemas/format.schemas.js';
+import type { RelativeStyle, RelativeNumeric } from './schemas.ts';
 import { createFormatElement } from './format.js';
 import css from 'iswc:css';
 

@@ -12,12 +12,8 @@ import catalog from './catalog.js';
 import { JsonPreview } from './_kit/JsonPreview.js';
 import { resolverAnatomia } from './_kit/anatomia.js';
 import { loadDefinitionJson } from './_kit/load-json.js';
-import type {
-  IswcComponentPreviewLike,
-  PreviewBehaviorModule,
-  PreviewDefinition,
-} from './_kit/schemas/preview.schemas.ts';
-import type { CatalogEntry } from "./schemas/registry.schemas.js";
+import type { IswcComponentPreviewLike, PreviewBehaviorModule, PreviewDefinition } from './_kit/schemas.ts';
+import type { CatalogEntry } from './schemas.ts';
 
 /** Mirror of an entry in catalog.ts (auto-generated). */
 

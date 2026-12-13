@@ -9,7 +9,7 @@ aliases: [zod-y-tipos]
 
 - `src/js/base/zod.ts` es el **único** módulo que importa `zod`; el build lo empaqueta. Los schemas
   importan `z` de ahí.
-- **Todos los tipos** salen de `z.infer<>` en `src/js/consts/schemas/*.schemas.ts` (uno por área:
+- **Todos los tipos** salen de `z.infer<>` en `src/js/consts/schemas.ts` (uno por área:
   `componentes`, `demo`, `loader`, y los del dominio de la app). Fuera de `*.schemas.ts` no hay
   `type`/`interface` top-level.
 - **Datos externos** (API, URL `?s=`, `localStorage`, JSON de demos, payloads de un backend): se

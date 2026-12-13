@@ -6,7 +6,7 @@
  * Goals:
  *   - Walk every JSON under `src/components/`.
  *   - For each one, parse it against `ComponentJsonSchema` from
- *     `src/previews/_kit/schemas/component.schemas.ts`.
+ *     `src/previews/_kit/schemas.ts`.
  *   - Skip JSONs that use a different `$schema` (currently only the
  *     diagram theme `iswc-diagram-theme/v1`). Log them in a separate
  *     bucket so we can detect drift.
@@ -27,7 +27,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { ComponentJsonSchema } from '../../../src/previews/_kit/schemas/component.schemas.ts';
+import { ComponentJsonSchema } from '../../../src/previews/_kit/schemas.ts';
 import { FichaSchema } from '../../../src/utils/section-schema.ts';
 import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
 

@@ -10,8 +10,7 @@
  * del runner. Solo los presenta.
  */
 
-import type { ReporteAuditoria, Severidad } from './schemas/types.schemas.js';
-import type { ReporteJson, ReporteJsonComponente } from "./schemas/reporter.schemas.js";
+import { type ReporteAuditoria, type Severidad, type ReporteJson, type ReporteJsonComponente } from './schemas.ts';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // JSON: wrapper estable para integraciones.

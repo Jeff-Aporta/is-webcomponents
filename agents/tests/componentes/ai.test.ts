@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { HerramientaSchema } from '../../../src/ai/schemas/ai.schemas.ts';
+import { HerramientaSchema } from '../../../src/ai/schemas.ts';
 import { HERRAMIENTAS, herramienta, mbDe, MODELO_LOCAL, pesoDe } from '../../../src/ai/herramientas.ts';
 import { abrirCorpus, aplanar, desempacar, empacar, empacarAplanado, empacarVectores } from '../../../src/ai/aplanado.ts';
 import { ajustar } from '../../../src/ai/aplanado-ajuste.ts';

@@ -13,7 +13,7 @@
  */
 import { normalizeTkHue, tkHueToCss, tkHueToHex } from './color.js';
 import { resolveIconRaw } from './icon-loader.js';
-import type { SvgIconConPromesa, ResolvedIconToken, SvgIconBadgeOpts, SvgIconGroupOpts, IconInlineOpts, IconHtmlRender, IconRun, LeadingIcon, RichTextSegment } from './schemas/tk-text.schemas.js';
+import type { SvgIconConPromesa, ResolvedIconToken, SvgIconBadgeOpts, SvgIconGroupOpts, IconInlineOpts, IconHtmlRender, IconRun, LeadingIcon, RichTextSegment } from './schemas.ts';
 
 /** Simple {{ … }} (sin objeto sugar) — compat tests / búsqueda rápida. */
 export const TK_ICON_TOKEN_RE = /\{\{([^}#][^}]*)\}\}/g;

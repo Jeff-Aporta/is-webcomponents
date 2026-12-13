@@ -279,7 +279,7 @@ for (const t of ['actions/button', 'layout/dialog', 'data/ag-grid', 'diagrams/fl
       if (f.endsWith('.ts')) await writeFile(join(outCore, 'position', f), aliasEnDist(await readFile(join(coreOpciones, f), 'utf8'), 'core/position'));
     }
   }
-  // Los tipos del core (`core/schemas/`) viajan con el .ts publicado que los importa.
+  // Los tipos del core (`core/schemas.ts`) viajan con el .ts publicado que los importa.
   const coreSchemas = join(coreRoot, 'schemas');
   if (existsSync(coreSchemas)) {
     await mkdir(join(outCore, 'schemas'), { recursive: true });

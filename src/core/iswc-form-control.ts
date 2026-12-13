@@ -24,8 +24,7 @@
  * controles que lo usan (`IswcFormChrome`).
  */
 import { IswcReactive, prop, state } from './iswc-reactive.js';
-import type { DefProp } from './schemas/iswc-reactive.schemas.js';
-import type { ControlNativo, Validez, ValorFormulario } from './schemas/iswc-form-control.schemas.js';
+import type { DefProp, ControlNativo, Validez, ValorFormulario } from './schemas.ts';
 
 /** Banderas de la validez nativa que se copian al host. */
 const BANDERAS: readonly (keyof ValidityStateFlags)[] = [

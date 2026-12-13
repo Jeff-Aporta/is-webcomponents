@@ -5,7 +5,7 @@
 // MiniMax acepta response_format pero lo ignora: la rigurosidad JSON se pide en
 // el system prompt y el texto se normaliza antes de parsear. Tipado estricto.
 
-import type { ResultadoGenerador, OpcionesGenerador, ParamsGenerador, ParteContenido } from "./schemas/minimax.schemas.js";
+import { type ResultadoGenerador, type OpcionesGenerador, type ParamsGenerador, type ParteContenido } from './schemas.ts';
 const MINIMAX_TIMEOUT_MS = 120_000;
 
 function esperarMs(ms: number): Promise<void> {

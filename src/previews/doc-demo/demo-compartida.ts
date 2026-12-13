@@ -22,7 +22,7 @@
  * Contrato y ejemplo: agents/skills/iswc-foundation/references/17-demo-compartida.md.
  */
 import { montarGaleria } from './doc-demo-galeria.js';
-import type { LoaderLike, OpcionesDemoCompartida } from './schemas/demo-compartida.schemas.js';
+import type { LoaderLike, OpcionesDemoCompartida } from './schemas.ts';
 
 /** El loader del kit, desde el mismo origen que este módulo (dist/cdn/core/loader.min.mjs). */
 async function loader(): Promise<LoaderLike> {

@@ -39,8 +39,7 @@
  * `iswc-button-group`, o un `<iswc-pdf-viewer>` en un preview de
  * overlays).
  */
-import type { PreviewDefinition } from './schemas/preview.schemas.ts';
-import type { LoadForResult, LoaderLike } from './schemas/load-for.schemas.ts';
+import type { PreviewDefinition, LoadForResult, LoaderLike } from './schemas.ts';
 
 /** Filtra `def.loads` quedándose solo con strings no-vacíos. */
 export function normalizeLoads(def: PreviewDefinition): string[] {

@@ -7,7 +7,7 @@
  */
 
 import { snapDiagramGrid } from './diagram-grid.js';
-import type { RawNode, TreeNode, TreeNodeOf, TreeMeasure, TreeMeasureOf, LayoutEntry, LayoutTreeOpts, PositionedTreeNode, LayoutTreeResult, LayoutRadialOpts, LayoutRadialResult, SquarifyItem, SquarifyResult } from "./schemas/tree-layout.schemas.js";
+import type { RawNode, TreeNode, TreeNodeOf, TreeMeasure, TreeMeasureOf, LayoutEntry, LayoutTreeOpts, PositionedTreeNode, LayoutTreeResult, LayoutRadialOpts, LayoutRadialResult, SquarifyItem, SquarifyResult } from './schemas.ts';
 /** Nodo crudo del que parte `buildTree`. */
 
 /** Nodo del árbol construido por `buildTree`. */

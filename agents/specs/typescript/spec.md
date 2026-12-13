@@ -57,7 +57,7 @@ apuntan a artefactos publicados y por tanto son `.js` de verdad.
 **WHAT.** En `src/**` todo import que sale de la carpeta del archivo hacia otra carpeta del kit va por el alias, con
 la ruta desde `src/` y la extensión `.js` de S-TS2: `'@jeff-aporta/iswc-base/core/iswc-element.js'`, nunca
 `'../../core/iswc-element.js'`. Los imports de la misma carpeta o de sus subcarpetas siguen relativos (`./x.js`,
-`./schemas/x.schemas.js`, `./utils/x.js`).
+`./schemas.ts`, `./utils/x.js`).
 
 **Excepciones.** `src/vendor-distributions/**` no usa relativos ni alias (viaja a otros repos). Un `../` que sale de
 `src/` (p. ej. `../../dist/cdn/core/loader.min.mjs`) no lo cubre el alias.

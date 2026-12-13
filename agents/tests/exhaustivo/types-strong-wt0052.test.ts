@@ -34,7 +34,7 @@ const ROOT = join(HERE, '..', '..', '..');
 const POPOVER           = join(ROOT, 'src', 'components', 'helpers', 'popover.ts');
 const FORMAT            = join(ROOT, 'src', 'components', 'helpers', 'format.ts');
 
-// Tras WT-0052 los tipos de contrato se migraron a módulos `schemas/*.schemas.ts`
+// Tras WT-0052 los tipos de contrato se migraron a módulos `schemas.ts`
 // (Zod + `z.infer`). El archivo los importa con `import type`; aquí se verifica
 // que (1) el import existe y (2) el módulo de schemas los declara de verdad
 // (ignorando comentarios: los `TODO: parse fail ...` NO cuentan como campo).
@@ -47,9 +47,9 @@ function schemasDe(ruta: string): string {
   const src = readFileSync(ruta, 'utf8');
   let out = '';
   // Relativo (misma carpeta) o por alias `@jeff-aporta/iswc-base/<ruta>` (agents/specs/typescript/spec.md S-TS2b).
-  for (const m of src.matchAll(/from\s*['"]((?:\.|@jeff-aporta\/iswc-base\/)[^'"]+\.schemas)\.js['"]/g)) {
-    const f = `${rutaDeEspecificador(dirname(ruta), m[1]!)}.ts`;
-    assert.ok(existsSync(f), `${f} debe existir (importado por ${ruta})`);
+  for (const m of src.matchAll(/from\s*['"]((?:\.|@jeff-aporta\/iswc-base\/)[^'"]*schemas)(?:\.ts|\.js)['"]/g)) {
+    const f = rutaDeEspecificador(dirname(ruta), `${m[1]!}.ts`);
+    assert.ok(f && existsSync(f), `${m[1]!}.ts debe existir (importado por ${ruta})`);
     out += '\n' + readFileSync(f, 'utf8');
   }
   return sinComentarios(out);
@@ -60,7 +60,7 @@ function tipoDeSchemas(ruta: string, nombre: string): void {
   const src = readFileSync(ruta, 'utf8');
   assert.match(
     src,
-    new RegExp(`import\\s+(?:type\\s+)?\\{[^}]*\\b${nombre}\\b[^}]*\\}\\s*from\\s*['"][^'"]+\\.schemas\\.js['"]`),
+    new RegExp(`import\\s+(?:type\\s+)?\\{[^}]*\\b${nombre}\\b[^}]*\\}\\s*from\\s*['"][^'"]*schemas(?:\\.ts|\\.js)['"]`),
     `importa ${nombre} desde su módulo *.schemas`,
   );
   assert.match(schemasDe(ruta), new RegExp(`export\\s+(?:type|interface)\\s+${nombre}\\b`), `declara ${nombre} en *.schemas.ts`);

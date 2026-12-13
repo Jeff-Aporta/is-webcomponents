@@ -2,14 +2,9 @@
 /**
  * Render de la definición tipada → DOM (sin ejecutar lógica de preview).
  */
-import type {
-  PreviewDefinition,
-  PreviewSection,
-  PreviewBlock,
-} from './schemas/preview.schemas.ts';
+import type { PreviewDefinition, PreviewSection, PreviewBlock, StandardTocEntry } from './schemas.ts';
 import { asText } from './text-like.ts';
 import '@jeff-aporta/iswc-base/components/preview/demo-section.js';
-import type { StandardTocEntry } from "./schemas/render.schemas.js";
 
 /**
  * Base de `dist/assets/` para el token `{assets}`.

@@ -18,7 +18,7 @@ import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { mdToHtml } from '../../../src/components/helpers/utils/md-lite.ts';
 import { hidratarMd, planHidratacion, tagsPresentes } from '../../../src/components/helpers/utils/md-hydrate.ts';
-import type { CrearVigiaMd, NodoMd, RaizMd } from '../../../src/components/helpers/schemas/md-hydrate.schemas.ts';
+import { type CrearVigiaMd, type NodoMd, type RaizMd } from '../../../src/components/helpers/schemas.ts';
 import { ensureElement } from '../../../src/cdn/ensure-element.ts';
 import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
 

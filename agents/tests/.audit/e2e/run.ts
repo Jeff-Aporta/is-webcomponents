@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { levantarServidor } from './server.ts';
 import { ENV } from './env.ts';
 import { descargarConfigE2E } from './vendor-e2e-config.ts';
-import type { ServidorE2E } from "./schemas/server.schemas.js";
+import { type ServidorE2E } from './schemas.ts';
 
 const e2eDir = dirname(fileURLToPath(import.meta.url));
 

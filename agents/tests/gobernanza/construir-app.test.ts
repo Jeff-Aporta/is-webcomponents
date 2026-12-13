@@ -23,7 +23,7 @@ import { dirname, join, relative } from 'node:path';
 import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
 import { construirApp } from '../../../src/cdn/build/construir-app.ts';
 import type { ConstruirAppOpts } from '../../../src/cdn/build/construir-app.schemas.ts';
-import type { PluginInfo, PluginLoaderApi } from '../../../src/cdn/schemas/plugin.schemas.ts';
+import { type PluginInfo, type PluginLoaderApi } from '../../../src/cdn/schemas.ts';
 import { cerrarChromium, lanzarChromium } from '../_shared/navegador.ts';
 import { servirEstatico } from '../../scripts/medir-carga.mjs';
 

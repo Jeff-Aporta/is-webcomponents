@@ -22,14 +22,7 @@
  * El server debe permitir la consulta desde el origen de la app (CORS) o estar en el mismo origen.
  */
 import { cargarIdioma, registrarTerminos, resolverLocale, termino } from './localize.js';
-import type {
-  EstadoUrlCorta,
-  FragmentoUrlCorta,
-  OpcionesUrlCorta,
-  ResultadoUrlCorta,
-  TextoUrlCorta,
-  TextosUrlCorta,
-} from './schemas/url-corta.schemas.js';
+import type { EstadoUrlCorta, FragmentoUrlCorta, OpcionesUrlCorta, ResultadoUrlCorta, TextoUrlCorta, TextosUrlCorta } from './schemas.ts';
 
 /** El tag del kit con el que se muestra el estado de un enlace que no se puede seguir. */
 const TAG_ESTADO = 'iswc-empty-state';

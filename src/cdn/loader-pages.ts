@@ -6,8 +6,7 @@
  * El tipo de carga sale de la extensión (D2): `.js` → `<script src>` clásico; `.mjs`, `.ts` o sin extensión →
  * `import()`. `classic:` / `module:` y el `type` del alias son overrides explícitos.
  */
-import type { PageModuleSpec } from './schemas/loader.schemas.js';
-import type { LoaderCtx } from './schemas/loader-capas.schemas.js';
+import type { PageModuleSpec, LoaderCtx } from './schemas.ts';
 
 /**
  * Resuelve un input de `loadPageModules` a href + tipo de carga.

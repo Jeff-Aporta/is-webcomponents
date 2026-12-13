@@ -25,16 +25,7 @@
  * El token de sesión NO lo lleva el módulo: lo pone la app (`conectar(nombre, { token })`).
  */
 import { readIswc, writeIswc } from './iswc-storage.js';
-import { ZCacheControllers, ZClienteControllers, ZManifiestoControllers, ZModuloESM } from './schemas/cargar-controllers.schemas.js';
-import type {
-  CacheControllers,
-  ClienteControllers,
-  ConfigClienteControllers,
-  ControladoresCargados,
-  EventoVersionControllers,
-  ModuloCargadoControllers,
-  OpcionesCargarControllers,
-} from './schemas/cargar-controllers.schemas.js';
+import { ZCacheControllers, ZClienteControllers, ZManifiestoControllers, ZModuloESM, type CacheControllers, type ClienteControllers, type ConfigClienteControllers, type ControladoresCargados, type EventoVersionControllers, type ModuloCargadoControllers, type OpcionesCargarControllers } from './schemas.ts';
 
 /** El evento que se dispara en `window` cuando la versión del API cambia. */
 export const EVENTO_VERSION_CONTROLLERS = 'iswc:controllers-version';

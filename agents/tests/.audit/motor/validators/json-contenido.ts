@@ -20,9 +20,8 @@
  *     `<script type="application/json">` dentro del host).
  */
 
-import type { Hallazgo } from '../schemas/types.schemas.js';
-import { type Def, type Bloque } from "./schemas/json-contenido.schemas.js";
-import type { OpcionesContenido } from "./schemas/json-contenido.schemas.js";
+import { type Hallazgo } from '../schemas.ts';
+import { type Def, type Bloque, type OpcionesContenido } from './schemas.ts';
 
 /** Une `string | string[] | undefined` en un string. Si es array, lo une con `\n`. */
 function asText(v: unknown): string {

@@ -3,9 +3,8 @@ import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-elem
 import { withStyleAttrs } from '@jeff-aporta/iswc-base/core/attrs.js';
 
 import './floating.js';
-import type { FloatingElement } from "./schemas/popover.schemas.js";
+import type { FloatingElement, PopoverEventos } from './schemas.ts';
 import css from 'iswc:css';
-import type { PopoverEventos } from './schemas/popover.schemas.js';
 
 /**
  * <iswc-popover> — panel flotante con contenido interactivo, anclado vía `for`.

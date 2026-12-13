@@ -12,7 +12,7 @@
  *   basesDeRespaldo(ref)              la cadena canónica para un pin (`L.fallbackBases()`).
  */
 import { conBarra, fallbackBases, jsdelivrBase, raizYCore } from '@jeff-aporta/iswc-base/core/cdn-ref.js';
-import type { LoaderCtx } from './schemas/loader-capas.schemas.js';
+import type { LoaderCtx } from './schemas.ts';
 
 /**
  * Última base CDN que respondió bien en esta página.

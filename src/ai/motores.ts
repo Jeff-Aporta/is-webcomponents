@@ -6,7 +6,7 @@
  */
 import { conDescarga, medidor, pospuesta } from './descarga.js';
 import { herramienta, mbDe } from './herramientas.js';
-import type { Crear, Entrada, Herramienta, Motor, Opciones, Salida } from './schemas/ai.schemas.js';
+import type { Crear, Entrada, Herramienta, Motor, Opciones, Salida } from './schemas.ts';
 
 const motores = new Map<string, Promise<Motor>>();
 let reintentos = 0;

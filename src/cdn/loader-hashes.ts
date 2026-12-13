@@ -8,7 +8,7 @@
  * Las entradas del kit no lo necesitan: su `?v=` viaja en `deps/<cat>.json` (`v`).
  */
 import { esUrlInmutable } from './build/asset-url.js';
-import type { LoaderCtx } from './schemas/loader-capas.schemas.js';
+import type { LoaderCtx } from './schemas.ts';
 
 /** Lee `asset-hashes.json` de la raíz primaria y lo funde en `ctx.hashes` (sin pisar lo que ya había). */
 export async function cargar(ctx: LoaderCtx): Promise<void> {

@@ -3,11 +3,10 @@ import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-elem
 import { withStyleAttrs } from '@jeff-aporta/iswc-base/core/attrs.js';
 
 import { createPanZoom } from '@jeff-aporta/iswc-base/core/pan-zoom.js';
-import type { PanZoomController } from '@jeff-aporta/iswc-base/core/schemas/pan-zoom.schemas.js';
-import type { ViewTransform } from "./schemas/lightbox.schemas.js";
+import type { PanZoomController } from '@jeff-aporta/iswc-base/core/schemas.ts';
+import type { ViewTransform, LightboxEventos } from './schemas.ts';
 import css from 'iswc:css';
 import { createPopupDismiss } from '@jeff-aporta/iswc-base/core/position.js';
-import type { LightboxEventos } from './schemas/lightbox.schemas.js';
 
 /**
  * <iswc-lightbox> — visor a pantalla completa para cualquier contenido.

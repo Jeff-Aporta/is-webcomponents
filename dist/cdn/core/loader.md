@@ -47,7 +47,7 @@ La API pública (`iswcLoaderShape`) no cambia de forma: cada método de capa 2 e
 El kit publica un **catálogo aglomerado** (`dist/cdn/catalogo.json`): todo el ecosistema en un fichero (plugin, repo,
 pin SHA, raíz de CDN con el pin dentro, tags con su URL, vistas, layouts y rutas). El **gateway** lo lee una vez por
 página y enruta: `ruta → app → vista → tags`. Capa 2 (`loader-gateway`, no pesa en el núcleo); fuente
-`src/cdn/loader-gateway.ts`, contratos en `src/cdn/schemas/gateway.schemas.ts`, catálogo en
+`src/cdn/loader-gateway.ts`, contratos en `src/cdn/schemas.ts`, catálogo en
 `src/cdn/build/catalogo.ts`.
 
 ```js
@@ -75,7 +75,7 @@ lo alimenta). Plan y auditoría: `agents/specs/plan-ecosistema-plugins.md`.
 es dueña de los suyos y `loadPlugin` solo los **enruta**: dado su repo, su SHA y su prefijo, baja el manifiesto de esa
 app, registra sus tags (como `registerApp`) y le enseña al autoloader su prefijo. iswc-base no conoce ningún componente
 de los plugins. Capa 2 (`loader-plugin`, no pesa en el núcleo); fuente `src/cdn/loader-plugin.ts`, contratos en
-`src/cdn/schemas/plugin.schemas.ts`.
+`src/cdn/schemas.ts`.
 
 ```js
 import { iswcLoader as L } from '@jeff-aporta/iswc-base/core/loader.min.mjs';
@@ -185,7 +185,7 @@ SHA del plugin vive en UN sitio del consumidor (constante o `deno.json`), y subi
 `loadPlugin` pide el prefijo y el repo completo; **`cargarPlugin`** es la forma homogénea para apps que **no existen en el kit**
 y siguen la estructura de foundation: se las referencia por **usuario de GitHub + repo + SHA** y las rutas de carga son
 **fijas**. El consumidor solo cambia el SHA para mover el pin. Capa 2 (`loader-plugin-externo`, no pesa en el núcleo); fuente
-`src/cdn/loader-plugin-externo.ts`, contratos Zod en `src/cdn/schemas/plugin-externo.schemas.ts`.
+`src/cdn/loader-plugin-externo.ts`, contratos Zod en `src/cdn/schemas.ts`.
 
 ```js
 const crm = await L.cargarPlugin({

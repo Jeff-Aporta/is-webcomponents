@@ -13,7 +13,7 @@
 /** Una entrada del mapa: la custom property, o la property con condicion. */
 
 /** Nombres CSS con los que un consumidor puede pintar de verdad. */
-import type { StyleAttrDef, StyleAttrMap, Constructor, Intent, Tone, ButtonShape, MediaShape } from './schemas/attrs.schemas.js';
+import type { StyleAttrDef, StyleAttrMap, Constructor, Intent, Tone, ButtonShape, MediaShape } from './schemas.ts';
 
 const NAMED_COLORS = new Set([
   'currentcolor', 'transparent', 'black', 'white', 'red', 'green', 'blue',
@@ -250,7 +250,7 @@ export function getNumberAttr(el: Element, attr: string, fallback: number = 0) {
  * Catálogo LITERAL de intenciones: la fuente de verdad del dominio.
  *
  * Es un `as const` para que el tipo cerrado (`Intent`) se pueda derivar de
- * aquí — lo deriva el schema del core (`schemas/attrs.schemas.ts`), no una
+ * aquí — lo deriva el schema del core (`schemas.ts`), no una
  * copia: si el core añade una intención, el tipo la incluye sola.
  */
 export const INTENT_VALUES = Object.freeze([

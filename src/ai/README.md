@@ -20,7 +20,7 @@ texto a voz, limpieza, eliminacion de fondo, deteccion, emoji, incrustacion y em
 | `aplanado.ts`, `aplanado-ajuste.ts` | el texto plano que ve el modelo |
 | `orden.ts` | como se ordena el trabajo del modelo |
 | `vector-local.ts` | los vectores locales (la busqueda por significado) |
-| `schemas/ai.schemas.ts` | los tipos del catalogo de herramientas |
+| `schemas.ts` | los tipos del catalogo de herramientas |
 
 ## Las reglas
 

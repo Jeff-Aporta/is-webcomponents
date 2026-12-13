@@ -7,7 +7,7 @@
  * Todo sale del componente montado: el JSON no repite nada, así que no se desactualiza. El presentador es el mismo
  * `<iswc-code>` del snippet «Ver código».
  */
-import { ZAnatomia, type Anatomia } from './schemas/anatomia.schemas.js';
+import { ZAnatomia, type Anatomia } from './schemas.ts';
 import type { DefinicionConAnatomia } from './anatomia.schemas.js';
 
 

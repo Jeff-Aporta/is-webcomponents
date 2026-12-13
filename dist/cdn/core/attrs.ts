@@ -13,7 +13,7 @@
 /** Una entrada del mapa: la custom property, o la property con condicion. */
 
 /** Nombres CSS con los que un consumidor puede pintar de verdad. */
-import type { StyleAttrDef, StyleAttrMap, Constructor, Intent, Tone, ButtonShape, MediaShape } from './schemas/attrs.schemas.js';
+import type { StyleAttrDef, StyleAttrMap, Constructor, Intent, Tone, ButtonShape, MediaShape } from './schemas.ts';
 
 const NAMED_COLORS = new Set([
   'currentcolor', 'transparent', 'black', 'white', 'red', 'green', 'blue',

@@ -10,7 +10,7 @@
  *   ninguno    todas las entradas, centradas
  */
 import { transformarCorpus } from './aplanado.js';
-import type { Aplanado, Eigen, Muestras, Receta } from './schemas/ai.schemas.js';
+import type { Aplanado, Eigen, Muestras, Receta } from './schemas.ts';
 
 const media = (filas: ArrayLike<number>[]): Float64Array => {
   const m = new Float64Array(filas[0]!.length);

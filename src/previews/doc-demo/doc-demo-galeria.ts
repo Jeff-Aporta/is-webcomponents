@@ -22,7 +22,7 @@ import { collectCustomTags, collectIsTags, GALLERY_CHROME_TAGS } from '@jeff-apo
 import { montarAnatomia, resolverAnatomia } from '@jeff-aporta/iswc-base/previews/_kit/anatomia.js';
 import type { DefinicionConAnatomia } from '@jeff-aporta/iswc-base/previews/_kit/anatomia.schemas.js';
 import { codificarEstado, leerEstado, readPanelsCompactPref, writePanelsCompactPref } from '@jeff-aporta/iswc-base/core/doc-demo-estado.js';
-import type { Definicion, HostPreview, Loader, Cajon, EstadoGaleria, OpcionesGaleria } from './schemas/doc-demo-galeria.schemas.js';
+import type { Definicion, HostPreview, Loader, Cajon, EstadoGaleria, OpcionesGaleria } from './schemas.ts';
 
 
 

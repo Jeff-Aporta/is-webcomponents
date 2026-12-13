@@ -11,7 +11,7 @@ import { extname, join, normalize, resolve, sep } from 'node:path';
 import { repoDir } from './env.ts';
 import { reescribirAlias } from '../../../../src/cdn/build/alias.ts';
 import type { Server } from 'node:http';
-import type { ServidorE2E } from "./schemas/server.schemas.js";
+import { type ServidorE2E } from './schemas.ts';
 
 const MIME: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',

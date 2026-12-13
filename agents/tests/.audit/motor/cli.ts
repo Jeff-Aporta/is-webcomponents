@@ -27,13 +27,12 @@
  *   2 = error del motor (Stagehand no arranca, JSON no parsea, etc.)
  */
 
-import type { ArgSpec } from "./schemas/cli.schemas.js";
+import { type ArgSpec, type OpcionesRunner } from './schemas.ts';
 import { writeFileSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { soltarCerrojo, tomarCerrojo } from '../../../scripts/lock.mjs';
 import { crearEstado, auditarCatalogo, MOTOR_VERSION, prepararSesionBrowser } from './auditor.js';
-import type { OpcionesRunner } from './schemas/types.schemas.js';
 import { aJson, aMarkdown, imprimirConsola, imprimirResumenUnaLinea } from './reporter.js';
 import { resumirCatalogo } from './catalog.js';
 

@@ -2,7 +2,7 @@
 // eventos.test.ts — guardián de F8 hito 5 (agents/specs/paridad-webawesome.md HOW-6): eventos tipados.
 //   E1 todo evento `iswc-*` que el código emite (emit/emitCancelable, new CustomEvent, helpers `this.#x('iswc-…')`,
 //      `cambioDelUsuario`) está en el `declare static events` de su clase, y todo evento escrito en el tipo propio
-//      (`XEventos = … & { … }` en `schemas/<tag>.schemas.ts`) aparece en el código. Por archivo, nunca más faltas que
+//      (`XEventos = … & { … }` en `schemas.ts`) aparece en el código. Por archivo, nunca más faltas que
 //      en `eventos-pendientes.json`; un archivo fuera de la lista tiene 0. La lista solo baja (trinquete, como
 //      `reactivo-pendientes.json`): al bajar, la prueba reescribe el JSON con lo medido.
 //   E2 la ficha `.json` (`"events"`) y la tabla «Eventos» del `.md` salen de la fuente: `agents/scripts/sondas/eventos.ts`

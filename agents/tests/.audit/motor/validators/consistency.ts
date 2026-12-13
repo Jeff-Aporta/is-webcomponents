@@ -25,9 +25,8 @@
 
 import { readFileSync, existsSync } from 'node:fs';
 import { basename } from 'node:path';
-import type { Hallazgo } from '../schemas/types.schemas.js';
-import { type Def } from "./schemas/consistency.schemas.js";
-import type { MetaComponente, OpcionesConsistencia } from "./schemas/consistency.schemas.js";
+import { type Hallazgo } from '../schemas.ts';
+import { type Def, type MetaComponente, type OpcionesConsistencia } from './schemas.ts';
 
 /**
  * Lee el módulo del componente y devuelve un mapa de metadata útil:

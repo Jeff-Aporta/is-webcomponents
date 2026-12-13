@@ -3,7 +3,7 @@
  * code-text.js — utilidades de texto para código (sin CodeMirror ni editors).
  * Extraído para evitar ciclos highlight-code ↔ code ↔ code-format.
  */
-import type { DiffLineKind, StatLineParts, FormatDiffCfg, CodeLangDef, LanguageSummary, CodeEditor } from './schemas/code.schemas.js';
+import type { DiffLineKind, StatLineParts, FormatDiffCfg, CodeLangDef, LanguageSummary, CodeEditor } from './schemas.ts';
 import { pedirTag } from './pedir-tag.js';
 
 /** Quita indentación común heredada del markup del preview. */

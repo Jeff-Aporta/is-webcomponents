@@ -6,7 +6,7 @@
 // Regla (specs/plan-carga-modular.md §D3, fase F1):
 //   - Todo `from '…'`, `import '…'` e `import('…')` con ruta relativa que SUBE de carpeta (`../`) y cae dentro de
 //     `src/` pasa al alias con la ruta desde `src/`, conservando la extensión (`.js`; en disco es `.ts`).
-//   - Los relativos de la misma carpeta (`./x.js`, `./schemas/x.schemas.js`, `./utils/x.js`) se quedan.
+//   - Los relativos de la misma carpeta (`./x.js`, `./schemas.ts`, `./utils/x.js`) se quedan.
 //   - Un `../` que sale de `src/` (p. ej. hacia `dist/` o `agents/tests/`) se deja y se informa.
 //   - Un `../` cuyo destino no existe es texto (un snippet dentro de un string): se deja y se informa.
 //

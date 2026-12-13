@@ -6,7 +6,7 @@ import type { ComponentManifestItem } from '@jeff-aporta/iswc-base/manifest.sche
 import { hasControlledPreview, hasCachedPreview, loadPreview } from '@jeff-aporta/iswc-base/previews/registry.js';
 import { collectIsTags, GALLERY_CHROME_TAGS } from '@jeff-aporta/iswc-base/cdn/collect-iswc-tags.js';
 import { codificarEstado, leerEstado, readPanelsCompactPref, writePanelsCompactPref } from '@jeff-aporta/iswc-base/core/doc-demo-estado.js';
-import type { GalleryState, ThemeName, PaletteName, CategoryMeta, CatalogItem, ThemeToggleElement, PaletteSelectorElement, PreviewLike, PreviewHostElement, SplitPanelElement, FrameElement, DrawerElement, LoaderLike } from "./schemas/app.schemas.js";
+import type { GalleryState, ThemeName, PaletteName, CategoryMeta, CatalogItem, ThemeToggleElement, PaletteSelectorElement, PreviewLike, PreviewHostElement, SplitPanelElement, FrameElement, DrawerElement, LoaderLike } from './schemas.ts';
 
 /* ──────────────────────────── Tipos locales ───────────────────────────── */
 

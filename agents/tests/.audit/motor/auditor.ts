@@ -20,9 +20,9 @@
  */
 
 import { enumerarCatalogo, filtrarCatalogo, resumirCatalogo, walkComponentes } from './catalog.js';
-import type { EntradaCatalogo } from './schemas/catalog.schemas.js';
+import { type EntradaCatalogo, type Hallazgo, type ReporteAuditoria, type ReporteComponente, type Severidad, type OpcionesRunner, type EstadoMotor } from './schemas.ts';
+import { type SesionStagehand } from '../engine/schemas.ts';
 import { cargarDefinicion } from '../engine/cargar.js';
-import type { Hallazgo, ReporteAuditoria, ReporteComponente, Severidad, OpcionesRunner } from './schemas/types.schemas.js';
 import { validarEsquema } from './validators/json-schema.js';
 import { ejecutarValidacionContenido } from './validators/json-contenido.js';
 import {
@@ -35,8 +35,6 @@ import {
 } from './validators/consistency.js';
 import { leerManifest, validarFicha } from './validators/cuatro-archivos.js';
 import { crearSesion } from '../engine/stagehand.js';
-import type { SesionStagehand } from '../engine/schemas/stagehand.schemas.js';
-import type { EstadoMotor } from "./schemas/auditor.schemas.js";
 
 /** Versión del motor (en header de cada reporte). */
 export const MOTOR_VERSION = '1.0.0';

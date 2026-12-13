@@ -22,7 +22,7 @@
  * el manifiesto y las paletas salen de `gh/<usuario>/<repo>@<sha>/dist/cdn/…`, sin rutas locales entre repos.
  */
 import { hashPorRuta } from '@jeff-aporta/iswc-base/build/hash.ts';
-import { AppConfigSchema, PaletaSchema, type AppConfig, type Paleta } from '../../src/js/consts/schemas/m2.schemas.ts';
+import { AppConfigSchema, PaletaSchema, type AppConfig, type Paleta } from '../../src/js/consts/schemas.ts';
 import { ISWC_LOADER_HREF } from '../../src/js/iswc.ts';
 import { mapaRutas, PREFIJO } from '../../src/js/kit-tags.ts';
 
