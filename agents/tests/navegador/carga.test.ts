@@ -73,8 +73,16 @@ const MAX_BUTTON = 2 * 1024;
  * grew 120 B (medido: 12 756 → 12 876 B sin comprimir) con el encaje al viewport (flip y shift encendidos por
  * defecto, margen contra el borde y recorte con scroll interno). La unión medida pasó de 14 476 a 14 596 B br,
  * así que el tope sube a 14 750: sigue dejando ~150 B de margen (como antes) y bloquea cualquier crecimiento real.
+ *
+ * 13-dic-2026 (segunda tanda del mismo trabajo): el motor sigue creciendo con el encaje al viewport
+ * completo — la ELECCION del lado (el lado donde el panel cabe entero; si ninguno, el de más hueco y el
+ * panel se recorta a ese hueco) y la MEDIDA natural que respeta el ancho que el consumidor fija en línea.
+ * Medido: la unión pasó de 14 482 a 14 916 B br (47 266 → 48 674 B sin comprimir) con los MISMOS 19 ficheros
+ * (con el motor adelgazado, 14 873 B br / 48 501 B): el crecimiento es del motor de posición, no de un
+ * módulo nuevo. El tope sube a 15 050: sigue dejando ~130 B de margen (como antes) y bloquea cualquier
+ * crecimiento real.
  */
-const MAX_BASE_BR = 14_750;
+const MAX_BASE_BR = 15_050;
 const BASE_COMPONENTES = ['iswc-element', 'attrs', 'props-element', 'iswc-reactive', 'plantilla', 'iswc-form-control', 'localize', 'position', 'dom'];
 /**
  * Criterio de cierre de F8: lo que baja un componente (su cierre estático en `deps/<cat>.json`) no pesa más
@@ -148,7 +156,7 @@ test('navegador/carga: el cierre de un componente ≤ lo que pesaba antes de F8'
   }
 });
 
-test('navegador/carga: unión «base de componentes» del core ≤ 14 750 B brotli (F8, D5)', () => {
+test('navegador/carga: unión «base de componentes» del core ≤ 15 050 B brotli (F8, D5)', () => {
   if (!hayDist()) return;
   const deps = JSON.parse(readFileSync(join(DIST, 'deps', 'core.json'), 'utf8')) as { core: Record<string, string[]> };
   const union = new Set<string>();
