@@ -52,6 +52,7 @@ export const leerSello = async (puerto: number, ms = 800): Promise<string | null
       await writer.write(new TextEncoder().encode(`GET ${RUTA_SELLO} HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n`));
       const buf = new Uint8Array(4096);
       const leidos = await conn.read(buf);
+      if (leidos === null) return null;
       const texto = new TextDecoder().decode(buf.subarray(0, leidos));
       const cuerpo = (texto.split('\r\n\r\n')[1] ?? '').trim();
       return cuerpo || null;
