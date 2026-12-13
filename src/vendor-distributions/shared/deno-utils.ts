@@ -1,3 +1,4 @@
+// @doc https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/specs/repo/spec.md
 // deno-utils.ts — el PIN del MÓDULO COMPARTIDO `deno-utils` (repo público `Jeff-Aporta/deno-utils`).
 //
 // El módulo vive UNA sola vez, en su repo: el kit NO lo copia (no hay carpeta `vendor/` en este repo).

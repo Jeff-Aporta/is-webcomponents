@@ -71,6 +71,7 @@ Sin barriles ni re-exports (regla ISWC): cada consumidor importa del archivo de 
 
 | Archivo | Propósito | Doc |
 | --- | --- | --- |
+| `deno-utils.ts` | El PIN del MÓDULO COMPARTIDO `deno-utils` (repo público `Jeff-Aporta/deno-utils`): repo, SHA de 40 hex, módulos y ficheros que se consumen POR CDN (sin copias en ningún repo) | este README |
 | `schemas.ts` | TODOS los contratos de `vendor-distributions/`, por secciones (`comun`, `obj`, `test-cooldown`, `deno-test`, `pruebas`, `proveedores-llm`, `jueces`, `semantica`, `sync-entregable`, `vendor`, `stagehand`, `download-iconify`, `static-server`, `render-diagram`, `render-lab`, `render-lote`); `vendor.ts` lo poda al vendorizar | este README |
 
 ### `shared/lib/` — utilidades comunes

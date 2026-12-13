@@ -1,3 +1,4 @@
+// @contexto INDICE.md · src/README.md
 // Tipos del MÓDULO COMPARTIDO `deno-utils` (repo público `Jeff-Aporta/deno-utils`), que el kit consume
 // POR CDN con pin por SHA (ver `src/vendor-distributions/shared/deno-utils.ts`).
 //

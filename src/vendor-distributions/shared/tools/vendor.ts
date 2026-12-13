@@ -561,26 +561,15 @@ export function generarReadmeSkills(raiz: string, log: (l: string) => void = () 
 
 // ── Imports por CDN con pin: materialización local ─────────────────────────────
 
-/** Un import por CDN con pin: `https://cdn.jsdelivr.net/gh/<owner>/<repo>@<sha40>/<ruta>`. */
-export interface ImportCdn {
-  /** El specifier tal cual (la URL). */
-  url: string;
-  /** `owner/repo`. */
-  repo: string;
-  /** El nombre del repo (la carpeta donde se materializa). */
-  nombre: string;
-  /** El SHA pineado (40 hex). */
-  sha: string;
-  /** La ruta dentro del repo. */
-  ruta: string;
-}
-
 /** Una URL de jsDelivr con pin por SHA. */
 const RE_URL_CDN = /^https:\/\/cdn\.jsdelivr\.net\/gh\/([^/]+)\/([^/@]+)@([0-9a-f]{40})\/(.+)$/;
 
-/** Los imports por CDN con pin que trae un texto (los módulos compartidos se consumen así). */
-export function importsCdn(texto: string): ImportCdn[] {
-  const out: ImportCdn[] = [];
+/**
+ * Los imports por CDN con pin que trae un texto (los módulos compartidos se consumen así): cada uno con su
+ * specifier (la URL), el repo (`owner/repo`), el nombre del repo, el SHA pineado y la ruta dentro del repo.
+ */
+export function importsCdn(texto: string): { url: string; repo: string; nombre: string; sha: string; ruta: string }[] {
+  const out: { url: string; repo: string; nombre: string; sha: string; ruta: string }[] = [];
   for (const m of sinComentarios(texto).matchAll(RE_SPECIFIER)) {
     const mm = RE_URL_CDN.exec(m[1]!);
     if (!mm) continue;
@@ -606,14 +595,6 @@ function relativa(destino: string, local: string): string {
   return rel;
 }
 
-/** Un fichero materializado en el consumidor (para el informe). */
-export interface Materializacion {
-  /** El specifier original (la URL con pin). */
-  url: string;
-  /** La ruta local donde quedó. */
-  local: string;
-}
-
 /**
  * Materializa en el consumidor los imports por CDN con pin: Node NO importa URLs `https`, así que el
  * fichero se baja (por su SHA, de jsDelivr) a la carpeta `vendor/` del consumidor y el import pasa a ser
@@ -627,9 +608,9 @@ export async function materializarImportsCdn(
   raiz: string,
   fetchFn: FetchFn,
   log: (s: string) => void = () => {},
-): Promise<{ texto: string; materializados: Materializacion[]; errores: string[] }> {
+): Promise<{ texto: string; materializados: { url: string; local: string }[]; errores: string[] }> {
   const imports = importsCdn(texto);
-  const materializados: Materializacion[] = [];
+  const materializados: { url: string; local: string }[] = [];
   const errores: string[] = [];
   if (!imports.length) return { texto, materializados, errores };
   const carpeta = carpetaVendorDe(destino, raiz);
