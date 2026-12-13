@@ -251,13 +251,6 @@ Skill general: [SKILL.md](SKILL.md) · Runtime sin tag: [tools/runtime.md](tools
 | [data/meta-list.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/meta-list.md) · plugin `Jeff-Aporta/iswc-data-kit` | `<iswc-meta-list>` |
 | [data/transfer.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/transfer.md) · plugin `Jeff-Aporta/iswc-data-kit` | `<iswc-transfer>` |
 | [data/transfer-item.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/transfer-item.md) · plugin `Jeff-Aporta/iswc-data-kit` | `<iswc-transfer-item>` |
-| [panel/iswdt-panel.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/panel/iswdt-panel.md) · plugin `Jeff-Aporta/iswc-data-kit` | `<iswdt-panel>` |
-| [data/kanban.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/kanban.md) · plugin `Jeff-Aporta/iswc-data-kit` | `<iswc-kanban>` |
-| [data/kanban-column.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/kanban-column.md) · plugin `Jeff-Aporta/iswc-data-kit` | `<iswc-kanban-column>` |
-| [data/kanban-card.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/kanban-card.md) · plugin `Jeff-Aporta/iswc-data-kit` | `<iswc-kanban-card>` |
-| [data/pivot-table.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/pivot-table.md) · plugin `Jeff-Aporta/iswc-data-kit` | `<iswc-pivot-table>` |
-| [data/spreadsheet.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/spreadsheet.md) · plugin `Jeff-Aporta/iswc-data-kit` | `<iswc-spreadsheet>` |
-| [data/ag-grid.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/ag-grid.md) · plugin `Jeff-Aporta/iswc-data-kit` | `<iswc-ag-grid>` |
 | [data/audit-trail.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/audit-trail.md) · plugin `Jeff-Aporta/iswc-data-kit` | `<iswc-audit-trail>` |
 | [data/bulk-clone-progress.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/bulk-clone-progress.md) · plugin `Jeff-Aporta/iswc-data-kit` | `<iswc-bulk-clone-progress>` |
 | [data/export-bar.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/export-bar.md) · plugin `Jeff-Aporta/iswc-data-kit` | `<iswc-export-bar>` |
@@ -271,6 +264,13 @@ Skill general: [SKILL.md](SKILL.md) · Runtime sin tag: [tools/runtime.md](tools
 | [data/stock-level.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/stock-level.md) · plugin `Jeff-Aporta/iswc-data-kit` | `<iswc-stock-level>` |
 | [data/unit-converter.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/unit-converter.md) · plugin `Jeff-Aporta/iswc-data-kit` | `<iswc-unit-converter>` |
 | [data/warehouse-tree.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/warehouse-tree.md) · plugin `Jeff-Aporta/iswc-data-kit` | `<iswc-warehouse-tree>` |
+| [panel/iswdt-panel.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/panel/iswdt-panel.md) · plugin `Jeff-Aporta/iswc-data-kit` | `<iswdt-panel>` |
+| [data/kanban.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/kanban.md) · plugin `Jeff-Aporta/iswc-data-kit` | `<iswc-kanban>` |
+| [data/kanban-column.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/kanban-column.md) · plugin `Jeff-Aporta/iswc-data-kit` | `<iswc-kanban-column>` |
+| [data/kanban-card.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/kanban-card.md) · plugin `Jeff-Aporta/iswc-data-kit` | `<iswc-kanban-card>` |
+| [data/pivot-table.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/pivot-table.md) · plugin `Jeff-Aporta/iswc-data-kit` | `<iswc-pivot-table>` |
+| [data/spreadsheet.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/spreadsheet.md) · plugin `Jeff-Aporta/iswc-data-kit` | `<iswc-spreadsheet>` |
+| [data/ag-grid.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/ag-grid.md) · plugin `Jeff-Aporta/iswc-data-kit` | `<iswc-ag-grid>` |
 | [cart/cart.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/cart/cart.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-cart>` |
 | [cash/cash-count.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/cash/cash-count.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-cash-count>` |
 | [cash/cash-session.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/cash/cash-session.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-cash-session>` |
