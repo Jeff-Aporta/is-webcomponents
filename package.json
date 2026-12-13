@@ -1,6 +1,6 @@
 {
   "name": "@jeff-aporta/iswc-base",
-  "version": "0.0.0-20261212.63ca3f2",
+  "version": "0.0.0-20261213.0235f87",
   "description": "iswc-base: web components del kit ISWC, un módulo ES por tag (dist/cdn).",
   "type": "module",
   "license": "UNLICENSED",
@@ -30,6 +30,7 @@
     "./core/icon-loader": "./dist/cdn/core/icon-loader.min.mjs",
     "./core/intl": "./dist/cdn/core/intl.min.mjs",
     "./core/iswc-css-vacio": "./dist/cdn/core/iswc-css-vacio.min.mjs",
+    "./core/iswc-css.d": "./dist/cdn/core/iswc-css.d.min.mjs",
     "./core/iswc-element": "./dist/cdn/core/iswc-element.min.mjs",
     "./core/iswc-form-chrome": "./dist/cdn/core/iswc-form-chrome.min.mjs",
     "./core/iswc-form-control": "./dist/cdn/core/iswc-form-control.min.mjs",
@@ -62,6 +63,7 @@
     "./core/props-element": "./dist/cdn/core/props-element.min.mjs",
     "./core/ranuras": "./dist/cdn/core/ranuras.min.mjs",
     "./core/reemitir": "./dist/cdn/core/reemitir.min.mjs",
+    "./core/schemas": "./dist/cdn/core/schemas.min.mjs",
     "./core/svg-chart-engine": "./dist/cdn/core/svg-chart-engine.min.mjs",
     "./core/tk-inline-md": "./dist/cdn/core/tk-inline-md.min.mjs",
     "./core/tk-text": "./dist/cdn/core/tk-text.min.mjs",
