@@ -19,7 +19,7 @@
  * en la era CodeMirror.
  */
 
-import { type TagInner, type TokenType, type Token, type HighlightLine, type HighlightState, type TokenizeResult } from './schemas.ts';
+import type { TagInner, TokenType, Token, HighlightLine, HighlightState, TokenizeResult } from './schemas.ts';
 
 /** Tipos de token reconocidos por el highlighter. */
 

@@ -12,7 +12,7 @@
  * El módulo no importa el núcleo (sin ciclo): recibe `ensure` por argumento. El núcleo lo pide
  * con `import()` solo cuando alguien llama a `observar()` o `listos()`, así el loader no crece.
  */
-import { type AutoloadEnsureTag, type AutoloadObserver, type AutoloadRaiz } from './schemas.ts';
+import type { AutoloadEnsureTag, AutoloadObserver, AutoloadRaiz } from './schemas.ts';
 
 /** Prefijo de los tags del kit; los plugins (`loadPlugin`) suman los suyos. */
 const PREFIJO = 'iswc-';

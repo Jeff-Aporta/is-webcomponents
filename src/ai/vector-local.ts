@@ -8,7 +8,7 @@ import { abrirCorpus } from './aplanado.js';
 import { herramienta } from './herramientas.js';
 import { motor } from './motores.js';
 import { ORDEN_DEFECTO, ordenarAplanado } from './orden.js';
-import { type AjusteOrden, type CorpusAplanado, type CorpusAplanadoJson, type Motor, type ResultadoOrden } from './schemas.ts';
+import type { AjusteOrden, CorpusAplanado, CorpusAplanadoJson, Motor, ResultadoOrden } from './schemas.ts';
 
 /** Tope de memoria: una sesión de búsqueda no repite más consultas que esto. */
 const TOPE_CACHE = 200;

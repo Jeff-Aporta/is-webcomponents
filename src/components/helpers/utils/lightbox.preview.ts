@@ -4,7 +4,7 @@
  * Se ejecuta en mount() tras pintar la definition JSON.
  */
 
-import { type LightboxLike } from '@jeff-aporta/iswc-base/components/helpers/schemas.ts';
+import type { LightboxLike } from '@jeff-aporta/iswc-base/components/helpers/schemas.ts';
 function asLightbox(el: HTMLElement | null): LightboxLike | null {
   return (el as LightboxLike | null);
 }

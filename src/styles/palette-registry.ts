@@ -16,7 +16,7 @@
 import { guardarAppCfg, leerAppCfg } from '@jeff-aporta/iswc-base/core/app-init.js';
 // @ts-ignore TS2823: el tsconfig no admite atributos de import (mismo caso que palette-build.ts); Deno y esbuild sí.
 import palettes from './palettes.json' with { type: 'json' };
-import { type PaletaExterna, type EstadoPaletas } from './schemas.ts';
+import type { PaletaExterna, EstadoPaletas } from './schemas.ts';
 
 const CLAVE = Symbol.for('iswc.palette-registry');
 const EVENTO = 'iswc-palettes-change';

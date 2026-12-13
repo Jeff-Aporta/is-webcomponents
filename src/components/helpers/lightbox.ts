@@ -3,8 +3,8 @@ import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-elem
 import { withStyleAttrs } from '@jeff-aporta/iswc-base/core/attrs.js';
 
 import { createPanZoom } from '@jeff-aporta/iswc-base/core/pan-zoom.js';
-import { type PanZoomController } from '@jeff-aporta/iswc-base/core/schemas.ts';
-import { type ViewTransform, type LightboxEventos } from './schemas.ts';
+import type { PanZoomController } from '@jeff-aporta/iswc-base/core/schemas.ts';
+import type { ViewTransform, LightboxEventos } from './schemas.ts';
 import css from 'iswc:css';
 import { createPopupDismiss } from '@jeff-aporta/iswc-base/core/position.js';
 

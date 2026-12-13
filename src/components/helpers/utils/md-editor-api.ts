@@ -7,7 +7,7 @@
  * El `.d.ts` paralelo sigue siendo la documentación canónica del consumidor externo.
  */
 
-import { type MdEditorApiDocument as IswcMdEditorDocument, type MdEditorApiConfig as IswcMdEditorApiConfig, type CanonKey, type SrcMap } from '@jeff-aporta/iswc-base/components/helpers/schemas.ts';
+import type { MdEditorApiDocument as IswcMdEditorDocument, MdEditorApiConfig as IswcMdEditorApiConfig, CanonKey, SrcMap } from '@jeff-aporta/iswc-base/components/helpers/schemas.ts';
 const DEFAULT_MAP: Record<CanonKey, readonly string[]> = {
   content: ['content', 'body', 'markdown', 'text', 'value'],
   filename: ['filename', 'fileName', 'name', 'title'],

@@ -2,7 +2,7 @@
 /**
  * Behavior de iswc-format-date: locales dinámicos + reloj en vivo (1 s).
  */
-import { type PreviewMountContext } from '@jeff-aporta/iswc-base/previews/_kit/schemas.ts';
+import type { PreviewMountContext } from '@jeff-aporta/iswc-base/previews/_kit/schemas.ts';
 
 let liveTimer: ReturnType<typeof setInterval> | null = null;
 let mainRoot: HTMLElement | null = null;

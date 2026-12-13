@@ -22,7 +22,7 @@ import { montarControles } from '@jeff-aporta/iswc-base/utils/system/controles.j
 import { loadFichaLikeDefinition } from './ficha-bridge.ts';
 import { montarAnatomia } from './anatomia.js';
 
-import { type PreviewDefinition, type PreviewMountContext, type DefinicionPreview, type ModuloBehavior } from './schemas.ts';
+import type { PreviewDefinition, PreviewMountContext, DefinicionPreview, ModuloBehavior } from './schemas.ts';
 
 /** Forma mínima de la definición (iswc-preview/v1 o ficha via sub-objeto). */
 

@@ -1,7 +1,7 @@
 // @contexto INDICE.md · src/components/helpers/README.md
 import { escapeHtml } from '@jeff-aporta/iswc-base/core/dom.js';
 import { escapeJsonForScript, resolveIswcFenceTag } from './md-iswc-fences.js';
-import { type DatosCalloutMd, type DatosHeadingMd, type DatosPorTipoMd, type ItemListaMd, type OpcionesMdLite, type RendererMd, type RenderersMd, type TabImagenMd, type TipoElementoMd } from '@jeff-aporta/iswc-base/components/helpers/schemas.ts';
+import type { DatosCalloutMd, DatosHeadingMd, DatosPorTipoMd, ItemListaMd, OpcionesMdLite, RendererMd, RenderersMd, TabImagenMd, TipoElementoMd } from '@jeff-aporta/iswc-base/components/helpers/schemas.ts';
 
 /**
  * md-lite.js — Markdown → HTML minimalista, sin dependencias npm.

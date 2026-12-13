@@ -27,7 +27,7 @@
  */
 import { IswcElement, upgradeProperties } from './iswc-element.js';
 import { observarIdioma, resolverDir, resolverLocale, termino } from './localize.js';
-import { type Cambios, type DefProp, type MetaReactiva, type OpcionesProp, type TipoProp, type Resultado } from './schemas.ts';
+import type { Cambios, DefProp, MetaReactiva, OpcionesProp, TipoProp, Resultado } from './schemas.ts';
 
 // Los decoradores estándar guardan su `context.metadata` en `Clase[Symbol.metadata]`; los motores que aún no lo
 // definen usan el mismo símbolo registrado que esbuild y TypeScript.

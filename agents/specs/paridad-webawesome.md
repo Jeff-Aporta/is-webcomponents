@@ -212,7 +212,7 @@ crudo (`<textarea>`, `<title>`) donde un comentario no es un marcador.
 
 ### HOW-1. Core tras F8
 
-Entran 3 y salen 4: **23** `.ts` en `src/core` (≤ 24), cada uno con su `schemas/<nombre>.schemas.ts`.
+Entran 3 y salen 4: **23** `.ts` en `src/core` (≤ 24), cada uno con su `schemas.ts`.
 
 | Archivo | Acción | Qué contiene |
 |---|---|---|
@@ -436,7 +436,7 @@ class IswcToast extends IswcReactive {
 
 - `static events = { 'iswc-change': {} as { value: string } }` en la clase. `emit` del molde se tipa con el mapa:
   `this.emit<K extends keyof Ev>(k: K, detail: Ev[K])`, y un `declare global { interface HTMLElementEventMap … }` por
-  componente en su `schemas/<tag>.schemas.ts` (un tipo por línea).
+  componente en su `schemas.ts` (un tipo por línea).
 - La ficha `.json` gana `"events": [{ "name": "iswc-change", "detail": "{ value: string }", "cancelable": false }]`
   generado por el build desde `static events` (no a mano) y el `.md` una tabla «Eventos». El auditor de `anatomy`
   (`agents/tests/gobernanza/eventos.test.ts` y `agents/tests/.audit/motor/validators/json-schema.ts`) se extienden: todo `emit('iswc-…')` del código está en `static events` y
@@ -578,7 +578,7 @@ está, si no por `import()`). Medido tras build: cierre de button 8 790 B br (an
 `agents/tests/navegador/carga.test.ts`.
 
 Hito 5 (eventos tipados, 7-nov-2026). Variante de cero bytes en runtime: cada componente escribe sus eventos en un tipo
-de una línea en `schemas/<tag>.schemas.ts` (`export type CheckboxEventos = IswcFormControlEventos & { 'iswc-change': … };`)
+de una línea en `schemas.ts` (`export type CheckboxEventos = IswcFormControlEventos & { 'iswc-change': … };`)
 y lo enlaza en la clase con `declare static events: CheckboxEventos;` (un campo `declare` no se emite: el cierre no
 cambia ni un byte). Los que heredan suman el tipo de la base (`DialogEventos = ModalBaseEventos`; los de forms suman
 `IswcFormControlEventos` de `core/schemas.ts`, el `iswc-invalid` del molde). No se declara

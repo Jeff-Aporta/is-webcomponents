@@ -1,7 +1,7 @@
 // @contexto INDICE.md · src/ai/README.md
 /** tts.ts — motor de la herramienta `tts`: `multi` es el único tamaño que habla español. */
 import { TextToSpeech } from 'runonweb/tts';
-import { type Crear } from '@jeff-aporta/iswc-base/ai/schemas.ts';
+import type { Crear } from '@jeff-aporta/iswc-base/ai/schemas.ts';
 
 export const crear: Crear = async (_o, alProgreso) => {
   const m = new TextToSpeech({ size: 'multi', voice: 'st_f1', language: 'es', onProgress: alProgreso });

@@ -1,6 +1,6 @@
 // @contexto INDICE.md · src/components/helpers/observer.md
 import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
-import { type ObserverType, type ObserverEventos } from './schemas.ts';
+import type { ObserverType, ObserverEventos } from './schemas.ts';
 import css from 'iswc:css';
 
 /**

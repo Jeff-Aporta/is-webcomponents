@@ -22,7 +22,7 @@
  * lo antes posible.
  */
 import { iswcKey, readIswc, removeIswc, writeIswc } from './iswc-storage.js';
-import { type AppCfg, type PaletaApp, type TemaApp, type ValorCfgApp, type EstadoInitApp, type IconosApp, type OpcionesInitApp } from './schemas.ts';
+import type { AppCfg, PaletaApp, TemaApp, ValorCfgApp, EstadoInitApp, IconosApp, OpcionesInitApp } from './schemas.ts';
 
 
 // ── app-cfg ──

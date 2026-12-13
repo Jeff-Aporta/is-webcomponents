@@ -23,6 +23,7 @@ test('gobernanza/helpers-homogeneity', async () => {
   const failures = [];
   
   const INTERNAL_TS = new Set([
+    'schemas.ts', // los tipos de los helpers viven aqui (no es un componente)
     'floating.ts', // building block interno
     'md-lite.ts', // util compartida (no tag) — docs: md-lite.md
     'md-hydrate.ts', // ensure + upgrade MD (no tag) — docs: md-hydrate.md

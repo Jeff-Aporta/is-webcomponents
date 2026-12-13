@@ -9,7 +9,7 @@
  * Un tag ya definido no se pide; el loader, además, no repite cargas.
  */
 
-import { type CrearVigiaMd, type HidratacionMd, type LoaderLike, type NodoMd, type RaizMd } from '@jeff-aporta/iswc-base/components/helpers/schemas.ts';
+import type { CrearVigiaMd, HidratacionMd, LoaderLike, NodoMd, RaizMd } from '@jeff-aporta/iswc-base/components/helpers/schemas.ts';
 
 /** Se piden apenas se pinta: pesan poco y casi siempre están a la vista. */
 const AL_PINTAR: ReadonlySet<string> = new Set([

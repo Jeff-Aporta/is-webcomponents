@@ -1,4 +1,4 @@
-// @contexto INDICE.md · src/cdn/README.md
+// @contexto INDICE.md · src/cdn/loader.md
 /**
  * schemas.ts — los tipos y los schemas de `src/cdn`
  *
@@ -6,7 +6,7 @@
  */
 
 import { z } from 'zod';
-import { type CatalogoPlugin, type CatalogoVista, type Catalogo } from '@jeff-aporta/iswc-base/cdn/build/catalogo.schemas.ts';
+import type { CatalogoPlugin, CatalogoVista, Catalogo } from '@jeff-aporta/iswc-base/cdn/build/catalogo.schemas.ts';
 
 /**
  * ensure-element.ts — Zod schemas para los tipos extraídos de este módulo.

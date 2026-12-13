@@ -201,7 +201,7 @@ test('gobernanza/cdn-folders', async () => {
       const full = join(dir, name);
       if (statSync(full).isDirectory()) walkAll(full);
       else if (/\.(ts|js)$/.test(name) && !/^index\.(ts|js)$/.test(name) && !name.endsWith('.d.ts')
-        && !name.includes('.selfcheck.') && !name.includes('.preview.') && !name.endsWith('.schemas.ts')
+        && !name.includes('.selfcheck.') && !name.includes('.preview.') && !name.endsWith('.schemas.ts') && name !== 'schemas.ts'
         && !/^doc-demo-(boot|host|galeria|estado)\.(ts|js)$/.test(name)) {
         const base = name.replace(/\.(ts|js)$/, '');
         byBase.set(base, [...(byBase.get(base) || []), full.slice(root.length + 1)]);
@@ -211,6 +211,22 @@ test('gobernanza/cdn-folders', async () => {
   walkAll(compRoot);
   for (const [base, files] of byBase) {
     if (files.length > 1) failures.push(`${base}.min.mjs: ${files.length} fuentes con el mismo nombre se pisan en dist (${files.join(', ')})`);
+  }
+  // Los tipos de una categoria viven en UN `schemas.ts` (convencion del autor): dos en la misma categoria se pisan.
+  const schemasPorCategoria = new Map();
+  const walkSchemas = (dir, categoria) => {
+    for (const name of readdirSync(dir)) {
+      const full = join(dir, name);
+      if (statSync(full).isDirectory()) walkSchemas(full, categoria || name);
+      else if (name === 'schemas.ts') {
+        const prev = schemasPorCategoria.get(categoria) ?? [];
+        schemasPorCategoria.set(categoria, [...prev, full.slice(root.length + 1)]);
+      }
+    }
+  };
+  walkSchemas(compRoot, '');
+  for (const [cat, files] of schemasPorCategoria) {
+    if (files.length > 1) failures.push(`${cat}: ${files.length} schemas.ts en la misma categoria (${files.join(', ')})`);
   }
 
   // Un componente que importa a otro no lo inlinea: lo trae por los MISMOS chunks. Con splitting todo el código de B

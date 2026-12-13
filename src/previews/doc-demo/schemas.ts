@@ -1,4 +1,4 @@
-// @contexto INDICE.md · src/previews/doc-demo/README.md
+// @contexto INDICE.md · src/previews/README.md
 /**
  * schemas.ts — los tipos y los schemas de `src/previews/doc-demo`
  *
@@ -6,7 +6,7 @@
  */
 
 import { z } from 'zod';
-import { type Anatomia } from '@jeff-aporta/iswc-base/previews/_kit/schemas.ts';
+import type { Anatomia } from '@jeff-aporta/iswc-base/previews/_kit/schemas.ts';
 
 // doc-demo-galeria.schemas.ts: contratos de tipos de doc-demo-galeria.ts.
 

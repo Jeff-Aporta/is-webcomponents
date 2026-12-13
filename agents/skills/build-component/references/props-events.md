@@ -149,11 +149,11 @@ Convención del kit: `iswc-<nombre>` (kebab-case), `composed: true`,
 ### Declarar el tipo (obligatorio)
 
 Cada componente declara sus eventos en un tipo de una línea en
-`schemas/<tag>.schemas.ts` y lo enlaza en la clase (campo `declare`: cero
+`schemas.ts` y lo enlaza en la clase (campo `declare`: cero
 bytes en runtime):
 
 ```ts
-// schemas/foo.schemas.ts
+// schemas.ts
 export type FooEventos = { 'iswc-click': { originalEvent: MouseEvent }; 'iswc-before-hide': void; 'iswc-hide': void };
 
 // foo.ts

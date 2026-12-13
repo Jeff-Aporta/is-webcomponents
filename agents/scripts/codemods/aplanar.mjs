@@ -57,7 +57,13 @@ function schemasDe(ruta) {
   const cat = ruta.match(/^src\/components\/[^/]+/)?.[0];
   const candidatos = [`${dir}/schemas/${nombre}.schemas.ts`, `${dir}/${nombre}.schemas.ts`];
   if (cat) candidatos.push(`${cat}/schemas/${nombre}.schemas.ts`);
-  return candidatos.find(hay) ?? '';
+  const propio = candidatos.find(hay);
+  if (propio) return propio;
+  // Convencion nueva: los tipos de la carpeta viven en UN `schemas.ts` al lado de los modulos.
+  // Solo cuenta si el modulo lo importa (si no, es de otro modulo de la misma carpeta).
+  const compartidos = [`${dir}/schemas.ts`, ...(cat ? [`${cat}/schemas.ts`] : [])];
+  const src = leer(ruta);
+  return compartidos.find((c) => hay(c) && new RegExp(`from\\s*['\"][^'\"]*schemas\\.ts['\"]`).test(src)) ?? '';
 }
 
 /** Dónde van los schemas del destino, imitando el estilo de los del primero. */
@@ -68,6 +74,8 @@ function schemasDestino(schemasOrigen, origen, destino) {
   const catD = destino.match(/^src\/components\/[^/]+/)?.[0];
   // En src/components los schemas de los utils viven en `<cat>/schemas/` (no en `utils/schemas/`).
   if (schemasOrigen === `${dirO}/schemas/${posix.basename(schemasOrigen)}`) return catD ? `${catD}/schemas/${nombreD}.schemas.ts` : `${dirD}/schemas/${nombreD}.schemas.ts`;
+  // Convencion nueva: el `schemas.ts` de la carpeta se queda donde esta si el destino es de la misma carpeta.
+  if (schemasOrigen === `${dirO}/schemas.ts`) return dirD === dirO ? schemasOrigen : `${dirD}/schemas.ts`;
   if (schemasOrigen.startsWith(`${dirO}/`) && !schemasOrigen.includes('/schemas/')) return `${dirD}/${nombreD}.schemas.ts`;
   return catD ? `${catD}/schemas/${nombreD}.schemas.ts` : `${dirD}/schemas/${nombreD}.schemas.ts`;
 }

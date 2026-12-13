@@ -8,7 +8,7 @@
 // Las declaraciones que no son schemas viven fuera de aquí: iswc-css.
 
 import { z } from 'zod';
-import { BUTTON_SHAPE, INTENT_VALUES, MEDIA_SHAPE, TONE_VALUES } from '@jeff-aporta/iswc-base/core/attrs.js';
+import { BUTTON_SHAPE, INTENT_VALUES, MEDIA_SHAPE, TONE_VALUES } from './attrs.ts';
 
 /** Contratos de `app-init.ts` (W54: los tipos viven en `schemas.ts`). */
 

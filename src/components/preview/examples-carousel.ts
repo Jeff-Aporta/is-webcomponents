@@ -61,7 +61,7 @@ import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-elem
 import { setStringAttr } from '@jeff-aporta/iswc-base/core/attrs.js';
 // W19 reuso: cada bloque de UI del carrusel se monta con un componente del kit.
 // Los tags se piden al loader (static deps): el núcleo no importa plugins.
-import { type ExampleSpec, type ExamplesCarouselEventos } from './schemas.ts';
+import type { ExampleSpec, ExamplesCarouselEventos } from './schemas.ts';
 import css from 'iswc:css';
 
 const OBSERVED = ['tag', 'target', 'label', 'lede', 'default-index', 'category-field'];

@@ -33,7 +33,7 @@ misma arquitectura en el kit y en las apps; solo cambia dónde se registra.
 
 | Archivo | Contenido |
 | --- | --- |
-| `<name>.ts` | Clase, atributos, eventos. Sin CSS dentro. Tipos con Zod en `schemas/`. |
+| `<name>.ts` | Clase, atributos, eventos. Sin CSS dentro. Tipos con Zod en `schemas.ts`. |
 | `<name>.scss` | Estilos con tokens `--iswc-*` y medidas en `em`. |
 | `<name>.md` | Ficha para agentes: UTF-8 sin BOM, frontmatter y las secciones de abajo. |
 | `<name>.json` | Demo `iswc-preview/v1` con un bloque `demo` con `target` y `controls`. |
@@ -360,7 +360,7 @@ Convenciones:
   módulo con `registrarTerminos('es', { … })` (`core/localize.ts`) y su
   traducción en `src/core/i18n/en.ts`. Nunca un `aria-label` literal.
 - **Eventos**: `this.emit('iswc-x', detail)` (bubbles + composed) y su tipo
-  en `schemas/<tag>.schemas.ts`:
+  en `schemas.ts`:
   `export type FooEventos = { 'iswc-x': { value: string } };` enlazado con
   `declare static events: FooEventos;`. La tabla «Eventos» del `.md` y el
   campo `events` del `.json` los genera `agents/scripts/sondas/eventos.ts`.
@@ -747,7 +747,7 @@ Dos sub-secciones:
 
 - **Eventos emitidos** — tabla `Evento | detail | cancelable` **generada**,
   no escrita a mano: la escribe la sonda `agents/scripts/sondas/eventos.ts` desde el
-  tipo `XEventos` de `schemas/<tag>.schemas.ts` enlazado con
+  tipo `XEventos` de `schemas.ts` enlazado con
   `declare static events` (incluye los de la base, p. ej. `iswc-invalid` de
   `IswcFormControlEventos`). Va entre los marcadores
   `<!-- eventos: generado por agents/scripts/sondas/eventos.ts desde declare static events -->`

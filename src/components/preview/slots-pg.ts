@@ -52,7 +52,7 @@
  */
 import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
 import css from 'iswc:css';
-import { type SlotsPgDefaultTab, type SlotsPgEventos, type SlotsPgTab } from './schemas.ts';
+import type { SlotsPgDefaultTab, SlotsPgEventos, SlotsPgTab } from './schemas.ts';
 
 (() => {
   const TEMPLATE = document.createElement('template');

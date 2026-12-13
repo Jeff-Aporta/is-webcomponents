@@ -1,4 +1,4 @@
-// @contexto INDICE.md · agents/skills/iswc-foundation/templates/src/js/consts/README.md
+// @contexto INDICE.md · agents/skills/README.md
 /**
  * schemas.ts — los tipos y los schemas de `agents/skills/iswc-foundation/templates/src/js/consts`
  *

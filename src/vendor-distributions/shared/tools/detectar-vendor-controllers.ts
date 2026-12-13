@@ -89,7 +89,7 @@ export async function detectarVendor(front: string, contrato: string | null = nu
     } else if (!enVendor && IMPORT_DER.test(texto)) {
       hallazgos.push({ tipo: 'import-der', archivo: rel, detalle: 'import directo de DER: use los modulos de GET public-controllers' });
     }
-    if (rel.endsWith('.schemas.ts') && entidades.size > 0) {
+    if ((rel.endsWith('.schemas.ts') || rel.endsWith('/schemas.ts')) && entidades.size > 0) {
       const repetidas = [...entidades].filter((n) => new RegExp(`["'\`]${n}["'\`]`).test(texto));
       if (repetidas.length > 0) hallazgos.push({ tipo: 'schemas-duplicados', archivo: rel, detalle: `redeclara ${repetidas.join(', ')}` });
     }

@@ -15,7 +15,7 @@
  * con `import()` la primera vez que un componente resuelve ese idioma. A diferencia de Web Awesome, `lang` y `dir` se
  * heredan de los ancestros: una app puede tener una sección en otro idioma sin marcar cada componente.
  */
-import { type Formateador, type Localizable, type Termino, type Terminos, type TipoFormato } from './schemas.ts';
+import type { Formateador, Localizable, Termino, Terminos, TipoFormato } from './schemas.ts';
 
 const BASE = 'es';
 

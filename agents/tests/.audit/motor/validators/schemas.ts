@@ -1,4 +1,4 @@
-// @contexto INDICE.md · agents/tests/.audit/motor/validators/README.md
+// @contexto INDICE.md · agents/tests/README.md
 /**
  * schemas.ts — los tipos y los schemas de `agents/tests/.audit/motor/validators`
  *

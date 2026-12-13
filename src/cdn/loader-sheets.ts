@@ -7,7 +7,7 @@
  * `loadPageStyles`. El arranque del loader no la toca: cero `caches.open` hasta que la app la pida.
  */
 import { getSheetCache, installSheetCache } from './sheet-cache.js';
-import { type SheetCacheApi, type SheetCacheOpts, type AppComponentEntry, type LoaderCtx } from './schemas.ts';
+import type { SheetCacheApi, SheetCacheOpts, AppComponentEntry, LoaderCtx } from './schemas.ts';
 
 export function instalar(opts: SheetCacheOpts = {}): SheetCacheApi | null {
   return installSheetCache(opts);

@@ -1,4 +1,4 @@
-// @contexto INDICE.md · src/previews/_kit/README.md
+// @contexto INDICE.md · src/previews/README.md
 /**
  * schemas.ts — los tipos y los schemas de `src/previews/_kit`
  *

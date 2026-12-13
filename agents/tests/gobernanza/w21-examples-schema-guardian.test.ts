@@ -232,7 +232,7 @@ test('W21: PreviewDefinition declara `examples` opcional', () => {
   assert.match(
     src,
     /examples\?:\s*unknown\[\]/,
-    'schemas/preview.schemas.ts debe declarar `examples?: unknown[]` en PreviewDefinition',
+    'schemas.ts debe declarar `examples?: unknown[]` en PreviewDefinition',
   );
 });
 

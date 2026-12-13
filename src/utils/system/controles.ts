@@ -10,7 +10,7 @@
 import { iconForSelectOption } from './control-select-icons.js';
 import { DEFAULT_BUTTON_SHAPE, DEFAULT_MEDIA_SHAPE, DEFAULT_INTENT, DEFAULT_TONE } from '@jeff-aporta/iswc-base/core/attrs.js';
 import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.js';
-import { type ControlDef, type BloqueConControles, type PanelConSpec, type PreviewDefinitionShallow, type PreviewMountCtxShallow } from './schemas.ts';
+import type { ControlDef, BloqueConControles, PanelConSpec, PreviewDefinitionShallow, PreviewMountCtxShallow } from './schemas.ts';
 
 /** Tipos de control soportados por el panel. */
 

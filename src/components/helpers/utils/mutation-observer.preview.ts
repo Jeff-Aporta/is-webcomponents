@@ -1,6 +1,6 @@
 // @contexto INDICE.md · src/components/helpers/README.md
 import { repaint, prettyHtml } from '@jeff-aporta/iswc-base/core/code.js';
-import { type CodeLike, type DescribePart } from '@jeff-aporta/iswc-base/components/helpers/schemas.ts';
+import type { CodeLike, DescribePart } from '@jeff-aporta/iswc-base/components/helpers/schemas.ts';
 
 /**
  * Behavior migrado desde HTML inline de iswc-mutation-observer.

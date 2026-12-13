@@ -226,8 +226,8 @@ gateway no sustituye al router de la app: lo alimenta).
 | Generador del catálogo | `src/cdn/build/catalogo.ts` + `catalogo.schemas.ts` | `construirCatalogo(registro, opts)` → el catálogo aglomerado. |
 | Publicación | `agents/scripts/build.mjs` (bloque `catalogo.json`) | El kit publica `dist/cdn/catalogo.json`. |
 | Sincronizador del registro | `agents/scripts/sincronizar-catalogo.mjs` | Completa el registro con los módulos que publica cada `plugin.json` (`--verificar` para el gate). |
-| Gateway | `src/cdn/loader-gateway.ts` + `schemas/gateway.schemas.ts` | Capa 2: catálogo, resolución por ruta, carga y mapa de rutas. |
-| API pública | `src/cdn/loader.ts` (`iswcLoader.gateway`) + `schemas/loader.schemas.ts` | La forma del loader incluye el gateway. |
+| Gateway | `src/cdn/loader-gateway.ts` + `schemas.ts` | Capa 2: catálogo, resolución por ruta, carga y mapa de rutas. |
+| API pública | `src/cdn/loader.ts` (`iswcLoader.gateway`) + `schemas.ts` | La forma del loader incluye el gateway. |
 | Manifiesto con vistas | `src/cdn/schemas.ts` + `src/cdn/build/construir-app.ts`/`.schemas.ts` | `vistas` (v1 y v2), `layouts`, `rutas` y `datos`, con validación. |
 | App piloto | `agents/scripts/plugins.json` (entrada `iswc-data-kit`) | Registrada con 4 vistas, 1 layout y 4 rutas. |
 | Pruebas | `agents/tests/gobernanza/catalogo.test.ts`, `agents/tests/navegador/gateway-catalogo.test.ts` | El catálogo sale del registro; y en Chromium headless, el gateway enruta `/panel`, carga el plugin y la vista se pinta. |

@@ -8,7 +8,7 @@
  * pide. Al importarse se registran en `position/registro.ts` y este motor usa lo registrado; si el módulo
  * todavía no ha llegado, la llamada va sin esa opción (y la pide para la siguiente).
  */
-import { type Placement, type AnchorLike, type Rect, type Size, type Coords, type Boundary, type ComputePositionOpts, type ComputePositionResult, type PopupDismissOpciones, type Capa, type OpcionesCapaModal } from './schemas.ts';
+import type { Placement, AnchorLike, Rect, Size, Coords, Boundary, ComputePositionOpts, ComputePositionResult, PopupDismissOpciones, Capa, OpcionesCapaModal } from './schemas.ts';
 import { autoSizeRegistrado, flechaRegistrada } from './position/registro.js';
 import type { CalcularAutoSize, CalcularFlecha } from './position/registro.schemas.js';
 

@@ -9,7 +9,7 @@
  * falla (404), cae a raw.githubusercontent.
  */
 import { docsBase } from './cdn-sources.js';
-import { type ManifestEntry, type SourceFile, type FetchedSource } from './schemas.ts';
+import type { ManifestEntry, SourceFile, FetchedSource } from './schemas.ts';
 
 /**
  * `../../components/actions/button.js` → `components/actions/button.js`

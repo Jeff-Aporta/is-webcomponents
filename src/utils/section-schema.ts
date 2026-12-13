@@ -24,7 +24,7 @@
  */
 import { z } from "zod";
 import { TextLikeSchema } from '@jeff-aporta/iswc-base/previews/_kit/schemas.ts';
-import { type FichaInspection, type Ficha } from './schemas.ts';
+import type { FichaInspection, Ficha } from './schemas.ts';
 
 /* --------------------------------------------------------------------------
  * IDs y constantes

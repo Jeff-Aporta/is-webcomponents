@@ -15,7 +15,7 @@
  * @typedef {import('@jeff-aporta/iswc-base/previews/_kit/schemas.ts').PreviewMountContext} PreviewMountContext
  * @typedef {import('@jeff-aporta/iswc-base/previews/_kit/schemas.ts').IswcComponentPreviewLike} IswcComponentPreviewLike
  */
-import { type PreviewMountContext, type IswcComponentPreviewLike } from '@jeff-aporta/iswc-base/previews/_kit/schemas.ts';
+import type { PreviewMountContext, IswcComponentPreviewLike } from '@jeff-aporta/iswc-base/previews/_kit/schemas.ts';
 import { init as pintarConsumoCdn } from '@jeff-aporta/iswc-base/utils/home-cdn.js';
 
 /**

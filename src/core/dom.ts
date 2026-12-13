@@ -5,7 +5,7 @@
  * Sustituye copias dispersas en iswc-checkbox, iswc-switch, iswc-input,
  * iswc-textarea, iswc-slider, iswc-rating, iswc-split-panel, iswc-popover, etc.
  */
-import { type HijoNodo } from './schemas.ts';
+import type { HijoNodo } from './schemas.ts';
 
 /**
  * Devuelve true si el slot tiene nodos asignados (no sólo whitespace).

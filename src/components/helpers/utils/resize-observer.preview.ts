@@ -4,7 +4,7 @@
  * @param {import('@jeff-aporta/iswc-base/previews/_kit/schemas.ts').PreviewMountContext} ctx
  */
 
-import { type ResizeObserverEntryLike, type ResizeDetail, type BoxSize } from '@jeff-aporta/iswc-base/components/helpers/schemas.ts';
+import type { ResizeObserverEntryLike, ResizeDetail, BoxSize } from '@jeff-aporta/iswc-base/components/helpers/schemas.ts';
 export async function mount(ctx: import('@jeff-aporta/iswc-base/previews/_kit/schemas.ts').PreviewMountContext): Promise<void> {
   const root = ctx.main;
 

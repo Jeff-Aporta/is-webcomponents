@@ -1,7 +1,7 @@
 // @contexto INDICE.md · src/core/README.md
 /** Rejilla de alineación para diagramas SVG (secuencia / flujo). */
 
-import { type GridRect, type GridPoint, type CostGrid, type ForbiddenRegion, type ExclusionZone, type DiagramSide } from './schemas.ts';
+import type { GridRect, GridPoint, CostGrid, ForbiddenRegion, ExclusionZone, DiagramSide } from './schemas.ts';
 
 export const TK_DIAGRAM_GRID = 8;
 

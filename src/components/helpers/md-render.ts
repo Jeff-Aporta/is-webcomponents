@@ -8,7 +8,7 @@ import {
   surfaceHasRawVarTokens,
 } from './utils/prompt-md.js';
 import { hydrateMdEmbeds } from './utils/md-hydrate.js';
-import { type HidratacionMd, type RenderersMd, type MdRenderEventos } from './schemas.ts';
+import type { HidratacionMd, RenderersMd, MdRenderEventos } from './schemas.ts';
 import css from 'iswc:css';
 
 /**

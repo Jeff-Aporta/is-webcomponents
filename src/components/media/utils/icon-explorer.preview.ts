@@ -1,7 +1,7 @@
 // @contexto INDICE.md · src/components/media/README.md
 import { iconApiUrl, listIconFamilies, listIconNames, prefetchIcons, resolveIconRaw, searchIconNames } from '@jeff-aporta/iswc-base/core/icon-loader.js';
 import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.js';
-import { type IconFamily } from '@jeff-aporta/iswc-base/core/schemas.ts';
+import type { IconFamily } from '@jeff-aporta/iswc-base/core/schemas.ts';
 
 /**
  * Behavior migrado desde HTML inline de icon-explorer.

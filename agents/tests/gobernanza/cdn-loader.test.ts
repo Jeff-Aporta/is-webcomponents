@@ -134,8 +134,8 @@ test('agents/specs/cdn.md documenta pin/mirrors (consolidación 2026-09-07)', ()
 
 test('configure acepta host + local + v/query (cache-bust)', () => {
   const code = readFileSync(src, 'utf8');
-  const schemas = readFileSync(join(root, 'src', 'cdn', 'schemas', 'loader.schemas.ts'), 'utf8');
-  // Los campos del shape migran a loader.schemas.ts (Zod); el comportamiento
+  const schemas = readFileSync(join(root, 'src', 'cdn', 'schemas.ts'), 'utf8');
+  // Los campos del shape migran a schemas.ts (Zod); el comportamiento
   // runtime sigue en loader.ts.
   assert.match(schemas, /host:\s*z\.string\(\)\.nullable\(\)/);
   assert.match(schemas, /local:\s*z\.boolean\(\)\.optional\(\)/);

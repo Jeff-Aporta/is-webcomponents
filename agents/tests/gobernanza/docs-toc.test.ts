@@ -45,7 +45,7 @@ test('docs-toc: el indice del documento', async () => {
   // ─── Imports estáticos: leer el módulo y verificar símbolos exportados ────
 
   const renderSrc = readFileSync(join(root, 'src', 'previews', '_kit', 'render.ts'), 'utf8');
-  const typesSrc = readFileSync(join(root, 'src', 'previews', '_kit', 'schemas', 'preview.schemas.ts'), 'utf8');
+  const typesSrc = readFileSync(join(root, 'src', 'previews', '_kit', 'schemas.ts'), 'utf8');
 
   assert.match(
     renderSrc,
@@ -190,7 +190,7 @@ test('docs-toc: el indice del documento', async () => {
     'matchStandardToc debe tipar su param como PreviewSection',
   );
 
-  // schemas/preview.schemas.ts debe seguir declarando PreviewSection con `id` y `title`,
+  // schemas.ts debe seguir declarando PreviewSection con `id` y `title`,
   // que son los campos que el detector lee.
   assert.match(typesSrc, /id:\s*string/);
   assert.match(typesSrc, /title:\s*string/);

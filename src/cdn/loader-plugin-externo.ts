@@ -32,7 +32,7 @@
  */
 import { z } from 'zod';
 import { fijarPaletaDefecto, PALETAS_KIT, registrarPaletas } from '@jeff-aporta/iswc-base/styles/palette-registry.js';
-import { type PaletaExterna } from '@jeff-aporta/iswc-base/styles/schemas.ts';
+import type { PaletaExterna } from '@jeff-aporta/iswc-base/styles/schemas.ts';
 import { ManifiestoExternoSchema, PaletaPluginSchema, PeticionExternaSchema, type DeclarativosResultado, type EntradaCache, type EntradaDeclarativa, type ManifiestoExterno, type PaletaPlugin, type PeticionExterna, type PluginExternoDeps, type PluginExternoInfo, type PluginInfo } from './schemas.ts';
 import { esUrlInmutable } from './build/asset-url.js';
 

@@ -9,7 +9,7 @@
  * Uso vía loader: `L.sheets.install({ cacheName })` antes de `L.load(...)`.
  */
 
-import { type SheetCacheOpts, type SheetCacheManifestOpts, type SheetCacheApi } from './schemas.ts';
+import type { SheetCacheOpts, SheetCacheManifestOpts, SheetCacheApi } from './schemas.ts';
 const GLOBAL_KEY = '__isSheetCache';
 
 let prependInstalled = false;

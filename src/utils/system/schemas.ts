@@ -1,4 +1,4 @@
-// @contexto INDICE.md · src/utils/system/README.md
+// @contexto INDICE.md · src/utils/README.md
 /**
  * schemas.ts — los tipos y los schemas de `src/utils/system`
  *
@@ -6,7 +6,7 @@
  */
 
 import { z } from 'zod';
-import { type PreviewBlock } from '@jeff-aporta/iswc-base/previews/_kit/schemas.ts';
+import type { PreviewBlock } from '@jeff-aporta/iswc-base/previews/_kit/schemas.ts';
 
 /**
  * controles.ts — Zod schemas para los tipos extraídos de este módulo.

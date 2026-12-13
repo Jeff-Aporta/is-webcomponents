@@ -7,7 +7,7 @@
  * Nunca `eval` ni strings de lógica.
  */
 
-import { type PreviewDefinition, type PreviewMountContext, type IswcComponentPreviewLike } from './schemas.ts';
+import type { PreviewDefinition, PreviewMountContext, IswcComponentPreviewLike } from './schemas.ts';
 
 /** Implementación concreta de IswcComponentPreviewLike. */
 export class IswcComponentPreview implements IswcComponentPreviewLike {

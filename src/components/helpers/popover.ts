@@ -3,7 +3,7 @@ import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-elem
 import { withStyleAttrs } from '@jeff-aporta/iswc-base/core/attrs.js';
 
 import './floating.js';
-import { type FloatingElement, type PopoverEventos } from './schemas.ts';
+import type { FloatingElement, PopoverEventos } from './schemas.ts';
 import css from 'iswc:css';
 
 /**

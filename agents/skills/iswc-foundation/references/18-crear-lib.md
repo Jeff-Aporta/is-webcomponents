@@ -55,7 +55,7 @@ deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcompone
 Qué hace (todo determinista e idempotente):
 
 1. **Copia** cada dominio completo del núcleo (`src/components/<dominio>/`: los 4 archivos de cada componente,
-   `schemas/`, `utils/` y `README.md`) a `<lib>/src/js/components/<prefijo>/<dominio>/`.
+   `schemas.ts`, `utils/` y `README.md`) a `<lib>/src/js/components/<prefijo>/<dominio>/`.
 2. **Borra** el dominio del núcleo (`git rm -r`).
 3. **Reescribe los imports**: dentro de la lib, `@jeff-aporta/iswc-base/components/<dominio movido>/…` →
    relativo; en el núcleo, el import dinámico de un componente movido → la espera al tag

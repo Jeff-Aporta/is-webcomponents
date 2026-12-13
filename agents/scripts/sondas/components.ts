@@ -2,11 +2,11 @@
 // components.ts — auditoría mecánica de los componentes del kit.
 //
 // Recorre src/components/<categoria>/ (incluidas las subcarpetas utils/,
-// schemas/, data/…) y audita los MÓDULOS DE COMPONENTE: los .ts que
+// schemas.ts, data/…) y audita los MÓDULOS DE COMPONENTE: los .ts que
 // registran un custom element, que declaran un tag, que traen una clase de
 // custom element o que llevan la ficha del componente al lado (.json de la
 // demo, .md, .scss). Se dejan fuera los módulos puramente declarativos
-// (schemas/, *.schemas.ts) y los scripts de una preview (*.preview.ts), que
+// (schemas.ts) y los scripts de una preview (*.preview.ts), que
 // no son componentes.
 //
 // Chequea por archivo:
@@ -74,7 +74,7 @@ const LIGHT_DOM = /shadowInit\s*:\s*ShadowRootInit\s*\|\s*null\s*=\s*null/;
 
 /** Módulos puramente declarativos: tipos y datos, sin vida propia. */
 const ES_SCHEMA = (rel: string): boolean =>
-  rel.includes('/schemas/') || rel.endsWith('.schemas.ts');
+  rel.includes('/schemas/') || rel.endsWith('.schemas.ts') || rel.endsWith('/schemas.ts');
 /** Scripts de una preview (página de demo): no son componentes. */
 const ES_PREVIEW = (rel: string): boolean => rel.endsWith('.preview.ts');
 

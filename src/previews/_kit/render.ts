@@ -2,7 +2,7 @@
 /**
  * Render de la definición tipada → DOM (sin ejecutar lógica de preview).
  */
-import { type PreviewDefinition, type PreviewSection, type PreviewBlock, type StandardTocEntry } from './schemas.ts';
+import type { PreviewDefinition, PreviewSection, PreviewBlock, StandardTocEntry } from './schemas.ts';
 import { asText } from './text-like.ts';
 import '@jeff-aporta/iswc-base/components/preview/demo-section.js';
 

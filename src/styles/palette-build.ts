@@ -1,7 +1,7 @@
 // @contexto INDICE.md · src/styles/README.md
 import palettes from './palettes.json' with { type: 'json' };
 import { brandRampRules, brandFamilyBlock, ISWC_COLOR_VARIANTS } from './color-tokens.ts';
-import { type IswcColorVariant, type ContrastFailure, type PaletteConfig, type PaletteFamily, type PaletteSeedInput, type ResolvedSurfaces, type Rgb, type SurfaceRecipe } from './schemas.ts';
+import type { IswcColorVariant, ContrastFailure, PaletteConfig, PaletteFamily, PaletteSeedInput, ResolvedSurfaces, Rgb, SurfaceRecipe } from './schemas.ts';
 import { chartDerive } from './chart-tokens.ts';
 
 /**

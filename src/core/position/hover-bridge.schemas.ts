@@ -6,7 +6,7 @@
  * formas: ni lógica ni validación runtime.
  */
 
-import { type Rect } from '@jeff-aporta/iswc-base/core/schemas.ts';
+import type { Rect } from '@jeff-aporta/iswc-base/core/schemas.ts';
 
 /** Lo que hace falta para colocar el puente. */
 export type PuenteEntrada = {

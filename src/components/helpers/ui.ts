@@ -1,7 +1,7 @@
 // @contexto INDICE.md · src/components/helpers/ui.md
 import { defineElement } from '@jeff-aporta/iswc-base/core/iswc-element.js';
 import { DEFAULT_INTENT, INTENT, ensureDefaultColor, normalizeIntent, setEnumAttr, DEFAULT_TONE, TONE, normalizeTone, setEnumToneAttr } from '@jeff-aporta/iswc-base/core/attrs.js';
-import { type ElChild, type ElAttrs, type Crudo, type HandlerEntry } from './schemas.ts';
+import type { ElChild, ElAttrs, Crudo, HandlerEntry } from './schemas.ts';
 
 /**
  * helpers/ui.js — primitivas de render para apps consumidoras del kit.

@@ -194,7 +194,7 @@ Qué hace (todo en un comando, y avisa por si algo no se puede hacer):
 
 | Paso | Qué hace el script | Qué comprueba el agente |
 | --- | --- | --- |
-| 2 | copia el dominio COMPLETO (los 4 archivos de cada componente + `schemas/` + `utils/` + `README.md`) a `<lib>/src/js/components/<prefijo>/<dominio>/` y lo BORRA del núcleo (`git rm -r`) | `verificar-plugins.mjs --paso 2` |
+| 2 | copia el dominio COMPLETO (los 4 archivos de cada componente + `schemas.ts` + `utils/` + `README.md`) a `<lib>/src/js/components/<prefijo>/<dominio>/` y lo BORRA del núcleo (`git rm -r`) | `verificar-plugins.mjs --paso 2` |
 | 3 | reescribe los imports: en la lib, `@jeff-aporta/iswc-base/components/<dominio movido>/…` → relativo; en el núcleo, el import dinámico de un componente movido → `customElements.whenDefined('<tag>')` y el tag a `static deps`; los `@use` de SCSS del núcleo → parciales vendorizados | `verificar-plugins.mjs --paso 3` |
 | 4 | llena `APP_TAGS` y `RUTAS` de `<lib>/src/js/kit-tags.ts` con los tags movidos | `verificar-plugins.mjs --paso 4` |
 | 5 | genera `<lib>/view/demo/manifest.json` (una entrada por componente con módulo propio) | `verificar-plugins.mjs --paso 5` |

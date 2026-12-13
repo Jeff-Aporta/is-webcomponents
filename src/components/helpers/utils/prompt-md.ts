@@ -1,6 +1,6 @@
 // @contexto INDICE.md · src/components/helpers/README.md
 import { mdToHtml } from './md-lite.js';
-import { type OpcionesMdLite, type BodySegment, type VarPlaceholder } from '@jeff-aporta/iswc-base/components/helpers/schemas.ts';
+import type { OpcionesMdLite, BodySegment, VarPlaceholder } from '@jeff-aporta/iswc-base/components/helpers/schemas.ts';
 
 /**
  * prompt-md.js — Variables {{nombre}} + render MD/HTML híbrido para

@@ -2,8 +2,8 @@
 /**
  * Preview «Ecosistema JS»: get started + playground del loader + catálogo _shared.
  */
-import { type PreviewMountContext, type IswcComponentPreviewLike } from '@jeff-aporta/iswc-base/previews/_kit/schemas.ts';
-import { type LoaderCatalog, type LoaderModule, type SharedModuleEntry, type SharedCatalogJSON, type SnippetEditor } from './schemas.ts';
+import type { PreviewMountContext, IswcComponentPreviewLike } from '@jeff-aporta/iswc-base/previews/_kit/schemas.ts';
+import type { LoaderCatalog, LoaderModule, SharedModuleEntry, SharedCatalogJSON, SnippetEditor } from './schemas.ts';
 
 /** Snippet editable: <iswc-code>, <textarea> o <input>. */
 

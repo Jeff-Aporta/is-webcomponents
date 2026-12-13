@@ -3,7 +3,7 @@
  * herramientas.ts — catálogo de la IA en el navegador (runonweb), sin DOM. Cada herramienta declara qué recibe y qué
  * opciones tiene; `<iswc-ai-tool>` pinta lo demás. Su motor es `motores/<id>.ts`, un bundle aparte que solo se baja al usarla.
  */
-import { type Herramienta, type Opciones } from './schemas.ts';
+import type { Herramienta, Opciones } from './schemas.ts';
 
 /**
  * Modelo de embeddings estándar del kit. El que trae runonweb por defecto es inglés y en español devuelve ruido; este es

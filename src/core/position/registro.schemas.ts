@@ -6,7 +6,7 @@
  * formas: ni lógica ni validación runtime.
  */
 
-import { type ArrowOffset, type Boundary, type Coords, type Rect, type Size } from '@jeff-aporta/iswc-base/core/schemas.ts';
+import type { ArrowOffset, Boundary, Coords, Rect, Size } from '@jeff-aporta/iswc-base/core/schemas.ts';
 
 /** Tamaño que el popup puede usar dentro del límite (`null` = sin tope). */
 export type TamanoDisponible = { width: number | null; height: number | null };
