@@ -72,9 +72,7 @@ export const leerSello = async (puerto: number, ms = 800): Promise<string | null
   }
 };
 
-export type Servidor = { base: string; apagar: () => Promise<void> };
-
-export async function asegurarServidor(raiz: string): Promise<Servidor> {
+export async function asegurarServidor(raiz: string): Promise<{ base: string; apagar: () => Promise<void> }> {
   const externa = Deno.env.get('E2E_BASE_URL');
   if (externa) return { base: externa.replace(/\/?$/, '/'), apagar: async () => {} };
   const sello = await selloDe(raiz);
