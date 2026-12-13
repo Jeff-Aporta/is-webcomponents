@@ -258,6 +258,18 @@ function computeCoords(anchor: Rect, popup: Size, placement: string, distance: n
   return { top, left, placement };
 }
 
+/**
+ * El espacio que hay para el panel en el lado pedido: por un lado, el hueco entre el ancla y el borde
+ * del limite; por el otro, el limite entero (el panel se puede desplazar a lo largo de el).
+ */
+function espacioEn(anchor: Rect, placement: string, boundary: Boundary): { block: number; inline: number } {
+  const lado = sideOf(placement);
+  if (lado === 'top') return { block: anchor.top - boundary.top, inline: boundary.width };
+  if (lado === 'bottom') return { block: boundary.bottom - anchor.bottom, inline: boundary.width };
+  if (lado === 'left') return { block: boundary.height, inline: anchor.left - boundary.left };
+  return { block: boundary.height, inline: boundary.right - anchor.right };
+}
+
 function overflowAmount(coords: Coords, size: Size, boundary: Boundary): number {
   const right = coords.left + size.width;
   const bottom = coords.top + size.height;
@@ -320,7 +332,7 @@ export function computePosition(opts: ComputePositionOpts): ComputePositionResul
   if (!anchor || !popupEl) return null;
 
   const preferred = pedido === 'auto' ? placementHaciaCentro(anchor) : pedido;
-  let size = measurePopupSize(popupEl);
+  const natural = measurePopupSize(popupEl);
 
   // El margen del panel contra el borde de la ventana: el que pida el consumidor (px) o, si no, el
   // margen por defecto. Nunca 0: un panel pegado al borde se lee como cortado.
@@ -328,16 +340,6 @@ export function computePosition(opts: ComputePositionOpts): ComputePositionResul
   const bound = boundary === 'scroll'
     ? scrollParentBoundary(popupEl, pad)
     : viewportBoundary(pad);
-
-  // Encaje al límite: si el panel es más grande que el espacio disponible se recorta a la medida
-  // disponible y su contenido hace scroll interno (las variables las lee el scroller de dentro).
-  if (fit) {
-    const ancho = Math.min(size.width, bound.width);
-    const alto = Math.min(size.height, bound.height);
-    popupEl.style.setProperty('--iswc-floating-max-inline-size', ancho < size.width ? `${ancho}px` : '');
-    popupEl.style.setProperty('--iswc-floating-max-block-size', alto < size.height ? `${alto}px` : '');
-    size = { width: ancho, height: alto };
-  }
 
   // Si la flecha está activa, su mitad exterior ocupa `arrowSize` por encima
   // del borde del popup. Lo añadimos a la `distance` para que la separación
@@ -360,23 +362,61 @@ export function computePosition(opts: ComputePositionOpts): ComputePositionResul
     }
   }
 
-  let best: Coords | null = null;
-  let bestOverflow = Infinity;
+  // ELECCIÓN DEL LADO (filosofía del autor): primero el lado donde el panel cabe ENTERO; si no cabe
+  // en ninguno, el lado con más hueco, y el panel se recorta a ese hueco (su contenido hace scroll
+  // interno). El recorte va al espacio DISPONIBLE del lado elegido, no al de la ventana entera: un
+  // panel pegado al borde de abajo tiene menos hueco debajo que la ventana completa.
+  let mejor: { coords: Coords; size: Size; overflow: number; cabe: boolean; hueco: number; lado: string } | null = null;
   for (const p of candidates) {
-    const coords = computeCoords(anchor, size, p, effectiveDistance, skidding);
-    const overflow = overflowAmount(coords, size, bound);
-    if (overflow < bestOverflow) {
-      bestOverflow = overflow;
-      best = { ...coords, placement: p };
+    const espacio = espacioEn(anchor, p, bound);
+    // Un lado sin hueco no sirve: el panel no cabe ni de ancho ni de alto ahi.
+    if (espacio.block <= 0 || espacio.inline <= 0) continue;
+    const coords = computeCoords(anchor, natural, p, effectiveDistance, skidding);
+    const recortado: Size = {
+      width: Math.min(natural.width, Math.max(0, espacio.inline)),
+      height: Math.min(natural.height, Math.max(0, espacio.block)),
+    };
+    const cabe = recortado.width >= natural.width && recortado.height >= natural.height;
+    const overflow = overflowAmount(coords, recortado, bound);
+    const hueco = espacio.block;
+    if (!mejor) {
+      mejor = { coords, size: recortado, overflow, cabe, hueco, lado: p };
+      continue;
     }
-    if (overflow === 0) {
-      best = { ...coords, placement: p };
-      break;
-    }
+    // 1) el lado donde cabe entero gana; 2) si ninguno, el que menos se sale; 3) a igualdad, el que
+    // más hueco tiene; 4) a igualdad, el primero de la lista (el lado pedido).
+    const gana = cabe !== mejor.cabe
+      ? cabe
+      : overflow !== mejor.overflow
+      ? overflow < mejor.overflow
+      : hueco > mejor.hueco;
+    if (gana) mejor = { coords, size: recortado, overflow, cabe, hueco, lado: p };
+  }
+  let best: Coords;
+  let size: Size;
+  let bestOverflow: number;
+  if (!mejor) {
+    // Ningun lado tiene hueco (el ancla ocupa la ventana entera): se coloca donde se pidio, sin recorte.
+    best = { ...computeCoords(anchor, natural, preferred, effectiveDistance, skidding), placement: preferred };
+    size = natural;
+    bestOverflow = overflowAmount(best, size, bound);
+  } else {
+    best = { ...mejor.coords, placement: mejor.lado };
+    size = mejor.size;
+    bestOverflow = mejor.overflow;
   }
 
-  if (!best) best = computeCoords(anchor, size, preferred, effectiveDistance, skidding);
+  // Encaje al límite: si el panel es más grande que el espacio disponible se recorta a la medida
+  // disponible y su contenido hace scroll interno (las variables las lee el scroller de dentro).
+  if (fit) {
+    const ancho = Math.min(size.width, bound.width);
+    const alto = Math.min(size.height, bound.height);
+    popupEl.style.setProperty('--iswc-floating-max-inline-size', ancho < natural.width ? `${ancho}px` : '');
+    popupEl.style.setProperty('--iswc-floating-max-block-size', alto < natural.height ? `${alto}px` : '');
+    size = { width: ancho, height: alto };
+  }
 
+  // El lado elegido manda: el panel se recorta al hueco de ese lado y se desplaza para que quepa.
   if (flip && bestOverflow > 0 && flipFallbackStrategy === 'initial') {
     best = { ...computeCoords(anchor, size, preferred, effectiveDistance, skidding), placement: preferred };
   }
