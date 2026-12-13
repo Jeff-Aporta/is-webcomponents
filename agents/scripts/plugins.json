@@ -651,7 +651,11 @@
       "repo": "Jeff-Aporta/iswc-data-kit",
       "rama": "main",
       "prefijo": "iswdt-",
+<<<<<<< HEAD
       "sha": "fb6c861dc3c8a3cb782608d5b0910cf33783148a",
+=======
+      "sha": "fb6c861dc3c8a3cb782608d5b0910cf33783148a",
+>>>>>>> e1577e832a (fix(catalogo): el inventario del kit cubre los tags nuevos del data-kit y el pin del data-kit sube)
       "tags": [
         "iswc-ag-grid",
         "iswc-audit-trail",

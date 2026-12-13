@@ -213,7 +213,7 @@
       "url": "https://github.com/Jeff-Aporta/iswc-data-kit",
       "raw": true,
       "prefijo": "iswd-",
-      "sha": "ce4150cc2253af097877411d6cd7db9bdf8e0037",
+      "sha": "fb6c861dc3c8a3cb782608d5b0910cf33783148a",
       "distribucion": "loader plugin: iswcLoader.loadPlugin({ app: 'diagrams', repo: 'Jeff-Aporta/iswc-data-kit', sha: '<40 hex>', prefijo: 'iswd-' }); manifiesto dist/cdn/plugin.json (iswc-plugin/v1)",
       "skill": "agents/skills/iswc-diagramas-enriquecidos/SKILL.md",
       "nota": "La LIB consumidora de referencia: el kit la carga por plugin, no por codigo copiado.",

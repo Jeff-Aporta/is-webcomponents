@@ -1394,6 +1394,7 @@
   },
   "workspace": {
     "dependencies": [
+      "jsr:@std/http@1",
       "npm:@browserbasehq/stagehand@^4.0.2",
       "npm:@huggingface/transformers@^3.8.0",
       "npm:axe-core@^4.10.3",
