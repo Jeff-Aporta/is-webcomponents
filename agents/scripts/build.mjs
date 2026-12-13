@@ -297,6 +297,25 @@ for (const t of ['actions/button', 'layout/dialog', 'data/ag-grid', 'diagrams/fl
   console.log('  core/                     .min.mjs + .ts (base para extender)');
 }
 
+// El cluster de schemas de las fichas (utils/ + previews/_kit/) viaja publicado:
+//   - `src/previews/_kit/schemas.ts` es lo que la app pide por el RAW (`@iswc/component-schemas`),
+//   - `src/utils/section-schema.ts` es lo que ese raw importa por el ALIAS (`@jeff-aporta/iswc-base/utils/…`).
+// Sin estas copias, el consumidor recibe un 404 del CDN y no puede validar las fichas: el gate de la
+// foundation se queda rojo al instalar la app sembrada (el `deno install` no resuelve el módulo).
+// Guardián: tests/gobernanza/alias-imports.test.ts (L4: en dist no hay alias, todo relativo).
+{
+  const publicar = async (relSrc, carpetaDist) => {
+    const fuente = await readFile(join(root, 'src', relSrc), 'utf8');
+    await writeFile(join(dist, carpetaDist, posix.basename(relSrc)), aliasEnDist(fuente, carpetaDist));
+  };
+  await mkdir(join(dist, 'utils'), { recursive: true });
+  await publicar('utils/section-schema.ts', 'utils');
+  await publicar('utils/schemas.ts', 'utils');
+  await mkdir(join(dist, 'previews', '_kit'), { recursive: true });
+  await publicar('previews/_kit/schemas.ts', 'previews/_kit');
+  console.log('  utils/ + previews/_kit/   schemas.ts (los piden las apps por el alias y el raw)');
+}
+
 // Reescribe los @import a hermanos: en fuente son `./chart.css`, pero en dist
 // el archivo se llama `chart.min.css`. Sin esto los 10 charts tipados
 // (bar, line, pie...) importaban una ruta inexistente y perdian la hoja base
