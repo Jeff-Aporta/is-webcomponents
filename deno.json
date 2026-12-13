@@ -20,7 +20,8 @@
     "sass": "npm:sass@^1.105.0",
     "@huggingface/transformers": "npm:@huggingface/transformers@^3.8.0",
     "runonweb": "npm:runonweb@0.1.0",
-    "axe-core": "npm:axe-core@^4.10.3"
+    "axe-core": "npm:axe-core@^4.10.3",
+    "@std/http/file-server": "jsr:@std/http@1/file-server"
   },
   "tasks": {
     "build:scss": "deno run -A --no-check agents/scripts/build-scss.mjs",
