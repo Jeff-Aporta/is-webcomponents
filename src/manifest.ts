@@ -291,6 +291,21 @@ const manifest: ComponentManifestItem[] = [
   { tag: 'docs-minidoc-code', title: 'Docs Minidoc Code', category: 'docs', plugin: { repo: 'Jeff-Aporta/iswc-docs-kit', url: 'https://github.com/Jeff-Aporta/iswc-docs-kit' } },
   { tag: 'docs-minidoc-view', title: 'Docs Minidoc View', category: 'docs', plugin: { repo: 'Jeff-Aporta/iswc-docs-kit', url: 'https://github.com/Jeff-Aporta/iswc-docs-kit' } },
   { tag: 'docs-minidoc', title: 'Docs Minidoc', category: 'docs', plugin: { repo: 'Jeff-Aporta/iswc-docs-kit', url: 'https://github.com/Jeff-Aporta/iswc-docs-kit' } },
+  { tag: 'iswc-ai-chat-panel', title: 'AI Chat Panel', category: 'media', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
+  { tag: 'iswc-api-credentials', title: 'API Credentials', category: 'forms', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
+  { tag: 'iswc-branch-selector', title: 'Branch Selector', category: 'forms', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
+  { tag: 'iswc-coupon-list', title: 'Coupon List', category: 'data', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
+  { tag: 'iswc-customer-profile', title: 'Customer Profile', category: 'data', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
+  { tag: 'iswc-fiscal-document-list', title: 'Fiscal Document List', category: 'data', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
+  { tag: 'iswc-fiscal-document-view', title: 'Fiscal Document View', category: 'data', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
+  { tag: 'iswc-integration-catalog', title: 'Integration Catalog', category: 'data', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
+  { tag: 'iswc-offline-indicator', title: 'Offline Indicator', category: 'feedback', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
+  { tag: 'iswc-order-void', title: 'Order Void', category: 'data', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
+  { tag: 'iswc-promotion-builder', title: 'Promotion Builder', category: 'data', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
+  { tag: 'iswc-reservation-board', title: 'Reservation Board', category: 'data', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
+  { tag: 'iswc-reservation-form', title: 'Reservation Form', category: 'forms', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
+  { tag: 'iswc-segment-picker', title: 'Segment Picker', category: 'data', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
+  { tag: 'iswc-sync-queue', title: 'Sync Queue', category: 'data', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
 ];
 
 export default manifest;
