@@ -9,7 +9,7 @@
 import { define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import css from 'iswc:css';
 import { Componente, html } from '../../base/componente.js';
-import type { __CLASE__AppProps } from '../../consts/schemas/componentes.schemas.js';
+import { type __CLASE__AppProps } from '../../consts/schemas.ts';
 
 /** Vista → tag del shell de esa vista (cada vista tiene UN shell). */
 const SHELLS: Record<string, string> = { hola: '__PREFIJO__-hola' };

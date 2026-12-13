@@ -11,7 +11,7 @@
  * El scale permanece estático hasta un gesto de zoom deliberado. Lo usa `iswc-lightbox` y los diagramas del plugin
  * `iswc-data-kit` (iswd-*, ex iswc-diagrams), que lo importan por el alias publicado `core/pan-zoom.min.mjs`.
  */
-import type { PanZoomController, PanZoomOptions, PanZoomView } from './schemas/pan-zoom.schemas.js';
+import type { PanZoomController, PanZoomOptions, PanZoomView } from './schemas.ts';
 
 const DEFAULTS = {
   minScale: 0.3,

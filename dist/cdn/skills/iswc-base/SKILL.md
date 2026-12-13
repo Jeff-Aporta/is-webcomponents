@@ -116,7 +116,7 @@ layout o playground reimplementados: el guardián `W-DEMO-01..04` lo comprueba
 **iswc-base es el sistema de reuso entre apps.** Las apps (`paty-*`, `tk-*`…) tienen componentes
 propios, muchos de dominio; los **generales** se marcan en su `.json` `iswc-preview/v1` con
 `"reuso": { "candidato": "iswc-base", "motivo": "…", "propuesta": "iswc-…" }` (schema
-`ReusoCandidatoSchema` en `src/previews/_kit/schemas/component.schemas.ts`) para evaluarlos
+`ReusoCandidatoSchema` en `src/previews/_kit/schemas.ts`) para evaluarlos
 periódicamente y subirlos al kit.
 
 ## Contrato de componente y de control

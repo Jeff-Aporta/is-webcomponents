@@ -29,8 +29,7 @@ import textoBase from 'iswc:css/host-base';
 import textoScroll from 'iswc:css/scrollbars';
 import { styleAttrNames } from './attrs.js';
 import { routeThroughLoader } from '../build/asset-url.js';
-import type { StyleAttrMap } from './schemas/attrs.schemas.js';
-import type { ConstructorConTag, IswcElementStatics, LoaderDeps } from './schemas/iswc-element.schemas.js';
+import type { StyleAttrMap, ConstructorConTag, IswcElementStatics, LoaderDeps } from './schemas.ts';
 
 
 // ── base-sheets ──

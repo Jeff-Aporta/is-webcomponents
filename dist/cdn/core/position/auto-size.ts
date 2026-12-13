@@ -6,7 +6,7 @@
  * Módulo aparte a propósito: `core/position.ts` no lo trae de serie. Se pide con `import()` cuando la
  * opción está activa y, al importarse, se registra (`position/registro.ts`) para que `computePosition` lo use.
  */
-import type { Boundary, Coords, Size } from '../schemas/position.schemas.js';
+import type { Boundary, Coords, Size } from '../schemas.ts';
 import { registrarAutoSize } from './registro.js';
 import type { TamanoDisponible } from './registro.schemas.js';
 
