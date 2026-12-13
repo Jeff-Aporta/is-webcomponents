@@ -31,7 +31,8 @@ dentro de la ventana**. Nunca queda cortado.
 
 `computePosition(opts)` en `src/core/position.ts`:
 
-1. Mide el panel (tamaño **natural**: si ya estaba recortado, se quita el recorte antes de medir).
+1. Mide el panel (tamaño **natural**: si ya estaba recortado, se quita SOLO el recorte antes de medir; el
+   ancho que el consumidor fija en línea es el ancho real del panel y el motor coloca con él).
 2. Calcula el límite (viewport o contenedor de scroll) con el margen aplicado.
 3. Recorta el panel al límite si no cabe (`fit`).
 4. Elige el lado (`flip`): el primero que no se sale; si ninguno, el que menos se sale.
@@ -63,6 +64,7 @@ El resultado (`ComputePositionResult`) publica `maxInlineSize` y `maxBlockSize` 
 
 - un panel pegado a cada borde (arriba-izq, arriba-der, abajo-izq, abajo-der) queda **entero** en la ventana,
   con su margen;
+- un panel con el ancho fijado en línea conserva ese ancho y queda entero en la ventana;
 - un panel más alto que la ventana se **recorta** y hace **scroll interno**.
 
 ## 6. Lo que NO se hace

@@ -7,6 +7,7 @@
 // o se desplaza para quedar COMPLETO dentro de la ventana, con un margen; y si es más alto que la
 // ventana, se recorta a la altura disponible y hace scroll interno.
 import '@jeff-aporta/iswc-base/components/helpers/popover.js';
+import { computePosition } from '@jeff-aporta/iswc-base/core/position.js';
 
 type Caso = () => Promise<true | string>;
 
@@ -94,6 +95,38 @@ for (const { nombre, esq } of ESQUINAS) {
     return true;
   });
 }
+
+registrar('un panel con ancho en línea conserva su ancho y queda entero en la ventana', async () => {
+  const idAncla = 'ancla-ancho';
+  const elAncla = ancla(idAncla, 'br');
+  const panel = document.createElement('div');
+  panel.style.width = '320px';
+  panel.style.height = '120px';
+  panel.style.background = 'var(--iswc-bg-elev, #eee)';
+  document.body.appendChild(panel);
+  const res = computePosition({
+    anchor: elAncla,
+    popupEl: panel,
+    placement: 'bottom-start',
+    flip: true,
+    shift: true,
+    strategy: 'fixed',
+    boundary: 'viewport',
+  });
+  if (!res) return 'el motor no devuelve posicion';
+  const margen = MARGEN_EM * (parseFloat(getComputedStyle(panel).fontSize) || 16);
+  const anchoReal = panel.getBoundingClientRect().width;
+  const fuera: string[] = [];
+  // El motor tiene que MEDIR el ancho de verdad del panel: si al medir lo deja sin su ancho en
+  // línea, lo mide como un bloque del ancho de la pagina y lo coloca como si fuera enorme.
+  if (Math.abs(res.popupSize.width - anchoReal) > 1) fuera.push(`el motor midio ${res.popupSize.width.toFixed(1)} y el panel mide ${anchoReal.toFixed(1)}`);
+  if (Math.abs(anchoReal - 320) > 1) fuera.push(`ancho ${anchoReal.toFixed(1)} != 320`);
+  if (res.left < margen - 1) fuera.push(`left ${res.left.toFixed(1)} < ${margen}`);
+  if (res.left + anchoReal > window.innerWidth - margen + 1) fuera.push(`right ${(res.left + anchoReal).toFixed(1)} > ${window.innerWidth - margen}`);
+  panel.remove();
+  if (fuera.length) return `el panel con ancho en línea no cabe: ${fuera.join('; ')}`;
+  return true;
+});
 
 registrar('un panel más alto que la ventana se recorta y hace scroll interno', async () => {
   const idAncla = 'ancla-alto';
