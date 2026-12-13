@@ -10,6 +10,8 @@ disparadores:
   - W-HERM-01 ruta absoluta
   - md no está en INDICE.md
   - indice-md I1
+  - indice-md I2
+  - enlaces rotos en INDICE.md
   - Failed caching npm package
   - el repo hermano no es escribible
   - plugin no se puede editar
@@ -78,6 +80,7 @@ arreglados), `md_sin_indexar` (rojo de `indice-md` I1) y `md_con_ruta_local` (ro
 | `Chromium distribution 'msedge' is not found` | no hay Edge en la máquina | no es un fallo: el runner lo marca saltado con motivo (S-T8.1 del kit) |
 | `W-HERM-01 … ruta absoluta` | un md nombra `D:/<VPS>` o `C:/<Users>` | reescribir con `<raiz-local>` / `%LOCALAPPDATA%` (paso 3) |
 | `indice-md I1 … no están en INDICE.md` | md nuevo sin indexar | `deno task indice` (paso 4) |
+| `indice-md I2 … enlaces rotos en INDICE.md` | el índice GENERADO quedó viejo: el autor borró o renombró un `.md` (una pieza que se consolidó en un plugin) y el enlace del índice ya no apunta a nada | `deno task indice` (paso 4): el índice se regenera desde el árbol, no a mano |
 | `ENOTEMPTY` / `ENOENT` en fixtures | temporales que se pisan | `gate-verde-fixtures-aislados` (paso 2 de ese runbook) |
 | `Failed caching npm package` | el `DENO_DIR` enlaza `npm/` a la caché de solo lectura | paso 5 |
 | rojo de código | fallo real | arreglar el código, **nunca** la prueba |
@@ -102,6 +105,20 @@ deno task indice
 ```
 
 **Verificación**: `INDICE.md al día` y el guardián `indice-md` I1 en verde.
+
+**Ojo con I2 (enlaces rotos)**: `INDICE.md` es **generado y gitignored** (lo regenera el build), así que
+un rojo de I2 NO se arregla editando el índice a mano: significa que el índice en disco quedó viejo
+(lo normal tras un avance del autor que borra o renombra un `.md`). Se regenera y se comprueba que
+**no queda ningún enlace relativo roto**:
+
+```bash
+deno task indice
+node -e "const fs=require('fs');const t=fs.readFileSync('INDICE.md','utf8');const r=[...t.matchAll(/\]\(([^)]+)\)/g)].map(m=>m[1]).filter(d=>!/^https?:/.test(d)&&!fs.existsSync(d));console.log('rotos:',r.length,r.slice(0,10))"
+```
+
+**Si falla**: el enlace que sale en la lista es un `.md` que ya no está en el árbol → el índice se
+volvió a generar mal → se mira el `git log` del autor para saber qué borró y se vuelve a correr
+`deno task indice` (si persiste, es un fallo real del generador: `agents/scripts/indice-md.mjs`).
 
 ### 5. La caché de Deno: `npm/` no puede ser un enlace
 
@@ -172,6 +189,7 @@ rm -f .tmp-run-tests.ts
 | El rojo que te pasaron ya no sale | el autor commiteó el arreglo | paso 1 (diagnóstico) y re-correr |
 | `W-HERM-01 … ruta absoluta` | md nuevo con la ruta de la máquina | paso 3 (`<raiz-local>`) |
 | `indice-md I1` | md nuevo sin indexar | paso 4 (`deno task indice`) |
+| `indice-md I2` (enlaces rotos en INDICE.md) | el índice GENERADO quedó viejo tras el avance del autor | paso 4 (`deno task indice`: se regenera, no se edita a mano) |
 | `Failed caching npm package` | `npm/` del DENO_DIR es un enlace a solo lectura | paso 5 |
 | `error: Unable to create … .git/index.lock` | el repo hermano es de solo lectura | paso 6 (parche) |
 | `patch does not apply` | el hermano ya avanzó | paso 6 (parche incremental contra su HEAD) |
