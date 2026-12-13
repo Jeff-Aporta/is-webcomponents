@@ -226,6 +226,21 @@ const manifest: ComponentManifestItem[] = [
   { tag: 'iswc-pptx-view', title: 'PPTX View', category: 'files', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
   { tag: 'iswc-file-view', title: 'File View', category: 'files', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
   { tag: 'iswc-file-edit', title: 'File Edit', category: 'files', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
+  // Tags nuevos que publica el plugin de datos (13-dic-2026): el REGISTRO los declara y el
+  // guardian del inventario los exige. La ficha vive en el repo del plugin (una sola fuente).
+  { tag: 'iswc-audit-trail', title: 'Audit Trail', category: 'data', plugin: { repo: 'Jeff-Aporta/iswc-data-kit', url: 'https://github.com/Jeff-Aporta/iswc-data-kit' } },
+  { tag: 'iswc-bulk-clone-progress', title: 'Bulk Clone Progress', category: 'data', plugin: { repo: 'Jeff-Aporta/iswc-data-kit', url: 'https://github.com/Jeff-Aporta/iswc-data-kit' } },
+  { tag: 'iswc-export-bar', title: 'Export Bar', category: 'data', plugin: { repo: 'Jeff-Aporta/iswc-data-kit', url: 'https://github.com/Jeff-Aporta/iswc-data-kit' } },
+  { tag: 'iswc-kpi-dashboard', title: 'KPI Dashboard', category: 'data', plugin: { repo: 'Jeff-Aporta/iswc-data-kit', url: 'https://github.com/Jeff-Aporta/iswc-data-kit' } },
+  { tag: 'iswc-permission-matrix', title: 'Permission Matrix', category: 'data', plugin: { repo: 'Jeff-Aporta/iswc-data-kit', url: 'https://github.com/Jeff-Aporta/iswc-data-kit' } },
+  { tag: 'iswc-purchase-order', title: 'Purchase Order', category: 'data', plugin: { repo: 'Jeff-Aporta/iswc-data-kit', url: 'https://github.com/Jeff-Aporta/iswc-data-kit' } },
+  { tag: 'iswc-receiving-sheet', title: 'Receiving Sheet', category: 'data', plugin: { repo: 'Jeff-Aporta/iswc-data-kit', url: 'https://github.com/Jeff-Aporta/iswc-data-kit' } },
+  { tag: 'iswc-recipe-editor', title: 'Recipe Editor', category: 'data', plugin: { repo: 'Jeff-Aporta/iswc-data-kit', url: 'https://github.com/Jeff-Aporta/iswc-data-kit' } },
+  { tag: 'iswc-report-filters', title: 'Report Filters', category: 'data', plugin: { repo: 'Jeff-Aporta/iswc-data-kit', url: 'https://github.com/Jeff-Aporta/iswc-data-kit' } },
+  { tag: 'iswc-stock-count', title: 'Stock Count', category: 'data', plugin: { repo: 'Jeff-Aporta/iswc-data-kit', url: 'https://github.com/Jeff-Aporta/iswc-data-kit' } },
+  { tag: 'iswc-stock-level', title: 'Stock Level', category: 'data', plugin: { repo: 'Jeff-Aporta/iswc-data-kit', url: 'https://github.com/Jeff-Aporta/iswc-data-kit' } },
+  { tag: 'iswc-unit-converter', title: 'Unit Converter', category: 'data', plugin: { repo: 'Jeff-Aporta/iswc-data-kit', url: 'https://github.com/Jeff-Aporta/iswc-data-kit' } },
+  { tag: 'iswc-warehouse-tree', title: 'Warehouse Tree', category: 'data', plugin: { repo: 'Jeff-Aporta/iswc-data-kit', url: 'https://github.com/Jeff-Aporta/iswc-data-kit' } },
   { tag: 'iswc-pdf-viewer', title: 'PDF Viewer', category: 'overlays', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
   { tag: 'iswc-window', title: 'Window', category: 'overlays', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
   // Preview/demo system: chrome de la galería expuesto por CDN (loader) para
