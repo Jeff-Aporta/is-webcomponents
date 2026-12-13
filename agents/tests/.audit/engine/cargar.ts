@@ -87,6 +87,7 @@ function buscarJsonEnComponentes(raiz: string, tag: string): string {
     join(raiz, 'src', 'components', 'charts', `${sinPrefijo}.json`),
     join(raiz, 'src', 'components', 'preview', `${sinPrefijo}.json`),
     join(raiz, 'src', 'components', 'files', `${sinPrefijo}.json`),
+    join(raiz, 'src', 'components', 'docs', `${sinPrefijo}.json`),
   ];
   return candidates.find((p) => existsSync(p)) ?? candidates[0];
 }

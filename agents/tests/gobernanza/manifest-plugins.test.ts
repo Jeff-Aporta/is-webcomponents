@@ -29,11 +29,7 @@ const esLibDelKit = (repo: string): boolean => /^Jeff-Aporta\/iswc-[\w-]+$/.test
  * Plugins registrados cuyos tags todavía NO están en el inventario, con la fecha y el motivo.
  * Puente mínimo: cuando sus tags entren en el inventario, esta fila se borra.
  */
-const PENDIENTES: Record<string, string> = {
-  // `iswc-docs-kit` todavía no está registrado como plugin (encargo `docs-kit-plugin`, 12-dic-2026):
-  // cuando se registre, sus tags tienen que entrar en el inventario y esta fila se borra.
-  'iswc-docs-kit': 'aún sin registrar en el REGISTRO (encargo docs-kit-plugin): sus tags faltan en el inventario',
-};
+const PENDIENTES: Record<string, string> = {};
 
 const registro = (): Registro => JSON.parse(readFileSync(REGISTRO, 'utf8')) as Registro;
 
