@@ -9,17 +9,17 @@
 <link rel="stylesheet" href="../../../dist/cdn/palettes.min.css?v=2bqj9h" />
 <style>
   html, body { margin: 0; padding: 0; min-height: 100%; }
-  body { font-family: ui-sans-serif, system-ui, sans-serif; display: grid; gap: 1.5rem; padding: 1.5rem; align-content: start; max-width: 60rem; }
-  header h1 { font-size: 1.25rem; margin: 0 0 0.25rem; }
-  header p { font-size: 0.875rem; margin: 0; opacity: 0.8; }
-  section { background: var(--iswc-bg-elev, #0f1620); border: 1px solid var(--iswc-border, rgba(255,255,255,0.08)); border-radius: 0.75rem; padding: 1.25rem; }
-  section h2 { font-size: 0.8125rem; margin: 0 0 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.7; }
-  ul.casos { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
-  ul.casos li { display: grid; grid-template-columns: 1fr auto; gap: 0.75rem; align-items: baseline; font-size: 0.875rem; }
+  body { font-family: var(--iswc-sans); display: grid; gap: 1.5em; padding: 1.5em; align-content: start; max-width: 60em; }
+  header h1 { font-size: 1.25em; margin: 0 0 0.25em; }
+  header p { font-size: 0.875em; margin: 0; opacity: 0.8; }
+  section { background: var(--iswc-bg-elev, var(--iswc-bg-soft)); border: 0.0625em solid var(--iswc-border, var(--iswc-border-soft)); border-radius: 0.75em; padding: 1.25em; }
+  section h2 { font-size: 0.8125em; margin: 0 0 0.75em; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.7; }
+  ul.casos { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5em; }
+  ul.casos li { display: grid; grid-template-columns: 1fr auto; gap: 0.75em; align-items: baseline; font-size: 0.875em; }
   ul.casos a { color: inherit; }
-  ul.casos code { font-size: 0.8125rem; opacity: 0.75; }
-  pre { font-size: 0.8125rem; margin: 0; overflow-x: auto; }
-  #destino { border-color: var(--iswc-color-success, #3fb950); }
+  ul.casos code { font-size: 0.8125em; opacity: 0.75; }
+  pre { font-size: 0.8125em; margin: 0; overflow-x: auto; }
+  #destino { border-color: var(--iswc-color-success); }
   iswc-empty-state:not(:defined) { visibility: hidden; }
 </style>
 <script type="module">
@@ -76,6 +76,9 @@
     document.documentElement.dataset.urlCortaReady = '1';
   }
 </script>
+  <link rel="stylesheet" href="../../_demo.css" />
+  <link rel="stylesheet" href="../../_pie.css" />
+  <script type="module" src="../../_pie.js"></script>
 </head>
 <body>
 <header>

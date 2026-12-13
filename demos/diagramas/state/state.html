@@ -1,21 +1,21 @@
 <!doctype html>
-<html lang="es" class="theme-dark" data-theme="dark">
+<html lang="es" data-theme="dark" data-palette="delfin">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Demo — <iswd-state-diagram></title>
 <meta name="description" content="Demo de iswd-state-diagram con start/choice/end y self-loop." />
 <style>
-  html, body { margin: 0; padding: 0; min-height: 100%; background: #0c1118; color: #e2e8f0; font-family: ui-sans-serif, system-ui, sans-serif; }
+  html, body { margin: 0; padding: 0; min-height: 100%; background: var(--iswc-bg); color: var(--iswc-text); font-family: var(--iswc-sans); }
   body { display: grid; grid-template-rows: auto 1fr auto; }
-  header { padding: 16px 20px; border-bottom: 1px solid rgba(255,255,255,0.1); background: #0f1620; }
-  header h1 { font-size: 16px; font-weight: 700; margin: 0; }
-  header p { font-size: 12px; color: #94a3b8; margin: 4px 0 0 0; }
-  main { display: grid; padding: 20px; min-height: 420px; }
-  iswd-state-diagram { width: 100%; min-height: 400px; }
+  header { padding: 1em 1.25em; border-bottom: 0.0625em solid var(--iswc-border); background: var(--iswc-bg-soft); }
+  header h1 { font-size: 1em; font-weight: 700; margin: 0; }
+  header p { font-size: 0.75em; color: var(--iswc-text-soft); margin: 0.25em 0 0 0; }
+  main { display: grid; padding: 1.25em; min-height: 26.25em; }
+  iswd-state-diagram { width: 100%; min-height: 25em; }
   iswd-state-diagram:not(:defined) { visibility: hidden; }
-  footer { padding: 12px 20px; border-top: 1px solid rgba(255,255,255,0.1); background: #0f1620; font-size: 11px; color: #94a3b8; }
-  footer code { background: rgba(255,255,255,0.06); padding: 1px 5px; border-radius: 3px; font: 11px ui-monospace, Menlo, Consolas, monospace; }
+
+
 </style>
 <script type="importmap">{"imports":{"@jeff-aporta/iswc-base/":"../../../dist/cdn/","zod":"../../../dist/cdn/lib/zod.min.mjs"}}</script>
 <script type="module">
@@ -54,6 +54,11 @@
 
   document.documentElement.dataset.stateReady = '1';
 </script>
+  <link rel="stylesheet" href="../../../dist/cdn/is-base.min.css" />
+  <link rel="stylesheet" href="../../../dist/cdn/palettes.min.css" />
+  <link rel="stylesheet" href="../../_demo.css" />
+  <link rel="stylesheet" href="../../_pie.css" />
+  <script type="module" src="../../_pie.js"></script>
 </head>
 <body>
 <header>
@@ -61,7 +66,7 @@
   <p>Smoke: monta el componente, renderiza el SVG desde la spec JSON.</p>
 </header>
 <main><div id="host"></div></main>
-<footer>Componente: <code>iswd-state-diagram</code> · Spec: <code>state-spec</code></footer>
+<footer class="iswc-pie">Componente: <code>iswd-state-diagram</code> · Spec: <code>state-spec</code></footer>
 <script>
 /* iswc-auto-rereload v2: backoff — polling client agnóstico del static server
  * W17: backoff exponencial + readyState wait + giveup tras MAX_FAILS fallos
