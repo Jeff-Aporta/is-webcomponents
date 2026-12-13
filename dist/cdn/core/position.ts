@@ -143,15 +143,35 @@ function fixedContainingBlockRect(el: HTMLElement): Rect | null {
  */
 function measurePopupSize(popupEl: HTMLElement): Size {
   // Se mide el tamaño NATURAL: si el panel ya está recortado por un ciclo anterior, esa medida daría
-  // un tamaño recortado y el motor no sabría que tiene que dejar de recortar. Por eso se quita el
-  // estilo inline (ahí vive el recorte) mientras se mide y se vuelve a poner después.
-  const estiloPrevio = popupEl.getAttribute('style');
-  popupEl.removeAttribute('style');
+  // un tamaño recortado y el motor no sabría que tiene que dejar de recortar. Por eso se quitan SOLO
+  // los recortes (las variables que los pilotan y los `max-*` en línea) antes de medir y se vuelven a
+  // poner después. El resto del estilo en línea se respeta: el ancho que el consumidor fija a mano
+  // es el ancho real del panel y el motor tiene que colocar con él.
+  const recortes = [
+    '--iswc-floating-max-block-size',
+    '--iswc-floating-max-inline-size',
+    'max-block-size',
+    'max-inline-size',
+    'max-height',
+    'max-width',
+  ];
+  const valoresPrevios = new Map<string, string>();
+  for (const propiedad of recortes) valoresPrevios.set(propiedad, popupEl.style.getPropertyValue(propiedad));
+  for (const propiedad of recortes) popupEl.style.removeProperty(propiedad);
 
   let size: Size;
   if (!popupEl.hasAttribute('hidden')) {
     size = { width: popupEl.offsetWidth, height: popupEl.offsetHeight };
   } else {
+    // Para medir un panel oculto hay que sacarlo de la pantalla: se quita el `hidden` y se lo deja
+    // fuera de vista. Esos cuatro estilos en línea se guardan y se devuelven tal cual: si se
+    // dejaran puestos, el panel se abriria invisible (el `visibility: hidden` se quedaria).
+    const escondida = {
+      visibility: popupEl.style.getPropertyValue('visibility'),
+      position: popupEl.style.getPropertyValue('position'),
+      top: popupEl.style.getPropertyValue('top'),
+      left: popupEl.style.getPropertyValue('left'),
+    };
     popupEl.removeAttribute('hidden');
     popupEl.style.visibility = 'hidden';
     popupEl.style.position = 'fixed';
@@ -159,9 +179,13 @@ function measurePopupSize(popupEl: HTMLElement): Size {
     popupEl.style.left = '0';
     size = { width: popupEl.offsetWidth, height: popupEl.offsetHeight };
     popupEl.setAttribute('hidden', '');
+    popupEl.style.setProperty('visibility', escondida.visibility);
+    popupEl.style.setProperty('position', escondida.position);
+    popupEl.style.setProperty('top', escondida.top);
+    popupEl.style.setProperty('left', escondida.left);
   }
 
-  if (estiloPrevio !== null) popupEl.setAttribute('style', estiloPrevio);
+  for (const [propiedad, valor] of valoresPrevios) popupEl.style.setProperty(propiedad, valor);
   return size;
 }
 
