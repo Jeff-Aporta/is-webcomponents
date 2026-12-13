@@ -38,6 +38,8 @@ export type OpcionesGaleria = {
   manifest: string | URL;
   /** id de categoría → rótulo; el orden de las claves es el del nav. Las demás van después, por orden alfabético. */
   categorias?: Record<string, string>;
+  /** tag → id de categoría: la app agrupa sus fichas por sus propios grupos (por módulo de negocio). */
+  categoriasPorTag?: Record<string, string>;
   /** Prefijo de los tags que se listan (`iswd-`): sin él, se listan todos los del manifiesto. */
   prefijo?: string;
 };

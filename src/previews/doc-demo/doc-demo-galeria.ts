@@ -23,6 +23,7 @@ import { montarAnatomia, resolverAnatomia } from '@jeff-aporta/iswc-base/preview
 import type { DefinicionConAnatomia } from '@jeff-aporta/iswc-base/previews/_kit/anatomia.schemas.js';
 import { codificarEstado, leerEstado, readPanelsCompactPref, writePanelsCompactPref } from '@jeff-aporta/iswc-base/core/doc-demo-estado.js';
 import type { Definicion, HostPreview, Loader, Cajon, EstadoGaleria, OpcionesGaleria } from './schemas.ts';
+import { categoriaDe } from './categoria-galeria.ts';
 
 
 
@@ -120,7 +121,7 @@ async function cargarTags(L: Loader, tags: string[]): Promise<void> {
 }
 
 /** Vuelca el shell como SPA: nav por categorías y selección en `?s=`; tema y paleta los pone el propio shell. */
-export async function montarGaleria({ manifest, categorias = {}, prefijo }: OpcionesGaleria): Promise<void> {
+export async function montarGaleria({ manifest, categorias = {}, categoriasPorTag = {}, prefijo }: OpcionesGaleria): Promise<void> {
   const L = (globalThis as unknown as { iswcLoader: Loader }).iswcLoader;
   await customElements.whenDefined('iswc-doc-demo');
   const shell = document.querySelector('iswc-doc-demo') as HTMLElement & { whenReady(): Promise<unknown> };
@@ -173,7 +174,10 @@ export async function montarGaleria({ manifest, categorias = {}, prefijo }: Opci
   };
 
   const grupos = new Map<string, Definicion[]>();
-  for (const def of enElNav) grupos.set(def.category ?? '', [...(grupos.get(def.category ?? '') ?? []), def]);
+  for (const def of enElNav) {
+    const grupo = categoriaDe(def, categoriasPorTag);
+    grupos.set(grupo, [...(grupos.get(grupo) ?? []), def]);
+  }
   const conocidas = Object.keys(categorias).filter((c) => grupos.has(c));
   const resto = [...grupos.keys()].filter((c) => !conocidas.includes(c)).sort((a, b) => a.localeCompare(b, 'es'));
   for (const categoria of [...conocidas, ...resto]) {
