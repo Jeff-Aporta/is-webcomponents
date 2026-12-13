@@ -264,10 +264,9 @@ function computeCoords(anchor: Rect, popup: Size, placement: string, distance: n
  */
 function espacioEn(anchor: Rect, placement: string, boundary: Boundary): { block: number; inline: number } {
   const lado = sideOf(placement);
-  if (lado === 'top') return { block: anchor.top - boundary.top, inline: boundary.width };
-  if (lado === 'bottom') return { block: boundary.bottom - anchor.bottom, inline: boundary.width };
-  if (lado === 'left') return { block: boundary.height, inline: anchor.left - boundary.left };
-  return { block: boundary.height, inline: boundary.right - anchor.right };
+  const block = lado === 'top' ? anchor.top - boundary.top : lado === 'bottom' ? boundary.bottom - anchor.bottom : boundary.height;
+  const inline = lado === 'left' ? anchor.left - boundary.left : lado === 'right' ? boundary.right - anchor.right : boundary.width;
+  return { block, inline };
 }
 
 function overflowAmount(coords: Coords, size: Size, boundary: Boundary): number {
@@ -366,31 +365,18 @@ export function computePosition(opts: ComputePositionOpts): ComputePositionResul
   // en ninguno, el lado con más hueco, y el panel se recorta a ese hueco (su contenido hace scroll
   // interno). El recorte va al espacio DISPONIBLE del lado elegido, no al de la ventana entera: un
   // panel pegado al borde de abajo tiene menos hueco debajo que la ventana completa.
-  let mejor: { coords: Coords; size: Size; overflow: number; cabe: boolean; hueco: number; lado: string } | null = null;
+  // La clave ordena los lados: 1) el que cabe ENTERO gana; 2) si ninguno, el que menos se sale;
+  // 3) a igualdad, el que más hueco tiene; 4) a igualdad, el primero (el lado pedido).
+  let mejor: { coords: Coords; size: Size; overflow: number; clave: number; lado: string } | null = null;
   for (const p of candidates) {
-    const espacio = espacioEn(anchor, p, bound);
+    const e = espacioEn(anchor, p, bound);
     // Un lado sin hueco no sirve: el panel no cabe ni de ancho ni de alto ahi.
-    if (espacio.block <= 0 || espacio.inline <= 0) continue;
+    if (e.block <= 0 || e.inline <= 0) continue;
     const coords = computeCoords(anchor, natural, p, effectiveDistance, skidding);
-    const recortado: Size = {
-      width: Math.min(natural.width, Math.max(0, espacio.inline)),
-      height: Math.min(natural.height, Math.max(0, espacio.block)),
-    };
-    const cabe = recortado.width >= natural.width && recortado.height >= natural.height;
+    const recortado: Size = { width: Math.min(natural.width, e.inline), height: Math.min(natural.height, e.block) };
     const overflow = overflowAmount(coords, recortado, bound);
-    const hueco = espacio.block;
-    if (!mejor) {
-      mejor = { coords, size: recortado, overflow, cabe, hueco, lado: p };
-      continue;
-    }
-    // 1) el lado donde cabe entero gana; 2) si ninguno, el que menos se sale; 3) a igualdad, el que
-    // más hueco tiene; 4) a igualdad, el primero de la lista (el lado pedido).
-    const gana = cabe !== mejor.cabe
-      ? cabe
-      : overflow !== mejor.overflow
-      ? overflow < mejor.overflow
-      : hueco > mejor.hueco;
-    if (gana) mejor = { coords, size: recortado, overflow, cabe, hueco, lado: p };
+    const clave = (recortado.width < natural.width || recortado.height < natural.height ? 1e9 : 0) + overflow * 1e4 - e.block;
+    if (!mejor || clave < mejor.clave) mejor = { coords, size: recortado, overflow, clave, lado: p };
   }
   let best: Coords;
   let size: Size;

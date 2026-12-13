@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T23:06:27.485Z",
+  "generatedAt": "2026-12-13T23:41:30.426Z",
   "count": 38,
   "modules": [
     {
@@ -412,7 +412,7 @@
       "id": "position",
       "path": "src/core/position.ts",
       "summary": "Módulo compartido `position.ts`.",
-      "bytes": 32897,
+      "bytes": 32503,
       "exports": [
         "PLACEMENTS",
         "PLACEMENTS_AUTO",
