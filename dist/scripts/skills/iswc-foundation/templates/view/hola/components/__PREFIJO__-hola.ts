@@ -17,7 +17,7 @@
 import { define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import css from 'iswc:css';
 import { Componente, html } from '../../../src/js/base/componente.js';
-import type { __CLASE__HolaProps } from '../../../src/js/consts/schemas/componentes.schemas.js';
+import { type __CLASE__HolaProps } from '../../../src/js/consts/schemas.ts';
 import { caracteristicas, guionInicio } from '../utils/bienvenida.js';
 import './__PREFIJO__-hola-mundo.js';
 

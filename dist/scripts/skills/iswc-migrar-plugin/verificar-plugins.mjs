@@ -74,7 +74,7 @@ function paso2() {
       continue;
     }
     const faltan = esperados.filter((p) => !existsSync(join(PLUG, CARPETA_COMPONENTES, p)));
-    faltan.length ? falla(`${dom}: faltan en el plugin ${faltan.length} de ${esperados.length} componentes (${faltan.slice(0, 5).join(', ')})`, `copia la carpeta COMPLETA del dominio (los 4 archivos de cada componente, schemas/, utils/) a ${CARPETA_COMPONENTES}/${dom}/`) : ok(`${dom}: los ${esperados.length} componentes están en el plugin`);
+    faltan.length ? falla(`${dom}: faltan en el plugin ${faltan.length} de ${esperados.length} componentes (${faltan.slice(0, 5).join(', ')})`, `copia la carpeta COMPLETA del dominio (los 4 archivos de cada componente, schemas.ts, utils/) a ${CARPETA_COMPONENTES}/${dom}/`) : ok(`${dom}: los ${esperados.length} componentes están en el plugin`);
     for (const p of esperados) { const b = p.slice(0, -3); for (const ext of ['.ts', '.scss', '.json']) if (enHead(dom).includes(b + ext) && !existsSync(join(PLUG, CARPETA_COMPONENTES, b + ext))) falla(`${b}: falta ${ext} en el plugin`, 'un componente = 4 archivos: muévelos juntos'); }
     const quedan = enHead(dom).filter((p) => !compartido(p) && existsSync(join(BASE, 'src/components', p)));
     quedan.length ? falla(`${dom}: siguen en iswc-base ${quedan.length} archivos`, `en iswc-base: git rm -r src/components/${dom}` + (EXCLUIR.length ? ` (menos ${EXCLUIR.join(', ')})` : '')) : ok(`${dom}: ya no está en iswc-base`);

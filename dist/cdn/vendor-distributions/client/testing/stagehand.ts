@@ -30,13 +30,13 @@
  *   const ctx = await sh.obtener();
  *   const stagehand = await Stagehand.create({ browser, model: { generate: ctx.generate } });
  *
- * Perfil: client. Vendor: `dist/cdn/vendor-distributions/client/testing/stagehand.ts` → carpeta `ISU/` del consumidor (`tools/vendor.ts`, pin por fecha ISO). Imports relativos que deben viajar con él: `../../shared/schemas.ts` (secciones `stagehand`, `proveedores-llm`, `test-cooldown`), `../../shared/testing/proveedores-llm.ts`, `../../shared/testing/test-cooldown.ts` y `../../../../vendor/deno-utils/reintentos/reintentar.mjs` (el MÓDULO COMPARTIDO `deno-utils`: el consumidor lo da de alta en su `vendor.json` con `vendor/deno-utils/reintentos/reintentar.mjs` → `vendor/deno-utils/reintentos/reintentar.mjs`, y lo saca del kit con el pin del `vendor/deno-utils/vendor.json` del kit) (vendor.ts reescribe las rutas al aplanar).
+ * Perfil: client. Vendor: `dist/cdn/vendor-distributions/client/testing/stagehand.ts` → carpeta `ISU/` del consumidor (`tools/vendor.ts`, pin por fecha ISO). Imports relativos que deben viajar con él: `../../shared/schemas.ts` (secciones `stagehand`, `proveedores-llm`, `test-cooldown`), `../../shared/testing/proveedores-llm.ts` y `../../shared/testing/test-cooldown.ts` (vendor.ts reescribe las rutas al aplanar). El MÓDULO COMPARTIDO `deno-utils` se importa POR CDN con pin por SHA (el consumidor lo materializa en su carpeta `vendor/` si lo corre en Node; en Deno lo resuelve la URL).
  * Skill: agents/skills/iswc-foundation/references/11-stagehand.md
  * Doc: https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/11-stagehand.md
  */
 import { contenidoDe, elegirProveedor, evaluarSondaLlm, normalizarJson } from '../../shared/testing/proveedores-llm.ts';
 import { marcarCooldown } from '../../shared/testing/test-cooldown.ts';
-import { reintentar } from '../../../../vendor/deno-utils/reintentos/reintentar.mjs';
+import { reintentar } from "https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@6d23b28c6b0793446ad641e262a9498e27037fce/reintentos/reintentar.mjs";
 import type {
   BloqueStagehand,
   ContextoDestino,
@@ -146,7 +146,7 @@ async function generarCon(p: ProveedorLlm, params: ParamsGenerate, o: OpcionesGe
  * tumbar el test. Sin ninguno funcional, lanza con todas las causas.
  *
  * El reintento (espera creciente con azar y `Retry-After` si el error lo trae) lo hace el MÓDULO
- * COMPARTIDO `deno-utils` (`reintentar`, pin por SHA en `vendor/deno-utils/vendor.json`): una sola
+ * COMPARTIDO `deno-utils` (`reintentar`, pin por SHA en `src/vendor-distributions/shared/deno-utils.json`): una sola
  * implementación en todo el ecosistema. Un fallo DEFINITIVO (saldo, key, cuota) no se reintenta.
  */
 export function crearGenerador(proveedores: ProveedorLlm[], o: OpcionesGenerador = {}): ControlGenerador {
@@ -182,7 +182,7 @@ export function crearGenerador(proveedores: ProveedorLlm[], o: OpcionesGenerador
       let ultima = '';
       let definitiva = false;
       // El reintento vive en el MÓDULO COMPARTIDO `deno-utils` (espera creciente con azar y `Retry-After`
-      // si el error lo trae; pin por SHA en `vendor/deno-utils/vendor.json`): una sola implementación.
+      // si el error lo trae; pin por SHA en `src/vendor-distributions/shared/deno-utils.json`): una sola implementación.
       // Un fallo DEFINITIVO (saldo, key, cuota) NO se reintenta: se marca en cooldown y se pasa al
       // siguiente proveedor; uno transitorio (429/5xx o JSON no parseable) se reintenta y, si agota los
       // intentos, el proveedor cae y se pasa al siguiente sin tumbar la llamada.

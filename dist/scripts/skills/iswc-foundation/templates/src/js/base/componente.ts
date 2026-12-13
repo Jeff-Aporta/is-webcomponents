@@ -28,7 +28,7 @@
  */
 import { IswcElement } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import { revisarProps } from './props-registro.js';
-import type { Atributos, Hijos } from '../consts/schemas/componentes.schemas.js';
+import { type Atributos, type Hijos } from '../consts/schemas.ts';
 
 /* ── Plantillas ─────────────────────────────────────────────── */
 

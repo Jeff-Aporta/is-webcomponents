@@ -7,7 +7,7 @@
  *     --base <iswc-base> --plugin <carpeta> --dominios charts,data-viz [--excluir media/icon,media/icons] [--compartir overlays/utils/_surface-bar.scss] [--sha-plugin <sha40>] [--simular]
  *
  * Qué hace (determinista e IDEMPOTENTE: se puede volver a correr sin romper nada):
- *   (a) copia cada dominio COMPLETO (los 4 archivos de cada componente + `schemas/` + `utils/` + `README.md`)
+ *   (a) copia cada dominio COMPLETO (los 4 archivos de cada componente + `schemas.ts` + `utils/` + `README.md`)
  *       de `<base>/src/components/<dominio>/` a `<plugin>/src/js/components/<prefijo>/<dominio>/`;
  *       los EXCLUIDOS (`--excluir media/icon`) NO se copian y SE QUEDAN en el núcleo (el ícono es del núcleo);
  *       los COMPARTIDOS (`--compartir overlays/utils/_surface-bar.scss`) se copian y TAMBIÉN se quedan (los usan los dos);
@@ -349,7 +349,7 @@ for (const dominio of DOMINIOS) {
       errores.push(`git rm de src/components/${dominio} falló (rc=${r.code})`);
       continue;
     }
-    // Las carpetas que quedan vacías (p. ej. `media/schemas/`) se borran: git no las versiona.
+    // Las carpetas que quedan vacías (p. ej. `media/schemas.ts`) se borran: git no las versiona.
     for (const rel of aBorrar) {
       const dir = join(BASE, 'src', 'components', dominio, dirname(rel));
       try {

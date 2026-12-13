@@ -36,6 +36,8 @@ export const ARCHIVOS = [
   ['tools/pin-update.mjs', 'vendor-distributions/shared/tools/pin-update.mjs'],
   // Guardián de la demo compartida (W-DEMO-01..04): la demo de la app, con el armazón del kit.
   ['tools/demo-compartida.ts', 'vendor-distributions/shared/tools/demo-compartida.ts'],
+  // Servidor de los e2e: UNA sola implementación, en el kit (con su sello `/.e2e-raiz`).
+  ['tools/servidor-e2e.ts', 'vendor-distributions/shared/tools/servidor-e2e.ts'],
   // Detector de vendor: el front NO puede vendorizar controllers de DER ni importarlos directamente.
   ['tools/detectar-vendor-controllers.ts', 'vendor-distributions/shared/tools/detectar-vendor-controllers.ts'],
   ['tools/detectar-vendor-controllers.schemas.ts', 'vendor-distributions/shared/tools/detectar-vendor-controllers.schemas.ts'],
@@ -73,6 +75,22 @@ for (const [rel, kit] of ARCHIVOS) {
   const destino = join(ROOT, 'src', 'vendor', 'iswc-base', rel);
   mkdirSync(dirname(destino), { recursive: true });
   writeFileSync(destino, `// @vendor is-webcomponents@${pin} dist/cdn/${kit}\n// No editar: se cambia en el kit y se descarga con \`deno task vendor:iswc\`.\n${texto}`);
+}
+// Módulo compartido `deno-utils` (lo importa `tools/test-cooldown.ts`: sin él, `deno task test` no arranca).
+// Vive en el repo publico Jeff-Aporta/deno-utils, pineado por SHA; el kit lo trae vendorizado y se copia de allí
+// al MISMO SHA del pin (una sola implementación: el repo publico).
+for (const rel of ['ficheros/atomico.mjs', 'reintentos/reintentar.mjs', 'vendor.json']) {
+  const destino = join(ROOT, 'vendor', 'deno-utils', rel);
+  const urls = [`https://raw.githubusercontent.com/${REPO}/${pin}/vendor/deno-utils/${rel}`, `https://cdn.jsdelivr.net/gh/${REPO}@${pin}/vendor/deno-utils/${rel}`];
+  let texto;
+  for (const url of urls) {
+    const r = await fetch(url);
+    if (r.ok) { texto = await r.text(); break; }
+    await r.body?.cancel();
+  }
+  if (texto === undefined) throw new Error(`vendor-iswc: vendor/deno-utils/${rel} no responde en ${urls.join(' ni en ')}`);
+  mkdirSync(dirname(destino), { recursive: true });
+  writeFileSync(destino, texto);
 }
 // Grafo de módulos del kit al pin (`dist/cdn/deps.json`, F4): `construirApp` lee de aquí el cierre del kit y emite
 // los `<link rel="modulepreload">` sin red (si falta, lo baja del pin). `deno task pin --nuevo=…` también lo refresca (pin-update, salvo `--sin-deps`).

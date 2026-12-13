@@ -427,7 +427,7 @@ var init_pin_update = __esm({
 
 // src/vendor-distributions/shared/tools/vendor.ts
 import { existsSync as existsSync2, mkdirSync, readdirSync as readdirSync2, readFileSync as readFileSync2, renameSync, statSync, writeFileSync as writeFileSync2 } from "node:fs";
-import { basename, dirname, extname, isAbsolute, join as join2, posix, relative as relative2, resolve } from "node:path";
+import { basename, dirname, extname, isAbsolute, join as join2, posix, relative as relative2, resolve, sep } from "node:path";
 import { execFileSync as execFileSync2 } from "node:child_process";
 import process2 from "node:process";
 import { pathToFileURL as pathToFileURL2 } from "node:url";
@@ -1036,6 +1036,66 @@ function generarReadmeSkills(raiz, log2 = () => {
   writeFileSync2(readme, texto);
   return readme;
 }
+var RE_URL_CDN = /^https:\/\/cdn\.jsdelivr\.net\/gh\/([^/]+)\/([^/@]+)@([0-9a-f]{40})\/(.+)$/;
+function importsCdn(texto) {
+  const out = [];
+  for (const m of sinComentarios(texto).matchAll(RE_SPECIFIER)) {
+    const mm = RE_URL_CDN.exec(m[1]);
+    if (!mm) continue;
+    out.push({ url: m[1], repo: `${mm[1]}/${mm[2]}`, nombre: mm[2], sha: mm[3], ruta: mm[4] });
+  }
+  return out;
+}
+function carpetaVendorDe(destino, raiz) {
+  const partes = resolve(destino).split(/[\\/]/);
+  const i = partes.lastIndexOf("vendor");
+  return i >= 0 ? partes.slice(0, i + 1).join(sep) : join2(resolve(raiz), "vendor");
+}
+function relativa(destino, local) {
+  let rel = relative2(dirname(destino), local).replaceAll("\\", "/");
+  if (!rel.startsWith(".")) rel = `./${rel}`;
+  return rel;
+}
+async function materializarImportsCdn(texto, destino, raiz, fetchFn, log2 = () => {
+}) {
+  const imports = importsCdn(texto);
+  const materializados = [];
+  const errores = [];
+  if (!imports.length) return { texto, materializados, errores };
+  const carpeta = carpetaVendorDe(destino, raiz);
+  const manifiesto = /* @__PURE__ */ new Map();
+  for (const im of imports) {
+    const local = join2(carpeta, im.nombre, im.ruta);
+    if (!existsSync2(local)) {
+      try {
+        const r = await fetchFn(im.url);
+        if (!r.ok) {
+          errores.push(`${im.url}: jsDelivr ${r.status}`);
+          continue;
+        }
+        mkdirSync(dirname(local), { recursive: true });
+        writeFileSync2(local, await r.text(), "utf8");
+        log2(`[vendor] materializado ${im.url} -> ${local}`);
+      } catch (e) {
+        errores.push(`${im.url}: ${e instanceof Error ? e.message : String(e)}`);
+        continue;
+      }
+    }
+    materializados.push({ url: im.url, local });
+    const m = manifiesto.get(im.nombre) ?? { repo: im.repo, sha: im.sha, ficheros: /* @__PURE__ */ new Set() };
+    m.ficheros.add(im.ruta);
+    manifiesto.set(im.nombre, m);
+  }
+  for (const [nombre, m] of manifiesto) {
+    const modulos = [...new Set([...m.ficheros].map((f) => f.split("/")[0]))].sort();
+    const datos = { repo: m.repo, sha: m.sha, modulos, ficheros: [...m.ficheros].sort() };
+    writeFileSync2(join2(carpeta, nombre, "vendor.json"), `${JSON.stringify(datos, null, 2)}
+`, "utf8");
+  }
+  let nuevo = texto;
+  for (const mat of materializados) nuevo = nuevo.split(mat.url).join(relativa(destino, mat.local));
+  return { texto: nuevo, materializados, errores };
+}
 async function vendorizar(entrada, opciones2 = {}) {
   const cfg = ZConfigVendor.parse(entrada);
   const raiz = resolve(opciones2.raiz ?? cfg.raiz ?? ".");
@@ -1197,6 +1257,9 @@ async function vendorizar(entrada, opciones2 = {}) {
     if (codigo) {
       texto = reescribirRelativos(texto, t.desde, t.destino, destinos);
       texto = reescribirSkill(texto, t.destino, raiz, altasRutas, cfg.repo, ref);
+      const mat = await materializarImportsCdn(texto, t.destino, raiz, fetchFn, log2);
+      texto = mat.texto;
+      if (mat.errores.length) aviso = `${aviso ? `${aviso} \xB7 ` : ""}no se materializ\xF3: ${mat.errores.join("; ")}`;
       if (/^[0-9a-f]{40}$/.test(ref)) texto = texto.replaceAll(`cdn.jsdelivr.net/gh/${cfg.repo}@${cfg.rama}/`, `cdn.jsdelivr.net/gh/${cfg.repo}@${ref}/`);
     }
     const docFuente = docDeCabecera(texto, t.destino) ?? t.previa?.doc ?? null;
@@ -1279,6 +1342,7 @@ export {
   archivosDeSkill,
   barrer,
   bloqueoDePerfil,
+  carpetaVendorDe,
   conCabecera,
   dependenciasDeNavegador,
   docDeCabecera,
@@ -1289,9 +1353,11 @@ export {
   fechaCopia,
   fechaLocal,
   generarReadmeSkills,
+  importsCdn,
   importsFaltantes,
   inventariar,
   leerCabecera,
+  materializarImportsCdn,
   moduloDe,
   perfilDeRuta,
   podarSchemas,

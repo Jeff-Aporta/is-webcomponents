@@ -1,3 +1,4 @@
+// @contexto INDICE.md · src/README.md
 // Tipos del runtime de Deno y del servidor de ficheros de `@std/http`, para el typecheck del kit.
 //
 // El `tsconfig.json` del kit mira SOLO el codigo que se publica al navegador (`src/**`, con `lib: DOM` y
