@@ -372,7 +372,7 @@ export const ComponentJsonSchema = z
   .passthrough();
 
 /* ──────────────────────────────────────────────────────────────────────────
- * Tipos inferidos (compat con schemas/preview.schemas.ts)
+ * Tipos inferidos (compat con schemas.ts)
  * ──────────────────────────────────────────────────────────────────────── */
 
 export type ComponentJson = z.infer<typeof ComponentJsonSchema>;
@@ -388,7 +388,7 @@ export type ControlJson = z.infer<typeof ControlSchema>;
 export type TextLike = z.infer<typeof TextLikeSchema>;
 
 /* ──────────────────────────────────────────────────────────────────────────
- * Tipos derivados (compat con PreviewDefinition de schemas/preview.schemas.ts)
+ * Tipos derivados (compat con PreviewDefinition de schemas.ts)
  * ──────────────────────────────────────────────────────────────────────── */
 
 /** El `kind` de bloque aceptado por la spec `iswc-preview/v1`. */
