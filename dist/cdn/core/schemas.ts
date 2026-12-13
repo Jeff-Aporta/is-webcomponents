@@ -879,6 +879,7 @@ const ComputePositionOptsSchema = z.object({
   shiftPadding: z.number().optional(),
   autoSize: z.union([z.literal(''), z.literal('horizontal'), z.literal('vertical'), z.literal('both')]).optional(),
   autoSizePadding: z.number().optional(),
+  fit: z.boolean().optional(),
   boundary: z.union([z.literal('viewport'), z.literal('scroll')]).optional(),
   strategy: z.union([z.literal('absolute'), z.literal('fixed')]).optional(),
   arrow: z.boolean().optional(),

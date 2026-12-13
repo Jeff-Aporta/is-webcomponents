@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T21:06:21.036Z",
+  "generatedAt": "2026-12-13T21:23:12.830Z",
   "count": 38,
   "modules": [
     {
@@ -412,10 +412,11 @@
       "id": "position",
       "path": "src/core/position.ts",
       "summary": "Módulo compartido `position.ts`.",
-      "bytes": 27081,
+      "bytes": 29070,
       "exports": [
         "PLACEMENTS",
         "PLACEMENTS_AUTO",
+        "MARGEN_VISTA_PX",
         "placementHaciaCentro",
         "computePosition",
         "isVirtualElement",
@@ -483,7 +484,7 @@
       "id": "schemas",
       "path": "src/core/schemas.ts",
       "summary": "Módulo compartido `schemas.ts`.",
-      "bytes": 48548,
+      "bytes": 48579,
       "exports": [
         "ZRutaControllers",
         "ZOpControllers",

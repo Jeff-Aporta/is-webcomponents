@@ -4,4 +4,4 @@
  * cdn-install: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/is-cdn-install/SKILL.md
  * source: https://github.com/Jeff-Aporta/is-webcomponents/blob/main/src/core/position.ts
  */
-import{a,b,c,d,e,f,g,h,i}from"../_chunks/chunk-LXLQVWDU.mjs";import"../_chunks/chunk-VNNEUB5D.mjs";import"../_chunks/chunk-7FKORVLD.mjs";export{a as PLACEMENTS,b as PLACEMENTS_AUTO,h as abrirCapaModal,i as cerrarCapaModal,d as computePosition,f as createPopupDismiss,g as esCapaSuperior,e as isVirtualElement,c as placementHaciaCentro};
+import{a,b,c,d,e,f,g,h,i,j}from"../_chunks/chunk-RZT4TSQK.mjs";import"../_chunks/chunk-VNNEUB5D.mjs";import"../_chunks/chunk-7FKORVLD.mjs";export{c as MARGEN_VISTA_PX,a as PLACEMENTS,b as PLACEMENTS_AUTO,i as abrirCapaModal,j as cerrarCapaModal,e as computePosition,g as createPopupDismiss,h as esCapaSuperior,f as isVirtualElement,d as placementHaciaCentro};

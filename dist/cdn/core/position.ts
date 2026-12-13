@@ -22,6 +22,16 @@ export const PLACEMENTS: Placement[] = [
 /** Valores admitidos por los componentes: `auto` abre hacia el centro de la pantalla. */
 export const PLACEMENTS_AUTO: (Placement | 'auto')[] = [...PLACEMENTS, 'auto'];
 
+/**
+ * FILOSOFÍA DEL MOTOR (13-dic-2026, pedido del autor): un panel flotante que se sale del viewport se
+ * DESPLAZA o VOLTEA para quedar COMPLETO dentro de la ventana; nunca se queda cortado.
+ *
+ * Por eso `flip` y `shift` están ENCENDIDOS por defecto (se apagan con `false` explícito) y por eso el
+ * panel deja un margen contra el borde de la ventana (no 0: un panel pegado al borde se lee como cortado).
+ * El margen lo calcula el componente en em (`margin-em`) y lo pasa en px.
+ */
+export const MARGEN_VISTA_PX = 8;
+
 const OPPOSITE: Record<'top' | 'bottom' | 'left' | 'right', 'top' | 'bottom' | 'left' | 'right'> = {
   top: 'bottom', bottom: 'top', left: 'right', right: 'left',
 };
@@ -124,26 +134,34 @@ function fixedContainingBlockRect(el: HTMLElement): Rect | null {
   return null;
 }
 
-/** Mide el popup sin flicker (no oculta si ya está visible). */
+/**
+ * Mide el popup sin flicker (no oculta si ya está visible).
+ *
+ * Mide el tamaño NATURAL: si el panel ya está recortado por un ciclo anterior (max-block-size aplicado),
+ * esa medida daría un tamaño recortado y el motor no sabría que tiene que encogerse. Por eso se quitan
+ * los recortes (y las variables que los pilotan) antes de medir y se vuelven a poner después.
+ */
 function measurePopupSize(popupEl: HTMLElement): Size {
+  // Se mide el tamaño NATURAL: si el panel ya está recortado por un ciclo anterior, esa medida daría
+  // un tamaño recortado y el motor no sabría que tiene que dejar de recortar. Por eso se quita el
+  // estilo inline (ahí vive el recorte) mientras se mide y se vuelve a poner después.
+  const estiloPrevio = popupEl.getAttribute('style');
+  popupEl.removeAttribute('style');
+
+  let size: Size;
   if (!popupEl.hasAttribute('hidden')) {
-    return { width: popupEl.offsetWidth, height: popupEl.offsetHeight };
+    size = { width: popupEl.offsetWidth, height: popupEl.offsetHeight };
+  } else {
+    popupEl.removeAttribute('hidden');
+    popupEl.style.visibility = 'hidden';
+    popupEl.style.position = 'fixed';
+    popupEl.style.top = '0';
+    popupEl.style.left = '0';
+    size = { width: popupEl.offsetWidth, height: popupEl.offsetHeight };
+    popupEl.setAttribute('hidden', '');
   }
-  const prevPos = popupEl.style.position;
-  const prevVis = popupEl.style.visibility;
-  const prevTop = popupEl.style.top;
-  const prevLeft = popupEl.style.left;
-  popupEl.removeAttribute('hidden');
-  popupEl.style.visibility = 'hidden';
-  popupEl.style.position = 'fixed';
-  popupEl.style.top = '0';
-  popupEl.style.left = '0';
-  const size: Size = { width: popupEl.offsetWidth, height: popupEl.offsetHeight };
-  popupEl.setAttribute('hidden', '');
-  popupEl.style.visibility = prevVis;
-  popupEl.style.position = prevPos;
-  popupEl.style.top = prevTop;
-  popupEl.style.left = prevLeft;
+
+  if (estiloPrevio !== null) popupEl.setAttribute('style', estiloPrevio);
   return size;
 }
 
@@ -255,14 +273,17 @@ export function computePosition(opts: ComputePositionOpts): ComputePositionResul
     placement: pedido = 'top',
     distance = 0,
     skidding = 0,
-    flip = false,
+    // FILOSOFÍA (13-dic-2026): el panel se voltea y se desplaza para quedar COMPLETO dentro de la ventana.
+    // Se apaga con `false` explícito, no por ausencia.
+    flip = true,
     flipFallbackPlacements = '',
     flipFallbackStrategy = 'best-fit',
     flipPadding = 0,
-    shift = false,
+    shift = true,
     shiftPadding = 0,
     autoSize = '',
     autoSizePadding = 0,
+    fit = true,
     boundary = 'viewport',
     strategy = 'absolute',
     arrow = false,
@@ -275,12 +296,24 @@ export function computePosition(opts: ComputePositionOpts): ComputePositionResul
   if (!anchor || !popupEl) return null;
 
   const preferred = pedido === 'auto' ? placementHaciaCentro(anchor) : pedido;
-  const size = measurePopupSize(popupEl);
+  let size = measurePopupSize(popupEl);
 
-  const pad = Math.max(flipPadding, shiftPadding, autoSizePadding);
+  // El margen del panel contra el borde de la ventana: el que pida el consumidor (px) o, si no, el
+  // margen por defecto. Nunca 0: un panel pegado al borde se lee como cortado.
+  const pad = Math.max(flipPadding, shiftPadding, autoSizePadding) || MARGEN_VISTA_PX;
   const bound = boundary === 'scroll'
     ? scrollParentBoundary(popupEl, pad)
     : viewportBoundary(pad);
+
+  // Encaje al límite: si el panel es más grande que el espacio disponible se recorta a la medida
+  // disponible y su contenido hace scroll interno (las variables las lee el scroller de dentro).
+  if (fit) {
+    const ancho = Math.min(size.width, bound.width);
+    const alto = Math.min(size.height, bound.height);
+    popupEl.style.setProperty('--iswc-floating-max-inline-size', ancho < size.width ? `${ancho}px` : '');
+    popupEl.style.setProperty('--iswc-floating-max-block-size', alto < size.height ? `${alto}px` : '');
+    size = { width: ancho, height: alto };
+  }
 
   // Si la flecha está activa, su mitad exterior ocupa `arrowSize` por encima
   // del borde del popup. Lo añadimos a la `distance` para que la separación
