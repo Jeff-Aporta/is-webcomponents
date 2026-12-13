@@ -36,6 +36,8 @@ export const ARCHIVOS = [
   ['tools/pin-update.mjs', 'vendor-distributions/shared/tools/pin-update.mjs'],
   // Guardián de la demo compartida (W-DEMO-01..04): la demo de la app, con el armazón del kit.
   ['tools/demo-compartida.ts', 'vendor-distributions/shared/tools/demo-compartida.ts'],
+  // Servidor de los e2e: UNA sola implementación, en el kit (con su sello `/.e2e-raiz`).
+  ['tools/servidor-e2e.ts', 'vendor-distributions/shared/tools/servidor-e2e.ts'],
   // Detector de vendor: el front NO puede vendorizar controllers de DER ni importarlos directamente.
   ['tools/detectar-vendor-controllers.ts', 'vendor-distributions/shared/tools/detectar-vendor-controllers.ts'],
   ['tools/detectar-vendor-controllers.schemas.ts', 'vendor-distributions/shared/tools/detectar-vendor-controllers.schemas.ts'],
