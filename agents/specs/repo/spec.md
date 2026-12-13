@@ -50,7 +50,6 @@ Las fuentes viven en `src/`. En la raíz del repo **no** se recrean `components/
 ├── specs/                        # contrato vigente (esta carpeta)
 ├── agents/tests/                        # guardianes (gobernanza/) y motor de pruebas (.audit/)
 ├── agents/scripts/                      # build, serve, sondas, codemods
-├── vendor/deno-utils/            # el MODULO COMPARTIDO (repo publico Jeff-Aporta/deno-utils), pin por SHA
 ├── assets/                       # iconify (solo los iconos que usa el kit) + dl.js
 ├── demos/                        # demos de negocio
 ├── dist/cdn/                     # artefactos generados (no editar a mano)
@@ -62,32 +61,31 @@ Las fuentes viven en `src/`. En la raíz del repo **no** se recrean `components/
 `docs/`, `.superpowers/`, `.impeccable/` y `dist/` se regeneran o son notas
 personales: no los toques a menos que sea explícito.
 
-## R2.1 El módulo compartido `deno-utils` (una sola implementación)
+## R2.1 El módulo compartido `deno-utils` (una sola implementación, por CDN)
 
 Lo transversal **no** se reimplementa aquí: vive una vez en el repo público
-[`Jeff-Aporta/deno-utils`](https://github.com/Jeff-Aporta/deno-utils) y el kit lo consume **vendorizado y
-pineado por SHA**:
+[`Jeff-Aporta/deno-utils`](https://github.com/Jeff-Aporta/deno-utils) y el kit lo consume **por CDN, pineado
+por SHA**. Este repo **no tiene carpeta `vendor/`**: no hay copias de nada.
 
 ```
-vendor/deno-utils/
-├── vendor.json          # el pin: repo + sha (40) + modulos + ficheros
-├── reintentos/reintentar.mjs    # la espera creciente con azar y Retry-After
-└── ficheros/atomico.mjs         # la escritura atomica (temporal + renombrar)
+src/vendor-distributions/shared/deno-utils.ts   # el pin: repo + sha (40) + modulos + ficheros
+src/types/deno-utils.d.ts                       # los tipos (el módulo es JS y `tsc` es estricto)
 ```
 
-- **El pin es por SHA**: el que se anota es el commit donde ese módulo cambió por última vez. Un SHA
-  inventado no se copia nunca (el script de vendorizar lo comprueba contra el repo público).
-- **La copia es byte a byte** lo que hay en ese commit. Los **tipos** (`.d.mts`) los declaramos nosotros al
-  lado (`tsc` es estricto y el módulo es JS): declaran su API, no su lógica.
+- **El pin es por SHA**: el que se anota es el commit donde ese módulo cambió por última vez
+  (`6d23b28c6b0793446ad641e262a9498e27037fce`). Un SHA inventado no se usa nunca.
+- **El consumo es por URL con pin** (`https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@<sha40>/…`): el
+  specifier va escrito a mano en el `import` (no se puede calcular), y el guardián
+  `agents/tests/gobernanza/deno-utils-pin.test.ts` comprueba que el literal y el pin no se desincronicen.
+- **Los tipos** los declaramos nosotros (`src/types/deno-utils.d.ts`): declaran su API, no su lógica.
 - **Una sola implementación**: en el kit nadie reescribe el reintento ni la escritura atómica (guardián
   `agents/tests/gobernanza/deno-utils-pin.test.ts`).
-- **El guardián de perfiles** (`agents/tests/gobernanza/vendor-perfiles.test.ts`, P2) admite el módulo compartido
-  como única excepción a «ningún relativo sale de `vendor-distributions/`»: es transversal (sin navegador)
-  y lo pinea el kit.
-- **Los consumidores** que vendorizan `shared/testing/test-cooldown.ts` o `client/testing/stagehand.ts` tienen
-  que dar de alta el módulo en su `vendor.json`
-  (`vendor/deno-utils/<modulo>/<fichero>` → `vendor/deno-utils/<modulo>/<fichero>`): el `vendor.ts` del kit
-  reescribe el relativo y lo baja del kit con el mismo pin.
+- **El guardián de perfiles** (`agents/tests/gobernanza/vendor-perfiles.test.ts`, P2) ya no admite excepciones:
+  ningún relativo sale de `vendor-distributions/` (el módulo se importa por URL).
+- **Los consumidores**: en Deno la URL se resuelve sola. Si la copia se corre en **Node** (no importa URLs
+  `https`), el `vendor.ts` del kit **materializa** el módulo en la carpeta `vendor/` del consumidor
+  (`vendor/<repo>/…` + `vendor/<repo>/vendor.json` con el pin) y el import pasa a ser relativo; lo mismo hace
+  `agents/scripts/vendor/vendor-iswc-tools.mjs` en las apps y LIBs.
 - **Cómo se sube el pin**: [[modulo-compartido-deno-utils|agents/runbooks/modulo-compartido-deno-utils.md]].
 
 ## R3 Comandos

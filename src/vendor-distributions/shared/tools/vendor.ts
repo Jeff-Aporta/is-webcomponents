@@ -76,7 +76,7 @@
  * Doc: https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/06-pines-y-vendor.md
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
-import { basename, dirname, extname, isAbsolute, join, posix, relative, resolve } from "node:path";
+import { basename, dirname, extname, isAbsolute, join, posix, relative, resolve, sep } from "node:path";
 import { execFileSync } from "node:child_process";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
@@ -558,6 +558,111 @@ export function generarReadmeSkills(raiz: string, log: (l: string) => void = () 
   return readme;
 }
 
+
+// ── Imports por CDN con pin: materialización local ─────────────────────────────
+
+/** Un import por CDN con pin: `https://cdn.jsdelivr.net/gh/<owner>/<repo>@<sha40>/<ruta>`. */
+export interface ImportCdn {
+  /** El specifier tal cual (la URL). */
+  url: string;
+  /** `owner/repo`. */
+  repo: string;
+  /** El nombre del repo (la carpeta donde se materializa). */
+  nombre: string;
+  /** El SHA pineado (40 hex). */
+  sha: string;
+  /** La ruta dentro del repo. */
+  ruta: string;
+}
+
+/** Una URL de jsDelivr con pin por SHA. */
+const RE_URL_CDN = /^https:\/\/cdn\.jsdelivr\.net\/gh\/([^/]+)\/([^/@]+)@([0-9a-f]{40})\/(.+)$/;
+
+/** Los imports por CDN con pin que trae un texto (los módulos compartidos se consumen así). */
+export function importsCdn(texto: string): ImportCdn[] {
+  const out: ImportCdn[] = [];
+  for (const m of sinComentarios(texto).matchAll(RE_SPECIFIER)) {
+    const mm = RE_URL_CDN.exec(m[1]!);
+    if (!mm) continue;
+    out.push({ url: m[1]!, repo: `${mm[1]}/${mm[2]}`, nombre: mm[2]!, sha: mm[3]!, ruta: mm[4]! });
+  }
+  return out;
+}
+
+/**
+ * La carpeta `vendor/` que rige un archivo destino (su ancestro llamado `vendor`), o `<raiz>/vendor` si no
+ * tiene ninguna: el materializado se deja JUNTO a las copias vendorizadas (una sola carpeta `vendor`).
+ */
+export function carpetaVendorDe(destino: string, raiz: string): string {
+  const partes = resolve(destino).split(/[\\/]/);
+  const i = partes.lastIndexOf("vendor");
+  return i >= 0 ? partes.slice(0, i + 1).join(sep) : join(resolve(raiz), "vendor");
+}
+
+/** Ruta relativa (con `/`) de `local` desde el archivo `destino`. */
+function relativa(destino: string, local: string): string {
+  let rel = relative(dirname(destino), local).replaceAll("\\", "/");
+  if (!rel.startsWith(".")) rel = `./${rel}`;
+  return rel;
+}
+
+/** Un fichero materializado en el consumidor (para el informe). */
+export interface Materializacion {
+  /** El specifier original (la URL con pin). */
+  url: string;
+  /** La ruta local donde quedó. */
+  local: string;
+}
+
+/**
+ * Materializa en el consumidor los imports por CDN con pin: Node NO importa URLs `https`, así que el
+ * fichero se baja (por su SHA, de jsDelivr) a la carpeta `vendor/` del consumidor y el import pasa a ser
+ * relativo. El manifiesto `vendor/<repo>/vendor.json` deja el pin escrito (repo + sha + ficheros).
+ *
+ * En Deno la URL se resuelve sola: por eso esto es solo para las copias que corren en Node.
+ */
+export async function materializarImportsCdn(
+  texto: string,
+  destino: string,
+  raiz: string,
+  fetchFn: FetchFn,
+  log: (s: string) => void = () => {},
+): Promise<{ texto: string; materializados: Materializacion[]; errores: string[] }> {
+  const imports = importsCdn(texto);
+  const materializados: Materializacion[] = [];
+  const errores: string[] = [];
+  if (!imports.length) return { texto, materializados, errores };
+  const carpeta = carpetaVendorDe(destino, raiz);
+  const manifiesto = new Map<string, { repo: string; sha: string; ficheros: Set<string> }>();
+  for (const im of imports) {
+    const local = join(carpeta, im.nombre, im.ruta);
+    if (!existsSync(local)) {
+      try {
+        const r = await fetchFn(im.url);
+        if (!r.ok) { errores.push(`${im.url}: jsDelivr ${r.status}`); continue; }
+        mkdirSync(dirname(local), { recursive: true });
+        writeFileSync(local, await r.text(), "utf8");
+        log(`[vendor] materializado ${im.url} -> ${local}`);
+      } catch (e) {
+        errores.push(`${im.url}: ${e instanceof Error ? e.message : String(e)}`);
+        continue;
+      }
+    }
+    materializados.push({ url: im.url, local });
+    const m = manifiesto.get(im.nombre) ?? { repo: im.repo, sha: im.sha, ficheros: new Set<string>() };
+    m.ficheros.add(im.ruta);
+    manifiesto.set(im.nombre, m);
+  }
+  for (const [nombre, m] of manifiesto) {
+    const modulos = [...new Set([...m.ficheros].map((f) => f.split("/")[0]!))].sort();
+    const datos = { repo: m.repo, sha: m.sha, modulos, ficheros: [...m.ficheros].sort() };
+    writeFileSync(join(carpeta, nombre, "vendor.json"), `${JSON.stringify(datos, null, 2)}\n`, "utf8");
+  }
+  let nuevo = texto;
+  for (const mat of materializados) nuevo = nuevo.split(mat.url).join(relativa(destino, mat.local));
+  return { texto: nuevo, materializados, errores };
+}
+
 // ── Vendorizar ─────────────────────────────────────────────────────────────────
 
 /**
@@ -723,6 +828,11 @@ export async function vendorizar(entrada: unknown, opciones: OpcionesVendorizar 
     if (codigo) {
       texto = reescribirRelativos(texto, t.desde, t.destino, destinos);
       texto = reescribirSkill(texto, t.destino, raiz, altasRutas, cfg.repo, ref);
+      // Los imports por CDN con pin (módulos compartidos) se materializan en la carpeta `vendor/` del
+      // consumidor: Node no importa URLs `https` y la copia tiene que correr allí.
+      const mat = await materializarImportsCdn(texto, t.destino, raiz, fetchFn, log);
+      texto = mat.texto;
+      if (mat.errores.length) aviso = `${aviso ? `${aviso} · ` : ""}no se materializó: ${mat.errores.join("; ")}`;
       // Toda URL jsDelivr del repo por rama (`@main/`, docblocks `Doc:`…) queda fijada al pin: nada mutable en el consumidor.
       if (/^[0-9a-f]{40}$/.test(ref)) texto = texto.replaceAll(`cdn.jsdelivr.net/gh/${cfg.repo}@${cfg.rama}/`, `cdn.jsdelivr.net/gh/${cfg.repo}@${ref}/`);
     }

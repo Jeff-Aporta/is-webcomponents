@@ -85,8 +85,9 @@ const stagehand = await Stagehand.create({ browser, model: { generate: control.g
   **sin tumbar el test**; el siguiente queda como actual. Sin ninguno, error con todas las causas
   (incluidas las de los caídos antes). `control.estado()` dice el actual y los caídos.
   La espera creciente (con azar y `Retry-After` si el error lo trae) la hace el **módulo compartido**
-  `deno-utils` (`reintentar`, vendorizado en el kit con su pin por SHA en `vendor/deno-utils/vendor.json`):
-  el consumidor que vendorice este archivo tiene que dar de alta ese módulo en su `vendor.json`.
+  `deno-utils` (`reintentar`, que el kit consume **por CDN con su pin por SHA**, en
+  `src/vendor-distributions/shared/deno-utils.ts`): en Deno lo resuelve la URL y en Node el `vendor.ts` lo
+  materializa en la carpeta `vendor/` del consumidor.
 
 ## 4. Destino de pruebas por protocolo (`resolverDestino`)
 
