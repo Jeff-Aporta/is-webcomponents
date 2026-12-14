@@ -26,7 +26,7 @@ const BASE = 'https://cdn.example.test/gh/kit@sha/assets/iconify/';
 
 test('gobernanza/cdn-icons', async () => {
   const root = dirname(dirname(dirname(dirname(fileURLToPath(import.meta.url)))));
-  const carpeta = join(root, 'assets', 'iconify');
+  const carpeta = join(root, 'src', 'assets', 'iconify');
   const ICON_RE = /<iswc-icon\b[^>]*\bicon\s*=\s*["']([a-z0-9-]+):([a-z0-9-]+)["']/gi;
 
   async function walk(dir: string): Promise<string[]> {

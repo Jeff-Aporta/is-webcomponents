@@ -367,3 +367,19 @@ Detalles de **inventario por tag** (tablas de componentes de cada categoría), l
 | La galería pide el shell `<iswc-doc-demo>` a la CDN de la LIB `iswc-ui-kit`: con el navegador en modo hermético (`soloLocal`) el shell no llega y la galería nunca pone `data-ready="1"` | La medición de la galería deja salir a la red (lo medido: ~550 ms en frío; el tope de 1 500 ms sigue siendo del código) | `navegador/carga` |
 | Una prueba que pide lo que el kit ya no publica (el cierre de `iswc-doc-demo` en `deps/<cat>.json`, el asset crítico `preview/doc-demo.min.mjs`, `SHELL_CRITICO` con tags de la LIB) está rota por refactor, no por el código | La prueba afirma el QUÉ que sigue siendo verdad (de quién es el shell, qué tags carga el núcleo) y no la ruta que el kit dejó de servir | `navegador/smoke`, `navegador/stagehand`, `navegador/carga`, `navegador/toc-render` |
 | El manifest del núcleo ya no tiene 200+ tags (23 suyos y los de los plugins): un umbral «> 200» deja el guardián en rojo sin que falte nada | El umbral acompaña al reparto (el manifest no está vacío) y el cruce de skills se regenera con `node agents/scripts/sondas/sync-skill-catalog.mjs` | `gobernanza/contrato-cuatro-archivos`, `skill-catalogo`, `skill-manifest-cruce` |
+
+## El panel flotante que se sale de la ventana (2026-12-13)
+
+| Lección | Regla | Guardián |
+|---|---|---|
+| El motor de posición tenía `flip` y `shift` apagados por defecto y el margen del panel contra el borde era 0: un dropdown pegado a una esquina se veía cortado (o pegadísimo al borde) | `flip` y `shift` van **encendidos por defecto** (se apagan con `false` explícito) y el margen contra el borde es `0.5em` (`MARGEN_VISTA_EM`) | `navegador/posicion-flotante` |
+| El motor medía el panel con `offsetHeight` **después** de haberle puesto `max-block-size` en un ciclo anterior: la medida salía recortada y el motor creía que el panel ya cabía (el recorte se quitaba y volvía, en bucle) | Medir el tamaño **natural**: antes de medir se quitan el recorte y las variables que lo pilotan, y se vuelven a poner después | `navegador/posicion-flotante` |
+| Un panel más alto que la ventana se salía por abajo (o se recortaba con `overflow: hidden` y el contenido se perdía) | El motor recorta al espacio disponible (`max-block-size`) y el contenido hace **scroll interno** (`.content` en el floating, `.body` en el popover) | `navegador/posicion-flotante` |
+| La prueba de navegador no podía fijar el tamaño de la ventana: el caso se comía la medida real (1280 px) y no probaba el móvil | `correrCasosEnVentanas()` (en `agents/tests/_shared/pagina.ts`) corre los mismos casos en varias ventanas y el nombre del caso lleva delante el tamaño | `navegador/posicion-flotante` |
+
+## La consolidación de `schemas/`: lo que se quedó vivo en el `dist/` (2026-12-13)
+
+| Lección | Regla | Guardián |
+|---|---|---|
+| La copia de `agents/skills/` a `dist/skills/` y `dist/scripts/skills/` usaba `cp` encima: lo que ya no existe en el origen **se queda** (la carpeta `schemas/` de la plantilla, `dev-token.example.json`, los `references/` de `document-component`). El `dist/` versionado publicaba rutas muertas y el repo conservaba carpetas `schemas/` que ya nadie producía | La copia de skills es **una copia**: se borra el destino antes de copiar (`rm` recursivo + `cp`) | `gobernanza/schemas-consolidado` (R1) |
+| Fundir las carpetas `schemas/` en un `schemas.ts` deja imports con la ruta vieja (`.../schemas/<x>.schemas.ts`): rompen en runtime y el typecheck no los ve si el fichero ya no existe | Los imports y los tipos JSDoc apuntan a `.../schemas.ts` | `gobernanza/schemas-consolidado` (R2) |

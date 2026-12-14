@@ -1,13 +1,15 @@
 {
-  "iswc": { "host": "https://jeff-aporta.github.io/is-webcomponents/", "typecheckBaseline": 67 },
+  "iswc": { "host": "https://jeff-aporta.github.io/is-webcomponents/", "typecheckBaseline": 39 },
   "nodeModulesDir": "auto",
   "compilerOptions": { "strict": true, "noImplicitOverride": true, "lib": ["dom", "dom.iterable", "esnext", "deno.ns"] },
   "unstable": ["sloppy-imports"],
   "imports": {
-  "@jeff-aporta/iswc-ui-kit/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/iswc-ui-kit@5b0ea1dfdde9b81fbf4ea58bd3c04c956581f0da/dist/cdn/",
-  "@jeff-aporta/iswc-data-kit/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/iswc-data-kit@ce4150cc2253af097877411d6cd7db9bdf8e0037/dist/cdn/",
+  "@jeff-aporta/iswc-ui-kit/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/iswc-ui-kit@da947927e1dc83639f57f11be9d68a39fc723b21/dist/cdn/",
+  "@jeff-aporta/iswc-data-kit/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/iswc-data-kit@47d0f8f4270cde31db847b187372ae3df556ee1b/dist/cdn/",
     "@jeff-aporta/iswc-base/": "./src/",
     "@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@66caa75281b8a268adc352b2d497fa8b52afc90b/",
+    "@jeff-aporta/deno-utils/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@6d23b28c6b0793446ad641e262a9498e27037fce/",
+    "@std/http/file-server": "jsr:@std/http@1/file-server",
     "iswc:css": "./src/core/iswc-css-vacio.ts",
     "iswc:css/host-base": "./src/core/iswc-css-vacio.ts",
     "iswc:css/scrollbars": "./src/core/iswc-css-vacio.ts",
@@ -20,7 +22,8 @@
     "sass": "npm:sass@^1.105.0",
     "@huggingface/transformers": "npm:@huggingface/transformers@^3.8.0",
     "runonweb": "npm:runonweb@0.1.0",
-    "axe-core": "npm:axe-core@^4.10.3"
+    "axe-core": "npm:axe-core@^4.10.3",
+    "@std/http/file-server": "jsr:@std/http@1/file-server"
   },
   "tasks": {
     "build:scss": "deno run -A --no-check agents/scripts/build-scss.mjs",
@@ -31,7 +34,7 @@
     "verificar:ecosistema": "deno run -A --no-check agents/scripts/verificar-ecosistema.mjs",
     "previews:catalog": "deno run -A --no-check agents/scripts/sondas/previews-catalog.ts",
     "readmes": "deno run -A --no-check agents/scripts/readmes-componentes.mjs",
-    "icons": "deno run -A --no-check assets/dl.js",
+    "icons": "deno run -A --no-check src/assets/dl.js",
     "build": "deno task icons ; deno task build:scss && deno run -A --no-check agents/scripts/build.mjs",
     "npm:pack": "deno run -A --no-check agents/scripts/npm-pack.mjs",
     "build:classic":"deno run -A --no-check agents/scripts/build-classic.mjs",

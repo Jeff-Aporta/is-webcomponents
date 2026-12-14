@@ -79,7 +79,7 @@ export function mdDeContexto(ruta) {
     if (m && existsSync(join(RAIZ, m[1], 'README.md'))) return m[1] + '/README.md';
     return 'demos/README.md';
   }
-  if (ruta.startsWith('assets/')) return 'assets/README.md';
+  if (ruta.startsWith('src/assets/')) return 'src/assets/README.md';
   if (ruta.startsWith('agents/runbooks/')) return 'agents/runbooks/README.md';
   if (ruta.startsWith('.audit/')) return '.audit/README.md';
   // La raiz: el README del repo.

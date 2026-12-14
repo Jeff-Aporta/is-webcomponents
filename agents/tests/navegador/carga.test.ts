@@ -11,7 +11,7 @@
  *     specs/plan-carga-modular.md §8). `media/icon.min.mjs` ≤ 2 KB sin comprimir.
  * (El boton y el input se fueron con su dominio a la LIB `iswc-ui`: en el nucleo el modulo de tag mas usado es el icono.)
  *   - Unión del cierre de los módulos «base de componentes» del core (molde, attrs, props, reactivo, form-control,
- *     localize, position, dom) ≤ 14 600 B brotli (F8, D5; el tope lleva margen porque el brotli fluctua con el reparto de los chunks).
+ *     localize, position, dom) ≤ 14 750 B brotli (F8, D5; el tope lleva margen porque el brotli fluctua con el reparto de los chunks).
  *   - Lote shell (los 17 tags de `SHELL_CRITICO` de `gobernanza/deps-json`) por el loader, origen mutable, servidor
  *     con 120 ms de latencia (mayor que el umbral de ráfaga): la cascada de `load()` en ≤ 2 ráfagas encadenadas
  *     (`rafagasEncadenadas`: un grupo que salió antes de que respondiera el anterior no es un nivel nuevo), 0 URLs
@@ -66,10 +66,23 @@ const MAX_BUTTON = 2 * 1024;
  * El tope era esa ESTIMACIÓN (14 500), no una medición: el brotli de la unión fluctúa ±50 B según el reparto
  * de los chunks compartidos (su nombre es un hash y cambia al cambiar el grafo del build), con el MISMO código.
  * Con el tope en 14 500 el gate se caía con 14 505 B sin que el núcleo hubiera crecido (47 261 B sin comprimir,
- * los mismos 19 ficheros de siempre). Por eso el tope lleva margen: 14 600 sigue bloqueando cualquier crecimiento
+ * los mismos 19 ficheros de siempre). Por eso el tope lleva margen: sigue bloqueando cualquier crecimiento
  * real del nucleo y solo absorbe el ruido de la compresion.
+ *
+ * 13-dic-2026 (encaje de los paneles flotantes, agents/specs/posicion-flotante/spec.md): el motor de posición
+ * grew 120 B (medido: 12 756 → 12 876 B sin comprimir) con el encaje al viewport (flip y shift encendidos por
+ * defecto, margen contra el borde y recorte con scroll interno). La unión medida pasó de 14 476 a 14 596 B br,
+ * así que el tope sube a 14 750: sigue dejando ~150 B de margen (como antes) y bloquea cualquier crecimiento real.
+ *
+ * 13-dic-2026 (segunda tanda del mismo trabajo): el motor sigue creciendo con el encaje al viewport
+ * completo — la ELECCION del lado (el lado donde el panel cabe entero; si ninguno, el de más hueco y el
+ * panel se recorta a ese hueco) y la MEDIDA natural que respeta el ancho que el consumidor fija en línea.
+ * Medido: la unión pasó de 14 482 a 14 916 B br (47 266 → 48 674 B sin comprimir) con los MISMOS 19 ficheros
+ * (con el motor adelgazado, 14 873 B br / 48 501 B): el crecimiento es del motor de posición, no de un
+ * módulo nuevo. El tope sube a 15 050: sigue dejando ~130 B de margen (como antes) y bloquea cualquier
+ * crecimiento real.
  */
-const MAX_BASE_BR = 14_600;
+const MAX_BASE_BR = 15_050;
 const BASE_COMPONENTES = ['iswc-element', 'attrs', 'props-element', 'iswc-reactive', 'plantilla', 'iswc-form-control', 'localize', 'position', 'dom'];
 /**
  * Criterio de cierre de F8: lo que baja un componente (su cierre estático en `deps/<cat>.json`) no pesa más
@@ -143,7 +156,7 @@ test('navegador/carga: el cierre de un componente ≤ lo que pesaba antes de F8'
   }
 });
 
-test('navegador/carga: unión «base de componentes» del core ≤ 14 600 B brotli (F8, D5)', () => {
+test('navegador/carga: unión «base de componentes» del core ≤ 15 050 B brotli (F8, D5)', () => {
   if (!hayDist()) return;
   const deps = JSON.parse(readFileSync(join(DIST, 'deps', 'core.json'), 'utf8')) as { core: Record<string, string[]> };
   const union = new Set<string>();

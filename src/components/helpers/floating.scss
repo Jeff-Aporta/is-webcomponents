@@ -22,6 +22,17 @@
     &[hidden] { @include oculto; }
   }
 
+  /* Contenido del panel: es lo que hace scroll cuando el panel es mas alto que la ventana
+     (el motor recorta el panel a la altura disponible y publica el limite en la variable). */
+  .content {
+    box-sizing: border-box;
+    max-block-size: var(--iswc-floating-max-block-size, none);
+    max-inline-size: var(--iswc-floating-max-inline-size, none);
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+  }
+
   /* ── Flecha ──
      Cuadrado rotado 45° (rombo). La mitad interior queda detrás del body
      (z-index: -1); la punta exterior asoma gracias al offset negativo que

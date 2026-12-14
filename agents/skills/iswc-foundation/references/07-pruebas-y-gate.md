@@ -26,8 +26,8 @@ Los jueces opcionales (semántica local, JEV, LLM): [[12-jueces|12-jueces.md]].
   `--sin-cooldown` solo para diagnóstico (nunca en el sync). Memoria en `.tmp/`. Varias instancias sobre el mismo
   JSON (el gate del sync y el runner como paso hijo) no se pisan: `record()` relee el archivo y fusiona solo su entrada.
   La escritura de ese JSON es **atómica** (temporal + renombrar) con el **módulo compartido** `deno-utils`
-  (`escribirAtomico`, vendorizado en el kit con su pin por SHA en `vendor/deno-utils/vendor.json`): el consumidor
-  que vendorice `test-cooldown.ts` tiene que dar de alta ese módulo en su `vendor.json`.
+  (`escribirAtomico`, que el kit consume **por CDN con su pin por SHA**, en `src/vendor-distributions/shared/deno-utils.ts`):
+  en Deno lo resuelve la URL y en Node el `vendor.ts` lo materializa en la carpeta `vendor/` del consumidor.
 - **`factorCooldown`** (opcional en la `Prueba`, default 1, número > 0): multiplica la ventana del verde de ESA prueba.
   Con 3, 1 min verde = 72 h en vez de 24 h; la entrada del JSON anota `factorCooldown`. Uso estándar: las pruebas que
   gastan tokens de OpenAI (directo o a través del host) llevan `factorCooldown: FACTOR_OPENAI` (= 3, constante en
@@ -76,9 +76,14 @@ herramienta, la prueba se salta con su motivo.
 
 ## E2E con Stagehand (`scripts/gate/e2e/`)
 
-- `run.ts`: asegura servidor (`servidor.ts`: `E2E_BASE_URL` externa, o puerto 8851+ — reusa uno vivo
-  y lo deja vivo; si lo levanta, lo apaga), fija `E2E_BASE_URL` y corre `agents/tests/e2e/*.test.ts`, cada
+- `run.ts`: asegura servidor (`servidor-e2e.ts`, vendorizado del kit en `src/vendor/iswc-base/tools/`:
+  `E2E_BASE_URL` externa, o puerto 8851+ — reusa solo el servidor de ESTE checkout, por su sello
+  `/.e2e-raiz`; si lo levanta, lo apaga), fija `E2E_BASE_URL` y corre `agents/tests/e2e/*.test.ts`, cada
   archivo en su proceso. `E2E_FILES=a,b` filtra; `E2E_HEADLESS=false` muestra el navegador.
+  El servidor de los e2e tiene UNA sola implementación, en el kit
+  (`src/vendor-distributions/shared/tools/servidor-e2e.ts`, publicada en
+  `dist/cdn/vendor-distributions/shared/tools/servidor-e2e.ts`): la app no lleva su copia, la vendoriza
+  al SHA de su pin (`deno task vendor:ISWC`).
 - `harness.ts`: `abrir(ruta)` (lanza Chromium con `localBrowser`, adjunta `Stagehand.create({ browser })`
   sin LLM, espera `data-app-ready`, recoge errores de consola), `enSombra(page, [selectores…], 'text'|'existe'|'click')`
   (atraviesa shadow roots, que el locator de Stagehand no atraviesa), `esperar(page, cond)`.

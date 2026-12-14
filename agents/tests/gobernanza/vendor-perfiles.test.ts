@@ -5,9 +5,8 @@
  *   P1 ningún módulo de `shared/` ni de `server/` importa dependencias de navegador (playwright, stagehand,
  *      puppeteer, chromium…) ni usa globales de navegador (`document`, `window`, `navigator`…).
  *   P2 `shared/` solo importa de `shared/`; `server/` de `shared/` y `server/`; `client/` de `shared/` y
- *      `client/` (nunca server ↔ client), y ningún relativo sale de `vendor-distributions/` CON UNA EXCEPCIÓN:
- *      el MÓDULO COMPARTIDO `deno-utils` (pineado por SHA en `vendor/deno-utils/`), que es transversal (sin
- *      navegador) y vive una sola vez en todo el ecosistema; el consumidor lo da de alta en su `vendor.json`.
+ *      `client/` (nunca server ↔ client), y ningún relativo sale de `vendor-distributions/`: el MÓDULO
+ *      COMPARTIDO `deno-utils` se consume POR CDN con pin por SHA (nada de copias ni de relativos que salen).
  *   P3 cada archivo vive en exactamente un perfil (nada suelto en la raíz salvo el README índice, ni carpetas
  *      planas anteriores) y ningún nombre se repite entre perfiles (los consumidores aplanan en `ISU/`).
  *   P4 el vendor resuelto de un consumidor `server` (todo `shared/` + `server/` y sus imports transitivos) no
@@ -49,21 +48,14 @@ const perfil = (f: string): string => f.split('/')[0]!;
 const texto = (f: string): string => readFileSync(join(SRC, f), 'utf8');
 const sinComentarios = (t: string): string => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
-/** El MÓDULO COMPARTIDO `deno-utils`: la única excepción a «ningún relativo sale de vendor-distributions/». */
-const COMPARTIDO = 'vendor/deno-utils/';
-
 /** Relativos que importa `f`, resueltos a rutas dentro de `vendor-distributions/` (`.js` ↔ `.ts`). */
-function relativos(f: string): { spec: string; destino: string | null; compartido: boolean }[] {
-  const out: { spec: string; destino: string | null; compartido: boolean }[] = [];
+function relativos(f: string): { spec: string; destino: string | null }[] {
+  const out: { spec: string; destino: string | null }[] = [];
   for (const m of sinComentarios(texto(f)).matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*)["'](\.\.?\/[^"']+)["']/g)) {
     const r = posix.normalize(posix.join(posix.dirname(f), m[1]!));
     const alternas = [r, r.replace(/\.js$/, '.ts'), r.replace(/\.ts$/, '.js'), r.replace(/\.mjs$/, '.mts')];
     const destino = r.startsWith('..') ? null : alternas.find((a) => existsSync(join(SRC, a))) ?? null;
-    // Fuera de `vendor-distributions/`: en el marco del REPO (el spec es relativo al archivo, no a `SRC`),
-    // solo vale el módulo compartido `deno-utils` (y tiene que existir).
-    const real = posix.normalize(posix.join(posix.dirname(`${SRC}/${f}`), m[1]!));
-    const fuera = [real, real.replace(/\.mjs$/, '.mts')].find((a) => a.startsWith(COMPARTIDO) && existsSync(join(RAIZ, a)));
-    out.push({ spec: m[1]!, destino, compartido: !destino && !!fuera });
+    out.push({ spec: m[1]!, destino });
   }
   return out;
 }
@@ -88,17 +80,6 @@ denoTest('vendor-perfiles: P1 shared/ y server/ sin dependencias ni globales de 
     const g = sinComentarios(texto(f)).replace(/`(?:\\[\s\S]|[^`\\])*`/g, '``').match(GLOBALES);
     if (g) malos.push(`${f}: usa ${g[0]} (global de navegador)`);
   }
-  // El módulo compartido `deno-utils` (transversal, pineado por SHA) tampoco puede depender del navegador.
-  const manifiesto = join(RAIZ, 'vendor', 'deno-utils', 'vendor.json');
-  if (existsSync(manifiesto)) {
-    const pin = JSON.parse(readFileSync(manifiesto, 'utf8')) as { ficheros?: string[] };
-    for (const f of pin.ficheros ?? []) {
-      const ruta = join(RAIZ, 'vendor', 'deno-utils', f);
-      if (!existsSync(ruta)) continue;
-      const deps = dependenciasDeNavegador(readFileSync(ruta, 'utf8'));
-      if (deps.length) malos.push(`vendor/deno-utils/${f}: importa ${deps.join(', ')}`);
-    }
-  }
   assertEquals(malos, [], `mueve a client/ o quita la dependencia:\n${malos.join('\n')}`);
 });
 
@@ -107,9 +88,7 @@ denoTest('vendor-perfiles: P2 shared solo importa shared; server y client nunca 
   const malos: string[] = [];
   for (const f of codigo.filter((x) => !esCompat(x))) {
     const p = perfil(f);
-    for (const { spec, destino, compartido } of relativos(f)) {
-      // El módulo compartido `deno-utils` (pineado por SHA) es transversal: no es de ningún perfil.
-      if (compartido) continue;
+    for (const { spec, destino } of relativos(f)) {
       if (!destino) { malos.push(`${f}: «${spec}» sale de vendor-distributions o no existe`); continue; }
       if (!(admite[p] ?? []).includes(perfil(destino))) malos.push(`${f} (${p}) importa ${destino} (${perfil(destino)})`);
     }

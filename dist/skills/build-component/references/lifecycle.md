@@ -51,7 +51,7 @@ dejan de seguir a los atributos sin dar error (pasó con
 import { define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
 import { IswcReactive, prop } from '@jeff-aporta/iswc-base/core/iswc-reactive.js';
 import { html } from '@jeff-aporta/iswc-base/core/plantilla.js';
-import type { FooEventos } from './schemas/foo.schemas.js';
+import type { FooEventos } from './schemas.ts';
 import css from 'iswc:css';
 
 class IswcFoo extends IswcReactive {

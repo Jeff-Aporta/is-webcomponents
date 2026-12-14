@@ -16,8 +16,11 @@ const RAIZ = join(import.meta.dirname ?? '.', '..', '..', '..');
 /** Resultado de un caso: `true` si pasó, o el motivo del fallo. */
 type ResultadoCaso = true | string;
 
-/** Empaqueta `entrada` (relativa a la raíz del kit) y corre sus casos en Edge headless. */
-export async function correrCasos(entrada: string, html = '<!doctype html><html lang="es"><body></body></html>'): Promise<Record<string, ResultadoCaso>> {
+/** Tamaño de ventana de un caso. */
+type Viewport = { width: number; height: number };
+
+/** Empaqueta `entrada` (relativa a la raíz del kit) con esbuild. */
+async function empaquetar(entrada: string): Promise<string> {
   const salida = await esbuild.build({
     entryPoints: [join(RAIZ, entrada)],
     bundle: true,
@@ -30,10 +33,14 @@ export async function correrCasos(entrada: string, html = '<!doctype html><html 
     plugins: [aliasKit(), cssVirtual()],
     logLevel: 'silent',
   });
-  const codigo = salida.outputFiles[0]!.text;
+  return salida.outputFiles[0]!.text;
+}
+
+/** Corre los casos de una página ya empaquetada en una ventana de un tamaño dado. */
+async function correrEnPagina(codigo: string, viewport: Viewport, html: string): Promise<Record<string, ResultadoCaso>> {
   const navegador = await lanzarChromium();
   try {
-    const pagina = await navegador.newPage();
+    const pagina = await navegador.newPage({ viewport });
     const errores: string[] = [];
     pagina.on('pageerror', (e) => errores.push(String(e.message)));
     await pagina.setContent(html);
@@ -56,4 +63,31 @@ export async function correrCasos(entrada: string, html = '<!doctype html><html 
   } finally {
     await cerrarChromium(navegador);
   }
+}
+
+/** Empaqueta `entrada` (relativa a la raíz del kit) y corre sus casos en Edge headless. */
+export async function correrCasos(entrada: string, html = '<!doctype html><html lang="es"><body></body></html>'): Promise<Record<string, ResultadoCaso>> {
+  const codigo = await empaquetar(entrada);
+  return await correrEnPagina(codigo, { width: 1280, height: 800 }, html);
+}
+
+/**
+ * Corre los mismos casos en VARIAS ventanas (390 px, 1280 px…): el nombre del caso lleva delante el
+ * tamaño de la ventana (`390x844 · el caso`). El módulo se empaqueta una sola vez.
+ */
+export async function correrCasosEnVentanas(
+  entrada: string,
+  viewports: Viewport[],
+  html = '<!doctype html><html lang="es"><body></body></html>',
+): Promise<Record<string, ResultadoCaso>> {
+  const codigo = await empaquetar(entrada);
+  const salida: Record<string, ResultadoCaso> = {};
+  for (const viewport of viewports) {
+    const res = await correrEnPagina(codigo, viewport, html);
+    const prefijo = `${viewport.width}x${viewport.height}`;
+    for (const [nombre, valor] of Object.entries(res)) {
+      salida[`${prefijo} · ${nombre}`] = valor;
+    }
+  }
+  return salida;
 }

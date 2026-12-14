@@ -4,4 +4,4 @@
  * cdn-install: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/is-cdn-install/SKILL.md
  * source: https://github.com/Jeff-Aporta/is-webcomponents/blob/main/src/core/iswc-form-control.ts
  */
-import{a}from"../_chunks/chunk-K6Y42375.mjs";import"../_chunks/chunk-CHUIQVZY.mjs";import"../_chunks/chunk-ABB7QZ5I.mjs";import"../_chunks/chunk-J735KFF3.mjs";import"../_chunks/chunk-ZDW54QUG.mjs";import"../_chunks/chunk-IRBKFLCL.mjs";import"../_chunks/chunk-7FKORVLD.mjs";export{a as IswcFormControl};
+import{a}from"../_chunks/chunk-37UBFXBL.mjs";import"../_chunks/chunk-ZS6LNBRP.mjs";import"../_chunks/chunk-ABB7QZ5I.mjs";import"../_chunks/chunk-NBGU7L3B.mjs";import"../_chunks/chunk-ZDW54QUG.mjs";import"../_chunks/chunk-IRBKFLCL.mjs";import"../_chunks/chunk-7FKORVLD.mjs";export{a as IswcFormControl};

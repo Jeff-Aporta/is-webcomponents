@@ -27,10 +27,11 @@ test('gobernanza/src-layout', async () => {
     'agents/tests/e2e',
     // 'agents/skills/' es la fuente canónica (consolidada desde src/skills/).
     'agents/skills',
-    // `src/assets/` se consolidó en `dist/assets/` (fuera de dist/cdn/); los íconos que usa el kit
-    // viven en `assets/iconify/` (deno task icons). Ninguna colección completa viaja (4-nov-2026).
+    // `dist/assets/` es el material estático (favicon, playlist, PDF); los íconos que usa el kit
+    // viven en `src/assets/iconify/` (deno task icons; regla R1 del autor, 11-dic-2026).
+    // Ninguna colección completa viaja (4-nov-2026).
     'dist/assets',
-    'assets/iconify',
+    'src/assets/iconify',
     // Consolidación 2026-09-07: LLM.md (root + per-componente) eliminado;
     // el contenido vive en agents/specs/lessons.md + agents/specs/constraints.md +
     // agents/specs/componentes.md.
@@ -49,17 +50,18 @@ test('gobernanza/src-layout', async () => {
     if (!existsSync(join(root, rel))) failures.push(`falta ${rel}`);
   }
   
-  const forbiddenAtRoot = ['components', 'styles', 'previews'];
+  const forbiddenAtRoot = ['components', 'styles', 'previews', 'assets'];
   for (const name of forbiddenAtRoot) {
     if (existsSync(join(root, name))) {
       failures.push(`NO debe existir ${name}/ en la raíz — vive en src/${name}/`);
     }
   }
   
-  // Íconos: solo `assets/iconify/` (los usados). Ni `assets/icons/` ni `dist/assets/icons/` (colecciones completas).
-  for (const viejo of ['assets/icons', 'dist/assets/icons']) {
+  // Íconos: solo `src/assets/iconify/` (los usados). Ni `src/assets/icons/` ni `dist/assets/icons/`
+  // (colecciones completas).
+  for (const viejo of ['src/assets/icons', 'dist/assets/icons']) {
     if (existsSync(join(root, viejo))) {
-      failures.push(`NO debe existir ${viejo}/ — los íconos usados van en assets/iconify/ y el resto lo sirve la API`);
+      failures.push(`NO debe existir ${viejo}/ — los íconos usados van en src/assets/iconify/ y el resto lo sirve la API`);
     }
   }
   

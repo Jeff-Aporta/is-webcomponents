@@ -16,9 +16,9 @@
 //
 // Transversal (Node y Deno): depende de `node:fs`/`node:path`/`node:process`
 // y del MÓDULO COMPARTIDO `deno-utils` (la escritura atómica vive allí, una sola
-// implementación: `vendor/deno-utils/ficheros/atomico.mjs`, pin por SHA en
-// `vendor/deno-utils/vendor.json`). Cada proyecto lo adapta con las opciones (ruta del JSON,
-// factor, desactivarlo, reloj).
+// implementación), que se consume POR CDN con pin por SHA (el pin vive en
+// `src/vendor-distributions/shared/deno-utils.json`): nada de copias en este repo.
+// Cada proyecto lo adapta con las opciones (ruta del JSON, factor, desactivarlo, reloj).
 //
 // VARIAS INSTANCIAS SOBRE EL MISMO JSON (2026-10-13): `record()` y `entries()` releen el archivo justo
 // antes de usarlo y `record()` fusiona SOLO la entrada que graba (leer fresco -> una entrada -> tmp +
@@ -33,7 +33,7 @@
 //   const r = await cd.run("tests/x.test.ts::mi test", () => miTest());
 //   if (r.skipped) console.log(`skip ${formatMs(r.remainingMs)}`);
 //
-// Perfil: shared. Vendor: `dist/cdn/vendor-distributions/shared/testing/test-cooldown.ts` → carpeta `ISU/` del consumidor (`tools/vendor.ts`, pin por fecha ISO). Imports relativos que deben viajar con él: `../schemas.ts` (sección `test-cooldown`) y `../../../../vendor/deno-utils/ficheros/atomico.mjs` (el módulo compartido `deno-utils`: el consumidor lo da de alta en su `vendor.json` con `vendor/deno-utils/ficheros/atomico.mjs` → `vendor/deno-utils/ficheros/atomico.mjs`, y lo saca del kit con el pin del `vendor/deno-utils/vendor.json` del kit).
+// Perfil: shared. Vendor: `dist/cdn/vendor-distributions/shared/testing/test-cooldown.ts` → carpeta `ISU/` del consumidor (`tools/vendor.ts`, pin por fecha ISO). Imports relativos que deben viajar con él: `../schemas.ts` (sección `test-cooldown`). El módulo compartido `deno-utils` se importa POR CDN con pin por SHA (no es relativo: el consumidor lo materializa en su carpeta `vendor/` si lo corre en Node; en Deno lo resuelve la URL).
 //
 // COOLDOWN DE LLAVES (jueces LLM y JEV, estándar entre apps): una llave que falla por saldo, key
 // rechazada o cuota queda 24 h fuera (`cooldownHasta` ISO en su entrada del archivo de llaves); el
@@ -46,7 +46,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import process from "node:process";
 
-import { escribirAtomico } from "../../../../vendor/deno-utils/ficheros/atomico.mjs";
+import { escribirAtomico } from "https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@6d23b28c6b0793446ad641e262a9498e27037fce/ficheros/atomico.mjs";
 import { abrirLogsSqlite, hayDriverSqlite, migrarCooldownsJsonSqlite } from "./salud-sqlite.ts";
 import { ZEntradaLlave } from "../schemas.ts";
 import type { EstadoLlave, OpcionesCola, TEntradaLlave, TestCooldown, TestCooldownCheck, TestCooldownEntry, TestCooldownOptions, TestCooldownRun } from "../schemas.ts";
@@ -91,7 +91,7 @@ export function createTestCooldown(opts: TestCooldownOptions): TestCooldown {
 
     // Escritura atómica de UNA entrada: se relee el archivo justo antes (otra instancia o proceso pudo
     // grabar en medio), se aplica solo `id` y se escribe por tmp + rename (el módulo compartido
-    // `deno-utils`, pin en `vendor/deno-utils/vendor.json`). Nunca la caché completa.
+    // `deno-utils`, pin en `src/vendor-distributions/shared/deno-utils.json`). Nunca la caché completa.
     const grabar = (id: string, entrada: TestCooldownEntry): void => {
         const fresco = leer();
         fresco[id] = entrada;

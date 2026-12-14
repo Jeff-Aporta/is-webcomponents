@@ -19,7 +19,7 @@ aliases: [estructura]
 │   │   ├── kit-tags.ts           ← REGISTRO ÚNICO de tags (KIT_TAGS, APP_TAGS, VIEW_TAGS) + rutas
 │   │   ├── boot.ts               ← script plano: tema/paleta antes del primer pintado
 │   │   ├── base/                 ← componente.ts (CSS, html, define, fábrica), zod.ts, props-registro.ts
-│   │   ├── consts/schemas/       ← *.schemas.ts: Zod y TODOS los tipos (z.infer)
+│   │   ├── consts/schemas.ts      ← Zod y TODOS los tipos (z.infer)
 │   │   ├── core/                 ← estado, red, sesión, URL (?s=): sin DOM, compartido
 │   │   ├── dominio/              ← reglas de negocio compartidas: sin DOM
 │   │   └── components/<p>/       ← componentes transversales (los usan varias vistas) + all.ts
@@ -53,7 +53,7 @@ Todas las apps comparten este árbol. Avatar y Jeff-Aporta son la referencia. Ca
 | Lógica con DOM (pintar, emitir) | componente `.ts` | `core/`, `dominio/`, `utils/` |
 | Lógica sin DOM de una vista | `view/<v>/utils/` | el componente |
 | Lógica sin DOM compartida | `src/js/core/` o `src/js/dominio/` | una vista |
-| Tipos y schemas | `src/js/consts/schemas/*.schemas.ts` | junto a la lógica (`type` sueltos) |
+| Tipos y schemas | `src/js/consts/schemas.ts` | junto a la lógica (`type` sueltos) |
 | Componente de una vista | `view/<v>/components/` | otra vista |
 | Componente de varias vistas | `src/js/components/<p>/` | una vista |
 | Estilos de componente | `.scss` hermano | el `.ts` (`<style>`, constantes CSS) |

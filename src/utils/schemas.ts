@@ -5,7 +5,10 @@
  * Un solo fichero por carpeta: aquí viven los tipos y los schemas de los módulos de al lado.
  */
 
+// La ficha tiene UNA implementación: el schema real vive en `section-schema.ts` (este mismo módulo).
+// Antes aquí había un `z.unknown()` de relleno y el tipo `Ficha` salía `unknown`: `inspectFicha` no tipaba.
 import { z } from 'zod';
+import { FichaSchema } from './section-schema.ts';
 
 /**
  * section-schema.ts — Zod schemas para los tipos extraídos de este módulo.
@@ -29,7 +32,7 @@ const FichaInspectionSchema = z.object({
 });
 export type FichaInspection = z.infer<typeof FichaInspectionSchema>;
 
-const FichaSchema = z.unknown() /* TODO: cannot convert */;
+/** La ficha validada: el schema real vive en `section-schema.ts` (este mismo módulo). */
 export type Ficha = z.infer<typeof FichaSchema>;
 
 /**

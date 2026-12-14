@@ -17,12 +17,19 @@
     background: transparent;
     color: inherit;
     outline: none;
+    /* Si el panel es mas alto que la ventana, el motor lo recorta y el cuerpo hace scroll interno. */
+    display: flex;
+    flex-direction: column;
+    max-block-size: var(--iswc-floating-max-block-size, none);
 
     &[hidden] { @include oculto; }
   }
 
   .body {
     max-inline-size: var(--iswc-popover-max-width);
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 0.85em 1em;
     border-radius: var(--iswc-radius);
     background: var(--iswc-bg-elev);
