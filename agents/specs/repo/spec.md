@@ -229,6 +229,41 @@ build(cdn): regenerar bundles despues de folderize
 
 **No mezcles cambios no relacionados en un commit.**
 
+### R4.6 Formato del codigo (reglas del autor, 11-dic-2026)
+
+Tres reglas obligatorias para TODO el codigo del repo (`.ts`, `.js`, `.mjs`):
+
+1. **Una sentencia por linea** (la mas importante): nunca dos sentencias en la
+   misma linea.
+2. **Un type por linea**: cada declaracion de tipo en su propia linea (el tipo no
+   se reparte en varias lineas).
+3. **`type` en vez de `interface`**: el tipo se declara siempre con `type`.
+
+Fuente: `ESTANDARES-FORMATO.md` (repo `dsh-agentes`).
+
+Quien las vigila (en este repo):
+
+| Qué | Dónde |
+|---|---|
+| El detector | `agents/scripts/check-formato.mjs` (Node puro, sin dependencias) |
+| El codemod de la regla 1 | `agents/scripts/codemod-formato.mjs` |
+| El codemod de las reglas 2 y 3 | `agents/scripts/codemods/tipos-formato.mjs` |
+| La prueba que hace fallar la regla | `agents/tests/gobernanza/formato-codigo.test.ts` |
+
+```bash
+node agents/scripts/check-formato.mjs --repo .            # informa (codigo 1 si hay violaciones)
+node agents/scripts/codemod-formato.mjs --repo . --aplicar # parte las lineas con dos sentencias
+node agents/scripts/codemods/tipos-formato.mjs --repo . --aplicar # un tipo por linea y `type`
+```
+
+La prueba `formato-codigo.test.ts` llama a `analizarRepo(RAIZ)` y sale en ROJO
+si hay una sola violacion: la regla **falla sola** cuando alguien la rompe.
+
+Trampa del detector (ya resuelta aqui, pero conviene conocerla): el
+enmascarado de comentarios y cadenas tiene que respetar las **plantillas
+anidadas** (`` `… ${x(`…`)} …` ``) y la **division** (`size / 2`), o el
+detector ve codigo donde solo hay texto y da falsos positivos.
+
 ## R5 Capas de composicion (bases compartidas)
 
 El repo tiene una jerarquia clara de bases para evitar duplicacion. Cada
