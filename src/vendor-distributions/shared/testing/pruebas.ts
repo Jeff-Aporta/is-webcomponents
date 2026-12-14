@@ -380,9 +380,11 @@ function esHijo(): boolean {
   if (process.env.ISWC_TEST_ENTRY) return true;
   try {
     const propia = import.meta.url;
-    const arg = process.argv[1];
-    // Local: la ruta del proceso es la de este modulo. Remoto (kit por CDN): la entrada es el URL.
-    return propia.startsWith('file:') ? resolve(arg) === fileURLToPath(propia) : arg === propia || arg.endsWith(propia);
+    // Local (`file:`): la ruta del proceso es la de este modulo.
+    if (propia.startsWith('file:')) return resolve(process.argv[1]) === fileURLToPath(propia);
+    // Remoto (el kit por CDN): Deno NO pone el URL en `argv[1]` (pone su propio shim), asi que el signo
+    // de que este modulo es la ENTRADA del proceso es `import.meta.main`.
+    return (import.meta as { main?: boolean }).main === true;
   } catch { return false; }
 }
 
