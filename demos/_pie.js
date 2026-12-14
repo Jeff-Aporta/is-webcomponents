@@ -8,8 +8,10 @@
  * (los trae el loader, que los enruta al plugin que los publica).
  *
  * Con `scope="root"` la paleta y el modo se escriben en `<html>`: cambia la pagina entera.
+ *
+ * El MARCADO se pinta ANTES de cargar nada: el loader va por red y puede tardar o fallar,
+ * y el pie (con sus controles) tiene que estar en la pagina desde el primer momento.
  */
-import { cargarUI } from './_plugin.js';
 
 const TAGS = ['iswc-palette-selector', 'iswc-theme-toggle'];
 
@@ -44,7 +46,9 @@ function pie() {
 pie();
 
 // Los controles del plugin son el chrome de la pagina: se cargan sin el aviso de origen.
+// La importacion es dinamica: el pie ya esta pintado aunque el loader no llegue.
 try {
+  const { cargarUI } = await import('./_plugin.js');
   await cargarUI(TAGS, { aviso: false });
 } catch (e) {
   // Sin red (o sin plugin disponible) el pie se queda sin controles: la pagina sigue siendo usable.
