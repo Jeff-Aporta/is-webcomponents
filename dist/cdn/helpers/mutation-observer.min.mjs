@@ -9,4 +9,4 @@
  * cdn-install: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/is-cdn-install/SKILL.md
  * blob: https://github.com/Jeff-Aporta/is-webcomponents/blob/main/src/components/helpers/mutation-observer.js
  */
-import{a as r}from"../_chunks/chunk-RLDAK6US.mjs";import{l as e}from"../_chunks/chunk-GWRXZETK.mjs";import"../_chunks/chunk-ZDW54QUG.mjs";import"../_chunks/chunk-IRBKFLCL.mjs";import"../_chunks/chunk-7FKORVLD.mjs";e(r("mutation","iswc-mutation-observer"),"IswcMutationObserver");
+import{a as r}from"../_chunks/chunk-SV6RIEJK.mjs";import{l as e}from"../_chunks/chunk-6VPVRE7W.mjs";import"../_chunks/chunk-ZDW54QUG.mjs";import"../_chunks/chunk-IRBKFLCL.mjs";import"../_chunks/chunk-7FKORVLD.mjs";e(r("mutation","iswc-mutation-observer"),"IswcMutationObserver");
