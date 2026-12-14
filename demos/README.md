@@ -34,3 +34,8 @@ El pie es el MISMO en todas las paginas del kit (las demos, la documentacion y l
   diagramas y de datos re-exportan sus funciones.
 
 Una demo nueva hereda el pie: basta con enlazar `_pie.css` y `_pie.js` (no se escribe el pie a mano).
+
+El pie se pinta ANTES de cargar el loader: `_pie.js` importa `_plugin.js` de forma dinamica (dentro del
+`try`), asi el pie (y sus controles) estan en la pagina aunque la CDN del plugin tarde o falle.
+Igual con las demos que piden un plugin: si la carga falla, la demo sigue viva (el `try` avisa y el
+resto de la pagina continua).
