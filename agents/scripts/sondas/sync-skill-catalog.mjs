@@ -19,7 +19,9 @@ function pluginsDelEcosistema() {
     return (cfg.plugins ?? [])
       .filter((p) => p && typeof p.repo === 'string' && Array.isArray(p.tags) && p.tags.length)
       .map((p) => ({ app: String(p.app ?? p.repo), repo: String(p.repo), docs: p.docs ? String(p.docs) : '', tags: p.tags.map(String) }));
-  } catch { return []; }
+  } catch {
+    return [];
+  }
 }
 
 const faltantes = [
@@ -398,7 +400,8 @@ for (const [category, items] of grupos) {
     // Un componente de PLUGIN no genera fila propia: su .md no esta en el kit (la fila es la del plugin).
     if (tagsDePlugin.has(item.tag)) continue;
     const key = item.rel || item.tag;
-    if (!byRel.has(key)) byRel.set(key, []);    byRel.get(key).push(`\`<${item.tag}>\``);
+    if (!byRel.has(key)) byRel.set(key, []);
+    byRel.get(key).push(`\`<${item.tag}>\``);
   }
   for (const [rel, tags] of byRel) {
     catOut.push(`| \`${rel || '—'}\` | ${tags.join(', ')} |`);

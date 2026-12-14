@@ -7,10 +7,10 @@ import type { PreviewMountContext } from '@jeff-aporta/iswc-base/previews/_kit/s
 import type { IswcUiApi } from '@jeff-aporta/iswc-base/components/helpers/schemas.ts';
 
 declare global {
-  interface Window {
-    IswcUi?: IswcUiApi;
-    Ui?: IswcUiApi;
-  }
+  /** La UI del kit, si la página la montó. */
+  var IswcUi: IswcUiApi | undefined;
+  /** Alias de `IswcUi`. */
+  var Ui: IswcUiApi | undefined;
 }
 
 const getIsUi = (): IswcUiApi | undefined => {

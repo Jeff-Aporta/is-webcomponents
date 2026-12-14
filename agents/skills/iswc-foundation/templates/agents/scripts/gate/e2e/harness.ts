@@ -34,11 +34,7 @@ const RUTAS_EDGE = [
 ];
 const rutaEdge = (): string | undefined => RUTAS_EDGE.find((r) => { try { return Deno.statSync(r).isFile; } catch { return false; } });
 
-type Pagina = {
-  goto(url: string, o?: { waitUntil?: string }): Promise<unknown>;
-  evaluate<T, A>(fn: (a: A) => T, arg: A): Promise<T>;
-  on(evento: string, fn: (m: { type(): string; text(): string }) => void): void;
-};
+type Pagina = { goto(url: string, o?: { waitUntil?: string }): Promise<unknown>; evaluate<T, A>(fn: (a: A) => T, arg: A): Promise<T>; on(evento: string, fn: (m: { type(): string; text(): string }) => void): void; };
 
 /**
  * Abre la ruta (relativa a la raíz de la app) y espera a que el arranque marque `data-app-ready`.

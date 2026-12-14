@@ -18,9 +18,7 @@ const L = (globalThis as { iswcLoader?: LoaderGaleria }).iswcLoader;
 if (!L) throw new Error('galería: falta iswcLoader');
 // …/dist/cdn/ del kit (el mismo pin que el loader).
 const kit = new URL('../', L.selfBase).href;
-type ModuloDemo = {
-  montarDemoCompartida(opts: { manifest: URL; categorias?: Record<string, string> }): Promise<void>;
-};
+type ModuloDemo = { montarDemoCompartida(opts: { manifest: URL; categorias?: Record<string, string> }): Promise<void>; };
 const modulo: ModuloDemo = await import(new URL('preview/demo-compartida.min.mjs', kit).href);
 
 // El catálogo de la app: una línea por componente (los que valen también se muestran).

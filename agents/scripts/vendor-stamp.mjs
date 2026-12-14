@@ -75,7 +75,8 @@ export function estampar(texto, ruta, cuerpo) {
 function listar(dir, out = []) {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     const p = join(dir, e.name);
-    if (e.isDirectory()) listar(p, out); else out.push(p);
+    if (e.isDirectory()) listar(p, out);
+    else out.push(p);
   }
   return out;
 }

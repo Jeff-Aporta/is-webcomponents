@@ -650,7 +650,10 @@ console.log(`  ${'vendor-distrib./'.padEnd(18)} ${nVendor} archivos (shared, ser
       if (e.isDirectory()) {
         await mkdir(join(modOut, sub), { recursive: true });
         for (const f of await readdir(join(modSrc, sub))) { await copyFile(join(modSrc, sub, f), join(modOut, sub, f)); nMod++; }
-      } else if (e.isFile()) { await copyFile(join(modSrc, sub), join(modOut, sub)); nMod++; }
+      } else if (e.isFile()) {
+        await copyFile(join(modSrc, sub), join(modOut, sub));
+        nMod++;
+      }
     }
     console.log(`  ${'deno-utils'.padEnd(18)} ${nMod} ficheros del módulo compartido -> dist/vendor/deno-utils/`);
     // Lo publicado va minificado (guardián `json-minificado`): el manifiesto también.

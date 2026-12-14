@@ -126,12 +126,7 @@ import type { SlotsPgDefaultTab, SlotsPgEventos, SlotsPgTab } from './schemas.ts
     </div>
   `;
 
-  type SlotInfo = {
-    /** Slot name ('' = default). */
-    name: string;
-    /** Initial HTML for the slot, captured at connect time. */
-    initialHtml: string;
-  };
+type SlotInfo = { /** Slot name ('' = default). */ name: string; /** Initial HTML for the slot, captured at connect time. */ initialHtml: string; };
 
   const OBSERVED = ['tag', 'title', 'default-tab'];
 

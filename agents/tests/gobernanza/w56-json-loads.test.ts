@@ -51,9 +51,7 @@ const SRC_COMPONENTS = join(RAIZ, 'src', 'components');
  * manifest cambia de forma, caemos a un set vacío.
  * ──────────────────────────────────────────────────────────────────────── */
 
-interface ManifestItem {
-  tag: string;
-}
+type ManifestItem = { tag: string; }
 
 async function readManifestTags(): Promise<Set<string>> {
   const out = new Set<string>();

@@ -170,42 +170,16 @@ export type PluginActivo = { opts: PluginOpts; promesa: Promise<PluginInfo> };
  * Un plugin del ecosistema, tal como lo declara el REGISTRO del kit (`plugins.json`): qué plugin trae cada tag, de qué
  * repo y con qué SHA. El núcleo lo valida a mano (la capa 1 no lleva Zod), pero el tipo vive aquí (W54).
  */
-export type PluginRegistro = {
-  /** Nombre estable de la app (`datos`, `medios`): clave del plugin y alias de import map. */
-  app: string;
-  /** `dueño/repo` de GitHub. */
-  repo: string;
-  /** Commit de 40 hex que fija el plugin. */
-  sha: string;
-  /** Prefijo del registrador del plugin (`iswdt-`, `iswm-`). */
-  prefijo: string;
-  /** Tags que trae el plugin (los del ecosistema siguen el prefijo `iswc-`: el kit no renombra tags). */
-  tags: string[];
-};
+export type PluginRegistro = { /** Nombre estable de la app (`datos`, `medios`): clave del plugin y alias de import map. */ app: string; /** `dueño/repo` de GitHub. */ repo: string; /** Commit de 40 hex que fija el plugin. */ sha: string; /** Prefijo del registrador del plugin (`iswdt-`, `iswm-`). */ prefijo: string; /** Tags que trae el plugin (los del ecosistema siguen el prefijo `iswc-`: el kit no renombra tags). */ tags: string[]; };
 
 /** Contexto mínimo que la capa 2 recibe del núcleo (sin ciclo con `loader.ts`). */
-export type PluginCtx = {
-  routeHref(href: string): string;
-  /** Raíz de carga del kit (el host del consumidor o la propia); `null` si no hay. */
-  raizPrimaria?: () => string | null;
-  /** Raíz propia del kit (`dist/cdn/`): el respaldo cuando no hay host. */
-  cdnRoot?: string;
-  /** URL de un asset del kit (raíz + ruta, con `?v=` si el origen es mutable). */
-  assetHref?: (base: string, rel: string) => string;
-};
+export type PluginCtx = { routeHref(href: string): string; /** Raíz de carga del kit (el host del consumidor o la propia); `null` si no hay. */ raizPrimaria?: () => string | null; /** Raíz propia del kit (`dist/cdn/`): el respaldo cuando no hay host. */ cdnRoot?: string; /** URL de un asset del kit (raíz + ruta, con `?v=` si el origen es mutable). */ assetHref?: (base: string, rel: string) => string; };
 
 /** Importa el loader de la app (una raíz tras otra): lo inyecta el núcleo y las pruebas. */
 export type PluginImportar = (url: string) => Promise<unknown>;
 
 /** La parte del loader que usa la capa 2. */
-export type PluginLoaderApi = {
-  registerApp(
-    map: Record<string, { href: string; css?: string[]; type?: "module" | "classic" }>,
-    opts?: { installSheets?: boolean; deps?: Record<string, string[]> },
-  ): unknown;
-  getAppComponents(): Record<string, { href: string }>;
-  load(...ids: string[]): Promise<unknown>;
-};
+export type PluginLoaderApi = { registerApp( map: Record<string, { href: string; css?: string[]; type?: "module" | "classic" }>, opts?: { installSheets?: boolean; deps?: Record<string, string[]> }, ): unknown; getAppComponents(): Record<string, { href: string }>; load(...ids: string[]): Promise<unknown>; };
 
 /**
  * gateway.schemas.ts — contratos del GATEWAY de plugins (capa 2): el catálogo aglomerado y el enrutado por ruta.
@@ -215,53 +189,22 @@ export type PluginLoaderApi = {
  */
 
 /** El contexto que el núcleo le pasa a la capa 2 (misma forma que `PluginCtx`). */
-export type GatewayCtx = {
-  routeHref(href: string): string;
-  raizPrimaria?: () => string | null;
-  cdnRoot?: string;
-  assetHref?: (base: string, rel: string) => string;
-};
+export type GatewayCtx = { routeHref(href: string): string; raizPrimaria?: () => string | null; cdnRoot?: string; assetHref?: (base: string, rel: string) => string; };
 
 /** Lo que el gateway necesita del núcleo para cargar. */
-export type GatewayApi = {
-  loadPlugin(opts: PluginOpts): Promise<PluginInfo>;
-  load(...ids: string[]): Promise<unknown>;
-};
+export type GatewayApi = { loadPlugin(opts: PluginOpts): Promise<PluginInfo>; load(...ids: string[]): Promise<unknown>; };
 
 /** Opciones de `catalogo()`: dónde leerlo (por defecto, la raíz del kit). */
-export type OpcionesCatalogo = {
-  /** URL del catálogo (por defecto, `<raíz del kit>/catalogo.json`). */
-  url?: string;
-};
+export type OpcionesCatalogo = { /** URL del catálogo (por defecto, `<raíz del kit>/catalogo.json`). */ url?: string; };
 
 /** Opciones de `load(ruta)`: dónde vive cada plugin (pruebas y desarrollo). */
-export type OpcionesCarga = {
-  /** App → raíz alterna (localhost, Pages): sustituye a la raíz de CDN del catálogo. */
-  hosts?: Record<string, string>;
-};
+export type OpcionesCarga = { /** App → raíz alterna (localhost, Pages): sustituye a la raíz de CDN del catálogo. */ hosts?: Record<string, string>; };
 
 /** Lo que resuelve el gateway para una ruta. */
-export type Resolucion = {
-  /** La ruta normalizada (`/panel`). */
-  ruta: string;
-  /** App que sirve la ruta. */
-  app: string;
-  /** Vista que se abre. */
-  vista: string;
-  /** Plugin (con su repo, SHA y raíz de CDN). */
-  plugin: CatalogoPlugin;
-  /** La vista, con su URL y sus tags. */
-  detalle: CatalogoVista;
-  /** Tags que hay que cargar para abrirla. */
-  tags: string[];
-};
+export type Resolucion = { /** La ruta normalizada (`/panel`). */ ruta: string; /** App que sirve la ruta. */ app: string; /** Vista que se abre. */ vista: string; /** Plugin (con su repo, SHA y raíz de CDN). */ plugin: CatalogoPlugin; /** La vista, con su URL y sus tags. */ detalle: CatalogoVista; /** Tags que hay que cargar para abrirla. */ tags: string[]; };
 
 /** Una ruta del mapa del ecosistema. */
-export type RutaCatalogo = {
-  ruta: string;
-  app: string;
-  vista: string;
-};
+export type RutaCatalogo = { ruta: string; app: string; vista: string; };
 
 /**
  * load-plan.ts — Zod schemas para los tipos extraídos de este módulo.
@@ -402,26 +345,7 @@ export const PaletaPluginSchema = z.object({
 export type PaletaPlugin = z.infer<typeof PaletaPluginSchema>;
 
 /** Resultado de `cargarPlugin`. */
-export type PluginExternoInfo = {
-  usuario: string;
-  repo: string;
-  sha: string;
-  /** `app` del manifiesto (el nombre estable). */
-  nombre: string;
-  version: string | null;
-  prefijo: string;
-  /** Raíz publicada de `dist/cdn/` (con barra final). */
-  raiz: string;
-  /** Lo que ya está cargado de este plugin en la página. */
-  cargado: { componentes: boolean; paletas: boolean; herramientas: boolean };
-  /** Tags registrados (componentes). */
-  tags: string[];
-  /** Valores de las paletas registradas en el selector. */
-  paletas: string[];
-  /** Módulos de herramientas cargados, por nombre. */
-  herramientas: Record<string, unknown>;
-  manifiesto: ManifiestoExterno;
-};
+export type PluginExternoInfo = { usuario: string; repo: string; sha: string; /** `app` del manifiesto (el nombre estable). */ nombre: string; version: string | null; prefijo: string; /** Raíz publicada de `dist/cdn/` (con barra final). */ raiz: string; /** Lo que ya está cargado de este plugin en la página. */ cargado: { componentes: boolean; paletas: boolean; herramientas: boolean }; /** Tags registrados (componentes). */ tags: string[]; /** Valores de las paletas registradas en el selector. */ paletas: string[]; /** Módulos de herramientas cargados, por nombre. */ herramientas: Record<string, unknown>; manifiesto: ManifiestoExterno; };
 
 /**
  * Una entrada declarativa leída del HTML: la petición (`{ usuario, repo, sha, … }`) o el error de lectura.
@@ -433,39 +357,13 @@ export type EntradaDeclarativa = { entrada: unknown; error?: Error };
  * Una entrada de la caché por SHA: el manifiesto y, si se pidieron, los componentes, las paletas y las herramientas.
  * Vive en el esquema por la misma razón que `EntradaDeclarativa` (W54).
  */
-export type EntradaCache = {
-  raiz: Promise<{ manifiesto: ManifiestoExterno; raiz: string }>;
-  componentes?: Promise<PluginInfo | null>;
-  paletas?: Promise<string[]>;
-  herramientas?: Promise<Record<string, unknown>>;
-};
+export type EntradaCache = { raiz: Promise<{ manifiesto: ManifiestoExterno; raiz: string }>; componentes?: Promise<PluginInfo | null>; paletas?: Promise<string[]>; herramientas?: Promise<Record<string, unknown>>; };
 
 /** Resultado de la forma declarativa: lo que se cargó y lo que falló. */
-export type DeclarativosResultado = {
-  /** Plugins cargados (uno por entrada válida). */
-  cargados: PluginExternoInfo[];
-  /** Entradas que fallaron: una app rota no tumba la página (queda el aviso, sigue el resto). */
-  errores: { entrada: unknown; error: Error }[];
-};
+export type DeclarativosResultado = { /** Plugins cargados (uno por entrada válida). */ cargados: PluginExternoInfo[]; /** Entradas que fallaron: una app rota no tumba la página (queda el aviso, sigue el resto). */ errores: { entrada: unknown; error: Error }[]; };
 
 /** Dependencias de la capa (se inyectan en las pruebas). */
-export type PluginExternoDeps = {
-  /** `iswcLoader.loadPlugin` (capa `plugin`): importa el loader de componentes. */
-  loadPlugin(opts: PluginOpts): Promise<PluginInfo>;
-  routeHref(href: string): string;
-  fetchJson?(url: string): Promise<unknown>;
-  importar?(url: string): Promise<unknown>;
-  /**
-   * Precarga un href sin esperar a que el loader llegue: `<link rel="modulepreload">` (módulos) o
-   * `<link rel="preload" as="fetch">` (JSON). Lo inyecta el núcleo, que ya deduplica. Sin ella, el plugin se carga
-   * en cascada (manifiesto → loader → entrada → chunk).
-   */
-  precargar?(href: string, tipo?: 'module' | 'fetch'): void;
-  /**
-   * Pasa el cierre de un plugin al loader (`configure({ deps })`): `load(tag)` precarga entrada + chunks de una vez.
-   */
-  configure?(opts: { deps?: Record<string, string[]> }): void;
-};
+export type PluginExternoDeps = { /** `iswcLoader.loadPlugin` (capa `plugin`): importa el loader de componentes. */ loadPlugin(opts: PluginOpts): Promise<PluginInfo>; routeHref(href: string): string; fetchJson?(url: string): Promise<unknown>; importar?(url: string): Promise<unknown>; /* Precarga un href sin esperar a que el loader llegue: `<link rel="modulepreload">` (módulos) o `<link rel="preload" as="fetch">` (JSON). Lo inyecta el núcleo, que ya deduplica. Sin ella, el plugin se carga en cascada (manifiesto → loader → entrada → chunk). */ precargar?(href: string, tipo?: 'module' | 'fetch'): void; /* Pasa el cierre de un plugin al loader (`configure({ deps })`): `load(tag)` precarga entrada + chunks de una vez. */ configure?(opts: { deps?: Record<string, string[]> }): void; };
 
 /**
  * loader.schemas.ts — esquemas Zod para los tipos del loader CDN.

@@ -51,12 +51,16 @@ function startPlainServer(rootDir, port) {
       const url = new URL(req.url || '/', 'http://x');
       const rel = normalize(decodeURIComponent(url.pathname)).replace(/^[/\\]+/, '');
       if (rel.split(sep).includes('..')) {
-        res.writeHead(403); res.end('forbidden'); return;
+        res.writeHead(403);
+        res.end('forbidden');
+        return;
       }
       const target = join(rootDir, rel);
       const info = await stat(target).catch(() => null);
       if (!info?.isFile()) {
-        res.writeHead(404); res.end('404'); return;
+        res.writeHead(404);
+        res.end('404');
+        return;
       }
       const ext = extname(target).toLowerCase();
       const ctype = MIME[ext] || 'application/octet-stream';
@@ -66,7 +70,8 @@ function startPlainServer(rootDir, port) {
       res.writeHead(200, { 'content-type': ctype, 'cache-control': 'no-store' });
       res.end(await readFile(target));
     } catch (e) {
-      res.writeHead(500); res.end('500 ' + e?.message);
+      res.writeHead(500);
+      res.end('500 ' + e?.message);
     }
   });
   return new Promise((resolve, reject) => {

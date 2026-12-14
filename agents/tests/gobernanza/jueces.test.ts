@@ -36,7 +36,9 @@ test('jueces: J1 sin llave JEV no evalúa y explica', async () => {
     const v = await preguntarJev({ rutaLlaves: a.ruta, fetchFn: () => { throw new Error('no debe llamar'); } }, 'x', P);
     assert.equal(v.evaluado, false);
     assert.match(v.evaluado ? '' : v.motivo, /sin llave/);
-  } finally { a.borrar(); }
+  } finally {
+    a.borrar();
+  }
 });
 
 test('jueces: J2 JEV responde y J3 sin saldo pone cooldown de 24 h', async () => {
@@ -49,7 +51,9 @@ test('jueces: J2 JEV responde y J3 sin saldo pone cooldown de 24 h', async () =>
     assert.equal(sin.evaluado, false, 'J3 no evalúa');
     const jev = a.leer().jev as { cooldownHasta?: string };
     assert.equal(Date.parse(jev.cooldownHasta ?? ''), AHORA + COOLDOWN_LLAVE_MS, 'J3 cooldown escrito en el archivo');
-  } finally { a.borrar(); }
+  } finally {
+    a.borrar();
+  }
 });
 
 test('jueces: J4 en cooldown no llama a la red; con -1 reintenta', async () => {
@@ -65,7 +69,9 @@ test('jueces: J4 en cooldown no llama a la red; con -1 reintenta', async () => {
     writeFileSync(a.ruta, JSON.stringify(doc));
     const otra = await preguntarJev({ rutaLlaves: a.ruta, now: () => AHORA, fetchFn: f }, 'x', P);
     assert.ok(otra.evaluado && llamadas === 1, 'J4 con -1 reintenta');
-  } finally { a.borrar(); }
+  } finally {
+    a.borrar();
+  }
 });
 
 test('jueces: J5 juez LLM salta cooldown, enfría el que falla por key y usa el siguiente', async () => {
@@ -88,7 +94,9 @@ test('jueces: J5 juez LLM salta cooldown, enfría el que falla por key y usa el 
     assert.deepEqual(hosts, ['malo', 'bueno'], 'J5 el que está en cooldown no se llama');
     const malo = (a.leer().proveedores as Array<{ nombre: string; cooldownHasta?: string }>).find((p) => p.nombre === 'malo');
     assert.ok(malo?.cooldownHasta, 'J5 el que falló por key queda en cooldown');
-  } finally { a.borrar(); }
+  } finally {
+    a.borrar();
+  }
 });
 
 test('jueces: J6 capaOpcional avisa y no aplica; exigirJuez salta', () => {
@@ -119,7 +127,9 @@ test('jueces: J7 Stagehand respeta el cooldown: leer lo salta, el barrido enfrí
     assert.equal(typeof pobre?.cooldownHasta, 'string', 'J7 el que falló por saldo queda en cooldown');
     const nada = await elegirProveedorOpcional({ proveedores: [], log: () => {}, env: {} });
     assert.ok(nada.proveedor === null && 'motivo' in nada && /ningún proveedor/.test(nada.motivo), 'J7 sin proveedores: motivo, sin lanzar');
-  } finally { a.borrar(); }
+  } finally {
+    a.borrar();
+  }
 });
 
 test('jueces: J8 umbrales estándar: < 0.3 rechazo, 0.3-0.5 dudoso (solo aviso), >= 0.5 cumple', async () => {

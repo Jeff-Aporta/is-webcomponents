@@ -31,7 +31,11 @@ const KIT_ONLY = new Set(['agents/skills/iswc-foundation/tools/probar-foundation
 function listar(dir: string, out: string[] = []): string[] {
   for (const n of readdirSync(dir)) {
     const p = join(dir, n);
-    if (statSync(p).isDirectory()) listar(p, out); else out.push(p.replaceAll('\\', '/'));
+    if (statSync(p).isDirectory()) {
+      listar(p, out);
+    } else {
+      out.push(p.replaceAll('\\', '/'));
+    }
   }
   return out;
 }

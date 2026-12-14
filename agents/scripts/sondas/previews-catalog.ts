@@ -26,11 +26,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const componentsRoot = join(root, 'src', 'components');
 const destino = join(root, 'src', 'previews', 'catalog.ts');
 
-interface Entrada {
-  json: string;
-  behavior?: string;
-  category: string;
-}
+type Entrada = { json: string; behavior?: string; category: string; }
 
 /** Compara sin depender del locale (el resultado tiene que ser el mismo en cualquier maquina). */
 function menor(a: string, b: string): boolean {

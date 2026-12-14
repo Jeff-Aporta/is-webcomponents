@@ -222,7 +222,9 @@ async function visita(ctx, page, cdp, url, op, etiqueta) {
     try {
       await page.waitForFunction(() => window.__m?.ready != null, null, { timeout: 30_000, polling: 50 });
       ready = await page.evaluate(() => window.__m.ready);
-    } catch { ready = null; }
+    } catch {
+      ready = null;
+    }
     await page.waitForTimeout(op.espera);
     const m = await page.evaluate(() => {
       const n = performance.getEntriesByType('navigation')[0];

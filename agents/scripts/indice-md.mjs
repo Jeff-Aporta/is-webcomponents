@@ -35,7 +35,9 @@ function pluginsDelEcosistema() {
     return (cfg.plugins ?? [])
       .filter((p) => p && typeof p.repo === 'string' && Array.isArray(p.tags) && p.tags.length)
       .map((p) => ({ app: String(p.app ?? p.repo), repo: String(p.repo), tags: p.tags.map(String) }));
-  } catch { return []; }
+  } catch {
+    return [];
+  }
 }
 
 /**

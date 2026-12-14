@@ -186,8 +186,11 @@ class IswcLightbox extends withStyleAttrs(IswcElement) {
 
     super.attributeChangedCallback(name, oldVal, newVal);
     if (oldVal === newVal) return;
-    if (name === 'open') this.#syncOpen();
-    else if (name === 'no-default-actions') this.#syncDefaultActions();
+    if (name === 'open') {
+      this.#syncOpen();
+    } else {
+      if (name === 'no-default-actions') this.#syncDefaultActions();
+    }
   }
 
   // ── API pública ─────────────────────────────────────────────────────────
@@ -199,8 +202,11 @@ class IswcLightbox extends withStyleAttrs(IswcElement) {
     return v != null && VALID_VARIANT.includes(v) ? v : 'backdrop';
   }
   set variant(v) {
-    if (v == null || v === '' || v === 'backdrop') this.removeAttribute('variant');
-    else this.setAttribute('variant', VALID_VARIANT.includes(v) ? v : 'backdrop');
+    if (v == null || v === '' || v === 'backdrop') {
+      this.removeAttribute('variant');
+    } else {
+      this.setAttribute('variant', VALID_VARIANT.includes(v) ? v : 'backdrop');
+    }
   }
 
   get zoomable() { return this.hasAttribute('zoomable') ? this.getAttribute('zoomable') !== 'false' : true; }
@@ -211,7 +217,11 @@ class IswcLightbox extends withStyleAttrs(IswcElement) {
 
   get toolbar() { return this.getAttribute('toolbar') || 'auto'; }
   set toolbar(v) {
-    if (!v) this.removeAttribute('toolbar'); else this.setAttribute('toolbar', v);
+    if (!v) {
+      this.removeAttribute('toolbar');
+    } else {
+      this.setAttribute('toolbar', v);
+    }
   }
 
   get noDefaultActions() { return this.hasAttribute('no-default-actions'); }
@@ -330,11 +340,19 @@ class IswcLightbox extends withStyleAttrs(IswcElement) {
     if (!btn) return;
     const act = btn.dataset.act;
     switch (act) {
-      case 'zoom-in': this.zoomIn(); break;
-      case 'zoom-out': this.zoomOut(); break;
-      case 'zoom-reset': this.resetView(); break;
+      case 'zoom-in':
+        this.zoomIn();
+      break;
+      case 'zoom-out':
+        this.zoomOut();
+      break;
+      case 'zoom-reset':
+        this.resetView();
+      break;
       case 'share': break; // iswc-share-button maneja el click
-      case 'close': this.open = false; break;
+      case 'close':
+        this.open = false;
+      break;
       default: break;
     }
   };

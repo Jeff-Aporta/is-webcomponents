@@ -121,8 +121,11 @@ import css from 'iswc:css';
       if (!this.#mounted) return;
       if (name === 'for') this.#bindAnchor();
       else if (name === 'open') {
-        if (this.open) this.#doShow();
-        else this.#doHide();
+        if (this.open) {
+          this.#doShow();
+        } else {
+          this.#doHide();
+        }
       } else this.#syncPopup();
     }
 
@@ -202,13 +205,23 @@ import css from 'iswc:css';
       this.#popup.shift = this.hasAttribute('shift');
       this.#popup.boundary = this.getAttribute('boundary') === 'scroll' ? 'scroll' : 'viewport';
       const auto = this.getAttribute('auto-size');
-      if (auto) this.#popup.autoSize = auto; else this.#popup.removeAttribute('auto-size');
+      if (auto) {
+        this.#popup.autoSize = auto;
+      } else {
+        this.#popup.removeAttribute('auto-size');
+      }
       const fallbacks = this.getAttribute('flip-fallback-placements');
-      if (fallbacks) this.#popup.flipFallbackPlacements = fallbacks;
-      else this.#popup.removeAttribute('flip-fallback-placements');
+      if (fallbacks) {
+        this.#popup.flipFallbackPlacements = fallbacks;
+      } else {
+        this.#popup.removeAttribute('flip-fallback-placements');
+      }
       const fbStrategy = this.getAttribute('flip-fallback-strategy');
-      if (fbStrategy) this.#popup.flipFallbackStrategy = fbStrategy;
-      else this.#popup.removeAttribute('flip-fallback-strategy');
+      if (fbStrategy) {
+        this.#popup.flipFallbackStrategy = fbStrategy;
+      } else {
+        this.#popup.removeAttribute('flip-fallback-strategy');
+      }
       // Subset mutable de FloatingElement — sólo las props con setter público
       // que delegamos por nombre.
       type MutableProp = 'flipPadding' | 'shiftPadding' | 'autoSizePadding';
@@ -219,8 +232,11 @@ import css from 'iswc:css';
       ];
       for (const [attr, prop] of tuple) {
         const v = this.getAttribute(attr);
-        if (v != null) (this.#popup[prop] as string | number) = v;
-        else this.#popup.removeAttribute(attr);
+        if (v != null) {
+          (this.#popup[prop] as string | number) = v;
+        } else {
+          this.#popup.removeAttribute(attr);
+        }
       }
     }
 
@@ -255,8 +271,11 @@ import css from 'iswc:css';
     #nombrarDialogo(ancla: HTMLElement): void {
       const nombre = ancla.getAttribute('aria-label') || ancla.getAttribute('title') ||
         (ancla.textContent || '').trim();
-      if (nombre) this.#dialog.setAttribute('aria-label', nombre);
-      else this.#dialog.removeAttribute('aria-label');
+      if (nombre) {
+        this.#dialog.setAttribute('aria-label', nombre);
+      } else {
+        this.#dialog.removeAttribute('aria-label');
+      }
     }
 
     #onAnchorClick = (e: PointerEvent): void => {
@@ -277,8 +296,11 @@ import css from 'iswc:css';
 
     #setOpenState(on: boolean): void {
       try {
-        if (on) this.internals?.states?.add?.('open');
-        else this.internals?.states?.delete?.('open');
+        if (on) {
+          this.internals?.states?.add?.('open');
+        } else {
+          this.internals?.states?.delete?.('open');
+        }
       } catch { /* noop */ }
       if (this.#anchor) this.#anchor.setAttribute('aria-expanded', String(on));
     }

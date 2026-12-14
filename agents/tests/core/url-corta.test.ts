@@ -28,29 +28,10 @@ import {
 const { test, lista } = coleccionPruebas({ categoria: 'what' });
 
 /** Un elemento falso: el tag y los atributos que se le ponen. */
-interface ElementoFalso {
-  tag: string;
-  atributos: Record<string, string>;
-  setAttribute(nombre: string, valor: string): void;
-}
+type ElementoFalso = { tag: string; atributos: Record<string, string>; setAttribute(nombre: string, valor: string): void; }
 
 /** Lo que el doble del entorno deja ver de la app. */
-interface Entorno {
-  /** Las URLs pedidas al server, en orden. */
-  pedidas: string[];
-  /** Las URLs a las que se navegó. */
-  navegadas: string[];
-  /** Las URLs con las que se quitó el fragmento de la barra. */
-  reemplazadas: string[];
-  /** Los elementos pintados (el estado). */
-  pintados: ElementoFalso[];
-  /** Dispara el cambio de fragmento. */
-  cambiaFragmento(hash: string): void;
-  /** Cambia el fragmento actual (como si el usuario pegara otro enlace). */
-  pegaFragmento(hash: string): void;
-  /** Restaura los globales. */
-  restaura(): void;
-}
+type Entorno = { /** Las URLs pedidas al server, en orden. */ pedidas: string[]; /** Las URLs a las que se navegó. */ navegadas: string[]; /** Las URLs con las que se quitó el fragmento de la barra. */ reemplazadas: string[]; /** Los elementos pintados (el estado). */ pintados: ElementoFalso[]; /** Dispara el cambio de fragmento. */ cambiaFragmento(hash: string): void; /** Cambia el fragmento actual (como si el usuario pegara otro enlace). */ pegaFragmento(hash: string): void; /** Restaura los globales. */ restaura(): void; }
 
 /** Respuesta del server: el cuerpo, el status y si el cuerpo es JSON válido. */
 type Respuesta = { status: number; cuerpo: unknown };

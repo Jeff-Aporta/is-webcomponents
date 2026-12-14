@@ -98,7 +98,8 @@ test('stagehand: S3 el barrido devuelve el primer OK con las causas de los salta
   assert.deepEqual(r.sondas.map((s) => `${s.nombre}:${s.ok}`), ['a:false', 'b:true'], 'no sonda lo que sigue al elegido');
   const { fetchFn } = fetchSimulado({ a: [{ status: 402, cuerpo: {} }], b: [okCon('ok')] });
   const sa = await sondearProveedor(P('a'), { fetchFn });
-  assert.equal(sa.ok, false); assert.match(sa.causa, /402/);
+  assert.equal(sa.ok, false);
+  assert.match(sa.causa, /402/);
   assert.equal((await sondearProveedor(P('b'), { fetchFn })).ok, true);
   const sinRed = await sondearProveedor(P('z'), { fetchFn: () => Promise.reject(new Error('ECONNREFUSED')) });
   assert.match(sinRed.causa, /sin respuesta \(ECONNREFUSED\)/);
@@ -114,7 +115,9 @@ test('stagehand: S4 E2E_LLM_PROVEEDOR fuerza uno sin sondar; fuera de la lista e
   let sondas = 0;
   const sondear = (p: ProveedorLlm) => { sondas++; return sondaFija(['a', 'b'])(p); };
   const e = await elegirProveedor({ proveedores: lista, env: { E2E_LLM_PROVEEDOR: 'b' }, sondear, log: silencio });
-  assert.equal(e.proveedor.nombre, 'b'); assert.equal(e.origen, 'forzado'); assert.equal(sondas, 0);
+  assert.equal(e.proveedor.nombre, 'b');
+  assert.equal(e.origen, 'forzado');
+  assert.equal(sondas, 0);
   assert.deepEqual(e.orden.map((p) => p.nombre), ['b', 'a'], 'el forzado primero y el resto detrás');
   await assert.rejects(elegirProveedor({ proveedores: lista, forzado: 'zzz', env: {}, log: silencio }), /zzz no está en la lista \(a, b\)/);
 });
@@ -129,12 +132,15 @@ test('stagehand: S5 cache del elegido: reusa dentro del TTL, barre vencida o con
     const sondear = (p: ProveedorLlm) => { sondas++; return sondaFija(['b'])(p); };
     const base = { proveedores: lista, rutaCache, env: {}, sondear, now: () => reloj, log: silencio };
     const e1 = await elegirProveedor(base);
-    assert.equal(e1.origen, 'barrido'); assert.equal(e1.proveedor.nombre, 'b'); assert.equal(sondas, 2);
+    assert.equal(e1.origen, 'barrido');
+    assert.equal(e1.proveedor.nombre, 'b');
+    assert.equal(sondas, 2);
     assert.deepEqual(e1.orden.map((p) => p.nombre), ['b'], 'el saltado por saldo no entra en la pila del generador');
     assert.equal(JSON.parse(readFileSync(rutaCache, 'utf8')).nombre, 'b');
     reloj += 10 * 60_000;
     const e2 = await elegirProveedor(base);
-    assert.equal(e2.origen, 'cache'); assert.equal(sondas, 2, 'sin sondas nuevas');
+    assert.equal(e2.origen, 'cache');
+    assert.equal(sondas, 2, 'sin sondas nuevas');
     assert.deepEqual(e2.orden.map((p) => p.nombre), ['b', 'a'], 'desde cache nadie está descartado: b primero, a de respaldo');
     reloj += 31 * 60_000;
     assert.equal((await elegirProveedor(base)).origen, 'barrido', 'vencida la cache se barre');
@@ -221,10 +227,13 @@ test('stagehand: S8 destino por protocolo: preferido si responde, si no el sigui
   assert.match(c1.motivo, /staging falla \(\/api\/sistema\/cfg HTTP 500\) → protocolo: probar contra local/);
   assert.deepEqual(c1.sondas.map((s) => s.destino), ['staging', 'local'], 'no sonda production: ya hay destino');
   const c2 = await resolverDestino({ destinos, preferido: 'local', log: silencio });
-  assert.equal(c2.destino, 'local'); assert.equal(c2.motivo, 'preferido local responde'); assert.equal(c2.sondas.length, 1);
+  assert.equal(c2.destino, 'local');
+  assert.equal(c2.motivo, 'preferido local responde');
+  assert.equal(c2.sondas.length, 1);
   const c3 = await resolverDestino({ destinos, preferido: 'production', log: silencio });
   assert.equal(c3.destino, 'production', 'el preferido va primero aunque esté al final de la lista');
-  sondas.local = { ok: false, causa: 'no responde' }; sondas.production = { ok: false, causa: '401' };
+  sondas.local = { ok: false, causa: 'no responde' };
+  sondas.production = { ok: false, causa: '401' };
   await assert.rejects(
     resolverDestino({ destinos, log: silencio }),
     (e: Error) => /staging: \/api\/sistema\/cfg HTTP 500/.test(e.message) && /local: no responde/.test(e.message) && /production: 401/.test(e.message),
@@ -237,7 +246,9 @@ test('stagehand: S8 destino por protocolo: preferido si responde, si no el sigui
   assert.equal(destinoPreferido('nada', ['local', 'staging'], 'staging'), 'staging');
   let veces = 0;
   const memo = unaVezPorProceso(() => { veces++; return Promise.resolve(veces); });
-  assert.equal(await memo.obtener(), 1); assert.equal(await memo.obtener(), 1); assert.equal(veces, 1);
+  assert.equal(await memo.obtener(), 1);
+  assert.equal(await memo.obtener(), 1);
+  assert.equal(veces, 1);
   memo.olvidar();
   assert.equal(await memo.obtener(), 2);
 });

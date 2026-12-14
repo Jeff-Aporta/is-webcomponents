@@ -42,10 +42,12 @@ denoTest('vendor: V1-V2 trae con cabecera ISO, queda al día y gana siempre lo m
   const kit = await Deno.makeTempDir();
   const app = await Deno.makeTempDir();
   git(kit, 'init', '-q');
-  git(kit, 'config', 'user.email', 't@t'); git(kit, 'config', 'user.name', 't');
+  git(kit, 'config', 'user.email', 't@t');
+  git(kit, 'config', 'user.name', 't');
   await Deno.mkdir(join(kit, 'dist/cdn/vendor-distributions/shared/lib'), { recursive: true });
   await Deno.writeTextFile(join(kit, 'dist/cdn/vendor-distributions/shared/lib/obj.ts'), 'export const v = 1;\n');
-  git(kit, 'add', '.'); git(kit, 'commit', '-q', '-m', 'v1');
+  git(kit, 'add', '.');
+  git(kit, 'commit', '-q', '-m', 'v1');
   // Repo remoto inexistente: compite solo el checkout local (como sin red).
   const cfg = { repo: 'nadie/no-existe-iswc-test', local: kit, raiz: app, archivos: [{ desde: 'dist/cdn/vendor-distributions/shared/lib/obj.ts', hacia: 'ISU/obj.ts', doc: 'dist/cdn/vendor-distributions/shared/lib/obj.md' }] };
   const [r1] = await vendorizar(cfg);
@@ -72,11 +74,13 @@ denoTest('vendor: V4 un archivo vendorizado que importa algo no vendorizado se r
   const kit = await Deno.makeTempDir();
   const app = await Deno.makeTempDir();
   git(kit, 'init', '-q');
-  git(kit, 'config', 'user.email', 't@t'); git(kit, 'config', 'user.name', 't');
+  git(kit, 'config', 'user.email', 't@t');
+  git(kit, 'config', 'user.name', 't');
   await Deno.mkdir(join(kit, 'b'), { recursive: true });
   await Deno.writeTextFile(join(kit, 'b/a.ts'), '/** } from "./doc.js" */\nimport type { T } from "./schemas.js";\nexport const a: T = 1;\n');
   await Deno.writeTextFile(join(kit, 'b/schemas.ts'), 'export type T = number;\n');
-  git(kit, 'add', '.'); git(kit, 'commit', '-q', '-m', 'v1');
+  git(kit, 'add', '.');
+  git(kit, 'commit', '-q', '-m', 'v1');
   const solo = { repo: 'nadie/no-existe-iswc-test', local: kit, raiz: app, archivos: [{ desde: 'b/a.ts', hacia: 'v/a.ts' }] };
   const [r1] = await vendorizar(solo);
   assertEquals(r1!.faltan, ['./schemas.js'], 'falta el schemas.ts; el import en comentario no cuenta');
@@ -88,10 +92,12 @@ denoTest('vendor: V5 sin doc en la config se conserva la @doc por CDN de la fuen
   const kit = await Deno.makeTempDir();
   const app = await Deno.makeTempDir();
   git(kit, 'init', '-q');
-  git(kit, 'config', 'user.email', 't@t'); git(kit, 'config', 'user.name', 't');
+  git(kit, 'config', 'user.email', 't@t');
+  git(kit, 'config', 'user.name', 't');
   const url = 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/skills/x.md';
   await Deno.writeTextFile(join(kit, 'a.ts'), `// @doc ${url}\nexport const a = 1;\n`);
-  git(kit, 'add', '.'); git(kit, 'commit', '-q', '-m', 'v1');
+  git(kit, 'add', '.');
+  git(kit, 'commit', '-q', '-m', 'v1');
   await vendorizar({ repo: 'nadie/no-existe-iswc-test', local: kit, raiz: app, archivos: [{ desde: 'a.ts', hacia: 'ISU/a.ts' }] });
   const t = await Deno.readTextFile(join(app, 'ISU/a.ts'));
   assert(/^\/\/ @vendor \S+ nadie\/no-existe-iswc-test@main a\.ts\n\/\/ @doc https:\/\/cdn\.jsdelivr\.net\//.test(t), t);
@@ -103,12 +109,14 @@ denoTest('vendor: V5 sin doc en la config se conserva la @doc por CDN de la fuen
 async function kitCon(archivos: Record<string, string>): Promise<string> {
   const kit = await Deno.makeTempDir();
   git(kit, 'init', '-q');
-  git(kit, 'config', 'user.email', 't@t'); git(kit, 'config', 'user.name', 't');
+  git(kit, 'config', 'user.email', 't@t');
+  git(kit, 'config', 'user.name', 't');
   for (const [ruta, texto] of Object.entries(archivos)) {
     await Deno.mkdir(join(kit, ruta, '..'), { recursive: true });
     await Deno.writeTextFile(join(kit, ruta), texto);
   }
-  git(kit, 'add', '.'); git(kit, 'commit', '-q', '-m', 'v1');
+  git(kit, 'add', '.');
+  git(kit, 'commit', '-q', '-m', 'v1');
   return kit;
 }
 const VD = 'dist/cdn/vendor-distributions';

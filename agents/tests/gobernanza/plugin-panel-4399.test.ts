@@ -22,21 +22,9 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const REGISTRO = join(ROOT, 'agents', 'scripts', 'plugins.json');
 const PUBLICADO = join(ROOT, 'dist', 'cdn', 'catalogo.json');
 
-type Entrada = {
-  app: string;
-  sha: string;
-  prefijo: string;
-  tags: string[];
-  vistas?: Record<string, { ruta?: string; tags?: string[]; layout?: string }>;
-  layouts?: Record<string, { tags?: string[] }>;
-  rutas?: Record<string, string>;
-};
+type Entrada = { app: string; sha: string; prefijo: string; tags: string[]; vistas?: Record<string, { ruta?: string; tags?: string[]; layout?: string }>; layouts?: Record<string, { tags?: string[] }>; rutas?: Record<string, string>; };
 
-type Catalogo = {
-  plugins?: { app: string; sha: string; cdn: string; vistas?: Record<string, unknown>; layouts?: Record<string, unknown> }[];
-  rutas?: Record<string, { plugin: string; vista: string }>;
-  vistas?: Record<string, { plugin: string; url: string; tags: string[] }>;
-};
+type Catalogo = { plugins?: { app: string; sha: string; cdn: string; vistas?: Record<string, unknown>; layouts?: Record<string, unknown> }[]; rutas?: Record<string, { plugin: string; vista: string }>; vistas?: Record<string, { plugin: string; url: string; tags: string[] }>; };
 
 const registro = (): { plugins?: Entrada[] } => JSON.parse(readFileSync(REGISTRO, 'utf8'));
 const publicado = (): Catalogo => JSON.parse(readFileSync(PUBLICADO, 'utf8'));

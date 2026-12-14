@@ -27,14 +27,16 @@ export function empacar(filas: ArrayLike<number>[], bits: 8 | 16, global = false
   return { bits, escalas: escalas.map((e) => Number(e.toPrecision(7))), datos: btoa(bin) };
 }
 
-/** Inverso de `empacar`; `largo` es el tamaño de cada fila. */
+/** Inverso de `empacar`;
+`largo` es el tamaño de cada fila. */
 export function desempacar(e: Empaque, largo: number): Float32Array[] {
   const bin = atob(e.datos);
   const crudo = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) crudo[i] = bin.charCodeAt(i);
   const enteros = new BYTES[e.bits](crudo.buffer);
   const filas: Float32Array[] = [];
-  for (let i = 0; i < enteros.length / largo; i++) {
+  for (let i = 0; i < enteros.length / largo;
+  i++) {
     const f = new Float32Array(largo);
     const escala = e.escalas[e.escalas.length === 1 ? 0 : i]!;
     for (let d = 0; d < largo; d++) f[d] = enteros[i * largo + d]! * escala;

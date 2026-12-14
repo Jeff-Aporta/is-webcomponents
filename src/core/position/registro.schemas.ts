@@ -12,20 +12,7 @@ import type { ArrowOffset, Boundary, Coords, Rect, Size } from '@jeff-aporta/isw
 export type TamanoDisponible = { width: number | null; height: number | null };
 
 /** Cómo se calcula el tamaño disponible del popup según la opción `auto-size`. */
-export type CalcularAutoSize = (
-  coords: Coords,
-  size: Size,
-  boundary: Boundary,
-  autoSize: '' | 'horizontal' | 'vertical' | 'both',
-) => TamanoDisponible;
+export type CalcularAutoSize = ( coords: Coords, size: Size, boundary: Boundary, autoSize: '' | 'horizontal' | 'vertical' | 'both') => TamanoDisponible;
 
 /** Cómo se calcula el desplazamiento de la flecha del popup. */
-export type CalcularFlecha = (
-  placement: string,
-  anchor: Rect,
-  popupCoords: Coords,
-  popupSize: Size,
-  arrowSize: number,
-  arrowPadding: number,
-  arrowPlacement: string,
-) => ArrowOffset;
+export type CalcularFlecha = ( placement: string, anchor: Rect, popupCoords: Coords, popupSize: Size, arrowSize: number, arrowPadding: number, arrowPlacement: string) => ArrowOffset;

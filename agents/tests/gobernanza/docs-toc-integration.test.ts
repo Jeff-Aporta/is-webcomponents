@@ -32,7 +32,7 @@ test('gobernanza/docs-toc-integracion', async () => {
   // Repetimos el bloque-canónico con [\s\S]*? (no greedy) hasta cerrar la
   // llave de la primera entry.
   
-  interface StandardEntry { label: string; ids: string[]; titles: string[]; }
+type StandardEntry = { label: string; ids: string[]; titles: string[]; }
   const STANDARD_TOC: StandardEntry[] = [];
   const entryRe = /label:\s*'([^']+)'\s*,\s*ids:\s*\[([^\]]*)\]\s*,\s*titles:\s*\[([^\]]*)\]/g;
   for (const m of renderSrc.matchAll(entryRe)) {
