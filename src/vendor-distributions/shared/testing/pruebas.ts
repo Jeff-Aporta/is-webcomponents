@@ -298,7 +298,9 @@ function esReporte(v: unknown): v is ReportePruebas {
 /** Corre un archivo en un proceso hijo (este mismo `pruebas.ts` con `--hijo <json>`) y devuelve sus resultados. */
 function correrAislado(o: OpcionesCorrida, archivo: string, log: (l: string) => void): Promise<ResultadoPrueba[]> {
   // Sin `new URL`: un archivo de pruebas puede reemplazar el URL global al importarse.
-  const hijo = fileURLToPath(import.meta.url);
+  // El runner puede ser LOCAL (`file:`) o REMOTO (el kit por CDN, `https:`): con un URL remoto no hay
+  // ruta en disco, asi que se relanza el propio URL.
+  const hijo = import.meta.url.startsWith('file:') ? fileURLToPath(import.meta.url) : import.meta.url;
   const opciones: OpcionesHijo = { archivo: join(o.raiz, archivo), raiz: o.raiz, solo: o.solo, categoria: o.categoria, sinCooldown: o.sinCooldown, cooldownDb: o.cooldownDb, reintentos: o.reintentos };
   const [cmd, ...flags] = o.aislar?.comando ?? [];
   if (!cmd) return Promise.reject(new Error('pruebas: `aislar.comando` vacío; se necesita el ejecutable (p. ej. ["node", "--import", "tsx"])'));
@@ -376,7 +378,12 @@ function esHijo(): boolean {
   // Con `ISWC_TEST_ENTRY` la entrada es el envoltorio del consumidor (el que registra su motor):
   // entonces el hijo es este proceso aunque la entrada no sea este fichero.
   if (process.env.ISWC_TEST_ENTRY) return true;
-  try { return resolve(process.argv[1]) === fileURLToPath(import.meta.url); } catch { return false; }
+  try {
+    const propia = import.meta.url;
+    const arg = process.argv[1];
+    // Local: la ruta del proceso es la de este modulo. Remoto (kit por CDN): la entrada es el URL.
+    return propia.startsWith('file:') ? resolve(arg) === fileURLToPath(propia) : arg === propia || arg.endsWith(propia);
+  } catch { return false; }
 }
 
 async function correrComoHijo(): Promise<void> {
