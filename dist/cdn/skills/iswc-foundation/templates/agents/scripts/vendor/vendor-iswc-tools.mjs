@@ -76,6 +76,22 @@ for (const [rel, kit] of ARCHIVOS) {
   mkdirSync(dirname(destino), { recursive: true });
   writeFileSync(destino, `// @vendor is-webcomponents@${pin} dist/cdn/${kit}\n// No editar: se cambia en el kit y se descarga con \`deno task vendor:iswc\`.\n${texto}`);
 }
+// Módulo compartido `deno-utils` (lo importa `tools/test-cooldown.ts`: sin él, `deno task test` no arranca).
+// Vive en el repo publico Jeff-Aporta/deno-utils, pineado por SHA; el kit lo trae vendorizado y se copia de allí
+// al MISMO SHA del pin (una sola implementación: el repo publico).
+for (const rel of ['ficheros/atomico.mjs', 'reintentos/reintentar.mjs', 'vendor.json']) {
+  const destino = join(ROOT, 'vendor', 'deno-utils', rel);
+  const urls = [`https://raw.githubusercontent.com/${REPO}/${pin}/vendor/deno-utils/${rel}`, `https://cdn.jsdelivr.net/gh/${REPO}@${pin}/vendor/deno-utils/${rel}`];
+  let texto;
+  for (const url of urls) {
+    const r = await fetch(url);
+    if (r.ok) { texto = await r.text(); break; }
+    await r.body?.cancel();
+  }
+  if (texto === undefined) throw new Error(`vendor-iswc: vendor/deno-utils/${rel} no responde en ${urls.join(' ni en ')}`);
+  mkdirSync(dirname(destino), { recursive: true });
+  writeFileSync(destino, texto);
+}
 // Grafo de módulos del kit al pin (`dist/cdn/deps.json`, F4): `construirApp` lee de aquí el cierre del kit y emite
 // los `<link rel="modulepreload">` sin red (si falta, lo baja del pin). `deno task pin --nuevo=…` también lo refresca (pin-update, salvo `--sin-deps`).
 // Desde F7 el `deps.json` publicado es un índice (`categorias`: tag → categoría) y el cierre va en `deps/<cat>.json`:
