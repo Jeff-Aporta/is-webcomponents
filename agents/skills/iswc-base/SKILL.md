@@ -544,6 +544,7 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | Tag | Resumen | Guía |
 | --- | --- | --- |
 | `<iswc-combobox>` | Captura, selección y validación de valores compatibles con formularios. | [forms/combobox.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/combobox.md) |
+| `<iswc-btn-ref>` | Campo de referencia: busca por texto en la entidad DER del navegador, elige un registro y lo emite; con `allow-create` ofrece el alta rápida. | [forms/btn-ref.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/btn-ref.md) |
 | `<iswc-option>` | Captura, selección y validación de valores compatibles con formularios. | [forms/option.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/option.md) |
 | `<iswc-checkbox>` | Captura, selección y validación de valores compatibles con formularios. | [forms/checkbox.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/checkbox.md) |
 | `<iswc-switch>` | Captura, selección y validación de valores compatibles con formularios. | [forms/switch.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/switch.md) |

@@ -286,6 +286,7 @@
         "iswc-branch-selector",
         "iswc-breadcrumb",
         "iswc-breadcrumb-item",
+        "iswc-btn-ref",
         "iswc-button",
         "iswc-button-group",
         "iswc-callout",
@@ -475,6 +476,7 @@
         "iswc-branch-selector": "js/components/iswu/locales/branch-selector.min.mjs",
         "iswc-breadcrumb": "js/components/iswu/navigation/breadcrumb.min.mjs",
         "iswc-breadcrumb-item": "js/components/iswu/navigation/breadcrumb-item.min.mjs",
+        "iswc-btn-ref": "js/components/iswu/forms/btn-ref.min.mjs",
         "iswc-button": "js/components/iswu/actions/button.min.mjs",
         "iswc-button-group": "js/components/iswu/actions/button-group.min.mjs",
         "iswc-callout": "js/components/iswu/layout/callout.min.mjs",
@@ -651,7 +653,7 @@
       "repo": "Jeff-Aporta/iswc-data-kit",
       "rama": "main",
       "prefijo": "iswdt-",
-      "sha": "fb6c861dc3c8a3cb782608d5b0910cf33783148a",
+      "sha": "73ecee02b84785868131903d4acec28bb0b1b34c",
       "tags": [
         "iswc-ag-grid",
         "iswc-audit-trail",
@@ -854,7 +856,10 @@
         "panel": {
           "titulo": "Shell del panel de datos",
           "tags": [
-            "iswdt-panel"
+            "iswdt-panel",
+            "iswc-stat-group",
+            "iswc-data-grid",
+            "iswc-meta-list"
           ]
         }
       },
@@ -871,7 +876,7 @@
       "repo": "Jeff-Aporta/iswc-docs-kit",
       "rama": "main",
       "prefijo": "docs-",
-      "sha": "b6e0a8ff59b1db24b69213cded843be2b11e8f89",
+      "sha": "1dc9ad994134841a33803cd2f430c06a2c50faaf",
       "tags": [
         "docs-method",
         "docs-path",
