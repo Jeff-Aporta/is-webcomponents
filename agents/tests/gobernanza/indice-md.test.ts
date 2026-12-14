@@ -74,7 +74,7 @@ test('gobernanza/indice-md: I3 cada tag tiene su md', () => {
 test('gobernanza/indice-md: I4 cada dominio tiene su md', () => {
   const dominios = [
     'src/core', 'src/cdn', 'src/cdn/build', 'src/app', 'src/pages', 'src/previews',
-    'src/styles', 'src/utils', 'agents/scripts', 'agents/skills', 'assets',
+    'src/styles', 'src/utils', 'agents/scripts', 'agents/skills', 'src/assets',
   ];
   const faltan = dominios.filter((d) => !existsSync(join(ROOT, d, 'README.md')));
   assert.deepEqual(faltan, [], 'estos dominios no tienen README.md');

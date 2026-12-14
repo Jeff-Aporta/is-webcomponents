@@ -1,10 +1,10 @@
 ---
-title: assets — los recursos que se descargan
+title: src/assets — los recursos que se descargan
 tags: [iswc-base, assets]
-aliases: [README, readme]
+aliases: [README, readme, assets]
 ---
 
-# assets — los recursos que se descargan
+# src/assets — los recursos que se descargan
 
 - `dl.js` — descarga los iconos y las fuentes que usa la galeria (`deno task icons`).
 

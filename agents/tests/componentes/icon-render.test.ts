@@ -30,9 +30,9 @@ const { test, lista } = coleccionPruebas({ categoria: 'what' });
 test('componentes/icon-render', async () => {
   const here = dirname(fileURLToPath(import.meta.url));
   const root = dirname(dirname(dirname(here)));
-  // Los únicos SVG versionados son los que usa el kit, en assets/iconify (4-nov-2026: ninguna colección
+  // Los únicos SVG versionados son los que usa el kit, en src/assets/iconify (4-nov-2026: ninguna colección
   // completa viaja en el repo; el resto lo sirve la API de Iconify).
-  const assetsIcons = join(root, 'assets', 'iconify');
+  const assetsIcons = join(root, 'src', 'assets', 'iconify');
   
   const iconJs = await readFile(join(root, 'src/components/media/icon.ts'), 'utf8');
   const iconCss = await readFile(join(root, 'src/components/media/icon.scss'), 'utf8');
@@ -149,7 +149,7 @@ test('componentes/icon-render', async () => {
       .map((m) => m[1].trim().toLowerCase())
       .filter((v) => !NEUTRAL.has(v));
   
-  // Solo viajan los sets que el kit usa (assets/iconify); el resto llega por API: si no están en disco
+  // Solo viajan los sets que el kit usa (src/assets/iconify); el resto llega por API: si no están en disco
   // no hay muestra que revisar.
   const enDisco = (prefix) => existsSync(join(assetsIcons, prefix));
   const sample = async (prefix, n = 6) => {

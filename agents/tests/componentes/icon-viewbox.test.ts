@@ -1,13 +1,13 @@
 // @contexto INDICE.md · agents/tests/README.md
 // agents/tests/componentes/icon-viewbox.test.ts
 //
-// Protege contra el bug "el ícono sale vacío": un SVG de `assets/iconify/` sin viewBox (o con uno
+// Protege contra el bug "el ícono sale vacío": un SVG de `src/assets/iconify/` sin viewBox (o con uno
 // degenerado) dibuja el path fuera de la caja y se pinta VACÍO.
 //
 // Historia: una pasada de normalización reescribió todos los SVG del set completo
 // (`dist/assets/icons/`, retirado el 4-nov-2026) con `viewBox="0 0 24 24"`; los sets de grid distinto
 // (academicons 448x512, fa 1408x1792) quedaron en blanco. Ese set ya no viaja en el repo: hoy los
-// únicos SVG versionados son los que el kit usa, en `assets/iconify/` (los baja `deno task icons` de la
+// únicos SVG versionados son los que el kit usa, en `src/assets/iconify/` (los baja `deno task icons` de la
 // API, que conserva el viewBox nativo). Este guardián los recorre TODOS (son pocos):
 //   - cada SVG tiene `viewBox` con ancho y alto positivos y `xmlns`;
 //   - los sets de grid 24 conocidos (mdi, tabler, simple-icons) siguen en 24x24: si cambia, alguien
@@ -28,7 +28,7 @@ const GRID_24 = new Set(['mdi', 'tabler', 'simple-icons']);
 
 test('componentes/icon-viewbox', async () => {
   const root = dirname(dirname(dirname(dirname(fileURLToPath(import.meta.url)))));
-  const carpeta = join(root, 'assets', 'iconify');
+  const carpeta = join(root, 'src', 'assets', 'iconify');
 
   const viewBoxOf = (svg: string) => {
     const m = svg.match(/viewBox="\s*([\d.\-]+)\s+([\d.\-]+)\s+([\d.\-]+)\s+([\d.\-]+)\s*"/);
@@ -38,7 +38,7 @@ test('componentes/icon-viewbox', async () => {
   const offenders: string[] = [];
   let checked = 0;
   const sets = (await readdir(carpeta, { withFileTypes: true })).filter((e) => e.isDirectory()).map((e) => e.name);
-  assert.ok(sets.length > 0, 'assets/iconify/ no tiene sets: corre `deno task icons`');
+  assert.ok(sets.length > 0, 'src/assets/iconify/ no tiene sets: corre `deno task icons`');
 
   // Lectura en paralelo: de a uno, cada `await` paga la latencia del disco y del antivirus; medido 6-nov-2026,
   // 534 SVG en 2,2 s de a uno contra 0,18 s en paralelo, y de a uno pasó los 30 s con el equipo cargado.
@@ -57,7 +57,7 @@ test('componentes/icon-viewbox', async () => {
   assert.equal(
     offenders.length,
     0,
-    'SVG de assets/iconify con viewBox inválido — regenera con `deno task icons`, no los edites a mano.\n  ' +
+    'SVG de src/assets/iconify con viewBox inválido — regenera con `deno task icons`, no los edites a mano.\n  ' +
       offenders.slice(0, 20).join('\n  ') +
       (offenders.length > 20 ? `\n  ...y ${offenders.length - 20} mas` : ''),
   );
