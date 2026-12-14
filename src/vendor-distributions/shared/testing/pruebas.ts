@@ -385,7 +385,8 @@ function esHijo(): boolean {
     // Remoto (el kit por CDN): Deno NO pone el URL en `argv[1]` (pone su propio shim), asi que el signo
     // de que este modulo es la ENTRADA del proceso es `import.meta.main`.
     return (import.meta as { main?: boolean }).main === true;
-  } catch { return false; }
+  } catch { return false;
+  }
 }
 
 async function correrComoHijo(): Promise<void> {

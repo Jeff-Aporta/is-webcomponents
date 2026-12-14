@@ -26,8 +26,10 @@ function ancla(id: string, esquina: 'tl' | 'tr' | 'bl' | 'br'): HTMLButtonElemen
   b.id = id;
   b.textContent = 'ancla';
   const estilo: Record<string, string> = { position: 'fixed', zIndex: '1' };
-  if (esquina.includes('t')) estilo.top = '0px'; else estilo.bottom = '0px';
-  if (esquina.includes('l')) estilo.left = '0px'; else estilo.right = '0px';
+  if (esquina.includes('t')) estilo.top = '0px';
+  else estilo.bottom = '0px';
+  if (esquina.includes('l')) estilo.left = '0px';
+  else estilo.right = '0px';
   Object.assign(b.style, estilo);
   document.body.appendChild(b);
   return b;

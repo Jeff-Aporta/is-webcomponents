@@ -88,10 +88,7 @@ async function lanzar() {
 let server;
 
 /** Un proceso hijo que se puede terminar y del que se puede esperar el fin. */
-type ServidorTest = {
-  kill: (senal?: string) => void;
-  once?: (evento: string, cb: () => void) => void;
-};
+type ServidorTest = { kill: (senal?: string) => void; once?: (evento: string, cb: () => void) => void; };
 
 /** Mata el servidor del test y ESPERA a que se muera. Con solo `kill()` la señal
  *  puede quedarse sin efecto y el servidor se queda escuchando el puerto (un
@@ -103,7 +100,10 @@ async function matarServidor(proc: ServidorTest | undefined | null): Promise<voi
     const t = setTimeout(() => res(false), 1500);
     try {
       proc.once?.('exit', () => { clearTimeout(t); res(true); });
-    } catch { clearTimeout(t); res(true); }
+    } catch {
+      clearTimeout(t);
+      res(true);
+    }
   });
   if (!salio) { try { proc.kill('SIGKILL'); } catch { /* nada que hacer */ } }
 }
