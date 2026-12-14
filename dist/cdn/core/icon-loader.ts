@@ -8,7 +8,7 @@
  *   2. La web PUBLICADA de la app: `<base>/<set>/<nombre>.svg`, donde `<base>` es una URL ABSOLUTA
  *      (host publicado + carpeta de íconos) declarada UNA vez en `<html data-icons="…">`; la escribe
  *      `initApp({ icons: { host, folder } })` o el registrador de la app (`deno.json` → `iswc.host`).
- *      Sin `data-icons`, las páginas del propio kit servidas en su mismo origen usan `<kit>/assets/iconify/`.
+ *      Sin `data-icons`, las páginas del propio kit servidas en su mismo origen usan `<kit>/dist/cdn/assets/iconify/`.
  *   3. API de Iconify (`https://api.iconify.design/<set>/<nombre>.svg`). Si había `<base>` y el ícono no
  *      estaba ahí, UN aviso por ícono: `[iswc-icon] falta en local: <set>:<nombre>` (lo detecta el e2e y
  *      corre `deno task icons`).
@@ -66,13 +66,18 @@ export function baseAbsoluta(valor: string | null | undefined): string | null {
   }
 }
 
-/** Páginas del propio kit: `<kit>/assets/iconify/`, solo si el kit se sirve en el mismo origen que la página. */
+/**
+ * Páginas del propio kit: solo si el kit se sirve en el mismo origen que la página.
+ * - Desde el dist (`/dist/cdn/`): los íconos los publica el build en `dist/cdn/assets/iconify/`.
+ * - Desde las fuentes (`/src/`): los íconos viven en `src/assets/iconify/` (regla R1).
+ * El corte deja el prefijo en `…/dist/cdn/` o `…/src/` y la cola `assets/iconify/` sirve para los dos.
+ */
 function baseDelKit(): string | null {
   const u = import.meta.url;
-  const corte = u.includes('/dist/cdn/') ? u.indexOf('/dist/cdn/') : u.search(/\/src\/components\//);
-  if (corte < 0 || typeof location === 'undefined') return null;
+  const corte = u.includes('/dist/cdn/') ? u.indexOf('/dist/cdn/') + 9 : u.search(/\/src\//) + 5;
+  if (corte < 9 || typeof location === 'undefined') return null;
   try {
-    return new URL(u).origin === location.origin ? `${u.slice(0, corte)}/assets/iconify/` : null;
+    return new URL(u).origin === location.origin ? `${u.slice(0, corte)}assets/iconify/` : null;
   } catch {
     return null;
   }
