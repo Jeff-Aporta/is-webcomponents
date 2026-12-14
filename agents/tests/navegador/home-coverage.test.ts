@@ -83,6 +83,28 @@ async function startDevServer(env = {}) {
   throw new Error(`agents/scripts/serve.mjs no arrancó tras 4 intentos:\n${salida.slice(-2000)}`);
 }
 
+
+/** Un proceso hijo que se puede terminar y del que se puede esperar el fin. */
+type ServidorTest = {
+  kill: (senal?: string) => void;
+  once?: (evento: string, cb: () => void) => void;
+};
+
+/** Mata el servidor del test y ESPERA a que se muera. Con solo `kill()` la señal
+ *  puede quedarse sin efecto y el servidor se queda escuchando el puerto (un
+ *  huérfano que además queda expuesto si el puerto es alto). */
+async function matarServidor(proc: ServidorTest | undefined | null): Promise<void> {
+  if (!proc) return;
+  try { proc.kill('SIGTERM'); } catch { /* ya estaba muerto */ }
+  const salio = await new Promise<boolean>((res) => {
+    const t = setTimeout(() => res(false), 1500);
+    try {
+      proc.once?.('exit', () => { clearTimeout(t); res(true); });
+    } catch { clearTimeout(t); res(true); }
+  });
+  if (!salio) { try { proc.kill('SIGKILL'); } catch { /* nada que hacer */ } }
+}
+
 /** Edge headless del sistema (regla del repo: nunca el Chrome del usuario). */
 async function lanzar() {
   return await chromium.launch({ headless: true, channel: 'msedge' });
@@ -178,7 +200,7 @@ test('navegador/home-coverage', async () => {
 
   { const salida = exitCode; if (salida) throw new Error(`salida ${salida}`); return; }
   } finally {
-    dev.proc.kill();
+    await matarServidor(dev.proc);
   }
 });
 

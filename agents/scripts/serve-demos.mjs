@@ -12,6 +12,8 @@ import { reescribirAlias } from '@jeff-aporta/iswc-base/cdn/build/alias.ts';
 
 const ROOT = join(import.meta.dirname, '../..');
 const PORT = Number(process.argv[2]) || 8491;
+/** Solo 127.0.0.1: este servidor es de pruebas y no se expone a Internet. */
+const HOST = process.env.SERVE_HOST || '127.0.0.1';
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -71,7 +73,7 @@ createServer(async (req, res) => {
     'cache-control': 'no-store',
   });
   createReadStream(file).pipe(res);
-}).listen(PORT, () => {
-  console.log(`Demos de iswc-base en http://localhost:${PORT}/ (raíz ${ROOT})`);
-  console.log(`  http://localhost:${PORT}/demos/diagramas/ER/index.html`);
+}).listen(PORT, HOST, () => {
+  console.log(`Demos de iswc-base en http://${HOST}:${PORT}/ (raíz ${ROOT})`);
+  console.log(`  http://${HOST}:${PORT}/demos/diagramas/ER/index.html`);
 });
