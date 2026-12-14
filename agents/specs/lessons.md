@@ -376,3 +376,10 @@ Detalles de **inventario por tag** (tablas de componentes de cada categoría), l
 | El motor medía el panel con `offsetHeight` **después** de haberle puesto `max-block-size` en un ciclo anterior: la medida salía recortada y el motor creía que el panel ya cabía (el recorte se quitaba y volvía, en bucle) | Medir el tamaño **natural**: antes de medir se quitan el recorte y las variables que lo pilotan, y se vuelven a poner después | `navegador/posicion-flotante` |
 | Un panel más alto que la ventana se salía por abajo (o se recortaba con `overflow: hidden` y el contenido se perdía) | El motor recorta al espacio disponible (`max-block-size`) y el contenido hace **scroll interno** (`.content` en el floating, `.body` en el popover) | `navegador/posicion-flotante` |
 | La prueba de navegador no podía fijar el tamaño de la ventana: el caso se comía la medida real (1280 px) y no probaba el móvil | `correrCasosEnVentanas()` (en `agents/tests/_shared/pagina.ts`) corre los mismos casos en varias ventanas y el nombre del caso lleva delante el tamaño | `navegador/posicion-flotante` |
+
+## La consolidación de `schemas/`: lo que se quedó vivo en el `dist/` (2026-12-13)
+
+| Lección | Regla | Guardián |
+|---|---|---|
+| La copia de `agents/skills/` a `dist/skills/` y `dist/scripts/skills/` usaba `cp` encima: lo que ya no existe en el origen **se queda** (la carpeta `schemas/` de la plantilla, `dev-token.example.json`, los `references/` de `document-component`). El `dist/` versionado publicaba rutas muertas y el repo conservaba carpetas `schemas/` que ya nadie producía | La copia de skills es **una copia**: se borra el destino antes de copiar (`rm` recursivo + `cp`) | `gobernanza/schemas-consolidado` (R1) |
+| Fundir las carpetas `schemas/` en un `schemas.ts` deja imports con la ruta vieja (`.../schemas/<x>.schemas.ts`): rompen en runtime y el typecheck no los ve si el fichero ya no existe | Los imports y los tipos JSDoc apuntan a `.../schemas.ts` | `gobernanza/schemas-consolidado` (R2) |

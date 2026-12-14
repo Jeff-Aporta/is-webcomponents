@@ -215,6 +215,7 @@ Guardián: [`agents/tests/gobernanza/trigger-test-all.test.ts`](../tests/goberna
 | Carta | `agents/tests/gobernanza/llm-contract.test.ts` |
 | Auditor motor | `agents/tests/.audit/motor/` |
 | Trigger del gate | `agents/tests/gobernanza/trigger-test-all.test.ts` |
+| Schemas consolidados | `agents/tests/gobernanza/schemas-consolidado.test.ts` |
 
 ## Aceptación
 

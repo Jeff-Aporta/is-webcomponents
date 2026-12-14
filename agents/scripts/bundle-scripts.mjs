@@ -9,7 +9,7 @@ import { build } from 'esbuild';
 import { aliasKit } from '@jeff-aporta/iswc-base/cdn/build/alias.ts';
 import { cssVirtual } from '@jeff-aporta/iswc-base/cdn/build/css-virtual.ts';
 import { writeJson, minificarCarpetaJson } from '@jeff-aporta/iswc-base/cdn/build/json.ts';
-import { mkdir, copyFile, readdir, writeFile, cp } from 'node:fs/promises';
+import { mkdir, copyFile, readdir, writeFile, cp, rm } from 'node:fs/promises';
 import { existsSync, readdirSync } from 'node:fs';
 import { join, dirname, resolve, relative, basename, sep } from 'node:path';
 import { readFileSync } from 'node:fs';
@@ -118,10 +118,15 @@ try {
   const skillsDirs = readdirSync(srcSkillsDir, { withFileTypes: true }).filter(e => e.isDirectory());
   for (const skillDir of skillsDirs) {
     const skillName = skillDir.name;
-    // dist/skills/<name>/... (resuelve ../skills/... desde dist/scripts/)
-    await cp(join(srcSkillsDir, skillName), join('dist', 'skills', skillName), { recursive: true, force: true });
-    // dist/scripts/skills/<name>/... (resuelve ./skills/... desde dist/scripts/)
-    await cp(join(srcSkillsDir, skillName), join('dist', 'scripts', 'skills', skillName), { recursive: true, force: true });
+    // La copia es UNA COPIA, no una superposición: se borra el destino antes de copiar.
+    // Con `cp` encima, lo que ya no existe en el origen se queda (p. ej. la carpeta `schemas/`
+    // de la plantilla cuando sus tipos se fundieron en `schemas.ts`): el dist publicaba rutas
+    // muertas y el repo versionaba carpetas `schemas/` que ya nadie producía.
+    const destinos = [join('dist', 'skills', skillName), join('dist', 'scripts', 'skills', skillName)];
+    for (const destino of destinos) {
+      await rm(destino, { recursive: true, force: true });
+      await cp(join(srcSkillsDir, skillName), destino, { recursive: true, force: true });
+    }
     ok += 2;
   }
   console.log(`  ✓ skills siblings copiados a dist/skills/, dist/scripts/skills/`);
