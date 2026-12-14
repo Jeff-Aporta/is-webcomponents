@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @contexto INDICE.md · agents/scripts/README.md
 // @ts-check
 /**
  * Codemod de la REGLA 1 del autor (11-dic-2026): UNA SENTENCIA POR LÍNEA.

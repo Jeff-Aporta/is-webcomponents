@@ -1,4 +1,4 @@
-// @contexto INDICE.md · agents/specs/galeria/spec.md
+// @contexto INDICE.md · src/previews/README.md
 /**
  * categoria-galeria.ts — el grupo de una ficha en la barra de la galería.
  *

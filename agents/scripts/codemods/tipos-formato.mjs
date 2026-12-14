@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @contexto INDICE.md · agents/scripts/README.md
 // @ts-check
 /**
  * Codemod de las REGLAS 2 y 3 del autor (11-dic-2026) para TIPOS:

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @contexto INDICE.md · agents/scripts/README.md
 // @ts-check
 /**
  * Chequeo de las REGLAS DE FORMATO del autor (11-dic-2026), las tres primeras, que son las
