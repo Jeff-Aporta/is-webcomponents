@@ -5,7 +5,7 @@
   "unstable": ["sloppy-imports"],
   "imports": {
   "@jeff-aporta/iswc-ui-kit/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/iswc-ui-kit@da947927e1dc83639f57f11be9d68a39fc723b21/dist/cdn/",
-  "@jeff-aporta/iswc-data-kit/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/iswc-data-kit@73ecee02b84785868131903d4acec28bb0b1b34c/dist/cdn/",
+  "@jeff-aporta/iswc-data-kit/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/iswc-data-kit@47d0f8f4270cde31db847b187372ae3df556ee1b/dist/cdn/",
     "@jeff-aporta/iswc-base/": "./src/",
     "@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@66caa75281b8a268adc352b2d497fa8b52afc90b/",
     "@jeff-aporta/deno-utils/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@6d23b28c6b0793446ad641e262a9498e27037fce/",
