@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T17:16:13.466Z",
+  "generatedAt": "2026-12-14T22:44:49.518Z",
   "count": 38,
   "modules": [
     {
@@ -484,7 +484,7 @@
       "id": "schemas",
       "path": "src/core/schemas.ts",
       "summary": "Módulo compartido `schemas.ts`.",
-      "bytes": 48579,
+      "bytes": 48234,
       "exports": [
         "ZRutaControllers",
         "ZOpControllers",
