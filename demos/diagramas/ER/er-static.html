@@ -67,11 +67,11 @@
     ],
     relations: [
       // Recta directa
-      { id: 'r1', from: 'api', to: 'auth', label: 'verify', route: 'straight', style: { stroke: '#22d3ee', strokeWidth: 1.5 } },
+      { id: 'r1', from: 'api', to: 'auth', label: 'verify', route: 'straight', style: { stroke: 'var(--iswc-color-info)', strokeWidth: 1.5 } },
       // Ortogonal-h explícito
       { id: 'r2', from: 'auth', to: 'cache', label: 'session', route: 'orthogonal-h' },
       // Ortogonal con dashStyle
-      { id: 'r3', from: 'api', to: 'db', label: 'query', fromCard: 'one', toCard: 'many', dashStyle: 'dashed', style: { stroke: '#a78bfa' } },
+      { id: 'r3', from: 'api', to: 'db', label: 'query', fromCard: 'one', toCard: 'many', dashStyle: 'dashed', style: { stroke: 'var(--iswc-color-brand)' } },
     ],
   };
   document.getElementById('mix-host').appendChild(mix);
