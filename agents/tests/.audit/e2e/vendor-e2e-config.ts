@@ -44,7 +44,9 @@ export async function descargarConfigE2E(opts: { dir?: string; fuerza?: boolean 
 
   let prev = '';
   if (existsSync(lock)) {
-    try { prev = readFileSync(lock, 'utf8').trim(); } catch { prev = ''; }
+    try {
+      prev = readFileSync(lock, 'utf8').trim();
+    } catch { prev = ''; }
   }
   if (!opts.fuerza && prev && lastModified && prev === lastModified && existsSync(dest)) {
     console.log(`[vendor:e2e] ${FILE} ya está en la versión ${prev} — skip`);

@@ -72,11 +72,16 @@ function parseLooseObject(objRaw: string): Record<string, string> | null {
   const body = s.slice(1, -1);
   const out: Record<string, string> = {};
   let i = 0;
-  const skip = () => { while (i < body.length && /\s/.test(body[i]!)) i++; };
+  const skip = () => {
+    while (i < body.length && /\s/.test(body[i]!)) i++;
+  };
   while (i < body.length) {
     skip();
     if (i >= body.length) break;
-    if (body[i] === ',') { i++; continue; }
+    if (body[i] === ',') {
+      i++;
+      continue;
+    }
     let key = '';
     const q0 = body[i];
     if (q0 === '"' || q0 === "'") {
@@ -101,7 +106,10 @@ function parseLooseObject(objRaw: string): Record<string, string> | null {
       const start = i;
       for (; i < body.length; i++) {
         if (body[i] === '{') depth++;
-        else if (body[i] === '}') { depth--; if (depth === 0) { i++; break; } }
+        else if (body[i] === '}') { depth--; if (depth === 0) {
+          i++;
+          break;
+        } }
       }
       val = body.slice(start, i);
     } else {

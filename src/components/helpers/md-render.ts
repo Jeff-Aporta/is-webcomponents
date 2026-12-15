@@ -240,8 +240,16 @@ import css from 'iswc:css';
       const mod = e.ctrlKey || e.metaKey;
       if (!mod) return;
       const key = e.key.toLowerCase();
-      if (key === 'b') { e.preventDefault(); document.execCommand('bold'); this.#onInput(); }
-      else if (key === 'i') { e.preventDefault(); document.execCommand('italic'); this.#onInput(); }
+      if (key === 'b') {
+        e.preventDefault();
+        document.execCommand('bold');
+        this.#onInput();
+      }
+      else if (key === 'i') {
+        e.preventDefault();
+        document.execCommand('italic');
+        this.#onInput();
+      }
       else if (key === 's') {
         e.preventDefault();
         this.#commitPersist();

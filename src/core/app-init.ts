@@ -56,11 +56,19 @@ function parsear(raw: string | null): AppCfg {
   const cfg: AppCfg = {};
   if (!raw) return cfg;
   let data: unknown;
-  try { data = JSON.parse(raw); } catch { return cfg; }
+  try {
+    data = JSON.parse(raw);
+  } catch { return cfg; }
   if (!data || typeof data !== 'object' || Array.isArray(data)) return cfg;
   for (const [k, v] of Object.entries(data)) {
-    if (k === 'theme') { if (esTema(v)) cfg.theme = v; continue; }
-    if (k === 'palette') { if (typeof v === 'string' && v) cfg.palette = v; continue; }
+    if (k === 'theme') {
+      if (esTema(v)) cfg.theme = v;
+      continue;
+    }
+    if (k === 'palette') {
+      if (typeof v === 'string' && v) cfg.palette = v;
+      continue;
+    }
     if (esValor(v)) cfg[k] = v;
   }
   return cfg;

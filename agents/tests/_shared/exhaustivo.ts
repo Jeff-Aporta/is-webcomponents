@@ -77,7 +77,10 @@ export function extraerObservados(rutaOContenido: string): string[] {
       let end = idxEnSrc;
       for (let i = idxEnSrc; i < src.length; i++) {
         if (src[i] === '[') depth++;
-        else if (src[i] === ']') { depth--; if (depth === 0) { end = i; break; } }
+        else if (src[i] === ']') { depth--; if (depth === 0) {
+          end = i;
+          break;
+        } }
       }
       const literal = src.substring(idxEnSrc + 1, end);
       for (const m of literal.matchAll(/['"`]([a-zA-Z0-9-]+)['"`]/g)) set.add(m[1]);
@@ -136,7 +139,10 @@ export function extraerObservados(rutaOContenido: string): string[] {
     let endIdx = openIdx;
     for (let i = openIdx; i < src.length; i++) {
       if (src[i] === '{') depth++;
-      else if (src[i] === '}') { depth--; if (depth === 0) { endIdx = i; break; } }
+      else if (src[i] === '}') { depth--; if (depth === 0) {
+        endIdx = i;
+        break;
+      } }
     }
     const body = src.substring(openIdx + 1, endIdx);
     for (const m of body.matchAll(/['"`]([a-zA-Z0-9-]+)['"`]\s*:|([a-zA-Z][a-zA-Z0-9-]*)\s*:/g)) {
@@ -185,7 +191,10 @@ export function extraerObservados(rutaOContenido: string): string[] {
               let end = idx;
               for (let i = idx; i < baseSinComentarios.length; i++) {
                 if (baseSinComentarios[i] === '[') depth++;
-                else if (baseSinComentarios[i] === ']') { depth--; if (depth === 0) { end = i; break; } }
+                else if (baseSinComentarios[i] === ']') { depth--; if (depth === 0) {
+                  end = i;
+                  break;
+                } }
               }
               const literal = baseSinComentarios.substring(idx + 1, end);
               for (const mm of literal.matchAll(/['"`]([a-zA-Z0-9-]+)['"`]/g)) set.add(mm[1]);

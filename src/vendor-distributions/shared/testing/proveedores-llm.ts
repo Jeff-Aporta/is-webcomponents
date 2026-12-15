@@ -219,7 +219,10 @@ export function normalizarJson(texto: string): unknown {
     for (let i = ini; i < t.length; i++) {
       const c = t[i];
       if (c === abierta) nivel++;
-      else if (c === cerrada && --nivel === 0) { fin = i + 1; break; }
+      else if (c === cerrada && --nivel === 0) {
+        fin = i + 1;
+        break;
+      }
     }
     if (fin < 0) throw new Error(`JSON incompleto del modelo: ${texto.slice(0, 200)}`);
     t = t.slice(ini, fin);

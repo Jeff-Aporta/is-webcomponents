@@ -208,7 +208,9 @@ async function manipularYVerificar(
       }
       if (typeof esp === 'number') return Number(actual) === esp;
       if (esp && typeof esp === 'object') {
-        try { return JSON.stringify(actual) === JSON.stringify(esp); } catch { return false; }
+        try {
+          return JSON.stringify(actual) === JSON.stringify(esp);
+        } catch { return false; }
       }
       return String(actual ?? '') === String(esp);
     })();

@@ -36,9 +36,28 @@ const SE_VAN_ENTEROS = ['overlays/pdf-viewer'];
 const res = [];
 const ok = (m) => res.push({ ok: true, m });
 const falla = (m, hacer) => res.push({ ok: false, m, hacer });
-const git = (cwd, ...a) => { try { return execFileSync('git', a, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return null; } };
-const leer = (f) => { try { return readFileSync(f, 'utf8'); } catch { return null; } };
-const archivos = (d, ext = null) => { const r = []; if (!existsSync(d)) return r; for (const f of readdirSync(d)) { const p = join(d, f).replace(/\\/g, '/'); if (statSync(p).isDirectory()) r.push(...archivos(p, ext)); else if (!ext || p.endsWith(ext)) r.push(p); } return r; };
+const git = (cwd, ...a) => { try {
+  return execFileSync('git', a, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+} catch {
+  return null;
+} };
+const leer = (f) => {
+  try {
+    return readFileSync(f, 'utf8');
+  } catch {
+    return null;
+  }
+};
+const archivos = (d, ext = null) => {
+  const r = [];
+  if (!existsSync(d)) return r;
+  for (const f of readdirSync(d)) {
+    const p = join(d, f).replace(/\\/g, '/');
+    if (statSync(p).isDirectory()) r.push(...archivos(p, ext));
+    else if (!ext || p.endsWith(ext)) r.push(p);
+  }
+  return r;
+};
 /** Prefijo de tags del plugin: lo declara su `src/js/kit-tags.ts` (`export const PREFIJO = 'iswd'`). */
 const PREFIJO = (leer(join(PLUG, 'src/js/kit-tags.ts')) ?? '').match(/export const PREFIJO\s*=\s*'([^']+)'/)?.[1] ?? 'iswd';
 /** Carpeta de los componentes del plugin: `src/js/components/<prefijo>/<dominio>/` (el estándar de las LIBs). */
@@ -78,17 +97,38 @@ function paso2() {
     }
     const faltan = esperados.filter((p) => !existsSync(join(PLUG, CARPETA_COMPONENTES, p)));
     faltan.length ? falla(`${dom}: faltan en el plugin ${faltan.length} de ${esperados.length} componentes (${faltan.slice(0, 5).join(', ')})`, `copia la carpeta COMPLETA del dominio (los 4 archivos de cada componente, schemas.ts, utils/) a ${CARPETA_COMPONENTES}/${dom}/`) : ok(`${dom}: los ${esperados.length} componentes están en el plugin`);
-    for (const p of esperados) { const b = p.slice(0, -3); for (const ext of ['.ts', '.scss', '.json']) if (enHead(dom).includes(b + ext) && !existsSync(join(PLUG, CARPETA_COMPONENTES, b + ext))) falla(`${b}: falta ${ext} en el plugin`, 'un componente = 4 archivos: muévelos juntos'); }
+    for (const p of esperados) {
+      const b = p.slice(0, -3);
+      for (const ext of ['.ts', '.scss', '.json']) if (enHead(dom).includes(b + ext) && !existsSync(join(PLUG, CARPETA_COMPONENTES, b + ext))) falla(`${b}: falta ${ext} en el plugin`, 'un componente = 4 archivos: muévelos juntos');
+    }
     const quedan = enHead(dom).filter((p) => !compartido(p) && existsSync(join(BASE, 'src/components', p)));
     quedan.length ? falla(`${dom}: siguen en iswc-base ${quedan.length} archivos`, `en iswc-base: git rm -r src/components/${dom}` + (EXCLUIR.length ? ` (menos ${EXCLUIR.join(', ')})` : '')) : ok(`${dom}: ya no está en iswc-base`);
   }
 }
 function paso3() {
   const malos = [];
-  for (const f of archivos(join(PLUG, 'src'), '.ts')) { const txt = leer(f) ?? ''; for (const m of txt.matchAll(/@jeff-aporta\/iswc-base\/components\/([^'"\s)]+)/g)) { const ruta = m[1]; const dom = ruta.split('/')[0]; if (!DOMINIOS.includes(dom)) continue; if (excluido(ruta)) continue; malos.push(`${f.slice(PLUG.length + 1)} → ${ruta}`); } }
+  for (const f of archivos(join(PLUG, 'src'), '.ts')) { const txt = leer(f) ?? ''; for (const m of txt.matchAll(/@jeff-aporta\/iswc-base\/components\/([^'"\s)]+)/g)) {
+    const ruta = m[1];
+    const dom = ruta.split('/')[0];
+    if (!DOMINIOS.includes(dom)) continue;
+    if (excluido(ruta)) continue;
+    malos.push(`${f.slice(PLUG.length + 1)} → ${ruta}`);
+  } }
   malos.length ? falla(`imports que aún apuntan al núcleo para dominios movidos: ${malos.length} (${malos.slice(0, 4).join('; ')})`, 'cámbialos a ruta relativa ../<dominio>/… (mismo plugin) según el paso 3') : ok('imports: ningún archivo del plugin pide al núcleo un dominio movido');
   const nucleo = [];
-  for (const f of archivos(join(BASE, 'src/components'), '.ts')) { const rel = f.slice(BASE.length + 1); if (DOMINIOS.some((d) => rel.startsWith(`src/components/${d}/`) && !excluido(rel.slice('src/components/'.length)))) continue; if (seVaEntero(rel.slice('src/components/'.length))) continue; const txt = leer(f) ?? ''; for (const m of txt.matchAll(/iswc-base\/components\/([^'"\s)]+)/g)) { const ruta = m[1]; const dom = ruta.split('/')[0]; if (!DOMINIOS.includes(dom)) continue; if (excluido(ruta)) continue; nucleo.push(`${rel} → ${ruta}`); } }
+  for (const f of archivos(join(BASE, 'src/components'), '.ts')) {
+    const rel = f.slice(BASE.length + 1);
+    if (DOMINIOS.some((d) => rel.startsWith(`src/components/${d}/`) && !excluido(rel.slice('src/components/'.length)))) continue;
+    if (seVaEntero(rel.slice('src/components/'.length))) continue;
+    const txt = leer(f) ?? '';
+    for (const m of txt.matchAll(/iswc-base\/components\/([^'"\s)]+)/g)) {
+      const ruta = m[1];
+      const dom = ruta.split('/')[0];
+      if (!DOMINIOS.includes(dom)) continue;
+      if (excluido(ruta)) continue;
+      nucleo.push(`${rel} → ${ruta}`);
+    }
+  }
   nucleo.length ? falla(`el núcleo aún importa dominios movidos: ${nucleo.slice(0, 4).join(', ')}`, 'esto lo arregla el encargo plugins-preparar (sección 2): PARA y repórtalo') : ok('núcleo: no importa ningún dominio movido');
   try {
     execFileSync('deno', ['task', 'check'], { cwd: PLUG, stdio: ['ignore', 'pipe', 'pipe'], timeout: 300e3 });
@@ -109,7 +149,10 @@ function paso4() {
   const kt = leer(join(PLUG, 'src/js/kit-tags.ts')) ?? '';
   const app = (kt.match(/export const APP_TAGS[^=]*=\s*\[([\s\S]*?)\]/) ?? [, ''])[1];
   const tags = new Set();
-  for (const dom of DOMINIOS) for (const f of archivos(join(PLUG, CARPETA_COMPONENTES, dom), '.json')) { try { const j = JSON.parse(leer(f) ?? ''); if (typeof j.tag === 'string' && j.tag.startsWith('iswc-')) tags.add(j.tag); } catch { /* no es demo */ } }
+  for (const dom of DOMINIOS) for (const f of archivos(join(PLUG, CARPETA_COMPONENTES, dom), '.json')) { try {
+    const j = JSON.parse(leer(f) ?? '');
+    if (typeof j.tag === 'string' && j.tag.startsWith('iswc-')) tags.add(j.tag);
+  } catch { /* no es demo */ } }
   const faltan = [...tags].filter((t) => !app.includes(`'${t}'`) && !app.includes(`"${t}"`));
   !tags.size ? falla('no se encontró ningún tag en los .json de demo de los componentes movidos', 'revisa el paso 2') : faltan.length ? falla(`APP_TAGS no tiene ${faltan.length} tags: ${faltan.join(', ')}`, 'agrégalos a APP_TAGS en src/js/kit-tags.ts') : ok(`APP_TAGS tiene los ${tags.size} tags movidos`);
   // El plugin declara sus tags en `registra` (los que NO llevan su prefijo): sin eso, el build no los publica.
@@ -121,7 +164,10 @@ function paso5() {
   const m = leer(join(PLUG, 'view/demo/manifest.json'));
   if (!m) return falla('no existe view/demo/manifest.json', 'créalo según el paso 5');
   let lista = [];
-  try { const j = JSON.parse(m); lista = Array.isArray(j) ? j : (j.componentes ?? j.items ?? []); } catch { return falla('view/demo/manifest.json no es JSON válido', 'corrígelo'); }
+  try {
+    const j = JSON.parse(m);
+    lista = Array.isArray(j) ? j : (j.componentes ?? j.items ?? []);
+  } catch { return falla('view/demo/manifest.json no es JSON válido', 'corrígelo'); }
   const jsons = DOMINIOS.flatMap((dom) => archivos(join(PLUG, CARPETA_COMPONENTES, dom), '.json').filter((f) => !/schemas|utils|\.schemas\./.test(f)));
   const sin = jsons.filter((f) => !lista.some((e) => String(e.file ?? '').split('?')[0].endsWith(f.split('/src/js/components/')[1])));
   sin.length ? falla(`manifest sin demo para ${sin.length} componentes: ${sin.slice(0, 5).map((f) => f.split('/').pop()).join(', ')}`, 'una entrada {tag, file} por componente') : ok(`manifest: ${jsons.length} demos`);
@@ -144,7 +190,11 @@ function paso7() {
   if (!conDiagrams) return falla('no encuentro el registro de plugins de iswc-base (el que lista iswc-diagrams)', 'PARA y repórtalo');
   const txt = leer(join(BASE, conDiagrams));
   let entrada = null;
-  try { const j = JSON.parse(txt); const l = Array.isArray(j) ? j : (j.plugins ?? []); entrada = l.find((p) => JSON.stringify(p).includes(REPO)); } catch { /* no JSON */ }
+  try {
+    const j = JSON.parse(txt);
+    const l = Array.isArray(j) ? j : (j.plugins ?? []);
+    entrada = l.find((p) => JSON.stringify(p).includes(REPO));
+  } catch { /* no JSON */ }
   if (!entrada) return falla(`${conDiagrams} no registra ${REPO}`, 'agrega la entrada igual que la de iswc-diagrams');
   const sha = String(entrada.sha ?? entrada.pin ?? '');
   SHA40.test(sha) ? (sha === head ? ok(`${conDiagrams}: ${args.repo} pineado a ${sha}`) : falla(`${conDiagrams}: el SHA (${sha}) no es el HEAD publicado del plugin (${head || '?'})`, 'pon el SHA del paso 6')) : falla(`${conDiagrams}: el pin de ${args.repo} es «${sha}», no un SHA de 40 hex`, 'regla 5: nunca main/latest/SHA corto');
@@ -156,7 +206,13 @@ function paso7() {
 
 const PASOS = { 1: paso1, 2: paso2, 3: paso3, 4: paso4, 5: paso5, 6: paso6, 7: paso7 };
 const lista = args.paso === 'todo' ? Object.keys(PASOS) : [args.paso];
-for (const p of lista) { if (!PASOS[p]) { console.error(`paso inválido: ${p}`); process.exit(2); } const n = res.length; PASOS[p](); for (const r of res.slice(n)) r.paso = Number(p); }
+for (const p of lista) { if (!PASOS[p]) {
+  console.error(`paso inválido: ${p}`);
+  process.exit(2);
+} const n = res.length;
+PASOS[p]();
+for (const r of res.slice(n)) r.paso = Number(p);
+}
 for (const r of res) console.log(`${r.ok ? 'OK   ' : 'FALLA'} [paso ${r.paso}] ${r.m}${r.ok ? '' : ' → ' + r.hacer}`);
 const fallas = res.filter((r) => !r.ok).length;
 console.log(JSON.stringify({ paso: args.paso, ok: fallas === 0, fallas, comprobaciones: res.length }));

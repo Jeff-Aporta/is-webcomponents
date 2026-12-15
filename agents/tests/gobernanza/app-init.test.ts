@@ -26,7 +26,10 @@ function entorno(guardado: Record<string, string> = {}) {
   const escritos: string[] = [];
   const almacen = {
     getItem: (k: string) => datos.get(k) ?? null,
-    setItem: (k: string, v: string) => { escritos.push(k); datos.set(k, v); },
+    setItem: (k: string, v: string) => {
+      escritos.push(k);
+      datos.set(k, v);
+    },
     removeItem: (k: string) => { datos.delete(k); },
   };
   Object.defineProperty(globalThis, 'localStorage', { configurable: true, writable: true, value: almacen });

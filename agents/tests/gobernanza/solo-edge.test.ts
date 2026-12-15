@@ -59,7 +59,9 @@ test('gobernanza/solo-edge: ningún script ni test versionado lanza Chrome; Play
   let lanzamientos = 0;
   for (const ruta of versionados()) {
     let texto: string;
-    try { texto = sinComentarios(readFileSync(join(RAIZ, ruta), 'utf8')); } catch { continue; }
+    try {
+      texto = sinComentarios(readFileSync(join(RAIZ, ruta), 'utf8'));
+    } catch { continue; }
     if (RUTA_CHROME.test(texto)) fallos.push(`${ruta}: ruta a Chrome`);
     if (CANAL_CHROME.test(texto)) fallos.push(`${ruta}: canal chrome`);
     for (const a of argumentos(texto, /\bchromium\.launch\(/g)) {

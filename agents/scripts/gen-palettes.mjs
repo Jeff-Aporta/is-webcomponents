@@ -24,7 +24,10 @@ if (failures.length) {
 }
 if (Deno.args.includes('--check')) {
   const actual = readFileSync(out, 'utf8').replace(/\r\n/g, '\n');
-  if (actual !== css) { console.error('palettes.scss desactualizado: corre agents/scripts/gen-palettes.mjs'); Deno.exit(1); }
+  if (actual !== css) {
+    console.error('palettes.scss desactualizado: corre agents/scripts/gen-palettes.mjs');
+    Deno.exit(1);
+  }
   console.log(`palettes.scss al día · ${checked} pares de contraste OK`);
 } else {
   writeFileSync(out, css);

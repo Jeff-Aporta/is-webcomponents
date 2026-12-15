@@ -68,13 +68,20 @@ function porSelector(css) {
   };
   for (const c of limpio) {
     if (c === '{') {
-      if (depth === 0) { sel = sel.trim(); decl = ''; } else decl += c;
+      if (depth === 0) {
+        sel = sel.trim();
+        decl = '';
+      } else decl += c;
       depth++;
       continue;
     }
     if (c === '}') {
       depth--;
-      if (depth === 0) { cerrar(); sel = ''; decl = ''; }
+      if (depth === 0) {
+        cerrar();
+        sel = '';
+        decl = '';
+      }
       else decl += c;
       continue;
     }

@@ -64,7 +64,10 @@ import css from 'iswc:css';
 
     override attributeChangedCallback(name: string, oldVal: string | null, newVal: string | null): void {
       if (!this.#mounted || oldVal === newVal) return;
-      if (name === 'label') { this.#syncA11y(); return; }
+      if (name === 'label') {
+        this.#syncA11y();
+        return;
+      }
       this.#render();
     }
 
@@ -137,16 +140,27 @@ import css from 'iswc:css';
         if (gen !== this.#renderGen) return;
         this.removeAttribute('data-loading');
         if (text) this.#paint(text);
-        else { this.#clear(); this.setAttribute('data-missing', ''); }
+        else {
+          this.#clear();
+          this.setAttribute('data-missing', '');
+        }
         return;
       }
 
-      if (!icon) { this.#clear(); this.removeAttribute('data-missing'); return; }
+      if (!icon) {
+        this.#clear();
+        this.removeAttribute('data-missing');
+        return;
+      }
 
       const sep = icon.indexOf(':');
       const prefix = sep > 0 ? icon.slice(0, sep) : '';
       const name = sep > 0 ? icon.slice(sep + 1) : '';
-      if (!prefix || !name) { this.#clear(); this.setAttribute('data-missing', ''); return; }
+      if (!prefix || !name) {
+        this.#clear();
+        this.setAttribute('data-missing', '');
+        return;
+      }
 
       this.setAttribute('data-loading', '');
       let raw = null;
@@ -159,7 +173,10 @@ import css from 'iswc:css';
       this.removeAttribute('data-loading');
 
       if (raw) this.#paint(raw);
-      else { this.#clear(); this.setAttribute('data-missing', ''); }
+      else {
+        this.#clear();
+        this.setAttribute('data-missing', '');
+      }
     }
 
     /** Trae un SVG por URL (para el atributo `src`). */

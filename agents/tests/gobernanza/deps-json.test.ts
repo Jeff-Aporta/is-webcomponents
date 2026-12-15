@@ -109,7 +109,10 @@ test('gobernanza/deps-json: el cierre del shell crítico de Avatar cabe en el pr
   // Los tags que viven en una LIB (protocolo 17) no están en el deps.json del kit: los trae el loader.
   const delPlugin: string[] = [];
   for (const tag of SHELL_CRITICO) {
-    if (!deps.tags[tag]) { delPlugin.push(tag); continue; }
+    if (!deps.tags[tag]) {
+      delPlugin.push(tag);
+      continue;
+    }
     for (const ruta of deps.tags[tag]) modulos.add(ruta);
   }
   console.log(`  shell crítico de Avatar: ${delPlugin.length} tags los trae el plugin (loader), ${modulos.size} son del núcleo`);

@@ -22,7 +22,9 @@ const DIST = join(RAIZ, 'dist');
 /** Todos los .json de una carpeta (y sus subcarpetas). */
 function jsonsDe(dir: string, out: string[] = []): string[] {
   let entradas;
-  try { entradas = readdirSync(dir, { withFileTypes: true }); } catch { return out; }
+  try {
+    entradas = readdirSync(dir, { withFileTypes: true });
+  } catch { return out; }
   for (const e of entradas) {
     if (e.name.startsWith('.') || e.name === 'node_modules') continue;
     const p = join(dir, e.name);

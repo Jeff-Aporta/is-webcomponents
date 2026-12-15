@@ -117,8 +117,16 @@ function plantillas(codigo: string): string[] {
     let texto = '';
     let k = j + 1;
     while (k < codigo.length && codigo[k] !== '`') {
-      if (codigo[k] === '\\') { texto += codigo.slice(k, k + 2); k += 2; continue; }
-      if (codigo[k] === '$' && codigo[k + 1] === '{') { k = expresion(k + 2); texto += EXPR; continue; }
+      if (codigo[k] === '\\') {
+        texto += codigo.slice(k, k + 2);
+        k += 2;
+        continue;
+      }
+      if (codigo[k] === '$' && codigo[k + 1] === '{') {
+        k = expresion(k + 2);
+        texto += EXPR;
+        continue;
+      }
       texto += codigo[k];
       k++;
     }
@@ -130,8 +138,14 @@ function plantillas(codigo: string): string[] {
     let k = j;
     while (k < codigo.length && nivel > 0) {
       const c = codigo[k]!;
-      if (c === "'" || c === '"') { k = cadena(k); continue; }
-      if (c === '`') { k = recoger(k); continue; }
+      if (c === "'" || c === '"') {
+        k = cadena(k);
+        continue;
+      }
+      if (c === '`') {
+        k = recoger(k);
+        continue;
+      }
       if (c === '{') nivel++;
       if (c === '}') nivel--;
       k++;
@@ -154,10 +168,24 @@ function plantillas(codigo: string): string[] {
   };
   while (i < codigo.length) {
     const c = codigo[i]!;
-    if (c === '/' && codigo[i + 1] === '/') { i = codigo.indexOf('\n', i); if (i < 0) break; continue; }
-    if (c === '/' && codigo[i + 1] === '*') { const f = codigo.indexOf('*/', i + 2); i = f < 0 ? codigo.length : f + 2; continue; }
-    if (c === "'" || c === '"') { i = cadena(i); continue; }
-    if (c === '`') { i = recoger(i); continue; }
+    if (c === '/' && codigo[i + 1] === '/') {
+      i = codigo.indexOf('\n', i);
+      if (i < 0) break;
+      continue;
+    }
+    if (c === '/' && codigo[i + 1] === '*') {
+      const f = codigo.indexOf('*/', i + 2);
+      i = f < 0 ? codigo.length : f + 2;
+      continue;
+    }
+    if (c === "'" || c === '"') {
+      i = cadena(i);
+      continue;
+    }
+    if (c === '`') {
+      i = recoger(i);
+      continue;
+    }
     if (c === '/' && /[(,=:[!&|?{};]|^$/.test(previoSignificativo(i))) {
       let k = i + 1;
       let clase = false;
@@ -241,7 +269,10 @@ function faltas(codigo: string, ruta = ''): string[] {
     if (crudo != null && !crudo.includes(EXPR)) for (const r of crudo.trim().split(/\s+/)) if (!ROLES.has(r)) out.push(`A1 role="${r}" no es un rol de ARIA 1.2 (<${n.tag}>)`);
     for (const a of n.attrs.keys()) {
       if (!a.startsWith('aria-')) continue;
-      if (!ARIA.has(a)) { out.push(`A4 ${a} no existe en ARIA 1.2 (<${n.tag}>)`); continue; }
+      if (!ARIA.has(a)) {
+        out.push(`A4 ${a} no existe en ARIA 1.2 (<${n.tag}>)`);
+        continue;
+      }
       if (rol && ROLES.has(rol) && !GLOBALES.has(a) && !POR_ROL[a]!.split(' ').includes(rol)) out.push(`A4 ${a} no está admitido en role=${rol} (<${n.tag}>)`);
       if (rol && SIN_NOMBRE.has(rol) && (a === 'aria-label' || a === 'aria-labelledby')) out.push(`A4 role=${rol} no admite nombre (${a})`);
     }

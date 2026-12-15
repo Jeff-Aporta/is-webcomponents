@@ -75,7 +75,9 @@ test('navegador/w29-shape-icons', async () => {
   
   for (const path of all) {
     let def;
-    try { def = JSON.parse(await readFile(path, 'utf8')); } catch { continue; }
+    try {
+      def = JSON.parse(await readFile(path, 'utf8'));
+    } catch { continue; }
     if (!def || !Array.isArray(def.sections)) continue;
   
     walkControls(def, (controls) => {

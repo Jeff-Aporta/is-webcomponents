@@ -60,7 +60,10 @@ function consumeRawHtmlBlock(lines: string[], start: number): { html: string; ne
     if (!first.includes('-->')) {
       while (i < lines.length) {
         buf.push(lines[i]);
-        if (lines[i].includes('-->')) { i += 1; break; }
+        if (lines[i].includes('-->')) {
+          i += 1;
+          break;
+        }
         i += 1;
       }
     }
@@ -75,7 +78,10 @@ function consumeRawHtmlBlock(lines: string[], start: number): { html: string; ne
   if (!open) {
     const buf = [];
     let i = start;
-    while (i < lines.length && lines[i].trim() !== '') { buf.push(lines[i]); i += 1; }
+    while (i < lines.length && lines[i].trim() !== '') {
+      buf.push(lines[i]);
+      i += 1;
+    }
     return { html: buf.join('\n'), next: i };
   }
 
@@ -160,7 +166,10 @@ export function slugMd(text: string): string {
 function inline(text: string): string {
   let s = escapeHtml(text);
   const tokens: string[] = [];
-  const guardar = (html: string) => { tokens.push(html); return `\u0000T${tokens.length - 1}\u0000`; };
+  const guardar = (html: string) => {
+    tokens.push(html);
+    return `\u0000T${tokens.length - 1}\u0000`;
+  };
   // `code` llega escapado: sirve tal cual como atributo y como texto de respaldo.
   s = s.replace(/`([^`]+)`/g, (_m: string, code: string) => guardar(aplicar('code', { tipo: 'code', code: unescapeHtml(code) },
     () => (componentesActivos
@@ -214,9 +223,17 @@ function splitTableRow(line: string): string[] {
   let enCodigo = false;
   for (let i = 0; i < s.length; i += 1) {
     const c = s[i];
-    if (c === '\\' && s[i + 1] === '|') { actual += '|'; i += 1; continue; }
+    if (c === '\\' && s[i + 1] === '|') {
+      actual += '|';
+      i += 1;
+      continue;
+    }
     if (c === '`') enCodigo = !enCodigo;
-    if (c === '|' && !enCodigo) { celdas.push(actual.trim()); actual = ''; continue; }
+    if (c === '|' && !enCodigo) {
+      celdas.push(actual.trim());
+      actual = '';
+      continue;
+    }
     actual += c;
   }
   celdas.push(actual.trim());
@@ -395,7 +412,10 @@ function convertir(src: string): string {
 
   while (i < lines.length) {
     const line = lines[i];
-    if (!line.trim()) { i += 1; continue; }
+    if (!line.trim()) {
+      i += 1;
+      continue;
+    }
 
     if (RAW_HTML_LINE.test(line)) {
       const { html, next } = consumeRawHtmlBlock(lines, i);
@@ -409,7 +429,10 @@ function convertir(src: string): string {
       const lang = fenceOpen ? (fenceOpen[1] || '') : '';
       const buf: string[] = [];
       i += 1;
-      while (i < lines.length && !FENCE_LINE.test(lines[i])) { buf.push(lines[i]); i += 1; }
+      while (i < lines.length && !FENCE_LINE.test(lines[i])) {
+        buf.push(lines[i]);
+        i += 1;
+      }
       i += 1;
       out.push(renderFence(lang, buf.join('\n')));
       continue;

@@ -25,7 +25,9 @@ test('componentes/palette-and-snippet-contract', async () => {
   const root = dirname(dirname(dirname(here)));
   
   const failures = [];
-  const check = (cond, msg) => { if (!cond) failures.push(msg); };
+  const check = (cond, msg) => {
+    if (!cond) failures.push(msg);
+  };
   
   // CSS compilado normalizado (Sass emite `[data-palette=delfin]` sin comillas).
   const isBase = leerCssCompilado(root, 'src/styles/is-base.css');

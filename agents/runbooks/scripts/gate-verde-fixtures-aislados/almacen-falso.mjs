@@ -48,11 +48,16 @@ if (!existsSync(repo)) {
 
 function testsDe(dir, acc = []) {
   let entradas;
-  try { entradas = readdirSync(dir, { withFileTypes: true }); } catch { return acc; }
+  try {
+    entradas = readdirSync(dir, { withFileTypes: true });
+  } catch { return acc; }
   for (const e of entradas) {
     if (e.name === 'node_modules' || e.name.startsWith('.') || e.name === 'WT') continue;
     const p = join(dir, e.name);
-    if (e.isDirectory()) { testsDe(p, acc); continue; }
+    if (e.isDirectory()) {
+      testsDe(p, acc);
+      continue;
+    }
     if (e.name.endsWith('.test.ts')) acc.push(p);
   }
   return acc;

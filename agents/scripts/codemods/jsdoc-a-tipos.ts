@@ -28,7 +28,10 @@ import { join } from 'node:path';
 function aTipoTs(jsdoc) {
   let t = jsdoc.trim();
   let opcional = false;
-  if (t.endsWith('=')) { opcional = true; t = t.slice(0, -1); }
+  if (t.endsWith('=')) {
+    opcional = true;
+    t = t.slice(0, -1);
+  }
   if (t.startsWith('?')) { t = `${t.slice(1)} | null`; }
   t = t.replace(/^\*$/, 'unknown').replace(/\bObject\b/g, 'object').replace(/\bfunction\b/g, '(...args: unknown[]) => unknown');
   return { tipo: t, opcional };
@@ -89,13 +92,19 @@ function ficheros(dir) {
 }
 
 const objetivo = process.argv[2];
-if (!objetivo) { console.error('uso: deno run -A --no-check scripts/ts-jsdoc-a-tipos.ts <carpeta>'); process.exit(2); }
+if (!objetivo) {
+  console.error('uso: deno run -A --no-check scripts/ts-jsdoc-a-tipos.ts <carpeta>');
+  process.exit(2);
+}
 const lista = statSync(objetivo).isDirectory() ? ficheros(objetivo) : [objetivo];
 
 let tocados = 0;
 for (const p of lista) {
   const antes = readFileSync(p, 'utf8');
   const despues = anotar(antes);
-  if (despues !== antes) { writeFileSync(p, despues, 'utf8'); tocados++; }
+  if (despues !== antes) {
+    writeFileSync(p, despues, 'utf8');
+    tocados++;
+  }
 }
 console.log(`jsdoc→tipos: ${tocados} de ${lista.length} ficheros anotados`);

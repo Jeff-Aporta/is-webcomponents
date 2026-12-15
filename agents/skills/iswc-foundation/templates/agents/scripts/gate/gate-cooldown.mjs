@@ -55,8 +55,15 @@ export function huella(raiz, entradas) {
 export function crearGate({ raiz, log, err }) {
   const cd = testCooldownFromEnv();
   const rutaHuellas = join(raiz, ".tmp", "gate-huellas.json");
-  const leer = () => { try { return JSON.parse(readFileSync(rutaHuellas, "utf8")); } catch { return {}; } };
-  const guardar = (o) => { mkdirSync(dirname(rutaHuellas), { recursive: true }); writeFileSync(rutaHuellas, JSON.stringify(o, null, 2) + "\n", "utf8"); };
+  const leer = () => { try {
+    return JSON.parse(readFileSync(rutaHuellas, "utf8"));
+  } catch {
+    return {};
+  } };
+  const guardar = (o) => {
+    mkdirSync(dirname(rutaHuellas), { recursive: true });
+    writeFileSync(rutaHuellas, JSON.stringify(o, null, 2) + "\n", "utf8");
+  };
 
   const paso = function ({ id, label, cmd, args, env = {}, entradas, cooldown = true, capturar = false }) {
     const clave = `gate::${id}`;
@@ -92,7 +99,11 @@ export function crearGate({ raiz, log, err }) {
     const code = r.status ?? 1;
     if (cooldown) {
       cd.record(clave, ms, code === 0);
-      if (code === 0) { const o = leer(); o[id] = h; guardar(o); }
+      if (code === 0) {
+        const o = leer();
+        o[id] = h;
+        guardar(o);
+      }
     }
     if (code === 0) log(`STEP ${label} OK (${ms}ms)`);
     else err(`STEP ${label} FALLO rc=${code} (${ms}ms)`);

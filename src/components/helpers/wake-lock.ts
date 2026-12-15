@@ -26,7 +26,9 @@ import type { WakeLockEventos } from './schemas.ts';
       super();
       const shadow = this.shadowRoot!;
       shadow.appendChild(TEMPLATE.content.cloneNode(true));
-      this.#onVis = () => { if (document.visibilityState === 'visible' && this.active) this.#acquire(); };
+      this.#onVis = () => {
+        if (document.visibilityState === 'visible' && this.active) this.#acquire();
+      };
     }
 
     override connectedCallback(): void {

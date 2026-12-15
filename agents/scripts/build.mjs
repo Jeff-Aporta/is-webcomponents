@@ -339,7 +339,10 @@ for (const t of ['actions/button', 'layout/dialog', 'data/ag-grid', 'diagrams/fl
           ? `@import"./${name}.min.css"`
           : whole),
       );
-      if (next !== css) { await writeFile(file, next); arreglados += 1; }
+      if (next !== css) {
+        await writeFile(file, next);
+        arreglados += 1;
+      }
     }
   }
   if (arreglados) console.log(`  @import hermanos reescritos a .min.css en ${arreglados} archivos`);
@@ -607,7 +610,9 @@ await addHash('dist/gallery-app.min.js', galleryOut);
 for (const bucket of ['scripts', 'pages']) {
   const dir = join(root, 'dist', bucket);
   let names = [];
-  try { names = await readdir(dir); } catch { names = []; }
+  try {
+    names = await readdir(dir);
+  } catch { names = []; }
   for (const name of names) {
     if (!/\.(?:min\.js|js|css)$/.test(name) || name.endsWith('.map')) continue;
     await addHash(`dist/${bucket}/${name}`, join(dir, name));

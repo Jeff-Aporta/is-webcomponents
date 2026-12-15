@@ -32,7 +32,10 @@ export async function pedirPermisoNotificaciones(): Promise<boolean> {
 /** Toast del kit como respaldo (crea el anfitrión si no existe). */
 async function toast(titulo: string, o: OpcionesAviso) {
   let host = document.querySelector('iswc-toast') as (HTMLElement & { create?: (m: string, x: object) => unknown }) | null;
-  if (!host) { host = document.createElement('iswc-toast'); document.body.appendChild(host); }
+  if (!host) {
+    host = document.createElement('iswc-toast');
+    document.body.appendChild(host);
+  }
   await customElements.whenDefined('iswc-toast').catch(() => {});
   host.create?.(o.body ? `${titulo}: ${o.body}` : titulo, { variant: o.tono ?? 'neutral', duration: o.duracion ?? 5000 });
 }
@@ -44,7 +47,11 @@ export async function notificar(titulo: string, o: OpcionesAviso = {}): Promise<
   const visible = typeof document !== 'undefined' && document.visibilityState === 'visible' && document.hasFocus();
   if (soportada() && Notification.permission === 'granted' && !(o.soloOculta && visible)) {
     const n = new Notification(titulo, { body: o.body, tag: o.tag, icon: o.icon });
-    n.onclick = () => { globalThis.focus?.(); o.alClic?.(); n.close(); };
+    n.onclick = () => {
+      globalThis.focus?.();
+      o.alClic?.();
+      n.close();
+    };
     return 'sistema';
   }
   await toast(titulo, o);

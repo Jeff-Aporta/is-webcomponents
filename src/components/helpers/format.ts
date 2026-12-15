@@ -445,7 +445,10 @@ export class FormatElement extends IswcElement {
     }
     if (preset.kind === 'date') {
       const d = parseLooseDate(raw);
-      if (!d) { this.#el.textContent = ''; return true; }
+      if (!d) {
+        this.#el.textContent = '';
+        return true;
+      }
       try {
         this.#el.textContent = formato('date', this.locale, preset.opts).format(d);
       } catch {
@@ -456,9 +459,15 @@ export class FormatElement extends IswcElement {
       (this.#el as HTMLTimeElement).dateTime = d.toISOString();
       return true;
     }
-    if (raw == null || raw === '') { this.#el.textContent = ''; return true; }
+    if (raw == null || raw === '') {
+      this.#el.textContent = '';
+      return true;
+    }
     const n = parseFloat(raw);
-    if (!Number.isFinite(n)) { this.#el.textContent = ''; return true; }
+    if (!Number.isFinite(n)) {
+      this.#el.textContent = '';
+      return true;
+    }
 
     if (preset.kind === 'fraction') {
       this.#el.textContent = toFraction(n, preset.maxDen);

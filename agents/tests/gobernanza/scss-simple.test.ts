@@ -48,8 +48,14 @@ function bloquesDe(texto: string): { selector: string; decls: string[] }[] {
   let i = 0;
   while (i < lineas.length) {
     const t = lineas[i].trim();
-    if (!t) { i++; continue; }
-    if (t.startsWith('//') || t.startsWith('/*')) { i++; continue; }
+    if (!t) {
+      i++;
+      continue;
+    }
+    if (t.startsWith('//') || t.startsWith('/*')) {
+      i++;
+      continue;
+    }
     if (t.endsWith('{')) {
       const regla = { selector: t.slice(0, -1).trim(), decls: [] as string[], tieneHija: false };
       if (pila.length) pila[pila.length - 1].tieneHija = true;

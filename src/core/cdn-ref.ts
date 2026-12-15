@@ -55,7 +55,9 @@ export function raizYCore(root: string): string[] {
 }
 
 export const GH_REPO = (() => {
-  try { return repoDeUrl(import.meta.url) ?? REPO_GITHUB; } catch { return REPO_GITHUB; }
+  try {
+    return repoDeUrl(import.meta.url) ?? REPO_GITHUB;
+  } catch { return REPO_GITHUB; }
 })();
 
 const REF_KEY = 'cdn-ref';
@@ -66,7 +68,10 @@ export const resolveRef = () => {
   if (refPromise) return refPromise;
   let cached = null;
   cached = readIswc(REF_KEY, 'session');
-  if (cached) { refPromise = Promise.resolve(cached); return refPromise; }
+  if (cached) {
+    refPromise = Promise.resolve(cached);
+    return refPromise;
+  }
   refPromise = fetch(`https://api.github.com/repos/${GH_REPO}/commits/main`, {
     headers: { Accept: 'application/vnd.github.sha' },
   })

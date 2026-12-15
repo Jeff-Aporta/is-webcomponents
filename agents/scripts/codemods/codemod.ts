@@ -125,6 +125,9 @@ for (const p of lista) {
   t = tiparCamposPrivados(t);
   // Doble `!` si el fichero ya venía migrado a medias.
   t = t.replace(/\)!!+/g, ')!');
-  if (t !== antes) { writeFileSync(p, t, 'utf8'); tocados++; }
+  if (t !== antes) {
+    writeFileSync(p, t, 'utf8');
+    tocados++;
+  }
 }
 console.log(`codemod: ${tocados} de ${lista.length} ficheros modificados`);

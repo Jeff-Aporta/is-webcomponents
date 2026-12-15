@@ -40,7 +40,9 @@ test('gobernanza/cdn-folders', async () => {
   const core = join(dist, 'core');
 
   const failures = [];
-  const check = (cond, msg) => { if (!cond) failures.push(msg); };
+  const check = (cond, msg) => {
+    if (!cond) failures.push(msg);
+  };
 
   if (!existsSync(dist)) {
     console.log('cdn-folders.test.ts: SKIP — dist/cdn no existe (corre `deno run -A --no-check agents/scripts/build.mjs`)');

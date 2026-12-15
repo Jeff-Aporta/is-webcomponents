@@ -78,7 +78,9 @@ export function observar(raiz: ParentNode | undefined, ensure: AutoloadEnsureTag
     }
   });
   observador.observe(nodo, { childList: true, subtree: true });
-  return { parar() { observador.disconnect(); } };
+  return { parar() {
+    observador.disconnect();
+  } };
 }
 
 /**

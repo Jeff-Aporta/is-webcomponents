@@ -124,7 +124,10 @@ export function ruta(meta, componer) {
     },
     clase(id, ref, lane, fill) {
       const name = nombreDe(ref);
-      if (porClase.has(name)) { alias.set(id, porClase.get(name)); return porClase.get(name); }
+      if (porClase.has(name)) {
+        alias.set(id, porClase.get(name));
+        return porClase.get(name);
+      }
       porClase.set(name, id);
       // El color lo pone el diagrama por tipo de entidad (sin repetir entre tipos); el `fill` de la
       // ruta se ignora a propósito.
@@ -237,7 +240,10 @@ export function ruta(meta, componer) {
   // propia al frente; sin componentes, no hay (el proceso arranca en el flujo).
   const hayComponentes = nodes.some((x) => x.kind === 'component');
   let llamador = nodes.some((x) => x.kind === 'component' && x.lane === lanes[0]?.id) ? lanes[0].id : null;
-  if (!llamador && hayComponentes) { llamador = 'componentes'; lanes.unshift({ id: 'componentes', label: 'Componentes' }); }
+  if (!llamador && hayComponentes) {
+    llamador = 'componentes';
+    lanes.unshift({ id: 'componentes', label: 'Componentes' });
+  }
   // Todos los componentes (propios y de terceros) en la columna de componentes, agrupados.
   for (const c of nodes.filter((x) => x.kind === 'component')) {
     c.lane = llamador;
@@ -839,7 +845,10 @@ const GENERICOS = new Set(['leer()', 'insertar()', 'actualizar()', 'borrar()']);
 async function conservarFunciones(r) {
   let previo = null;
   for (const dir of [ISS, SALIDA]) {
-    try { previo = JSON.parse(await readFile(join(dir, `${r.slug}.json`), 'utf8')); break; } catch { /* sigue */ }
+    try {
+      previo = JSON.parse(await readFile(join(dir, `${r.slug}.json`), 'utf8'));
+      break;
+    } catch { /* sigue */ }
   }
   const curadas = new Map((previo?.payload?.vectorFlow?.columns ?? []).flatMap((c) => c.nodes).filter((x) => x.shape === 'bridge').map((x) => [x.id, x.label]));
   for (const c of r.payload?.vectorFlow?.columns ?? []) {

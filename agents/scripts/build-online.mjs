@@ -43,7 +43,9 @@ export async function entradasOnline() {
     if (!s.isDirectory()) continue;
     const tools = join(root, 'agents', 'skills', s.name, 'tools');
     let names = [];
-    try { names = await readdir(tools); } catch { continue; }
+    try {
+      names = await readdir(tools);
+    } catch { continue; }
     for (const n of names) if (/\.(ts|mjs)$/.test(n)) skills.push([`agents/skills/${s.name}/tools/${n}`, `skills/${s.name}/tools/${n.replace(/\.(ts|mjs)$/, '.mjs')}`]);
   }
   return [...fijas, ...skills];

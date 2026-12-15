@@ -7,7 +7,9 @@ const { test, lista } = coleccionPruebas({ categoria: 'how' });
 
 test('gobernanza/component-sources', async () => {
   const failures = [];
-  const check = (cond, msg) => { if (!cond) failures.push(msg); };
+  const check = (cond, msg) => {
+    if (!cond) failures.push(msg);
+  };
   
   check(
     manifestToComponentsPath('../../components/actions/button.js') === 'components/actions/button.js',

@@ -208,7 +208,12 @@ function modulosDelKit(): { modulo: string; archivos: string[] }[] {
     }
     return out;
   };
-  const existe = (p: string) => { try { Deno.statSync(p); return true; } catch { return false; } };
+  const existe = (p: string) => { try {
+    Deno.statSync(p);
+    return true;
+  } catch {
+    return false;
+  } };
   const relativos = (f: string): string[] => {
     const t = Deno.readTextFileSync(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     const out: string[] = [];
@@ -222,7 +227,10 @@ function modulosDelKit(): { modulo: string; archivos: string[] }[] {
   return listar(VDS).map((f) => {
     const vistos = new Set<string>([f]);
     const pend = [f];
-    while (pend.length) for (const d of relativos(pend.pop()!)) if (!vistos.has(d)) { vistos.add(d); pend.push(d); }
+    while (pend.length) for (const d of relativos(pend.pop()!)) if (!vistos.has(d)) {
+      vistos.add(d);
+      pend.push(d);
+    }
     return { modulo: f.split('/').pop()!.replace(/\.(m?[jt]s)$/, ''), archivos: [...vistos] };
   });
 }
@@ -353,7 +361,10 @@ test('vendor: V12 el barrido lee cabeceras en las 8 extensiones y no toca lo que
     'a/corto.ts': `// @vendor ${viejo}\nexport const c = 1;\n`,
     'node_modules/m/x.ts': `// @vendor ${viejo} ${F}@local k/x.ts\n`,
   };
-  for (const [r, t] of Object.entries(archivos)) { await Deno.mkdir(join(app, r, '..'), { recursive: true }); await Deno.writeTextFile(join(app, r), t); }
+  for (const [r, t] of Object.entries(archivos)) {
+    await Deno.mkdir(join(app, r, '..'), { recursive: true });
+    await Deno.writeTextFile(join(app, r), t);
+  }
   const { barrer, inventariar, leerCabecera } = await import('../../../src/vendor-distributions/shared/tools/vendor.ts');
   const lista = barrer(app);
   assert(!lista.some((f) => f.startsWith('node_modules/')), 'node_modules no se barre');

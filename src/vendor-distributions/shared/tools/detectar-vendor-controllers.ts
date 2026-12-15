@@ -112,7 +112,9 @@ function esPrincipal(url: string = import.meta.url, argv1: string | undefined = 
   if (main === true) return true;
   if (!argv1) return false;
   if (url === argv1) return true;
-  try { return url === pathToFileURL(argv1).href; } catch { return false; }
+  try {
+    return url === pathToFileURL(argv1).href;
+  } catch { return false; }
 }
 
 if (esPrincipal()) {

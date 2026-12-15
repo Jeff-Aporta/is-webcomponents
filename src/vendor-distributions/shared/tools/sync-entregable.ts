@@ -84,7 +84,10 @@ async function planEntrada(cfg: ConfigSync, e: EntradaSync): Promise<{ resumen: 
     const crudo = new Uint8Array(readFileSync(rel ? join(src, rel) : src));
     const contenido = (e.transformar ? await e.transformar(rel || posix(e.desde).split('/').pop()!, crudo) : null) ?? crudo;
     const absDst = join(cfg.destino, ruta);
-    if (existsSync(absDst) && statSync(absDst).isFile() && iguales(new Uint8Array(readFileSync(absDst)), contenido)) { igualesN++; continue; }
+    if (existsSync(absDst) && statSync(absDst).isFile() && iguales(new Uint8Array(readFileSync(absDst)), contenido)) {
+      igualesN++;
+      continue;
+    }
     cambios.push({ ruta, tipo: existsSync(absDst) ? 'actualizar' : 'crear' });
     escribir.set(ruta, contenido);
   }

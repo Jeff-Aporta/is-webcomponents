@@ -50,7 +50,10 @@ const pct = (xs, p) => {
 async function enVuelo(items, n, fn) {
   let i = 0;
   await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => {
-    while (i < items.length) { const k = i++; await fn(items[k], k); }
+    while (i < items.length) {
+      const k = i++;
+      await fn(items[k], k);
+    }
   }));
 }
 
@@ -75,7 +78,10 @@ async function pasada(origen, set, nombres, { concurrencia = 6, nonce = '', time
       const r = await fetch(url, { cache: 'no-store', signal: ctl.signal });
       const txt = await r.text();
       estados[r.status] = (estados[r.status] || 0) + 1;
-      if (r.ok && (txt.includes('<svg') || txt.includes('"icons"'))) { ok++; bytes += txt.length; } else err++;
+      if (r.ok && (txt.includes('<svg') || txt.includes('"icons"'))) {
+        ok++;
+        bytes += txt.length;
+      } else err++;
     } catch (e) {
       estados[e?.name === 'AbortError' ? 'timeout' : 'red'] = (estados[e?.name === 'AbortError' ? 'timeout' : 'red'] || 0) + 1;
       err++;

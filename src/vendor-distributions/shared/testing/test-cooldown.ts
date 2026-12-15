@@ -327,13 +327,19 @@ export function marcarCooldown(ruta: string | undefined, nombre: string, causa: 
     if (!esObjeto(doc)) return `${motivo} [solo en memoria: archivo sin objeto raíz]`;
     let tocada = false;
     const marcar = (e: unknown): void => {
-      if (esObjeto(e) && (e.nombre === nombre || (!e.nombre && e.model === nombre))) { e.cooldownHasta = iso; tocada = true; }
+      if (esObjeto(e) && (e.nombre === nombre || (!e.nombre && e.model === nombre))) {
+        e.cooldownHasta = iso;
+        tocada = true;
+      }
     };
     if (Array.isArray(doc.proveedores)) doc.proveedores.forEach(marcar);
     // Entradas de primer nivel: por su `nombre` o por su clave (`jev: { ... }` sin nombre).
     for (const [k, v] of Object.entries(doc)) {
       if (Array.isArray(v)) continue;
-      if (k === nombre && esObjeto(v) && !v.nombre) { v.cooldownHasta = iso; tocada = true; } else marcar(v);
+      if (k === nombre && esObjeto(v) && !v.nombre) {
+        v.cooldownHasta = iso;
+        tocada = true;
+      } else marcar(v);
     }
     if (!tocada) return `${motivo} [solo en memoria: ${nombre} no está en el archivo]`;
     writeFileSync(ruta, `${JSON.stringify(doc, null, 2)}\n`);

@@ -129,7 +129,9 @@ export async function apiRequest(
   }
   const text = await res.text();
   let json: unknown = null;
-  try { json = text ? JSON.parse(text) : null; } catch { json = { content: text }; }
+  try {
+    json = text ? JSON.parse(text) : null;
+  } catch { json = { content: text }; }
   if (!res.ok) {
     const j = json as { encabezado?: { mensaje?: string }; message?: string } | null;
     const msg = j?.encabezado?.mensaje || j?.message || `HTTP ${res.status}`;

@@ -96,7 +96,10 @@ test('gobernanza/indice-md: I6 README, AGENTS, SKILL y PROMPT enlazan al indice'
   const faltan: string[] = [];
   for (const [ruta, enlace] of quien) {
     const p = join(ROOT, ruta);
-    if (!existsSync(p)) { faltan.push(ruta + ' (no existe)'); continue; }
+    if (!existsSync(p)) {
+      faltan.push(ruta + ' (no existe)');
+      continue;
+    }
     if (!readFileSync(p, 'utf8').includes(enlace)) faltan.push(ruta + ' (no enlaza ' + enlace + ')');
   }
   const prompt = join(ROOT, 'PROMPT.md');

@@ -65,7 +65,10 @@ function partirComentario(linea) {
       if (c === cita) cita = '';
       continue;
     }
-    if (c === '"' || c === "'" || c === '`') { cita = c; continue; }
+    if (c === '"' || c === "'" || c === '`') {
+      cita = c;
+      continue;
+    }
     if (c === '/' && linea[i + 1] === '/' && linea[i - 1] !== ':' && linea[i - 1] !== '/') {
       return { codigo: linea.slice(0, i).trimEnd(), comentario: linea.slice(i + 2).trim() };
     }
@@ -123,7 +126,10 @@ export function aplicar(texto) {
         if (cod[i] === '<') nivel++;
         else if (cod[i] === '>') {
           nivel--;
-          if (nivel === 0) { i++; break; }
+          if (nivel === 0) {
+            i++;
+            break;
+          }
         }
       }
       genericos = linea.slice(ini, i);
@@ -150,7 +156,10 @@ export function aplicar(texto) {
           if (c[k] === '{') nivel++;
           else if (c[k] === '}') {
             nivel--;
-            if (nivel === 0) { lineaCorte = k; break; }
+            if (nivel === 0) {
+              lineaCorte = k;
+              break;
+            }
           }
         }
         if (nivel === 0) break;
@@ -211,7 +220,11 @@ export function aplicar(texto) {
           nivel--;
           // si tras la `}` sigue la expresión (una unión `| A | B`), NO se corta aquí
           const resto = c.slice(k + 1) + ' ' + (codigo[j + 1] ?? '') + ' ' + (codigo[j + 2] ?? '');
-          if (nivel === 0 && !/^[ \t]*[|&,]/.test(resto)) { corte = k; corteEn = j; break; }
+          if (nivel === 0 && !/^[ \t]*[|&,]/.test(resto)) {
+            corte = k;
+            corteEn = j;
+            break;
+          }
         } else if (c[k] === ';' && nivel === 0) {
           corte = k;
           corteEn = j;
@@ -248,7 +261,10 @@ export function aplicar(texto) {
 
 if (process.argv[1] && process.argv[1].endsWith('tipos-formato.mjs')) {
   const args = process.argv.slice(2);
-  const opt = (/** @type {string} */ n, /** @type {string} */ d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
+  const opt = (/** @type {string} */ n, /** @type {string} */ d) => {
+    const i = args.indexOf(n);
+    return i >= 0 ? args[i + 1] : d;
+  };
   const REPO = opt('--repo', '');
   const APLICAR = args.includes('--aplicar');
   const { ficherosCodigo } = await import('../check-formato.mjs');

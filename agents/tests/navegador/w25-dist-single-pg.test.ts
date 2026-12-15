@@ -53,7 +53,9 @@ test('navegador/w25-dist-single-pg', async () => {
   
   for (const path of all) {
     let def;
-    try { def = JSON.parse(await readFile(path, 'utf8')); } catch { continue; }
+    try {
+      def = JSON.parse(await readFile(path, 'utf8'));
+    } catch { continue; }
     if (!def || !Array.isArray(def.sections)) continue;
     totalDemos++;
   

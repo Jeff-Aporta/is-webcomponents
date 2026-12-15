@@ -48,8 +48,14 @@ for (const abs of archivos) {
     const destino = m[1].replace(/\.js$/, '');
     const dominio = destino.split('/')[0];
     if (!DOMINIOS.includes(dominio)) continue;
-    if (SE_QUEDAN.some((s) => destino === s || destino.startsWith(`${s}/`))) { excepciones.push({ archivo: rel, import: destino, motivo: 'se queda en el núcleo' }); continue; }
-    if (SE_VAN_ENTEROS.some((s) => rel.startsWith(s))) { excepciones.push({ archivo: rel, import: destino, motivo: 'se va entero con su dominio' }); continue; }
+    if (SE_QUEDAN.some((s) => destino === s || destino.startsWith(`${s}/`))) {
+      excepciones.push({ archivo: rel, import: destino, motivo: 'se queda en el núcleo' });
+      continue;
+    }
+    if (SE_VAN_ENTEROS.some((s) => rel.startsWith(s))) {
+      excepciones.push({ archivo: rel, import: destino, motivo: 'se va entero con su dominio' });
+      continue;
+    }
     cruces.push({ archivo: rel, dominio, import: destino });
   }
 }

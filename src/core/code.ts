@@ -48,7 +48,10 @@ function quoteCrossesLine(text: string): boolean {
     for (let i = 0; i < line.length; i += 1) {
       const c = line[i];
       if (q) {
-        if (c === '\\') { i += 1; continue; }
+        if (c === '\\') {
+          i += 1;
+          continue;
+        }
         if (c === q) q = null;
       } else if (c === '"' || c === "'") q = c as '"' | "'";
     }

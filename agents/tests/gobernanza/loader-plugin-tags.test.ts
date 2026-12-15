@@ -43,9 +43,15 @@ function simularLoader(): PluginLoaderApi & { registrado: Record<string, { href:
   const cargados: string[] = [];
   return {
     registrado, cargados,
-    registerApp(map) { Object.assign(registrado, map); return this; },
+    registerApp(map) {
+      Object.assign(registrado, map);
+      return this;
+    },
     getAppComponents: () => registrado,
-    load(...ids: string[]) { cargados.push(...ids); return Promise.resolve({}); },
+    load(...ids: string[]) {
+      cargados.push(...ids);
+      return Promise.resolve({});
+    },
   };
 }
 
@@ -70,7 +76,9 @@ function simularFetch(registro: unknown = REGISTRO) {
     pedidos.push(String(url));
     return { ok: true, json: async () => registro } as Response;
   };
-  return { pedidos, restaurar: () => { g.fetch = previo; } };
+  return { pedidos, restaurar: () => {
+    g.fetch = previo;
+  } };
 }
 
 test('gobernanza/loader-plugin-tags: el registro del kit dice que plugin trae cada tag', async () => {

@@ -68,7 +68,9 @@ test('componentes/no-iconify', async () => {
 
   for (const file of files) {
     let src;
-    try { src = readFileSync(file, 'utf8'); } catch { continue; }
+    try {
+      src = readFileSync(file, 'utf8');
+    } catch { continue; }
     const rel = relative(root, file).replaceAll('\\', '/');
     const code = stripComments(src);
 
@@ -108,7 +110,9 @@ test('componentes/no-iconify', async () => {
   ];
   for (const file of files) {
     let src;
-    try { src = readFileSync(file, 'utf8'); } catch { continue; }
+    try {
+      src = readFileSync(file, 'utf8');
+    } catch { continue; }
     const rel = relative(root, file).split(sep).join('/');
     if (rel === 'tests/no-iconify.test.ts') continue;
     for (const id of BANNED_IDENTIFIERS) {

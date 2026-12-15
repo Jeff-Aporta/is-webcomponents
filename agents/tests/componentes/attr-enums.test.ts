@@ -153,7 +153,9 @@ test('componentes/attr-enums', async () => {
       else if (Array.isArray(v)) v.forEach(visitar);
       else if (v && typeof v === 'object') Object.values(v).forEach(visitar);
     };
-    try { visitar(JSON.parse(raw)); } catch { return raw; }
+    try {
+      visitar(JSON.parse(raw));
+    } catch { return raw; }
     return out.join('\n');
   };
   
@@ -161,7 +163,9 @@ test('componentes/attr-enums', async () => {
   
   for (const file of previewFiles) {
     let src;
-    try { src = textoDe(file, await readFile(file, 'utf8')); } catch { continue; }
+    try {
+      src = textoDe(file, await readFile(file, 'utf8'));
+    } catch { continue; }
   
     for (const tagMatch of src.matchAll(/<(iswc-[\w-]+)((?:\s+[^<>]*?)?)\/?>/g)) {
       const tag = tagMatch[1];

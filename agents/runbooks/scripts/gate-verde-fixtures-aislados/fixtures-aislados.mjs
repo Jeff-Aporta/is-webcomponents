@@ -42,11 +42,16 @@ if (!existsSync(repo)) {
 /** Ficheros de código que pueden tener un fixture temporal (sin worktrees ni carpetas ocultas). */
 function codigoDe(dir, acc = []) {
   let entradas;
-  try { entradas = readdirSync(dir, { withFileTypes: true }); } catch { return acc; }
+  try {
+    entradas = readdirSync(dir, { withFileTypes: true });
+  } catch { return acc; }
   for (const e of entradas) {
     if (e.name === 'node_modules' || e.name.startsWith('.') || e.name === 'WT') continue;
     const p = join(dir, e.name);
-    if (e.isDirectory()) { codigoDe(p, acc); continue; }
+    if (e.isDirectory()) {
+      codigoDe(p, acc);
+      continue;
+    }
     if (!/\.(ts|mjs|js|mts)$/.test(e.name)) continue;
     if (/\.test\.ts$/.test(e.name)) acc.push(p);
   }

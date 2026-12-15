@@ -75,7 +75,10 @@ test('gobernanza/cabecera-contexto: K2 la cabecera apunta a un md que existe', (
     const c = cabeceraDe(r);
     if (!c) continue;
     const m = c.match(/@contexto\s+(?:\S+\s+)?(\S+)\s+·\s+(\S+)$/);
-    if (!m) { malos.push(r + ' (cabecera mal formada: ' + c + ')'); continue; }
+    if (!m) {
+      malos.push(r + ' (cabecera mal formada: ' + c + ')');
+      continue;
+    }
     const md = m[2];
     const existe = md.startsWith('http') ? true : existsSync(join(ROOT, md));
     if (!existe) malos.push(r + ' (md que no existe: ' + md + ')');

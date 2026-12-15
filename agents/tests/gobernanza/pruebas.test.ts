@@ -53,7 +53,10 @@ test('P1 definirPruebas valida la lista', () => {
 test('P2 verde, rojos y aviso', async () => {
   const r = await correr({
     'a.test.ts': definirPruebas([
-      { nombre: 'P2 verde', correr({ expect, eq }) { expect('si', true); eq('igual', [1], [1]); } },
+      { nombre: 'P2 verde', correr({ expect, eq }) {
+        expect('si', true);
+        eq('igual', [1], [1]);
+      } },
       { nombre: 'P2 rojo expect', correr({ expect }) { expect('no', false, 'detalle'); } },
       { nombre: 'P2 rojo throw', correr() { throw new Error('explota'); } },
       { nombre: 'P2 rojo timeout', timeoutMs: 50, correr: () => dormir(500) },
@@ -111,7 +114,10 @@ test('P5 secuencial, filtros, saltar y carga fallida', async () => {
   const orden: string[] = [];
   const r = await correr({
     'f.test.ts': definirPruebas([
-      { nombre: 'P5 alfa', categoria: 'what', async correr() { await dormir(30); orden.push('alfa'); } },
+      { nombre: 'P5 alfa', categoria: 'what', async correr() {
+        await dormir(30);
+        orden.push('alfa');
+      } },
       { nombre: 'P5 beta', categoria: 'how', correr() { orden.push('beta'); } },
       { nombre: 'P5 gamma', categoria: 'what', correr() { orden.push('gamma'); } },
       { nombre: 'P5 saltada', categoria: 'what', saltar: 'motivo', correr() { orden.push('nunca'); } },
@@ -185,7 +191,9 @@ test('P9 aislar: cada archivo en su proceso, globales no se pisan, cooldown en e
   writeFileSync(join(dir, 'b.test.ts'), `import { definirPruebas } from '${kit}';\nexport default definirPruebas([{ nombre: 'P9 no ve global', correr({ eq }) { eq('limpio', (globalThis as Record<string, unknown>).marca, undefined); } }, { nombre: 'P9 rojo hijo', correr({ expect }) { expect('cae', false); } }]);\n`);
   writeFileSync(join(dir, 'c.test.ts'), `throw new Error('rompe al cargar');\n`);
   const lineas: string[] = [];
-  const opts = { raiz: dir, archivos: ['a.test.ts', 'b.test.ts'].map((f) => join(dir, f)), cooldownDb: db, log: (l: string) => { lineas.push(l); }, aislar: { comando: [Deno.execPath(), 'run', '-A', '--no-check'] } };
+  const opts = { raiz: dir, archivos: ['a.test.ts', 'b.test.ts'].map((f) => join(dir, f)), cooldownDb: db, log: (l: string) => {
+    lineas.push(l);
+  }, aislar: { comando: [Deno.execPath(), 'run', '-A', '--no-check'] } };
   const r = await correrPruebas(opts);
   const por = Object.fromEntries(r.resultados.map((x) => [x.nombre, x]));
   assert.equal(por['P9 pone global'].ok, true);
@@ -204,7 +212,10 @@ test('P9 un rojo se reintenta una vez: intermitente queda verde con aviso; un fa
   let llamadas = 0;
   const r = await correr({
     'r.test.ts': definirPruebas([
-      { nombre: 'P9 intermitente', correr({ expect }) { llamadas++; expect('la segunda pasa', llamadas > 1); } },
+      { nombre: 'P9 intermitente', correr({ expect }) {
+        llamadas++;
+        expect('la segunda pasa', llamadas > 1);
+      } },
       { nombre: 'P9 siempre rojo', correr({ expect }) { expect('nunca', false); } },
     ]),
   }, { sinCooldown: true });

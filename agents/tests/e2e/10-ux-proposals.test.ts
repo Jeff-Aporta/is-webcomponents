@@ -126,7 +126,10 @@ async function inventarioInteractivo(page: Page): Promise<Array<{ tag: string; i
         let p: ParentNode | null = e.parentElement;
         let inMain = false;
         for (let i = 0; i < 8 && p; i++) {
-          if ((p as HTMLElement).tagName?.toLowerCase() === 'iswc-main' || (p as HTMLElement).classList?.contains('main')) { inMain = true; break; }
+          if ((p as HTMLElement).tagName?.toLowerCase() === 'iswc-main' || (p as HTMLElement).classList?.contains('main')) {
+            inMain = true;
+            break;
+          }
           p = (p as HTMLElement).parentElement ?? ((p as any).getRootNode?.().host ?? null);
         }
         if (inMain) set.add(`${e.tagName.toLowerCase()}#${e.id ?? ''}`);
@@ -151,8 +154,14 @@ async function clickInteractivo(page: Page, sel: { tag: string; id: string }): P
       const els = (root as any).querySelectorAll?.(s.tag) ?? [];
       for (const el of Array.from(els)) {
         const e = el as HTMLElement;
-        if (s.id && e.id === s.id) { e.click(); return true; }
-        if (!s.id && (e.textContent ?? '').trim().length > 0 && !e.disabled) { e.click(); return true; }
+        if (s.id && e.id === s.id) {
+          e.click();
+          return true;
+        }
+        if (!s.id && (e.textContent ?? '').trim().length > 0 && !e.disabled) {
+          e.click();
+          return true;
+        }
       }
       const subs = (root as any).querySelectorAll?.('*') ?? [];
       for (const c of Array.from(subs)) if ((c as any).shadowRoot && tryFind((c as any).shadowRoot)) return true;
@@ -175,7 +184,10 @@ async function tabOrdenOk(page: Page): Promise<{ ok: boolean; firstFocus: string
     let p: ParentNode | null = ae;
     let inMain = false;
     for (let i = 0; i < 8 && p; i++) {
-      if ((p as HTMLElement).tagName?.toLowerCase() === 'iswc-main') { inMain = true; break; }
+      if ((p as HTMLElement).tagName?.toLowerCase() === 'iswc-main') {
+        inMain = true;
+        break;
+      }
       p = (p as HTMLElement).parentElement ?? ((p as any).getRootNode?.().host ?? null);
     }
     return { ok: inMain, firstFocus: `${ae.tagName.toLowerCase()}#${ae.id ?? ''}`.slice(0, 60) };
@@ -345,7 +357,9 @@ test('UX/UI proposals: validaciones distribuidas sobre los demos del catálogo (
       else if (m.type() === 'warning') consWarns.push(t);
     };
     const onErr = (e: any) => pageErrs.push(String(e).slice(0, 240));
-    const onResp = (r2: any) => { if (r2.status() >= 400) badHttp.push(`${r2.status()} ${r2.url().slice(0, 200)}`); };
+    const onResp = (r2: any) => {
+      if (r2.status() >= 400) badHttp.push(`${r2.status()} ${r2.url().slice(0, 200)}`);
+    };
     page.on('console', onCons);
     page.on('pageerror', onErr);
     page.on('response', onResp);
@@ -1342,7 +1356,9 @@ test('g13 mega-menu: contrato ARIA/teclado/focus (proposals 1–25)', { timeout:
       const firstLink = cols[0]?.querySelector<HTMLElement>('a[href]');
       if (!firstLink) return { ok: false, motivo: 'no link' };
       let count = 0;
-      const handler = () => { count++; };
+      const handler = () => {
+        count++;
+      };
       m?.addEventListener('iswc-select', handler);
       firstLink.click();
       await new Promise((r) => setTimeout(r, 200));
@@ -2028,7 +2044,9 @@ test('g10 button: Enter activa, aria-busy, aria-live en loading', { timeout: 60_
       const inner = btn.shadowRoot.querySelector<HTMLButtonElement>('button');
       if (!inner) return { ok: false, motivo: 'no inner' };
       let clicked = 0;
-      const handler = () => { clicked++; };
+      const handler = () => {
+        clicked++;
+      };
       btn.addEventListener('click', handler);
       inner.focus();
       // El native <button> ya activa con Enter, pero verificamos que el
@@ -4723,7 +4741,9 @@ test('g09 observer: role=region + aria-label condicional (proposal 12) + cleanup
       main.appendChild(el);
       await new Promise((r) => setTimeout(r, 50));
       let errorCount = 0;
-      const handler = (_: Event) => { errorCount++; };
+      const handler = (_: Event) => {
+        errorCount++;
+      };
       window.addEventListener('error', handler);
       el.remove();
       await new Promise((r) => setTimeout(r, 80));

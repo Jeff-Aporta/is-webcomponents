@@ -27,7 +27,9 @@ test('componentes/css-imports', async () => {
   const dist = join(root, 'dist', 'cdn');
   
   const failures = [];
-  const check = (cond, msg) => { if (!cond) failures.push(msg); };
+  const check = (cond, msg) => {
+    if (!cond) failures.push(msg);
+  };
   
   if (!existsSync(dist)) {
     console.log('css-imports.test.ts: SKIP — dist/cdn no existe (corre `deno run -A --no-check agents/scripts/build.mjs`)');

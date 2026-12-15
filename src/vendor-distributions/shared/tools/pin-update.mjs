@@ -119,7 +119,9 @@ function archivos(op) {
   const walk = (p) => {
     for (const e of readdirSync(p, { withFileTypes: true })) {
       const q = join(p, e.name);
-      if (e.isDirectory()) { if (!op.saltar.has(e.name)) walk(q); } else if (EXT.test(e.name)) out.push(q);
+      if (e.isDirectory()) {
+        if (!op.saltar.has(e.name)) walk(q);
+      } else if (EXT.test(e.name)) out.push(q);
     }
   };
   for (const r of op.raices) {
@@ -274,7 +276,9 @@ export async function vendorizarDeps(sha, op = opciones(), traer = fetch) {
   const bajar = async (rel) => {
     const r = await traer(`${base}${rel}`, { signal: AbortSignal.timeout(20_000) }).catch(() => null);
     if (!r?.ok) return { error: `${base}${rel} → ${r?.status ?? 'sin red'}` };
-    try { return { json: JSON.parse(await r.text()) }; } catch { return { error: `${base}${rel} no es JSON` }; }
+    try {
+      return { json: JSON.parse(await r.text()) };
+    } catch { return { error: `${base}${rel} no es JSON` }; }
   };
   const indice = await bajar('deps.json');
   if (indice.error) return { estado: 'error', ruta, motivo: indice.error };
@@ -347,9 +351,14 @@ export function verificarLocal(local, sha = '') {
   if (!existsSync(local)) return { accesible: false, motivo: `no existe ${local} (ruta no accesible o mal configurada)`, head: '', tieneSha: null };
   const git = (...a) => execFileSync('git', ['-C', local, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
   let head = '';
-  try { head = git('rev-parse', 'HEAD'); } catch { return { accesible: false, motivo: `${local} no es un repo git accesible`, head: '', tieneSha: null }; }
+  try {
+    head = git('rev-parse', 'HEAD');
+  } catch { return { accesible: false, motivo: `${local} no es un repo git accesible`, head: '', tieneSha: null }; }
   let tieneSha = null;
-  if (sha) { try { git('cat-file', '-e', `${sha}^{commit}`); tieneSha = true; } catch { tieneSha = false; } }
+  if (sha) { try {
+    git('cat-file', '-e', `${sha}^{commit}`);
+    tieneSha = true;
+  } catch { tieneSha = false; } }
   return { accesible: true, motivo: 'ok', head, tieneSha };
 }
 
@@ -411,8 +420,14 @@ export async function protocolo(nuevoPedido, op = opciones(), viejo = '') {
   if (nuevo === 'ultimo') {
     const u = await ultimoPublicado(op);
     head = u.head;
-    if (!u.head) { console.error(`[pin] sin red: no se pudo resolver el HEAD de ${op.repo}@${op.rama}. Nada se tocó.`); return 4; }
-    if (!u.sha) { console.error(`[pin] ningún commit reciente de ${op.repo}@${op.rama} responde en jsDelivr (${op.verificar}). Nada se tocó.`); return 3; }
+    if (!u.head) {
+      console.error(`[pin] sin red: no se pudo resolver el HEAD de ${op.repo}@${op.rama}. Nada se tocó.`);
+      return 4;
+    }
+    if (!u.sha) {
+      console.error(`[pin] ningún commit reciente de ${op.repo}@${op.rama} responde en jsDelivr (${op.verificar}). Nada se tocó.`);
+      return 3;
+    }
     nuevo = u.sha;
   }
   if (!SHA.test(nuevo)) {
@@ -444,7 +459,10 @@ export async function protocolo(nuevoPedido, op = opciones(), viejo = '') {
   let code = 0;
   const deps = await vendorizarDeps(nuevo, op);
   if (deps.estado === 'escrito') log(`${deps.ruta}: ${deps.motivo}${op.dryRun ? ' (dry-run)' : ''}`);
-  else if (deps.estado === 'error') { log(`ALERTA: ${deps.ruta} no se pudo vendorizar: ${deps.motivo}`); code = 1; }
+  else if (deps.estado === 'error') {
+    log(`ALERTA: ${deps.ruta} no se pudo vendorizar: ${deps.motivo}`);
+    code = 1;
+  }
   else if (!legado) log(`deps.json no se vendoriza (${deps.motivo})`);
   const { mutables } = inventario(op);
   if (mutables.length) {
@@ -465,7 +483,9 @@ function esPrincipal() {
   const a = process.argv[1];
   if (!a) return false;
   if (import.meta.url === a) return true;
-  try { return import.meta.url === pathToFileURL(a).href; } catch { return false; }
+  try {
+    return import.meta.url === pathToFileURL(a).href;
+  } catch { return false; }
 }
 
 // CLI solo al ejecutarse directamente (importarlo no barre nada).

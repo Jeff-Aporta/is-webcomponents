@@ -58,7 +58,10 @@ function leerErrores() {
   const sintaxis = [];
   for (const linea of salida.split('\n')) {
     const m = linea.match(/^(.+?)\((\d+),(\d+)\): error (TS4114|TS4115|TS4116):/);
-    if (m) { override.push({ archivo: m[1], linea: Number(m[2]), col: Number(m[3]), codigo: m[4] }); continue; }
+    if (m) {
+      override.push({ archivo: m[1], linea: Number(m[2]), col: Number(m[3]), codigo: m[4] });
+      continue;
+    }
     const s = linea.match(/^(.+?)\((\d+),(\d+)\): error (TS1434|TS1442|TS1128|TS1110|TS1005):/);
     if (s) sintaxis.push({ archivo: s[1], linea: Number(s[2]), col: Number(s[3]), codigo: s[4] });
   }

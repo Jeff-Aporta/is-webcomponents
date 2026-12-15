@@ -52,7 +52,9 @@ await mkdir('dist/pages', { recursive: true });
 const componentesRoot = resolve('src/components');
 const cdnRoot = resolve('dist/cdn');
 const hashesCdn = (() => {
-  try { return JSON.parse(readFileSync(join(cdnRoot, 'asset-hashes.json'), 'utf8')).files ?? {}; } catch { return {}; }
+  try {
+    return JSON.parse(readFileSync(join(cdnRoot, 'asset-hashes.json'), 'utf8')).files ?? {};
+  } catch { return {}; }
 })();
 const conV = (abs, ruta) => {
   const hash = hashesCdn[relative(cdnRoot, abs).replaceAll(sep, '/')];

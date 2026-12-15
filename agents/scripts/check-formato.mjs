@@ -78,8 +78,14 @@ function cierraRegex(linea, desde) {
       if (c === cita) cita = '';
       continue;
     }
-    if (c === '\\') { k++; continue; }
-    if (c === '"' || c === "'" || c === '`') { cita = c; continue; }
+    if (c === '\\') {
+      k++;
+      continue;
+    }
+    if (c === '"' || c === "'" || c === '`') {
+      cita = c;
+      continue;
+    }
     if (c === '/') return true;
   }
   return false;
@@ -123,53 +129,123 @@ function enmascararLinea(linea, estado) {
     const tipo = marco ? marco.tipo : 'codigo';
     // 1) Dentro de una cadena (o interpolación) que cruza líneas.
     if (tipo === 'cadena') {
-      if (c === '\\') { out += '  '; i += 2; continue; }
-      if (c === marco.cita) { out += ' '; i++; pila.pop(); apoda(c); continue; }
+      if (c === '\\') {
+        out += '  ';
+        i += 2;
+        continue;
+      }
+      if (c === marco.cita) {
+        out += ' ';
+        i++;
+        pila.pop();
+        apoda(c);
+        continue;
+      }
       out += ' ';
       i++;
       continue;
     }
     // 2) Dentro de una plantilla.
     if (tipo === 'plantilla') {
-      if (c === '\\') { out += '  '; i += 2; continue; }
-      if (c === '`') { out += ' '; i++; pila.pop(); apoda(c); continue; }
-      if (c === '$' && s === '{') { out += '  '; i += 2; pila.push({ tipo: 'interp', depth: 0 }); continue; }
+      if (c === '\\') {
+        out += '  ';
+        i += 2;
+        continue;
+      }
+      if (c === '`') {
+        out += ' ';
+        i++;
+        pila.pop();
+        apoda(c);
+        continue;
+      }
+      if (c === '$' && s === '{') {
+        out += '  ';
+        i += 2;
+        pila.push({ tipo: 'interp', depth: 0 });
+        continue;
+      }
       out += ' ';
       i++;
       continue;
     }
     // 3) Dentro de una interpolación `${ … }`: código normal (con sus cadenas).
     if (tipo === 'interp') {
-      if (c === '{') { marco.depth = (marco.depth ?? 0) + 1; out += c; apoda(c); i++; continue; }
+      if (c === '{') {
+        marco.depth = (marco.depth ?? 0) + 1;
+        out += c;
+        apoda(c);
+        i++;
+        continue;
+      }
       if (c === '}') {
-        if ((marco.depth ?? 0) === 0) { out += ' '; i++; pila.pop(); continue; }
+        if ((marco.depth ?? 0) === 0) {
+          out += ' ';
+          i++;
+          pila.pop();
+          continue;
+        }
         marco.depth = (marco.depth ?? 0) - 1;
         out += c;
         apoda(c);
         i++;
         continue;
       }
-      if (c === '"' || c === "'") { out += ' '; i++; pila.push({ tipo: 'cadena', cita: c }); continue; }
-      if (c === '`') { out += ' '; i++; pila.push({ tipo: 'plantilla' }); continue; }
-      if (c === '/' && s === '/') { out += ' '.repeat(linea.length - i); break; }
-      if (c === '/' && s === '*') { out += '  '; i += 2; pila.push({ tipo: 'bloque' }); continue; }
+      if (c === '"' || c === "'") {
+        out += ' ';
+        i++;
+        pila.push({ tipo: 'cadena', cita: c });
+        continue;
+      }
+      if (c === '`') {
+        out += ' ';
+        i++;
+        pila.push({ tipo: 'plantilla' });
+        continue;
+      }
+      if (c === '/' && s === '/') {
+        out += ' '.repeat(linea.length - i);
+        break;
+      }
+      if (c === '/' && s === '*') {
+        out += '  ';
+        i += 2;
+        pila.push({ tipo: 'bloque' });
+        continue;
+      }
       if (c === '/' && (ultimoChar === '' || REGEX_PERMITIDA_ANTES.has(ultimoChar) || PALABRAS_ANTES_DE_REGEX.has(ultimaPalabra)) ) {
         out += ' ';
         i++;
         let cerrado = false;
         while (i < linea.length) {
           const rc = linea[i];
-          if (rc === '\\') { out += '  '; i += 2; continue; }
-          if (rc === '/') { out += ' '; i++; cerrado = true; break; }
+          if (rc === '\\') {
+            out += '  ';
+            i += 2;
+            continue;
+          }
+          if (rc === '/') {
+            out += ' ';
+            i++;
+            cerrado = true;
+            break;
+          }
           if (rc === '[') {
             out += ' ';
             i++;
             while (i < linea.length && linea[i] !== ']') {
-              if (linea[i] === '\\') { out += '  '; i += 2; continue; }
+              if (linea[i] === '\\') {
+                out += '  ';
+                i += 2;
+                continue;
+              }
               out += ' ';
               i++;
             }
-            if (i < linea.length) { out += ' '; i++; }
+            if (i < linea.length) {
+              out += ' ';
+              i++;
+            }
             continue;
           }
           out += ' ';
@@ -186,15 +262,28 @@ function enmascararLinea(linea, estado) {
     }
     // 4) Dentro de un comentario de bloque.
     if (tipo === 'bloque') {
-      if (c === '*' && s === '/') { out += '  '; i += 2; pila.pop(); continue; }
+      if (c === '*' && s === '/') {
+        out += '  ';
+        i += 2;
+        pila.pop();
+        continue;
+      }
       out += ' ';
       i++;
       continue;
     }
     // 5) Comentario de línea: el resto de la línea es comentario.
-    if (c === '/' && s === '/') { out += ' '.repeat(linea.length - i); break; }
+    if (c === '/' && s === '/') {
+      out += ' '.repeat(linea.length - i);
+      break;
+    }
     // 6) Comentario de bloque.
-    if (c === '/' && s === '*') { out += '  '; i += 2; pila.push({ tipo: 'bloque' }); continue; }
+    if (c === '/' && s === '*') {
+      out += '  ';
+      i += 2;
+      pila.push({ tipo: 'bloque' });
+      continue;
+    }
     // 7) Expresión regular: hasta la `/` que la cierra (salvo escapes).
     if (c === '/' && (ultimoChar === '' || REGEX_PERMITIDA_ANTES.has(ultimoChar) || PALABRAS_ANTES_DE_REGEX.has(ultimaPalabra)) ) {
       out += ' ';
@@ -202,17 +291,33 @@ function enmascararLinea(linea, estado) {
       let cerrado = false;
       while (i < linea.length) {
         const rc = linea[i];
-        if (rc === '\\') { out += '  '; i += 2; continue; }
-        if (rc === '/') { out += ' '; i++; cerrado = true; break; }
+        if (rc === '\\') {
+          out += '  ';
+          i += 2;
+          continue;
+        }
+        if (rc === '/') {
+          out += ' ';
+          i++;
+          cerrado = true;
+          break;
+        }
         if (rc === '[') {
           out += ' ';
           i++;
           while (i < linea.length && linea[i] !== ']') {
-            if (linea[i] === '\\') { out += '  '; i += 2; continue; }
+            if (linea[i] === '\\') {
+              out += '  ';
+              i += 2;
+              continue;
+            }
             out += ' ';
             i++;
           }
-          if (i < linea.length) { out += ' '; i++; }
+          if (i < linea.length) {
+            out += ' ';
+            i++;
+          }
           continue;
         }
         out += ' ';
@@ -223,8 +328,20 @@ function enmascararLinea(linea, estado) {
       continue;
     }
     // 8) Cadena o plantilla.
-    if (c === '"' || c === "'") { out += ' '; i++; pila.push({ tipo: 'cadena', cita: c }); apoda(c); continue; }
-    if (c === '`') { out += ' '; i++; pila.push({ tipo: 'plantilla' }); apoda(c); continue; }
+    if (c === '"' || c === "'") {
+      out += ' ';
+      i++;
+      pila.push({ tipo: 'cadena', cita: c });
+      apoda(c);
+      continue;
+    }
+    if (c === '`') {
+      out += ' ';
+      i++;
+      pila.push({ tipo: 'plantilla' });
+      apoda(c);
+      continue;
+    }
     out += c;
     apoda(c);
     i++;
@@ -253,6 +370,43 @@ export function enmascararLineas(lineas) {
 const RE_DECL_TIPO = /(?:^|[;}])[ \t]*(?:export[ \t]+)?(?:declare[ \t]+)?(type|interface)[ \t]+([A-Za-z_$][\w$]*)/g;
 
 /**
+ * ¿La llave que se abre en `i` abre un BLOQUE de código o un LITERAL DE OBJETO (o el cuerpo
+ * de un tipo, una clase o un `import`)?
+ *
+ * La diferencia importa para la regla 1: el `;` de un campo de objeto
+ * (`type X = { a: string; b: number }`) NO es una sentencia, pero el `;` de un bloque
+ * (`try { a(); b(); }`) SÍ lo es: dos sentencias en la misma línea.
+ *
+ * @param {string} codigo - La línea enmascarada.
+ * @param {number} i - Índice de la llave.
+ * @returns {'obj'|'bloque'}
+ */
+export function tipoDeLlave(codigo, i) {
+  let j = i - 1;
+  while (j >= 0 && /\s/.test(codigo[j])) j--;
+  if (j < 0) return 'obj';
+  const c = codigo[j];
+  // tras un cierre de parentesis, de corchete o de angulo: bloque (`) {`, `=> {`)
+  if (c === ')' || c === ']') return 'bloque';
+  if (c === '>') {
+    // `=> {` es un bloque, pero el cuerpo de un tipo (`type X = (n: N) => { … }`) NO lo es:
+    // sus `;` son campos, no sentencias.
+    const antes = codigo.slice(0, j);
+    if (/(?:^|[;{}])\s*(?:export\s+)?(?:declare\s+)?(?:type|interface)\s+[A-Za-z_$][\w$]*[^=]*=/.test(antes)) return 'obj';
+    return 'bloque';
+  }
+  if (c === ';') return 'bloque';
+  // tras una asignacion, una coma, dos puntos o un parentesis: literal de objeto
+  if (c === '=' || c === ',' || c === ':' || c === '(' || c === '[' || c === '|' || c === '&' || c === '?' || c === '`') return 'obj';
+  // la palabra de delante decide: `else {`, `try {`, `catch {`, `finally {`, `do {`
+  let ini = j;
+  while (ini >= 0 && /[A-Za-z0-9_$]/.test(codigo[ini])) ini--;
+  const palabra = codigo.slice(ini + 1, j + 1);
+  if (palabra === 'else' || palabra === 'try' || palabra === 'catch' || palabra === 'finally' || palabra === 'do') return 'bloque';
+  return 'obj';
+}
+
+/**
  * Analiza UN fichero y devuelve sus violaciones de formato.
  *
  * @param {string} ruta - Ruta del fichero.
@@ -263,8 +417,15 @@ function analizarArchivo(ruta, raiz = process.cwd()) {
   /** @type {{regla: string, archivo: string, linea: number, detalle: string}[]} */
   const out = [];
   let texto;
-  try { texto = readFileSync(ruta, 'utf8'); } catch { return out; }
-  if (texto.startsWith('#!')) texto = texto.slice(texto.indexOf('\n') + 1);
+  try {
+    texto = readFileSync(ruta, 'utf8');
+  } catch { return out; }
+  // El shebang se ENMASCARA (no se quita): si se quita, todas las líneas del fichero se
+  // numeran una menos y el informe apunta a la línea equivocada.
+  if (texto.startsWith('#!')) {
+    const nl = texto.indexOf('\n');
+    if (nl >= 0) texto = ' '.repeat(nl) + texto.slice(nl);
+  }
   const lineas = texto.split(/\r?\n/);
   const archivo = relative(raiz, ruta).split(sep).join('/');
   // El enmascarado mantiene el estado entre líneas (un comentario de bloque o una plantilla
@@ -273,26 +434,25 @@ function analizarArchivo(ruta, raiz = process.cwd()) {
   const codigoLineas = enmascararLineas(lineas);
 
   // ---- Regla 1: una sentencia por línea -----------------------------------------------
-  let profundidad = 0;
-  /** @type {number[]} */
-  const pila = [];
   for (let n = 0; n < lineas.length; n++) {
     const codigo = codigoLineas[n];
-        // DEFENSA: si el enmascarado no ha conservado la longitud de la línea, no se analiza (nunca partir a ciegas).
-        if (codigo.length !== lineas[n].length) continue;
-        // cuenta `;` y `}` de cierre a nivel de bloque (fuera de paréntesis y llaves de objeto)
+    // DEFENSA: si el enmascarado no ha conservado la longitud de la línea, no se analiza (nunca partir a ciegas).
+    if (codigo.length !== lineas[n].length) continue;
 
     let dentroParen = 0;
-    let dentroLlave = 0;
+    /** @type {('obj'|'bloque')[]} */
+    const llaves = [];
+    let sentencias = 0;
     for (let i = 0; i < codigo.length; i++) {
       const c = codigo[i];
       if (c === '(' || c === '[') dentroParen++;
-      else if (c === ')' || c === ']') dentroParen--;
-      else if (c === '{') dentroLlave++;
-      else if (c === '}') dentroLlave--;
-      else if (c === ';' && dentroParen === 0 && dentroLlave === 0) {
-        const resto = codigo.slice(i + 1).trim();
-        if (resto && !resto.startsWith('//') && !resto.startsWith('*')) {
+      else if (c === ')' || c === ']') dentroParen = Math.max(0, dentroParen - 1);
+      else if (c === '{') llaves.push(tipoDeLlave(codigo, i));
+      else if (c === '}') llaves.pop();
+      else if (c === ';' && dentroParen === 0) {
+        // el `;` de un literal de objeto o del cuerpo de un tipo NO es una sentencia
+        if (llaves[llaves.length - 1] !== 'obj') sentencias++;
+        if (sentencias >= 2) {
           out.push({
             regla: 'una-sentencia-por-linea',
             archivo,
@@ -365,7 +525,9 @@ function analizarArchivo(ruta, raiz = process.cwd()) {
  */
 export function ficherosCodigo(dir, acc = []) {
   let es;
-  try { es = readdirSync(dir, { withFileTypes: true }); } catch { return acc; }
+  try {
+    es = readdirSync(dir, { withFileTypes: true });
+  } catch { return acc; }
   for (const e of es) {
     const p = join(dir, e.name);
     if (e.isDirectory()) {
@@ -391,7 +553,9 @@ export function analizarRepo(repo) {
   /** @type {{regla: string, archivo: string, linea: number, detalle: string}[]} */
   const violaciones = [];
   for (const f of ficheros) {
-    try { if (statSync(f).size > 4e6) continue; } catch { continue; }
+    try {
+      if (statSync(f).size > 4e6) continue;
+    } catch { continue; }
     violaciones.push(...analizarArchivo(f, repo));
   }
   return { repo: repo.split(sep).join('/'), ficheros: ficheros.length, violaciones };
@@ -407,7 +571,9 @@ export function analizarRepo(repo) {
 function repos(dir, prof = 4, acc = []) {
   if (prof < 0) return acc;
   let es;
-  try { es = readdirSync(dir, { withFileTypes: true }); } catch { return acc; }
+  try {
+    es = readdirSync(dir, { withFileTypes: true });
+  } catch { return acc; }
   if (es.some((e) => e.name === '.git')) acc.push(dir);
   for (const e of es) {
     if (!e.isDirectory()) continue;
@@ -422,7 +588,10 @@ function repos(dir, prof = 4, acc = []) {
 // ---------------------------------------------------------------------------------------
 if (!ES_MODULO) {
   const args = process.argv.slice(2);
-  const opt = (/** @type {string} */ n, /** @type {string} */ d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
+  const opt = (/** @type {string} */ n, /** @type {string} */ d) => {
+    const i = args.indexOf(n);
+    return i >= 0 ? args[i + 1] : d;
+  };
   const RAIZ = opt('--raiz', process.cwd());
   const JSON_OUT = args.includes('--json');
   const SALIDA = opt('--salida', '');

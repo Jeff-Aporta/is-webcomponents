@@ -68,8 +68,14 @@ test('componentes/icon-render', async () => {
       const esLocal = String(url).startsWith('https://iconos.example.test/');
       return esLocal && !localResponde ? new Response('no', { status: 404 }) : new Response(svg, { status: 200 });
     };
-    console.warn = (...a) => { avisos.push(a.join(' ')); };
-    const reset = () => { loader.clearRawCache(); loader.clearPersistedIcons(); pedidos.length = 0; };
+    console.warn = (...a) => {
+      avisos.push(a.join(' '));
+    };
+    const reset = () => {
+      loader.clearRawCache();
+      loader.clearPersistedIcons();
+      pedidos.length = 0;
+    };
     try {
       // 1) Sin <html data-icons> (y fuera del kit): API de Iconify, cache 'default'.
       reset();

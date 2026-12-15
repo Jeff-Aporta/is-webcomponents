@@ -55,7 +55,10 @@ tests.push({
   name: 'stagehand: rubric (skip si no disponible)',
   run: async () => {
     const sh = await maybeStagehand();
-    if (!sh) { console.log('    ⊘ stagehand no disponible, skipping'); return; }
+    if (!sh) {
+      console.log('    ⊘ stagehand no disponible, skipping');
+      return;
+    }
     const { browser, page } = await newPage();
     try {
       await page.goto(URL, { waitUntil: 'domcontentloaded' });

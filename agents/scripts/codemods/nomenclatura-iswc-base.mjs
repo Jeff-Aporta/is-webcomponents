@@ -131,7 +131,10 @@ export function protegerRegex(linea, estado = { bloque: false }) {
     const c = linea[i];
     if (estado.bloque) {
       const fin = linea.indexOf('*/', i);
-      if (fin < 0) { out += linea.slice(i); break; }
+      if (fin < 0) {
+        out += linea.slice(i);
+        break;
+      }
       out += linea.slice(i, fin + 2);
       i = fin + 2;
       estado.bloque = false;
@@ -140,13 +143,24 @@ export function protegerRegex(linea, estado = { bloque: false }) {
     if (c === '"' || c === "'" || c === '`') {
       let j = i + 1;
       while (j < n && linea[j] !== c) j += linea[j] === '\\' ? 2 : 1;
-      if (j >= n) { out += linea.slice(i); break; } // sin cierre en la línea: no es cadena (prosa), se deja tal cual
+      if (j >= n) {
+        out += linea.slice(i);
+        break;
+      } // sin cierre en la línea: no es cadena (prosa), se deja tal cual
       out += linea.slice(i, j + 1);
       i = j + 1;
       continue;
     }
-    if (c === '/' && linea[i + 1] === '/') { out += linea.slice(i); break; }
-    if (c === '/' && linea[i + 1] === '*') { estado.bloque = true; out += '/*'; i += 2; continue; }
+    if (c === '/' && linea[i + 1] === '/') {
+      out += linea.slice(i);
+      break;
+    }
+    if (c === '/' && linea[i + 1] === '*') {
+      estado.bloque = true;
+      out += '/*';
+      i += 2;
+      continue;
+    }
     if (c === '/') {
       const p = previo();
       const ultimo = p.slice(-1);

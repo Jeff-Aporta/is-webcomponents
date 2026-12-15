@@ -93,12 +93,20 @@ export async function servirEstatico(raiz, { latencia = 0, extra = {} } = {}) {
         return;
       }
       let ruta = normalize(join(base, decodeURIComponent(u.pathname)));
-      if (ruta !== base && !ruta.startsWith(base + sep)) { res.writeHead(403); res.end(); return; }
+      if (ruta !== base && !ruta.startsWith(base + sep)) {
+        res.writeHead(403);
+        res.end();
+        return;
+      }
       try {
         if (statSync(ruta).isDirectory()) ruta = join(ruta, 'index.html');
         const cuerpo = readFileSync(ruta);
         const etag = `"${createHash('md5').update(cuerpo).digest('hex').slice(0, 16)}"`;
-        if (req.headers['if-none-match'] === etag) { res.writeHead(304, { etag, 'cache-control': 'max-age=600' }); res.end(); return; }
+        if (req.headers['if-none-match'] === etag) {
+          res.writeHead(304, { etag, 'cache-control': 'max-age=600' });
+          res.end();
+          return;
+        }
         res.writeHead(200, { 'content-type': MIME[extname(ruta)] ?? 'application/octet-stream', etag, 'cache-control': 'max-age=600', 'access-control-allow-origin': '*' });
         res.end(cuerpo);
       } catch {
@@ -134,19 +142,31 @@ function sondas(ready) {
   const m = w.__m;
   try {
     const abrir = indexedDB.open.bind(indexedDB);
-    indexedDB.open = (...a) => { m.idb.push({ n: a[0], t: Math.round(performance.now()), antes: m.ready == null }); return abrir(...a); };
+    indexedDB.open = (...a) => {
+      m.idb.push({ n: a[0], t: Math.round(performance.now()), antes: m.ready == null });
+      return abrir(...a);
+    };
   } catch { /* sin IndexedDB */ }
   try {
     const abrir = caches.open.bind(caches);
-    caches.open = (...a) => { m.caches++; return abrir(...a); };
+    caches.open = (...a) => {
+      m.caches++;
+      return abrir(...a);
+    };
   } catch { /* sin Cache Storage */ }
   const selector = /^[a-z][a-z0-9-]*$/i.test(ready) ? `[${ready}]` : ready;
-  const listo = () => { try { return !!document.querySelector(selector); } catch { return false; } };
+  const listo = () => { try {
+    return !!document.querySelector(selector);
+  } catch {
+    return false;
+  } };
   const mirar = () => {
     if (m.ready == null && listo()) m.ready = performance.now();
   };
   new MutationObserver(mirar).observe(document, { subtree: true, childList: true, attributes: true });
-  const observar = (tipo, fn) => { try { new PerformanceObserver((l) => l.getEntries().forEach(fn)).observe({ type: tipo, buffered: true }); } catch { /* tipo no soportado */ } };
+  const observar = (tipo, fn) => { try {
+    new PerformanceObserver((l) => l.getEntries().forEach(fn)).observe({ type: tipo, buffered: true });
+  } catch { /* tipo no soportado */ } };
   observar('largest-contentful-paint', (e) => { m.lcp = e.startTime; });
   observar('layout-shift', (e) => { if (!e.hadRecentInput) m.cls += e.value; });
   observar('longtask', (e) => { m.longTasks.push({ t: e.startTime, d: e.duration }); });
@@ -203,16 +223,30 @@ async function visita(ctx, page, cdp, url, op, etiqueta) {
     if (t0 == null) t0 = e.timestamp;
     if (!peticiones.has(e.requestId)) peticiones.set(e.requestId, { url: e.request.url, tipo: e.type ?? '', inicio: (e.timestamp - t0) * 1000, fin: null, transferidos: 0, decodificados: 0, estado: null, cache: false });
   };
-  const onResp = (e) => { const p = peticiones.get(e.requestId); if (p) { p.estado = e.response.status; p.cache = !!(e.response.fromDiskCache || e.response.fromServiceWorker); } };
-  const onData = (e) => { const p = peticiones.get(e.requestId); if (p) p.decodificados += e.dataLength; };
-  const onFin = (e) => { const p = peticiones.get(e.requestId); if (p) { p.fin = (e.timestamp - t0) * 1000; p.transferidos = e.encodedDataLength; } };
-  const onCache = (e) => { const p = peticiones.get(e.requestId); if (p) p.cache = true; };
+  const onResp = (e) => { const p = peticiones.get(e.requestId); if (p) {
+    p.estado = e.response.status;
+    p.cache = !!(e.response.fromDiskCache || e.response.fromServiceWorker);
+  } };
+  const onData = (e) => {
+    const p = peticiones.get(e.requestId);
+    if (p) p.decodificados += e.dataLength;
+  };
+  const onFin = (e) => { const p = peticiones.get(e.requestId); if (p) {
+    p.fin = (e.timestamp - t0) * 1000;
+    p.transferidos = e.encodedDataLength;
+  } };
+  const onCache = (e) => {
+    const p = peticiones.get(e.requestId);
+    if (p) p.cache = true;
+  };
   cdp.on('Network.requestWillBeSent', onSent);
   cdp.on('Network.responseReceived', onResp);
   cdp.on('Network.dataReceived', onData);
   cdp.on('Network.loadingFinished', onFin);
   cdp.on('Network.requestServedFromCache', onCache);
-  const onConsola = (m) => { if (m.type() === 'error') errores.push(m.text().slice(0, 200)); };
+  const onConsola = (m) => {
+    if (m.type() === 'error') errores.push(m.text().slice(0, 200));
+  };
   const onError = (e) => errores.push(`pageerror: ${String(e.message ?? e).slice(0, 200)}`);
   page.on('console', onConsola);
   page.on('pageerror', onError);

@@ -109,7 +109,10 @@ async function demoRun(tag) {
           let p = el;
           let inMain = false;
           for (let i = 0; i < 8 && p; i++) {
-            if (p.tagName?.toLowerCase() === 'iswc-main' || p.classList?.contains('main')) { inMain = true; break; }
+            if (p.tagName?.toLowerCase() === 'iswc-main' || p.classList?.contains('main')) {
+              inMain = true;
+              break;
+            }
             p = p.parentElement || (p.getRootNode && p.getRootNode().host);
           }
           if (inMain) found.add(`${el.tagName.toLowerCase()}#${el.id || ''}`);
@@ -160,7 +163,10 @@ async function demoRun(tag) {
           let p = el;
           let inMain = false;
           for (let i = 0; i < 8 && p; i++) {
-            if (p.tagName?.toLowerCase() === 'iswc-main' || p.classList?.contains('main')) { inMain = true; break; }
+            if (p.tagName?.toLowerCase() === 'iswc-main' || p.classList?.contains('main')) {
+              inMain = true;
+              break;
+            }
             p = p.parentElement || (p.getRootNode && p.getRootNode().host);
           }
           if (inMain) list.push({ tag: el.tagName.toLowerCase(), id: el.id || '' });
@@ -191,8 +197,14 @@ async function demoRun(tag) {
           const tryFind = (root) => {
             const els = root.querySelectorAll ? root.querySelectorAll(sel.tag) : [];
             for (const el of els) {
-              if (sel.id && el.id === sel.id) { el.click(); return true; }
-              if (!sel.id && (el.textContent || '').trim().length > 0 && !el.disabled) { el.click(); return true; }
+              if (sel.id && el.id === sel.id) {
+                el.click();
+                return true;
+              }
+              if (!sel.id && (el.textContent || '').trim().length > 0 && !el.disabled) {
+                el.click();
+                return true;
+              }
             }
             const sub = root.querySelectorAll ? root.querySelectorAll('*') : [];
             for (const c of sub) if (c.shadowRoot && tryFind(c.shadowRoot)) return true;

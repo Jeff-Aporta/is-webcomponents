@@ -41,7 +41,10 @@ if (existsSync(rutaPublico)) {
   publicados = JSON.parse(readFileSync(rutaPublico, 'utf8'));
   for (const p of publicados.plugins ?? []) {
     const origen = plugins.find((x) => x.app === p.app);
-    if (!origen) { falta.push(`${p.app}: está publicado pero no en agents/scripts/plugins.json`); continue; }
+    if (!origen) {
+      falta.push(`${p.app}: está publicado pero no en agents/scripts/plugins.json`);
+      continue;
+    }
     if (p.sha !== origen.sha) falta.push(`${p.app}: el sha publicado no es el del registro`);
     if (JSON.stringify(p.tags) !== JSON.stringify(origen.tags)) falta.push(`${p.app}: los tags publicados no son los del registro`);
   }

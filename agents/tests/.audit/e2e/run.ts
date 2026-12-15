@@ -91,7 +91,9 @@ async function apagar(): Promise<void> {
     console.log('[e2e] servidor local apagado');
   }
 }
-const apagarSync = (): void => { void apagar(); };
+const apagarSync = (): void => {
+  void apagar();
+};
 process.once('exit', apagarSync);
 process.once('SIGINT', () => { apagarSync(); process.exit(130); });
 process.once('SIGTERM', () => { apagarSync(); process.exit(143); });

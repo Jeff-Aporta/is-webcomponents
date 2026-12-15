@@ -37,7 +37,10 @@ const SALTAR = new Set(['node_modules', 'dist', 'vendor']);
 function archivos(dir: string, re: RegExp, saltar: Set<string> = SALTAR, out: string[] = []): string[] {
   for (const n of readdirSync(dir)) {
     const p = join(dir, n);
-    if (statSync(p).isDirectory()) { if (!saltar.has(n) && !n.startsWith('.')) archivos(p, re, saltar, out); continue; }
+    if (statSync(p).isDirectory()) {
+      if (!saltar.has(n) && !n.startsWith('.')) archivos(p, re, saltar, out);
+      continue;
+    }
     if (re.test(n) && !n.endsWith('.d.ts')) out.push(p);
   }
   return out;

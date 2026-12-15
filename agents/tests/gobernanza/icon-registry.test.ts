@@ -47,7 +47,9 @@ globalThis.fetch = (async (input: string | URL | Request) => {
   return new Response('', { status: 404 });
 }) as typeof fetch;
 const warnOriginal = console.warn;
-console.warn = (...xs: unknown[]) => { avisos.push(xs.map(String).join(' ')); };
+console.warn = (...xs: unknown[]) => {
+  avisos.push(xs.map(String).join(' '));
+};
 
 // `<html data-icons>` simulado (en Deno no hay DOM).
 const html = { dataset: {} as Record<string, string | undefined> };

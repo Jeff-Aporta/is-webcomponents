@@ -132,7 +132,9 @@ async function visitar(tag, { via = 'url' } = {}) {
     else if (m.type() === 'warning') consoleWarns.push(m.text().slice(0, 240));
   };
   const onPageError = (e) => pageErrors.push(String(e).slice(0, 240));
-  const onResponse = (r) => { if (r.status() >= 400) badHttp.push(`${r.status()} ${r.url().slice(0, 200)}`); };
+  const onResponse = (r) => {
+    if (r.status() >= 400) badHttp.push(`${r.status()} ${r.url().slice(0, 200)}`);
+  };
   const onFailed = (r) => failedNet.push(`${r.failure()?.errorText ?? '?'} ${r.url().slice(0, 200)}`);
   page.on('console', onConsole);
   page.on('pageerror', onPageError);
@@ -277,9 +279,16 @@ async function visitar(tag, { via = 'url' } = {}) {
   const bootErrs = [];
   const bootBad = [];
   const bootFails = [];
-  const onC = (m) => { if (m.type() === 'error' || m.type() === 'warning') bootErrs.push(`${m.type()}: ${m.text().slice(0, 200)}`); };
-  const onR = (r) => { if (r.status() >= 400) bootBad.push(`${r.status()} ${r.url().slice(0, 200)}`); };
-  const onF = (r) => { const t = r.failure()?.errorText ?? ''; if (!/ABORTED/i.test(t)) bootFails.push(`${t} ${r.url().slice(0, 200)}`); };
+  const onC = (m) => {
+    if (m.type() === 'error' || m.type() === 'warning') bootErrs.push(`${m.type()}: ${m.text().slice(0, 200)}`);
+  };
+  const onR = (r) => {
+    if (r.status() >= 400) bootBad.push(`${r.status()} ${r.url().slice(0, 200)}`);
+  };
+  const onF = (r) => {
+    const t = r.failure()?.errorText ?? '';
+    if (!/ABORTED/i.test(t)) bootFails.push(`${t} ${r.url().slice(0, 200)}`);
+  };
   page.on('console', onC);
   page.on('response', onR);
   page.on('requestfailed', onF);

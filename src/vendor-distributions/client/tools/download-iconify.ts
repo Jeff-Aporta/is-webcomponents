@@ -132,7 +132,9 @@ export async function descargarIconos(opciones: OpcionesDescarga & { fetch?: typ
   const dirSvg = join(salida, CARPETA_SVG);
   const api = o.api.endsWith('/') ? o.api : `${o.api}/`;
   const avisos: string[] = [];
-  const log = (s: string) => { if (!o.silencioso) console.log(`[iconify] ${s}`); };
+  const log = (s: string) => {
+    if (!o.silencioso) console.log(`[iconify] ${s}`);
+  };
   const avisar = (s: string) => {
     avisos.push(s);
     if (!o.silencioso) console.warn(`[iconify] aviso: ${s}`);
@@ -227,7 +229,10 @@ export async function descargarIconos(opciones: OpcionesDescarga & { fetch?: typ
   // El mapa ya no existe: un `iconify.json` viejo junto a la carpeta se retira.
   const mapaViejo = join(salida, 'iconify.json');
   const rel = (p: string) => relative(raiz, p).split('\\').join('/');
-  if (existsSync(mapaViejo)) { rmSync(mapaViejo); log(`${rel(mapaViejo)} retirado (sin mapa: <iswc-icon> usa data-icons)`); }
+  if (existsSync(mapaViejo)) {
+    rmSync(mapaViejo);
+    log(`${rel(mapaViejo)} retirado (sin mapa: <iswc-icon> usa data-icons)`);
+  }
   const carpeta = rel(dirSvg);
   log(`${archivos.length} archivos · ${finales.size} íconos (${descargados.length} nuevos, ${existentes} ya estaban, ${podados.length} podados, ${inexistentes.length} inexistentes) → ${carpeta}/`);
   return { archivos: archivos.length, encontrados: finales.size, descargados, existentes, inexistentes, podados, avisos, carpeta };

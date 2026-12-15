@@ -62,7 +62,10 @@ function lineaDe(texto, pos) {
     const buscar = (dir) => {
       for (const e of readdirSync(dir)) {
         const p = join(dir, e);
-        if (statSync(p).isDirectory()) { const r = buscar(p); if (r) return r; }
+        if (statSync(p).isDirectory()) {
+          const r = buscar(p);
+          if (r) return r;
+        }
         else if (e === name) return p;
       }
       return null;

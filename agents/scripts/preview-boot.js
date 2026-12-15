@@ -25,7 +25,9 @@
   let fromS = null;
   const raw = params.get('s');
   if (raw) {
-    try { fromS = JSON.parse(b64urlDecode(raw)); } catch { fromS = null; }
+    try {
+      fromS = JSON.parse(b64urlDecode(raw));
+    } catch { fromS = null; }
   }
 
   const themeParam = (fromS && fromS.theme) || params.get('theme') || params.get('mode');

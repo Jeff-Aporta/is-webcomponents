@@ -171,7 +171,9 @@ export async function cargarPluginExterno(entrada: unknown, deps: PluginExternoD
   const quiere = (t: string): boolean => p.tipo === 'todo' || p.tipo === t;
   const importar = deps.importar ?? ((u: string) => import(/* @vite-ignore */ u));
   const pedir = deps.fetchJson ?? defectoFetch;
-  const falla = (campo: 'componentes' | 'paletas' | 'herramientas') => () => { if (ent![campo]) delete ent![campo]; };
+  const falla = (campo: 'componentes' | 'paletas' | 'herramientas') => () => {
+    if (ent![campo]) delete ent![campo];
+  };
 
   if (quiere('componentes')) {
     if (!ent.componentes) {
@@ -200,7 +202,9 @@ export async function cargarPluginExterno(entrada: unknown, deps: PluginExternoD
       const crudos = await Promise.all(lista.map(async (d) => {
         const url = urlDe(raiz, d.ruta);
         deps.precargar?.(url, 'fetch');
-        try { return { d, crudo: await pedir(url) }; } catch (e) { throw new Error(`cargarPlugin(${quien}): no se pudo bajar ${d.ruta}: ${e instanceof Error ? e.message : String(e)}`); }
+        try {
+          return { d, crudo: await pedir(url) };
+        } catch (e) { throw new Error(`cargarPlugin(${quien}): no se pudo bajar ${d.ruta}: ${e instanceof Error ? e.message : String(e)}`); }
       }));
       const cargadas: PaletaExterna[] = crudos.map(({ d, crudo }) => normalizarPaleta(d.nombre, crudo, grupo, quien));
       return registrarPaletas(`${p.usuario}/${p.repo}`.toLowerCase(), cargadas, KIT);
@@ -213,7 +217,9 @@ export async function cargarPluginExterno(entrada: unknown, deps: PluginExternoD
     ent.herramientas = (async () => {
       const modulos = await Promise.all(lista.map(async (d) => {
         const url = urlDe(raiz, d.ruta);
-        try { return { d, mod: await importar(url) }; } catch (e) { throw new Error(`cargarPlugin(${quien}): no se pudo importar la herramienta ${d.nombre} (${d.ruta}): ${e instanceof Error ? e.message : String(e)}`); }
+        try {
+          return { d, mod: await importar(url) };
+        } catch (e) { throw new Error(`cargarPlugin(${quien}): no se pudo importar la herramienta ${d.nombre} (${d.ruta}): ${e instanceof Error ? e.message : String(e)}`); }
       }));
       const out: Record<string, unknown> = {};
       for (const { d, mod } of modulos) out[d.nombre] = mod;

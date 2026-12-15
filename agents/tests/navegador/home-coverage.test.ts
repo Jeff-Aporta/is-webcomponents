@@ -70,7 +70,10 @@ async function startDevServer(env = {}) {
       const leer = (chunk) => {
         const s = chunk.toString();
         salida += s;
-        if (s.includes('ISWC en http://')) { clearTimeout(t); resolve(true); }
+        if (s.includes('ISWC en http://')) {
+          clearTimeout(t);
+          resolve(true);
+        }
       };
       proc.stdout.on('data', leer);
       proc.stderr.on('data', (c) => { salida += c.toString(); });
@@ -97,8 +100,9 @@ async function matarServidor(proc: ServidorTest | undefined | null): Promise<voi
     const t = setTimeout(() => res(false), 1500);
     try {
       proc.once?.('exit', () => { clearTimeout(t); res(true); });
-    } catch { clearTimeout(t);
-    res(true);
+    } catch {
+      clearTimeout(t);
+      res(true);
     }
   });
   if (!salio) { try { proc.kill('SIGKILL'); } catch { /* nada que hacer */ } }

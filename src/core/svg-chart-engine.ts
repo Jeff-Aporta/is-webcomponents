@@ -36,7 +36,10 @@ export function scaleBand(count: number, range: [number, number], gapRatio: numb
 }
 
 export function niceTicks(min: number, max: number, count = 5) {
-  if (min === max) { min -= 1; max += 1; }
+  if (min === max) {
+    min -= 1;
+    max += 1;
+  }
   const span = max - min;
   const rawStep = span / count;
   const mag = 10 ** Math.floor(Math.log10(rawStep));

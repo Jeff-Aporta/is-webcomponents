@@ -37,14 +37,19 @@ function almacen(area: AreaIswc): Storage | null {
 
 /** Valor de `iswc:<nombre>` o `null`. */
 export function readIswc(nombre: string, area: AreaIswc = 'local'): string | null {
-  try { return almacen(area)?.getItem(iswcKey(nombre)) ?? null; } catch { return null; }
+  try {
+    return almacen(area)?.getItem(iswcKey(nombre)) ?? null;
+  } catch { return null; }
 }
 
 /** Escribe `iswc:<nombre>`. `false` si no hay storage o la cuota está llena. */
 export function writeIswc(nombre: string, valor: string, area: AreaIswc = 'local'): boolean {
   const s = almacen(area);
   if (!s) return false;
-  try { s.setItem(iswcKey(nombre), valor); return true; } catch { return false; }
+  try {
+    s.setItem(iswcKey(nombre), valor);
+    return true;
+  } catch { return false; }
 }
 
 /** Borra `iswc:<nombre>`. */
@@ -65,7 +70,9 @@ function llaves(s: Storage): string[] {
 export function listIswcKeys(area: AreaIswc = 'local'): string[] {
   const s = almacen(area);
   if (!s) return [];
-  try { return llaves(s).filter((k) => k.startsWith(ISWC_PREFIX)).sort(); } catch { return []; }
+  try {
+    return llaves(s).filter((k) => k.startsWith(ISWC_PREFIX)).sort();
+  } catch { return []; }
 }
 
 /** Registra una caché en memoria del kit (SVG de íconos, …): `clearIswcStorage()` la vacía. */
@@ -87,7 +94,10 @@ export function clearIswcStorage(): LimpiezaIswc {
   const session = borrar('session');
   let memorias = 0;
   for (const vaciar of G.__iswcMemoryCaches ?? []) {
-    try { vaciar(); memorias++; } catch { /* una caché rota no frena la limpieza */ }
+    try {
+      vaciar();
+      memorias++;
+    } catch { /* una caché rota no frena la limpieza */ }
   }
   return { local, session, memorias };
 }

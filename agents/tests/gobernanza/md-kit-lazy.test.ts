@@ -135,12 +135,17 @@ test('K4 md-hydrate pide solo lo presente; livianos al pintar, pesados en vista'
 
   const pedidos: string[] = [];
   const g = globalThis as { iswcLoader?: { ensure(t: string): Promise<boolean> } };
-  g.iswcLoader = { ensure: (t) => { pedidos.push(t); return Promise.resolve(true); } };
+  g.iswcLoader = { ensure: (t) => {
+    pedidos.push(t);
+    return Promise.resolve(true);
+  } };
   let alVer: ((n: NodoMd) => void) | null = null;
   const observados: string[] = [];
   const vigia: CrearVigiaMd<NodoMd> = (cb) => {
     alVer = cb;
-    return { observar: (n) => { observados.push(n.localName); }, dejar: () => {}, cancelar: () => {} };
+    return { observar: (n) => {
+      observados.push(n.localName);
+    }, dejar: () => {}, cancelar: () => {} };
   };
   try {
     // La hoja tiene aviso y código; el hook del consumidor puso un lightbox que no se anotó.
@@ -166,7 +171,11 @@ test('K4 md-hydrate pide solo lo presente; livianos al pintar, pesados en vista'
 
 test('K5 ensureElement: N pedidos = 1 carga; definido → inmediato', async () => {
   let cargas = 0;
-  const load = async () => { cargas += 1; await Promise.resolve(); definir('x-k5'); };
+  const load = async () => {
+    cargas += 1;
+    await Promise.resolve();
+    definir('x-k5');
+  };
   const promesas = Array.from({ length: 10 }, () => ensureElement('x-k5', { load }));
   assert.ok(promesas.every((p) => p === promesas[0]), 'en vuelo: la misma promesa');
   assert.deepEqual(await Promise.all(promesas), Array(10).fill(true));
@@ -191,7 +200,10 @@ test('K6 iswcLoader.ensure: N pedidos = 1 load()', async () => {
   L.registerApp({ 'x-k6': pathToFileURL(modulo).href }, { installSheets: false });
   let loads = 0;
   const original = L.load.bind(L);
-  L.load = (...args: Parameters<typeof L.load>) => { loads += 1; return original(...args); };
+  L.load = (...args: Parameters<typeof L.load>) => {
+    loads += 1;
+    return original(...args);
+  };
   try {
     const rs = await Promise.all(Array.from({ length: 10 }, () => L.ensure('x-k6')));
     assert.deepEqual(rs, Array(10).fill(true));

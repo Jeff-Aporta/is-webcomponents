@@ -64,8 +64,14 @@ export function reglasDe(lineas) {
   let i = 0;
   while (i < lineas.length) {
     const t = lineas[i].trim();
-    if (!t) { i++; continue; }
-    if (t.startsWith('//') || t.startsWith('/*')) { i++; continue; }
+    if (!t) {
+      i++;
+      continue;
+    }
+    if (t.startsWith('//') || t.startsWith('/*')) {
+      i++;
+      continue;
+    }
     if (t.endsWith('{')) {
       const sel = t.slice(0, -1).trim();
       const regla = { sel, cuerpo: [], hijas: [], ini: i, fin: -1, atRule: sel.startsWith('@') };
@@ -133,8 +139,15 @@ export function anidar(texto) {
       const salida = [];
       let i = 0;
       while (i < lineas.length) {
-        if (i === padre.ini) { salida.push(...bloque); i = padre.fin + 1; continue; }
-        if (dentro.has(i)) { i++; continue; }
+        if (i === padre.ini) {
+          salida.push(...bloque);
+          i = padre.fin + 1;
+          continue;
+        }
+        if (dentro.has(i)) {
+          i++;
+          continue;
+        }
         salida.push(lineas[i]);
         i++;
       }

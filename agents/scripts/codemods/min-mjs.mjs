@@ -90,8 +90,14 @@ function reescribir(texto, nombres) {
         n++;
         return `${prefijo.slice(0, -'_shared/'.length)}core/iswc-element.min.mjs`;
       }
-      if (!esDelKit(prefijo, nombre, nombres)) { saltados.push(entero); return entero; }
-      if (nombre === 'loader' && LINEA_COMPAT.test(linea)) { saltados.push(entero); return entero; }
+      if (!esDelKit(prefijo, nombre, nombres)) {
+        saltados.push(entero);
+        return entero;
+      }
+      if (nombre === 'loader' && LINEA_COMPAT.test(linea)) {
+        saltados.push(entero);
+        return entero;
+      }
       n++;
       return `${prefijo}${nombre}.min.mjs`;
     });

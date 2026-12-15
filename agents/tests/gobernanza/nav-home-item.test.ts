@@ -33,7 +33,9 @@ test('gobernanza/nav-home-item', async () => {
   const shellCss = await readFile(join(root, 'src', 'styles', 'shell.scss'), 'utf8');
 
   const failures = [];
-  const check = (cond, msg) => { if (!cond) failures.push(msg); };
+  const check = (cond, msg) => {
+    if (!cond) failures.push(msg);
+  };
 
   // ─── HTML: el item home esta construido con la misma estructura ──────────────
   // Hay un bloque de creacion del boton home que:

@@ -252,9 +252,15 @@ export async function correrPruebas(o: OpcionesCorrida): Promise<ReportePruebas>
     try {
       for (const prueba of lista.filter(elegida)) {
         const base = { archivo, nombre: prueba.nombre, nivel: prueba.nivel ?? 'error', categoria: prueba.categoria ?? null } as const;
-        if (prueba.saltar) { resultados.push({ ...base, ok: true, durationMs: 0, saltada: prueba.saltar, avisos: [], diag: [] }); continue; }
+        if (prueba.saltar) {
+          resultados.push({ ...base, ok: true, durationMs: 0, saltada: prueba.saltar, avisos: [], diag: [] });
+          continue;
+        }
         const c = cooldown.check(prueba.nombre);
-        if (c.skip) { resultados.push({ ...base, ok: true, durationMs: 0, cooldown: formatMs(c.remainingMs), avisos: [], diag: [] }); continue; }
+        if (c.skip) {
+          resultados.push({ ...base, ok: true, durationMs: 0, cooldown: formatMs(c.remainingMs), avisos: [], diag: [] });
+          continue;
+        }
         if (!preparado && lista.hooks?.antes) {
           try {
             await lista.hooks.antes();
@@ -274,7 +280,11 @@ export async function correrPruebas(o: OpcionesCorrida): Promise<ReportePruebas>
           if (!r.error) r = { ...r, avisos: [`intermitente: falló a la primera (${primero.slice(0, 300)})`, ...r.avisos] };
         }
         const durationMs = Date.now() - t;
-        if (r.saltada) { resultados.push({ ...base, ok: true, durationMs, saltada: r.saltada, avisos: r.avisos, diag: r.diag }); log(`- ${prueba.nombre} (saltada: ${r.saltada})`); continue; }
+        if (r.saltada) {
+          resultados.push({ ...base, ok: true, durationMs, saltada: r.saltada, avisos: r.avisos, diag: r.diag });
+          log(`- ${prueba.nombre} (saltada: ${r.saltada})`);
+          continue;
+        }
         // Una prueba de nivel `aviso` nunca pone rojo: su falla queda como aviso.
         const ok = !r.error || base.nivel === 'aviso';
         const avisos = r.error && base.nivel === 'aviso' ? [r.error, ...r.avisos] : r.avisos;
@@ -285,7 +295,9 @@ export async function correrPruebas(o: OpcionesCorrida): Promise<ReportePruebas>
       }
     } finally {
       if (preparado && lista.hooks?.despues) {
-        try { await lista.hooks.despues(); } catch (e) { log(`! despues() de ${archivo} fallo: ${e instanceof Error ? e.message : String(e)}`); }
+        try {
+          await lista.hooks.despues();
+        } catch (e) { log(`! despues() de ${archivo} fallo: ${e instanceof Error ? e.message : String(e)}`); }
       }
     }
   }
@@ -311,7 +323,9 @@ const MARCA = '@@iswc.pruebas@@';
 /** Reporte que entrega el hijo (`pruebas.ts --hijo`); `null` si la línea no trae uno válido. */
 function leerReporte(json: string): ReportePruebas | null {
   let v: unknown;
-  try { v = JSON.parse(json); } catch { return null; }
+  try {
+    v = JSON.parse(json);
+  } catch { return null; }
   return esReporte(v) ? v : null;
 }
 
@@ -351,7 +365,10 @@ function correrAislado(o: OpcionesCorrida, archivo: string, log: (l: string) => 
     p.on('close', (codigo: number | null) => {
       if (resto.startsWith(MARCA)) estado.reporte = leerReporte(resto.slice(MARCA.length));
       const r = estado.reporte;
-      if (r) { resolver(r.resultados); return; }
+      if (r) {
+        resolver(r.resultados);
+        return;
+      }
       const error = `el proceso del archivo termino (codigo ${codigo}) sin reporte: ${errores.trim().slice(-800)}`;
       log(`✗ ${archivo} — ${error.slice(0, 300)}`);
       resolver([{ archivo, nombre: `(proceso) ${archivo}`, ok: false, nivel: 'error', categoria: null, durationMs: 0, error, avisos: [], diag: [] }]);
@@ -411,7 +428,8 @@ function esHijo(): boolean {
     // Remoto (el kit por CDN): Deno NO pone el URL en `argv[1]` (pone su propio shim), asi que el signo
     // de que este modulo es la ENTRADA del proceso es `import.meta.main`.
     return (import.meta as { main?: boolean }).main === true;
-  } catch { return false;
+  } catch {
+    return false;
   }
 }
 

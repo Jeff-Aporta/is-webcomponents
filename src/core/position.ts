@@ -562,7 +562,9 @@ export function createPopupDismiss(host: HTMLElement, opciones: PopupDismissOpci
     return false;
   };
   let tocY = 0;
-  const alTocar = (e: TouchEvent) => { tocY = e.touches[0]?.clientY ?? 0; };
+  const alTocar = (e: TouchEvent) => {
+    tocY = e.touches[0]?.clientY ?? 0;
+  };
   /** Suelta el popup (lo llama `detach` y el propio bloqueo cuando el dueño desaparece). */
   function soltar(): void {
     if (!enganchado) return;
@@ -588,9 +590,15 @@ export function createPopupDismiss(host: HTMLElement, opciones: PopupDismissOpci
 
   const alRodar = (e: Event) => {
     // El dueño desapareció con el popup abierto: suelta el bloqueo (si no, la página se queda sin scroll).
-    if (!host.isConnected) { soltar(); return; }
+    if (!host.isConnected) {
+      soltar();
+      return;
+    }
     const camino = e.composedPath();
-    if (!camino.includes(host)) { e.preventDefault(); return; }
+    if (!camino.includes(host)) {
+      e.preventDefault();
+      return;
+    }
     const dy = e instanceof WheelEvent ? e.deltaY : tocY - ((e as TouchEvent).touches[0]?.clientY ?? tocY);
     if (!puedeDesplazar(camino, dy)) e.preventDefault();
   };

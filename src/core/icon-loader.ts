@@ -104,8 +104,14 @@ function leerPersistido(key: string, ahora = Date.now()): string | null {
   if (!v) return null;
   try {
     const p: Partial<Persistido> | null = JSON.parse(v);
-    if (typeof p?.s !== 'string' || !p.s.includes('<svg') || typeof p.t !== 'number') { removeIswc(LS_PREFIJO + key); return null; }
-    if (ahora - p.t > LS_TTL_MS) { removeIswc(LS_PREFIJO + key); return null; } // vencido: se renueva
+    if (typeof p?.s !== 'string' || !p.s.includes('<svg') || typeof p.t !== 'number') {
+      removeIswc(LS_PREFIJO + key);
+      return null;
+    }
+    if (ahora - p.t > LS_TTL_MS) {
+      removeIswc(LS_PREFIJO + key);
+      return null;
+    } // vencido: se renueva
     return p.s;
   } catch {
     removeIswc(LS_PREFIJO + key);
@@ -129,7 +135,10 @@ export function purgarIconosVencidos(ahora = Date.now()): number {
       const p: Partial<Persistido> | null = JSON.parse(readIswc(k) ?? '');
       vencido = typeof p?.t !== 'number' || ahora - p.t > LS_TTL_MS;
     } catch { /* corrupto: fuera */ }
-    if (vencido) { removeIswc(k); n++; }
+    if (vencido) {
+      removeIswc(k);
+      n++;
+    }
   }
   return n;
 }
@@ -198,7 +207,10 @@ export async function resolveIconRaw(prefix: string, name: string, signal?: Abor
   if (cached !== undefined) return cached;
   // 1) localStorage: sin fetch.
   const persistido = leerPersistido(key);
-  if (persistido) { estado.svg.set(key, persistido); return persistido; }
+  if (persistido) {
+    estado.svg.set(key, persistido);
+    return persistido;
+  }
   // Ya abortado: ni se arranca el fetch (un abort nunca deja un fallo cacheado).
   if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
   // 2) y 3): un solo fetch en vuelo por ícono, compartido por todos los que lo piden.
@@ -337,7 +349,11 @@ function enLotes(nombres: string[]): string[][] {
   let largo = 0;
   for (const n of nombres) {
     const c = encodeURIComponent(n).length + 1;
-    if (actual.length && largo + c > LOTE_MAX_CHARS) { lotes.push(actual); actual = []; largo = 0; }
+    if (actual.length && largo + c > LOTE_MAX_CHARS) {
+      lotes.push(actual);
+      actual = [];
+      largo = 0;
+    }
     actual.push(n);
     largo += c;
   }
@@ -369,7 +385,10 @@ export async function prefetchIcons(prefix: string, names: string[]): Promise<nu
     const key = `${prefix}:${nombre}`;
     if (!nombre || estado.svg.has(key) || estado.enVuelo.has(key)) return false;
     const persistido = leerPersistido(key);
-    if (persistido) { estado.svg.set(key, persistido); return false; }
+    if (persistido) {
+      estado.svg.set(key, persistido);
+      return false;
+    }
     return true;
   });
   let llegaron = 0;

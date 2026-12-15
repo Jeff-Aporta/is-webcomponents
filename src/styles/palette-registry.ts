@@ -59,7 +59,9 @@ function escribirHoja(e: EstadoPaletas): void {
 
 /** Paleta que el usuario guardó (`app-cfg`), si hay. */
 function elegidaPorUsuario(): string {
-  try { return leerAppCfg().palette ?? ''; } catch { return ''; }
+  try {
+    return leerAppCfg().palette ?? '';
+  } catch { return ''; }
 }
 
 /** Pone `data-palette` en el <html> si cambia. */
@@ -108,7 +110,9 @@ export function paletasExternas(): PaletaExterna[] {
 export function escucharPaletas(fn: (values: string[]) => void): () => void {
   const e = estado();
   e.oyentes.add(fn);
-  return () => { e.oyentes.delete(fn); };
+  return () => {
+    e.oyentes.delete(fn);
+  };
 }
 
 /**

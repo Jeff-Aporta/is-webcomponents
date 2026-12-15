@@ -20,7 +20,9 @@ test('componentes/sibling-css-href', async () => {
   const here = dirname(fileURLToPath(import.meta.url));
   const root = dirname(dirname(dirname(here)));
   const failures = [];
-  const check = (cond, msg) => { if (!cond) failures.push(msg); };
+  const check = (cond, msg) => {
+    if (!cond) failures.push(msg);
+  };
   
   // El core es TypeScript: un `.mjs` no lo importa directo. Se prueba el
   // artefacto publicado, que ademas es lo que consumen los componentes.

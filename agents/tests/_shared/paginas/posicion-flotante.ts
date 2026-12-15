@@ -12,7 +12,9 @@ import { computePosition } from '@jeff-aporta/iswc-base/core/position.js';
 type Caso = () => Promise<true | string>;
 
 const casos: Record<string, Caso> = {};
-const registrar = (nombre: string, caso: Caso): void => { casos[nombre] = caso; };
+const registrar = (nombre: string, caso: Caso): void => {
+  casos[nombre] = caso;
+};
 
 /** Margen por defecto del motor contra el borde de la ventana, en em del panel. */
 const MARGEN_EM = 0.5;

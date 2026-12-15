@@ -30,7 +30,10 @@ Responde SOLO con JSON:
 
 async function runOnce() {
   const sh = await maybeStagehand();
-  if (!sh) { console.log('  ⊘ state: skipping'); return { skipped: true }; }
+  if (!sh) {
+    console.log('  ⊘ state: skipping');
+    return { skipped: true };
+  }
   const { browser, page } = await newPage();
   try {
     await page.goto(URL, { waitUntil: 'domcontentloaded' });

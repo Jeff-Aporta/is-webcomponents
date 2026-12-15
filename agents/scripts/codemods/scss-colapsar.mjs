@@ -82,7 +82,10 @@ function reglaEn(lineas, i) {
   const selectorMultiple = t.includes(',');
   while (j < lineas.length) {
     const dt = lineas[j].trim();
-    if (!dt) { j++; continue; }
+    if (!dt) {
+      j++;
+      continue;
+    }
     if (dt === '}' || dt === '};') {
       prof--;
       if (prof === 0) break;
@@ -91,17 +94,28 @@ function reglaEn(lineas, i) {
     }
     if (dt.endsWith('{')) {
       const r = reglaEn(lineas, j);
-      if (!r) { bloqueable = false; break; }
+      if (!r) {
+        bloqueable = false;
+        break;
+      }
       hijas.push(r);
       j = r.fin + 1;
       continue;
     }
-    if (dt.startsWith('//') || dt.startsWith('/*')) { bloqueable = false; j++; continue; }
+    if (dt.startsWith('//') || dt.startsWith('/*')) {
+      bloqueable = false;
+      j++;
+      continue;
+    }
     // Un selector repartido en varias lineas: no se aplana. Ojo: un selector puede contener
     // ':' (`:host(:not([x]))`), asi que la senal de que NO es una declaracion es que la linea
     // siguiente termine en '{' (un selector) en vez de ser otra declaracion.
     const siguiente = lineas[j + 1]?.trim() ?? '';
-    if (!dt.endsWith(';') && siguiente.endsWith('{')) { bloqueable = false; j++; continue; }
+    if (!dt.endsWith(';') && siguiente.endsWith('{')) {
+      bloqueable = false;
+      j++;
+      continue;
+    }
     let decl = dt;
     while (sigueEn(decl) && j + 1 < lineas.length) {
       const sig = lineas[j + 1].trim();

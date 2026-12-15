@@ -194,10 +194,22 @@ function auditPair(tsPath, jsonPath) {
       const validKey = `VALID_${attr.toUpperCase().replace(/-/g, '_')}`;
       let expected = null;
       let source = null;
-      if (attr === 'shape' && shapeVals) { expected = shapeVals; source = 'shape'; }
-      else if (valids[validKey]) { expected = valids[validKey]; source = validKey; }
-      else if (attr === 'variant' && variantVals) { expected = variantVals; source = 'variant'; }
-      else if (attr === 'color' && colorVals) { expected = colorVals; source = 'color'; }
+      if (attr === 'shape' && shapeVals) {
+        expected = shapeVals;
+        source = 'shape';
+      }
+      else if (valids[validKey]) {
+        expected = valids[validKey];
+        source = validKey;
+      }
+      else if (attr === 'variant' && variantVals) {
+        expected = variantVals;
+        source = 'variant';
+      }
+      else if (attr === 'color' && colorVals) {
+        expected = colorVals;
+        source = 'color';
+      }
       else if (docEnums[attr] && ['type', 'placement', 'orientation', 'position', 'resize', 'effect', 'select', 'from', 'attention', 'lang'].includes(attr)) {
         expected = docEnums[attr];
         source = 'doc';

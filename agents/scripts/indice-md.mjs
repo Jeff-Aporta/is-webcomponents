@@ -51,7 +51,9 @@ function componentesDePlugin() {
   const porRepo = new Map();
   if (!existsSync(ruta)) return porRepo;
   let txt = '';
-  try { txt = readFileSync(ruta, 'utf8'); } catch { return porRepo; }
+  try {
+    txt = readFileSync(ruta, 'utf8');
+  } catch { return porRepo; }
   for (const m of txt.matchAll(/^\|\s*\[([^\]]+)\]\((https:\/\/github\.com\/[^)]+)\)\s*·\s*plugin\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|$/gm)) {
     const [, ficha, url, repo, tag] = m;
     if (!porRepo.has(repo)) porRepo.set(repo, []);

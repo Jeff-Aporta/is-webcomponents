@@ -16,7 +16,10 @@ function db(): Promise<IDBDatabase | null> {
   return new Promise((resolve) => {
     let req: IDBOpenDBRequest;
     try { req = indexedDB.open(DB_NAME, 1); }
-    catch { resolve(null); return; }
+    catch {
+      resolve(null);
+      return;
+    }
     req.onupgradeneeded = () => {
       const base = req.result;
       if (!base.objectStoreNames.contains(STORE)) base.createObjectStore(STORE);

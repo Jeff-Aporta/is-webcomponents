@@ -426,12 +426,17 @@ async function fechaEnPin(repo: string, sha: string, ruta: string, fetchFn: Fetc
 function cacheFechas(raiz: string): { leer: (k: string) => string | null | undefined; guardar: (k: string, v: string | null) => void } {
   const ruta = join(raiz, ".tmp", "vendor-fechas.json");
   let datos: Record<string, string | null> = {};
-  try { datos = existsSync(ruta) ? JSON.parse(readFileSync(ruta, "utf8")) as Record<string, string | null> : {}; } catch { datos = {}; }
+  try {
+    datos = existsSync(ruta) ? JSON.parse(readFileSync(ruta, "utf8")) as Record<string, string | null> : {};
+  } catch { datos = {}; }
   return {
     leer: (k) => datos[k],
     guardar: (k, v) => {
       datos[k] = v;
-      try { mkdirSync(dirname(ruta), { recursive: true }); writeFileSync(ruta, `${JSON.stringify(datos, null, 2)}\n`); } catch { /* sin .tmp: sin caché */ }
+      try {
+        mkdirSync(dirname(ruta), { recursive: true });
+        writeFileSync(ruta, `${JSON.stringify(datos, null, 2)}\n`);
+      } catch { /* sin .tmp: sin caché */ }
     },
   };
 }
@@ -511,7 +516,9 @@ export function inventariar(raiz: string, archivos: readonly string[], repo: str
   const rePin = new RegExp(`(?:${nombre}|iswc-base|is-webcomponents|iswc-root)@([0-9a-f]{40})`, "g");
   for (const h of archivos) {
     let t: string;
-    try { t = readFileSync(join(raiz, h), "utf8"); } catch { continue; }
+    try {
+      t = readFileSync(join(raiz, h), "utf8");
+    } catch { continue; }
     const cab = leerCabecera(t, h);
     if (cab) vendorizados.push({ hacia: h, cabecera: cab });
     for (const m of t.matchAll(rePin)) pines.set(m[1]!, (pines.get(m[1]!) ?? 0) + 1);
@@ -634,7 +641,10 @@ export async function materializarImportsCdn(
     if (!existsSync(local)) {
       try {
         const r = await fetchFn(im.url);
-        if (!r.ok) { errores.push(`${im.url}: jsDelivr ${r.status}`); continue; }
+        if (!r.ok) {
+          errores.push(`${im.url}: jsDelivr ${r.status}`);
+          continue;
+        }
         mkdirSync(dirname(local), { recursive: true });
         writeFileSync(local, await r.text(), "utf8");
         log(`[vendor] materializado ${im.url} -> ${local}`);
@@ -733,9 +743,15 @@ export async function vendorizar(entrada: unknown, opciones: OpcionesVendorizar 
           ? prefijo.slice("agents/".length)
           : `agents/${prefijo}`;
         const alt = await listar(gemela);
-        if (alt && alt.length > 0) { prefijo = gemela; lista = alt; }
+        if (alt && alt.length > 0) {
+          prefijo = gemela;
+          lista = alt;
+        }
       }
-      if (!lista) { out.push({ desde: a.desde, hacia: a.hacia, estado: "error", previa: null, error: "carpeta: no se pudo listar (sin checkout local ni red)" }); continue; }
+      if (!lista) {
+        out.push({ desde: a.desde, hacia: a.hacia, estado: "error", previa: null, error: "carpeta: no se pudo listar (sin checkout local ni red)" });
+        continue;
+      }
       for (const f of archivosDeSkill(prefijo, lista)) {
         const rel = f.slice(prefijo.replace(/\/$/, "").length + 1);
         const hacia = posix.join(a.hacia.replaceAll("\\", "/"), rel);
@@ -755,8 +771,14 @@ export async function vendorizar(entrada: unknown, opciones: OpcionesVendorizar 
   for (const v of vendorizados) {
     const destino = destinoDe(v.hacia);
     if (yaEnAltas.has(destino)) continue;
-    if (!v.cabecera.desde) { out.push({ desde: "?", hacia: v.hacia, estado: "error", previa: v.cabecera.fecha, error: "cabecera @vendor sin <repo>@<sha> <desde>: se conserva; vuelve a darla de alta en vendor.json para que lleve origen" }); continue; }
-    if (v.cabecera.repo && v.cabecera.repo !== cfg.repo) { out.push({ desde: v.cabecera.desde, hacia: v.hacia, estado: "al-dia", previa: v.cabecera.fecha, error: `de otro repo (${v.cabecera.repo}): no se toca en esta corrida` }); continue; }
+    if (!v.cabecera.desde) {
+      out.push({ desde: "?", hacia: v.hacia, estado: "error", previa: v.cabecera.fecha, error: "cabecera @vendor sin <repo>@<sha> <desde>: se conserva; vuelve a darla de alta en vendor.json para que lleve origen" });
+      continue;
+    }
+    if (v.cabecera.repo && v.cabecera.repo !== cfg.repo) {
+      out.push({ desde: v.cabecera.desde, hacia: v.hacia, estado: "al-dia", previa: v.cabecera.fecha, error: `de otro repo (${v.cabecera.repo}): no se toca en esta corrida` });
+      continue;
+    }
     trabajos.push({ desde: v.cabecera.desde, hacia: v.hacia, destino, previa: v.cabecera, alta: false });
   }
   // Ruta del kit (sin extensión) → destinos: base de la reescritura de relativos y de la poda.
@@ -769,7 +791,10 @@ export async function vendorizar(entrada: unknown, opciones: OpcionesVendorizar 
   for (const t of trabajos) {
     const base: TResultadoVendor = { desde: t.desde, hacia: t.hacia, estado: "error", previa: t.previa?.fecha ?? null };
     const bloqueo = cfg.perfil ? bloqueoDePerfil(t.desde, cfg.perfil) : null;
-    if (bloqueo) { out.push({ ...base, error: bloqueo, bloqueado: bloqueo }); continue; }
+    if (bloqueo) {
+      out.push({ ...base, error: bloqueo, bloqueado: bloqueo });
+      continue;
+    }
     // Un archivo cuya extensión admite cabecera y no la tiene es PROPIO del consumidor: no se pisa.
     if (existsSync(t.destino) && !t.previa && estiloDe(t.destino)) {
       out.push({ ...base, error: `ya existe sin cabecera @vendor (archivo o skill PROPIA del consumidor): no se pisa; renómbralo o quita el alta` });
@@ -781,8 +806,14 @@ export async function vendorizar(entrada: unknown, opciones: OpcionesVendorizar 
     const gana: { fuente: "local" | "remoto"; fecha: string; sha: string | null; ref: string } | null = fl && (!fw || new Date(fl) >= new Date(fw.fecha))
       ? { fuente: "local", fecha: fl, sha: null, ref: "" }
       : fw ? { fuente: "remoto", fecha: fw.fecha, sha: /^[0-9a-f]{40}$/.test(fw.ref) ? fw.ref : null, ref: fw.ref } : null;
-    if (!gana) { out.push({ ...base, error: "ni checkout local ni web disponibles (¿sin red?): se conserva la copia" }); continue; }
-    if (t.previa && new Date(t.previa.fecha) >= new Date(gana.fecha)) { out.push({ ...base, estado: "al-dia", ...gana }); continue; }
+    if (!gana) {
+      out.push({ ...base, error: "ni checkout local ni web disponibles (¿sin red?): se conserva la copia" });
+      continue;
+    }
+    if (t.previa && new Date(t.previa.fecha) >= new Date(gana.fecha)) {
+      out.push({ ...base, estado: "al-dia", ...gana });
+      continue;
+    }
     // Sin formato de cabecera (.scss, .gitignore…): no hay fecha que comparar; igual al origen = al día, distinto = se reescribe.
     const sinFormato = !estiloDe(t.destino) && existsSync(t.destino);
     let texto: string;
@@ -805,7 +836,10 @@ export async function vendorizar(entrada: unknown, opciones: OpcionesVendorizar 
       out.push({ ...base, ...gana, error: `descarga: ${e instanceof Error ? e.message : String(e)}` });
       continue;
     }
-    if (sinFormato && readFileSync(t.destino, "utf8") === texto) { out.push({ ...base, estado: "al-dia", ...gana }); continue; }
+    if (sinFormato && readFileSync(t.destino, "utf8") === texto) {
+      out.push({ ...base, estado: "al-dia", ...gana });
+      continue;
+    }
     if (sinFormato) aviso = `${aviso ? `${aviso} · ` : ""}sin formato de cabecera: se reescribe desde el origen (igual al origen = al día)`;
     const codigo = RE_CODIGO.test(t.desde);
     const deps = codigo && !esSkill(t.desde) && cfg.perfil === "server" ? dependenciasDeNavegador(texto) : [];
@@ -876,7 +910,10 @@ export async function vendorizar(entrada: unknown, opciones: OpcionesVendorizar 
  * consumidor como `root`. Devuelve el código del protocolo (`null` si no se corrió: `pin.activo: false`).
  */
 export async function protocoloPines(cfg: TConfigVendor, raiz: string, log: (l: string) => void = console.log): Promise<number | null> {
-  if (cfg.pin?.activo === false) { log("[vendor] pines: desactivado en la config (pin.activo: false)"); return null; }
+  if (cfg.pin?.activo === false) {
+    log("[vendor] pines: desactivado en la config (pin.activo: false)");
+    return null;
+  }
   // `pin-update.mjs` se llama como función (en el bundle online va inlineado: nada de localizar hermanos por ruta).
   const { opciones, protocolo } = await import("./pin-update.mjs");
   const op = opciones({ root: raiz, repo: cfg.repo, rama: cfg.rama, local: cfg.local, raices: cfg.pin?.raices, saltar: cfg.pin?.saltar, verificar: cfg.pin?.verificar });
@@ -893,7 +930,9 @@ export function esPrincipal(url: string = import.meta.url, argv1: string | undef
   if (main === true) return true;
   if (!argv1) return false;
   if (url === argv1) return true;
-  try { return url === pathToFileURL(argv1).href; } catch { return false; }
+  try {
+    return url === pathToFileURL(argv1).href;
+  } catch { return false; }
 }
 
 // CLI: deno run -A vendor.ts <config.json>   (o, ONLINE, el bundle y siempre con --reload del origen:
@@ -922,5 +961,8 @@ if (esPrincipal()) {
   // Un import sin vendorizar sí; un archivo de otro perfil tampoco; un alta sobre un archivo propio tampoco.
   const propios = res.filter((r) => r.error?.includes("no se pisa"));
   if (res.some((r) => r.faltan || r.bloqueado) || propios.length) process.exit(1);
-  if (pin !== null && pin !== 0 && pin !== 4) { console.error(`[vendor] ERROR protocolo de pines (código ${pin})`); process.exit(1); }
+  if (pin !== null && pin !== 0 && pin !== 4) {
+    console.error(`[vendor] ERROR protocolo de pines (código ${pin})`);
+    process.exit(1);
+  }
 }

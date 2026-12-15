@@ -59,7 +59,10 @@ denoTest('iswc-storage: S1 ningún módulo del kit escribe storage sin pasar por
   const visitar = (d: string) => {
     for (const n of readdirSync(d)) {
       const p = join(d, n);
-      if (statSync(p).isDirectory()) { if (n !== 'node_modules' && !n.startsWith('.')) visitar(p); continue; }
+      if (statSync(p).isDirectory()) {
+        if (n !== 'node_modules' && !n.startsWith('.')) visitar(p);
+        continue;
+      }
       if (!p.endsWith('.ts') || /\.test\.ts$|[\\/]_testing[\\/]/.test(p) || /[\\/]core[\\/]iswc-storage\.ts$/.test(p)) continue;
       const texto = readFileSync(p, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       for (const [i, l] of texto.split('\n').entries()) {

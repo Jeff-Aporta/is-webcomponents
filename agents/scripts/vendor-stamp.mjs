@@ -62,7 +62,9 @@ export function estampar(texto, ruta, cuerpo) {
   if (estilo === 'json') {
     if (/(^|\/)templates\//.test(posix(ruta))) return null;
     let v;
-    try { v = JSON.parse(texto); } catch { return null; }
+    try {
+      v = JSON.parse(texto);
+    } catch { return null; }
     if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
     const { $vendor: _v, ...resto } = v;
     return `${JSON.stringify({ $vendor: cuerpo, ...resto }, null, 2)}\n`;
@@ -89,7 +91,9 @@ function candidatos() {
 
 /** Ejecutado directamente (rutas reales: en Windows un temp 8.3 y su forma larga son el mismo archivo). */
 function esPrincipal() {
-  try { return !!process.argv[1] && realpathSync.native(process.argv[1]) === realpathSync.native(fileURLToPath(import.meta.url)); } catch { return false; }
+  try {
+    return !!process.argv[1] && realpathSync.native(process.argv[1]) === realpathSync.native(fileURLToPath(import.meta.url));
+  } catch { return false; }
 }
 
 if (esPrincipal()) {

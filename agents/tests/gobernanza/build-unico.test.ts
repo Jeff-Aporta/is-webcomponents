@@ -44,7 +44,9 @@ function fuentesDeTag(): Set<string> {
 
 function archivos(dir: string, out: string[] = []): string[] {
   let nombres: string[];
-  try { nombres = readdirSync(dir); } catch { return out; }
+  try {
+    nombres = readdirSync(dir);
+  } catch { return out; }
   for (const n of nombres) {
     if (n === 'node_modules' || n.startsWith('.')) continue;
     const p = join(dir, n);

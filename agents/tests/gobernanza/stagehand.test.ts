@@ -113,7 +113,10 @@ test('stagehand: S3 el barrido devuelve el primer OK con las causas de los salta
 test('stagehand: S4 E2E_LLM_PROVEEDOR fuerza uno sin sondar; fuera de la lista es error', async () => {
   const lista = [P('a'), P('b')];
   let sondas = 0;
-  const sondear = (p: ProveedorLlm) => { sondas++; return sondaFija(['a', 'b'])(p); };
+  const sondear = (p: ProveedorLlm) => {
+    sondas++;
+    return sondaFija(['a', 'b'])(p);
+  };
   const e = await elegirProveedor({ proveedores: lista, env: { E2E_LLM_PROVEEDOR: 'b' }, sondear, log: silencio });
   assert.equal(e.proveedor.nombre, 'b');
   assert.equal(e.origen, 'forzado');
@@ -129,7 +132,10 @@ test('stagehand: S5 cache del elegido: reusa dentro del TTL, barre vencida o con
     const lista = [P('a'), P('b')];
     let reloj = 1_000_000;
     let sondas = 0;
-    const sondear = (p: ProveedorLlm) => { sondas++; return sondaFija(['b'])(p); };
+    const sondear = (p: ProveedorLlm) => {
+      sondas++;
+      return sondaFija(['b'])(p);
+    };
     const base = { proveedores: lista, rutaCache, env: {}, sondear, now: () => reloj, log: silencio };
     const e1 = await elegirProveedor(base);
     assert.equal(e1.origen, 'barrido');

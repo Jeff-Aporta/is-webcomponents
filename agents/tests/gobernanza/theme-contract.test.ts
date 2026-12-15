@@ -50,7 +50,9 @@ const appTs = await readFile(join(root, 'src', 'app', 'app.ts'), 'utf8');
 const shell = `${html}\n${appTs}`;
 
 const failures = [];
-const check = (cond, msg) => { if (!cond) failures.push(msg); };
+const check = (cond, msg) => {
+  if (!cond) failures.push(msg);
+};
 
 check(
   /\[data-theme=["']dark["']\]/.test(isBase) && /\[data-theme=["']dark["']\]/.test(palettes),

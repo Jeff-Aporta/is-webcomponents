@@ -68,7 +68,9 @@ test('gobernanza/cdn-icons', async () => {
     if (!existsSync(ruta)) return new Response('no', { status: 404 });
     return new Response(await readFile(ruta, 'utf8'), { status: 200, headers: { 'content-type': 'image/svg+xml' } });
   }) as typeof fetch;
-  console.warn = (...a: unknown[]) => { avisos.push(a.join(' ')); };
+  console.warn = (...a: unknown[]) => {
+    avisos.push(a.join(' '));
+  };
   Object.defineProperty(globalThis, 'document', {
     configurable: true,
     value: { documentElement: { dataset: { icons: BASE } } },

@@ -51,13 +51,34 @@ test('R1 estándar', () => {
 test('R2 datos por tipo', () => {
   const vistos = { image: [] as DatosPorTipoMd['image'][], heading: [] as DatosPorTipoMd['heading'][], link: [] as DatosPorTipoMd['link'][], table: [] as DatosPorTipoMd['table'][], list: [] as DatosPorTipoMd['list'][], code: [] as DatosPorTipoMd['code'][], codeblock: [] as DatosPorTipoMd['codeblock'][] };
   mdToHtml(MD, { renderers: {
-    image: (d) => { vistos.image.push(d); return undefined; },
-    heading: (d) => { vistos.heading.push(d); return undefined; },
-    link: (d) => { vistos.link.push(d); return undefined; },
-    table: (d) => { vistos.table.push(d); return undefined; },
-    list: (d) => { vistos.list.push(d); return undefined; },
-    code: (d) => { vistos.code.push(d); return undefined; },
-    codeblock: (d) => { vistos.codeblock.push(d); return undefined; },
+    image: (d) => {
+      vistos.image.push(d);
+      return undefined;
+    },
+    heading: (d) => {
+      vistos.heading.push(d);
+      return undefined;
+    },
+    link: (d) => {
+      vistos.link.push(d);
+      return undefined;
+    },
+    table: (d) => {
+      vistos.table.push(d);
+      return undefined;
+    },
+    list: (d) => {
+      vistos.list.push(d);
+      return undefined;
+    },
+    code: (d) => {
+      vistos.code.push(d);
+      return undefined;
+    },
+    codeblock: (d) => {
+      vistos.codeblock.push(d);
+      return undefined;
+    },
   } });
   assert.deepEqual(vistos.image[0], { tipo: 'image', src: 'img/a.svg', alt: 'diagrama', title: 'Un título' });
   assert.deepEqual(vistos.heading.map((h) => [h.level, h.text, h.id]), [[1, 'Título uno', 'titulo-uno'], [3, 'Sub', 'sub']]);

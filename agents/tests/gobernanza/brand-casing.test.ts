@@ -53,7 +53,9 @@ test('gobernanza/brand-casing', async () => {
   const offenders = [];
   for (const p of files) {
     let src;
-    try { src = await readFile(p, 'utf8'); } catch { continue; }
+    try {
+      src = await readFile(p, 'utf8');
+    } catch { continue; }
     for (const m of src.matchAll(VARIANTES)) {
       const line = src.slice(0, m.index).split('\n').length;
       offenders.push(`${relative(root, p)}:${line}`);

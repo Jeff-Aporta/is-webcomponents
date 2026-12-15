@@ -82,7 +82,9 @@ export function aPartesOpenAi(bloques: string | BloqueStagehand | BloqueStagehan
 /** Mensajes OpenAI-compatible a partir de los parámetros de Stagehand: el esquema se pide en el system prompt. */
 export function mensajesDe(params: ParamsGenerate): MensajeOpenAi[] {
   let esquema = '';
-  try { esquema = params.responseFormat?.schema ? JSON.stringify(params.responseFormat.schema) : ''; } catch { esquema = ''; }
+  try {
+    esquema = params.responseFormat?.schema ? JSON.stringify(params.responseFormat.schema) : '';
+  } catch { esquema = ''; }
   const avisoJson = '\n\nDevuelve UN SOLO objeto JSON válido que cumpla EXACTAMENTE el esquema pedido: sin markdown, sin explicaciones, ' +
     'sin texto fuera del JSON, sin campos extra, con todas las claves requeridas presentes. Esquema:\n' +
     (esquema ? `\`\`\`json\n${esquema}\n\`\`\`` : '(sigue las instrucciones del sistema)');
@@ -123,12 +125,17 @@ async function generarCon(p: ProveedorLlm, params: ParamsGenerate, o: OpcionesGe
   }
   const raw = await res.text();
   let cuerpo: unknown = {};
-  try { cuerpo = JSON.parse(raw); } catch { cuerpo = {}; }
+  try {
+    cuerpo = JSON.parse(raw);
+  } catch { cuerpo = {}; }
   const ev = evaluarSondaLlm(res.status, cuerpo);
   if (!ev.ok) throw new FalloProveedor(ev.causa, ev.definitivo);
   const content = contenidoDe(cuerpo);
   const uso = campo(cuerpo, 'usage');
-  const n = (k: string): number => { const v = campo(uso, k); return typeof v === 'number' ? v : 0; };
+  const n = (k: string): number => {
+    const v = campo(uso, k);
+    return typeof v === 'number' ? v : 0;
+  };
   return {
     role: 'assistant',
     content: { type: 'text', text: content },
@@ -191,7 +198,11 @@ export function crearGenerador(proveedores: ProveedorLlm[], o: OpcionesGenerador
           try {
             return await generarCon(p, params, o);
           } catch (e) {
-            if (e instanceof FalloProveedor && e.definitivo) { ultima = e.causa; definitiva = true; return null; }
+            if (e instanceof FalloProveedor && e.definitivo) {
+              ultima = e.causa;
+              definitiva = true;
+              return null;
+            }
             ultima = e instanceof Error ? e.message : String(e);
             throw e;
           }
