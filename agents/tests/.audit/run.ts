@@ -96,9 +96,9 @@ if (saltadasPorEntorno) {
 // Un salto es ROJO (PROFUNDA.md §7, encargo rescate-iswc): toda prueba saltada falla con su motivo, salvo la
 // lista blanca de ENTORNO (motivos de la maquina, no del codigo). Añadir un motivo exige documentarlo aqui.
 //   - sin Edge: la maquina no tiene `msedge` (ver arriba).
-//   - sin modelo: la prueba semantica pide Xenova/multilingual-e5-base en ~/.cache/huggingface/hub o en
-//     TEST_E5_MODEL_DIR y nunca lo descarga; con el modelo en la maquina la prueba corre siempre.
-const MOTIVOS_DE_ENTORNO = [MOTIVO_EDGE, 'semantica: no está el modelo'];
+//   (El modelo local de la prueba semantica NO es motivo de salto: la IA que corre local se instala en la
+//   maquina, en ~/.cache/huggingface/hub o en TEST_E5_MODEL_DIR. Sin el modelo la prueba es roja.)
+const MOTIVOS_DE_ENTORNO = [MOTIVO_EDGE];
 let saltadasRojas = 0;
 for (const r of reporte.resultados) {
   if (!r.saltada || MOTIVOS_DE_ENTORNO.some((m) => String(r.nombre).includes(`[SALTADA: ${m}`) || String(r.saltada).startsWith(m))) continue;
