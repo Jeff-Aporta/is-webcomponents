@@ -155,7 +155,8 @@ const CASOS = [
   {
     nombre: 'contarLineasDeBorrados: cuenta las líneas del fichero como estaba',
     correr() {
-      const texto = git(RAIZ, ['show', 'HEAD:AGENTS.md']);
+      // el fichero BORRADO se cuenta tal como estaba ANTES del commit que lo borró (el primer padre)
+      const texto = git(RAIZ, ['show', 'HEAD^:AGENTS.md']);
       const esperado = texto.endsWith('\n') ? texto.split('\n').length - 1 : texto.split('\n').length;
       const lineas = contarLineasDeBorrados(RAIZ, [{ ruta: 'AGENTS.md', commit: 'HEAD' }]);
       assert.equal(lineas.get('AGENTS.md'), esperado);
