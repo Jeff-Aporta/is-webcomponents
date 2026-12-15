@@ -76,6 +76,7 @@ function abrirLogsSqlite(rutaSqlite) {
   if (!abrir) throw new Error("salud: el consumidor no ha registrado el motor SQLite (globalThis.__iswcAbrirSqlite)");
   mkdirSync(dirname(rutaSqlite), { recursive: true });
   const db = abrir(rutaSqlite);
+  db.exec("PRAGMA busy_timeout = 15000");
   db.exec(DDL_SALUD);
   return db;
 }

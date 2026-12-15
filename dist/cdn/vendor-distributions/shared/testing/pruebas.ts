@@ -1,4 +1,4 @@
-// @vendor 2026-10-14T01:16:34.698Z Jeff-Aporta/is-webcomponents@main src/vendor-distributions/shared/testing/pruebas.ts
+// @vendor 2026-12-15T02:24:07.230Z Jeff-Aporta/is-webcomponents@main src/vendor-distributions/shared/testing/pruebas.ts
 // @doc https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/07-pruebas-y-gate.md
 /**
  * Sistema comun de pruebas de las apps del kit (ISS en Node, ISW en Deno).
@@ -26,7 +26,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawn } from 'node:child_process';
 import process from 'node:process';
 import type { Buffer } from 'node:buffer';
-import { formatMs, testCooldownFromEnv } from './test-cooldown.ts';
+import { formatMs, runQueue, testCooldownFromEnv } from './test-cooldown.ts';
 import type { CtxPrueba, CuerpoT, HooksPruebas, ListaPruebas, OpcionesCarpeta, OpcionesCorrida, OpcionesHijo, OpcionesT, Prueba, ReportePruebas, ResultadoPrueba, TPrueba } from '../schemas.ts';
 
 const TIMEOUT_DEFAULT = 30_000;
@@ -205,23 +205,49 @@ export async function correrPruebas(o: OpcionesCorrida): Promise<ReportePruebas>
   const solo = (o.solo ?? []).map(normalizar).filter(Boolean);
   const elegida = (p: Prueba) => (!o.categoria || p.categoria === o.categoria) && (!solo.length || solo.some((s) => normalizar(p.nombre).includes(s)));
 
-  for (const { archivo, lista } of grupos) {
-    if (o.aislar) {
+  // Los archivos AISLADOS (cada uno en su proceso) pueden correr a la vez: el proceso es el que
+  // aísla los globales (DOM, localStorage, fetch), así que el paralelismo no los pisa. `concurrencia`
+  // dice cuántos van a la vez (1 = uno tras otro, como antes). El orden del reporte se conserva.
+  if (o.aislar) {
+    const porArchivo = new Map<string, ResultadoPrueba[]>();
+    const pendientes: Array<{ archivo: string; lista: ListaPruebas }> = [];
+    for (const { archivo, lista } of grupos) {
       const elegidas = lista.filter(elegida);
       // Sin nada que correr (todo saltado o en cooldown) no se lanza el proceso.
       if (!elegidas.some((p) => !p.saltar && !cooldown.check(p.nombre).skip)) {
+        const saltadas: ResultadoPrueba[] = [];
         for (const p of elegidas) {
           const c = cooldown.check(p.nombre);
           const r: ResultadoPrueba = { archivo, nombre: p.nombre, nivel: p.nivel ?? 'error', categoria: p.categoria ?? null, ok: true, durationMs: 0, avisos: [], diag: [] };
           if (p.saltar) r.saltada = p.saltar;
           else if (c.skip) r.cooldown = formatMs(c.remainingMs);
-          resultados.push(r);
+          saltadas.push(r);
         }
+        porArchivo.set(archivo, saltadas);
         continue;
       }
-      resultados.push(...await correrAislado(o, archivo, log));
-      continue;
+      pendientes.push({ archivo, lista });
     }
+    const hechos = await runQueue(
+      pendientes,
+      async ({ archivo }) => {
+        try {
+          return await correrAislado(o, archivo, log);
+        } catch (e) {
+          const error = e instanceof Error ? e.message : String(e);
+          log(`✗ ${archivo} — ${error.slice(0, 300)}`);
+          const fallo: ResultadoPrueba[] = [{ archivo, nombre: `(proceso) ${archivo}`, ok: false, nivel: 'error', categoria: null, durationMs: 0, error, avisos: [], diag: [] }];
+          return fallo;
+        }
+      },
+      { concurrency: o.concurrencia },
+    );
+    for (let i = 0; i < pendientes.length; i++) porArchivo.set(pendientes[i]!.archivo, hechos[i] ?? []);
+    for (const { archivo } of grupos) resultados.push(...(porArchivo.get(archivo) ?? []));
+  }
+
+  for (const { archivo, lista } of grupos) {
+    if (o.aislar) continue;
     let preparado = false;
     try {
       for (const prueba of lista.filter(elegida)) {
