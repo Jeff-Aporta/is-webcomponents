@@ -67,6 +67,10 @@ const reporte = await correrCarpeta({
   // `--no-lock`: una prueba puede importar un módulo REMOTO (el núcleo real de DER que sirve el API
   // de prueba); con el lock abierto, cada corrida dejaría su entrada (y sus puertos) en `deno.lock`.
   aislar: { comando: [Deno.execPath(), 'run', '-A', '--no-check', '--no-lock'] },
+  // Los archivos van en su propio proceso: se pueden correr a la vez sin pisarse (el proceso es el
+  // que aísla los globales). `ISWC_TEST_CONCURRENCIA` (o 3) dice cuántos a la vez: el gate del kit
+  // tarda así menos de la mitad que con los archivos de uno en uno.
+  concurrencia: Number(process.env['ISWC_TEST_CONCURRENCIA'] ?? 3),
   ...opcionesDeArgv(),
 });
 // El navegador del repo es Edge headless (`channel: 'msedge'`). En una maquina sin Edge (un VPS
