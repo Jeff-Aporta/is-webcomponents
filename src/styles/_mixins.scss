@@ -163,10 +163,15 @@
 // Tag: `_bg` = `-pale` (pastel), `_text` = `-stronger` (tinta). Patron
 // comun a iswc-tag, iswc-toast-item, iswc-callout (con token names custom).
 // Tonos mezclados con el FONDO y el TEXTO del tema (10-dic-2026): pastel en claro y profundos en oscuro.
+//
+// El `_text` es texto sobre un fondo teñido con el color de familia: al 72% se quedaba
+// en 3.2:1 sobre el fondo claro (axe color-contrast). Al 45% el color de familia deja de
+// mandar y el texto del tema (oscuro en claro, claro en oscuro) lleva el contraste: >=4.5:1
+// en los dos temas.
 @mixin tag-roles($family) {
   --_bg: color-mix(in srgb, var(--iswc-color-#{$family}) 16%, var(--iswc-bg, Canvas));
   --_border: color-mix(in srgb, var(--iswc-color-#{$family}) 55%, var(--iswc-bg, Canvas));
-  --_text: color-mix(in srgb, var(--iswc-color-#{$family}) 72%, var(--iswc-text, CanvasText));
+  --_text: color-mix(in srgb, var(--iswc-color-#{$family}) 45%, var(--iswc-text, CanvasText));
 }
 
 // Toast-item: `_bg` = `-paler` (mas suave que `-pale`), mismo `_text` que
@@ -174,7 +179,7 @@
 @mixin toast-roles($family) {
   --_bg: color-mix(in srgb, var(--iswc-color-#{$family}) 12%, var(--iswc-bg-elev, var(--iswc-bg, Canvas)));
   --_border: color-mix(in srgb, var(--iswc-color-#{$family}) 55%, var(--iswc-bg, Canvas));
-  --_text: color-mix(in srgb, var(--iswc-color-#{$family}) 72%, var(--iswc-text, CanvasText));
+  --_text: color-mix(in srgb, var(--iswc-color-#{$family}) 45%, var(--iswc-text, CanvasText));
   --_accent: var(--iswc-color-#{$family});
 }
 
