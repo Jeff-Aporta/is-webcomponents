@@ -17,9 +17,9 @@ iswc-doc-demo { display: contents; }
   min-height: 0;
   align-self: stretch;
   /* nav estrecho: nunca media pantalla */
-  --min: 140px;
-  --max: 280px;
-  --divider-width: 5px;
+  --min: 8.75em;
+  --max: 17.5em;
+  --divider-width: 0.3125em;
 }
 
 .shell-bar {
@@ -35,12 +35,12 @@ iswc-doc-demo { display: contents; }
   color: var(--iswc-text);
   /* Cristal sobrio: elevación por profundidad, no por color. */
   background: color-mix(in srgb, var(--iswc-bg-elev) 88%, transparent);
-  backdrop-filter: blur(14px) saturate(120%);
-  -webkit-backdrop-filter: blur(14px) saturate(120%);
+  backdrop-filter: blur(0.875em) saturate(120%);
+  -webkit-backdrop-filter: blur(0.875em) saturate(120%);
   border-block-end: 1px solid var(--iswc-border);
   box-shadow:
     0 1px 0 color-mix(in srgb, #fff 5%, transparent) inset,
-    0 6px 20px rgb(0 0 0 / 14%);
+    0 0.375em 1.25em rgb(0 0 0 / 14%);
   /* Encima del split/preview: herramientas siempre alcanzables. */
   z-index: 40;
 
@@ -272,10 +272,10 @@ iswc-doc-demo { display: contents; }
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--iswc-accent) 35%, var(--iswc-control-border)) transparent;
 
-  &::-webkit-scrollbar { inline-size: 9px; }
+  &::-webkit-scrollbar { inline-size: 0.5625em; }
   &::-webkit-scrollbar-track { background: transparent; }
   &::-webkit-scrollbar-thumb {
-    border: 3px solid transparent;
+    border: 0.1875em solid transparent;
     border-radius: 999px;
     background-clip: content-box;
     background-color: color-mix(in srgb, var(--iswc-control-border) 70%, transparent);
@@ -381,7 +381,7 @@ iswc-doc-demo { display: contents; }
         position: absolute;
         inset-inline-start: 0.28em;
         inset-block: 0.4em;
-        inline-size: 3px;
+        inline-size: 0.1875em;
         border-radius: 999px;
         background: var(--iswc-accent);
       }
@@ -421,4 +421,4 @@ iswc-doc-demo { display: contents; }
 
 /* El nav conserva su lista vertical dentro del drawer; lo que sobra ahí es el
    cromo de columna (borde propio, fondo, alto completo). */
-.shell-nav-drawer { --size: min(300px, 88vw); --spacing: 0.9rem; & .shell-nav { block-size: auto; padding: 0; border-inline-end: 0; background: none; overflow: visible; } }
+.shell-nav-drawer { --size: min(18.75em, 88vw); --spacing: 0.9rem; & .shell-nav { block-size: auto; padding: 0; border-inline-end: 0; background: none; overflow: visible; } }

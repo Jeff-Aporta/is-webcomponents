@@ -16,7 +16,7 @@ html, body {
   background: var(--iswc-bg-page);
   color: var(--iswc-text-page);
   font-family: "Manrope", var(--iswc-sans);
-  font-size: 15px;
+  font-size: 0.9375em;
   line-height: 1.55;
   letter-spacing: -0.011em;
   -webkit-font-smoothing: antialiased;
@@ -29,17 +29,17 @@ a { color: var(--iswc-link); text-decoration: none; &:hover { text-decoration: u
 
 /* --- Layout --------------------------------------------------------- */
 
-.page { inline-size: 100%; block-size: 100%; min-block-size: 0; --min: 160px; --max: 280px; --divider-width: 5px; }
+.page { inline-size: 100%; block-size: 100%; min-block-size: 0; --min: 10em; --max: 17.5em; --divider-width: 0.3125em; }
 
 .sidebar {
   align-self: stretch;
   block-size: 100%;
   min-block-size: 0;
   margin: 0;
-  padding-block: 22px 28px;
-  padding-inline: 12px;
+  padding-block: 1.375em 1.75em;
+  padding-inline: 0.75em;
   background:
-    linear-gradient(180deg, color-mix(in srgb, var(--iswc-accent) 6%, transparent) 0%, transparent 120px),
+    linear-gradient(180deg, color-mix(in srgb, var(--iswc-accent) 6%, transparent) 0%, transparent 7.5em),
     var(--iswc-bg-soft);
   border-left: 1px solid color-mix(in srgb, var(--iswc-accent) 45%, var(--iswc-border));
   font-family: "Manrope", var(--iswc-sans);
@@ -51,18 +51,18 @@ a { color: var(--iswc-link); text-decoration: none; &:hover { text-decoration: u
   /* Título pegado arriba: el índice puede ser largo y se pierde la referencia. */
   h1 {
     position: sticky;
-    inset-block-start: -22px;
+    inset-block-start: -1.375em;
     z-index: 1;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 0.5em;
     font-size: 0.7rem;
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    margin: 0 0 14px;
-    padding-block: 6px 10px;
-    padding-inline: 10px;
+    margin: 0 0 0.875em;
+    padding-block: 0.375em 0.625em;
+    padding-inline: 0.625em;
     color: var(--iswc-text-dim);
     background: linear-gradient(180deg,
       var(--iswc-bg-soft) 60%,
@@ -94,9 +94,9 @@ a { color: var(--iswc-link); text-decoration: none; &:hover { text-decoration: u
     a {
       position: relative;
       display: block;
-      padding-block: 7px;
-      padding-inline-start: 14px;
-      padding-inline-end: 12px;
+      padding-block: 0.4375em;
+      padding-inline-start: 0.875em;
+      padding-inline-end: 0.75em;
       font-size: 0.8125rem;
       font-weight: 500;
       line-height: 1.35;
@@ -106,7 +106,7 @@ a { color: var(--iswc-link); text-decoration: none; &:hover { text-decoration: u
       &:hover {
         background: color-mix(in srgb, var(--iswc-bg-elev) 85%, transparent);
         color: var(--iswc-text);
-        translate: 3px 0;
+        translate: 0.1875em 0;
         text-decoration: none;
       }
     }
@@ -122,8 +122,8 @@ a { color: var(--iswc-link); text-decoration: none; &:hover { text-decoration: u
       content: "";
       position: absolute;
       inset-inline-start: 0;
-      inset-block: 5px;
-      inline-size: 3px;
+      inset-block: 0.3125em;
+      inline-size: 0.1875em;
       border-radius: 999px;
       background: var(--iswc-accent);
     }
@@ -143,10 +143,10 @@ iswc-main.main {
   block-size: 100%;
   min-block-size: 0;
   /* Expuestos como variables: el preview-chrome los cancela con margenes
-     negativos para poder anclarse a 10px del borde real de iswc-main. */
-  --main-pad-top: 36px;
-  --main-pad-x: clamp(24px, 4vw, 48px);
-  padding: var(--main-pad-top) var(--main-pad-x) 88px;
+     negativos para poder anclarse a 0.625em del borde real de iswc-main. */
+  --main-pad-top: 2.25em;
+  --main-pad-x: clamp(1.5em, 4vw, 3em);
+  padding: var(--main-pad-top) var(--main-pad-x) 5.5em;
   max-inline-size: none;
   margin: 0;
   inline-size: 100%;
@@ -155,8 +155,8 @@ iswc-main.main {
   /* Restore programático (F5): smooth hereda de html y pelea con remember-scroll. */
   scroll-behavior: auto;
   background:
-    radial-gradient(900px 420px at 12% -8%, color-mix(in srgb, var(--iswc-accent) 11%, transparent), transparent 60%),
-    radial-gradient(700px 360px at 92% 8%, color-mix(in srgb, var(--iswc-accent) 6%, transparent), transparent 55%),
+    radial-gradient(56.25em 26.25em at 12% -8%, color-mix(in srgb, var(--iswc-accent) 11%, transparent), transparent 60%),
+    radial-gradient(43.75em 22.5em at 92% 8%, color-mix(in srgb, var(--iswc-accent) 6%, transparent), transparent 55%),
     var(--iswc-bg-page);
   scrollbar-width: thin;
   scrollbar-color: var(--iswc-scrollbar-thumb) var(--iswc-scrollbar-track);
@@ -178,13 +178,13 @@ iswc-main.main {
 
 .theme-toggle {
   position: fixed;
-  inset-block-start: 16px;
-  inset-inline-end: 16px;
+  inset-block-start: 1em;
+  inset-inline-end: 1em;
   z-index: 10;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
+  gap: 0.375em;
+  padding: 0.375em 0.625em;
   background: var(--iswc-bg-elev);
   border: 1px solid var(--iswc-border);
   border-radius: 999px;
@@ -195,18 +195,18 @@ iswc-main.main {
   box-shadow: var(--iswc-shadow);
 
   &:hover { color: var(--iswc-text); }
-  svg { inline-size: 14px; block-size: 14px; }
+  svg { inline-size: 0.875em; block-size: 0.875em; }
 }
 
 /* --- Sections ------------------------------------------------------- */
 
 @keyframes section-in {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(0.625em); }
   to { opacity: 1; transform: none; }
 }
 
 .section {
-  padding-block: 40px 12px;
+  padding-block: 2.5em 0.75em;
   border-block-start: 1px solid color-mix(in srgb, var(--iswc-border) 70%, transparent);
   /* `backwards` y no `both`: con el fill hacia adelante Chrome deja aplicada
      una matriz identidad al terminar, la seccion queda como containing block
@@ -216,7 +216,7 @@ iswc-main.main {
 
   &:first-of-type {
     border-block-start: 0;
-    padding-block-start: 8px;
+    padding-block-start: 0.5em;
   }
   &:where(:nth-of-type(2)) { animation-delay: 40ms; }
   &:where(:nth-of-type(3)) { animation-delay: 80ms; }
@@ -229,7 +229,7 @@ iswc-main.main {
   h2 {
     font-size: clamp(1.2rem, 1.7vw, 1.45rem);
     font-weight: 700;
-    margin: 0 0 8px;
+    margin: 0 0 0.5em;
     letter-spacing: -0.03em;
     line-height: 1.2;
     color: var(--iswc-text-page);
@@ -244,10 +244,10 @@ iswc-main.main {
       display: block;
       inline-size: 2.25rem;
       block-size: 2px;
-      margin-block-start: 10px;
+      margin-block-start: 0.625em;
       border-radius: 999px;
       background: linear-gradient(90deg, var(--iswc-accent), color-mix(in srgb, var(--iswc-accent) 20%, transparent));
-      box-shadow: 0 0 12px color-mix(in srgb, var(--iswc-accent) 45%, transparent);
+      box-shadow: 0 0 0.75em color-mix(in srgb, var(--iswc-accent) 45%, transparent);
     }
   }
 
@@ -259,7 +259,7 @@ iswc-main.main {
 
   .lede {
     color: var(--iswc-text-page-soft);
-    margin: 0 0 28px;
+    margin: 0 0 1.75em;
     max-inline-size: none; /* ancho completo de la columna de docs */
     font-size: 1.02rem;
     line-height: 1.65;
@@ -269,7 +269,7 @@ iswc-main.main {
   h3 {
     font-size: 1.05rem;
     font-weight: 700;
-    margin: 32px 0 10px;
+    margin: 2em 0 0.625em;
     letter-spacing: -0.02em;
     color: var(--iswc-text-page);
   }
@@ -279,11 +279,11 @@ iswc-main.main {
     text-transform: uppercase;
     letter-spacing: 0.1em;
     color: var(--iswc-text-dim);
-    margin: 26px 0 12px;
+    margin: 1.625em 0 0.75em;
   }
 
   p {
-    margin: 0 0 12px;
+    margin: 0 0 0.75em;
     color: var(--iswc-text-soft);
     max-inline-size: none; /* homogenizar con el lede: todo el ancho útil */
   }
@@ -294,15 +294,15 @@ iswc-main.main {
 /* Bloques seguidos de una sección y avisos apilados: la misma separación breve que hay en horizontal. */
 iswc-demo-section > :not([slot]) + :not([slot]),
 iswc-callout + iswc-callout { margin-block-start: 0.75rem; }
-.demo-block { display: flex; flex-direction: column; gap: 0; margin: 0 0 28px; > .demo { margin-block-end: 0; border-radius: calc(var(--iswc-radius) + 2px); } }
+.demo-block { display: flex; flex-direction: column; gap: 0; margin: 0 0 1.75em; > .demo { margin-block-end: 0; border-radius: calc(var(--iswc-radius) + 2px); } }
 
 /* Enlace "Abrir editor en nueva pestana": aparece solo en demos de
    diagramas SVG (render.ts detecta el tag y lo agrega). Compacto,
    alineado a la derecha, discreto, no compite con el demo. */
 .demo-block__editor-link {
   align-self: flex-end;
-  margin: 6px 4px 0 0;
-  font-size: 12px;
+  margin: 0.375em 0.25em 0 0;
+  font-size: 0.75em;
   font-weight: 600;
   color: var(--iswc-fg-muted);
   text-decoration: none;
@@ -327,8 +327,8 @@ iswc-callout + iswc-callout { margin-block-start: 0.75rem; }
     linear-gradient(180deg, color-mix(in srgb, var(--iswc-bg-elev) 92%, #fff) 0%, var(--iswc-bg-elev) 100%);
   border: 1px solid var(--iswc-border);
   border-radius: calc(var(--iswc-radius) + 2px);
-  padding: 22px 24px;
-  margin-block: 12px 28px;
+  padding: 1.375em 1.5em;
+  margin-block: 0.75em 1.75em;
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 4%),
     var(--iswc-shadow);
@@ -466,10 +466,10 @@ iswc-callout + iswc-callout { margin-block-start: 0.75rem; }
 :is(iswc-demo[contain], .demo--contain) {
   position: relative;
   transform: translateZ(0);
-  min-block-size: 220px;
+  min-block-size: 13.75em;
   overflow: hidden;
 }
-.demo__heading { margin: 0 0 10px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--iswc-text-soft); }
+.demo__heading { margin: 0 0 0.625em; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--iswc-text-soft); }
 .demo--with-code { padding-inline-end: 3rem; &.demo--with-sources { padding-inline-end: 5.5rem; }; }
 .demo--with-sources { padding-inline-end: 3rem; }
 
@@ -521,8 +521,8 @@ iswc-callout + iswc-callout { margin-block-start: 0.75rem; }
 /* Modal full-page de fuentes */
 iswc-dialog.iswc-view-sources {
   --iswc-dialog-width: 100%;
-  --iswc-dialog-spacing: 0px;
-  --spacing: 0px;
+  --iswc-dialog-spacing: 0;
+  --spacing: 0;
   --width: 100%;
 
   &::part(dialog) {
@@ -806,15 +806,15 @@ iswc-dialog.iswc-view-sources {
   }
 }
 
-.demo-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-.demo-stack { > * + * { margin-block-start: 12px; }; }
-.demo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; align-items: center; }
+.demo-row { display: flex; flex-wrap: wrap; gap: 0.75em; align-items: center; }
+.demo-stack { > * + * { margin-block-start: 0.75em; }; }
+.demo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.75em, 1fr)); gap: 0.75em; align-items: center; }
 
 /* centered cell para matrices variants x appearance */
 .matrix {
   display: grid;
-  grid-template-columns: max-content repeat(5, minmax(120px, 1fr));
-  gap: 10px 14px;
+  grid-template-columns: max-content repeat(5, minmax(7.5em, 1fr));
+  gap: 0.625em 0.875em;
   align-items: center;
   overflow-x: auto;
   padding-bottom: 0.5em;
@@ -838,7 +838,7 @@ iswc-dialog.iswc-view-sources {
     align-items: center;
     justify-content: flex-start;
     min-block-size: 2.75em;
-    padding: 8px 10px;
+    padding: 0.5em 0.625em;
     background: color-mix(in srgb, var(--iswc-bg) 55%, transparent);
     border: 1px solid var(--iswc-border-soft);
     border-radius: var(--iswc-radius-sm);
@@ -849,11 +849,11 @@ iswc-dialog.iswc-view-sources {
 
 pre.code, code.code { font-family: "JetBrains Mono", var(--iswc-mono); font-size: 0.8rem; background: var(--iswc-code-bg); color: var(--iswc-code-text); border-radius: var(--iswc-radius-sm); border: 1px solid var(--iswc-border-soft); }
 pre.code {
-  padding: 14px 16px;
+  padding: 0.875em 1em;
   max-block-size: 80vh;
   overflow-x: auto;
   overflow-y: auto;
-  margin-block: 10px 20px;
+  margin-block: 0.625em 1.25em;
   line-height: 1.55;
   tab-size: 2;
   white-space: pre;
@@ -891,7 +891,7 @@ table.ref {
   border-collapse: separate;
   border-spacing: 0;
   font-size: 0.85rem;
-  margin-block: 10px 22px;
+  margin-block: 0.625em 1.375em;
   overflow: hidden;
   border: 1px solid var(--iswc-border-soft);
   border-radius: var(--iswc-radius);
@@ -899,7 +899,7 @@ table.ref {
 
   th, td {
     text-align: left;
-    padding: 10px 12px;
+    padding: 0.625em 0.75em;
     border-block-end: 1px solid var(--iswc-border-soft);
     vertical-align: top;
   }
@@ -916,8 +916,8 @@ table.ref {
     font-family: "JetBrains Mono", var(--iswc-mono);
     font-size: 0.76rem;
     background: var(--iswc-code-bg);
-    padding: 1px 6px;
-    border-radius: 4px;
+    padding: 1px 0.375em;
+    border-radius: 0.25em;
     color: var(--iswc-text);
     border: 1px solid var(--iswc-border-soft);
   }
@@ -1011,11 +1011,11 @@ table.ref {
     linear-gradient(180deg, transparent 0%, var(--iswc-bg-soft) 100%);
   border: 1px solid var(--iswc-border);
   border-radius: var(--iswc-radius);
-  padding: 40px 20px 32px;
+  padding: 2.5em 1.25em 2em;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-block: 12px 24px;
+  margin-block: 0.75em 1.5em;
 
   iswc-button {
     transform: scale(1.4);
@@ -1036,7 +1036,7 @@ table.ref {
     position: absolute;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 0.375em;
     white-space: nowrap;
   }
   .line {
@@ -1044,7 +1044,7 @@ table.ref {
     block-size: 1px;
     background: var(--iswc-text-dim);
     flex: 1;
-    min-inline-size: 24px;
+    min-inline-size: 1.5em;
   }
   .lbl { color: var(--iswc-accent); }
 }
@@ -1053,8 +1053,8 @@ table.ref {
 
 .playground {
   display: grid;
-  grid-template-columns: 1fr 320px;
-  gap: 20px;
+  grid-template-columns: 1fr 20em;
+  gap: 1.25em;
   align-items: start;
 
   @media (max-width: 900px) {
@@ -1065,8 +1065,8 @@ table.ref {
     display: flex;
     align-items: center;
     justify-content: center;
-    min-block-size: 220px;
-    padding: 32px;
+    min-block-size: 13.75em;
+    padding: 2em;
     background: var(--iswc-bg-soft);
     border: 1px solid var(--iswc-border);
     border-radius: var(--iswc-radius);
@@ -1080,40 +1080,40 @@ table.ref {
   background: var(--iswc-bg-elev);
   border: 1px solid var(--iswc-border);
   border-radius: var(--iswc-radius);
-  padding: 18px;
+  padding: 1.125em;
   font-size: 0.85rem;
   box-shadow: var(--iswc-shadow);
 
   h4 { margin-block-start: 0; letter-spacing: -0.02em; }
   .ctl-row {
     display: grid;
-    grid-template-columns: 110px 1fr;
-    gap: 10px;
+    grid-template-columns: 6.875em 1fr;
+    gap: 0.625em;
     align-items: center;
-    margin: 8px 0;
+    margin: 0.5em 0;
   }
   label { color: var(--iswc-text-soft); font-size: 0.8rem; font-weight: 500; }
   select,
   input[type="text"] {
     inline-size: 100%;
-    padding: 6px 9px;
+    padding: 0.375em 0.5625em;
     background: var(--iswc-bg);
     color: var(--iswc-text);
     border: 1px solid var(--iswc-border);
-    border-radius: 6px;
+    border-radius: 0.375em;
     font: inherit;
     font-size: 0.85rem;
   }
   .checks {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 0.5em;
   }
   .chip {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 4px 9px;
+    gap: 0.25em;
+    padding: 0.25em 0.5625em;
     background: var(--iswc-bg);
     border: 1px solid var(--iswc-border);
     border-radius: 999px;
@@ -1139,11 +1139,11 @@ table.ref {
   font-family: "JetBrains Mono", var(--iswc-mono);
   font-size: 0.78rem;
   border-radius: var(--iswc-radius-sm);
-  padding: 10px 12px;
-  max-block-size: 160px;
+  padding: 0.625em 0.75em;
+  max-block-size: 10em;
   overflow-y: auto;
   border: 1px solid var(--iswc-border-soft);
-  margin-block-start: 8px;
+  margin-block-start: 0.5em;
   min-block-size: 2.5em;
 
   &:empty { display: none; }
@@ -1158,8 +1158,8 @@ table.ref {
 .callout {
   background: color-mix(in srgb, var(--iswc-accent) 7%, var(--iswc-bg-soft));
   border: 1px solid color-mix(in srgb, var(--iswc-accent) 32%, var(--iswc-border-soft));
-  padding: 12px 16px;
-  margin-block: 14px 20px;
+  padding: 0.75em 1em;
+  margin-block: 0.875em 1.25em;
   border-radius: var(--iswc-radius-sm);
   font-size: 0.9rem;
   color: var(--iswc-text-soft);
@@ -1179,40 +1179,40 @@ table.ref {
 /* --- Footer --------------------------------------------------------- */
 
 .foot {
-  margin-block-start: 72px;
-  padding-block-start: 28px;
+  margin-block-start: 4.5em;
+  padding-block-start: 1.75em;
   border-block-start: 1px solid var(--iswc-border-soft);
   font-size: 0.78rem;
   color: var(--iswc-text-dim);
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 0.75em;
   font-family: "JetBrains Mono", var(--iswc-mono);
   letter-spacing: 0.02em;
 }
 
 /* --- Card preview helpers (iswc-card) -------------------------------- */
 
-.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-block: 14px 28px; > iswc-card { align-self: stretch; }; }
-.card-meta { font-size: 0.85rem; color: var(--iswc-text-soft); margin: 6px 0 0; line-height: 1.45; }
-.card-row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.card-stage-h { block-size: auto; min-block-size: 0; border: 1px solid var(--iswc-border); border-radius: var(--iswc-radius); padding: 20px; margin-block: 12px 28px; background: var(--iswc-bg-soft); box-shadow: inset 0 1px 0 rgb(255 255 255 / 3%); display: flex; align-items: flex-start; }
-.card-demo-img { display: block; inline-size: 100%; block-size: 132px; object-fit: cover; background: linear-gradient(135deg, color-mix(in srgb, var(--iswc-color-brand) 85%, #fff), var(--iswc-color-brand-stronger)); }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(13.75em, 1fr)); gap: 1em; margin-block: 0.875em 1.75em; > iswc-card { align-self: stretch; }; }
+.card-meta { font-size: 0.85rem; color: var(--iswc-text-soft); margin: 0.375em 0 0; line-height: 1.45; }
+.card-row-actions { display: flex; gap: 0.5em; flex-wrap: wrap; }
+.card-stage-h { block-size: auto; min-block-size: 0; border: 1px solid var(--iswc-border); border-radius: var(--iswc-radius); padding: 1.25em; margin-block: 0.75em 1.75em; background: var(--iswc-bg-soft); box-shadow: inset 0 1px 0 rgb(255 255 255 / 3%); display: flex; align-items: flex-start; }
+.card-demo-img { display: block; inline-size: 100%; block-size: 8.25em; object-fit: cover; background: linear-gradient(135deg, color-mix(in srgb, var(--iswc-color-brand) 85%, #fff), var(--iswc-color-brand-stronger)); }
 
 /* --- Preview chrome (theme + palette; hidden when ?embed=1) ---------- */
 
 .preview-chrome {
   position: sticky;
   z-index: 20;
-  /* 10px del borde real de iswc-main. Hay que descontar su padding en los dos
+  /* 0.625em del borde real de iswc-main. Hay que descontar su padding en los dos
      ejes: el chrome es un hijo dentro de la caja de contenido y, ademas, el
      `top` de sticky se resuelve contra el borde de contenido (ya pasado el
      padding), no contra el borde del scroller. */
-  inset-block-start: calc(10px - var(--main-pad-top, 36px));
-  margin-block-start: calc(10px - var(--main-pad-top, 36px));
+  inset-block-start: calc(0.625em - var(--main-pad-top, 2.25em));
+  margin-block-start: calc(0.625em - var(--main-pad-top, 2.25em));
   margin-inline-start: auto;
-  margin-inline-end: calc(10px - var(--main-pad-x, 48px));
+  margin-inline-end: calc(0.625em - var(--main-pad-x, 3em));
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -1224,8 +1224,8 @@ table.ref {
   background: color-mix(in srgb, var(--iswc-bg-elev) 92%, transparent);
   border: 1px solid var(--iswc-border);
   box-shadow: var(--iswc-shadow);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(0.625em);
+  -webkit-backdrop-filter: blur(0.625em);
   pointer-events: auto;
 
   &[hidden] { @include oculto; }
@@ -1234,7 +1234,7 @@ table.ref {
 
   /* Hueco para la hamburguesa del índice, que vive en la esquina. */
   @media (max-width: 900px) {
-    margin-inline-end: calc(56px - var(--main-pad-x, 20px));
+    margin-inline-end: calc(3.5em - var(--main-pad-x, 1.25em));
   }
 }
 
@@ -1247,9 +1247,9 @@ table.ref {
   scroll-padding-top: 4rem;
 
   @media (max-width: 900px) {
-    --main-pad-top: 24px;
-    --main-pad-x: 20px;
-    padding: var(--main-pad-top) var(--main-pad-x) 60px;
+    --main-pad-top: 1.5em;
+    --main-pad-x: 1.25em;
+    padding: var(--main-pad-top) var(--main-pad-x) 3.75em;
   }
 }
 
@@ -1299,7 +1299,7 @@ iswc-icon { display: inline-flex; inline-size: 1.1em; block-size: 1.1em; vertica
 .code-block {
   position: relative;
   display: block;
-  margin-block: 12px 18px;
+  margin-block: 0.75em 1.125em;
 
   > pre.code,
   > iswc-code.code,
@@ -1314,7 +1314,7 @@ iswc-icon { display: inline-flex; inline-size: 1.1em; block-size: 1.1em; vertica
 iswc-code.iswc-code-view,
 iswc-code.code[readonly] { display: block; inline-size: 100%; --iswc-code-min-height: 0; --iswc-code-radius: var(--iswc-radius); }
 .code-block__copy { position: absolute; inset-block-start: 0.45em; inset-inline-end: 0.45em; z-index: 2; font-size: 0.85em; opacity: 0; transition: opacity 140ms ease; @media (hover: none) { opacity: 1; }; }
-.callout--cdn { .code-block { margin-block: 8px 14px; }; }
+.callout--cdn { .code-block { margin-block: 0.5em 0.875em; }; }
 
 /* Homónimos de bloques anidados en `.preview-chrome` / `.demo` / `.demo-sources-btn`
    (CSS Nesting L2). sass solo soporta L1, asi que las reglas salen del nesting. */
