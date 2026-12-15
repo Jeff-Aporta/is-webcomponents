@@ -47,7 +47,7 @@ import{h as B,k as R,l as j}from"../_chunks/chunk-74MCKVMB.mjs";import"../_chunk
               <span class="splits__hint" part="splits-hint">read-only</span>
             </header>
             <pre class="code splits__code splits__code--readonly"
-                 part="shadow-template" data-role="shadow-template"></pre>
+                 part="shadow-template" data-role="shadow-template" tabindex="0"></pre>
           </div>
           <div class="splits__cell splits__cell--impl" part="impl">
             <header class="splits__head">

@@ -95,7 +95,7 @@ import type { SlotInfo } from './slots-pg.schemas.ts';
               <span class="splits__hint" part="splits-hint">read-only</span>
             </header>
             <pre class="code splits__code splits__code--readonly"
-                 part="shadow-template" data-role="shadow-template"></pre>
+                 part="shadow-template" data-role="shadow-template" tabindex="0"></pre>
           </div>
           <div class="splits__cell splits__cell--impl" part="impl">
             <header class="splits__head">
