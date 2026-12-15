@@ -3,7 +3,7 @@
 // Cobertura: smoke (monta actores + casos + enlaces), funcional
 // (dataset.nodeId con actor y case, dataset.linkId), include/extend, determinismo, a11y.
 import assert from 'node:assert/strict';
-import { BASE_URL, newPage, close, waitReady, screenshot, report } from './lib/harness.mjs';
+import { BASE_URL, newPage, close, waitReady, screenshot, report } from '../../../_testing/lib/harness.mjs';
 
 const URL = `${BASE_URL}/demos/diagramas/use-case-diagram/use-case-diagram.html`;
 

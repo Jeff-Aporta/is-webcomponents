@@ -1,12 +1,13 @@
 // @contexto INDICE.md · agents/tests/README.md
 // env.ts: configuración E2E de iswc-base SIN .env.
-// Los secretos se leen de un archivo explícito (nunca de otra carpeta local por defecto):
-//   - MiniMax:  $ISWC_SECRETS (o <repo>/.secrets.json, ignorado por git) -> Values.MINIMAX_API_KEY_50USD
-// Base URL / modelo / host de MiniMax no son secretos y quedan quemados como
-// constantes (se pueden sobreescribir por entorno solo para infraestructura).
-import { readFileSync, existsSync } from 'node:fs';
+// Las pruebas E2E son DETERMINISTAS (Playwright): no hay secretos ni claves de
+// IA. Lo único que hace falta es un navegador (regla del repo: siempre Edge) y
+// una URL base (quemada como constante, sobreescribible por entorno solo para
+// infraestructura).
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { rutaEdge } from '../../_shared/navegador.ts';
 import { type ConfigE2E } from './schemas.ts';
 
 const e2eDir: string = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '.');
@@ -24,41 +25,10 @@ function subirHastaRaiz(inicio: string): string {
 
 const repoDir: string = subirHastaRaiz(e2eDir);
 
-/** Archivo de secretos: ISWC_SECRETS o `.secrets.json` en la raíz del repo (proyecto hermético). */
-export const SECRETOS_PATH = process.env.ISWC_SECRETS ?? path.join(repoDir, '.secrets.json');
-
 function o(clave: string, defecto: string): string {
   const v = process.env[clave];
   return v === undefined ? defecto : String(v);
 }
-
-/** Lee un archivo JSON y devuelve {} si no existe o es inválido. */
-function leerJson(ruta: string): Record<string, unknown> {
-  try {
-    if (!existsSync(ruta)) return {};
-    return JSON.parse(readFileSync(ruta, 'utf8')) as Record<string, unknown>;
-  } catch {
-    return {};
-  }
-}
-
-function valorEn(objeto: unknown, ...claves: string[]): unknown {
-  let actual: unknown = objeto;
-  for (const c of claves) {
-    if (!actual || typeof actual !== 'object') return undefined;
-    actual = (actual as Record<string, unknown>)[c];
-  }
-  return actual;
-}
-
-function strValor(objeto: unknown, ...claves: string[]): string {
-  const v = valorEn(objeto, ...claves);
-  return typeof v === 'string' ? v : '';
-}
-
-// Secretos desde rutas fijas (nunca .env ni variables sueltas).
-const secrets = leerJson(SECRETOS_PATH);
-const MINIMAX_KEY = strValor(secrets, 'Values', 'MINIMAX_API_KEY_50USD');
 
 export const ENV: ConfigE2E = {
   // Base URL quemada (no secreta): la del autoservidor o un host local.
@@ -67,10 +37,6 @@ export const ENV: ConfigE2E = {
   headless: o('E2E_HEADLESS', process.stdout.isTTY ? 'false' : 'true').toLowerCase() !== 'false',
   escritura: o('E2E_WRITE', 'false').toLowerCase() === '1' || o('E2E_WRITE', 'false').toLowerCase() === 'true',
   estricto: o('E2E_STRICT', 'false').toLowerCase() === '1' || o('E2E_STRICT', 'false').toLowerCase() === 'true',
-  minimaxKey: MINIMAX_KEY,
-  // Modelo y URL de MiniMax quemados (no comprometen seguridad).
-  minimaxModelo: 'MiniMax-M3',
-  minimaxUrl: o('E2E_MINIMAX_URL', 'https://api.minimax.io/v1'),
   artefactos: o('E2E_ARTIFACTS', path.join(e2eDir, '.artifacts')),
   asentarseMs: Number(o('E2E_SETTLE_MS', '1500')),
   esperaMs: Number(o('E2E_TIMEOUT_MS', '90000')),
@@ -82,10 +48,14 @@ export const ENV: ConfigE2E = {
     .split(',').map((s) => s.trim()).filter(Boolean),
 };
 
+/**
+ * Requisitos para correr las pruebas E2E: un navegador (regla del repo: Edge).
+ * Las pruebas son deterministas: no hay claves de IA ni de pago.
+ */
 export function faltanRequisitos(): string[] {
   const faltan: string[] = [];
-  if (!MINIMAX_KEY) {
-    faltan.push(`MINIMAX_API_KEY_50USD en ${SECRETOS_PATH} (Values.MINIMAX_API_KEY_50USD)`);
+  if (!rutaEdge()) {
+    faltan.push('navegador Edge del sistema (microsoft-edge) para las pruebas E2E');
   }
   return faltan;
 }

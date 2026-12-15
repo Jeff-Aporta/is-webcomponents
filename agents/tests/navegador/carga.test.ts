@@ -20,7 +20,7 @@
  *   - Galería local (`index.html` de la raíz, que carga `dist/`): el reloj de 1 500 ms en frío SE RETIró (el hito
  *     `data-ready="1"` lo pone `<iswc-doc-demo>`, que desde el protocolo 17 vive en la LIB `iswc-ui-kit`: ya no es un
  *     hito local). Lo que la galería cumple (la página levanta, sin errores de red, con el doc-demo definido) lo vigilan
- *     `smoke-page-load.stagehand` y `stagehand-page-load`.
+ *     `smoke-page-load` y `page-load`.
  *   - Lo que sale del reloj (ráfagas del lote) se mide hasta 3 veces y vale la mejor; los conteos deterministas
  *     (duplicadas, IndexedDB, Cache Storage, GitHub, errores) se exigen en cada medida. Los topes no cambian.
  */
@@ -200,6 +200,6 @@ test('navegador/carga: lote shell (17 tags) en ≤ 2 ráfagas, sin duplicados, s
 // El reloj de la galeria local (`iswc-doc-demo[data-ready="1"]` en frio <= 1 500 ms) se RETIRO: desde el protocolo 17
 // el elemento vive en la LIB `iswc-ui-kit` y lo baja de jsDelivr, asi que el hito ya no es local y el tope no media
 // lo que el kit promises. Lo que la galeria tiene que cumplir (la pagina levanta, sin errores de red, con el doc-demo
-// definido) lo vigilan los guardianes de navegador `smoke-page-load.stagehand` y `stagehand-page-load`.
+// definido) lo vigilan los guardianes de navegador `smoke-page-load` y `page-load`.
 
 export default lista();

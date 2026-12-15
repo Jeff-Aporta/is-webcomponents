@@ -43,8 +43,7 @@ ejecutable: si `src/` y `view/` se reconstruyen, el catálogo de la sección 6 d
 
 ## 7. Notas
 
-La app recién creada trae los casos base: `agents/tests/e2e/00.bienvenida` (Stagehand determinista),
-`agents/tests/e2e/01.bienvenida-llm` (mismo flujo con `act()` de MiniMax; se salta sin `dev-token.json`) y
+La app recién creada trae los casos base: `agents/tests/e2e/00.bienvenida` (Playwright determinista) y
 `agents/tests/vistas/bienvenida` (dominio). Cada requisito nuevo suma su prueba con el mismo formato.
 
 `agents/tests/gobernanza/vendor-controllers.test.ts` es otro caso base: el gate del front. Corre el detector

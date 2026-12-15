@@ -1,6 +1,6 @@
 // @contexto INDICE.md · agents/tests/README.md
 // e2e-config.ts — Configuración E2E estándar del ecosistema (vendor/copia de main/cdn).
-// Norma de título de pestaña (emoji estado al inicio) para los e2e Stagehand y CLIs.
+// Norma de título de pestaña (emoji estado al inicio) para los e2e de navegador y los CLIs.
 // NO EDITAR: en los repos que usan "vendor strategy" se sobrescribe con
 //   `deno run -A --no-check scripts/vendor-e2e-config.mjs --out <dir>` (vendor DL con timestamp).
 // Editar la fuente única en `Personal/Muéstralo/main/cdn/e2e-config.ts`.
@@ -53,7 +53,7 @@ export function marcar(estado: EstadoE2E, tarea: string, detalle = ''): string {
 
 /**
  * Aplica el estándar a la pestaña del navegador (document.title) y a consola.
- * `page` debe ser un objeto con `.evaluate` (Stagehand/Playwright). Si no hay
+ * `page` debe ser un objeto con `.evaluate` (Playwright). Si no hay
  * page o no expone evaluate, solo imprime a consola (útil en CLIs).
  */
 export async function titulo(

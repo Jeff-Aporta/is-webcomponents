@@ -21,7 +21,7 @@ export const EstadoMotorSchema = z.object({
   componentes: z.array(z.unknown() /* TODO: ref ReporteComponente */),
   inicio: z.number(),
   erroresMotor: z.array(z.unknown() /* TODO: ref Hallazgo */),
-  sesion: z.union([z.unknown() /* TODO: ref SesionStagehand */, z.null()]).optional(),
+  sesion: z.union([z.unknown() /* TODO: ref SesionNavegador */, z.null()]).optional(),
 });
 export type EstadoMotor = z.infer<typeof EstadoMotorSchema>;
 

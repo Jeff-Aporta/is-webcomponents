@@ -16,7 +16,7 @@
 // Estos tests son el "contrato a11y" del proyecto: si se rompe uno, hay regresión.
 // Hasta que se arreglen, son la documentación viva del trabajo pendiente.
 import assert from 'node:assert/strict';
-import type { Page } from '@browserbasehq/stagehand';
+import type { Page } from 'playwright';
 import { arrancar, abrirGaleria, esperarMs, evidencia, crearTestE2E } from '../.audit/e2e/harness.ts';
 import { faltanRequisitos } from '../.audit/e2e/env.ts';
 import { type CtxE2E } from '../.audit/e2e/schemas.ts';
@@ -51,7 +51,7 @@ testE2E(
   'tab-group: el contenedor .tabs tiene role="tablist" (WAI-ARIA APG)',
   { timeout: 60000 },
   async (t) => {
-    if (!DISPONIBLE) return t.skip('faltan variables E2E');
+    if (!DISPONIBLE) return t.skip('falta el navegador E2E');
     const page = pagina();
     await abrirGaleria(page, 'iswc-tab-group', { ms: 4000 });
     const r = await page.evaluate(() => {
@@ -76,7 +76,7 @@ testE2E(
   'tab-group: <iswc-tab> expone aria-controls apuntando al panel correspondiente',
   { timeout: 60000 },
   async (t) => {
-    if (!DISPONIBLE) return t.skip('faltan variables E2E');
+    if (!DISPONIBLE) return t.skip('falta el navegador E2E');
     const page = pagina();
     await abrirGaleria(page, 'iswc-tab-group', { ms: 4000 });
     const r = await page.evaluate(() => {
@@ -103,7 +103,7 @@ testE2E(
   'tab-group: <iswc-tab-panel> expone aria-labelledby apuntando al tab',
   { timeout: 60000 },
   async (t) => {
-    if (!DISPONIBLE) return t.skip('faltan variables E2E');
+    if (!DISPONIBLE) return t.skip('falta el navegador E2E');
     const page = pagina();
     await abrirGaleria(page, 'iswc-tab-group', { ms: 4000 });
     const r = await page.evaluate(() => {
@@ -132,7 +132,7 @@ testE2E(
   'tab-group: activar tab por teclado lo hace scrollIntoView si está fuera del viewport',
   { timeout: 60000 },
   async (t) => {
-    if (!DISPONIBLE) return t.skip('faltan variables E2E');
+    if (!DISPONIBLE) return t.skip('falta el navegador E2E');
     const page = pagina();
     await abrirGaleria(page, 'iswc-tab-group', { ms: 4000 });
     // Si hay tabs con overflow horizontal, tab → flecha → tab debería hacer scroll.
@@ -180,7 +180,7 @@ testE2E(
   'toast: color="danger" eleva role="alert" y aria-live="assertive"',
   { timeout: 60000 },
   async (t) => {
-    if (!DISPONIBLE) return t.skip('faltan variables E2E');
+    if (!DISPONIBLE) return t.skip('falta el navegador E2E');
     const page = pagina();
     await abrirGaleria(page, 'iswc-toast', { ms: 4000 });
     // Disparar un toast de tipo danger (la API estática es `IswcToast.danger()` o `error()`).
@@ -246,7 +246,7 @@ testE2E(
   'progress-bar: prefers-reduced-motion desactiva la animación indeterminate',
   { timeout: 60000 },
   async (t) => {
-    if (!DISPONIBLE) return t.skip('faltan variables E2E');
+    if (!DISPONIBLE) return t.skip('falta el navegador E2E');
     const page = pagina();
     await abrirGaleria(page, 'iswc-progress-bar', { ms: 4000 });
     // Simular prefers-reduced-motion en el navegador.

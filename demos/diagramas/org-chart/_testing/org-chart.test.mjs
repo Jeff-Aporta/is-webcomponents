@@ -6,7 +6,7 @@
 // Cobertura: smoke (monta y renderiza tarjetas), funcional (dataset.id,
 // jerarquía visible), determinismo, accesibilidad.
 import assert from 'node:assert/strict';
-import { BASE_URL, newPage, close, waitReady, screenshot, report } from './lib/harness.mjs';
+import { BASE_URL, newPage, close, waitReady, screenshot, report } from '../../../_testing/lib/harness.mjs';
 
 const URL = `${BASE_URL}/demos/diagramas/org-chart/org-chart.html`;
 

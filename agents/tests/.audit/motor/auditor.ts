@@ -21,7 +21,7 @@
 
 import { enumerarCatalogo, filtrarCatalogo, resumirCatalogo, walkComponentes } from './catalog.js';
 import { type EntradaCatalogo, type Hallazgo, type ReporteAuditoria, type ReporteComponente, type Severidad, type OpcionesRunner, type EstadoMotor } from './schemas.ts';
-import { type SesionStagehand } from '../engine/schemas.ts';
+import { type SesionNavegador } from '../engine/schemas.ts';
 import { cargarDefinicion } from '../engine/cargar.js';
 import { validarEsquema } from './validators/json-schema.js';
 import { ejecutarValidacionContenido } from './validators/json-contenido.js';
@@ -34,7 +34,7 @@ import {
   ejecutarValidacionConsistencia,
 } from './validators/consistency.js';
 import { leerManifest, validarFicha } from './validators/cuatro-archivos.js';
-import { crearSesion } from '../engine/stagehand.js';
+import { crearSesion } from '../engine/navegador.js';
 
 /** Versión del motor (en header de cada reporte). */
 export const MOTOR_VERSION = '1.0.0';
@@ -230,7 +230,7 @@ export async function prepararSesionBrowser(
   raiz: string,
   urlBase?: string,
   puerto?: number,
-): Promise<{ url: string; sesion: SesionStagehand | null; serverProceso?: any }> {
+): Promise<{ url: string; sesion: SesionNavegador | null; serverProceso?: any }> {
   // Si urlBase vino, no levantamos server.
   if (urlBase) {
     const sesion = await crearSesion(urlBase, raiz);

@@ -297,7 +297,7 @@ async function assertsPorCategoria(page: Page, categoria: string, tag: string): 
 }
 
 test('UX/UI proposals: validaciones distribuidas sobre los demos del catálogo (tags con behavior)', { timeout: 3_600_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const tags = tagsConDemo(catalog as Record<string, EntradaCatalogo>);
   const total = tags.length;
   const base = await ensureServer();
@@ -1134,7 +1134,7 @@ test('UX/UI proposals: validaciones distribuidas sobre los demos del catálogo (
 // ============================================================================
 
 test('g13 mega-menu: contrato ARIA/teclado/focus (proposals 1–25)', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -1391,7 +1391,7 @@ test('g13 mega-menu: contrato ARIA/teclado/focus (proposals 1–25)', { timeout:
 });
 
 test('g13 navigation transversales: tab-group, tree, stepper, carousel, breadcrumb, scroller', { timeout: 90_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
 
   // ──────────── tab-group: role=tablist, aria-controls, aria-labelledby ────────────
@@ -1609,7 +1609,7 @@ test('g13 navigation transversales: tab-group, tree, stepper, carousel, breadcru
 // ============================================================================
 
 test('g11 layout ARIA: roles, aria-label/labelledby, aria-orientation (proposals 11/12)', { timeout: 120_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
 
   // ──────────── grid-layout: role + aria-label + aria-orientation ────────────
@@ -1768,7 +1768,7 @@ test('g11 layout ARIA: roles, aria-label/labelledby, aria-orientation (proposals
 });
 
 test('g11 flex-options: role=toolbar, aria-orientation, roving tabindex + teclado', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -1873,7 +1873,7 @@ test('g11 flex-options: role=toolbar, aria-orientation, roving tabindex + teclad
 });
 
 test('g11 float-card: role=region, aria-label, Escape cierra el panel', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -1936,7 +1936,7 @@ test('g11 float-card: role=region, aria-label, Escape cierra el panel', { timeou
 });
 
 test('g11 prefers-reduced-motion: transition-duration → 0s bajo reduce', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
 
   for (const tag of ['iswc-grid-layout', 'iswc-block-layout', 'iswc-flex-layout', 'iswc-flex-options', 'iswc-float-card']) {
@@ -2012,7 +2012,7 @@ test('g11 prefers-reduced-motion: transition-duration → 0s bajo reduce', { tim
 // ============================================================================
 
 test('g10 button: Enter activa, aria-busy, aria-live en loading', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -2098,7 +2098,7 @@ test('g10 button: Enter activa, aria-busy, aria-live en loading', { timeout: 60_
 });
 
 test('g10 button-group: aria-pressed, roving tabindex, Arrow nav + Home/End', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -2216,7 +2216,7 @@ test('g10 button-group: aria-pressed, roving tabindex, Arrow nav + Home/End', { 
 });
 
 test('g10 dropdown: aria-expanded, click-outside, Escape + focus restore, aria-controls', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -2341,7 +2341,7 @@ test('g10 dropdown: aria-expanded, click-outside, Escape + focus restore, aria-c
 });
 
 test('g10 confirm-delete: dialog role/aria-modal, focus trap, Escape, aria-invalid + aria-describedby', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -2437,7 +2437,7 @@ test('g10 confirm-delete: dialog role/aria-modal, focus trap, Escape, aria-inval
 });
 
 test('g10 modal-verificacion: dialog ARIA, focus restoration, aria-live en results + sr-status', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -2565,7 +2565,7 @@ test('g10 modal-verificacion: dialog ARIA, focus restoration, aria-live en resul
 // ============================================================================
 
 test('g04 data-grid: role=grid + aria-rowcount/colcount + aria-sort + aria-current page', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -2664,7 +2664,7 @@ test('g04 data-grid: role=grid + aria-rowcount/colcount + aria-sort + aria-curre
 });
 
 test('g04 ag-grid: role=grid + aria-rowcount/colcount/rowindex + aria-busy loading', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -2730,7 +2730,7 @@ test('g04 ag-grid: role=grid + aria-rowcount/colcount/rowindex + aria-busy loadi
 });
 
 test('g04 kanban: role=list en lane + aria-grabbed durante drag + aria-label board', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -2797,7 +2797,7 @@ test('g04 kanban: role=list en lane + aria-grabbed durante drag + aria-label boa
 });
 
 test('g04 spreadsheet: role=grid + aria-label por celda + Arrow keys', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -2866,7 +2866,7 @@ test('g04 spreadsheet: role=grid + aria-label por celda + Arrow keys', { timeout
 });
 
 test('g04 pivot-table: role=row/rowgroup + aria-rowcount/colcount + aria-label celda', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -2910,7 +2910,7 @@ test('g04 pivot-table: role=row/rowgroup + aria-rowcount/colcount + aria-label c
 });
 
 test('g04 transfer: aria-live announce + aria-label en listboxes', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -2960,7 +2960,7 @@ test('g04 transfer: aria-live announce + aria-label en listboxes', { timeout: 60
 });
 
 test('g04 gauge: role=meter + aria-valuemin/max/now/text', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -3044,7 +3044,7 @@ test('g04 gauge: role=meter + aria-valuemin/max/now/text', { timeout: 60_000 }, 
 // ============================================================================
 
 test('g06 diagrams: centrado vertical de textos en nodos (Cat 21)', { timeout: 120_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const diagramTags = [
     'iswc-state-diagram',
@@ -3134,7 +3134,7 @@ test('g06 diagrams: centrado vertical de textos en nodos (Cat 21)', { timeout: 1
 });
 
 test('g06 diagram-lightbox: ARIA + focus restoration (Cat 22)', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -3196,7 +3196,7 @@ test('g06 diagram-lightbox: ARIA + focus restoration (Cat 22)', { timeout: 60_00
 });
 
 test('g06 editor panel: roving tabindex + Arrow/Home/End nav (Cat 23)', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -3277,7 +3277,7 @@ test('g06 editor panel: roving tabindex + Arrow/Home/End nav (Cat 23)', { timeou
 // ---------------------------------------------------------------------------
 
 test('g07 toast: role/status|alert + aria-live polite|assertive segun color + Escape cierra', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -3331,7 +3331,7 @@ test('g07 toast: role/status|alert + aria-live polite|assertive segun color + Es
 });
 
 test('g07 tooltip: role=tooltip + aria-describedby + Escape cierra', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -3374,7 +3374,7 @@ test('g07 tooltip: role=tooltip + aria-describedby + Escape cierra', { timeout: 
 });
 
 test('g07 popconfirm: role=dialog + aria-modal=false + focus al primer focusable al abrir + Escape', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -3409,7 +3409,7 @@ test('g07 popconfirm: role=dialog + aria-modal=false + focus al primer focusable
 });
 
 test('g07 progress-bar: role=progressbar + valuenow/min/max/text + aria-busy en indeterminate', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -3458,7 +3458,7 @@ test('g07 progress-bar: role=progressbar + valuenow/min/max/text + aria-busy en 
 });
 
 test('g07 progress-ring: role=progressbar + valuenow/min/max + aria-busy en indeterminate', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -3503,7 +3503,7 @@ test('g07 progress-ring: role=progressbar + valuenow/min/max + aria-busy en inde
 });
 
 test('g07 theme-toggle: role=switch + aria-checked + aria-label dinamico', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -3547,7 +3547,7 @@ test('g07 theme-toggle: role=switch + aria-checked + aria-label dinamico', { tim
 });
 
 test('g07 tag/badge: aria-label automatico cuando slot vacio (solo icono)', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -3587,7 +3587,7 @@ test('g07 tag/badge: aria-label automatico cuando slot vacio (solo icono)', { ti
 });
 
 test('g07 skeleton: role=status + aria-busy=true + aria-live=polite', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -3615,7 +3615,7 @@ test('g07 skeleton: role=status + aria-busy=true + aria-live=polite', { timeout:
 });
 
 test('g07 cdn-snippet: aria-label y aria-labelledby intactos en secciones principales', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -3681,7 +3681,7 @@ test('g07 cdn-snippet: aria-label y aria-labelledby intactos en secciones princi
 // ---------------------------------------------------------------------------
 
 test('g05 heatmap: aria-label dinámico + aria-busy + sr-status anuncia celda', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -3770,7 +3770,7 @@ test('g05 heatmap: aria-label dinámico + aria-busy + sr-status anuncia celda', 
 });
 
 test('g05 sparkline: aria-label dinámico con N/min/max/last/tendencia + aria-busy + sr-status', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -3850,7 +3850,7 @@ test('g05 sparkline: aria-label dinámico con N/min/max/last/tendencia + aria-bu
 });
 
 test('g05 chart waterfall: aria-label container + aria-busy + sr-status + tabindex + aria-label por mark', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -3964,7 +3964,7 @@ test('g05 chart waterfall: aria-label container + aria-busy + sr-status + tabind
 // ---------------------------------------------------------------------------
 
 test('g08 combobox: contrato ARIA + teclado (proposals 23-28)', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -4213,7 +4213,7 @@ test('g08 combobox: contrato ARIA + teclado (proposals 23-28)', { timeout: 60_00
 // ---------------------------------------------------------------------------
 
 test('g15 ecosystem: secciones con role=region + ariaLabel + lista accesible', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -4277,7 +4277,7 @@ test('g15 ecosystem: secciones con role=region + ariaLabel + lista accesible', {
 });
 
 test('g15 theming: secciones con role=region + paneles dark/light accesibles', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -4342,7 +4342,7 @@ test('g15 theming: secciones con role=region + paneles dark/light accesibles', {
 });
 
 test('g15 home: secciones conservan aria-labelledby/aria-label existentes', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -4416,7 +4416,7 @@ test('g15 home: secciones conservan aria-labelledby/aria-label existentes', { ti
 // ============================================================================
 
 test('g09 format-date: aria-label sincronizado al formato + locale (proposals 5/11)', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -4482,7 +4482,7 @@ test('g09 format-date: aria-label sincronizado al formato + locale (proposals 5/
 });
 
 test('g09 format-date: aria-live polite al cambiar live="polite" (proposal 6)', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -4548,7 +4548,7 @@ test('g09 format-date: aria-live polite al cambiar live="polite" (proposal 6)', 
 });
 
 test('g09 relative-time: aria-label descriptivo (proposal 11) + aria-live cuando sync (proposal 6)', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -4608,7 +4608,7 @@ test('g09 relative-time: aria-label descriptivo (proposal 11) + aria-live cuando
 });
 
 test('g09 relative-time: auto-refresh se detiene al disconnectedCallback (proposal 3)', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -4648,7 +4648,7 @@ test('g09 relative-time: auto-refresh se detiene al disconnectedCallback (propos
 });
 
 test('g09 observer: role=region + aria-label condicional (proposal 12) + cleanup en disconnect', { timeout: 90_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -4740,7 +4740,7 @@ test('g09 observer: role=region + aria-label condicional (proposal 12) + cleanup
 });
 
 test('g09 mutation-observer y resize-observer: heredan role=region + aria-label', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -4804,7 +4804,7 @@ test('g09 mutation-observer y resize-observer: heredan role=region + aria-label'
 });
 
 test('g09 ui: helpers region() y dialog() aplican role + aria-* (proposal ui #15)', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -4864,7 +4864,7 @@ test('g09 ui: helpers region() y dialog() aplican role + aria-* (proposal ui #15
 });
 
 test('g09 floating: role=dialog + aria-modal cuando modal, focus trap + Escape cierra', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -5080,7 +5080,7 @@ test('g09 floating: role=dialog + aria-modal cuando modal, focus trap + Escape c
 // ============================================================================
 
 test('g03 code: role=region + aria-label + data-language + role=textbox editor (Cat 27)', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -5215,7 +5215,7 @@ test('g03 code: role=region + aria-label + data-language + role=textbox editor (
 // ---------------------------------------------------------------------------
 
 test('g02 charts: svg role=img + aria-busy + aria-label descriptivo en motor + 5 wrappers (Cat 26)', { timeout: 90_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   // Lista de wrappers tipados. Todos heredan del motor chart.ts.
   const tags = ['iswc-chart', 'iswc-bar-chart', 'iswc-line-chart', 'iswc-pie-chart', 'iswc-radar-chart', 'iswc-scatter-chart'];
@@ -5257,7 +5257,7 @@ test('g02 charts: svg role=img + aria-busy + aria-label descriptivo en motor + 5
 });
 
 test('g02 charts: sr-status con aria-live polite se republica al cambiar dataset (Cat 27)', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;
@@ -5322,7 +5322,7 @@ test('g02 charts: sr-status con aria-live polite se republica al cambiar dataset
 });
 
 test('g02 charts: marks con aria-label + tabindex=0 + tooltip role=status (Cat 28)', { timeout: 60_000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const base = await ensureServer();
   const page = await nuevoPage();
   activePage = page;

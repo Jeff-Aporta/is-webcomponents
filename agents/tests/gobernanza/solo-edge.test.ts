@@ -10,8 +10,7 @@
  *   2. ningún canal `chrome` (ni `channel: 'chrome'` ni las listas `[undefined, 'chrome', 'msedge']` de antes);
  *   3. cada `chromium.launch(…)` lleva `msedge` en sus argumentos (salvo `lanzarChromium` de agents/tests/_shared/navegador.ts,
  *      que recorre `CANALES_CHROMIUM = ['msedge']`);
- *   4. cada `localBrowser.launch(…)` de Stagehand lleva `executablePath` (sin ruta, Stagehand busca el Chrome del
- *      usuario): `rutaEdge()` de tests/_shared/navegador.ts.
+ *   4. ninguna llamada a `localBrowser.launch(…)`: Stagehand es IA de pago y no vuelve a las pruebas.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -54,7 +53,7 @@ function argumentos(texto: string, prefijo: RegExp): string[] {
   return out;
 }
 
-test('gobernanza/solo-edge: ningún script ni test versionado lanza Chrome; Playwright con msedge y Stagehand con executablePath', () => {
+test('gobernanza/solo-edge: ningún script ni test versionado lanza Chrome; Playwright con msedge y sin Stagehand', () => {
   const fallos: string[] = [];
   let lanzamientos = 0;
   for (const ruta of versionados()) {
@@ -67,16 +66,16 @@ test('gobernanza/solo-edge: ningún script ni test versionado lanza Chrome; Play
       if (!/msedge/.test(a) && ruta !== LANZADOR) fallos.push(`${ruta}: chromium.launch(${a.replace(/\s+/g, ' ').slice(0, 80)}) sin channel 'msedge'`);
     }
     for (const a of argumentos(texto, /\blocalBrowser\.launch\(/g)) {
-      lanzamientos++;
-      if (!/executablePath/.test(a)) fallos.push(`${ruta}: localBrowser.launch sin executablePath (Stagehand buscaría Chrome)`);
+      fallos.push(`${ruta}: localBrowser.launch(${a.replace(/\s+/g, ' ').slice(0, 60)}) — Stagehand es IA de pago y no vuelve a las pruebas`);
     }
   }
   console.log(`  ${lanzamientos} lanzamientos de navegador revisados · ${fallos.length} fuera de la regla`);
   // El umbral se recalibra con lo que queda: los 86 tests de los dominios que se fueron a la LIB
   // `iswc-ui` (protocolo 17) se llevaron consigo sus lanzamientos de navegador (144 -> 57) y la
-  // reorganizacion de carpetas de la LIB los bajo a 45. El umbral sigue sirviendo como aviso:
-  // si el numero se hunde, cambio la forma de lanzar.
-  assert.ok(lanzamientos > 40, `solo ${lanzamientos} lanzamientos encontrados: ¿cambió la forma de lanzar?`);
+  // reorganizacion de carpetas de la LIB los bajo a 45. Ahora los 21 harnesses IGUALES de los demos
+  // se consolidan en uno solo (44 -> 23) y Stagehand sale de las pruebas. El umbral sigue sirviendo
+  // como aviso: si el numero se hunde, cambio la forma de lanzar.
+  assert.ok(lanzamientos > 20, `solo ${lanzamientos} lanzamientos encontrados: ¿cambió la forma de lanzar?`);
   assert.deepEqual(fallos, [], 'lanzamientos que no son Edge');
 });
 

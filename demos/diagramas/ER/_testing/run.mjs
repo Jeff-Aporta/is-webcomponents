@@ -1,7 +1,7 @@
 // @contexto INDICE.md · demos/README.md
 // run.mjs: runner de los tests exhaustivos de los demos. Levanta el servidor
 // de demos (agents/scripts/serve-demos.mjs) en puerto libre, corre las suites de
-// cada demo (Playwright + Stagehand) y baja el servidor al terminar.
+// cada demo (Playwright determinista) y baja el servidor al terminar.
 //
 // Uso:
 //   deno run -A --no-check demos/_testing/run.mjs                  

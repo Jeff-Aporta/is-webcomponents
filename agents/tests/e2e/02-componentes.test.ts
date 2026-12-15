@@ -5,7 +5,7 @@
 // el componente esta definido y el docs usa instancias del kit. Las vistas
 // pesadas (diagramas/graficos) exigen ademas senal de render (svg/canvas).
 import assert from 'node:assert/strict';
-import type { Page } from '@browserbasehq/stagehand';
+import type { Page } from 'playwright';
 import { arrancar, abrirGaleria, esperarMs, evidencia, crearTestE2E } from '../.audit/e2e/harness.ts';
 import { faltanRequisitos } from '../.audit/e2e/env.ts';
 import { type CtxE2E } from '../.audit/e2e/schemas.ts';
@@ -47,7 +47,7 @@ const VISTAS: Array<[string, { svg: boolean } | null]> = [
 ];
 type EstadoVista = { definido: boolean; instancias: number; texto: number; svg: number; canvas: number; demos: number; };
 testE2E('cada vista representativa monta contenido real con su componente definido', { timeout: 600000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const page = pagina();
   const fallos: string[] = [];
   for (const [tag, senal] of VISTAS) {

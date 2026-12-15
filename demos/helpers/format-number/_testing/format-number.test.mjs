@@ -11,7 +11,7 @@
 //   - pad-length=4: "7" → "0007"; pad-start="0" cambia relleno.
 //   - locale: es-CO y en-US producen separadores distintos en 1234.
 import assert from 'node:assert/strict';
-import { BASE_URL, newPage, close, waitReady, screenshot, report } from '../../_testing/lib/harness.mjs';
+import { BASE_URL, newPage, close, waitReady, screenshot, report } from '../../../_testing/lib/harness.mjs';
 
 const URL = `${BASE_URL}/demos/helpers/format-number/format-number.html`;
 

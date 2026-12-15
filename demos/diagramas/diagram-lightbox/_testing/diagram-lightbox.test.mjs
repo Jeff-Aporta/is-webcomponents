@@ -4,7 +4,7 @@
 // funcional (open=true monta el diagrama interno, open=false lo desmonta),
 // accesibilidad (role dialog cuando está abierto).
 import assert from 'node:assert/strict';
-import { BASE_URL, newPage, close, waitReady, screenshot, report } from './lib/harness.mjs';
+import { BASE_URL, newPage, close, waitReady, screenshot, report } from '../../../_testing/lib/harness.mjs';
 
 const URL = `${BASE_URL}/demos/diagramas/diagram-lightbox/diagram-lightbox.html`;
 

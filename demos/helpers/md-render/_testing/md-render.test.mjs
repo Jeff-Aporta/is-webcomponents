@@ -19,7 +19,7 @@
 //   - can-edit: contentEditable="true", iswc-input al escribir.
 //   - readonly gana: contentEditable="false" con readonly presente.
 import assert from 'node:assert/strict';
-import { BASE_URL, newPage, close, waitReady, screenshot, report } from '../../_testing/lib/harness.mjs';
+import { BASE_URL, newPage, close, waitReady, screenshot, report } from '../../../_testing/lib/harness.mjs';
 
 const URL = `${BASE_URL}/demos/helpers/md-render/md-render.html`;
 

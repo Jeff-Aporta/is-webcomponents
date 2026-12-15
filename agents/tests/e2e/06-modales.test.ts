@@ -17,14 +17,14 @@
 //     9. Stacking: dos drawers (start+end) coexisten con focus-traps independientes
 //    10. data-drawer="close" cierra el drawer desde descendientes
 //
-// Estrategia Stagehand:
+// Estrategia Playwright (determinista):
 //   - abrirGaleria(page, 'iswc-dialog' | 'iswc-drawer') carga el docs con demos reales
 //   - page.evaluate ejecuta JS en el navegador para inspeccionar DOM/Shadow DOM
 //   - page.locator(...).click() interactúa con elementos (penetra shadow)
 //   - page.keyboard.press(...) simula teclado
 //   - esperarMs + reintentos absorben animaciones (default ~220ms open / ~180ms close)
 import assert from 'node:assert/strict';
-import type { Page } from '@browserbasehq/stagehand';
+import type { Page } from 'playwright';
 import { arrancar, abrirGaleria, esperarMs, evidencia, crearTestE2E } from '../.audit/e2e/harness.ts';
 import { faltanRequisitos } from '../.audit/e2e/env.ts';
 import { type CtxE2E } from '../.audit/e2e/schemas.ts';
@@ -97,7 +97,7 @@ testE2E(
   'dialog: focus trap Tab/Shift+Tab cicla solo dentro del dialog',
   { timeout: 60000 },
   async (t) => {
-    if (!DISPONIBLE) return t.skip('faltan variables E2E');
+    if (!DISPONIBLE) return t.skip('falta el navegador E2E');
     const page = pagina();
     await abrirGaleria(page, 'iswc-dialog', { ms: 4000 });
     const dlgs = await page.evaluate(() => {
@@ -140,7 +140,7 @@ testE2E(
   'dialog: Escape cierra y restaura foco al trigger original',
   { timeout: 60000 },
   async (t) => {
-    if (!DISPONIBLE) return t.skip('faltan variables E2E');
+    if (!DISPONIBLE) return t.skip('falta el navegador E2E');
     const page = pagina();
     await abrirGaleria(page, 'iswc-dialog', { ms: 4000 });
     // Buscar el trigger (botón "Abrir") del primer dialog y focusearlo.
@@ -189,7 +189,7 @@ testE2E(
   'dialog: initial focus va al primer focuseable del shadow',
   { timeout: 60000 },
   async (t) => {
-    if (!DISPONIBLE) return t.skip('faltan variables E2E');
+    if (!DISPONIBLE) return t.skip('falta el navegador E2E');
     const page = pagina();
     await abrirGaleria(page, 'iswc-dialog', { ms: 4000 });
     const target = await page.evaluate(() => {
@@ -221,7 +221,7 @@ testE2E(
   'dialog: backdrop cierra SOLO con light-dismiss',
   { timeout: 60000 },
   async (t) => {
-    if (!DISPONIBLE) return t.skip('faltan variables E2E');
+    if (!DISPONIBLE) return t.skip('falta el navegador E2E');
     const page = pagina();
     await abrirGaleria(page, 'iswc-dialog', { ms: 4000 });
     // Hay dos dialogs relevantes: uno sin light-dismiss (estándar) y uno CON.
@@ -278,7 +278,7 @@ testE2E(
   'dialog: iswc-hide cancelable con preventDefault impide cierre',
   { timeout: 60000 },
   async (t) => {
-    if (!DISPONIBLE) return t.skip('faltan variables E2E');
+    if (!DISPONIBLE) return t.skip('falta el navegador E2E');
     const page = pagina();
     await abrirGaleria(page, 'iswc-dialog', { ms: 4000 });
     // El dialog dlgPrevent ("¿Salir sin guardar?") usa preventDefault
@@ -316,7 +316,7 @@ testE2E(
   'dialog: backdrop-variant="basic" aplica oscuridad y blur al backdrop',
   { timeout: 60000 },
   async (t) => {
-    if (!DISPONIBLE) return t.skip('faltan variables E2E');
+    if (!DISPONIBLE) return t.skip('falta el navegador E2E');
     const page = pagina();
     await abrirGaleria(page, 'iswc-dialog', { ms: 4000 });
     const styleBasic = await page.evaluate(() => {
@@ -348,7 +348,7 @@ testE2E(
 // DIALOG #7: role="dialog" + aria-modal="true" siempre presentes
 // ═══════════════════════════════════════════════════════════════════════
 testE2E('dialog: role="dialog" y aria-modal="true" siempre presentes', { timeout: 60000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const page = pagina();
   await abrirGaleria(page, 'iswc-dialog', { ms: 4000 });
   const result = await page.evaluate(() => {
@@ -377,7 +377,7 @@ testE2E(
   'drawer: placement="start" ancla a la izquierda, "end" a la derecha',
   { timeout: 60000 },
   async (t) => {
-    if (!DISPONIBLE) return t.skip('faltan variables E2E');
+    if (!DISPONIBLE) return t.skip('falta el navegador E2E');
     const page = pagina();
     await abrirGaleria(page, 'iswc-drawer', { ms: 4000 });
     const samples = (await page.evaluate(() => {
@@ -417,7 +417,7 @@ testE2E(
   'drawer: stacking — dos drawers (start+end) coexisten con focus-traps independientes',
   { timeout: 60000 },
   async (t) => {
-    if (!DISPONIBLE) return t.skip('faltan variables E2E');
+    if (!DISPONIBLE) return t.skip('falta el navegador E2E');
     const page = pagina();
     await abrirGaleria(page, 'iswc-drawer', { ms: 4000 });
     // Buscar 2 drawers (uno start, uno end).
@@ -473,7 +473,7 @@ testE2E(
   'drawer: data-drawer="close" cierra el drawer desde descendientes',
   { timeout: 60000 },
   async (t) => {
-    if (!DISPONIBLE) return t.skip('faltan variables E2E');
+    if (!DISPONIBLE) return t.skip('falta el navegador E2E');
     const page = pagina();
     await abrirGaleria(page, 'iswc-drawer', { ms: 4000 });
     // Encontrar drawer con un [data-drawer="close"] en su slot.

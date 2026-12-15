@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Page } from '@browserbasehq/stagehand';
+import type { Page } from 'playwright';
 import { arrancar, abrirGaleria, esperarMs, evidencia, problemasDeConsola, crearTestE2E } from '../.audit/e2e/harness.ts';
 import { faltanRequisitos } from '../.audit/e2e/env.ts';
 import { repoDir } from '../.audit/e2e/env.ts';
@@ -217,7 +217,7 @@ async function manipularYVerificar(
 }
 type Fallo = { tag: string; control: string; detalle: string; };
 testE2E('controles data-driven: cada control del panel reacciona en el host', { timeout: 1200000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const page = pagina();
   const tags = listarTagsConControles();
   t.diagnostic(`tags con controles JSON: ${tags.map((x) => x.tag).join(', ') || '(ninguno aún)'}`);

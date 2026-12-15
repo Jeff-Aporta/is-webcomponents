@@ -4,7 +4,7 @@
 // (animation="trace" embebe keyframes, dashStyle anima, prefers-reduced-motion
 // desactiva), determinismo (round-trip idéntico), accesibilidad.
 import assert from 'node:assert/strict';
-import { BASE_URL, newPage, close, waitReady, screenshot, report } from './lib/harness.mjs';
+import { BASE_URL, newPage, close, waitReady, screenshot, report } from '../../../_testing/lib/harness.mjs';
 
 const URL = `${BASE_URL}/demos/diagramas/ER/er-static.html`;
 
@@ -162,9 +162,9 @@ tests.push({
         r3: r3?.getAttribute('stroke'),
       };
     });
-    assert.equal(strokes.r1, '#22d3ee', 'r1 debe tener stroke #22d3ee');
+    assert.equal(strokes.r1, 'var(--iswc-color-info)', 'r1 debe tener el stroke del token info');
     assert.equal(strokes.r1Width, '1.5', 'r1 debe tener stroke-width 1.5');
-    assert.equal(strokes.r3, '#a78bfa', 'r3 debe tener stroke #a78bfa');
+    assert.equal(strokes.r3, 'var(--iswc-color-brand)', 'r3 debe tener el stroke del token de marca');
   },
 });
 

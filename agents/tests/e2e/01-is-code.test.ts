@@ -8,7 +8,7 @@
 //   - las marks se pintan nativas y el tooltip se abre por caret
 //   - el tema reacciona a data-theme/iswc-theme-change sin recargar nada de CM
 import assert from 'node:assert/strict';
-import type { Page } from '@browserbasehq/stagehand';
+import type { Page } from 'playwright';
 import { arrancar, abrirGaleria, esperarMs, rastroCodeMirror, problemasDeConsola, evidencia, crearTestE2E } from '../.audit/e2e/harness.ts';
 import { faltanRequisitos } from '../.audit/e2e/env.ts';
 import { type CtxE2E, type EditorIsCode, type ContadoresEventos, type FasesMarks, type RastroCodeMirror } from '../.audit/e2e/schemas.ts';
@@ -43,7 +43,7 @@ type EstadoPintado = { total: number; conShadow: number; pintados: number; reado
 type EstadoEscrituraAntes = { value: string; lineas: number; gutter: number; };
 type EstadoEscrituraDespues = { evs: ContadoresEventos; valueOk: boolean; lineas: number; gutter: number; activa: number; };
 testE2E('sin CodeMirror: sin nodos .CodeMirror, sin global y sin recursos cm-*', { timeout: 240000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const page = pagina();
   await abrirGaleria(page, 'iswc-code', { ms: 6000 });
   const r = await rastroCodeMirror(page);
@@ -55,7 +55,7 @@ testE2E('sin CodeMirror: sin nodos .CodeMirror, sin global y sin recursos cm-*',
 });
 
 testE2E('read-only e inline pintan con el motor nativo (nada vacio)', { timeout: 180000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const page = pagina();
   await abrirGaleria(page, 'iswc-code', { ms: 6000 });
   const r = (await page.evaluate(() => {
@@ -91,7 +91,7 @@ testE2E('read-only e inline pintan con el motor nativo (nada vacio)', { timeout:
 });
 
 testE2E('escribir en el editor editable emite iswc-input/iswc-change/iswc-cursor y repinta', { timeout: 180000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const page = pagina();
   await abrirGaleria(page, 'iswc-code', { ms: 6000 });
   const antes = (await page.evaluate(() => {
@@ -115,7 +115,7 @@ testE2E('escribir en el editor editable emite iswc-input/iswc-change/iswc-cursor
   })) as EstadoEscrituraAntes | null;
   assert.ok(antes, 'debe existir un editor editable en el docs');
   await esperarMs(600);
-  // El textarea vive en el shadow de <iswc-code> y el proxy de Stagehand no
+  // El textarea vive en el shadow de <iswc-code> y el proxy de Playwright no
   // expone page.keyboard: se inserta en el caret con setRangeText y se
   // dispara el evento `input` real (el mismo camino que pisa el teclado:
   // el handler nativo lee ta.value y repinta/emite).
@@ -153,7 +153,7 @@ testE2E('escribir en el editor editable emite iswc-input/iswc-change/iswc-cursor
 type EstadoMarks = { n: number; value: string; };
 type EstadoTip = { open: boolean; texto: string; phases: FasesMarks; };
 testE2E('marks nativas: spans con data-mark-id y tooltip por caret', { timeout: 180000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const page = pagina();
   await abrirGaleria(page, 'iswc-code', { ms: 6000 });
   const spans = (await page.evaluate(() => {
@@ -203,7 +203,7 @@ testE2E('marks nativas: spans con data-mark-id y tooltip por caret', { timeout: 
 });
 
 testE2E('tema reactivo: data-theme + iswc-theme-change repinta sin CodeMirror', { timeout: 180000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const page = pagina();
   await abrirGaleria(page, 'iswc-code', { ms: 5000 });
   const base = await page.evaluate(() => {
@@ -227,7 +227,7 @@ testE2E('tema reactivo: data-theme + iswc-theme-change repinta sin CodeMirror', 
 });
 
 testE2E('sin errores de consola en la profundidad de iswc-code', { timeout: 30000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const problemas = problemasDeConsola(ctx!.consola);
   const unicos = [...new Set(problemas.map((p) => p.texto))];
   if (unicos.length) {
