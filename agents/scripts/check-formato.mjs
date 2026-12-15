@@ -42,6 +42,16 @@ const SALTAR = new Set([
 const EXTENSIONES = new Set(['.ts', '.tsx', '.mts', '.js', '.mjs', '.cjs']);
 
 /**
+ * Carpetas con punto inicial que SÍ tienen código versionado de este repo.
+ *
+ * Por defecto el detector se salta toda carpeta que empieza por punto (`.git`, `.tmp`,
+ * caches de herramientas). En este repo el motor de auditoría vive en
+ * `agents/tests/.audit/` y es código versionado: sin esta lista, 25 ficheros del repo
+ * quedaban SIN vigilar (y con 7 violaciones dentro).
+ */
+const PUNTO_CON_CODIGO = new Set(['.audit']);
+
+/**
  * Quita de una línea lo que no es código (comentarios y cadenas), para que los detectores
  * no se-tripen con un `;` dentro de un texto.
  *
@@ -359,7 +369,8 @@ export function ficherosCodigo(dir, acc = []) {
   for (const e of es) {
     const p = join(dir, e.name);
     if (e.isDirectory()) {
-      if (SALTAR.has(e.name) || e.name.startsWith('.')) continue;
+      if (SALTAR.has(e.name)) continue;
+      if (e.name.startsWith('.') && !PUNTO_CON_CODIGO.has(e.name)) continue;
       if (existsSync(join(p, '.git'))) continue;
       ficherosCodigo(p, acc);
     } else if (EXTENSIONES.has(e.name.slice(e.name.lastIndexOf('.'))) && !e.name.endsWith('.d.ts')) {

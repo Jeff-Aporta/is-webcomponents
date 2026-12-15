@@ -132,22 +132,10 @@ export type ServidorE2E = z.infer<typeof ServidorE2ESchema>;
 export type RegistroConsola = { tipo: string; texto: string };
 
 /** Contexto que arrancar() devuelve a los tests. */
-export type CtxE2E = {
-  browser: StagehandBrowser;
-  stagehand: Stagehand;
-  page: Page;
-  consola: RegistroConsola[];
-  cerrar: () => Promise<void>;
-  etiqueta: string;
-};
+export type CtxE2E = { browser: StagehandBrowser; stagehand: Stagehand; page: Page; consola: RegistroConsola[]; cerrar: () => Promise<void>; etiqueta: string; };
 
 /** Host <iswc-code> visto desde el DOM (cast mínimo para los evaluate). */
-export type EditorIsCode = HTMLElement & {
-  value: string;
-  readonly: boolean;
-  mode: string;
-  shadowRoot: ShadowRoot;
-};
+export type EditorIsCode = HTMLElement & { value: string; readonly: boolean; mode: string; shadowRoot: ShadowRoot; };
 
 /** Contadores de eventos is-* usados en el test de escritura. */
 export type ContadoresEventos = { input: number; change: number; cursor: number };
@@ -156,35 +144,17 @@ export type ContadoresEventos = { input: number; change: number; cursor: number 
 export type FasesMarks = string[];
 
 /** Bags en window para cruzar evaluate() (documento navegador, no Node). */
-export type BagsE2E = {
-  __edE2E?: EditorIsCode;
-  __evs?: ContadoresEventos;
-  __edMarks?: EditorIsCode;
-  __phases?: FasesMarks;
-  __span?: HTMLElement;
-};
+export type BagsE2E = { __edE2E?: EditorIsCode; __evs?: ContadoresEventos; __edMarks?: EditorIsCode; __phases?: FasesMarks; __span?: HTMLElement; };
 
 /** Rastro de CodeMirror (debe quedar vacío: motor nativo). */
-export type RastroCodeMirror = {
-  nodos: number;
-  global: string;
-  recursos: string[];
-  tags: string[];
-  total: number;
-};
+export type RastroCodeMirror = { nodos: number; global: string; recursos: string[]; tags: string[]; total: number; };
 
 /** Resultado estructurado de un evaluate con forma conocida. */
-export type RecursoGrafico = {
-  svg: number;
-  canvas: number;
-  texto: number;
-  instancias: number;
-  demos: number;
-  definido: boolean;
-};
+export type RecursoGrafico = { svg: number; canvas: number; texto: number; instancias: number; demos: number; definido: boolean; };
 
 declare global {
-  interface Window extends BagsE2E {}
+  /** Los bags del E2E, si la pagina los colgo en `window`. */
+  var __bagsE2E: BagsE2E | undefined;
 }
 
 /**

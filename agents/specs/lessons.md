@@ -392,3 +392,13 @@ Detalles de **inventario por tag** (tablas de componentes de cada categoría), l
 | Los controles del kit (interfaz) ya no los publica el nucleo: salen del plugin `iswc-ui-kit` y se piden POR TAG | El SHA vive en el REGISTRO del kit (`agents/scripts/plugins.json` -> `dist/cdn/plugins.json`), no en la demo | — |
 | Una demo con color fijo (`#0f1620`, `rgba(255,255,255,.1)`) no reacciona ni a la paleta ni al modo: el hex no es un token | Solo tokens `--iswc-*` y medidas en `em` en las paginas del kit | — |
 | El pie se pintaba DESPUES de cargar el loader: si la CDN del plugin tarda o falla, la pagina se queda sin pie (y sin la paleta y el modo) | El pie se pinta ANTES de cargar nada: `_pie.js` importa el loader de forma DINAMICA, dentro del `try`, y solo entonces pide los controles por tag | `navegador/tema` |
+
+## Las tres reglas de formato del autor (2026-12-15)
+
+| Lección | Regla | Guardián |
+|---|---|---|
+| El detector se saltaba las carpetas con punto inicial: el motor de auditoría (`agents/tests/.audit/`, 25 ficheros versionados) quedaba sin vigilar y tenía 7 violaciones dentro | Las carpetas con punto que tienen código del repo se nombran en `PUNTO_CON_CODIGO` (`agents/scripts/check-formato.mjs`); las que no tienen código se siguen saltando | `gobernanza/formato-codigo` |
+| El codemod de tipos quitaba la sangría de la declaración: un tipo dentro de una función subía a nivel de módulo y el guardián W54 salía en rojo (el codemod arreglaba la regla 2 y rompía el W54) | El codemod conserva la sangría: `const sangria = linea.match(/^[ \t]*/)?.[0] ?? ''` | `gobernanza/w54-no-type-in-src` |
+| El codemod de tipos se comía el fichero cuando el alcance del tipo no estaba claro (el enmascarado confundía la llave de cierre con el final del tipo) | El alcance se acota a 40 líneas y, al cerrar un tipo objeto, se miran dos líneas por delante: si tras la `}` sigue `\| A \| B`, la expresión NO termina ahí | `gobernanza/formato-codigo` |
+| `declare global { interface Window … }` choca con la `Window` de la librería: no se puede convertir en `type` (ni en `type Window = …`) | Lo que cuelga de la ventana pasa a `declare global { var __algo: Tipo \| undefined; }` (el patrón ya usado en `src/components/helpers/utils/ui.preview.ts`) | `gobernanza/formato-codigo` |
+| El codemod de la regla 1 exportaba `partirLinea` y `aplicar` (para poder probarlos) y el guardián de código muerto los marcó como exports sin consumidor | Las dos funciones se usan solo dentro del fichero: el `export` se quita (o se declara la excepción con su razón) | `gobernanza/sin-codigo-muerto` |

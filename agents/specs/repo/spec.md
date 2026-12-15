@@ -262,6 +262,21 @@ enmascarado de comentarios y cadenas tiene que respetar las **plantillas
 anidadas** (`` `… ${x(`…`)} …` ``) y la **division** (`size / 2`), o el
 detector ve codigo donde solo hay texto y da falsos positivos.
 
+Cobertura: el detector barre TODO el codigo del repo, incluidas las carpetas
+con punto inicial que tengan codigo versionado (`PUNTO_CON_CODIGO` en
+`agents/scripts/check-formato.mjs`; en este repo, `agents/tests/.audit/`, el
+motor de auditoria: 25 ficheros). Las carpetas con punto SIN codigo
+(`.serena`, `.shots`, `.tmp-scss`, `.github`) se saltan.
+
+Trampas del codemod de tipos (ya resueltas en la copia del repo): tiene que
+**conservar la sangria** de la declaracion (un tipo dentro de una funcion se
+queda dentro; si no, el guardian W54 sale en rojo), **acotar el alcance** a 40
+lineas (si no, se come el fichero) y **mirar dos lineas por delante** al cerrar
+un tipo objeto (si tras la `}` sigue `| A | B`, la expresion no termina ahi).
+El `declare global { interface Window … }` no se puede convertir en `type`
+(choca con la `Window` de la libreria): lo que cuelga de la ventana pasa a
+`declare global { var __algo: Tipo | undefined; }`.
+
 ## R5 Capas de composicion (bases compartidas)
 
 El repo tiene una jerarquia clara de bases para evitar duplicacion. Cada

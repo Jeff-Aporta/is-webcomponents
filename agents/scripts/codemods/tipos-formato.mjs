@@ -109,6 +109,8 @@ export function aplicar(texto) {
     }
     const posTipo = m.index + m[0].length - m[4].length - 1 - m[3].length;
     const prefijo = (m[1] ? 'export ' : '') + (m[2] ? 'declare ' : '');
+    // la sangria de la declaracion se conserva (un tipo dentro de una funcion se queda dentro)
+    const sangria = linea.match(/^[ \t]*/)?.[0] ?? '';
     let i = posTipo + m[3].length;
     while (i < cod.length && /[ \t]/.test(cod[i])) i++;
     i += m[4].length;
@@ -189,7 +191,7 @@ export function aplicar(texto) {
       const partes = [];
       if (extiende) partes.push(extiende.replace(/^extends\s*/, '').trim());
       partes.push(cuerpo);
-      salida.push(`${prefijo}type ${nombre}${genericos} = ${partes.join(' & ')}${cierra}`);
+      salida.push(`${sangria}${prefijo}type ${nombre}${genericos} = ${partes.join(' & ')}${cierra}`);
       cambios++;
       n = j + 1;
       continue;
@@ -237,7 +239,7 @@ export function aplicar(texto) {
     }
     const ini = i;
     const textoValor = lineas.slice(n, finDeclaracion + 1).map((l, k) => (k === 0 ? l.slice(ini) : l)).join(' ').replace(/\s+/g, ' ').replace(/,\s*\)/g, ')').trim();
-    salida.push(`${prefijo}type ${nombre}${genericos} = ${textoValor}`);
+    salida.push(`${sangria}${prefijo}type ${nombre}${genericos} = ${textoValor}`);
     cambios++;
     n = finDeclaracion + 1;
   }
