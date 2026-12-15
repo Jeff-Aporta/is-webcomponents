@@ -120,7 +120,8 @@ export const BRAND_DERIVE: Record<string, string> = {
   '--iswc-brand-text': 'hsl(from var(--iswc-color-brand) h s 76%)',
   '--iswc-focus': 'var(--iswc-color-brand)',
   '--iswc-logo-bg': 'var(--iswc-color-brand)',
-  '--iswc-on-brand': 'oklch(from var(--iswc-color-brand-strong) clamp(0, calc((var(--iswc-bg2font-umbral, 0.65) - l) * 1000), 1) 0 0)',
+  '--iswc-on-brand': 'oklch(from var(--iswc-color-brand) clamp(0, calc((0.55 - l) * 1000), 1) 0 0)',
+  '--iswc-on-brand-strong': 'oklch(from var(--iswc-color-brand-strong) clamp(0, calc((0.56 - l) * 1000), 1) 0 0)',
   '--iswc-logo-fg': 'var(--iswc-on-brand)',
   '--iswc-logo-accent': 'var(--iswc-color-brand)',
   '--iswc-hue-rotate': 'calc((var(--iswc-brand-h) - var(--iswc-logo-h)) * 1deg)',
@@ -246,9 +247,6 @@ export function toHex(c: Rgb): string {
   return '#' + c.map((x) => Math.round(Math.min(255, Math.max(0, x))).toString(16).padStart(2, '0')).join('');
 }
 
-/** Corte de bg2font (espejo del default de `--iswc-bg2font-umbral`). */
-const BG2FONT_UMBRAL = 0.65;
-
 /** Luminosidad L de oklch (0-1). */
 function oklchL([r, g, b]: Rgb): number {
   const lin = (c: number) => { const x = c / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; };
@@ -262,9 +260,16 @@ function oklchL([r, g, b]: Rgb): number {
 /** Tono de `--iswc-color-brand-strong`: el fondo de los controles filled. */
 const brandStrongOf = (h: number, s: string, b: string): Rgb => hslToRgb(h, pct(s), pct(b) * 0.88);
 
-/** Texto sobre brand-strong (espejo de bg2font): blanco por debajo del umbral, negro por encima. */
+/** Texto sobre la marca: el de MAS contraste (el que usa `contrast-color()` en los navegadores nuevos). */
 export function onBrandOf(p: PaletteSeedInput): string {
-  return oklchL(brandStrongOf(p.h, p.s, p.b)) < BG2FONT_UMBRAL ? '#fff' : '#000';
+  const brand = hslToRgb(p.h, pct(p.s), pct(p.b));
+  return contrastRatio([0, 0, 0], brand) >= contrastRatio([255, 255, 255], brand) ? '#000' : '#fff';
+}
+
+/** Texto sobre la marca oscura (`brand-strong`): el de mas contraste. */
+export function onBrandStrongOf(p: PaletteSeedInput): string {
+  const strong = brandStrongOf(p.h, p.s, p.b);
+  return contrastRatio([0, 0, 0], strong) >= contrastRatio([255, 255, 255], strong) ? '#000' : '#fff';
 }
 
 /** Colores resueltos de una paleta en un juego de superficies ('light' = sl, 'dark' = sd). */
@@ -291,6 +296,8 @@ export function resolvePalette(p: PaletteConfig, set: 'light' | 'dark'): Resolve
   void bl;
   const ob = onBrandOf(p);
   out['on-brand'] = ob === '#fff' ? [255, 255, 255] : [0, 0, 0];
+  const obs = onBrandStrongOf(p);
+  out['on-brand-strong'] = obs === '#fff' ? [255, 255, 255] : [0, 0, 0];
   out['brand-strong'] = brandStrongOf(s.h, s.s, s.b);
   return out;
 }
@@ -310,7 +317,8 @@ export const CONTRAST_PAIRS: [string, string, number][] = [
   ['code-text', 'code-bg', 4.5],
   ['brand-text', 'bg', 4.5],
   ['contrast-text', 'bg', 4.5],
-  ['on-brand', 'brand-strong', 3],
+  ['on-brand', 'brand', 4.5],
+  ['on-brand-strong', 'brand-strong', 4.5],
 ];
 
 /**
@@ -435,5 +443,17 @@ export function palettesScss(list: PaletteConfig[] = PALETTES): string {
     '',
   ].join('\n');
 
-  return `${header}\n\n/* ─── Capa comun: semillas → rampa, contraste, bright y superficies ─── */\n\n${common}\n\n/* ─── Semillas por paleta ───────────────────────────────────────────── */\n\n${seeds}\n\n${apply}\n`;
+  // En los navegadores que saben `contrast-color()`, el texto sobre la marca es el de MAS
+  // contraste (el que elije el motor); el resto usa el corte por L de oklch de arriba.
+  const exacto = [
+    '@supports (color: contrast-color(red)) {',
+    '  :root,',
+    '  [data-palette] {',
+    '    --iswc-on-brand: contrast-color(var(--iswc-color-brand));',
+    '    --iswc-on-brand-strong: contrast-color(var(--iswc-color-brand-strong));',
+    '  }',
+    '}',
+  ].join('\n');
+
+  return `${header}\n\n/* ─── Capa comun: semillas → rampa, contraste, bright y superficies ─── */\n\n${common}\n\n${exacto}\n\n/* ─── Semillas por paleta ───────────────────────────────────────────── */\n\n${seeds}\n\n${apply}\n`;
 }

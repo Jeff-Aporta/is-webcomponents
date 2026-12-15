@@ -23,7 +23,8 @@
   --iswc-code-active-line: rgb(0 0 0 / 22%);
   --iswc-code-active-gutter: rgb(0 0 0 / 22%);
   --iswc-code-matching-bracket: #ffeb3b;
-  --iswc-code-comment: #697098;
+  /* El comentario sobre el fondo del codigo necesita 4.5:1: este tono da 5.05. */
+  --iswc-code-comment: #8494c4;
   --iswc-code-keyword: #c792ea;
   --iswc-code-string: #c3e88d;
   --iswc-code-number: #f78c6c;
