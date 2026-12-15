@@ -41,7 +41,7 @@ const ES_MODULO = !process.argv[1] || fileURLToPath(import.meta.url) !== process
  * @param {string} codigo - La línea enmascarada (misma longitud).
  * @returns {string[]} Las líneas resultantes.
  */
-export function partirLinea(linea, codigo) {
+function partirLinea(linea, codigo) {
   let dentroParen = 0;
   let dentroLlave = 0;
   /** @type {number[]} */
@@ -78,7 +78,7 @@ export function partirLinea(linea, codigo) {
  * @param {string} texto
  * @returns {{texto: string, cambios: number}}
  */
-export function aplicar(texto) {
+function aplicar(texto) {
   const eol = texto.includes('\r\n') ? '\r\n' : '\n';
   const lineas = texto.split(/\r?\n/);
   const codigos = enmascararLineas(lineas);
