@@ -57,17 +57,9 @@ async function walk(dir: string): Promise<string[]> {
   return out.sort();
 }
 
-interface Hallazgo {
-  ruta: string;
-  issues: string[];
-}
+type Hallazgo = { ruta: string; issues: string[]; }
 
-interface Reporte {
-  total: number;
-  validados: string[];
-  noValidados: Hallazgo[];
-  otrasSchemas: { ruta: string; schema: string }[];
-}
+type Reporte = { total: number; validados: string[]; noValidados: Hallazgo[]; otrasSchemas: { ruta: string; schema: string }[]; }
 
 /* ──────────────────────────────────────────────────────────────────────────
  * Helpers

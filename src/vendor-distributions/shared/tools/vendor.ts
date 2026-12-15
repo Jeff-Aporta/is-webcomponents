@@ -189,8 +189,11 @@ export function leerCabecera(texto: string, ruta: string): (TCabeceraVendor & { 
   for (let i = 0; i < 2; i++) {
     const m = resto.match(re);
     if (!m) break;
-    if (m[1] === "vendor") cab = parsearCuerpo(m[2]!);
-    else doc = m[2]!.trim();
+    if (m[1] === "vendor") {
+      cab = parsearCuerpo(m[2]!);
+    } else {
+      doc = m[2]!.trim();
+    }
     resto = resto.slice(m[0].length);
   }
   return cab ? { ...cab, doc } : null;
@@ -464,7 +467,11 @@ function listarEnLocal(checkout: string, prefijo: string): string[] {
   const walk = (d: string): void => {
     for (const e of readdirSync(d, { withFileTypes: true })) {
       const p = join(d, e.name);
-      if (e.isDirectory()) walk(p); else out.push(relative(checkout, p).replaceAll("\\", "/"));
+      if (e.isDirectory()) {
+        walk(p);
+      } else {
+        out.push(relative(checkout, p).replaceAll("\\", "/"));
+      }
     }
   };
   walk(base);
@@ -487,7 +494,11 @@ export function barrer(raiz: string, raices: readonly string[] = ["."], saltar: 
   for (const r of raices) {
     const p = resolve(raiz, r);
     if (!existsSync(p)) continue;
-    if (statSync(p).isDirectory()) walk(p); else if (estiloDe(p)) out.push(relative(raiz, p).replaceAll("\\", "/"));
+    if (statSync(p).isDirectory()) {
+      walk(p);
+    } else {
+      if (estiloDe(p)) out.push(relative(raiz, p).replaceAll("\\", "/"));
+    }
   }
   return [...new Set(out)].sort();
 }
@@ -528,8 +539,11 @@ export function generarReadmeSkills(raiz: string, log: (l: string) => void = () 
     const skill = join(dir, e.name, "SKILL.md");
     const cab = existsSync(skill) ? leerCabecera(readFileSync(skill, "utf8"), skill) : null;
     const n = listarEnLocal(dir, e.name).length;
-    if (cab) comunes.push(`| [${e.name}](${e.name}/SKILL.md) | ${cab.repo ?? "?"}@main · \`${cab.desde ?? ""}\` | ${cab.fecha} | ${n} |`);
-    else propias.push(`| [${e.name}](${existsSync(skill) ? `${e.name}/SKILL.md` : e.name}) | ${n} |`);
+    if (cab) {
+      comunes.push(`| [${e.name}](${e.name}/SKILL.md) | ${cab.repo ?? "?"}@main · \`${cab.desde ?? ""}\` | ${cab.fecha} | ${n} |`);
+    } else {
+      propias.push(`| [${e.name}](${existsSync(skill) ? `${e.name}/SKILL.md` : e.name}) | ${n} |`);
+    }
   }
   const texto = [
     MARCA_README,
@@ -783,7 +797,9 @@ export async function vendorizar(entrada: unknown, opciones: OpcionesVendorizar 
           texto = readFileSync(join(local, t.desde), "utf8");
           gana.sha = null;
           aviso = `copiado de local, aún no publicado en ${cfg.repo}@${gana.ref.slice(0, 12)} (jsDelivr ${r.status})`;
-        } else { out.push({ ...base, ...gana, error: `jsDelivr ${r.status} y sin checkout local` }); continue; }
+        } else { out.push({ ...base, ...gana, error: `jsDelivr ${r.status} y sin checkout local` });
+        continue;
+        }
       }
     } catch (e) {
       out.push({ ...base, ...gana, error: `descarga: ${e instanceof Error ? e.message : String(e)}` });

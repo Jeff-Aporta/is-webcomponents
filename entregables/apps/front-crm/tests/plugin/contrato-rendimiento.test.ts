@@ -21,21 +21,7 @@ const MARCA_FIN = '<!-- iswc:precarga:fin -->';
 const leer = (url: URL): Promise<string | null> => Deno.readTextFile(url).catch(() => null);
 const existe = (url: URL): Promise<boolean> => Deno.stat(url).then(() => true).catch(() => false);
 
-type Manifiesto = {
-  schema: string;
-  app: string;
-  repo: string;
-  prefijo: string;
-  version?: string;
-  ruta?: string;
-  loader?: string;
-  tags: Record<string, string>;
-  deps?: Record<string, string[]>;
-  chunks?: string[];
-  hashes?: Record<string, string>;
-  paletas?: { nombre: string; ruta: string }[];
-  vistas?: Record<string, string[]>;
-};
+type Manifiesto = { schema: string; app: string; repo: string; prefijo: string; version?: string; ruta?: string; loader?: string; tags: Record<string, string>; deps?: Record<string, string[]>; chunks?: string[]; hashes?: Record<string, string>; paletas?: { nombre: string; ruta: string }[]; vistas?: Record<string, string[]>; };
 
 async function manifiesto(): Promise<Manifiesto> {
   const texto = await leer(new URL('plugin.json', rutaCdn));

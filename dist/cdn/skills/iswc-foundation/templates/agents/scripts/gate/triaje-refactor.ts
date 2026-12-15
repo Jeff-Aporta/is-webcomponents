@@ -20,16 +20,7 @@ export const UMBRAL_PROPORCION_ROJOS = 0.4;
 export const UMBRAL_ARCHIVOS_SRC = 30;
 
 /** Lo que hay que medir para decidir. */
-export interface MedidaTriaje {
-  /** Pruebas que corrieron en total (la corrida completa, no solo las rojas). */
-  totalPruebas: number;
-  /** Cuántas salieron rojas. */
-  pruebasRojas: number;
-  /** Si hubo renombres o movidos de módulos públicos. */
-  renombresOMovidosModulosPublicos: boolean;
-  /** Cuántos archivos de `src/` se tocaron desde el último verde. */
-  archivosSrcTocados: number;
-}
+export type MedidaTriaje = { /** Pruebas que corrieron en total (la corrida completa, no solo las rojas). */ totalPruebas: number; /** Cuántas salieron rojas. */ pruebasRojas: number; /** Si hubo renombres o movidos de módulos públicos. */ renombresOMovidosModulosPublicos: boolean; /** Cuántos archivos de `src/` se tocaron desde el último verde. */ archivosSrcTocados: number; }
 
 /** Proporción de rojos (0 si no corrieron pruebas). */
 export function proporcionRojos(m: MedidaTriaje): number {

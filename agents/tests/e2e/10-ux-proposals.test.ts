@@ -47,34 +47,14 @@ const DISPONIBLE = true;
 const VIEWPORT = { width: 960, height: 720 };
 const BATCH_SIZE = 20;
 
-type EntradaCatalogo = {
-  json: string;
-  behavior?: string;
-  category: string;
-};
+type EntradaCatalogo = { json: string; behavior?: string; category: string; };
 
 /** Solo tags con behavior (preview bundle): tienen demo renderizable. */
 function tagsConDemo(catalog: Record<string, EntradaCatalogo>): string[] {
   return Object.keys(catalog).filter((t) => !!catalog[t]?.behavior).sort();
 }
 
-type Resultado = {
-  tag: string;
-  categoria: string;
-  ok: boolean;
-  motivo?: string;
-  // Categorias del F0.3 con su detalle.
-  interaccion: { botones: number; responded: number; ok: boolean };
-  teclado: { tabOk: boolean; firstFocus: string };
-  aria: { hasRole: boolean; roles: string[] };
-  estados: { tested: boolean };
-  metricas: { texto: number; sections: number; interactivos: number };
-  errores: number;
-  warnings: number;
-  badHttp: number;
-  pageErrors: number;
-  rejections: number;
-};
+type Resultado = { tag: string; categoria: string; ok: boolean; motivo?: string; /*Categorias del F0.3 con su detalle.*/ interaccion: { botones: number; responded: number; ok: boolean }; teclado: { tabOk: boolean; firstFocus: string }; aria: { hasRole: boolean; roles: string[] }; estados: { tested: boolean }; metricas: { texto: number; sections: number; interactivos: number }; errores: number; warnings: number; badHttp: number; pageErrors: number; rejections: number; };
 
 let browser: Browser | null = null;
 let serverReady: Promise<string> | null = null;
@@ -251,7 +231,8 @@ async function assertsPorCategoria(page: Page, categoria: string, tag: string): 
           if (e.tagName.toLowerCase() === 'canvas') canvas++;
           if ((e as any).shadowRoot) {
             const sub = visit((e as any).shadowRoot);
-            svg += sub.svg; canvas += sub.canvas;
+            svg += sub.svg;
+            canvas += sub.canvas;
           }
         }
         return { svg, canvas };
@@ -293,7 +274,8 @@ async function assertsPorCategoria(page: Page, categoria: string, tag: string): 
         for (const e of root.querySelectorAll('*')) {
           if ((e as any).shadowRoot) {
             const sub = visit((e as any).shadowRoot);
-            v += sub.video; i += sub.img;
+            v += sub.video;
+            i += sub.img;
           }
         }
         return { video: v, img: i };
@@ -534,7 +516,8 @@ test('UX/UI proposals: validaciones distribuidas sobre los demos del catálogo (
               for (const el of root.querySelectorAll('*')) {
                 if ((el as any).shadowRoot) {
                   const sub = visit((el as any).shadowRoot);
-                  total += sub.total; conLabel += sub.conLabel;
+                  total += sub.total;
+                  conLabel += sub.conLabel;
                 }
               }
               return { total, conLabel };

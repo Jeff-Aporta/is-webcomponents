@@ -90,7 +90,9 @@ function revisarHermeticidad(raiz, ignorar = []) {
     try {
       if (statSync(join(raiz, ruta)).size > 8 * 1024 * 1024) continue;
       buf = readFileSync(join(raiz, ruta));
-    } catch { continue; }
+    } catch {
+      continue;
+    }
     if (buf.subarray(0, 8000).includes(0)) continue; // binario
     const texto = buf.toString('utf8');
     const dir = posix.dirname(ruta);

@@ -33,4 +33,7 @@ const read = (...p) => fs.readFileSync(path.join(root, ...p), 'utf8').replace(/\
   for (const f of failures) console.error(`  ${f.palette} ${f.theme}${f.panda ? '+panda' : ''}: ${f.fg}/${f.bg} = ${f.ratio} (< ${f.min})`);
   assert.equal(failures.length, 0, `${failures.length} pares sin contraste suficiente`);
   console.log(`theme contract: ok — ${build.PALETTES.length} paletas × claro/oscuro × panda, ${checked} pares de contraste`);
-})().catch((err) => { console.error(err.message); process.exit(1); });
+})().catch((err) => {
+  console.error(err.message);
+  process.exit(1);
+});

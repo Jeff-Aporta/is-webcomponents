@@ -433,7 +433,8 @@ const nuevos = new Map();
 const errores = [];
 for (const [destino, partes] of grupos) {
   try {
-    nuevos.set(destino, fusionar(destino, partes));  } catch (e) {
+    nuevos.set(destino, fusionar(destino, partes));
+  } catch (e) {
     errores.push(String(e.message ?? e));
   }
 }

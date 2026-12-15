@@ -21,12 +21,7 @@ const RAIZ = join(import.meta.dirname ?? '.', '..', '..', '..');
 const CDN = join(RAIZ, 'src', 'cdn');
 
 /** Elemento simulado: lo justo que usa la capa (`localName`, `nodeType` y descendientes). */
-type ElSim = {
-  nodeType: number;
-  localName: string;
-  hijos: ElSim[];
-  querySelectorAll(sel: string): ElSim[];
-};
+type ElSim = { nodeType: number; localName: string; hijos: ElSim[]; querySelectorAll(sel: string): ElSim[]; };
 
 function el(localName: string, hijos: ElSim[] = []): ElSim {
   const nodo: ElSim = {

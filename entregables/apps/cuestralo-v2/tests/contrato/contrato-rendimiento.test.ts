@@ -75,18 +75,7 @@ function htmls(): { rel: string; cuerpo: string }[] {
   return salida;
 }
 
-type Manifiesto = {
-  schema?: string;
-  app?: string;
-  repo?: string;
-  prefijo?: string;
-  loader?: string;
-  tags?: Record<string, string>;
-  deps?: Record<string, string[]>;
-  chunks?: string[];
-  hashes?: Record<string, string>;
-  paletas?: { nombre: string; ruta: string }[];
-};
+type Manifiesto = { schema?: string; app?: string; repo?: string; prefijo?: string; loader?: string; tags?: Record<string, string>; deps?: Record<string, string[]>; chunks?: string[]; hashes?: Record<string, string>; paletas?: { nombre: string; ruta: string }[]; };
 
 const manifiesto = (): Manifiesto | null => json<Manifiesto>('dist/cdn/plugin.json');
 const sinSello = (url: string): string => url.split('?')[0]!;

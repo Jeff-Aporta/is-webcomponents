@@ -136,7 +136,11 @@ export class Obj {
       if (v === null) {
         const r = nullDe(campo);
         if ("borrar" in r) {
-          if (Array.isArray(out)) out.splice(Number(destino), 1); else delete out[destino];
+          if (Array.isArray(out)) {
+            out.splice(Number(destino), 1);
+          } else {
+            delete out[destino];
+          }
         } else if ("valor" in r) out[destino] = r.valor;
         continue;
       }
@@ -248,12 +252,18 @@ export class Obj {
     const borrar: string[] = [];
     for (const [k, q] of Object.entries(query)) {
       for (const c of claves(out, k)) {
-        if (esPlano(q)) (out as Record<string, unknown>)[c] = Obj.delete(leer(out, c), q);
-        else if (q) borrar.push(c);
+        if (esPlano(q)) {
+          (out as Record<string, unknown>)[c] = Obj.delete(leer(out, c), q);
+        } else {
+          if (q) borrar.push(c);
+        }
       }
     }
-    if (Array.isArray(out)) out = out.filter((_, i) => !borrar.includes(String(i)));
-    else for (const c of borrar) delete (out as Record<string, unknown>)[c];
+    if (Array.isArray(out)) {
+      out = out.filter((_, i) => !borrar.includes(String(i)));
+    } else {
+      for (const c of borrar) delete (out as Record<string, unknown>)[c];
+    }
     return out as T;
   }
 
@@ -272,7 +282,11 @@ export class Obj {
       for (const c of claves(base, k)) {
         const v = esPlano(q) ? Obj.get(leer(base, c), q) : leer(base, c);
         if (v === undefined) continue;
-        if (Array.isArray(base)) elegidos.push(v); else out[c] = v;
+        if (Array.isArray(base)) {
+          elegidos.push(v);
+        } else {
+          out[c] = v;
+        }
       }
     }
     return Array.isArray(base) ? elegidos : out;
@@ -305,13 +319,27 @@ export class Obj {
     acciones.forEach((a, i) => {
       try {
         switch (a.op) {
-          case "insert": v = Obj.insert(v, a.valor); break;
-          case "insertIgnore": v = Obj.insertIgnore(v, a.valor); break;
-          case "update": v = Obj.update(v, a.valor); break;
-          case "replace": v = Obj.replace(v, a.valor); break;
-          case "delete": v = Obj.delete(v, a.query); break;
-          case "get": v = Obj.get(v, a.query); break;
-          case "getValue": v = Obj.getValue(v, a.query); break;
+          case "insert":
+            v = Obj.insert(v, a.valor);
+          break;
+          case "insertIgnore":
+            v = Obj.insertIgnore(v, a.valor);
+          break;
+          case "update":
+            v = Obj.update(v, a.valor);
+          break;
+          case "replace":
+            v = Obj.replace(v, a.valor);
+          break;
+          case "delete":
+            v = Obj.delete(v, a.query);
+          break;
+          case "get":
+            v = Obj.get(v, a.query);
+          break;
+          case "getValue":
+            v = Obj.getValue(v, a.query);
+          break;
         }
       } catch (e) {
         if (e instanceof ObjError) throw new ObjError(e.codigo, `acción ${i} (${a.op}): ${e.message}`, e.ruta);

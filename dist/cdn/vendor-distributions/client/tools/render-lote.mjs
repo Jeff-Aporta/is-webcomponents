@@ -343,8 +343,11 @@ var Obj = class _Obj {
       if (v === null) {
         const r = nullDe(campo);
         if ("borrar" in r) {
-          if (Array.isArray(out)) out.splice(Number(destino), 1);
-          else delete out[destino];
+          if (Array.isArray(out)) {
+            out.splice(Number(destino), 1);
+          } else {
+            delete out[destino];
+          }
         } else if ("valor" in r) out[destino] = r.valor;
         continue;
       }
@@ -448,12 +451,18 @@ var Obj = class _Obj {
     const borrar = [];
     for (const [k, q] of Object.entries(query)) {
       for (const c of claves(out, k)) {
-        if (esPlano(q)) out[c] = _Obj.delete(leer(out, c), q);
-        else if (q) borrar.push(c);
+        if (esPlano(q)) {
+          out[c] = _Obj.delete(leer(out, c), q);
+        } else {
+          if (q) borrar.push(c);
+        }
       }
     }
-    if (Array.isArray(out)) out = out.filter((_, i) => !borrar.includes(String(i)));
-    else for (const c of borrar) delete out[c];
+    if (Array.isArray(out)) {
+      out = out.filter((_, i) => !borrar.includes(String(i)));
+    } else {
+      for (const c of borrar) delete out[c];
+    }
     return out;
   }
   /**
@@ -471,8 +480,11 @@ var Obj = class _Obj {
       for (const c of claves(base, k)) {
         const v = esPlano(q) ? _Obj.get(leer(base, c), q) : leer(base, c);
         if (v === void 0) continue;
-        if (Array.isArray(base)) elegidos.push(v);
-        else out[c] = v;
+        if (Array.isArray(base)) {
+          elegidos.push(v);
+        } else {
+          out[c] = v;
+        }
       }
     }
     return Array.isArray(base) ? elegidos : out;

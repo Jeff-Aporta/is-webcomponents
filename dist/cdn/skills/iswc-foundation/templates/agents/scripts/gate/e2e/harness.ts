@@ -34,11 +34,7 @@ const RUTAS_EDGE = [
 ];
 const rutaEdge = (): string | undefined => RUTAS_EDGE.find((r) => { try { return Deno.statSync(r).isFile; } catch { return false; } });
 
-type Pagina = {
-  goto(url: string, o?: { waitUntil?: string }): Promise<unknown>;
-  evaluate<T, A>(fn: (a: A) => T, arg: A): Promise<T>;
-  on(evento: string, fn: (m: { type(): string; text(): string }) => void): void;
-};
+type Pagina = { goto(url: string, o?: { waitUntil?: string }): Promise<unknown>; evaluate<T, A>(fn: (a: A) => T, arg: A): Promise<T>; on(evento: string, fn: (m: { type(): string; text(): string }) => void): void; };
 
 /**
  * Un navegador que muere (el OOM killer de una máquina cargada) suelta el CDP: el rechazo sin capturar tumba

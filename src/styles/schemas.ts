@@ -108,9 +108,4 @@ const PaletaExternaSchema = z.object({
 export type PaletaExterna = z.infer<typeof PaletaExternaSchema>;
 
 /** Estado compartido en `globalThis` (selector y loader son bundles distintos). */
-export type EstadoPaletas = {
-  paletas: Map<string, PaletaExterna>;
-  defecto: string;
-  style: HTMLStyleElement | null;
-  oyentes: Set<(values: string[]) => void>;
-};
+export type EstadoPaletas = { paletas: Map<string, PaletaExterna>; defecto: string; style: HTMLStyleElement | null; oyentes: Set<(values: string[]) => void>; };

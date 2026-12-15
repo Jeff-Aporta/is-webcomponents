@@ -39,18 +39,7 @@ export function crear(config) { return createClient(def, config); }
 }
 
 /** Un servidor DER de prueba: sirve el manifiesto, el núcleo real y los módulos (como DER). */
-interface ServidorPrueba {
-  /** La base del API (con su `basePath`). */
-  base: string;
-  /** Cuántas veces se pidió el manifiesto. */
-  manifiestos: number;
-  /** Cuántas veces se pidieron los archivos con hash (núcleo y módulos). */
-  archivos: number;
-  /** Cambia el módulo (y con él la versión): simula un despliegue del API. */
-  cambiaVersion(): Promise<void>;
-  /** Apaga el servidor. */
-  para(): void;
-}
+type ServidorPrueba = { /** La base del API (con su `basePath`). */ base: string; /** Cuántas veces se pidió el manifiesto. */ manifiestos: number; /** Cuántas veces se pidieron los archivos con hash (núcleo y módulos). */ archivos: number; /** Cambia el módulo (y con él la versión): simula un despliegue del API. */ cambiaVersion(): Promise<void>; /** Apaga el servidor. */ para(): void; }
 
 /** La raíz del repo (para servir el `dist` del kit en las pruebas de navegador). */
 const RAIZ = new URL('../../../', import.meta.url).pathname;

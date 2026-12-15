@@ -97,7 +97,9 @@ export async function mount(ctx: PreviewMountContext): Promise<void> {
     let ok = false;
     try {
       ok = Intl.RelativeTimeFormat.supportedLocalesOf([tag]).length > 0;
-    } catch { ok = false; }
+    } catch {
+      ok = false;
+    }
     probeOut.replaceChildren();
     if (!ok) {
       probeOut.textContent = 'no soportado por este motor';

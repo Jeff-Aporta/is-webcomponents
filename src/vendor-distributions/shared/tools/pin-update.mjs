@@ -125,7 +125,11 @@ function archivos(op) {
   for (const r of op.raices) {
     const p = join(op.root, r);
     if (!existsSync(p)) continue;
-    if (EXT.test(r)) out.push(p); else walk(p);
+    if (EXT.test(r)) {
+      out.push(p);
+    } else {
+      walk(p);
+    }
   }
   return out;
 }
@@ -304,8 +308,11 @@ export async function ultimoSha(op = opciones()) {
     t = SHA.test(String(j?.version ?? '')) ? String(j.version) : '';
     if (t) log(`HEAD de ${op.repo}@${op.rama} → ${t} (resuelto por jsDelivr; API de GitHub ${r?.status ?? 'sin red'})`);
   }
-  if (!t) log(`HEAD de ${op.repo}@${op.rama} → sin respuesta (${r?.status ?? 'red'})`);
-  else if (r?.ok) log(`HEAD de ${op.repo}@${op.rama} → ${t}`);
+  if (!t) {
+    log(`HEAD de ${op.repo}@${op.rama} → sin respuesta (${r?.status ?? 'red'})`);
+  } else {
+    if (r?.ok) log(`HEAD de ${op.repo}@${op.rama} → ${t}`);
+  }
   return SHA.test(t) ? t : '';
 }
 

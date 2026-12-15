@@ -40,11 +40,7 @@ import { faltanRequisitos } from '../.audit/e2e/env.ts';
 import { repoDir } from '../.audit/e2e/env.ts';
 import type { Browser, Page } from 'playwright';
 
-type EntradaCatalogo = {
-  json: string;
-  behavior?: string;
-  category: string;
-};
+type EntradaCatalogo = { json: string; behavior?: string; category: string; };
 
 const DISPONIBLE = faltanRequisitos().length === 0;
 let serverReady: Promise<string> | null = null;
@@ -131,18 +127,7 @@ function categoriaDe(tag: string, entry: EntradaCatalogo | undefined): string {
   return 'pages';
 }
 
-type Resultado = {
-  tag: string;
-  categoria: string;
-  ok: boolean;
-  motivo?: string;
-  rutaImg: string;
-  titulo: string;
-  descripcion: string;
-  lede: string;
-  evidenciaDom: string;
-  bytes: number; // conservado para diagnóstico pero ya no se imprime en state.md
-};
+type Resultado = { tag: string; categoria: string; ok: boolean; motivo?: string; rutaImg: string; titulo: string; descripcion: string; lede: string; evidenciaDom: string; bytes: number; /*conservado para diagnóstico pero ya no se imprime en state.md*/ };
 
 /**
  * Wrapper sobre abrirGaleriaHarness que:
@@ -279,7 +264,11 @@ testE2E(
     for (const r of resultados) {
       const c = porCategoria.get(r.categoria) ?? { total: 0, ok: 0, fail: 0 };
       c.total += 1;
-      if (r.ok) c.ok += 1; else c.fail += 1;
+      if (r.ok) {
+        c.ok += 1;
+      } else {
+        c.fail += 1;
+      }
       porCategoria.set(r.categoria, c);
     }
 

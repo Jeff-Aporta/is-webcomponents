@@ -59,7 +59,9 @@ test('runtime: el módulo loader expone iswcLoader (sanity de export)', async ()
   let mod;
   try {
     mod = await import('../../../src/cdn/loader.ts' as string).catch(() => null);
-  } catch { mod = null; }
+  } catch {
+    mod = null;
+  }
   if (!mod) {
     // El loader TS usa `declare const __IS_LOADER_CATALOG__` que esbuild define.
     // Si el test runner no lo define, lo verificamos por fuente.

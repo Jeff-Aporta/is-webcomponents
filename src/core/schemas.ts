@@ -26,50 +26,15 @@ export type ValorCfgApp = string | number | boolean;
  * `theme` y `palette` solo los escriben `<iswc-theme-toggle>` y `<iswc-palette-selector>`;
  * una app puede guardar más valores propios con `guardarAppCfg({ clave: valor })`.
  */
-export type AppCfg = {
-  theme?: TemaApp;
-  /** Nombre de la paleta (las del kit o las de un catálogo propio del selector). */
-  palette?: string;
-  /** Modificador Panda (fondo de página invertido): lo escribe el interruptor del selector. */
-  panda?: boolean;
-  [clave: string]: ValorCfgApp | undefined;
-};
+export type AppCfg = { theme?: TemaApp; /** Nombre de la paleta (las del kit o las de un catálogo propio del selector). */ palette?: string; /** Modificador Panda (fondo de página invertido): lo escribe el interruptor del selector. */ panda?: boolean; [clave: string]: ValorCfgApp | undefined; };
 
 // ── app-init.schemas ──
-export type OpcionesInitApp = {
-  /** Tema inicial: aplica solo mientras el usuario no haya elegido. Default `light`. */
-  theme?: TemaApp;
-  /** Paleta inicial: aplica solo mientras el usuario no haya elegido. Default `delfin`. */
-  palette?: PaletaApp;
-  /** Modificador Panda inicial (`data-panda`): aplica solo mientras el usuario no haya elegido. Default `false`. */
-  panda?: boolean;
-  /**
-   * Íconos locales: la web PUBLICADA de la app (su propio CDN). `<iswc-icon>` busca
-   * `<host><folder><set>/<nombre>.svg` antes de ir a la API de Iconify. Se escribe en
-   * `<html data-icons="<url absoluta>">`. Sin esto, `<iswc-icon>` va de localStorage a la API.
-   */
-  icons?: IconosApp;
-  /** Elemento raíz donde se aplica. Default `document.documentElement`. */
-  root?: Pick<HTMLElement, 'dataset'>;
-};
+export type OpcionesInitApp = { /** Tema inicial: aplica solo mientras el usuario no haya elegido. Default `light`. */ theme?: TemaApp; /** Paleta inicial: aplica solo mientras el usuario no haya elegido. Default `delfin`. */ palette?: PaletaApp; /** Modificador Panda inicial (`data-panda`): aplica solo mientras el usuario no haya elegido. Default `false`. */ panda?: boolean; /* Íconos locales: la web PUBLICADA de la app (su propio CDN). `<iswc-icon>` busca `<host><folder><set>/<nombre>.svg` antes de ir a la API de Iconify. Se escribe en `<html data-icons="<url absoluta>">`. Sin esto, `<iswc-icon>` va de localStorage a la API. */ icons?: IconosApp; /** Elemento raíz donde se aplica. Default `document.documentElement`. */ root?: Pick<HTMLElement, 'dataset'>; };
 
 /** Dónde publica la app sus íconos (`deno task icons` los baja a `<folder>` del repo). */
-export type IconosApp = {
-  /** Sitio publicado de la app, URL absoluta http(s): `deno.json` → `iswc.host` (p. ej. `https://mi-app.azurestaticapps.net/`). */
-  host: string;
-  /** Carpeta de los SVG relativa a `host`. Default `assets/iconify/`. */
-  folder?: string;
-};
+export type IconosApp = { /** Sitio publicado de la app, URL absoluta http(s): `deno.json` → `iswc.host` (p. ej. `https://mi-app.azurestaticapps.net/`). */ host: string; /** Carpeta de los SVG relativa a `host`. Default `assets/iconify/`. */ folder?: string; };
 
-export type EstadoInitApp = {
-  theme: TemaApp;
-  palette: PaletaApp;
-  panda: boolean;
-  /** Base absoluta de los íconos locales (`data-icons`), o `null` si la app no la declaró. */
-  icons: string | null;
-  /** De dónde salió cada valor: la config guardada del usuario o la inicial de la app. */
-  origen: { theme: 'usuario' | 'default'; palette: 'usuario' | 'default'; panda: 'usuario' | 'default' };
-};
+export type EstadoInitApp = { theme: TemaApp; palette: PaletaApp; panda: boolean; /** Base absoluta de los íconos locales (`data-icons`), o `null` si la app no la declaró. */ icons: string | null; /** De dónde salió cada valor: la config guardada del usuario o la inicial de la app. */ origen: { theme: 'usuario' | 'default'; palette: 'usuario' | 'default'; panda: 'usuario' | 'default' }; };
 
 /**
  * attrs.ts — Zod schemas para los tipos extraídos de este módulo.
@@ -202,35 +167,10 @@ export type ModuloControllers = z.infer<typeof ZModuloControllers>;
 export type MetodoControllers = (...args: unknown[]) => Promise<unknown>;
 
 /** Un controller de cliente (uno por entidad): sus métodos (`list`, `get`, `query`, …). */
-export type ClienteEntidadControllers = {
-  /** El listado de la entidad. */
-  list: (...args: unknown[]) => Promise<unknown>;
-  /** Una fila por su pk. */
-  get: (...args: unknown[]) => Promise<unknown>;
-  /** El listado con filtro, paginación y relaciones. */
-  query: (...args: unknown[]) => Promise<unknown>;
-  /** Los demás métodos del controller (los que el API publica). */
-  [clave: string]: unknown;
-};
+export type ClienteEntidadControllers = { /** El listado de la entidad. */ list: (...args: unknown[]) => Promise<unknown>; /** Una fila por su pk. */ get: (...args: unknown[]) => Promise<unknown>; /** El listado con filtro, paginación y relaciones. */ query: (...args: unknown[]) => Promise<unknown>; /** Los demás métodos del controller (los que el API publica). */ [clave: string]: unknown; };
 
 /** El cliente que devuelve `crear()` de un módulo: lo mismo que `createClient` de DER. */
-export type ClienteControllers = {
-  /** Un controller por entidad (por su nombre en plural). */
-  controllers: Record<string, ClienteEntidadControllers>;
-  /** Llama a una ruta irregular o a una op. */
-  call: (...args: unknown[]) => Promise<unknown>;
-  /** Pide al API (ruta y opciones de `fetch`). */
-  request: (...args: unknown[]) => Promise<unknown>;
-  /** Fija el token de sesión. */
-  setToken: (...args: unknown[]) => unknown;
-  /** Las cabeceras que manda el cliente (con el token). */
-  headers: (...args: unknown[]) => unknown;
-  /** Lo que el cliente sabe de sí (estado). */
-  state: Record<string, unknown>;
-  /** La configuración con la que se creó. */
-  cfg: Record<string, unknown>;
-  [clave: string]: unknown;
-};
+export type ClienteControllers = { /** Un controller por entidad (por su nombre en plural). */ controllers: Record<string, ClienteEntidadControllers>; /** Llama a una ruta irregular o a una op. */ call: (...args: unknown[]) => Promise<unknown>; /** Pide al API (ruta y opciones de `fetch`). */ request: (...args: unknown[]) => Promise<unknown>; /** Fija el token de sesión. */ setToken: (...args: unknown[]) => unknown; /** Las cabeceras que manda el cliente (con el token). */ headers: (...args: unknown[]) => unknown; /** Lo que el cliente sabe de sí (estado). */ state: Record<string, unknown>; /** La configuración con la que se creó. */ cfg: Record<string, unknown>; [clave: string]: unknown; };
 
 /** La forma mínima que se valida de un cliente (lo que se usa para no creerse nada). */
 const ZClienteBase = z.looseObject({ controllers: z.record(z.string(), z.unknown()) });
@@ -249,76 +189,19 @@ export const ZModuloESM = z.object({
 });
 
 /** La configuración que se pasa a `crear()` de cada módulo (lo mismo que acepta `createClient`). */
-export type ConfigClienteControllers = {
-  /** La base del API (la que se cargó el manifiesto). */
-  baseUrl?: string;
-  /** El token de sesión (lo pone el front: el módulo no lleva sesión). */
-  token?: string | null;
-  /** Cabeceras extra. */
-  headers?: Record<string, string>;
-  /** El `fetch` a usar (por defecto el del navegador). */
-  fetch?: typeof fetch;
-  /** Se llama cuando el API devuelve un token nuevo. */
-  onToken?: (token: string) => void;
-  /** Se llama cuando una petición falla. */
-  onFail?: (error: unknown) => void;
-};
+export type ConfigClienteControllers = { /** La base del API (la que se cargó el manifiesto). */ baseUrl?: string; /** El token de sesión (lo pone el front: el módulo no lleva sesión). */ token?: string | null; /** Cabeceras extra. */ headers?: Record<string, string>; /** El `fetch` a usar (por defecto el del navegador). */ fetch?: typeof fetch; /** Se llama cuando el API devuelve un token nuevo. */ onToken?: (token: string) => void; /** Se llama cuando una petición falla. */ onFail?: (error: unknown) => void; };
 
 /** Un módulo cargado: su nombre, su URL (con el hash) y cómo conectar con él. */
-export type ModuloCargadoControllers = {
-  /** El nombre del módulo (el del plugin, o `dominio` para las entidades del consumidor). */
-  nombre: string;
-  /** La URL con el hash del contenido: si la versión cambia, cambia la URL. */
-  url: string;
-  /** La versión del API con la que se cargó. */
-  version: string;
-  /** Crea el cliente del módulo (con la config que le pase la app). */
-  conectar: (config?: ConfigClienteControllers) => ClienteControllers;
-};
+export type ModuloCargadoControllers = { /** El nombre del módulo (el del plugin, o `dominio` para las entidades del consumidor). */ nombre: string; /** La URL con el hash del contenido: si la versión cambia, cambia la URL. */ url: string; /** La versión del API con la que se cargó. */ version: string; /** Crea el cliente del módulo (con la config que le pase la app). */ conectar: (config?: ConfigClienteControllers) => ClienteControllers; };
 
 /** Lo que se avisa cuando la versión del API cambia en caliente. */
-export type EventoVersionControllers = {
-  /** La base del API. */
-  api: string;
-  /** La versión nueva. */
-  version: string;
-  /** La versión anterior (la que estaba cargada). */
-  anterior: string | null;
-  /** Los módulos de la versión nueva. */
-  modulos: Record<string, ModuloCargadoControllers>;
-};
+export type EventoVersionControllers = { /** La base del API. */ api: string; /** La versión nueva. */ version: string; /** La versión anterior (la que estaba cargada). */ anterior: string | null; /** Los módulos de la versión nueva. */ modulos: Record<string, ModuloCargadoControllers>; };
 
 /** Lo que devuelve `cargarControllers`: los módulos cargados y cómo conectar con ellos. */
-export type ControladoresCargados = {
-  /** La base del API. */
-  api: string;
-  /** La versión del API que está cargada. */
-  version: string;
-  /** Los módulos, por nombre. */
-  modulos: Record<string, ModuloCargadoControllers>;
-  /** Conecta con un módulo (lanza si el módulo no existe). */
-  conectar: (nombre: string, config?: ConfigClienteControllers) => ClienteControllers;
-  /** Recarga el manifiesto y, si la versión cambió, vuelve a cargar los módulos. */
-  recargar: () => Promise<ControladoresCargados>;
-  /** Empieza a vigilar la versión (cada `ms` revalida el manifiesto). */
-  vigilar: (ms: number) => void;
-  /** Deja de vigilar. */
-  parar: () => void;
-};
+export type ControladoresCargados = { /** La base del API. */ api: string; /** La versión del API que está cargada. */ version: string; /** Los módulos, por nombre. */ modulos: Record<string, ModuloCargadoControllers>; /** Conecta con un módulo (lanza si el módulo no existe). */ conectar: (nombre: string, config?: ConfigClienteControllers) => ClienteControllers; /** Recarga el manifiesto y, si la versión cambió, vuelve a cargar los módulos. */ recargar: () => Promise<ControladoresCargados>; /** Empieza a vigilar la versión (cada `ms` revalida el manifiesto). */ vigilar: (ms: number) => void; /** Deja de vigilar. */ parar: () => void; };
 
 /** Las opciones de `cargarControllers`. */
-export type OpcionesCargarControllers = {
-  /** Los módulos a cargar (por defecto, todos los del manifiesto). */
-  modulos?: string[];
-  /** La configuración que se pasa a `crear()` de cada módulo. */
-  config?: ConfigClienteControllers;
-  /** Se llama cuando la versión cambia en caliente (además del evento `iswc:controllers-version`). */
-  alCambiarVersion?: (evento: EventoVersionControllers) => void;
-  /** Cada cuántos milisegundos se revalida el manifiesto (0 = no se vigila; por defecto, no). */
-  revalidarMs?: number;
-  /** El `fetch` a usar (por defecto, el del navegador). */
-  fetch?: typeof fetch;
-};
+export type OpcionesCargarControllers = { /** Los módulos a cargar (por defecto, todos los del manifiesto). */ modulos?: string[]; /** La configuración que se pasa a `crear()` de cada módulo. */ config?: ConfigClienteControllers; /** Se llama cuando la versión cambia en caliente (además del evento `iswc:controllers-version`). */ alCambiarVersion?: (evento: EventoVersionControllers) => void; /** Cada cuántos milisegundos se revalida el manifiesto (0 = no se vigila; por defecto, no). */ revalidarMs?: number; /** El `fetch` a usar (por defecto, el del navegador). */ fetch?: typeof fetch; };
 
 /** Zod de lo que se guarda en la caché por versión (en memoria y en `sessionStorage`). */
 export const ZCacheControllers = z.object({
@@ -327,12 +210,7 @@ export const ZCacheControllers = z.object({
 });
 
 /** Lo que se guarda en la caché por versión (en memoria y en `sessionStorage`). */
-export type CacheControllers = {
-  /** La versión del API. */
-  version: string;
-  /** Los módulos, por nombre (con su URL). */
-  modulos: Record<string, { nombre: string; url: string }>;
-};
+export type CacheControllers = { /** La versión del API. */ version: string; /** Los módulos, por nombre (con su URL). */ modulos: Record<string, { nombre: string; url: string }>; };
 
 /**
  * code-highlight.ts — Zod schemas para los tipos extraídos de este módulo.
@@ -570,11 +448,7 @@ export type LoteIconify = { width?: number; height?: number; left?: number; top?
  * módulo: SVG resueltos (`null` = falló, no se reintenta en la página), fetches en vuelo (uno por
  * ícono) e íconos ya avisados como «falta en local».
  */
-export type EstadoIconos = {
-  svg: Map<string, string | null>;
-  enVuelo: Map<string, Promise<string | null>>;
-  avisados: Set<string>;
-};
+export type EstadoIconos = { svg: Map<string, string | null>; enVuelo: Map<string, Promise<string | null>>; avisados: Set<string>; };
 
 /** Formato persistido en localStorage (`iswc:icon:<set>:<nombre>`): `{ t: <ms de guardado>, s: <svg> }` (TTL 15 días). */
 const PersistidoSchema = z.object({ t: z.number(), s: z.string() });
@@ -629,30 +503,13 @@ export type Cambios = Map<string, unknown>;
 export type AreaIswc = 'local' | 'session';
 
 /** Resultado de `clearIswcStorage()`: llaves `iswc:` borradas y cachés en memoria vaciadas. */
-export type LimpiezaIswc = {
-  /** Llaves borradas de localStorage (con su prefijo `iswc:`). */
-  local: string[];
-  /** Llaves borradas de sessionStorage (con su prefijo `iswc:`). */
-  session: string[];
-  /** Cuántas cachés en memoria registradas (`registerMemoryCache`) se vaciaron. */
-  memorias: number;
-};
+export type LimpiezaIswc = { /** Llaves borradas de localStorage (con su prefijo `iswc:`). */ local: string[]; /** Llaves borradas de sessionStorage (con su prefijo `iswc:`). */ session: string[]; /** Cuántas cachés en memoria registradas (`registerMemoryCache`) se vaciaron. */ memorias: number; };
 
 /** Migración de una llave del formato viejo a `iswc:`. */
-export type MigracionIswc = {
-  desde: string;
-  hacia: string;
-  /** `false` si la llave nueva ya existía: se conserva la nueva y solo se borra la vieja. */
-  copiada: boolean;
-};
+export type MigracionIswc = { desde: string; hacia: string; /** `false` si la llave nueva ya existía: se conserva la nueva y solo se borra la vieja. */ copiada: boolean; };
 
 /** Estado global compartido por todas las copias del módulo (cada bundle puede traer la suya). */
-export type GlobalIswcStorage = {
-  __iswcMemoryCaches?: Set<() => void>;
-  __iswcStorageMigrated?: boolean;
-  localStorage?: Storage;
-  sessionStorage?: Storage;
-};
+export type GlobalIswcStorage = { __iswcMemoryCaches?: Set<() => void>; __iswcStorageMigrated?: boolean; localStorage?: Storage; sessionStorage?: Storage; };
 
 /**
  * localize.schemas.ts — tipos de `core/localize.ts`.
@@ -677,15 +534,7 @@ export type Formateador = Intl.NumberFormat | Intl.DateTimeFormat | Intl.Relativ
 export type TonoAviso = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
 
 /** Opciones del aviso. */
-export type OpcionesAviso = {
-  body?: string;
-  tag?: string;
-  tono?: TonoAviso;
-  icon?: string;
-  soloOculta?: boolean;
-  duracion?: number;
-  alClic?: () => void;
-};
+export type OpcionesAviso = { body?: string; tag?: string; tono?: TonoAviso; icon?: string; soloOculta?: boolean; duracion?: number; alClic?: () => void; };
 
 /** Puente nativo opcional (apps empaquetadas). Devuelve true si mostro el aviso. */
 export type NotificarNativo = (titulo: string, o: OpcionesAviso) => boolean | Promise<boolean>;
@@ -1185,49 +1034,16 @@ export type SquarifyResult = z.infer<typeof SquarifyResultSchema>;
 export type EstadoUrlCorta = 'activo' | 'anulado' | 'usado' | 'vencido' | 'inexistente' | 'error';
 
 /** El enlace corto detectado en el fragmento: su tipo (opcional, va delante) y su código. */
-export type FragmentoUrlCorta = {
-  /** El tipo del enlace (`pago`, `login`…), o `null` si el fragmento no lo lleva. */
-  tipo: string | null;
-  /** El código público del enlace (base 62). */
-  codigo: string;
-};
+export type FragmentoUrlCorta = { /** El tipo del enlace (`pago`, `login`…), o `null` si el fragmento no lo lleva. */ tipo: string | null; /** El código público del enlace (base 62). */ codigo: string; };
 
 /** Lo que se sabe de un enlace corto después de preguntar al server. */
-export type ResultadoUrlCorta = {
-  /** El estado del enlace. */
-  estado: EstadoUrlCorta;
-  /** El código consultado. */
-  codigo: string;
-  /** A dónde lleva el enlace (solo si está activo). */
-  destino: string | null;
-  /** La URL del server que resuelve el enlace (la redirección). */
-  url: string | null;
-  /** Si el enlace es de un solo uso (se gasta al abrirlo). */
-  unSoloUso: boolean;
-};
+export type ResultadoUrlCorta = { /** El estado del enlace. */ estado: EstadoUrlCorta; /** El código consultado. */ codigo: string; /** A dónde lleva el enlace (solo si está activo). */ destino: string | null; /** La URL del server que resuelve el enlace (la redirección). */ url: string | null; /** Si el enlace es de un solo uso (se gasta al abrirlo). */ unSoloUso: boolean; };
 
 /** El texto que se muestra para un estado: el título y la explicación. */
-export type TextoUrlCorta = {
-  titulo: string;
-  texto: string;
-};
+export type TextoUrlCorta = { titulo: string; texto: string; };
 
 /** Los textos por estado que una app puede cambiar. */
 export type TextosUrlCorta = Partial<Record<EstadoUrlCorta, TextoUrlCorta>>;
 
 /** Opciones de la utilidad. */
-export type OpcionesUrlCorta = {
-  /**
-   * URL base del server de la app (la que resuelve los enlaces cortos: `<server>/url/<código>`).
-   * Si no se declara, se toma de `data-url-server` del `<html>`.
-   */
-  server?: string;
-  /** Cabeceras extra al preguntar al server (p. ej. `authorization`). */
-  headers?: Record<string, string>;
-  /** `credentials` de la petición al server (por defecto `omit`). */
-  credentials?: RequestCredentials;
-  /** Dónde se pinta el estado cuando el enlace no se puede seguir (por defecto, el `<body>`). */
-  contenedor?: HTMLElement;
-  /** Textos del estado, por estado (si faltan, los del kit, traducidos). */
-  textos?: TextosUrlCorta;
-};
+export type OpcionesUrlCorta = { /* URL base del server de la app (la que resuelve los enlaces cortos: `<server>/url/<código>`). Si no se declara, se toma de `data-url-server` del `<html>`. */ server?: string; /** Cabeceras extra al preguntar al server (p. ej. `authorization`). */ headers?: Record<string, string>; /** `credentials` de la petición al server (por defecto `omit`). */ credentials?: RequestCredentials; /** Dónde se pinta el estado cuando el enlace no se puede seguir (por defecto, el `<body>`). */ contenedor?: HTMLElement; /** Textos del estado, por estado (si faltan, los del kit, traducidos). */ textos?: TextosUrlCorta; };

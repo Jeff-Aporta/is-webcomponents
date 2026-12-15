@@ -72,8 +72,11 @@ function archivos(op) {
   for (const r of op.raices) {
     const p = join(op.root, r);
     if (!existsSync(p)) continue;
-    if (EXT.test(r)) out.push(p);
-    else walk(p);
+    if (EXT.test(r)) {
+      out.push(p);
+    } else {
+      walk(p);
+    }
   }
   return out;
 }
@@ -221,8 +224,11 @@ async function ultimoSha(op = opciones()) {
     t = SHA.test(String(j?.version ?? "")) ? String(j.version) : "";
     if (t) log(`HEAD de ${op.repo}@${op.rama} \u2192 ${t} (resuelto por jsDelivr; API de GitHub ${r?.status ?? "sin red"})`);
   }
-  if (!t) log(`HEAD de ${op.repo}@${op.rama} \u2192 sin respuesta (${r?.status ?? "red"})`);
-  else if (r?.ok) log(`HEAD de ${op.repo}@${op.rama} \u2192 ${t}`);
+  if (!t) {
+    log(`HEAD de ${op.repo}@${op.rama} \u2192 sin respuesta (${r?.status ?? "red"})`);
+  } else {
+    if (r?.ok) log(`HEAD de ${op.repo}@${op.rama} \u2192 ${t}`);
+  }
   return SHA.test(t) ? t : "";
 }
 async function ultimosShas(op = opciones(), n = 30) {
@@ -727,8 +733,11 @@ function leerCabecera(texto, ruta) {
   for (let i = 0; i < 2; i++) {
     const m = resto.match(re);
     if (!m) break;
-    if (m[1] === "vendor") cab = parsearCuerpo(m[2]);
-    else doc = m[2].trim();
+    if (m[1] === "vendor") {
+      cab = parsearCuerpo(m[2]);
+    } else {
+      doc = m[2].trim();
+    }
     resto = resto.slice(m[0].length);
   }
   return cab ? { ...cab, doc } : null;
@@ -946,8 +955,11 @@ function listarEnLocal(checkout, prefijo) {
   const walk = (d) => {
     for (const e of readdirSync2(d, { withFileTypes: true })) {
       const p = join2(d, e.name);
-      if (e.isDirectory()) walk(p);
-      else out.push(relative2(checkout, p).replaceAll("\\", "/"));
+      if (e.isDirectory()) {
+        walk(p);
+      } else {
+        out.push(relative2(checkout, p).replaceAll("\\", "/"));
+      }
     }
   };
   walk(base);
@@ -967,8 +979,11 @@ function barrer(raiz, raices = ["."], saltar = SALTAR) {
   for (const r of raices) {
     const p = resolve(raiz, r);
     if (!existsSync2(p)) continue;
-    if (statSync(p).isDirectory()) walk(p);
-    else if (estiloDe(p)) out.push(relative2(raiz, p).replaceAll("\\", "/"));
+    if (statSync(p).isDirectory()) {
+      walk(p);
+    } else {
+      if (estiloDe(p)) out.push(relative2(raiz, p).replaceAll("\\", "/"));
+    }
   }
   return [...new Set(out)].sort();
 }
@@ -1007,8 +1022,11 @@ function generarReadmeSkills(raiz, log2 = () => {
     const skill = join2(dir, e.name, "SKILL.md");
     const cab = existsSync2(skill) ? leerCabecera(readFileSync2(skill, "utf8"), skill) : null;
     const n = listarEnLocal(dir, e.name).length;
-    if (cab) comunes.push(`| [${e.name}](${e.name}/SKILL.md) | ${cab.repo ?? "?"}@main \xB7 \`${cab.desde ?? ""}\` | ${cab.fecha} | ${n} |`);
-    else propias.push(`| [${e.name}](${existsSync2(skill) ? `${e.name}/SKILL.md` : e.name}) | ${n} |`);
+    if (cab) {
+      comunes.push(`| [${e.name}](${e.name}/SKILL.md) | ${cab.repo ?? "?"}@main \xB7 \`${cab.desde ?? ""}\` | ${cab.fecha} | ${n} |`);
+    } else {
+      propias.push(`| [${e.name}](${existsSync2(skill) ? `${e.name}/SKILL.md` : e.name}) | ${n} |`);
+    }
   }
   const texto = [
     MARCA_README,

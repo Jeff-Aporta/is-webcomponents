@@ -193,47 +193,13 @@ export const ZResumenConsistencia = z.strictObject({
 export type TResumenConsistencia = z.infer<typeof ZResumenConsistencia>;
 
 /** El almacén de logs de tests (SQLite): las dos tablas de contexto y las de soporte. */
-export type TAlmacenSalud = {
-    /** La base SQLite subyacente (la usan los que migran o consultan directo). */
-    db: TSqliteDb;
-    /** Registra una corrida y devuelve su id. */
-    registrarCorrida(corrida: TCorrida): number;
-    /** Registra el resultado de un caso base y devuelve su id. */
-    registrarChequeo(chequeo: TFilaChequeo, corrida?: number): number;
-    /** Registra un intento de reconfirmación. */
-    registrarReconfirmacion(fila: TReconfirmacionFila): number;
-    /** Guarda (o replaces) el cooldown de una clave. */
-    guardarCooldown(cooldown: TCooldown): void;
-    /** El cooldown vigente de una clave (o `null`). */
-    leerCooldown(app: string, contexto: Contexto, clave: string): TCooldown | null;
-    /** Todos los cooldowns de una app y un contexto. */
-    cooldowns(app: string, contexto: Contexto): TCooldown[];
-    /** El último resultado de un caso base (para saber si toca correr). */
-    ultimoChequeo(app: string, contexto: Contexto, caso: string): TFilaChequeo | null;
-    /** Los resultados de un caso base (historial). */
-    historialChequeo(app: string, contexto: Contexto, caso: string, limite?: number): TFilaChequeo[];
-    /** Purga los registros con más de `dias` días; devuelve cuántos se fueron. */
-    purgar(dias: number, ahora?: number): number;
-    /** Cuántas filas hay en una tabla. */
-    contar(tabla: string): number;
-    /** Cuántas filas hay en una tabla de un contexto (`e2e` | `consistencia`). */
-    contarContexto(tabla: string, contexto: Contexto): number;
-    /** Cierra la base. */
-    cerrar(): void;
-};
+export type TAlmacenSalud = { /** La base SQLite subyacente (la usan los que migran o consultan directo). */ db: TSqliteDb; /** Registra una corrida y devuelve su id. */ registrarCorrida(corrida: TCorrida): number; /** Registra el resultado de un caso base y devuelve su id. */ registrarChequeo(chequeo: TFilaChequeo, corrida?: number): number; /** Registra un intento de reconfirmación. */ registrarReconfirmacion(fila: TReconfirmacionFila): number; /** Guarda (o replaces) el cooldown de una clave. */ guardarCooldown(cooldown: TCooldown): void; /** El cooldown vigente de una clave (o `null`). */ leerCooldown(app: string, contexto: Contexto, clave: string): TCooldown | null; /** Todos los cooldowns de una app y un contexto. */ cooldowns(app: string, contexto: Contexto): TCooldown[]; /** El último resultado de un caso base (para saber si toca correr). */ ultimoChequeo(app: string, contexto: Contexto, caso: string): TFilaChequeo | null; /** Los resultados de un caso base (historial). */ historialChequeo(app: string, contexto: Contexto, caso: string, limite?: number): TFilaChequeo[]; /** Purga los registros con más de `dias` días; devuelve cuántos se fueron. */ purgar(dias: number, ahora?: number): number; /** Cuántas filas hay en una tabla. */ contar(tabla: string): number; /** Cuántas filas hay en una tabla de un contexto (`e2e` | `consistencia`). */ contarContexto(tabla: string, contexto: Contexto): number; /** Cierra la base. */ cerrar(): void; };
 
 /** Decision de cooldown para una clave. */
 export type TDecisionCooldown = { skip: boolean; until: number; remainingMs: number };
 
 /** El cooldown de un contexto sobre el almacén. */
-export type TCooldownSqlite = {
-    /** ¿Toca correr esta clave? */
-    check(clave: string): TDecisionCooldown;
-    /** Registra el resultado de una corrida (verde: cooldown; rojo: sin cooldown). */
-    record(clave: string, duracionMs: number, ok: boolean, factorCooldown?: number): void;
-    /** El cooldown vigente de una clave (o `null`). */
-    leer(clave: string): TCooldown | null;
-};
+export type TCooldownSqlite = { /** ¿Toca correr esta clave? */ check(clave: string): TDecisionCooldown; /** Registra el resultado de una corrida (verde: cooldown; rojo: sin cooldown). */ record(clave: string, duracionMs: number, ok: boolean, factorCooldown?: number): void; /** El cooldown vigente de una clave (o `null`). */ leer(clave: string): TCooldown | null; };
 
 /** Resultado de migrar los cooldowns del JSON legacy al SQLite. */
 export type TResultadoMigracion = { importados: number; omitidos: number; rutas: string[] };
@@ -242,34 +208,10 @@ export type TResultadoMigracion = { importados: number; omitidos: number; rutas:
 export type TEjecutorChequeo = (chequeo: TChequeo) => Promise<TResultadoChequeo> | TResultadoChequeo;
 
 /** Qué se reporta cuando una falla se CONFIRMA. */
-export type TFallaConfirmada = {
-    app: string;
-    api: string;
-    caso: string;
-    criterio: string;
-    admin: string;
-    intentos: number;
-    detalle: string;
-    evidencia?: string;
-};
+export type TFallaConfirmada = { app: string; api: string; caso: string; criterio: string; admin: string; intentos: number; detalle: string; evidencia?: string; };
 
 /** Quién reporta la falla confirmada (el sistema de errores de DER). */
 export type TReportadorFalla = (falla: TFallaConfirmada) => void | Promise<void>;
 
 /** Opciones de una vuelta del runner de consistencia. */
-export type TOptsConsistencia = {
-    /** La suite (definida en JSON) de la API. */
-    definicion: TSuiteConsistencia;
-    /** El SQLite de logs de la app. */
-    almacen: TAlmacenSalud;
-    /** Cómo se ejecuta cada caso base. */
-    ejecutar: TEjecutorChequeo;
-    /** A quién se reporta la falla confirmada (el sistema de errores de DER). */
-    reportar?: TReportadorFalla;
-    /** Reloj (las pruebas lo falsean). */
-    ahora?: () => number;
-    /** Espera entre reconfirmaciones (las pruebas la falsean). */
-    dormir?: (ms: number) => Promise<void>;
-    /** Nombre de la suite en las trazas (por defecto, el nombre de la API). */
-    suite?: string;
-};
+export type TOptsConsistencia = { /** La suite (definida en JSON) de la API. */ definicion: TSuiteConsistencia; /** El SQLite de logs de la app. */ almacen: TAlmacenSalud; /** Cómo se ejecuta cada caso base. */ ejecutar: TEjecutorChequeo; /** A quién se reporta la falla confirmada (el sistema de errores de DER). */ reportar?: TReportadorFalla; /** Reloj (las pruebas lo falsean). */ ahora?: () => number; /** Espera entre reconfirmaciones (las pruebas la falsean). */ dormir?: (ms: number) => Promise<void>; /** Nombre de la suite en las trazas (por defecto, el nombre de la API). */ suite?: string; };

@@ -62,6 +62,9 @@ el catálogo de componentes de la app.** Nada de UI propia reinventada.
   playground de un componente de la app saldría sin definir.
 - **Sin UI propia**: la app no pinta nav, layout ni playground. Un módulo local en `view/demo/components/`
   solo puede ser el **puente** al módulo del kit.
+- **Grupos de la app**: `montarGaleria` acepta `categoriasPorTag` (tag → id de grupo): la app agrupa sus
+  fichas por sus propios grupos (por módulo de negocio, por ejemplo) sin tocar las fichas del kit.
+  `categorias` sigue siendo el rótulo de cada grupo y el orden de sus claves es el del nav.
 
 ### Guardián
 

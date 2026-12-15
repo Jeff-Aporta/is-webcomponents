@@ -70,26 +70,9 @@ import type { PlaygroundEventos } from './schemas.ts';
 
   const OBSERVED = ['layout', 'title', 'heading', 'lede', 'target'];
 
-  type SpecItem = {
-    control: string;
-    prop: string;
-    label: string;
-    group?: string;
-    disclosure?: boolean;
-    options?: unknown[];
-    default?: unknown;
-    value?: unknown;
-    min?: number;
-    max?: number;
-    step?: number;
-    placeholder?: string;
-  };
+type SpecItem = { control: string; prop: string; label: string; group?: string; disclosure?: boolean; options?: unknown[]; default?: unknown; value?: unknown; min?: number; max?: number; step?: number; placeholder?: string; };
 
-  type CodeEl = HTMLElement & {
-    value: string;
-    formatConfig: unknown;
-    format(config?: unknown): string;
-  };
+type CodeEl = HTMLElement & { value: string; formatConfig: unknown; format(config?: unknown): string; };
 
   class IswcPlayground extends IswcElement {
     static override tag = 'iswc-playground';

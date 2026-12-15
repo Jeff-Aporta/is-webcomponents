@@ -61,14 +61,17 @@ function sinRuido(codigo: string): string {
       continue;
     }
     if (c === '/' && d === '*') {
-      out[i] = ' '; out[i + 1] = ' '; i += 2;
+      out[i] = ' ';
+      out[i + 1] = ' ';
+      i += 2;
       while (i < n && !(codigo[i] === '*' && codigo[i + 1] === '/')) { if (codigo[i] !== '\n') out[i] = ' '; i++; }
       if (i < n) { out[i] = ' '; out[i + 1] = ' '; i += 2; }
       continue;
     }
     if (c === '"' || c === "'") {
       const q = c;
-      out[i] = ' '; i++;
+      out[i] = ' ';
+      i++;
       while (i < n && codigo[i] !== q) {
         if (codigo[i] === '\\') { out[i] = ' '; if (codigo[i + 1] !== undefined && codigo[i + 1] !== '\n') out[i + 1] = ' '; i += 2; continue; }
         if (codigo[i] !== '\n') out[i] = ' ';
@@ -80,12 +83,15 @@ function sinRuido(codigo: string): string {
       continue;
     }
     if (c === '`') {
-      out[i] = ' '; i++;
+      out[i] = ' ';
+      i++;
       while (i < n && codigo[i] !== '`') {
         if (codigo[i] === '\\') { out[i] = ' '; if (codigo[i + 1] !== undefined && codigo[i + 1] !== '\n') out[i + 1] = ' '; i += 2; continue; }
         if (codigo[i] === '$' && codigo[i + 1] === '{') {
           // La expresión del template se deja entera: puede traer llaves y llamadas.
-          out[i] = '$'; out[i + 1] = '{'; i += 2;
+          out[i] = '$';
+          out[i + 1] = '{';
+          i += 2;
           let nivel = 1;
           while (i < n && nivel > 0) {
             const ch = codigo[i]!;
@@ -105,7 +111,8 @@ function sinRuido(codigo: string): string {
       continue;
     }
     if (c === '/' && (previo === '' || ANTES_DE_REGEX.has(previo) || PALABRAS_ANTES_DE_REGEX.has(palabra))) {
-      out[i] = ' '; i++;
+      out[i] = ' ';
+      i++;
       let enClase = false;
       while (i < n) {
         const ch = codigo[i]!;

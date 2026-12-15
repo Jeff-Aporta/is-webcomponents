@@ -750,10 +750,18 @@ export class FormatElement extends IswcElement {
     }
 
     switch (this.kind) {
-      case 'number': this.#renderNumber(); break;
-      case 'bytes': this.#renderBytes(); break;
-      case 'relative': this.#renderRelative(); break;
-      case 'text': this.#renderText(this.getAttribute('value') ?? ''); break;
+      case 'number':
+        this.#renderNumber();
+      break;
+      case 'bytes':
+        this.#renderBytes();
+      break;
+      case 'relative':
+        this.#renderRelative();
+      break;
+      case 'text':
+        this.#renderText(this.getAttribute('value') ?? '');
+      break;
       case 'date':
       default: this.#renderDate();
     }
