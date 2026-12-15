@@ -34,6 +34,7 @@ Los **scripts** son las herramientas: escaneos, verificadores y pins. Con `--ayu
 | `check-formato.mjs` | vigila las **tres reglas de formato** del autor (11-dic-2026): una sentencia por línea, un type por línea y `type` en vez de `interface` | `node agents/scripts/check-formato.mjs --repo .` |
 | `codemod-formato.mjs` | **parte** las líneas que tienen dos sentencias (regla 1); no toca la lógica | `node agents/scripts/codemod-formato.mjs --repo . [--aplicar]` |
 | `codemods/tipos-formato.mjs` | deja cada tipo en **una línea** y convierte `interface` en `type` (reglas 2 y 3) | `node agents/scripts/codemods/tipos-formato.mjs --repo . [--aplicar]` |
+| `inventario-pruebas-borradas.mjs` | recorre el historial y lista **cada fichero de prueba que el repo borró** (ruta, commit y líneas), marca si su equivalente vive hoy en el kit o en la LIB (`MIGRADO` / `NO_MIGRADO`) y escribe (o comprueba) el inventario `agents/runbooks/pruebas-borradas.md`. Su prueba: `inventario-pruebas-borradas_test.mjs`; su guardián: `agents/tests/gobernanza/pruebas-borradas.test.ts` | `node agents/scripts/inventario-pruebas-borradas.mjs [--json \| --escribir \| --verificar \| --refrescar-lib --lib=<ruta>]` |
 
 Las conclusiones del bench (la decisión de cómo se sirven los íconos) viven en
 [`agents/specs/iconos.md`](../specs/iconos.md) § «Bench de raices CDN»; los resultados crudos de cada
@@ -41,4 +42,6 @@ corrida van a `.tmp/bench-iconos-cdn/` y no se versionan.
 
 ## Pendiente
 
-Aún no hay scripts en esta carpeta. Cuando se escriba uno, se añade a la tabla de abajo y al `AGENTS.md`.
+Los scripts que faltan para cerrar el repo: el que refresca el inventario de la LIB sin checkout
+local (hoy `inventario-pruebas-borradas.mjs --refrescar-lib` necesita la carpeta de la LIB) y el
+que avise cuando el pin de una LIB sube sin que se refresque su manifiesto.

@@ -142,8 +142,9 @@ su enlace y una línea de para qué sirve. Cero huérfanos (lo vigila `migrar-ag
 - [gate-verde-tras-el-protocolo-17](agents/runbooks/gate-verde-tras-el-protocolo-17.md) — Dejar el gate de iswc-base en verde cuando el núcleo se quedó SIN los componentes de interfaz (protocolo 17): el shell doc-demo y tags como iswc-button o iswc-tree-view viven ahora en la LIB iswc-ui-kit y las pruebas del kit siguen pidiendo lo que el kit ya no publica.
 - [indices-ecosistema-iswc](agents/runbooks/indices-ecosistema-iswc.md) — Runbook para poner al dia los indices de un repo ISWC (INDICE.md, el bloque «Los md que cubre» de cada SKILL.md y el indice de agents/skills/README.md): componentes con su md y su skill, libs y apps con sus md y demos, todo desde una sola fuente (agents/scripts/ecosistema.json). A prueba de Nemotron: pasos numerados, un comando por accion, verificacion y que hacer si falla.
 - [inventario-tags-plugin](agents/runbooks/inventario-tags-plugin.md) — Runbook para meter en el INVENTARIO del kit (src/manifest.ts) los tags que publica un plugin del ecosistema, con su fila en la skill y en el catalogo, y el guardian que lo exige. A prueba de Nemotron: pasos numerados, un comando por accion, verificacion y que hacer si falla.
-- [modulo-compartido-deno-utils](agents/runbooks/modulo-compartido-deno-utils.md) — Usar el MODULO COMPARTIDO del repo publico Jeff-Aporta/deno-utils en vez de una copia propia (el reintento con espera creciente y Retry-After, la escritura atomica): vendorizar el modulo con su PIN por SHA, cambiar el codigo para que lo use, borrar la copia y dejar el pin registrado. Usar cuando el repo tenga una copia de algo que ya vive en deno-utils, cuando haya que subir el pin, o cuando el typecheck estricto no resuelva el modulo.
+- [modulo-compartido-deno-utils](agents/runbooks/modulo-compartido-deno-utils.md) — Usar el MODULO COMPARTIDO del repo publico Jeff-Aporta/deno-utils en vez de una copia propia (el reintento con espera creciente y Retry-After, la escritura atomica): consumirlo por CDN con PIN por SHA (import por URL, tipos declarados aparte, sin carpeta vendor), subir el pin y dejar el pin registrado. Usar cuando el repo tenga una copia de algo que ya vive en deno-utils, cuando haya que subir el pin, o cuando el typecheck estricto no resuelva el modulo.
 - [preparar-nucleo-para-plugins](agents/runbooks/preparar-nucleo-para-plugins.md) — Preparar iswc-base para repartirse en plugins (protocolo 17): que el núcleo deje de importar los dominios que se van, que los pida por tag (static deps) y que el loader sepa de qué plugin sale cada tag (registro del kit).
+- [pruebas-borradas](agents/runbooks/pruebas-borradas.md) — Pruebas borradas — el inventario y su guardián
 - [sembrar-salud-api](agents/runbooks/sembrar-salud-api.md) — Runbook para dar de alta los chequeos de salud (contexto consistencia) de una API que ya esta en funcionamiento: sembrar la carpeta agents/salud/ con su suite, migrar los cooldowns del JSON legacy al SQLite de logs, correr el runner de consistencia y comprobar el estado. Pasos numerados, un comando por accion, verificacion y que hacer si falla.
 
 ## Especificaciones
@@ -191,6 +192,7 @@ su enlace y una línea de para qué sirve. Cero huérfanos (lo vigila `migrar-ag
 - [plan-ecosistema-plugins](agents/specs/plan-ecosistema-plugins.md) — Auditoría de componentes, layouts y vistas de todo el ecosistema, los grupos de redundancia con su decisión, el diseño del gateway (catálogo aglomerado + enrutado por ruta) y la primera ola: el catálogo publicado y una app piloto registrada como plugin.
 - [spec.template](agents/specs/plantillas/spec.template.md) — Copiar a `agents/specs/<dominio>/spec.md`. Plantilla canónica de este repo.
 - [tasks.template](agents/specs/plantillas/tasks.template.md) — Vive en `docs/superpowers/plans/AAAA-MM-DD-<tema>.md` mientras la feature está abierta.
+- [spec](agents/specs/posicion-flotante/spec.md) — Spec — Posicionamiento de los paneles flotantes
 - [spec](agents/specs/public-controllers/spec.md) — Spec — Public-controllers (los controllers de cliente los sirve el API)
 - [spec](agents/specs/repo/spec.md) — Spec — El repo y cómo se trabaja en él
 - [testing](agents/specs/testing.md) — Spec — Testing y gate
@@ -303,7 +305,6 @@ su enlace y una línea de para qué sirve. Cero huérfanos (lo vigila `migrar-ag
 
 ## Subproyectos
 
-- [README](src/assets/README.md) — assets — los recursos que se descargan
 - [README](demos/README.md) — demos — las demos
 - [README](demos/diagramas/estilos-de-riel/README.md) — estilos-de-riel — la demo de los estilos de riel
 - [010-Que-es](docs/010-General/010-Que-es.md) — Qué es el kit iswc-base, las tareas de Deno que lo construyen y lo prueban, y qué reglas mandan.
@@ -315,6 +316,7 @@ su enlace y una línea de para qué sirve. Cero huérfanos (lo vigila `migrar-ag
 - [README](src/ai/README.md) — src/ai — las herramientas de IA del kit
 - [ai](src/ai/ai.md) — Utilidades del kit para correr modelos con `runonweb@0.1.0` sin servidor. No dependen de ninguna UI: cualquier componente las usa directo, y `<iswc-ai-tool>` es
 - [README](src/app/README.md) — src/app — la galeria
+- [README](src/assets/README.md) — src/assets — los recursos que se descargan
 - [README](src/cdn/README.md) — src/cdn — el loader
 - [README](src/cdn/build/README.md) — Lo que usa el build para convertir el repo en lo que se publica: el conversor de apps, el
 - [loader](src/cdn/loader.md) — Entry CDN liviano del kit. Carga solo lo pedido, con pin, mirrors y anti-redundancia.

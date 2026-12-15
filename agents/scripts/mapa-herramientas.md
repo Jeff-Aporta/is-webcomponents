@@ -63,6 +63,16 @@ cubre» de cada `SKILL.md`: **no se escribe a mano**. Ver `agents/specs/ecosiste
 - `sondas/previews-catalog.ts` — genera `src/previews/catalog.ts` desde las fichas reales
   (`deno task previews:catalog`).
 
+## Vigilar
+
+- `inventario-pruebas-borradas.mjs` — recorre el historial y lista **cada fichero de prueba que el
+  repo borró** (ruta, commit y líneas), marca si su equivalente vive hoy en el kit o en la LIB
+  `iswc-ui-kit` (`MIGRADO` / `NO_MIGRADO`) y escribe (o comprueba) el inventario
+  `agents/runbooks/pruebas-borradas.md`. Es idempotente y determinista. Su prueba:
+  `inventario-pruebas-borradas_test.mjs`; su guardián (el que pone el gate en rojo si un commit
+  borra pruebas sin registrarlas): `agents/tests/gobernanza/pruebas-borradas.test.ts`.
+  Tarea: `deno task inventario:pruebas` (con `--escribir`, `--verificar` o `--json`).
+
 ## Reglas
 
 - Cada script tiene su tarea en `deno.json` (o se cita en un md): si no, el guardián de codigo

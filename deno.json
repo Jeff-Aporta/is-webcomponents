@@ -32,6 +32,7 @@
     "indice": "deno run -A --no-check agents/scripts/indice-md.mjs",
     "skills:ecosistema": "deno run -A --no-check agents/scripts/sincronizar-ecosistema.mjs",
     "verificar:ecosistema": "deno run -A --no-check agents/scripts/verificar-ecosistema.mjs",
+    "inventario:pruebas": "deno run -A --no-check agents/scripts/inventario-pruebas-borradas.mjs",
     "previews:catalog": "deno run -A --no-check agents/scripts/sondas/previews-catalog.ts",
     "readmes": "deno run -A --no-check agents/scripts/readmes-componentes.mjs",
     "icons": "deno run -A --no-check src/assets/dl.js",

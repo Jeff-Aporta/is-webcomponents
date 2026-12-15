@@ -204,6 +204,44 @@ corregir el código o el test sin bajar la cobertura. El umbral, como **función
 
 Guardián: [`agents/tests/gobernanza/trigger-test-all.test.ts`](../tests/gobernanza/trigger-test-all.test.ts).
 
+## S-T10 Pruebas borradas: el inventario y su guardián
+
+**Qué.** Borrar una prueba sin decir a dónde fue es perder cobertura EN SILENCIO. El commit
+`b61a072` (2026-12-05) borró 336 ficheros de prueba (49.735 líneas) sin dejar constancia: la
+auditoría lo señala como rojo (M3: "si un diff borra un `*.test.*`, el informe debe listar a
+dónde migró cada prueba; si no, rojo").
+
+**El inventario.** `agents/runbooks/pruebas-borradas.md` lista TODO lo que el repo borró: cada
+fichero de prueba que desapareció, en qué commit, con cuántas líneas, y si su equivalente vive
+hoy en el kit o en la LIB `iswc-ui-kit` (`MIGRADO` / `NO_MIGRADO`). Lo genera
+`agents/scripts/inventario-pruebas-borradas.mjs` (idempotente y determinista) a partir del
+historial, del árbol actual y del manifiesto de la LIB
+(`agents/scripts/inventario-pruebas-borradas.lib.json`).
+
+**El guardián.** `agents/tests/gobernanza/pruebas-borradas.test.ts` (en `deno task test`):
+
+| Regla | Qué pone en rojo |
+|---|---|
+| P1 | la prueba del script del inventario falla |
+| P2 | el historial borró un fichero de prueba que el inventario NO registra, o el inventario tiene filas que el historial no puede justificar |
+| P3 | el veredicto (MIGRADO / NO_MIGRADO) o el recuento de líneas de una fila ya no es el de verdad |
+| P4 | el manifiesto de la LIB está viejo (su SHA no es el pin que registra `agents/scripts/plugins.json`) |
+
+Este guardián **no entra en cooldown** (`factorCooldown` mínimo): un verde de 48 s dejaría el
+guardián 19 h fuera, justo el tiempo que tardaría un commit en borrar pruebas sin que nadie se
+entere.
+
+```bash
+# el inventario por pantalla (JSON)
+node agents/scripts/inventario-pruebas-borradas.mjs --json
+# ¿el documento está al día con el historial? (código 1 = desfasado)
+node agents/scripts/inventario-pruebas-borradas.mjs --verificar
+# regenerar el documento (después de borrar pruebas, o de moverlas)
+node agents/scripts/inventario-pruebas-borradas.mjs --escribir
+# refrescar el manifiesto de la LIB (cuando sube su pin)
+node agents/scripts/inventario-pruebas-borradas.mjs --refrescar-lib --lib=<ruta del checkout>
+```
+
 ## Contratos
 
 | Pieza | Contrato |
@@ -216,6 +254,7 @@ Guardián: [`agents/tests/gobernanza/trigger-test-all.test.ts`](../tests/goberna
 | Auditor motor | `agents/tests/.audit/motor/` |
 | Trigger del gate | `agents/tests/gobernanza/trigger-test-all.test.ts` |
 | Schemas consolidados | `agents/tests/gobernanza/schemas-consolidado.test.ts` |
+| Pruebas borradas | `agents/tests/gobernanza/pruebas-borradas.test.ts` (S-T10) · inventario: `agents/runbooks/pruebas-borradas.md` |
 
 ## Aceptación
 
@@ -226,6 +265,7 @@ Guardián: [`agents/tests/gobernanza/trigger-test-all.test.ts`](../tests/goberna
 | Estructura specs | mapa + links + citas tests | `agents/tests/gobernanza/specs-sdd.test.ts` |
 | LLM contractual | secciones + guardianes en disco | `agents/tests/gobernanza/llm-contract.test.ts` |
 | Demo de app con el armazón del kit | W-DEMO-01..04 en verde | `agents/tests/gobernanza/demo-compartida.test.ts` |
+| Pruebas borradas registradas | el inventario cuadra con el historial | `agents/tests/gobernanza/pruebas-borradas.test.ts` |
 
 ## Guardianes recientes contra regresiones
 
