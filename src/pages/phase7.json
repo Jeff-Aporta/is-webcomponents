@@ -61,7 +61,7 @@
           "kind": "demo",
           "html": [
             "<iswc-button id=\"openNewContact\">",
-            "            <iswc-icon slot=\"start\" icon=\"mdi:account-plus\"></iswc-icon>",
+            "            <iswc-icon slot=\"start\" icon=\"mdi:account\"></iswc-icon>",
             "            Nuevo contacto",
             "          </iswc-button>",
             "",
@@ -175,7 +175,7 @@
           "kind": "demo",
           "html": [
             "<iswc-button id=\"openDrawer\">",
-            "            <iswc-icon slot=\"start\" icon=\"mdi:menu-open\"></iswc-icon>",
+            "            <iswc-icon slot=\"start\" icon=\"mdi:menu\"></iswc-icon>",
             "            Abrir inspector",
             "          </iswc-button>",
             "",

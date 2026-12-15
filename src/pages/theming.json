@@ -507,7 +507,7 @@
             "            <div class=\"tw-export\">",
             "              <div class=\"tw-export__bar\">",
             "                <span class=\"tw-export__file\">",
-            "                  <iswc-icon icon=\"mdi:code-json\"></iswc-icon>",
+            "                  <iswc-icon icon=\"mdi:code-braces\"></iswc-icon>",
             "                  <span id=\"fileNameJson\">mi-marca.json</span>",
             "                </span>",
             "                <span class=\"tw-export__meta\">atributo palettes de iswc-palette-selector</span>",
