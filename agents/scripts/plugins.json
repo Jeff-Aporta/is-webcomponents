@@ -271,7 +271,7 @@
       "repo": "Jeff-Aporta/iswc-ui-kit",
       "rama": "main",
       "prefijo": "iswu-",
-      "sha": "8f7205c5e9cd6456ac1a08c0c9896c2487815d7b",
+      "sha": "2e22faaf7342c015abc68919d8ad3e2a3546efc7",
       "tags": [
         "iswc-ai-chat-panel",
         "iswc-ai-tool",
@@ -653,7 +653,7 @@
       "repo": "Jeff-Aporta/iswc-data-kit",
       "rama": "main",
       "prefijo": "iswdt-",
-      "sha": "1654c02497d5f5c49dd3bd4038621aa598b2c1b8",
+      "sha": "4619e277c9bc969d3842bd115404de1a59f7cdbf",
       "tags": [
         "iswc-ag-grid",
         "iswc-audit-trail",
