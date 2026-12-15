@@ -1,7 +1,27 @@
 // @contexto INDICE.md · src/components/media/README.md
 import { iconApiUrl, listIconFamilies, listIconNames, prefetchIcons, resolveIconRaw, searchIconNames } from '@jeff-aporta/iswc-base/core/icon-loader.js';
 import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.js';
-import type { IconFamily } from '@jeff-aporta/iswc-base/core/schemas.ts';
+import type {
+  CollectionMeta,
+  FamilyItem,
+  FilterValues,
+  IconListItem,
+  IconsJson,
+  IconState,
+  IswcButton,
+  IswcCheckbox,
+  IswcCode,
+  IswcColorPicker,
+  IswcCopyButton,
+  IswcDrawer,
+  IswcInput,
+  IswcInputDetail,
+  IswcSelect,
+  IswcSlider,
+  IswcToast,
+  OutDims,
+  SvgParsed,
+} from './icon-explorer.preview.schemas.ts';
 
 /**
  * Behavior migrado desde HTML inline de icon-explorer.
@@ -19,7 +39,7 @@ export async function mount(ctx: import('@jeff-aporta/iswc-base/previews/_kit/sc
   // `iswc-card` vive en la LIB iswc-ui (protocolo 17): el núcleo no importa plugins, lo pide al loader.
   await pedirTag('iswc-card');
 
-  /* ── Tipos internos del behavior ───────────────────────────────────── */
+  /* ── Helpers de consulta al DOM ────────────────────────────────────── */
 
   /** Cast seguro de `document.getElementById` a `T | null`. */
   const $byId = <T extends Element>(id: string): T | null =>
@@ -32,55 +52,7 @@ export async function mount(ctx: import('@jeff-aporta/iswc-base/previews/_kit/sc
     return el;
   };
 
-  /** `<iswc-input>`: input de texto/número/search. */
-type IswcInput = HTMLElement & { value: string; error: boolean; }
-
-  /** `<iswc-color-picker>`: igual que IswcInput pero emite `iswc-input` con `detail.value`. */
-type IswcColorPicker = HTMLElement & { value: string; }
-
-  /** `<iswc-select>`: value como string. */
-type IswcSelect = HTMLElement & { value: string; }
-
-  /** `<iswc-checkbox>`: checked como boolean. */
-type IswcCheckbox = HTMLElement & { checked: boolean; }
-
-  /** `<iswc-slider>`: value como string. */
-type IswcSlider = HTMLElement & { value: string; }
-
-  /** `<iswc-drawer>`: open como boolean. */
-type IswcDrawer = HTMLElement & { open: boolean; }
-
-  /** `<iswc-button>` / `<iswc-copy-button>`: disabled / value. */
-type IswcButton = HTMLElement & { disabled: boolean; }
-type IswcCopyButton = HTMLElement & { value: string; }
-
-  /** `<iswc-code>`: contenedor de código que admite `textContent` y opcionalmente `value`. */
-type IswcCode = HTMLElement & { value?: string; }
-
-  /** `<iswc-toast>` raíz (toaster): expone `create(message, opts)`. */
-type IswcToast = HTMLElement & { create(message: string, opts?: { variant?: string }): void; }
-
-  /** Detail de los eventos `iswc-input` / `iswc-change` que disparan los `<is-*>` con `value`. */
-type IswcInputDetail = { value: string; }
-
   /* ── Datos de la API de Iconify (vía core/icon-loader): familias, nombres y SVGs ── */
-
-  /** Metadatos de una familia (`/collections`): nombre, categoría, autor, licencia, grid y paleta. */
-  type CollectionMeta = Partial<IconFamily>;
-
-  type FamilyItem = IconFamily;
-
-type IconsJson = { icons: string[]; }
-
-type SvgParsed = { body: string; left: number; top: number; w: number; h: number; }
-
-type IconListItem = { prefix: string; name: string; }
-
-type IconState = { prefix: string | null; name: string | null; list: IconListItem[]; pos: number; svg: SvgParsed | null; }
-
-type FilterValues = { q: string; category: string; author: string; grid: string; palette: string; license: string; }
-
-type OutDims = { w: string; h: string; }
 
   /* ── Helpers DOM (tipados) ─────────────────────────────────────────── */
 

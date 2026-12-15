@@ -53,6 +53,7 @@
 import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
 import css from 'iswc:css';
 import type { SlotsPgDefaultTab, SlotsPgEventos, SlotsPgTab } from './schemas.ts';
+import type { SlotInfo } from './slots-pg.schemas.ts';
 
 (() => {
   const TEMPLATE = document.createElement('template');
@@ -125,8 +126,6 @@ import type { SlotsPgDefaultTab, SlotsPgEventos, SlotsPgTab } from './schemas.ts
       </section>
     </div>
   `;
-
-type SlotInfo = { /** Slot name ('' = default). */ name: string; /** Initial HTML for the slot, captured at connect time. */ initialHtml: string; };
 
   const OBSERVED = ['tag', 'title', 'default-tab'];
 
