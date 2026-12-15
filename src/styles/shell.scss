@@ -364,7 +364,8 @@ iswc-doc-demo { display: contents; }
       font-size: 0.72em;
       font-weight: 500;
       line-height: 1.15;
-      color: var(--iswc-text-dim);
+      /* --iswc-text-dim se queda por debajo de 4.5:1 en texto small: usa el tono soft. */
+      color: var(--iswc-text-soft);
       word-break: break-all;
     }
 

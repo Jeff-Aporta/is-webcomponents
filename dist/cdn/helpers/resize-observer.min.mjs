@@ -9,4 +9,4 @@
  * cdn-install: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/is-cdn-install/SKILL.md
  * blob: https://github.com/Jeff-Aporta/is-webcomponents/blob/main/src/components/helpers/resize-observer.js
  */
-import{a as r}from"../_chunks/chunk-DDRMTZSF.mjs";import{l as e}from"../_chunks/chunk-P673XDNV.mjs";import"../_chunks/chunk-ZDW54QUG.mjs";import"../_chunks/chunk-IRBKFLCL.mjs";import"../_chunks/chunk-7FKORVLD.mjs";e(r("resize","iswc-resize-observer"),"IswcResizeObserver");
+import{a as r}from"../_chunks/chunk-GQ53QDJS.mjs";import{l as e}from"../_chunks/chunk-74MCKVMB.mjs";import"../_chunks/chunk-ZDW54QUG.mjs";import"../_chunks/chunk-IRBKFLCL.mjs";import"../_chunks/chunk-7FKORVLD.mjs";e(r("resize","iswc-resize-observer"),"IswcResizeObserver");

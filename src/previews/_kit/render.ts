@@ -159,7 +159,8 @@ export function renderBlock(block: PreviewBlock): HTMLElement {
       // Sin data-cm: highlight-code.paint infiere lang + softFormat.
       // Si el JSON trae lang, lo fijamos; si no, iswc-code infiere al montar.
       if (block.lang) {
-        ed.setAttribute('lang', block.lang);
+        // `lang` del host es un BCP-47: estos lenguajes (html, json, diff) no lo son.
+        ed.setAttribute('data-language', block.lang);
         ed.dataset.lang = block.lang;
       }
       ed.setAttribute('value', raw);
@@ -174,6 +175,8 @@ export function renderBlock(block: PreviewBlock): HTMLElement {
     case 'table': {
       const wrap = document.createElement('div');
       wrap.className = 'ref-wrap';
+      // Region desplazable: debe ser alcanzable con teclado.
+      wrap.setAttribute('tabindex', '0');
       if (block.captionHtml) {
         const cap = document.createElement('div');
         cap.innerHTML = resolveAssets(block.captionHtml);

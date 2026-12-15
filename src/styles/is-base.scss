@@ -35,6 +35,9 @@
   --iswc-text: #e6e8eb;
   --iswc-text-soft: #a8b0bb;
   --iswc-text-dim: #7a8390;
+  /* Enlace: el acento puro no llega a 4.5:1 sobre el fondo en varios temas;
+     se mezcla con el color de texto para subir el contraste sin perder el tono. */
+  --iswc-link: color-mix(in srgb, var(--iswc-accent) 55%, var(--iswc-text));
   --iswc-code-bg: #0f1318;
   --iswc-code-text: #d4d8de;
   --iswc-shadow: 0 0.0625em 0 rgb(255 255 255 / 3%), 0 0.5em 1.5em rgb(0 0 0 / 25%);

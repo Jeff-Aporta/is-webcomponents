@@ -25,7 +25,7 @@ html, body {
   overflow: hidden;
 }
 
-a { color: var(--iswc-accent); text-decoration: none; &:hover { text-decoration: underline; text-underline-offset: 0.18em; }; }
+a { color: var(--iswc-link); text-decoration: none; &:hover { text-decoration: underline; text-underline-offset: 0.18em; }; }
 
 /* --- Layout --------------------------------------------------------- */
 

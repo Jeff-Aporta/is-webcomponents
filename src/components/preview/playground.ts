@@ -58,7 +58,7 @@ import type { PlaygroundEventos } from './schemas.ts';
               </iswc-button>
             </header>
             <div class="style-editor__body">
-              <iswc-code id="styleCode" lang="css" wrap line-numbers="false"
+              <iswc-code id="styleCode" data-language="css" wrap line-numbers="false"
                          placeholder="/* CSS del ejemplar (style attribute) */"
                          min-height="6em"></iswc-code>
             </div>
