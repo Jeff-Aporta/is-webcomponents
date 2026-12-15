@@ -65,6 +65,27 @@ const SERVE_ROOT = process.env.SERVE_ROOT || dirname(REPO);
 const APP_PATH = `/${basename(REPO)}`;
 
 let server;
+
+/** Un proceso hijo que se puede terminar y del que se puede esperar el fin. */
+type ServidorTest = { kill: (senal?: string) => void; once?: (evento: string, cb: () => void) => void; };
+
+/** Mata el servidor del test y ESPERA a que se muera. Con solo `kill()` la señal
+ *  puede quedarse sin efecto y el servidor se queda escuchando el puerto (un
+ *  huérfano que además queda expuesto si el puerto es alto). */
+async function matarServidor(proc: ServidorTest | undefined | null): Promise<void> {
+  if (!proc) return;
+  try { proc.kill('SIGTERM'); } catch { /* ya estaba muerto */ }
+  const salio = await new Promise<boolean>((res) => {
+    const t = setTimeout(() => res(false), 1500);
+    try {
+      proc.once?.('exit', () => { clearTimeout(t); res(true); });
+    } catch { clearTimeout(t);
+    res(true);
+    }
+  });
+  if (!salio) { try { proc.kill('SIGKILL'); } catch { /* nada que hacer */ } }
+}
+
 let serverPort;
 let stagehand;
 let page;
@@ -209,7 +230,7 @@ before(async () => {
 
 after(async () => {
   try { await stagehand?.close(); } catch {}
-  try { server?.kill(); } catch {}
+  await matarServidor(server);
   await sleep(200);
 });
 

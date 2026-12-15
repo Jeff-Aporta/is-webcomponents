@@ -98,7 +98,7 @@ const BASE_COMPONENTES = ['iswc-element', 'attrs', 'props-element', 'iswc-reacti
  * `core/cargar-controllers.ts`): el CÓDIGO del cierre es el mismo (los mismos 26 248 B sin comprimir) y
  * lo que cambió son los nombres con hash de los chunks, que comprimen distinto. Es un tope MEDIDO.
  */
-const MAX_CIERRE_BR: Record<string, number> = { 'iswc-icon': 8_524 };
+const MAX_CIERRE_BR: Record<string, number> = { 'iswc-icon': 8_528 };
 const MAX_RAFAGAS_LOTE = 2;
 const LATENCIA_LOTE_MS = 120;
 /** Presupuestos que dependen del reloj: N corridas en frío por tanda, y una tanda más (tras una pausa) si la primera no da. */

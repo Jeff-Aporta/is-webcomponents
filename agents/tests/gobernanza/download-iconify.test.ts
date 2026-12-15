@@ -137,8 +137,8 @@ denoTest('download-iconify: I8 un id escapado en un string JSON cuenta como usad
 });
 
 denoTest('download-iconify: el kit sirve sus íconos en assets/iconify (sin mapa)', () => {
-  assert(!existsSync('assets/iconify.json'), 'el mapa ya no existe');
-  assert(existsSync('assets/iconify/mdi/close.svg'), 'el kit tiene mdi:close en local (iswc-dialog)');
+  assert(!existsSync('src/assets/iconify.json'), 'el mapa ya no existe');
+  assert(existsSync('src/assets/iconify/mdi/close.svg'), 'el kit tiene mdi:close en local (iswc-dialog)');
 });
 
 export default lista();

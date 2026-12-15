@@ -1,4 +1,4 @@
-// @contexto INDICE.md · src/components/preview/slots-pg.md
+// @contexto INDICE.md · src/components/preview/README.md
 /**
  * slots-pg.schemas.ts — los tipos de `<iswc-slots-pg>`.
  *

@@ -1,13 +1,15 @@
-// @contexto INDICE.md · assets/README.md
-// assets/dl.js — íconos del kit: SOLO configuración de rutas. La lógica vive en
+// @contexto INDICE.md · src/README.md
+// src/assets/dl.js — íconos del kit: SOLO configuración de rutas. La lógica vive en
 // src/vendor-distributions/client/tools/download-iconify.ts (las apps corren su bundle online @main).
-// Baja a assets/iconify/<set>/<nombre>.svg los íconos del kit (sin mapa); las páginas del kit servidas en
+// Baja a src/assets/iconify/<set>/<nombre>.svg los íconos del kit (sin mapa); las páginas del kit servidas en
 // su mismo origen los piden ahí (icon-loader) antes que a la API.
-import { descargarIconos } from '../src/vendor-distributions/client/tools/download-iconify.ts';
+import { descargarIconos } from '../../src/vendor-distributions/client/tools/download-iconify.ts';
 
 await descargarIconos({
-  raiz: new URL('..', import.meta.url),
+  raiz: new URL('../..', import.meta.url),
   roots: ['src/components', 'src/core'],
+  // Los iconos viven en `src/assets/` (regla R1: `assets/` siempre dentro de `src/`).
+  salida: 'src/assets',
   // Apps del VPS (erp-sqlite-front, usrs-front, admn-vps, android-wc): sirven sus íconos desde esta
   // carpeta en jsDelivr (`<html data-icons>`, sin 429 de la API) y el barrido del kit no los ve.
   extra: [

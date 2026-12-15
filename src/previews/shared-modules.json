@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T00:40:56.998Z",
+  "generatedAt": "2026-12-15T00:54:37.125Z",
   "count": 38,
   "modules": [
     {
@@ -214,7 +214,7 @@
       "id": "icon-loader",
       "path": "src/core/icon-loader.ts",
       "summary": "Módulo compartido `icon-loader.ts`.",
-      "bytes": 18520,
+      "bytes": 18799,
       "exports": [
         "iconApiUrl",
         "AVISO_FALTA_LOCAL",

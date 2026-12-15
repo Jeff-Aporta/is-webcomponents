@@ -25,6 +25,9 @@
   }
   </script>
   <link rel="icon" href="dist/assets/favicon.svg" type="image/svg+xml">
+  <!-- El pie comun del kit (la paleta y el modo): el MISMO en todas las paginas (demos, documentacion y galeria). -->
+  <link rel="stylesheet" href="./demos/_pie.css" />
+  <script type="module" src="./demos/_pie.js"></script>
   <!-- Capa 2 del loader que la galería usa al arrancar (loadPageModules + ?v= en origen mutable): en la misma ráfaga que el núcleo. -->
   <link rel="modulepreload" href="./dist/cdn/core/loader-pages.min.mjs">
   <link rel="modulepreload" href="./dist/cdn/core/loader-hashes.min.mjs">
@@ -49,5 +52,6 @@
     sheets-cache="iswc-gallery-sheets"
     storage-key-nav="gallery-nav"
   ></iswc-doc-demo>
+  <footer class="iswc-pie" data-iswc-pie aria-label="Paleta y modo de la pagina"></footer>
 </body>
 </html>

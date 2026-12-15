@@ -1,4 +1,4 @@
-// @contexto INDICE.md · src/components/preview/playground.md
+// @contexto INDICE.md · src/components/preview/README.md
 /**
  * playground.schemas.ts — los tipos de `<iswc-playground>`.
  *

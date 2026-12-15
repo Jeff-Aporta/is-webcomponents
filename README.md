@@ -74,7 +74,7 @@ y [`17-protocolo-plugins.md`](agents/skills/iswc-foundation/references/17-protoc
 |------|-----------|
 | `src/components/` | Fuentes por categoría (`actions`, `feedback`, `helpers`, …) |
 | `src/styles/` | Tokens (`is-base.css`) y shell |
-| `assets/iconify/` | Íconos Iconify que el kit usa (`deno task icons`); el resto, API de Iconify |
+| `src/assets/iconify/` | Íconos Iconify que el kit usa (`deno task icons`); el build los publica en `dist/cdn/assets/iconify/`; el resto, API de Iconify |
 | `dist/assets/` | Favicon, playlist y material de demos |
 | `agents/skills/iswc-base/` | Guía para agentes IDE (CDN-first) — fuente en raíz, se copia a `dist/cdn/skills/` en el build |
 | `agents/skills/iswc-foundation/` | El estándar de las apps y LIBs ISWC: plantillas (`templates/`, `templates-lib/`) y los scripts que las crean (`tools/`) |

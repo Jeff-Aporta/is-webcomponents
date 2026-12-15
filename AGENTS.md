@@ -303,7 +303,7 @@ su enlace y una línea de para qué sirve. Cero huérfanos (lo vigila `migrar-ag
 
 ## Subproyectos
 
-- [README](assets/README.md) — assets — los recursos que se descargan
+- [README](src/assets/README.md) — assets — los recursos que se descargan
 - [README](demos/README.md) — demos — las demos
 - [README](demos/diagramas/estilos-de-riel/README.md) — estilos-de-riel — la demo de los estilos de riel
 - [010-Que-es](docs/010-General/010-Que-es.md) — Qué es el kit iswc-base, las tareas de Deno que lo construyen y lo prueban, y qué reglas mandan.

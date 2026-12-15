@@ -15,9 +15,10 @@ import '@jeff-aporta/iswc-base/components/preview/demo-section.js';
  * deduce de la raíz del sitio, cortando la URL del módulo en `/src/` o
  * `/dist/cdn/`; así también acierta publicado (GitHub Pages, jsDelivr).
  *
- * Los assets viven **sólo** en `dist/assets/`: es lo que se publica y lo
- * que sirven Pages y jsDelivr. `src/assets/` se eliminó para no mantener dos
- * copias del mismo material.
+ * Los assets del MATERIAL (favicon, playlist, PDF) viven **sólo** en `dist/assets/`:
+ * es lo que se publica y lo que sirven Pages y jsDelivr. Los íconos que baja el
+ * kit viven en `src/assets/` (regla R1) y el build los publica en
+ * `dist/cdn/assets/iconify/`; aquí no se mezclan (ni dos copias del mismo material).
  */
 const RAIZ = (() => {
   const modulo = new URL(import.meta.url).href;

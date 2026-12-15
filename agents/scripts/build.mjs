@@ -82,12 +82,13 @@ await import('./sondas/gen-shared-index.ts');
 // Todo lo de dist/cdn/ (los .min.mjs, .min.css, loader, skills, docs) es
 // GENERADO: se reconstruye entero en cada corrida.
 //
-// `dist/assets/` es FUENTE versionada (material del kit). No se genera desde
-// `src/` — `src/assets/` se eliminó para no duplicar.
+// `dist/assets/` es FUENTE versionada (material del kit: favicon, playlist, PDF).
 //
-// Íconos (4-nov-2026): ninguna colección completa viaja en el repo. Los que el kit,
-// y las apps usan de verdad viven en `assets/iconify/` (los genera `deno task icons`,
-// que corre antes de este script); el resto lo sirve la API de Iconify.
+// Íconos (4-nov-2026): ninguna colección completa viaja en el repo. Los que el kit
+// usa de verdad viven en `src/assets/iconify/` (los genera `deno task icons`, que
+// corre antes de este script); el resto lo sirve la API de Iconify. Este build
+// los publica en `dist/cdn/assets/iconify/` (regla R1: `assets/` dentro de `src/`
+// y el build publica lo que se descarga en `dist/cdn/`).
 //
 // Los assets fuera de dist/cdn/ evitan mezclar material estático con bundles CDN.
 const PRESERVAR = new Set();
@@ -429,6 +430,25 @@ console.log(`  ${'loader.md'.padEnd(18)} docs`);
 // Consolidación 2026-09-07: src/cdn/LLM.md eliminado. El contenido del visor del
 // loader vive en agents/specs/cdn.md (catálogo visible por LLM); no se copia nada a
 // dist/cdn/LLM.md raíz (apps que lo enlazaban fueron migradas al spec).
+
+// ── Íconos del kit → dist/cdn/assets/iconify/ ─────────────────────
+// Regla R1 (autor, 11-dic-2026): `assets/` vive dentro de `src/`, y el build
+// publica lo que se descarga en `dist/cdn/`. Los SVG que usa el kit (los baja
+// `deno task icons` a `src/assets/iconify/`) se copian aquí: Pages y jsDelivr
+// los sirven desde el mismo origen que el resto del kit (`<kit>/dist/cdn/`),
+// que es la ruta que resuelve `core/icon-loader` para las páginas del kit.
+const iconsSrc = join(root, 'src', 'assets', 'iconify');
+const iconsOut = join(dist, 'assets', 'iconify');
+try {
+  await access(iconsSrc);
+  const { cp } = await import('node:fs/promises');
+  await mkdir(iconsOut, { recursive: true });
+  await cp(iconsSrc, iconsOut, { recursive: true, force: true });
+  const sets = await readdir(iconsSrc, { withFileTypes: true });
+  console.log(`  src/assets/iconify/  ${sets.length} sets → dist/cdn/assets/iconify/`);
+} catch {
+  // Sin iconos en src/assets/: no bloquear el build del CDN.
+}
 
 // ── Skills para agentes (Cursor / Claude / LLM) ──────────────────
 // Van a dist/cdn/skills/ para que jsDelivr y Pages las sirvan igual que

@@ -1,22 +1,22 @@
 <!doctype html>
-<html lang="es" class="theme-dark" data-theme="dark">
+<html lang="es" data-theme="dark" data-palette="delfin">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Demo — <iswd-diagram-lightbox> · iswc-base</title>
 <meta name="description" content="Visor a pantalla completa para diagramas (hereda de <iswc-lightbox> + barra tortuga + share)." />
 <style>
-  html, body { margin: 0; padding: 0; min-height: 100%; background: #0c1118; color: #e2e8f0; font-family: ui-sans-serif, system-ui, sans-serif; }
-  body { display: grid; grid-template-rows: auto 1fr; }
-  header { padding: 16px 20px; border-bottom: 1px solid rgba(255,255,255,0.1); background: #0f1620; }
-  header h1 { font-size: 16px; font-weight: 700; margin: 0; }
-  header p { font-size: 12px; color: #94a3b8; margin: 4px 0 0 0; }
-  main { display: grid; place-items: center; gap: 16px; padding: 24px; }
-  .controls { display: flex; gap: 12px; flex-wrap: wrap; }
-  button { background: #1e293b; color: #e2e8f0; border: 1px solid rgba(255,255,255,0.18); border-radius: 6px; padding: 8px 14px; font: inherit; cursor: pointer; }
-  button:hover { background: #334155; }
-  .preview { max-width: 560px; padding: 12px; border: 1px solid rgba(255,255,255,0.18); border-radius: 8px; background: #0f1620; }
-  .preview h3 { margin: 0 0 8px 0; font-size: 13px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.06em; }
+  html, body { margin: 0; padding: 0; min-height: 100vh; background: var(--iswc-bg); color: var(--iswc-text); font-family: var(--iswc-sans); }
+  body { display: grid; grid-template-rows: auto 1fr auto; }
+  header { padding: 1em 1.25em; border-bottom: 0.0625em solid var(--iswc-border); background: var(--iswc-bg-soft); }
+  header h1 { font-size: 1em; font-weight: 700; margin: 0; }
+  header p { font-size: 0.75em; color: var(--iswc-text-soft); margin: 0.25em 0 0 0; }
+  main { display: grid; place-items: center; gap: 1em; padding: 1.5em; }
+  .controls { display: flex; gap: 0.75em; flex-wrap: wrap; }
+  button { background: var(--iswc-bg-elev); color: var(--iswc-text); border: 0.0625em solid var(--iswc-border); border-radius: 0.375em; padding: 0.5em 0.875em; font: inherit; cursor: pointer; }
+  button:hover { background: var(--iswc-control-bg-hover); }
+  .preview { max-width: 35em; padding: 0.75em; border: 0.0625em solid var(--iswc-border); border-radius: 0.5em; background: var(--iswc-bg-soft); }
+  .preview h3 { margin: 0 0 0.5em 0; font-size: 0.8125em; color: var(--iswc-text-soft); text-transform: uppercase; letter-spacing: 0.06em; }
   iswd-diagram-lightbox:not(:defined) { visibility: hidden; }
 </style>
 <script type="importmap">{"imports":{"@jeff-aporta/iswc-base/":"../../../dist/cdn/","zod":"../../../dist/cdn/lib/zod.min.mjs"}}</script>
@@ -60,6 +60,11 @@
   // Marcar ready cuando el lightbox ya está conectado.
   document.documentElement.dataset.diagramLightboxReady = '1';
 </script>
+  <link rel="stylesheet" href="../../../dist/cdn/is-base.min.css?v=sagq6t" />
+  <link rel="stylesheet" href="../../../dist/cdn/palettes.min.css?v=2bqj9h" />
+  <link rel="stylesheet" href="../../_demo.css" />
+  <link rel="stylesheet" href="../../_pie.css" />
+  <script type="module" src="../../_pie.js"></script>
 </head>
 <body>
   <header>

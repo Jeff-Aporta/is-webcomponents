@@ -383,3 +383,12 @@ Detalles de **inventario por tag** (tablas de componentes de cada categoría), l
 |---|---|---|
 | La copia de `agents/skills/` a `dist/skills/` y `dist/scripts/skills/` usaba `cp` encima: lo que ya no existe en el origen **se queda** (la carpeta `schemas/` de la plantilla, `dev-token.example.json`, los `references/` de `document-component`). El `dist/` versionado publicaba rutas muertas y el repo conservaba carpetas `schemas/` que ya nadie producía | La copia de skills es **una copia**: se borra el destino antes de copiar (`rm` recursivo + `cp`) | `gobernanza/schemas-consolidado` (R1) |
 | Fundir las carpetas `schemas/` en un `schemas.ts` deja imports con la ruta vieja (`.../schemas/<x>.schemas.ts`): rompen en runtime y el typecheck no los ve si el fichero ya no existe | Los imports y los tipos JSDoc apuntan a `.../schemas.ts` | `gobernanza/schemas-consolidado` (R2) |
+## El pie de la paleta y el modo (2026-12-13)
+
+| Lección | Regla | Guardián |
+|---|---|---|
+| `<iswc-theme-toggle>` y `<iswc-palette-selector>` sin `scope="root"` escriben en el elemento mas cercano, NO en `<html>`: el pie cambia pero la pagina entera no | El pie va siempre con `scope="root"` (la paleta y el modo escriben en `<html>`) | — |
+| Un pie escrito a mano en cada pagina se desincroniza: una se queda sin el y el navegador no avisa | El pie lo pone UNO (`demos/_pie.js`): si la pagina no trae `<footer>`, lo crea con el MISMO markup | — |
+| Los controles del kit (interfaz) ya no los publica el nucleo: salen del plugin `iswc-ui-kit` y se piden POR TAG | El SHA vive en el REGISTRO del kit (`agents/scripts/plugins.json` -> `dist/cdn/plugins.json`), no en la demo | — |
+| Una demo con color fijo (`#0f1620`, `rgba(255,255,255,.1)`) no reacciona ni a la paleta ni al modo: el hex no es un token | Solo tokens `--iswc-*` y medidas en `em` en las paginas del kit | — |
+| El pie se pintaba DESPUES de cargar el loader: si la CDN del plugin tarda o falla, la pagina se queda sin pie (y sin la paleta y el modo) | El pie se pinta ANTES de cargar nada: `_pie.js` importa el loader de forma DINAMICA, dentro del `try`, y solo entonces pide los controles por tag | `navegador/tema` |

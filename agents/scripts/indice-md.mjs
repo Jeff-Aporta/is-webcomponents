@@ -86,7 +86,7 @@ const DOMINIOS = [
   { clave: 'tests', titulo: 'Tests', raiz: 'agents/tests/' },
   { clave: 'skills', titulo: 'Skills', raiz: 'agents/skills/' },
   { clave: 'demos', titulo: 'Demos', raiz: 'demos/' },
-  { clave: 'assets', titulo: 'Assets', raiz: 'assets/' },
+  { clave: 'assets', titulo: 'Assets', raiz: 'src/assets/' },
   { clave: 'runbooks', titulo: 'Runbooks', raiz: 'agents/runbooks/' },
   { clave: 'historicos', titulo: 'Historicos', raiz: '' },
 ];
@@ -159,7 +159,7 @@ function dominioDe(ruta) {
   if (ruta.startsWith('agents/tests/')) return 'tests';
   if (ruta.startsWith('agents/skills/')) return 'skills';
   if (ruta.startsWith('demos/')) return 'demos';
-  if (ruta.startsWith('assets/')) return 'assets';
+  if (ruta.startsWith('src/assets/')) return 'assets';
   if (ruta.startsWith('agents/runbooks/')) return 'runbooks';
   return 'historicos';
 }
