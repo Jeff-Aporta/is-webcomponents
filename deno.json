@@ -47,6 +47,7 @@
     "test": "deno run -A --no-check agents/tests/.audit/run.ts",
     "test:e2e": "deno run -A --no-check agents/tests/.audit/e2e/run.ts",
     "test:demos": "deno run -A --no-check demos/diagramas/ER/_testing/run.mjs",
+    "test:demos:visual": "deno run -A --no-check demos/_testing/run.mjs --visual --diagramas",
     "audit": "deno run -A --no-check agents/tests/.audit/motor/cli.ts --solo-json",
     "audit:full": "deno run -A --no-check agents/tests/.audit/motor/cli.ts",
     "audit:navegador": "deno run -A --no-check agents/tests/.audit/motor/cli.ts --puerto 8391",
