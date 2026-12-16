@@ -39,7 +39,7 @@ Comandos tipo slash, uno por archivo en [`tools/`](tools/):
 Toda **app** construida sobre ISWC (no un componente del kit, una app: ISW, las nuevas)
 sigue la skill [[transversales/iswc-full/base/is-webcomponents/agents/skills/iswc-foundation/SKILL|../iswc-foundation/SKILL.md]]: misma estructura, mismas
 tareas Deno, registro único de tags, vistas, demos, SCSS, Zod, pines fijos, pruebas WHAT con
-Stagehand, gate y sync. Una app nueva se crea con `create-iswc-app`, que se ejecuta directo desde la
+Playwright determinista, gate y sync. Una app nueva se crea con `create-iswc-app`, que se ejecuta directo desde la
 URL (sin descargar nada):
 
 ```bash

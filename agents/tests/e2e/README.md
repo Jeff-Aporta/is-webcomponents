@@ -12,5 +12,5 @@ los componentes con interaccion.
 ## Como se escriben
 
 - `deno task test:e2e` (o `deno task test:all:full`).
-- El motor esta en `agents/tests/.audit/e2e/`: Stagehand y Playwright.
+- El motor esta en `agents/tests/.audit/e2e/`: Playwright (Edge).
 - Cada recorrido dice que se espera y que se comprueba.

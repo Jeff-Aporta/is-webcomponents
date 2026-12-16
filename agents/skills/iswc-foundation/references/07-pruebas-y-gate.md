@@ -1,11 +1,11 @@
 ---
-title: 07 — Pruebas, Stagehand y gate
+title: 07 — Pruebas y gate
 tags: [iswc-base, skills]
 aliases: [pruebas-y-gate]
 ---
 
 <!-- @vendor 2026-10-14T01:16:34.698Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/references/07-pruebas-y-gate.md -->
-# 07 — Pruebas, Stagehand y gate
+# 07 — Pruebas y gate
 
 Cómo se escriben specs y pruebas WHAT: [[transversales/iswc-full/base/is-webcomponents/agents/skills/iswc-foundation/templates/specs/especificar-what|especificar-what.md]].
 
@@ -15,8 +15,7 @@ Todo lo de esta referencia se vendoriza desde `dist/cdn/vendor-distributions/sha
 baja un server o un client): `pruebas.ts` (incluye el modo hijo `--hijo <json>` que antes era `pruebas-hijo.ts`),
 `test-cooldown.ts` (incluye la cola estándar `runQueue`/`testConcurrency` que antes era `test-queue.ts`), `deno-test.ts`,
 y sus contratos en el `shared/schemas.ts` único (secciones `pruebas`, `test-cooldown`, `deno-test`; `vendor.ts` lo poda).
-El LLM de Stagehand (proveedores en orden, barrido, fallback) y el destino por protocolo: [[11-stagehand|11-stagehand.md]].
-Los jueces opcionales (semántica local, JEV, LLM): [[12-jueces|12-jueces.md]].
+Sin IA de pago en las pruebas (ni Stagehand ni jueces LLM). El juez semántico local opcional: [[12-jueces|12-jueces.md]].
 
 - Todas las pruebas en `agents/tests/<area>/*.test.ts`; cada archivo `export default definirPruebas([...], hooks?)`.
 - Prueba: `{ nombre (id único, incluye su [W-*]), categoria: 'what'|'how', correr(ctx), timeoutMs?, nivel?: 'error'|'aviso', saltar? }`.
@@ -44,7 +43,7 @@ Los jueces opcionales (semántica local, JEV, LLM): [[12-jueces|12-jueces.md]].
 | --- | --- |
 | Dominio puro (`utils/`, `core/`, `dominio/`) | importar el módulo **publicado** (`dist/cdn/…`) |
 | API / datos sin UI | controladores de cliente de la app (fachada tipada), nunca `fetch` a mano |
-| UI | Stagehand determinista: `scripts/gate/e2e/harness.ts` |
+| UI | Playwright determinista (Edge): `scripts/gate/e2e/harness.ts` |
 | Estructura (anatomía, pines, tokens) | guardianes de fuente declarados como tales (`categoria: 'how'`) |
 | Los cuatro archivos de cada componente | `tests/vistas/contrato-componentes.test.ts`, que nace con la app y lee `kit-tags.ts` |
 | La demo de la app con el armazón del kit | `tests/vistas/demo-compartida.test.ts` (nace con la app): `W-DEMO-01..04`; también `deno task demo:verificar` |
@@ -74,7 +73,7 @@ En la app, el gate lo corre solo: `tests/gobernanza/vendor-controllers.test.ts` 
 recoge `deno task test:health`, que recorre `agents/tests/`). Si el pin de la app es anterior a la
 herramienta, la prueba se salta con su motivo.
 
-## E2E con Stagehand (`scripts/gate/e2e/`)
+## E2E con Playwright (`scripts/gate/e2e/`)
 
 - `run.ts`: asegura servidor (`servidor-e2e.ts`, vendorizado del kit en `src/vendor/iswc-base/tools/`:
   `E2E_BASE_URL` externa, o puerto 8851+ — reusa solo el servidor de ESTE checkout, por su sello
@@ -84,12 +83,11 @@ herramienta, la prueba se salta con su motivo.
   (`src/vendor-distributions/shared/tools/servidor-e2e.ts`, publicada en
   `dist/cdn/vendor-distributions/shared/tools/servidor-e2e.ts`): la app no lleva su copia, la vendoriza
   al SHA de su pin (`deno task vendor:ISWC`).
-- `harness.ts`: `abrir(ruta)` (lanza Chromium con `localBrowser`, adjunta `Stagehand.create({ browser })`
-  sin LLM, espera `data-app-ready`, recoge errores de consola), `enSombra(page, [selectores…], 'text'|'existe'|'click')`
-  (atraviesa shadow roots, que el locator de Stagehand no atraviesa), `esperar(page, cond)`.
+- `harness.ts`: `abrir(ruta)` (lanza Edge con Playwright, sin LLM, espera `data-app-ready`, recoge errores de consola), `enSombra(page, [selectores…], 'text'|'existe'|'click')`
+  (atraviesa shadow roots), `esperar(page, cond)`.
 - Clic en un `iswc-button`: sobre su `<button>` interno (`[…, 'iswc-button', 'button']`).
 - `<iswc-preview-component>` pinta en light DOM (`#preview <tag>`), no en un shadow root.
-- `act()`/`extract()` (LLM) solo en pruebas exploratorias fuera del gate.
+- Nada de LLM de pago: ni `act()` ni `extract()`.
 
 ## Gate `deno task test:all` (`scripts/gate/run-test-all.mjs`)
 

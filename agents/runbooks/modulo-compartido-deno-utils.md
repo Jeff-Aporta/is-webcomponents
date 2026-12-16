@@ -27,7 +27,7 @@ En el kit, lo que ya se consume así:
 
 | Módulo compartido | Qué da | Quién lo consume en el kit |
 | --- | --- | --- |
-| `reintentos/reintentar.mjs` | la espera creciente con azar y `Retry-After` | `client/testing/stagehand.ts` (el generador de proveedores LLM) |
+| `reintentos/reintentar.mjs` | la espera creciente con azar y `Retry-After` | nadie hoy (el generador de Stagehand se eliminó: sin IA de pago en las pruebas) |
 | `ficheros/atomico.mjs` | la escritura atómica (temporal + renombrar) | `shared/testing/test-cooldown.ts` (el JSON del cooldown) |
 
 **Lo que NO se toca**: los helpers de UI del kit (`src/components/helpers/format-date.ts`, `relative-time.ts`,
@@ -79,8 +79,7 @@ git -C <repo-publico> log --oneline -n 5 -- <modulo>/
 ### Paso 3 - Subir el pin (el consumo es por CDN)
 
 1. `src/vendor-distributions/shared/deno-utils.ts`: `DENO_UTILS_SHA` pasa al SHA nuevo.
-2. Los **literales** de los `import` (no se pueden calcular) en `shared/testing/test-cooldown.ts` y
-   `client/testing/stagehand.ts`: la URL lleva el SHA nuevo.
+2. Los **literales** de los `import` (no se pueden calcular) en `shared/testing/test-cooldown.ts`: la URL lleva el SHA nuevo.
 3. `src/types/deno-utils.d.ts`: las declaraciones de tipos van con la URL nueva (el módulo es JS y `tsc` es
    estricto; sin ellas, `tsc` da `TS2307` y el typecheck sube de la línea base).
 

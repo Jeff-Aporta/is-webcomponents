@@ -64,7 +64,7 @@
  * (`dist/cdn/vendor-distributions/shared/tools/vendor.mjs`, scripts/build-online.mjs: schemas y pin-update inlineados,
  * `zod` como `npm:`) desde `@main` del kit con `--reload` del origen (Deno cachea los módulos remotos para siempre). Igual `pin-update.mjs`, `download-iconify.ts`
  * y `render-lote.ts`: CLI que corre Deno y cuyos tipos ningún código del consumidor importa. Lo que los tests o el
- * código importan con tipos (pruebas, cooldown, jueces, semantica, proveedores-llm, stagehand, schemas, sync, build/*)
+ * código importan con tipos (pruebas, cooldown, semantica, schemas, sync, build/*)
  * sí se vendoriza.
  *
  * PROTOCOLO DE PINES: la CLI corre PRIMERO `pin-update.mjs --nuevo=ultimo --local=<local>` (el que está junto a

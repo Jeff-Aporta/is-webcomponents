@@ -26,7 +26,7 @@ con el kit iswc-base (`iswc-*`) y componentes propios `__PREFIJO__-*`.
 
 ## 4. Contratos HOW STRONG
 
-- [HS-PLAT-01] Runtime Deno; dependencias de build en `deno.json` `imports`: `esbuild@0.28.1`, `sass@^1.105.0`, `zod@4.4.3`, `jsdom@29.1.1`, `@browserbasehq/stagehand@4.1.0`; schemas del kit (`@iswc/component-schemas`, `@iswc/loader-schemas`) por SHA de 40 hex.
+- [HS-PLAT-01] Runtime Deno; dependencias de build en `deno.json` `imports`: `esbuild@0.28.1`, `sass@^1.105.0`, `zod@4.4.3`, `jsdom@29.1.1`; schemas del kit (`@iswc/component-schemas`, `@iswc/loader-schemas`) por SHA de 40 hex.
 - [HS-PLAT-02] Tareas: `build:scss`, `build`, `dev`, `serve`, `check`, `pin`, `vendor:ISWC`, `test`, `test:health`, `test:e2e`, `test:all`, `test:all:halt`, `sync:entregable`.
 - [HS-PLAT-03] Build: `src/utils/build.ts` llama a `construirApp` del kit desde la URL del pin (`dist/cdn/build/construir-app.ts`). `src/js/<x>.ts` → `dist/cdn/js/<x>.min.mjs`, `view/<v>/<x>.ts` → `dist/cdn/view/<v>/<x>.min.mjs`; las raíces (tags, páginas) en un build con splitting y chunks en `dist/cdn/_chunks/`, el resto suelto y autónomo; `js/boot.ts` → `dist/cdn/boot.js` (IIFE). `import css from 'iswc:css'` incrusta el `.css` compilado del `.scss` hermano (`.tmp-scss/`); los imports del kit (`@jeff-aporta/iswc-base/…`) se reescriben a la URL del pin.
 - [HS-PLAT-04] Cache busting `?v=<6 caracteres del hash de contenido>` solo en origen mutable y nunca dentro de un `.mjs`; `dist/cdn/asset-hashes.json`, `dist/cdn/deps.json` (cierre por tag); `dist/cdn/__PREFIJO__Loader.min.mjs` llama `L.registerApp({tag: { href, type: 'module' }}, { installSheets: false })` y, con la primera interacción, `L.configure({ deps })` desde `__PREFIJO__Loader.deps.json`; `dist/cdn/build-stamp.json`.

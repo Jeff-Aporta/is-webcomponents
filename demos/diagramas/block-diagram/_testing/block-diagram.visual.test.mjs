@@ -2,7 +2,7 @@
 // block-diagram.visual.test.mjs — verificaciones de calidad visual
 // (Nivel 1) para el demo block-diagram.html. Replica el patrón de
 // er-visual.test.mjs: checks deterministas con Playwright que sustituyen
-// al rubric LLM de Stagehand (mismas 5 preguntas).
+// a un rubric con LLM (mismas 5 preguntas).
 import assert from 'node:assert/strict';
 import { BASE_URL, newPage, close, waitReady, screenshot, report } from '../../../_testing/lib/harness.mjs';
 

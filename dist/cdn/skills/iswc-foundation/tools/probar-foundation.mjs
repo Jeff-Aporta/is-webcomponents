@@ -5,7 +5,7 @@ import { join as join2 } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 // src/vendor-distributions/shared/testing/test-cooldown.ts
-import { existsSync as existsSync2, readFileSync as readFileSync2, writeFileSync } from "node:fs";
+import { existsSync as existsSync2, readFileSync as readFileSync2 } from "node:fs";
 import { basename, join } from "node:path";
 import process from "node:process";
 import { escribirAtomico } from "https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@6d23b28c6b0793446ad641e262a9498e27037fce/ficheros/atomico.mjs";
@@ -262,7 +262,6 @@ function testCooldownFromEnv(opts = {}) {
   }
   return cd;
 }
-var COOLDOWN_LLAVE_MS = 24 * 60 * 6e4;
 
 // agents/skills/iswc-foundation/tools/probar-foundation.ts
 var AQUI = fileURLToPath(new URL("./", import.meta.url));

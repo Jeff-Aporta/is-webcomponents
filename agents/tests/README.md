@@ -20,7 +20,7 @@ deno task test                         # con cooldown
 deno task test -- --sin-cooldown       # todo
 deno task test -- --categoria=what     # solo caja negra
 deno task test -- --solo=hash,vendor   # por id (subcadena)
-deno task test:e2e                     # navegador real (Stagehand), aparte
+deno task test:e2e                     # navegador real (Playwright), aparte
 ```
 
 El reporte completo de la última corrida queda en `.tmp/tests-reporte.json`.
@@ -30,9 +30,9 @@ El reporte completo de la última corrida queda en `.tmp/tests-reporte.json`.
 | `componentes/` | Contratos y comportamiento de los componentes (sin navegador o con jsdom). | what |
 | `diagramas/` | Motores de diagramas: layout, ruteo, specs, render a SVG/PNG. | what |
 | `exhaustivo/` | Barrido por componente, plano: `<categoria>-<tag>.test.ts` (archivos, JSON, atributos y estados). | what |
-| `navegador/` | Página real con servidor efímero (Playwright/Stagehand). | what |
+| `navegador/` | Página real con servidor efímero (Playwright). | what |
 | `gobernanza/` | Guardianes del repo: estructura, schemas, vendor, docs, build, motor de auditoría. | how |
-| `e2e/` | Recorridos E2E con Stagehand (`deno task test:e2e`). | what |
+| `e2e/` | Recorridos E2E con Playwright (`deno task test:e2e`). | what |
 | `fixtures/` | Datos de prueba, planos y con prefijo (`html-*`, `diagramas-*`); `iss-ayudas-ejemplo/` es un árbol de docs. | — |
 | `_shared/` | Ayudas de las pruebas (adaptador `Deno.test`, jsdom, alias, deps). | — |
 | `.audit/` | Runner (`run.ts`), motor de auditoría (`motor/`, `engine/`) y harness E2E (`e2e/`). | — |

@@ -54,12 +54,13 @@ const PASOS = {
   'e2e-ux': { id: 'e2e-ux', args: ['task', 'test:e2e', '--only=10-ux-proposals'] },
   e2e: { id: 'e2e', args: ['task', 'test:e2e'] },
   demos: { id: 'demos', args: ['task', 'test:demos'] },
+  'demos-visual': { id: 'demos-visual', args: ['task', 'test:demos:visual'] },
 };
 const VARIANTES = {
-  base: ['typecheck', 'test', 'audit'],
-  e2e: ['typecheck', 'test', 'audit', 'e2e'],
-  demos: ['typecheck', 'test', 'audit', 'demos'],
-  full: ['typecheck', 'test', 'audit', 'tour', 'e2e-ux', 'e2e', 'demos'],
+  base: ['typecheck', 'test', 'audit', 'demos-visual'],
+  e2e: ['typecheck', 'test', 'audit', 'demos-visual', 'e2e'],
+  demos: ['typecheck', 'test', 'audit', 'demos-visual', 'demos'],
+  full: ['typecheck', 'test', 'audit', 'demos-visual', 'tour', 'e2e-ux', 'e2e', 'demos'],
 };
 
 const nombres = VARIANTES[VARIANTE];

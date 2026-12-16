@@ -13,7 +13,7 @@
  *   --limite <n>          Limita el número de componentes auditados.
  *   --puerto <n>          Puerto del dev server (default 8391).
  *   --url-base <url>      URL del servidor de docs. Si no, intenta detectar.
- *   --sin-e2e             Salta la inspección con Stagehand.
+ *   --sin-e2e             Salta la inspección con Playwright.
  *   --solo-json           No requiere browser; solo valida JSON.
  *   --salida-json <ruta>  Guarda el reporte JSON en este archivo.
  *   --salida-md <ruta>    Guarda el reporte Markdown en este archivo.
@@ -24,7 +24,7 @@
  * Exit code:
  *   0 = sin hallazgos fatales ni errores
  *   1 = hay hallazgos con severidad fatal o error
- *   2 = error del motor (Stagehand no arranca, JSON no parsea, etc.)
+ *   2 = error del motor (Playwright no arranca, JSON no parsea, etc.)
  */
 
 import { type ArgSpec, type OpcionesRunner } from './schemas.ts';
@@ -48,7 +48,7 @@ const ESPECES: ArgSpec[] = [
   { nombre: 'limite', descripcion: 'Máximo de componentes a auditar', tipo: 'number' },
   { nombre: 'puerto', descripcion: 'Puerto del dev server (default 8391)', tipo: 'number', default: 8391 },
   { nombre: 'url-base', descripcion: 'URL del servidor de docs', tipo: 'string' },
-  { nombre: 'sin-e2e', descripcion: 'Salta la inspección con Stagehand', tipo: 'boolean' },
+  { nombre: 'sin-e2e', descripcion: 'Salta la inspección con Playwright', tipo: 'boolean' },
   { nombre: 'solo-json', descripcion: 'Solo validaciones JSON, sin browser', tipo: 'boolean' },
   { nombre: 'salida-json', descripcion: 'Archivo de salida del reporte JSON', tipo: 'string' },
   { nombre: 'salida-md', descripcion: 'Archivo de salida del reporte Markdown', tipo: 'string' },
@@ -158,21 +158,21 @@ async function main(): Promise<number> {
   if (opciones.solo?.length) console.log(`   solo: ${opciones.solo.join(', ')}`);
   if (opciones.categorias?.length) console.log(`   categorías: ${opciones.categorias.join(', ')}`);
   if (opciones.limite) console.log(`   límite: ${opciones.limite}`);
-  console.log(`   modo: ${opciones.soloJson ? 'solo-json (sin browser)' : opciones.saltarE2E ? 'sin-e2e (skip Stagehand)' : 'completo (con Stagehand)'}`);
+  console.log(`   modo: ${opciones.soloJson ? 'solo-json (sin browser)' : opciones.saltarE2E ? 'sin-e2e (skip Playwright)' : 'completo (con Playwright)'}`);
   console.log('');
 
-  // Preparar Stagehand si aplica.
+  // Preparar Playwright si aplica.
   if (!opciones.soloJson && !opciones.saltarE2E) {
     const prep = await prepararSesionBrowser(raiz, opciones.urlBase, opciones.puerto);
     estado.sesion = prep.sesion;
     if (!prep.sesion) {
-      console.warn('⚠️  No se pudo crear sesión de Stagehand. Continuando sin E2E.');
+      console.warn('⚠️  No se pudo crear sesión de Playwright. Continuando sin E2E.');
       opciones.saltarE2E = true;
     } else {
       console.log(`🌐 Inspeccionando contra ${prep.url}`);
     }
   } else {
-    console.log('📋 Modo JSON-only: sin browser, sin Stagehand.');
+    console.log('📋 Modo JSON-only: sin browser, sin Playwright.');
   }
 
   // Auditar.

@@ -102,8 +102,7 @@ export type TCodigoObj = "consulta" | "no-existe" | "varios" | "ninguno" | "ref"
 
 // ===== @seccion test-cooldown [requiere: salud-sqlite] =====
 /**
- * Contratos del cooldown de tests y de la cola estándar (`test-cooldown.ts`), y del cooldown de llaves
- * de los jueces (mismo sistema, misma convención `-1`).
+ * Contratos del cooldown de tests y de la cola estándar (`test-cooldown.ts`).
  * Doc: https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/07-pruebas-y-gate.md
  */
 
@@ -120,23 +119,6 @@ export type TestCooldown = { /** ¿Se salta `id`? Con `until` y lo que falta si 
 
 /** Opciones de `runQueue` (cola estándar de N trabajadores). */
 export type OpcionesCola = { /** Trabajadores a la vez; default `testConcurrency()` (env `TEST_CONCURRENCY` o 3). */ concurrency?: number; }
-
-// ── Cooldown de LLAVES de los jueces (LLM y JEV): mismo sistema, misma convención -1 ──
-
-/**
- * Cooldown de una llave: fecha ISO hasta la que no se usa (puesta sola al fallar por saldo, key o
- * cuota: +24 h), o `-1` (puesto A MANO cuando se resolvió: recarga de saldo o llave nueva) para que
- * el algoritmo la reintente ya. Ausente = disponible.
- */
-export const ZCooldownLlave = z.union([z.string().datetime({ offset: true }), z.literal(-1)]);
-export type TCooldownLlave = z.infer<typeof ZCooldownLlave>;
-
-/** Una entrada del archivo de llaves (proveedor LLM o JEV): solo lo que el cooldown necesita. */
-export const ZEntradaLlave = z.object({ nombre: z.string().min(1).optional(), model: z.string().optional(), cooldownHasta: ZCooldownLlave.optional() }).passthrough();
-export type TEntradaLlave = z.infer<typeof ZEntradaLlave>;
-
-/** Estado de una llave para el que la va a usar. */
-export type EstadoLlave = { disponible: boolean; /** Motivo legible cuando no está disponible (hasta cuándo y cómo reactivarla). */ motivo: string; }
 // ===== @fin test-cooldown =====
 
 // ===== @seccion salud-sqlite [requiere: nada] =====
@@ -223,96 +205,7 @@ export type OpcionesT = { timeout?: number; skip?: boolean | string };
 export type OpcionesHijo = Omit<OpcionesCorrida, 'archivos' | 'aislar' | 'importar' | 'log'> & { archivo: string };
 // ===== @fin pruebas =====
 
-// ===== @seccion proveedores-llm =====
-/**
- * Contratos de la pila de proveedores LLM OpenAI-compatible (`proveedores-llm.ts`): proveedor, archivo
- * de llaves, sonda, cache del barrido y elección. La usan los jueces (`jueces.ts`) y el controlador de
- * Stagehand (`client/testing/stagehand.ts`).
- * Doc: https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/11-stagehand.md
- */
 
-/** Proveedor LLM OpenAI-compatible: `POST {baseUrl}/chat/completions` con `Bearer apiKey`. */
-export const ZProveedorLlm = z.object({
-  /** Id del proveedor (`deepseek`, `minimax`, `openai`…); por defecto el `model`. */
-  nombre: z.string().trim().min(1).optional(),
-  apiKey: z.string().trim().min(1),
-  model: z.string().trim().min(1),
-  /** Base del API sin barra final. Default OpenAI. */
-  baseUrl: z.string().trim().min(1).default('https://api.openai.com/v1'),
-  /** Cuerpo extra que el proveedor exige o acepta (p. ej. MiniMax: `{ thinking: { type: 'disabled' } }`). */
-  extra: z.record(z.string(), z.unknown()).optional(),
-}).transform((p) => ({ ...p, nombre: p.nombre ?? p.model, baseUrl: p.baseUrl.replace(/\/+$/, '') }));
-export type ProveedorLlm = z.output<typeof ZProveedorLlm>;
-
-/** Archivo de keys fuera del repo: `{ "proveedores": [ { nombre, apiKey, model, baseUrl }, … ] }` en orden de prioridad. */
-export const ZArchivoProveedores = z.object({ proveedores: z.array(z.unknown()).default([]) });
-
-/** Resultado de sondear un proveedor (o de intentar generar con él). */
-export type SondaLlm = { nombre: string; ok: boolean; causa: string; ms: number; /** Falló por saldo, key o cuota: la llave entra en cooldown de 24 h (`test-cooldown.ts`). */ definitivo?: boolean; }
-
-/** Cache del proveedor elegido por el barrido. */
-export const ZCacheProveedor = z.object({ nombre: z.string().min(1), ts: z.number() });
-export type CacheProveedor = z.infer<typeof ZCacheProveedor>;
-
-export type OpcionesSonda = { /** Default 20 s. */ timeoutMs?: number; /** `fetch` inyectable (tests). */ fetchFn?: typeof fetch; }
-
-export type OpcionesElegirProveedor = { /** Proveedores en orden de prioridad (ya validados, p. ej. con `leerProveedoresDeArchivo`). */ proveedores: ProveedorLlm[]; /** JSON con el elegido del último barrido; sin ruta no se cachea. */ rutaCache?: string; /** Vigencia de la cache. Default 30 min. */ ttlMs?: number; /** Fuerza un proveedor por nombre (sin barrido). Default: env `E2E_LLM_PROVEEDOR`. */ forzado?: string; /** Ignora la cache y barre de nuevo. Default: env `E2E_LLM_BARRIDO=1`. */ barridoNuevo?: boolean; /** Entorno a leer. Default `process.env`. */ env?: Record<string, string | undefined>; /** Sonda inyectable (tests). Default: una completion mínima real. */ sondear?: (p: ProveedorLlm) => Promise<SondaLlm>; /** Reloj inyectable (tests). */ now?: () => number; log?: (linea: string) => void; /** Archivo de llaves: un fallo definitivo de la sonda pone esa llave en cooldown de 24 h. */ rutaLlaves?: string; }
-
-/** Cómo se decidió el proveedor de la corrida. */
-export type OrigenEleccion = 'forzado' | 'cache' | 'barrido';
-
-export type EleccionProveedor = { proveedor: ProveedorLlm; origen: OrigenEleccion; /** Sondas del barrido (vacío si vino de cache o forzado). */ sondas: SondaLlm[]; /** Pila para el generador: el elegido primero y después los demás no descartados, en su orden. */ orden: ProveedorLlm[]; }
-// ===== @fin proveedores-llm =====
-
-// ===== @seccion jueces [requiere: proveedores-llm, test-cooldown] =====
-/**
- * Contratos de los jueces opcionales de las pruebas: JEV (TypeSafe, preguntas sí/no, de opción y de
- * escala sobre un texto) y un juez LLM (chat OpenAI-compatible). `jueces.ts` usa además
- * `ZArchivoProveedores`/`ZProveedorLlm` (sección `proveedores-llm`) y el cooldown de llaves.
- * Doc: https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/12-jueces.md
- */
-
-/** Entrada `jev` del archivo de llaves. */
-export const ZLlaveJev = z.object({
-  nombre: z.string().min(1).default('jev'),
-  apiKey: z.string().trim().min(1),
-  model: z.string().trim().min(1).default('jev-latest'),
-  baseUrl: z.string().trim().min(1).default('https://api.typesafe.ai/v1'),
-}).passthrough().transform((j) => ({ ...j, baseUrl: j.baseUrl.replace(/\/+$/, '') }));
-export type LlaveJev = z.output<typeof ZLlaveJev>;
-
-/** Pregunta JEV: `noul` (sí/no, probabilidad 0..1), `choice` (una de varias), `score` (escala ordinal). */
-export const ZPreguntaJev = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('noul'), instructions: z.string().min(1) }),
-  z.object({ type: z.literal('choice'), instructions: z.string().min(1), criteria: z.record(z.string(), z.string()) }),
-  z.object({ type: z.literal('score'), instructions: z.string().min(1), criteria: z.array(z.string()).min(2) }),
-]);
-export type PreguntaJev = z.infer<typeof ZPreguntaJev>;
-
-/** Respuesta de una pregunta (campos según el tipo). */
-export const ZRespuestaJev = z.object({
-  type: z.enum(['noul', 'choice', 'score']),
-  noul: z.number().optional(),
-  choice: z.string().optional(),
-  score: z.number().optional(),
-  confidence: z.number().optional(),
-  probabilities: z.record(z.string(), z.number()).optional(),
-}).passthrough();
-export type RespuestaJev = z.infer<typeof ZRespuestaJev>;
-
-export const ZCuerpoJev = z.object({ model: z.string().optional(), answers: z.record(z.string(), ZRespuestaJev) }).passthrough();
-
-/**
- * Veredicto de un juez opcional: o evaluó (con sus respuestas) o NO evaluó y dice por qué (sin llave,
- * en cooldown, sin saldo, caído). Nunca lanza: quien lo usa decide si avisar o saltar.
- */
-export type VeredictoJuez<T> = { evaluado: true; respuestas: T; juez: string } | { evaluado: false; motivo: string };
-
-export type OpcionesJuez = { /** Archivo de llaves (fuera del repo). */ rutaLlaves: string; /** `fetch` inyectable (pruebas). */ fetchFn?: typeof fetch; /** Default 60 s. */ timeoutMs?: number; now?: () => number; }
-
-/** Lo mínimo del contexto de una prueba que la capa opcional necesita (`definirPruebas` o `node:test`). */
-export type ContextoCapa = { aviso?: (mensaje: string) => void; saltar?: (motivo: string) => never; skip?: (motivo?: string) => void; }
-// ===== @fin jueces =====
 
 // ===== @seccion semantica =====
 /**
@@ -380,7 +273,7 @@ export type ResumenSync = { modo: ModoSync; entradas: ResumenEntrada[]; /** Tota
 
 /**
  * Perfiles de `vendor-distributions/`: `shared` (sin navegador, sirve a todos), `server` (solo
- * proyectos server) y `client` (navegador, Playwright/Stagehand, render visual, íconos de UI).
+ * proyectos server) y `client` (navegador, Playwright, render visual, íconos de UI).
  */
 export const PERFILES = ["shared", "server", "client"] as const;
 export type TPerfil = (typeof PERFILES)[number];
@@ -464,53 +357,6 @@ export type TrabajoVendor = { desde: string; hacia: string; destino: string; doc
 export type TResultadoVendor = { desde: string; hacia: string; /** `actualizado` (se escribió), `al-dia` (la copia ya era la más reciente) o `error`. */ estado: "actualizado" | "al-dia" | "error"; /** Fuente ganadora y su fecha. */ fuente?: "local" | "remoto"; fecha?: string; sha?: string | null; /** Fecha de la copia que ya había. */ previa?: string | null; error?: string; /** Se actualizó, pero con algo que decir (p. ej. copiado de local porque aún no está publicado). */ aviso?: string; /** Imports relativos del archivo que no existen en el consumidor (no se vendorizaron). */ faltan?: string[]; /** El perfil del consumidor no admite el archivo (otro perfil, ruta sin perfil o dependencia de navegador en server): no se bajó. */ bloqueado?: string; /** Solo `schemas.ts`: secciones que quedaron tras podar (`comun` + módulos de la carpeta + `requiere`). */ secciones?: string[]; }
 // ===== @fin vendor =====
 
-// ===== @seccion stagehand [requiere: proveedores-llm] =====
-/**
- * Contratos del controlador de Stagehand (`client/testing/stagehand.ts`): generador para
- * `Stagehand.create({ model: { generate } })` y destino de pruebas por protocolo. Los de la pila de
- * proveedores LLM están en la sección `proveedores-llm` (el módulo los reexporta).
- * Doc: https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/11-stagehand.md
- */
-
-/** Bloque de contenido que Stagehand pasa en `messages[].content`. */
-export type BloqueStagehand = { type: string; text?: string; mimeType?: string; data?: string; content?: BloqueStagehand[]; input?: unknown; }
-
-export type MensajeStagehand = { role: string; content: string | BloqueStagehand | BloqueStagehand[]; }
-
-/** Parámetros con los que Stagehand llama a `model.generate`. */
-export type ParamsGenerate = { systemPrompt?: string; messages?: MensajeStagehand[]; responseFormat?: { schema?: unknown }; temperature?: number; }
-
-/** Respuesta que Stagehand espera de `model.generate` (salida estructurada). */
-export type RespuestaGenerate = { role: 'assistant'; content: { type: 'text'; text: string }; outputFormat: 'json_schema'; structuredContent: unknown; usage: { inputTokens: number; outputTokens: number; totalTokens: number }; }
-
-export type GeneradorStagehand = (params: ParamsGenerate) => Promise<RespuestaGenerate>;
-
-/** Mensaje de chat OpenAI-compatible que arma el generador. */
-export type MensajeOpenAi = { role: 'system' | 'user' | 'assistant'; content: string | ParteOpenAi[]; }
-
-export type ParteOpenAi = { type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } };
-
-export type OpcionesGenerador = { /** Timeout por petición. Default 120 s. */ timeoutMs?: number; /** Intentos por proveedor ante 429/5xx o JSON no parseable antes de pasar al siguiente. Default 3. */ reintentos?: number; /** Tokens de salida. Default 4096. */ maxTokens?: number; /** Tiempo que un proveedor caído queda fuera del round-robin. Default 5 min. */ reposoMs?: number; /** `fetch` inyectable (tests). */ fetchFn?: typeof fetch; /** Espera inyectable (tests): default `setTimeout`. */ esperar?: (ms: number) => Promise<void>; now?: () => number; log?: (linea: string) => void; /** Archivo de llaves: un fallo definitivo durante la corrida pone esa llave en cooldown de 24 h. */ rutaLlaves?: string; }
-
-/** Estado observable del generador (round-robin con fallback). */
-export type EstadoGenerador = { /** Proveedor con el que se intenta la próxima petición. */ actual: ProveedorLlm | null; /** Proveedores caídos durante la corrida, con su causa y cuándo. */ caidos: { nombre: string; causa: string; ts: number }[]; }
-
-export type ControlGenerador = { /** Lo que se pasa a `Stagehand.create({ model: { generate } })`. */ generate: GeneradorStagehand; estado(): EstadoGenerador; }
-
-/** Un destino de pruebas (`local`, `staging`, `production`…) con su sonda. */
-export type DestinoPruebas<Id extends string = string> = { id: Id; /** Sonda del contrato del destino: `ok` si se puede probar contra él; `causa` explica el no. */ sondear: () => Promise<{ ok: boolean; causa: string }>; }
-
-export type SondaDestino<Id extends string = string> = { destino: Id; ok: boolean; causa: string; ms: number; }
-
-export type OpcionesResolverDestino<Id extends string = string> = { /** Destinos en orden de preferencia. */ destinos: DestinoPruebas<Id>[]; /** Id preferido (p. ej. de `E2E_DESTINO`); va primero y el resto conserva su orden. */ preferido?: Id; log?: (linea: string) => void; }
-
-export type ContextoDestino<Id extends string = string> = { destino: Id; motivo: string; sondas: SondaDestino<Id>[]; }
-
-export type OpcionesPrepararStagehand<Id extends string = string> = { proveedores: ProveedorLlm[]; destinos: DestinoPruebas<Id>[]; preferido?: Id; rutaCache?: string; eleccion?: Omit<OpcionesElegirProveedor, 'proveedores' | 'rutaCache'>; generador?: OpcionesGenerador; log?: (linea: string) => void; }
-
-/** Lo que un `antes` de `definirPruebas` necesita para abrir Stagehand contra el destino correcto. */
-export type ContextoStagehand<Id extends string = string> = { eleccion: EleccionProveedor; control: ControlGenerador; /** Atajo: `control.generate`. */ generate: GeneradorStagehand; contexto: ContextoDestino<Id>; }
-// ===== @fin stagehand =====
 
 // ===== @seccion download-iconify =====
 /**

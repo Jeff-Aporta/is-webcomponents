@@ -29,7 +29,7 @@ cd mi-app && deno install && deno task build && deno task serve
 Crea el esqueleto COMPLETO con un hola mundo vivo y el pin fijo: shell `<mia-app>`, vista `hola`
 con `<mia-hola>`, registro de tags, base de componentes, Zod, SCSS, build con `?v=<hash>`, galería
 de demos (la **compartida**: `<iswc-doc-demo>` + el catálogo de la app, ver [[17-demo-compartida|17]]),
-gate de pruebas con Stagehand, sync a entregable, specs WHAT sembradas (`specs/` y
+gate de pruebas con Playwright determinista, sync a entregable, specs WHAT sembradas (`specs/` y
 `specs/iswc/`), los casos base de prueba (e2e determinista del modal, e2e con `act()` de MiniMax
 si hay `dev-token.json`, dominio) y `.gitignore` con `node_modules/` y `dev-token.json`. Las herramientas del kit quedan vendorizadas al **mismo SHA** del
 pin. Opciones: `--prefijo`, `--titulo`, `--puerto`, `--sha`, `--repo`. Detalle: [[13-crear-app|references/13-crear-app.md]].
@@ -73,9 +73,8 @@ pin. Opciones: `--prefijo`, `--titulo`, `--puerto`, `--sha`, `--repo`. Detalle: 
 | Íconos: `assets/dl.js`, `data-icons` (web publicada), localStorage `iswc:`, aviso «falta en local», API | [[10-iconos|10-iconos.md]] |
 | Zod y tipos | [[05-zod-y-tipos|05-zod-y-tipos.md]] |
 | Pines y vendor del kit | [[06-pines-y-vendor|06-pines-y-vendor.md]] · [[transversales/iswc-full/base/is-webcomponents/agents/skills/iswc-foundation/templates/specs/iswc/actualizar-pin|actualizar-pin.md]] |
-| Pruebas, Stagehand y gate | [[07-pruebas-y-gate|07-pruebas-y-gate.md]] |
-| Stagehand compartido: proveedores LLM, generador con fallback, destino por protocolo | [[11-stagehand|11-stagehand.md]] |
-| Jueces de calidad JEV y LLM (capa extra de pruebas, aviso nunca error, cooldown 24 h por llave, nunca en el entregable) | [[12-jueces|12-jueces.md]] |
+| Pruebas y gate | [[07-pruebas-y-gate|07-pruebas-y-gate.md]] |
+| Juez semántico local (capa extra de pruebas, sin IA de pago, nunca en el entregable) | [[12-jueces|12-jueces.md]] |
 | Specs y pruebas WHAT | [[transversales/iswc-full/base/is-webcomponents/agents/skills/iswc-foundation/templates/specs/especificar-what|templates/specs/especificar-what.md]] |
 | Sync a entregable (mirror) | [[08-sync-entregable|08-sync-entregable.md]] |
 | Alinear una app existente al estándar | [[09-alinear-app|09-alinear-app.md]] |

@@ -1,10 +1,10 @@
 ---
-title: E2E de la galería (Stagehand + MiniMax) — spec consolidada
+title: E2E de la galería (Playwright determinista) — spec consolidada
 tags: [iswc-base, specs]
 aliases: [e2e]
 ---
 
-# E2E de la galería (Stagehand + MiniMax) — spec consolidada
+# E2E de la galería (Playwright determinista) — spec consolidada
 
 La información operativa del e2e vive AQUÍ (no hay `README.md` en
 `src/utils/health/e2e`). Todo lo demás está en `src/utils/system` (toons,
@@ -16,10 +16,8 @@ Los e2e NO usan `.env` ni `.env.example`. Los secretos se leen de archivos fijos
 
 | Secreto | Ruta fija | Clave |
 | --- | --- | --- |
-| MiniMax (Stagehand act/extract/observe) | `$ISWC_SECRETS` (o `.secrets.json` en la raíz del repo, ignorado) | `Values.MINIMAX_API_KEY_50USD` |
+| (ninguno) | los e2e no usan IA de pago ni llaves | — |
 
-Base URL / modelo / URL de MiniMax no son secretos: quedan como constantes en
-`lib/env.ts` (modelo `MiniMax-M3`, endpoint `https://api.minimax.io/v1`).
 Solo infraestructura usa entorno: `E2E_PORT`/`E2E_HOST` (servidor controlado con
 apagado garantizado), `E2E_HEADLESS` (visible por defecto en terminal),
 `E2E_BASE_URL`/`E2E_AUTOSERVE=0` para host externo, `E2E_TAGS`/`E2E_SWEEP`.
@@ -43,8 +41,7 @@ E2E_HEADLESS=false deno task test:e2e   # Chrome visible (default en terminal)
 E2E_TAGS=iswc-button,iswc-code deno test -A --no-check src/utils/testing/e2e/04-controles.test.ts
 ```
 
-Requisitos: Deno, `@browserbasehq/stagehand` (import npm en `deno.json`), Chromium de Playwright,
-y el archivo de secretos (`$ISWC_SECRETS` o `.secrets.json`) con `MINIMAX_API_KEY_50USD`.
+Requisitos: Deno y Playwright (Edge).
 
 ## Reglas al editar la suite
 

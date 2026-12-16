@@ -22,11 +22,11 @@ vive en exactamente una:
 | --- | --- | --- | --- |
 | `shared/` | Neutro: sin navegador ni dependencias de UI (`node:*`, `fetch`, `zod`) | solo `shared/` | todos |
 | `server/` | Exclusivo de proyectos server (hoy: `render-shell.ts`) | `shared/`, `server/` | perfil `server` |
-| `client/` | Navegador: Playwright/Stagehand, DOM, render visual, íconos de UI | `shared/`, `client/` | perfil `client` |
+| `client/` | Navegador: Playwright, DOM, render visual, íconos de UI | `shared/`, `client/` | perfil `client` |
 
 El consumidor declara `"perfil": "server"` o `"perfil": "client"` en su `vendor.json`; `vendor.ts` BLOQUEA lo
 que no corresponde (otro perfil, ruta plana anterior a los perfiles y, en `server`, cualquier archivo que importe
-`playwright`, `@browserbasehq/stagehand`, `puppeteer`…). Al aplanar en una carpeta `ISU/`, los relativos entre
+`playwright`, `puppeteer`…). Al aplanar en una carpeta `ISU/`, los relativos entre
 perfiles (`../../shared/testing/x.ts`) se reescriben a la ruta entre destinos. Guardián:
 `agents/tests/gobernanza/vendor-perfiles.test.ts` (P1-P6).
 
@@ -48,7 +48,7 @@ que `vendor.ts` entiende:
 // ===== @fin <modulo> =====
 ```
 
-`<modulo>` es el basename del archivo dueño (`obj`, `test-cooldown`, `pruebas`, `jueces`, `render-lote`…); `comun`
+`<modulo>` es el basename del archivo dueño (`obj`, `test-cooldown`, `pruebas`, `render-lote`…); `comun`
 siempre se conserva (el `z` de Zod). Una sección solo usa símbolos de `comun` o de las que declara en `requiere`.
 Al vendorizar `schemas.ts`, `vendor.ts` lo **poda**: cabecera + `comun` + las secciones de los módulos que la misma
 config deposita en la misma carpeta + sus `requiere` transitivos; el resultado y la CLI dicen qué secciones quedaron.
@@ -72,7 +72,7 @@ Sin barriles ni re-exports (regla ISWC): cada consumidor importa del archivo de 
 | Archivo | Propósito | Doc |
 | --- | --- | --- |
 | `deno-utils.ts` | El PIN del MÓDULO COMPARTIDO `deno-utils` (repo público `Jeff-Aporta/deno-utils`): repo, SHA de 40 hex, módulos y ficheros que se consumen POR CDN (sin copias en ningún repo) | este README |
-| `schemas.ts` | TODOS los contratos de `vendor-distributions/`, por secciones (`comun`, `obj`, `test-cooldown`, `deno-test`, `pruebas`, `proveedores-llm`, `jueces`, `semantica`, `sync-entregable`, `vendor`, `stagehand`, `download-iconify`, `static-server`, `render-diagram`, `render-lab`, `render-lote`); `vendor.ts` lo poda al vendorizar | este README |
+| `schemas.ts` | TODOS los contratos de `vendor-distributions/`, por secciones (`comun`, `obj`, `test-cooldown`, `deno-test`, `pruebas`, `semantica`, `sync-entregable`, `vendor`, `download-iconify`, `static-server`, `render-diagram`, `render-lab`, `render-lote`); `vendor.ts` lo poda al vendorizar | este README |
 
 ### `shared/lib/` — utilidades comunes
 
@@ -85,16 +85,14 @@ Sin barriles ni re-exports (regla ISWC): cada consumidor importa del archivo de 
 
 Bundles para el navegador (no vendor): `dist/cdn/lib/obj.min.mjs` y `dist/cdn/lib/ref-obj.min.mjs` (Zod incluido) y `dist/cdn/lib/zod.min.mjs`.
 
-### `shared/testing/` — sistema común de pruebas, proveedores LLM y jueces
+### `shared/testing/` — sistema común de pruebas
 
 | Archivo | Propósito | Doc |
 | --- | --- | --- |
 | `pruebas.ts` | `definirPruebas`, `correrCarpeta`, `correrPruebas`: pruebas una por una con cooldown, timeout, nivel y reporte JSON. Incluye el modo hijo de `correrPruebas({ aislar })`: el mismo archivo con `--hijo <json>` (antes `pruebas-hijo.ts`) | [07-pruebas-y-gate.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/07-pruebas-y-gate.md) |
-| `test-cooldown.ts` | Cooldown proporcional (x1440: 1 min → 24 h) con memoria en el SQLite de logs (tabla `salud_cooldowns`, contexto `e2e`; el JSON legacy se migra solo); `record()` fusiona sobre la fila fresca (varias instancias no se pisan). Incluye la cola estándar de N trabajadores (`runQueue`, `testConcurrency`, `TEST_CONCURRENCY`; antes `test-queue.ts`) y el cooldown de 24 h de las llaves de los jueces (LLM y JEV), con el mismo `-1` manual | [07-pruebas-y-gate.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/07-pruebas-y-gate.md) |
+| `test-cooldown.ts` | Cooldown proporcional (x1440: 1 min → 24 h) con memoria en el SQLite de logs (tabla `salud_cooldowns`, contexto `e2e`; el JSON legacy se migra solo); `record()` fusiona sobre la fila fresca (varias instancias no se pisan). Incluye la cola estándar de N trabajadores (`runQueue`, `testConcurrency`, `TEST_CONCURRENCY`; antes `test-queue.ts`) | [07-pruebas-y-gate.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/07-pruebas-y-gate.md) |
 | `deno-test.ts` | `deno test` por archivo con cola + cooldown (lee JUnit) | [07-pruebas-y-gate.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/07-pruebas-y-gate.md) |
 | `salud-sqlite.ts` | El SQLite de LOGS de tests (contextos `e2e` y `consistencia`): el DDL de las tablas `salud_corridas`, `salud_chequeos`, `salud_cooldowns` y `salud_reconfirmaciones`, la purga de 30 días y la migración del cooldown legacy en JSON. El motor SQLite lo registra el CONSUMIDOR (`globalThis.__iswcAbrirSqlite`): este archivo no importa `node:sqlite` | [sembrar-salud-api.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/runbooks/sembrar-salud-api.md) |
-| `proveedores-llm.ts` | Pila de proveedores LLM OpenAI-compatible en orden: lectura de llaves (con cooldown), sonda, barrido + cache, `elegirProveedorOpcional`, `normalizarJson` | [11-stagehand.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/11-stagehand.md) |
-| `jueces.ts` | Jueces OPCIONALES de las pruebas: JEV (TypeSafe, preguntas noul/choice/score) y juez LLM sobre la pila de proveedores; nunca lanzan (`{ evaluado:false, motivo }`), `capaOpcional` avisa y sigue, `exigirJuez` salta | [12-jueces.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/12-jueces.md) |
 | `semantica.ts` | Juez semántico DETERMINISTA: embeddings locales `multilingual-e5-base` (`@huggingface/transformers`, devDependency del consumidor; modelo solo del cache local, nunca descarga): `semanticaDisponible`, `similitud`, `coincide`, `prefiere`, `masCercana`. Sin modelo lanza con motivo claro (la prueba se salta, nunca verde por omisión) | [12-jueces.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/12-jueces.md) |
 
 ### `shared/tools/` — vendor, pines y sync
@@ -110,7 +108,7 @@ Bundles para el navegador (no vendor): `dist/cdn/lib/obj.min.mjs` y `dist/cdn/li
 
 ## `server/` — exclusivo de proyectos server
 
-Lo que usa ISS (pruebas, jueces, sync, vendor, obj) también lo usa ISW, así que es `shared/`. Aquí va lo que solo un server
+Lo que usa ISS (pruebas, sync, vendor, obj) también lo usa ISW, así que es `shared/`. Aquí va lo que solo un server
 necesite (BD, colas, Azure Functions…), sin navegador.
 
 | Archivo | Qué hace | Skill |
@@ -123,7 +121,6 @@ Sus contratos son secciones de `shared/schemas.ts` (se importan de ahí, no de l
 
 | Archivo | Propósito | Doc |
 | --- | --- | --- |
-| `testing/stagehand.ts` | Controlador de Stagehand: generador con fallback/round-robin para `Stagehand.create`, destino por protocolo, `prepararStagehand`, `unaVezPorProceso` (usa `shared/testing/proveedores-llm.ts`) | [11-stagehand.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/11-stagehand.md) |
 | `tools/render-diagram.ts` | Render headless de diagramas iswc-* → SVG/PNG (Playwright lo inyecta el consumidor) | [loader.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/src/cdn/loader.md) |
 | `tools/render-lab.ts` | Lo común de los lotes `*/render.mjs`: jobs desde editables + lote | [loader.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/src/cdn/loader.md) |
 | `tools/render-lote.ts` | Lote de editables `<slug>.json` con caché por hash (`diagramas-iswc.cache.json`): `planificarLote` (puro: huella sha256 del spec resuelto + pin del kit) y `renderizarLote` (un proceso hijo por diagrama con reintentos, caché atómico por diagrama OK). CLI para el `docs:diagramas` de ISS/ISW | [loader.md](https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/src/cdn/loader.md) |
@@ -136,7 +133,7 @@ Sus contratos son secciones de `shared/schemas.ts` (se importan de ahí, no de l
 | --- | --- |
 | `vendor-distributions/lib/{obj,obj.schemas,zod}.ts`, `obj.md` (hasta 2026-10-12) | `vendor-distributions/shared/lib/…` |
 | `vendor-distributions/testing/{pruebas,pruebas-hijo,test-cooldown,test-queue,deno-test,jueces}*.ts` (hasta 2026-10-12) | `vendor-distributions/shared/testing/…` |
-| `vendor-distributions/testing/stagehand*.ts` (hasta 2026-10-12) | `vendor-distributions/client/testing/…` (la pila de proveedores LLM pasó a `shared/testing/proveedores-llm.ts`) |
+| `vendor-distributions/testing/stagehand*.ts` (hasta 2026-10-12) | `vendor-distributions/client/testing/…` (la pila de proveedores LLM pasó a `shared/testing/proveedores-llm.ts`; todo el bloque se eliminó el 2026-12-16: las pruebas no usan IA de pago) |
 | `vendor-distributions/tools/{vendor,sync-entregable}*.ts`, `pin-update.mjs` (hasta 2026-10-12) | `vendor-distributions/shared/tools/…` |
 | `vendor-distributions/tools/{render-diagram,render-lab,download-iconify,static-server,hosts,sanitize-svg}*.ts` (hasta 2026-10-12) | `vendor-distributions/client/tools/…` |
 | `vendor-distributions/index.ts`, `shared/index.ts`, `client/index.ts` (barriles, hasta 2026-10-13) | sin barril: el archivo de origen (tipos de `shared/schemas.ts`) |

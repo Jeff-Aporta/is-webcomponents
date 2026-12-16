@@ -26,7 +26,6 @@ const TIPOS = join(RAIZ, 'src', 'types', 'deno-utils.d.ts');
 /** Los ficheros del kit que consumen el módulo compartido. */
 const USOS = [
   { archivo: join(RAIZ, 'src/vendor-distributions/shared/testing/test-cooldown.ts'), modulo: 'ficheros' },
-  { archivo: join(RAIZ, 'src/vendor-distributions/client/testing/stagehand.ts'), modulo: 'reintentos' },
 ];
 
 /** Todos los `.ts`/`.mjs` de una carpeta (recursivo). */
@@ -44,7 +43,7 @@ test('gobernanza/deno-utils-pin: P1 el pin del módulo compartido queda declarad
   assert.equal(DENO_UTILS_REPO, 'Jeff-Aporta/deno-utils', 'el repo del módulo compartido');
   assert.match(DENO_UTILS_SHA, /^[0-9a-f]{40}$/, 'el pin es un SHA de 40 caracteres');
   assert.equal(DENO_UTILS_BASE, `https://cdn.jsdelivr.net/gh/${DENO_UTILS_REPO}@${DENO_UTILS_SHA}/`, 'la base del consumo por CDN');
-  // Los dos módulos que usa el kit: el reintento (`reintentos`) y la escritura atómica (`ficheros`).
+  // Los módulos que declara el pin: el reintento (`reintentos`, para los consumidores del kit) y la escritura atómica (`ficheros`).
   for (const modulo of ['reintentos', 'ficheros']) {
     assert(DENO_UTILS_MODULOS.includes(modulo as never), `el módulo \`${modulo}\` se consume con su pin`);
   }
@@ -62,12 +61,7 @@ test('gobernanza/deno-utils-pin: P2 no hay copia del módulo en este repo (se co
 });
 
 test('gobernanza/deno-utils-pin: P3 el reintento y la escritura atómica NO se duplican (viven en el módulo)', () => {
-  const stagehand = readFileSync(USOS[1]!.archivo, 'utf8');
   const cooldown = readFileSync(USOS[0]!.archivo, 'utf8');
-  // El generador de Stagehand usa el reintento del módulo compartido, por CDN con su pin.
-  assert(stagehand.includes(`${DENO_UTILS_BASE}reintentos/reintentar.mjs`), 'el generador importa el módulo compartido por CDN');
-  assert(stagehand.includes('reintentar('), 'el generador llama a `reintentar`');
-  assert(!/\*\s*intento/.test(stagehand), 'no queda la espera a mano en el generador');
   // El cooldown usa la escritura atómica del módulo compartido, por CDN con su pin.
   assert(cooldown.includes(`${DENO_UTILS_BASE}ficheros/atomico.mjs`), 'el cooldown importa el módulo compartido por CDN');
   assert(cooldown.includes('escribirAtomico('), 'el cooldown llama a `escribirAtomico`');

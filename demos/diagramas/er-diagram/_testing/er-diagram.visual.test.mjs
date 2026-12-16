@@ -30,7 +30,8 @@ async function checkDeterministic(page) {
       text: (t.textContent ?? '').trim(),
       fontSize: t.getAttribute('font-size'),
     }));
-    const animated = shadow.querySelectorAll('.er-rel path.iswc-anim-edge-dashed').length;
+    // Animada = clase CSS de trazo (animation=trace) o riel de flujo estándar (<animate> SMIL en el punteado).
+    const animated = shadow.querySelectorAll('.er-rel path.iswc-anim-edge-dashed, .er-rel path > animate').length;
     const dashed = shadow.querySelectorAll('.er-rel path[stroke-dasharray]').length;
     return { svgRect, entities, rels, texts, animated, dashed };
   });
