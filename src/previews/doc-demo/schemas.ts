@@ -12,7 +12,7 @@ import type { Anatomia } from '@jeff-aporta/iswc-base/previews/_kit/schemas.ts';
 
 type Bloque = { kind?: string; target?: string; props?: Record<string, unknown>; controls?: unknown[] };
 
-export type Definicion = { tag: string; navTitle?: string; title?: string; category?: string; anatomy?: Anatomia | undefined; sections: Array<{ id?: string; blocks?: Bloque[] }> };
+export type Definicion = { tag: string; navTitle?: string; title?: string; category?: string; anatomy?: Anatomia | undefined; /** URL de la ficha .json de donde se leyó (el md real del componente vive a su lado). */ fuente?: string; sections: Array<{ id?: string; blocks?: Bloque[] }> };
 
 type Montaje = { main?: ParentNode };
 

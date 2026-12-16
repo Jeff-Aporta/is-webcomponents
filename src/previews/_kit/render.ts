@@ -2,7 +2,7 @@
 /**
  * Render de la definición tipada → DOM (sin ejecutar lógica de preview).
  */
-import type { PreviewDefinition, PreviewSection, PreviewBlock, StandardTocEntry } from './schemas.ts';
+import type { PreviewDefinition, PreviewSection, PreviewBlock, StandardTocEntry, ControlAuto } from './schemas.ts';
 import { asText } from './text-like.ts';
 import '@jeff-aporta/iswc-base/components/preview/demo-section.js';
 
@@ -87,6 +87,63 @@ export function renderCodeEjemploCell(cell: {
   return details;
 }
 
+/** Atributos globales que no forman parte de la API del componente. */
+const ATTRS_GLOBALES = new Set(['class', 'style', 'id', 'slot', 'part', 'lang', 'dir', 'tabindex', 'role', 'is', 'hidden', 'title']);
+
+/** Espera máxima a que el componente del demo se defina para leer sus atributos. */
+const MS_DEFINIR = 4000;
+
+/** Tipo de control que sugiere el valor que el demo ya declara en el markup. */
+function controlDeAtributo(nombre: string, valor: string | null): ControlAuto {
+  if (valor === '') return { control: 'boolean', prop: `attr:${nombre}`, label: nombre, default: true };
+  if (valor !== null && /^-?\d+(?:\.\d+)?$/.test(valor)) return { control: 'number', prop: `attr:${nombre}`, label: nombre, default: Number(valor) };
+  return { control: 'text', prop: `attr:${nombre}`, label: nombre, default: valor ?? '', placeholder: valor === null ? '(sin definir)' : undefined };
+}
+
+/**
+ * Formulario de props de un demo sin `controls[]`: los atributos observados del componente (lo que soporta) más las
+ * props JS que declara el demo. `null` si el demo no es un custom element.
+ */
+function controlesAutomaticos(demo: HTMLElement, block: { props?: Record<string, unknown> }): { target: string; controles: Promise<ControlAuto[]> } | null {
+  const raiz = demo.firstElementChild as HTMLElement | null;
+  const tag = raiz?.localName ?? '';
+  if (!raiz || !tag.includes('-')) return null;
+  const controles = (async (): Promise<ControlAuto[]> => {
+    await Promise.race([customElements.whenDefined(tag), new Promise<void>((r) => setTimeout(r, MS_DEFINIR))]);
+    const ctor = customElements.get(tag) as { observedAttributes?: string[] } | undefined;
+    const nombres = new Set<string>(ctor?.observedAttributes ?? []);
+    for (const a of Array.from(raiz.attributes)) nombres.add(a.name);
+    const lista: ControlAuto[] = [];
+    for (const n of nombres) {
+      if (ATTRS_GLOBALES.has(n) || n.startsWith('data-') || n.startsWith('aria-') || n.startsWith('on')) continue;
+      lista.push({ ...controlDeAtributo(n, raiz.getAttribute(n)), group: 'Atributos' });
+    }
+    for (const [clave, valor] of Object.entries(block.props ?? {})) {
+      lista.push({ control: 'json', prop: `prop:${clave}`, label: clave, default: JSON.stringify(valor, null, 2), group: 'Propiedades' });
+    }
+    return lista;
+  })();
+  return { target: tag, controles };
+}
+
+/** Asigna las props JS del bloque al elemento raíz del demo, cuando ya está en el documento y definido. */
+function aplicarProps(demo: HTMLElement, props?: Record<string, unknown>): void {
+  if (!props || !Object.keys(props).length) return;
+  const raiz = demo.firstElementChild as HTMLElement | null;
+  if (!raiz) return;
+  const tag = raiz.localName;
+  void (async () => {
+    // Hasta que el demo entra al documento el elemento no se actualiza: se espera sin bloquear el pintado.
+    for (let i = 0; i < 120 && !raiz.isConnected; i++) await new Promise<void>((r) => requestAnimationFrame(() => r()));
+    if (tag.includes('-')) await Promise.race([customElements.whenDefined(tag), new Promise<void>((r) => setTimeout(r, MS_DEFINIR))]);
+    // Si algo asignó antes del upgrade, su propiedad propia tapa el setter: se retira y se reasigna.
+    for (const [clave, valor] of Object.entries(props)) {
+      Reflect.deleteProperty(raiz, clave);
+      (raiz as unknown as Record<string, unknown>)[clave] = structuredClone(valor);
+    }
+  })();
+}
+
 /**
  * @param block
  * @returns
@@ -108,6 +165,7 @@ export function renderBlock(block: PreviewBlock): HTMLElement {
       if (block.contain) demo.setAttribute('contain', '');
       if (block.noCode) demo.dataset.noCode = '';
       demo.append(fragmentFromHtml(asText(block.html)));
+      aplicarProps(demo, block.props);
       wrap.append(demo);
 
       // Si el JSON declara `target` + `controls[]`, montar un <iswc-playground>
@@ -115,11 +173,14 @@ export function renderBlock(block: PreviewBlock): HTMLElement {
       // instancia viva. Esto restaura el contrato del PG que el usuario
       // esperaba ver (boton a la izquierda + panel de CONFIGURACION a la
       // derecha, orden text -> number -> select -> switch por W39).
-      if (block.target && Array.isArray(block.controls) && block.controls.length) {
+      // Sin controles declarados, el formulario se arma solo con lo que el componente soporta (sus atributos
+      // observados y las props del demo): cada demo trae su formulario de props editable.
+      const auto = block.target && block.controls?.length ? null : controlesAutomaticos(demo, block);
+      if ((block.target && Array.isArray(block.controls) && block.controls.length) || auto) {
         // Los controles ya acotados a array: el closure los usa mas tarde.
-        const controls = block.controls;
+        const controls = block.controls ?? [];
         const pg = document.createElement('iswc-playground');
-        pg.setAttribute('target', block.target);
+        pg.setAttribute('target', block.target ?? auto?.target ?? '');
         pg.setAttribute('heading', 'Atributos');
         pg.setAttribute('layout', 'split');
         pg.setAttribute('lede', '');
@@ -135,10 +196,25 @@ export function renderBlock(block: PreviewBlock): HTMLElement {
             (pg as unknown as { spec: unknown[] }).spec = controls;
           } catch { /* CE aún no listo */ }
         };
+        if (auto) {
+          void auto.controles.then((lista) => {
+            if (!lista.length) {
+              // El componente no declara nada que editar: el demo vuelve a su sitio, sin panel vacío.
+              wrap.append(demo);
+              pg.remove();
+              return;
+            }
+            controls.push(...lista);
+            if (customElements.get('iswc-playground')) applySpec();
+            else customElements.whenDefined('iswc-playground').then(applySpec);
+          });
+        }
         // Solo asignar `spec` con el CE ya definido; si no, la data-prop propia
         // tapa el setter tras el upgrade y el panel queda sin knobs.
-        if (customElements.get('iswc-playground')) applySpec();
-        else customElements.whenDefined('iswc-playground').then(applySpec);
+        if (!auto) {
+          if (customElements.get('iswc-playground')) applySpec();
+          else customElements.whenDefined('iswc-playground').then(applySpec);
+        }
       }
 
       return wrap;
@@ -490,19 +566,13 @@ export function renderDefinition(def: PreviewDefinition, targets: { main: HTMLEl
   // properties de la página, y fuera de ahí un `var(--propia)` queda vacío.
   if (def.prelude) destino.append(fragmentFromHtml(String(def.prelude)));
 
-  for (const section of def.sections) {
-    // def.title es el H2 visible del intro (tag del componente). El JSON
-    // suele dejar section.title="Uso" solo para el TOC.
+  for (const [i, section] of def.sections.entries()) {
+    // El título de la sección de entrada (la primera: «Uso», «Demostración», el intro…) es SIEMPRE el tag del
+    // componente, `<iswc-cart>`: es lo que el lector busca y lo que ve en el índice.
     // Nunca inferir titleHtml por `/<…>/`: eso montaba el CE en el H2.
-    const sec =
-      section.id === 'intro' && def.title
-        ? {
-            ...section,
-            title: def.title,
-            // Solo HTML si el def lo pide Y trae markup seguro (span/code…).
-            titleHtml: def.titleHtml === true && tituloConMarkupSeguro(def.title),
-          }
-        : section;
+    const sec = i === 0 && def.tag
+      ? { ...section, title: `<${def.tag}>`, titleHtml: false }
+      : section;
     destino.append(renderSection(sec));
   }
   if (destino !== main) main.append(destino);
