@@ -42,6 +42,21 @@ function asRecord(v: unknown): Record<string, unknown> {
   return (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
 }
 
+/* ───────────── Demo de un componente de plugin (su galería) ───────────── */
+
+/**
+ * URL del playground de un componente de plugin: la galería publicada del repo (`<owner>.github.io/<repo>/view/demo/`)
+ * con la selección en `?s=`. Si el plugin se sirve en local (`?plugins=<base>` o el mismo host), se usa esa base.
+ * Sin repo, cae a su ficha en GitHub.
+ */
+function urlDemoPlugin(plugin: { repo: string; url?: string }, tag: string): string {
+  const [dueno, repo] = plugin.repo.split('/');
+  if (!dueno || !repo) return plugin.url ?? `https://github.com/${plugin.repo}`;
+  const aparte = new URLSearchParams(location.search).get('plugins');
+  const raiz = aparte ? new URL(`${repo}/`, aparte.endsWith('/') ? aparte : `${aparte}/`).href : `https://${dueno.toLowerCase()}.github.io/${repo}/`;
+  return `${raiz}view/demo/?s=${codificarEstado({ component: tag })}`;
+}
+
 /* ─────────────────────────── Lookup del DOM ───────────────────────────── */
 
 /**
@@ -233,7 +248,7 @@ for (const key of categoryOrder) {
     item.append(title, tag);
     if (component.plugin) {
       const enlace = item as HTMLAnchorElement;
-      enlace.href = component.plugin.url ?? `https://github.com/${component.plugin.repo}`;
+      enlace.href = urlDemoPlugin(component.plugin, component.tag);
       enlace.target = '_blank';
       enlace.rel = 'noopener noreferrer';
     } else {

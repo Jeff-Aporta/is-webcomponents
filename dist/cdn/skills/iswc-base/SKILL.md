@@ -119,6 +119,16 @@ propios, muchos de dominio; los **generales** se marcan en su `.json` `iswc-prev
 `ReusoCandidatoSchema` en `src/previews/_kit/schemas.ts`) para evaluarlos
 periódicamente y subirlos al kit.
 
+## Reglas del autor (16-dic-2026, fase 6): con detector en el gate
+
+Detalle y filas 21–25 en [[transversales/iswc-full/base/is-webcomponents/agents/skills/iswc-foundation/SKILL|iswc-foundation]]. Las hace cumplir `dsh-agentes/herramientas/detectar-reglas-iswc.mjs` (y `verificar-pines-iswc.mjs`).
+
+1. **Nada de HTML puro.** Si ISWC tiene el equivalente, no se escribe la etiqueta pura: `button`/`a` → `iswc-button`; `input` → `iswc-input` (o `iswc-checkbox`, `iswc-radio`, `iswc-switch`); `select` → `iswc-select`; `textarea` → `iswc-textarea`; `h1`–`h6`/`p`/`span` → `iswc-heading` o el componente de texto; `img` → `iswc-theme-img`/`iswc-figure`; `table` → `iswc-data-grid`. Excepción: `@iswc-ok: <motivo>`.
+2. **Nada desde cero.** Se reusa todo lo existente del kit base y sus plugins: componentes, structures y layouts, mixins y tools SCSS (`bg2font` con oklch para elegir la fuente según el fondo) y las definiciones y patrones JSON de pruebas. Antes de crear, busca en el [[transversales/iswc-full/base/is-webcomponents/agents/skills/iswc-base/inventario|inventario]] y enlaza el md del componente que reusas.
+3. **Prefijo por app.** administralo-eats usa `admeats-*`. Lo genérico se propone para subir al kit y el autor aprueba antes.
+4. **Pines al día.** Apps y plugins apuntan al SHA más reciente de `main` de cada kit (`verificar-pines-iswc`; atrasado = aviso, más de 24 h = rojo).
+5. **Dónde se prueba.** Servidores locales; GitHub Pages solo para rendimiento y cuellos de botella.
+
 ## Contrato de componente y de control
 
 **Cuatro archivos por componente**, mismo nombre y misma carpeta: `.ts`, `.scss`, `.md` (ficha para

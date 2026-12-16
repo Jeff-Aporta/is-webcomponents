@@ -47,7 +47,7 @@ async function leerDefiniciones(manifest: string | URL): Promise<Definicion[]> {
   const leidas = await Promise.all(indice.map(async (item) => {
     try {
       const def = await fetch(new URL(item.file, base)).then((r) => r.json()) as Definicion;
-      if (def.tag === item.tag && Array.isArray(def.sections)) return { ...def, anatomy: resolverAnatomia(def.anatomy, new URL(item.file, base)) };
+      if (def.tag === item.tag && Array.isArray(def.sections)) return { ...def, fuente: new URL(item.file, base).href.split('?')[0], anatomy: resolverAnatomia(def.anatomy, new URL(item.file, base)) };
       console.warn(`[galería] ${item.file}: no cumple iswc-preview/v1`);
     } catch (e) {
       console.warn(`[galería] ${item.file}: no se pudo leer`, e);

@@ -53,8 +53,29 @@ await pedirSnippet();
  */
 const LLM_BASE = 'https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src';
 
-function llmDocs(entry) {
+/**
+ * El `.md` REAL de un componente de plugin: vive junto a su ficha `.json` en el repo del plugin. La ficha la
+ * conoce la galería (`definition.fuente`, la URL de donde se leyó); de ahí sale la ruta dentro del repo.
+ * Publicado (GitHub Pages) el enlace es la página del md en GitHub; en local, el md que sirve el propio servidor.
+ */
+export function mdDeFicha(fuente, repo) {
+  if (typeof fuente !== 'string' || !fuente) return null;
+  let url;
+  try { url = new URL(fuente); } catch { return null; }
+  let ruta = decodeURIComponent(url.pathname).replace(/^\//, '');
+  const nombre = typeof repo === 'string' ? repo.split('/')[1] : '';
+  if (nombre && ruta.startsWith(`${nombre}/`)) ruta = ruta.slice(nombre.length + 1);
+  ruta = ruta.replace(/\.json$/, '.md');
+  if (!ruta.endsWith('.md')) return null;
+  if (repo && /\.github\.io$/.test(url.hostname)) return `https://github.com/${repo}/blob/main/${ruta}`;
+  return `${url.origin}/${ruta}`;
+}
+
+function llmDocs(entry, fuente) {
   // Solo el MD del módulo. La skill general vive en SKILL_DOCS (cdn-snippet).
+  // Un componente de plugin no tiene `script` en el kit: su md sale de la ficha que montó la galería.
+  const delPlugin = mdDeFicha(fuente, entry?.plugin?.repo);
+  if (delPlugin) return [{ label: 'Módulo', url: delPlugin }];
   // script → ruta fuente relativa al repo (p. ej. components/actions/button.js)
   const scriptPath = (entry.script || '')
     .replace(/^\.\.\/\.\.\//, '')
@@ -80,7 +101,8 @@ function mountCdnPanel(tag) {
   if (!host) return;
   if (host.querySelector(':scope > iswc-cdn-snippet[data-auto-cdn]')) return;
 
-  const entry = components.find((c) => c.tag === tag);
+  const fuente = document.querySelector('iswc-preview-component')?.preview?.definition?.fuente;
+  const entry = components.find((c) => c.tag === tag) ?? (fuente ? { tag, title: tag, category: '' } : null);
   if (!entry) return;
 
   const snippet = document.createElement('iswc-cdn-snippet');
@@ -90,7 +112,7 @@ function mountCdnPanel(tag) {
   snippet.setAttribute('title', `CDN · ${entry.title || entry.tag}`);
   // Los enlaces a la documentación viajan como `config` del propio snippet:
   // es él quien decide si los pinta. Son opcionales, no obligatorios.
-  snippet.setAttribute('config', JSON.stringify({ docs: llmDocs(entry) }));
+  snippet.setAttribute('config', JSON.stringify({ docs: llmDocs(entry, fuente) }));
   host.append(snippet);
 }
 

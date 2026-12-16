@@ -162,6 +162,8 @@ const DemoBlockSchema = z
     target: z.string().optional(),
     /** Controles del playground asociados al demo. */
     controls: z.array(ControlSchema).optional(),
+    /** Propiedades JS (objetos, listas) que se asignan al elemento del demo al montarlo. */
+    props: z.record(z.string(), z.unknown()).optional(),
     /** HTML equivalente nativo/ARIA (debajo del demo). */
     equivHtml: TextLikeSchema.optional(),
     /** Nota corta bajo el título de la sección equivalente. */
@@ -423,7 +425,7 @@ export type PreviewBlockKind = 'demo' | 'callout' | 'code' | 'html' | 'table' | 
  */
 export type PreviewTextLike = string | string[];
 
-export type PreviewDemoBlock = { kind: 'demo'; /** Markup del ejemplo (string HTML estático; el comportamiento se cablea en mount). */ html: PreviewTextLike; /* HTML puro equivalente (sin tags `is-*`): documentación del mapeo mental nativo/ARIA. Se pinta debajo del demo como sección fija. */ equivHtml?: PreviewTextLike; /** Nota corta bajo el título de la sección equivalente. */ equivNote?: string; /* Markup opcional (p. ej. `<iswc-flowchart>…`) que aclara ramas cuando hay varios HTML distintos según el caso. Va debajo del `<pre>` equivalente. */ equivFlow?: PreviewTextLike; /** Desactiva botón "Ver código" de demo-code.js */ noCode?: boolean; contain?: boolean; heading?: string; /** Selector CSS del target dentro del demo (p. ej. `#btn-play`). */ target?: string; /** Controles del playground asociados al demo (los knobs del panel). */ controls?: ControlJson[]; };
+export type PreviewDemoBlock = { kind: 'demo'; /** Propiedades JS que se asignan al elemento raíz del demo al montarlo (objetos, listas). */ props?: Record<string, unknown>; /** Markup del ejemplo (string HTML estático; el comportamiento se cablea en mount). */ html: PreviewTextLike; /* HTML puro equivalente (sin tags `is-*`): documentación del mapeo mental nativo/ARIA. Se pinta debajo del demo como sección fija. */ equivHtml?: PreviewTextLike; /** Nota corta bajo el título de la sección equivalente. */ equivNote?: string; /* Markup opcional (p. ej. `<iswc-flowchart>…`) que aclara ramas cuando hay varios HTML distintos según el caso. Va debajo del `<pre>` equivalente. */ equivFlow?: PreviewTextLike; /** Desactiva botón "Ver código" de demo-code.js */ noCode?: boolean; contain?: boolean; heading?: string; /** Selector CSS del target dentro del demo (p. ej. `#btn-play`). */ target?: string; /** Controles del playground asociados al demo (los knobs del panel). */ controls?: ControlJson[]; };
 
 export type PreviewCalloutBlock = { kind: 'callout'; html: PreviewTextLike; };
 
@@ -601,3 +603,6 @@ export const StandardTocEntrySchema = z.object({
   titles: z.array(z.string()),
 });
 export type StandardTocEntry = z.infer<typeof StandardTocEntrySchema>;
+
+/** Control declarativo del formulario de props que arma solo el render (mismo contrato que `controls[]`). */
+export type ControlAuto = { control: string; prop: string; label: string; default?: string | number | boolean; group?: string; placeholder?: string };
