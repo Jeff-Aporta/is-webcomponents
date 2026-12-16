@@ -285,3 +285,72 @@ $fx-sepia-hue: 38deg;
   &.iswc-fx-info, &[data-fx-tone="info"] { --iswc-fx-hue: 210deg; --iswc-fx-sat: 3; --iswc-fx-color: var(--iswc-color-info, #3b82f6); }
   &.iswc-fx-off, &[data-fx-tone="off"] { --iswc-fx-sat: 0; --iswc-fx-color: var(--iswc-text-dim, gray); }
 }
+
+// ── Contrato de color del componente ──
+/// Estandar de color del kit: un componente no se pinta con un color literal, PIDE una
+/// VARIANTE (atributo `color`) y el kit la resuelve a tokens. La variante por defecto es
+/// `brand` (la familia de color de la paleta activa).
+///
+/// Publica tres variables propias del componente:
+///   --<prefijo>-color       el color de la familia
+///   --<prefijo>-color-text  el texto sobre ese color
+///   --<prefijo>-color-soft  el fondo suave de esa familia
+///
+/// Las variantes son las del catalogo `INTENT_VALUES` del nucleo (attrs.ts), que es la
+/// unica fuente: una variante mal escrita se queda en `brand` sin necesidad de JavaScript.
+///
+///   brand (defecto)  --iswc-color-brand    --iswc-brand-text    --iswc-brand-soft
+///   neutral          --iswc-color-neutral  --iswc-text          --iswc-bg-soft
+///   text             --iswc-text           --iswc-text          --iswc-bg-soft
+///   success          --iswc-color-success  --iswc-success-text  --iswc-success-soft
+///   warning          --iswc-color-warning  --iswc-warning-text  --iswc-warning-soft
+///   danger           --iswc-color-danger   --iswc-danger-text   --iswc-danger-soft
+///   info             --iswc-color-info     --iswc-info-text     --iswc-info-soft
+///   error            --iswc-color-error    --iswc-error-text    --iswc-error-soft
+///
+/// El mixin NO emite `:host(...)`: el caller decide la especificidad (como los demas
+/// mixins de este fichero).
+///
+///   :host { @include variantes('iswc-docs-book'); }
+///   .marca { color: var(--iswc-docs-book-color-text); }
+@mixin variantes($prefijo) {
+  --#{$prefijo}-color: var(--iswc-color-brand, dodgerblue);
+  --#{$prefijo}-color-text: var(--iswc-brand-text, var(--iswc-color-brand-stronger, color-mix(in srgb, dodgerblue 86%, black)));
+  --#{$prefijo}-color-soft: var(--iswc-brand-soft, color-mix(in srgb, var(--iswc-color-brand, dodgerblue) 18%, transparent));
+
+  &[color='neutral'] {
+    --#{$prefijo}-color: var(--iswc-color-neutral, #888);
+    --#{$prefijo}-color-text: var(--iswc-text);
+    --#{$prefijo}-color-soft: var(--iswc-bg-soft);
+  }
+  &[color='text'] {
+    --#{$prefijo}-color: var(--iswc-text);
+    --#{$prefijo}-color-text: var(--iswc-text);
+    --#{$prefijo}-color-soft: var(--iswc-bg-soft);
+  }
+  &[color='success'] {
+    --#{$prefijo}-color: var(--iswc-color-success, #40c057);
+    --#{$prefijo}-color-text: var(--iswc-success-text, var(--iswc-color-success-stronger));
+    --#{$prefijo}-color-soft: var(--iswc-success-soft, color-mix(in srgb, var(--iswc-color-success, #40c057) 18%, transparent));
+  }
+  &[color='warning'] {
+    --#{$prefijo}-color: var(--iswc-color-warning, #f59f00);
+    --#{$prefijo}-color-text: var(--iswc-warning-text, var(--iswc-color-warning-stronger));
+    --#{$prefijo}-color-soft: var(--iswc-warning-soft, color-mix(in srgb, var(--iswc-color-warning, #f59f00) 18%, transparent));
+  }
+  &[color='danger'] {
+    --#{$prefijo}-color: var(--iswc-color-danger, crimson);
+    --#{$prefijo}-color-text: var(--iswc-danger-text, var(--iswc-color-danger-stronger));
+    --#{$prefijo}-color-soft: var(--iswc-danger-soft, color-mix(in srgb, var(--iswc-color-danger, crimson) 18%, transparent));
+  }
+  &[color='info'] {
+    --#{$prefijo}-color: var(--iswc-color-info, #339af0);
+    --#{$prefijo}-color-text: var(--iswc-info-text, var(--iswc-color-info-stronger));
+    --#{$prefijo}-color-soft: var(--iswc-info-soft, color-mix(in srgb, var(--iswc-color-info, #339af0) 18%, transparent));
+  }
+  &[color='error'] {
+    --#{$prefijo}-color: var(--iswc-color-error, red);
+    --#{$prefijo}-color-text: var(--iswc-error-text, var(--iswc-color-error-stronger));
+    --#{$prefijo}-color-soft: var(--iswc-error-soft, color-mix(in srgb, var(--iswc-color-error, red) 18%, transparent));
+  }
+}

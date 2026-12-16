@@ -141,14 +141,18 @@ export function cargarPlugin(api: PluginLoaderApi, ctx: PluginCtx, plugins: Plug
   const ajeno = [...activos.values()].find((a) => a.opts.prefijo === o.prefijo);
   if (ajeno) return Promise.reject(new Error(`loadPlugin(${o.app}): el prefijo ${o.prefijo} ya es de la app ${ajeno.opts.app}`));
   const promesa = (async (): Promise<PluginInfo> => {
+    // Lo que había en el registro ANTES de importar el loader: lo que registre ahora es del plugin.
+    const antes = api.getAppComponents();
     const raiz = await importarLoader(ctx, o, importar);
     const registrados = api.getAppComponents();
-    // Los tags del plugin: los que empiezan por su prefijo y los que declara (`registra`: los del ecosistema, `iswc-*`).
+    // Los tags del plugin: los que empiezan por su prefijo, los que declara (`registra`: los del ecosistema, `iswc-*`)
+    // y los que su loader acaba de registrar (un plugin puede publicar tags `iswc-*` con prefijo propio: `iswu-`).
     const porPrefijo = Object.keys(registrados).filter((t) => t.startsWith(o.prefijo));
     const declarados = (o.registra ?? []).filter((t) => t in registrados);
+    const nuevos = Object.keys(registrados).filter((t) => !(t in antes));
     const sinRegistrar = (o.registra ?? []).filter((t) => !(t in registrados));
     if (sinRegistrar.length) throw new Error(`loadPlugin(${o.app}): ${loaderDe(o.prefijo)} no registró ${sinRegistrar.join(', ')} (los declara el registro del kit)`);
-    const tags = [...new Set([...porPrefijo, ...declarados])].sort();
+    const tags = [...new Set([...porPrefijo, ...declarados, ...nuevos])].sort();
     if (!tags.length) throw new Error(`loadPlugin(${o.app}): ${loaderDe(o.prefijo)} no registró ningún tag ${o.prefijo}*`);
     const info: PluginInfo = { app: o.app, repo: o.repo, sha: o.sha, prefijo: o.prefijo, raiz, tags, alias: { [`@${o.app}/`]: raiz } };
     plugins.push(info);

@@ -83,21 +83,26 @@ const defectoFetch = async (url: string): Promise<unknown> => {
 const urlDe = (raiz: string, ruta: string): string => new URL(ruta, raiz).href;
 
 /**
- * Precarga del cierre del plugin: sus entradas, chunks y herramientas salen en paralelo con la importación de su
- * loader, no después. Sin esto, la cascada es manifiesto → loader → entrada → chunk (cuatro niveles de red); con esto,
- * el chunk ya está en vuelo cuando llega la entrada. Es el contrato de rendimiento (src/cdn/loader.md).
+ * Precarga del cierre del plugin: las entradas y los chunks de los tags que pide el consumidor salen en paralelo con la
+ * importación de su loader, no después. Sin esto, la cascada es manifiesto → loader → entrada → chunk (cuatro niveles
+ * de red); con esto, el chunk ya está en vuelo cuando llega la entrada. Es el contrato de rendimiento
+ * (src/cdn/loader.md).
+ *
+ * SOLO se precarga lo pedido: precargar las entradas de TODOS los tags del manifiesto (181 en el ui-kit) es lo que
+ * convierte una página en 300+ peticiones. Los chunks de un tag son los que ese tag importa, así que viajan con su
+ * entrada; los tags que nadie pide no se traen (su loader los carga cuando se piden).
  */
-function precargarCierre(m: ManifiestoExterno, raiz: string, deps: PluginExternoDeps): void {
+function precargarCierre(m: ManifiestoExterno, raiz: string, deps: PluginExternoDeps, tags?: readonly string[]): void {
   const precargar = deps.precargar;
   if (!precargar) return;
-  const rutas = new Set<string>(m.chunks ?? []);
-  for (const lista of Object.values(m.deps ?? {})) for (const r of lista) rutas.add(r);
-  for (const h of m.herramientas ?? []) rutas.add(h.ruta);
-  // Las entradas de los tags: el módulo que se importará al pedir el tag (su href lleva el `?v=` del manifiesto).
-  for (const t of Object.values(m.tags)) {
-    const href = typeof t === 'string' ? t : t.href;
+  const rutas = new Set<string>();
+  for (const tag of tags ?? []) {
+    const entrada = m.tags[tag];
+    const href = typeof entrada === 'string' ? entrada : entrada?.href;
     if (href) rutas.add(href);
+    for (const r of m.deps?.[tag] ?? []) rutas.add(r);
   }
+  for (const h of m.herramientas ?? []) rutas.add(h.ruta);
   for (const r of [...rutas].sort()) precargar(urlDe(raiz, r));
 }
 
@@ -182,10 +187,13 @@ export async function cargarPluginExterno(entrada: unknown, deps: PluginExternoD
         ent.componentes = (async () => {
           // El cierre se precarga y se pasa al loader ANTES de importar el loader de la app: los chunks salen en
           // paralelo con él (sin cascada) y `load(tag)` los precarga junto a la entrada, de una vez.
-          precargarCierre(manifiesto, raiz, deps);
+          precargarCierre(manifiesto, raiz, deps, p.tags);
           const cierre = cierreAbsoluto(manifiesto, raiz);
           if (deps.configure && Object.keys(cierre).length) deps.configure({ deps: cierre });
-          return await deps.loadPlugin({ app: manifiesto.app, repo: `${p.usuario}/${p.repo}`, sha: p.sha, prefijo: manifiesto.prefijo, ...(p.host ? { host: p.host } : {}) });
+          // `registra`: los tags del ecosistema (`iswc-*`) que publica el plugin. Sin ellos el núcleo no sabe que
+          // un plugin con prefijo propio (iswu-) también trae tags `iswc-*`, y avisa de que "no registró ningún tag".
+          const registra = manifiesto.registra?.length ? { registra: manifiesto.registra } : {};
+          return await deps.loadPlugin({ app: manifiesto.app, repo: `${p.usuario}/${p.repo}`, sha: p.sha, prefijo: manifiesto.prefijo, ...registra, ...(p.host ? { host: p.host } : {}) });
         })();
         ent.componentes.catch(falla('componentes'));
       }
@@ -223,9 +231,11 @@ export async function cargarPluginExterno(entrada: unknown, deps: PluginExternoD
   }
   const [componentes, paletas, herramientas] = await Promise.all([ent.componentes, ent.paletas, ent.herramientas]);
   if (componentes && p.tags?.length) {
-    const faltan = p.tags.filter((t) => !componentes.tags.includes(t));
+    // Un tag está en el plugin si su loader lo registró o si el manifiesto lo declara.
+    const faltan = p.tags.filter((t) => !componentes.tags.includes(t) && !(t in (manifiesto.tags ?? {})));
     if (faltan.length) throw new Error(`cargarPlugin(${quien}): el plugin no trae ${faltan.join(', ')}`);
-    await deps.loadPlugin({ app: manifiesto.app, repo: `${p.usuario}/${p.repo}`, sha: p.sha, prefijo: manifiesto.prefijo, tags: p.tags, ...(p.host ? { host: p.host } : {}) });
+    const registra = manifiesto.registra?.length ? { registra: manifiesto.registra } : {};
+    await deps.loadPlugin({ app: manifiesto.app, repo: `${p.usuario}/${p.repo}`, sha: p.sha, prefijo: manifiesto.prefijo, tags: p.tags, ...registra, ...(p.host ? { host: p.host } : {}) });
   }
   if (p.paletaDefecto !== undefined) {
     if (!paletas?.includes(p.paletaDefecto) && !KIT.has(p.paletaDefecto)) throw new Error(`cargarPlugin(${quien}): paletaDefecto ${p.paletaDefecto} no es del kit ni de este plugin`);
