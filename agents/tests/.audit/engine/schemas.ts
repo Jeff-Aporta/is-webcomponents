@@ -8,19 +8,19 @@
 import { z } from 'zod';
 
 /**
- * stagehand.ts — Zod schemas para los tipos extraídos de este módulo.
+ * navegador.ts — Zod schemas para los tipos extraídos de este módulo.
  *
  * Generado por `scripts/migrate-zod.py`. Refinar manualmente las
  * entradas marcadas con TODO cuando se quiera validación runtime.
  */
 
-export const SesionStagehandSchema = z.object({
+export const SesionNavegadorSchema = z.object({
   baseUrl: z.string(),
   cerrar: z.function({ input: [], output: z.promise(z.void()) }),
   inspeccionarTag: z.function({ input: [z.string(), z.string()], output: z.promise(z.unknown() /* TODO: ref ReportePagina */) }),
   inspeccionarSinBrowser: z.function({ input: [z.string(), z.string()], output: z.promise(z.unknown() /* TODO: ref ReportePagina */) }).optional(),
 });
-export type SesionStagehand = z.infer<typeof SesionStagehandSchema>;
+export type SesionNavegador = z.infer<typeof SesionNavegadorSchema>;
 
 export const ReportePaginaSchema = z.object({
   tag: z.string(),

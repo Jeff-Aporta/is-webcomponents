@@ -59,13 +59,7 @@ export const INTERNOS = new Set<string>([]);
 /** Secciones de la ficha del kit. `API` admite también `Atributos`, y `Propósito` la abre siempre. */
 export const SECCIONES = ['Propósito', 'Cuándo usarlo', 'Cuándo no usarlo', 'Importación', 'Ejemplo mínimo', 'API', 'Comportamiento', 'Accesibilidad', 'Reglas para LLM'];
 
-type Definicion = {
-  $schema?: string;
-  tag?: string;
-  category?: string;
-  anatomy?: { scss?: string };
-  sections?: Array<{ blocks?: Array<{ kind?: string; controls?: unknown[] }> }>;
-};
+type Definicion = { $schema?: string; tag?: string; category?: string; anatomy?: { scss?: string }; sections?: Array<{ blocks?: Array<{ kind?: string; controls?: unknown[] }> }>; };
 
 /** Tags públicos del manifest. Se lee como texto para no ejecutar nada ni depender de `dist/`. */
 export function leerManifest(raiz: string): FichaManifest[] {

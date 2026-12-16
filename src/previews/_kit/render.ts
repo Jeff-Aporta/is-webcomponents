@@ -15,9 +15,10 @@ import '@jeff-aporta/iswc-base/components/preview/demo-section.js';
  * deduce de la raíz del sitio, cortando la URL del módulo en `/src/` o
  * `/dist/cdn/`; así también acierta publicado (GitHub Pages, jsDelivr).
  *
- * Los assets viven **sólo** en `dist/assets/`: es lo que se publica y lo
- * que sirven Pages y jsDelivr. `src/assets/` se eliminó para no mantener dos
- * copias del mismo material.
+ * Los assets del MATERIAL (favicon, playlist, PDF) viven **sólo** en `dist/assets/`:
+ * es lo que se publica y lo que sirven Pages y jsDelivr. Los íconos que baja el
+ * kit viven en `src/assets/` (regla R1) y el build los publica en
+ * `dist/cdn/assets/iconify/`; aquí no se mezclan (ni dos copias del mismo material).
  */
 const RAIZ = (() => {
   const modulo = new URL(import.meta.url).href;
@@ -159,7 +160,8 @@ export function renderBlock(block: PreviewBlock): HTMLElement {
       // Sin data-cm: highlight-code.paint infiere lang + softFormat.
       // Si el JSON trae lang, lo fijamos; si no, iswc-code infiere al montar.
       if (block.lang) {
-        ed.setAttribute('lang', block.lang);
+        // `lang` del host es un BCP-47: estos lenguajes (html, json, diff) no lo son.
+        ed.setAttribute('data-language', block.lang);
         ed.dataset.lang = block.lang;
       }
       ed.setAttribute('value', raw);
@@ -174,6 +176,8 @@ export function renderBlock(block: PreviewBlock): HTMLElement {
     case 'table': {
       const wrap = document.createElement('div');
       wrap.className = 'ref-wrap';
+      // Region desplazable: debe ser alcanzable con teclado.
+      wrap.setAttribute('tabindex', '0');
       if (block.captionHtml) {
         const cap = document.createElement('div');
         cap.innerHTML = resolveAssets(block.captionHtml);

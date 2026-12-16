@@ -13,7 +13,7 @@
 //   - iswc-radio-group: role=radiogroup, aria-checked en indicador
 //   - iswc-tooltip: aria-describedby desde trigger → tooltip
 import assert from 'node:assert/strict';
-import type { Page } from '@browserbasehq/stagehand';
+import type { Page } from 'playwright';
 import { arrancar, abrirGaleria, esperarMs, evidencia, crearTestE2E } from '../.audit/e2e/harness.ts';
 import { faltanRequisitos } from '../.audit/e2e/env.ts';
 import { type CtxE2E } from '../.audit/e2e/schemas.ts';
@@ -47,7 +47,7 @@ testE2E(
   'window: foco se restaura al trigger al cerrar con Escape',
   { timeout: 60000 },
   async (t) => {
-    if (!DISPONIBLE) return t.skip('faltan variables E2E');
+    if (!DISPONIBLE) return t.skip('falta el navegador E2E');
     const page = pagina();
     await abrirGaleria(page, 'iswc-window', { ms: 4000 });
     const trigger = await page.evaluate(() => {
@@ -88,7 +88,7 @@ testE2E(
   'confirm-modal: foco inicial va al botón Cancelar (no destructivo)',
   { timeout: 60000 },
   async (t) => {
-    if (!DISPONIBLE) return t.skip('faltan variables E2E');
+    if (!DISPONIBLE) return t.skip('falta el navegador E2E');
     const page = pagina();
     await abrirGaleria(page, 'iswc-confirm-modal', { ms: 4000 });
     await page.evaluate(() => {
@@ -120,7 +120,7 @@ testE2E(
   'dropdown: trigger expone aria-haspopup="menu" + aria-expanded dinámico',
   { timeout: 60000 },
   async (t) => {
-    if (!DISPONIBLE) return t.skip('faltan variables E2E');
+    if (!DISPONIBLE) return t.skip('falta el navegador E2E');
     const page = pagina();
     await abrirGaleria(page, 'iswc-dropdown', { ms: 4000 });
     const before = await page.evaluate(() => {
@@ -163,7 +163,7 @@ testE2E(
   'radio-group: contenedor role="radiogroup" + indicador activo aria-checked="true"',
   { timeout: 60000 },
   async (t) => {
-    if (!DISPONIBLE) return t.skip('faltan variables E2E');
+    if (!DISPONIBLE) return t.skip('falta el navegador E2E');
     const page = pagina();
     await abrirGaleria(page, 'iswc-radio-group', { ms: 4000 });
     const r = await page.evaluate(() => {
@@ -193,7 +193,7 @@ testE2E(
   'tooltip: trigger expone aria-describedby apuntando al tooltip (cuando se muestra)',
   { timeout: 60000 },
   async (t) => {
-    if (!DISPONIBLE) return t.skip('faltan variables E2E');
+    if (!DISPONIBLE) return t.skip('falta el navegador E2E');
     const page = pagina();
     await abrirGaleria(page, 'iswc-tooltip', { ms: 4000 });
     // Buscar tooltip ya visible (el demo suele tenerlos en hover/focus).

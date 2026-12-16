@@ -21,7 +21,11 @@ export class IswcComponentPreview implements IswcComponentPreviewLike {
     }
     this.definition = Object.freeze({
       ...definition,
-      sections: definition.sections.map((s) => Object.freeze({ ...s, blocks: [...s.blocks] })),
+      // Una ficha sin `blocks` (o con `blocks` que no es array) no puede romper la vista.
+      sections: definition.sections.map((s) => Object.freeze({
+        ...s,
+        blocks: Array.isArray(s.blocks) ? [...s.blocks] : [],
+      })),
     }) as PreviewDefinition;
   }
 

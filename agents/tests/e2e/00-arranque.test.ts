@@ -3,7 +3,7 @@
 // componente y navegacion por el nav. Port del esquema de PatyIA 00-sesion
 // sin login/ISS: aqui el "estado" es el tag del componente (?s={component}).
 import assert from 'node:assert/strict';
-import type { Page } from '@browserbasehq/stagehand';
+import type { Page } from 'playwright';
 import { arrancar, abrirGaleria, clicTagNav, esperarMs, esperarTexto, esperarContenido, arbolTexto, evidencia, problemasDeConsola, crearTestE2E } from '../.audit/e2e/harness.ts';
 import { faltanRequisitos } from '../.audit/e2e/env.ts';
 import { type CtxE2E } from '../.audit/e2e/schemas.ts';
@@ -32,7 +32,7 @@ type EstadoHome = { categorias: string[]; items: number; kitShell: string; hostT
 type EstadoDocs = { current: string; isCodeDefined: boolean; isCodeEnHost: boolean; demos: number; texto: number; };
 type EstadoNav = { current: string; texto: number; svg: number; };
 testE2E('la galeria sin estado monta el catalogo (categorias) y el home', { timeout: 150000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E (MINIMAX_API_KEY)');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const page = pagina();
   await abrirGaleria(page, null, { ms: 4000 });
   // El nav se construye tras el shell: esperar a que existan las categorías.
@@ -56,7 +56,7 @@ testE2E('la galeria sin estado monta el catalogo (categorias) y el home', { time
 });
 
 testE2E('deep link ?s={component:iswc-code} abre el docs del componente', { timeout: 180000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const page = pagina();
   await abrirGaleria(page, 'iswc-code', { ms: 5000 });
   const r = (await page.evaluate(() => {
@@ -81,7 +81,7 @@ testE2E('deep link ?s={component:iswc-code} abre el docs del componente', { time
 });
 
 testE2E('navegar por el nav (iswc-code â†’ iswc-component-diagram) cambia el preview', { timeout: 200000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const page = pagina();
   await abrirGaleria(page, 'iswc-code', { ms: 4000 });
   const ok = await clicTagNav(page, 'iswc-component-diagram');
@@ -104,7 +104,7 @@ testE2E('navegar por el nav (iswc-code â†’ iswc-component-diagram) cambia e
 
 testE2E('sin errores de consola en arranque/navegacion', { timeout: 30000 }, async (t) => {
   // Detector centralizado en 03-problemas.test.ts; aqui solo se informa.
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const problemas = problemasDeConsola(ctx!.consola);
   const unicos = [...new Set(problemas.map((p) => p.texto))];
   if (unicos.length) {

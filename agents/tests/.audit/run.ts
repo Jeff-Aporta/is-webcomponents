@@ -1,7 +1,7 @@
 // @contexto INDICE.md · agents/tests/README.md
 // run.ts — `deno task test`: corre agents/tests/ con el sistema común del kit (el mismo de ISS e ISW):
 // definirPruebas, categoría what/how, cooldown por prueba (SQLite de logs: `.tmp/test-cooldown.sqlite`) y cada
-// archivo en su propio proceso. `agents/tests/e2e/` (navegador real con Stagehand) va aparte:
+// archivo en su propio proceso. `agents/tests/e2e/` (navegador real con Playwright) va aparte:
 // `deno task test:e2e`.
 //
 //   deno task test                          # con cooldown
@@ -67,6 +67,10 @@ const reporte = await correrCarpeta({
   // `--no-lock`: una prueba puede importar un módulo REMOTO (el núcleo real de DER que sirve el API
   // de prueba); con el lock abierto, cada corrida dejaría su entrada (y sus puertos) en `deno.lock`.
   aislar: { comando: [Deno.execPath(), 'run', '-A', '--no-check', '--no-lock'] },
+  // Los archivos van en su propio proceso: se pueden correr a la vez sin pisarse (el proceso es el
+  // que aísla los globales). `ISWC_TEST_CONCURRENCIA` (o 3) dice cuántos a la vez: el gate del kit
+  // tarda así menos de la mitad que con los archivos de uno en uno.
+  concurrencia: Number(process.env['ISWC_TEST_CONCURRENCIA'] ?? 3),
   ...opcionesDeArgv(),
 });
 // El navegador del repo es Edge headless (`channel: 'msedge'`). En una maquina sin Edge (un VPS
@@ -88,6 +92,26 @@ if (saltadasPorEntorno) {
   reporte.resumen.rojos -= saltadasPorEntorno;
   reporte.resumen.saltadas += saltadasPorEntorno;
   escribir(`  ⚠ ${saltadasPorEntorno} prueba(s) de navegador saltadas: ${MOTIVO_EDGE}`);
+}
+// Un salto es ROJO (PROFUNDA.md §7, encargo rescate-iswc): toda prueba saltada falla con su motivo, salvo la
+// lista blanca de ENTORNO (motivos de la maquina, no del codigo). Añadir un motivo exige documentarlo aqui.
+//   - sin Edge: la maquina no tiene `msedge` (ver arriba).
+//   (El modelo local de la prueba semantica NO es motivo de salto: la IA que corre local se instala en la
+//   maquina, en ~/.cache/huggingface/hub o en TEST_E5_MODEL_DIR. Sin el modelo la prueba es roja.)
+const MOTIVOS_DE_ENTORNO = [MOTIVO_EDGE];
+let saltadasRojas = 0;
+for (const r of reporte.resultados) {
+  if (!r.saltada || MOTIVOS_DE_ENTORNO.some((m) => String(r.nombre).includes(`[SALTADA: ${m}`) || String(r.saltada).startsWith(m))) continue;
+  r.ok = false;
+  r.error = `prueba saltada (un salto es rojo): ${r.saltada}`;
+  delete r.saltada;
+  saltadasRojas++;
+}
+if (saltadasRojas) {
+  reporte.resumen.ok -= saltadasRojas;
+  reporte.resumen.rojos += saltadasRojas;
+  reporte.resumen.saltadas -= saltadasRojas;
+  escribir(`  ✗ ${saltadasRojas} prueba(s) saltadas fuera de la lista blanca de entorno: cuentan como rojas`);
 }
 mkdirSync(join(raiz, '.tmp'), { recursive: true });
 writeFileSync(join(raiz, '.tmp', 'tests-reporte.json'), JSON.stringify(reporte, null, 1));

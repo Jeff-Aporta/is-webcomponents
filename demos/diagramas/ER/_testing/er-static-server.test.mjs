@@ -56,6 +56,12 @@ function startPlainServer(rootDir, port) {
         return;
       }
       const target = join(rootDir, rel);
+      // Los navegadores piden /favicon.ico solos: se contesta vacio (204) para que no ensucie la consola.
+      if (rel === 'favicon.ico') {
+        res.writeHead(204);
+        res.end();
+        return;
+      }
       const info = await stat(target).catch(() => null);
       if (!info?.isFile()) {
         res.writeHead(404);
@@ -100,7 +106,7 @@ try {
       page.on('console', (msg) => {
         // El sondeo de `reload-pin` (auto-recarga de los demos) prueba rutas
         // hasta dar con dist/cdn: sus 404 son de diseño, no un error del demo.
-        if (msg.type() === 'error' && !/reload-pin/.test(msg.location()?.url ?? '')) consoleErrors.push(msg.text());
+        if (msg.type() === 'error' && !/reload-pin/.test(msg.location()?.url ?? '')) consoleErrors.push(msg.text() + ' @ ' + msg.location().url);
       });
       page.on('requestfailed', (req) => {
         failedRequests.push(`${req.url()} — ${req.failure()?.errorText}`);

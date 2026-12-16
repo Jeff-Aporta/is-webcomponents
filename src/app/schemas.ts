@@ -45,16 +45,9 @@ const CatalogItemSchema = z.object({
 });
 export type CatalogItem = z.infer<typeof CatalogItemSchema>;
 
-const ThemeToggleElementSchema = z.object({
-  dark: z.boolean(),
-});
-export type ThemeToggleElement = z.infer<typeof ThemeToggleElementSchema>;
+export type ThemeToggleElement = HTMLElement & { dark: boolean };
 
-const PaletteSelectorElementSchema = z.object({
-  close: z.function({ input: [], output: z.void() }),
-  value: z.string(),
-});
-export type PaletteSelectorElement = z.infer<typeof PaletteSelectorElementSchema>;
+export type PaletteSelectorElement = HTMLElement & { close: () => void; value: string };
 
 const PreviewLikeSchema = z.object({
   /* TODO: parse fail readonly definition: Record<string, unknown> */
@@ -63,24 +56,13 @@ const PreviewLikeSchema = z.object({
 });
 export type PreviewLike = z.infer<typeof PreviewLikeSchema>;
 
-const PreviewHostElementSchema = z.object({
-  preview: z.union([PreviewLikeSchema, z.null()]).optional(),
-});
-export type PreviewHostElement = z.infer<typeof PreviewHostElementSchema>;
+export type PreviewHostElement = HTMLElement & { preview?: PreviewLike | null };
 
-const SplitPanelElementSchema = z.object({
-  positionInPixels: z.number(),
-});
-export type SplitPanelElement = z.infer<typeof SplitPanelElementSchema>;
+export type SplitPanelElement = HTMLElement & { positionInPixels: number };
 
-const FrameElementSchema = z.unknown() /* TODO: ref HTMLIFrameElement */;
-export type FrameElement = z.infer<typeof FrameElementSchema>;
+export type FrameElement = HTMLIFrameElement;
 
-const DrawerElementSchema = z.object({
-  show: z.function({ input: [], output: z.union([z.void(), z.promise(z.void())]) }),
-  hide: z.function({ input: [], output: z.union([z.void(), z.promise(z.void())]) }),
-});
-export type DrawerElement = z.infer<typeof DrawerElementSchema>;
+export type DrawerElement = HTMLElement & { show: () => void | Promise<void>; hide: () => void | Promise<void> };
 
 const LoaderLikeSchema = z.object({
   catalog: z.object({

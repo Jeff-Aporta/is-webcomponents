@@ -16,6 +16,11 @@ Building block de posicionamiento anclado: coloca un panel respecto de un
 ancla resolviendo `flip`, `shift`, `auto-size`, flecha y hover bridge sobre
 `_shared/position.js`.
 
+Filosofía (13-dic-2026): el panel que se sale de la ventana se voltea o se
+desplaza para quedar **completo** dentro de ella, con un margen de `0.5em`; si
+es más alto que la ventana, se recorta a la altura disponible y su contenido
+hace scroll interno (`fit`).
+
 **No es API pública.** Existe para consumo interno de `<iswc-popover>` y
 `<iswc-tooltip>`.
 
@@ -57,7 +62,7 @@ import './floating.js';
 | `distance` | number | Separación del ancla, en px. |
 | `skidding` | number | Desplazamiento a lo largo del ancla, en px. |
 | `strategy` | `absolute` \| `fixed` | Estrategia de posicionamiento. |
-| `flip` | boolean | Permite voltear cuando no cabe. |
+| `flip` | boolean | Permite voltear cuando no cabe. **Encendido por defecto**; se apaga con `flip="false"`. |
 | `shift` | boolean | Permite deslizar dentro del boundary. |
 | `arrow` | boolean | Dibuja la flecha. |
 | `arrow-placement` | string | Ubicación de la flecha respecto del panel. |
@@ -69,6 +74,8 @@ import './floating.js';
 | `flip-fallback-strategy` | string | Estrategia cuando ninguna alternativa cabe. |
 | `flip-padding` | number | Margen para el cálculo de `flip`. |
 | `shift-padding` | number | Margen para el cálculo de `shift`. |
+| `margin-em` | number | Margen del panel contra el borde de la ventana, en em (0.5 por defecto). |
+| `fit` | boolean | Recorta el panel al espacio disponible (con scroll interno) cuando no cabe. **Encendido por defecto**. |
 | `auto-size-padding` | number | Margen para el cálculo de `auto-size`. |
 | `anchor` | string | Id de un ancla externa al componente. |
 

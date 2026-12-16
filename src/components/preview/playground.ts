@@ -23,6 +23,7 @@ import { setStringAttr } from '@jeff-aporta/iswc-base/core/attrs.js';
 // iswc-ui: el núcleo no importa plugins, los pide por tag (static deps) y los trae el loader.
 import css from 'iswc:css';
 import type { PlaygroundEventos } from './schemas.ts';
+import type { CodeEl, SpecItem } from './playground.schemas.ts';
 
 (() => {
   const DEFAULT_STYLE_FORMAT = Object.freeze({
@@ -58,7 +59,7 @@ import type { PlaygroundEventos } from './schemas.ts';
               </iswc-button>
             </header>
             <div class="style-editor__body">
-              <iswc-code id="styleCode" lang="css" wrap line-numbers="false"
+              <iswc-code id="styleCode" data-language="css" wrap line-numbers="false"
                          placeholder="/* CSS del ejemplar (style attribute) */"
                          min-height="6em"></iswc-code>
             </div>
@@ -69,10 +70,6 @@ import type { PlaygroundEventos } from './schemas.ts';
   `;
 
   const OBSERVED = ['layout', 'title', 'heading', 'lede', 'target'];
-
-type SpecItem = { control: string; prop: string; label: string; group?: string; disclosure?: boolean; options?: unknown[]; default?: unknown; value?: unknown; min?: number; max?: number; step?: number; placeholder?: string; };
-
-type CodeEl = HTMLElement & { value: string; formatConfig: unknown; format(config?: unknown): string; };
 
   class IswcPlayground extends IswcElement {
     static override tag = 'iswc-playground';

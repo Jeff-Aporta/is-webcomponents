@@ -27,6 +27,10 @@ const ROOT = process.env.SERVE_ROOT
   ? join(process.env.SERVE_ROOT)
   : join(import.meta.dirname, '../..');
 const PORT = Number(process.argv[2]) || 8391;
+/** Interfaz de escucha. Por defecto SOLO 127.0.0.1: este servidor es de pruebas y
+ *  de desarrollo; si escucha en `*` queda expuesto a Internet (el VPS lo publicaba
+ *  sin querer). Se puede cambiar con SERVE_HOST si de verdad hace falta. */
+const HOST = process.env.SERVE_HOST || '127.0.0.1';
 /** Raíz del kit (node_modules, .tmp-scss), independiente de SERVE_ROOT. */
 const REPO = join(import.meta.dirname, '../..');
 /** Prefijo URL de las dependencias npm empaquetadas al vuelo (p. ej. `zod`). */
@@ -193,6 +197,18 @@ ${e?.message ?? e}`);
     'cache-control': 'no-store',
   });
   createReadStream(file).pipe(res);
-}).listen(PORT, () => {
-  console.log(`ISWC en http://localhost:${PORT}/ (sin caché, raíz ${ROOT})`);
+}).listen(PORT, HOST, () => {
+  console.log(`ISWC en http://${HOST}:${PORT}/ (sin caché, raíz ${ROOT})`);
 });
+
+/** Nada de servidores huérfanos: el arnés (los tests del navegador) mata al servidor
+ *  al terminar, pero si el proceso que lo lanzó muere a la fuerza (timeout del turno,
+ *  `kill -9`) este se queda escuchando solo. Si cambia el padre, se apaga. */
+const PPID_INICIAL = process.ppid;
+const vigilante = setInterval(() => {
+  if (process.ppid !== PPID_INICIAL) {
+    console.error('serve.mjs: el proceso padre se fue: el servidor se apaga (nada de huérfanos).');
+    Deno.exit(0);
+  }
+}, 5000);
+Deno.unrefTimer(vigilante);

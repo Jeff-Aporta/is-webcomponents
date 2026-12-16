@@ -11,10 +11,8 @@
 //      (cuando aplica) + heading + primer párrafo del DOM renderizado
 //   5. Guarda en dist/assets/currstate/imgs/<category>/<tag>.png
 //
-// IMPLEMENTACIÓN: Playwright directo (sin Stagehand). Stagehand cierra el
-// RPC client tras ~10 navegaciones, por lo que no escala para 182 entradas;
-// el wrapper añade una capa RPC sobre CDP que se desconecta. Aquí usamos
-// chromium.launch({ channel: 'msedge' }) directo y rotamos el browser context cada BATCH_SIZE
+// IMPLEMENTACIÓN: Playwright directo. Aquí usamos
+// chromium.launch({ channel: 'msedge' }) y rotamos el browser context cada BATCH_SIZE
 // componentes para liberar memoria entre rondas.
 //
 // Al inicio de la suite, PURGA dist/assets/currstate/ — no quedan vestigios de
@@ -182,7 +180,7 @@ testE2E(
   'cobertura full: cada componente del catálogo monta preview con evidencia <1000px',
   { timeout: 1_800_000 },
   async (t) => {
-    if (!DISPONIBLE) return t.skip('faltan variables E2E');
+    if (!DISPONIBLE) return t.skip('falta el navegador E2E');
     const tags = Object.keys(catalog);
     const total = tags.length;
     const resultados: Resultado[] = [];

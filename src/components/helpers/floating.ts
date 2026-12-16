@@ -28,6 +28,21 @@ import css from 'iswc:css';
  */
 
 (() => {
+  /** Convierte em a px con la fuente del elemento (fallback 16px). */
+  const emPx = (el: Element, em: number): number => {
+    const fs = parseFloat(getComputedStyle(el).fontSize);
+    return em * (Number.isFinite(fs) && fs > 0 ? fs : 16);
+  };
+
+  /** Lee una medida de un atributo: número (px) o texto con unidad (`0.5em`). */
+  const parseMedida = (valor: string | null, el: Element): number => {
+    const txt = (valor ?? '').trim();
+    if (!txt) return 0;
+    if (txt.endsWith('em')) return emPx(el, parseFloat(txt) || 0);
+    const n = Number(txt);
+    return Number.isFinite(n) ? n : 0;
+  };
+
   /** Lee `--iswc-floating-arrow-size` en px. `parseFloat('0.375rem')` devolvía 0.375 y rompía la flecha. */
   const arrowSizePx = (el: Element): number => {
     const raw = getComputedStyle(el).getPropertyValue('--iswc-floating-arrow-size').trim();
@@ -48,7 +63,7 @@ import css from 'iswc:css';
     <div class="base" part="base">
       <slot name="anchor" class="anchor-slot" part="anchor"></slot>
       <div class="popup" part="popup" hidden>
-        <slot></slot>
+        <div class="content" part="content"><slot></slot></div>
         <div class="arrow" part="arrow" hidden></div>
       </div>
       <div class="hover-bridge" part="hover-bridge" hidden></div>
@@ -60,7 +75,7 @@ import css from 'iswc:css';
     'flip', 'shift', 'arrow', 'arrow-placement', 'arrow-padding',
     'auto-size', 'boundary', 'hover-bridge',
     'flip-fallback-placements', 'flip-fallback-strategy',
-    'flip-padding', 'shift-padding', 'auto-size-padding', 'anchor',
+    'flip-padding', 'shift-padding', 'auto-size-padding', 'margin-em', 'fit', 'anchor',
     'modal', 'label', 'labelledby',
   ];
 
@@ -79,6 +94,11 @@ import css from 'iswc:css';
     #anchorRef: AnchorLike | null = null;
     #mounted = false;
     #ro: ResizeObserver | null = null;
+    /** Observador del Tamaño del panel (su contenido puede llegar tarde). */
+    #roPanel: ResizeObserver | null = null;
+    /** Ultimo tamaño medido del panel (para no recolocarlo si no cambio de verdad). */
+    #ultimoAncho = 0;
+    #ultimoAlto = 0;
     #raf = 0;
     #measuring = false;
     #bridgeBound = false;
@@ -159,11 +179,26 @@ import css from 'iswc:css';
     }
     set strategy(v) { this.setAttribute('strategy', v === 'fixed' ? 'fixed' : 'absolute'); }
 
-    get flip() { return this.hasAttribute('flip'); }
-    set flip(v) { this.toggleAttribute('flip', !!v); }
+    /**
+     * Voltear el panel cuando no cabe (filosofía 13-dic-2026): ENCENDIDO por defecto.
+     * Se apaga con `flip="false"` (no por ausencia del atributo).
+     */
+    get flip(): boolean {
+      const v = this.getAttribute('flip');
+      return v === null ? true : v !== 'false';
+    }
+    set flip(v: boolean) {
+      this.setAttribute('flip', v ? '' : 'false');
+    }
 
-    get shift() { return this.hasAttribute('shift'); }
-    set shift(v) { this.toggleAttribute('shift', !!v); }
+    /** Desplazar el panel en x/y para que quede entero en el viewport: ENCENDIDO por defecto. */
+    get shift(): boolean {
+      const v = this.getAttribute('shift');
+      return v === null ? true : v !== 'false';
+    }
+    set shift(v: boolean) {
+      this.setAttribute('shift', v ? '' : 'false');
+    }
 
     get arrow() { return this.hasAttribute('arrow'); }
     set arrow(v) { this.toggleAttribute('arrow', !!v); }
@@ -227,14 +262,39 @@ import css from 'iswc:css';
       this.setAttribute('flip-fallback-strategy', v === 'initial' ? 'initial' : 'best-fit');
     }
 
-    get flipPadding() { return Number(this.getAttribute('flip-padding')) || 0; }
+    /** Margen contra el borde de la ventana (px o `0.5em`). */
+    get flipPadding(): number { return parseMedida(this.getAttribute('flip-padding'), this); }
     set flipPadding(v) { this.setAttribute('flip-padding', String(v)); }
 
-    get shiftPadding() { return Number(this.getAttribute('shift-padding')) || 0; }
+    /** Margen del desplazamiento en x/y (px o `0.5em`). */
+    get shiftPadding(): number { return parseMedida(this.getAttribute('shift-padding'), this); }
     set shiftPadding(v) { this.setAttribute('shift-padding', String(v)); }
 
-    get autoSizePadding() { return Number(this.getAttribute('auto-size-padding')) || 0; }
+    /** Margen del auto-size (px o `0.5em`). */
+    get autoSizePadding(): number { return parseMedida(this.getAttribute('auto-size-padding'), this); }
     set autoSizePadding(v) { this.setAttribute('auto-size-padding', String(v)); }
+
+    /**
+     * Margen por defecto entre el panel y el borde de la ventana, en em (0.5em por defecto).
+     * Con `margin-em="0"` el panel puede pegarse al borde.
+     */
+    get marginEm(): number {
+      const v = this.getAttribute('margin-em');
+      const n = v === null ? 0.5 : Number(v);
+      return Number.isFinite(n) ? n : 0.5;
+    }
+    set marginEm(v: number) {
+      this.setAttribute('margin-em', String(v));
+    }
+
+    /** Recortar el panel al espacio disponible (con scroll interno) cuando no cabe entero. */
+    get fit(): boolean {
+      const v = this.getAttribute('fit');
+      return v === null ? true : v !== 'false';
+    }
+    set fit(v: boolean) {
+      this.setAttribute('fit', v ? '' : 'false');
+    }
 
     get anchor(): AnchorLike | Element | null {
       if (this.#anchorRef) return this.#anchorRef;
@@ -278,11 +338,12 @@ import css from 'iswc:css';
           flip: this.flip,
           flipFallbackPlacements: this.flipFallbackPlacements,
           flipFallbackStrategy: this.flipFallbackStrategy,
-          flipPadding: this.flipPadding,
+          flipPadding: this.flipPadding || this.#margenPx(),
           shift: this.shift,
-          shiftPadding: this.shiftPadding,
+          shiftPadding: this.shiftPadding || this.#margenPx(),
           autoSize: this.autoSize,
           autoSizePadding: this.autoSizePadding,
+          fit: this.fit,
           boundary: this.boundary,
           strategy: this.strategy,
           arrow: this.arrow,
@@ -345,6 +406,11 @@ import css from 'iswc:css';
       }
     }
 
+    /** El margen del panel contra el borde de la ventana, en px (el atributo `margin-em` está en em). */
+    #margenPx(): number {
+      return emPx(this, this.marginEm);
+    }
+
     #getAnchorTarget() {
       if (this.#anchorRef) return this.#anchorRef;
       return this.#anchorEl;
@@ -372,6 +438,9 @@ import css from 'iswc:css';
     #syncActive(): void {
       if (this.active) {
         this.#popup.hidden = false;
+        // El tamaño medido se reinicia al abrir: el panel va a medir otra vez.
+        this.#ultimoAncho = 0;
+        this.#ultimoAlto = 0;
         this.#setupListeners();
         // Recordar el foco activo antes de tomar el control del foco. Se
         // restaura en la rama `else` (modal) — proposal g09 floating.
@@ -571,6 +640,24 @@ import css from 'iswc:css';
         const a = this.#getAnchorTarget();
         if (a instanceof Element) this.#ro.observe(a);
       }
+
+      // El TAMAÑO del panel se observa aparte: su contenido puede llegar TARDE (un calendario que se
+      // monta perezoso) y, sin recolocarlo, el panel se queda con la medida vieja y se sale de la
+      // ventana. Solo se recoloca cuando el tamaño cambia de verdad (el motor puede recortar el panel
+      // y eso tambien cambia su tamaño: se ignora ese cambio, que el motor ya sabe).
+      if (typeof ResizeObserver !== 'undefined') {
+        this.#roPanel = new ResizeObserver((entradas) => {
+          const entrada = entradas[entradas.length - 1];
+          if (!entrada || entrada.target !== this.#popup) return;
+          const ancho = entrada.contentRect.width;
+          const alto = entrada.contentRect.height;
+          if (Math.abs(ancho - this.#ultimoAncho) < 1 && Math.abs(alto - this.#ultimoAlto) < 1) return;
+          this.#ultimoAncho = ancho;
+          this.#ultimoAlto = alto;
+          if (!this.#measuring) this.#schedule();
+        });
+        this.#roPanel.observe(this.#popup);
+      }
     }
 
     #onScroll: (() => void) | null = null;
@@ -583,6 +670,8 @@ import css from 'iswc:css';
       this.#onResize = null;
       this.#ro?.disconnect();
       this.#ro = null;
+      this.#roPanel?.disconnect();
+      this.#roPanel = null;
       cancelAnimationFrame(this.#raf);
       if (hide) {
         this.#popup.hidden = true;

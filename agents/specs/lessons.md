@@ -367,3 +367,38 @@ Detalles de **inventario por tag** (tablas de componentes de cada categoría), l
 | La galería pide el shell `<iswc-doc-demo>` a la CDN de la LIB `iswc-ui-kit`: con el navegador en modo hermético (`soloLocal`) el shell no llega y la galería nunca pone `data-ready="1"` | La medición de la galería deja salir a la red (lo medido: ~550 ms en frío; el tope de 1 500 ms sigue siendo del código) | `navegador/carga` |
 | Una prueba que pide lo que el kit ya no publica (el cierre de `iswc-doc-demo` en `deps/<cat>.json`, el asset crítico `preview/doc-demo.min.mjs`, `SHELL_CRITICO` con tags de la LIB) está rota por refactor, no por el código | La prueba afirma el QUÉ que sigue siendo verdad (de quién es el shell, qué tags carga el núcleo) y no la ruta que el kit dejó de servir | `navegador/smoke`, `navegador/stagehand`, `navegador/carga`, `navegador/toc-render` |
 | El manifest del núcleo ya no tiene 200+ tags (23 suyos y los de los plugins): un umbral «> 200» deja el guardián en rojo sin que falte nada | El umbral acompaña al reparto (el manifest no está vacío) y el cruce de skills se regenera con `node agents/scripts/sondas/sync-skill-catalog.mjs` | `gobernanza/contrato-cuatro-archivos`, `skill-catalogo`, `skill-manifest-cruce` |
+
+## El panel flotante que se sale de la ventana (2026-12-13)
+
+| Lección | Regla | Guardián |
+|---|---|---|
+| El motor de posición tenía `flip` y `shift` apagados por defecto y el margen del panel contra el borde era 0: un dropdown pegado a una esquina se veía cortado (o pegadísimo al borde) | `flip` y `shift` van **encendidos por defecto** (se apagan con `false` explícito) y el margen contra el borde es `0.5em` (`MARGEN_VISTA_EM`) | `navegador/posicion-flotante` |
+| El motor medía el panel con `offsetHeight` **después** de haberle puesto `max-block-size` en un ciclo anterior: la medida salía recortada y el motor creía que el panel ya cabía (el recorte se quitaba y volvía, en bucle) | Medir el tamaño **natural**: antes de medir se quitan el recorte y las variables que lo pilotan, y se vuelven a poner después | `navegador/posicion-flotante` |
+| Un panel más alto que la ventana se salía por abajo (o se recortaba con `overflow: hidden` y el contenido se perdía) | El motor recorta al espacio disponible (`max-block-size`) y el contenido hace **scroll interno** (`.content` en el floating, `.body` en el popover) | `navegador/posicion-flotante` |
+| La prueba de navegador no podía fijar el tamaño de la ventana: el caso se comía la medida real (1280 px) y no probaba el móvil | `correrCasosEnVentanas()` (en `agents/tests/_shared/pagina.ts`) corre los mismos casos en varias ventanas y el nombre del caso lleva delante el tamaño | `navegador/posicion-flotante` |
+
+## La consolidación de `schemas/`: lo que se quedó vivo en el `dist/` (2026-12-13)
+
+| Lección | Regla | Guardián |
+|---|---|---|
+| La copia de `agents/skills/` a `dist/skills/` y `dist/scripts/skills/` usaba `cp` encima: lo que ya no existe en el origen **se queda** (la carpeta `schemas/` de la plantilla, `dev-token.example.json`, los `references/` de `document-component`). El `dist/` versionado publicaba rutas muertas y el repo conservaba carpetas `schemas/` que ya nadie producía | La copia de skills es **una copia**: se borra el destino antes de copiar (`rm` recursivo + `cp`) | `gobernanza/schemas-consolidado` (R1) |
+| Fundir las carpetas `schemas/` en un `schemas.ts` deja imports con la ruta vieja (`.../schemas/<x>.schemas.ts`): rompen en runtime y el typecheck no los ve si el fichero ya no existe | Los imports y los tipos JSDoc apuntan a `.../schemas.ts` | `gobernanza/schemas-consolidado` (R2) |
+## El pie de la paleta y el modo (2026-12-13)
+
+| Lección | Regla | Guardián |
+|---|---|---|
+| `<iswc-theme-toggle>` y `<iswc-palette-selector>` sin `scope="root"` escriben en el elemento mas cercano, NO en `<html>`: el pie cambia pero la pagina entera no | El pie va siempre con `scope="root"` (la paleta y el modo escriben en `<html>`) | — |
+| Un pie escrito a mano en cada pagina se desincroniza: una se queda sin el y el navegador no avisa | El pie lo pone UNO (`demos/_pie.js`): si la pagina no trae `<footer>`, lo crea con el MISMO markup | — |
+| Los controles del kit (interfaz) ya no los publica el nucleo: salen del plugin `iswc-ui-kit` y se piden POR TAG | El SHA vive en el REGISTRO del kit (`agents/scripts/plugins.json` -> `dist/cdn/plugins.json`), no en la demo | — |
+| Una demo con color fijo (`#0f1620`, `rgba(255,255,255,.1)`) no reacciona ni a la paleta ni al modo: el hex no es un token | Solo tokens `--iswc-*` y medidas en `em` en las paginas del kit | — |
+| El pie se pintaba DESPUES de cargar el loader: si la CDN del plugin tarda o falla, la pagina se queda sin pie (y sin la paleta y el modo) | El pie se pinta ANTES de cargar nada: `_pie.js` importa el loader de forma DINAMICA, dentro del `try`, y solo entonces pide los controles por tag | `navegador/tema` |
+
+## Las tres reglas de formato del autor (2026-12-15)
+
+| Lección | Regla | Guardián |
+|---|---|---|
+| El detector se saltaba las carpetas con punto inicial: el motor de auditoría (`agents/tests/.audit/`, 25 ficheros versionados) quedaba sin vigilar y tenía 7 violaciones dentro | Las carpetas con punto que tienen código del repo se nombran en `PUNTO_CON_CODIGO` (`agents/scripts/check-formato.mjs`); las que no tienen código se siguen saltando | `gobernanza/formato-codigo` |
+| El codemod de tipos quitaba la sangría de la declaración: un tipo dentro de una función subía a nivel de módulo y el guardián W54 salía en rojo (el codemod arreglaba la regla 2 y rompía el W54) | El codemod conserva la sangría: `const sangria = linea.match(/^[ \t]*/)?.[0] ?? ''` | `gobernanza/w54-no-type-in-src` |
+| El codemod de tipos se comía el fichero cuando el alcance del tipo no estaba claro (el enmascarado confundía la llave de cierre con el final del tipo) | El alcance se acota a 40 líneas y, al cerrar un tipo objeto, se miran dos líneas por delante: si tras la `}` sigue `\| A \| B`, la expresión NO termina ahí | `gobernanza/formato-codigo` |
+| `declare global { interface Window … }` choca con la `Window` de la librería: no se puede convertir en `type` (ni en `type Window = …`) | Lo que cuelga de la ventana pasa a `declare global { var __algo: Tipo \| undefined; }` (el patrón ya usado en `src/components/helpers/utils/ui.preview.ts`) | `gobernanza/formato-codigo` |
+| El codemod de la regla 1 exportaba `partirLinea` y `aplicar` (para poder probarlos) y el guardián de código muerto los marcó como exports sin consumidor | Las dos funciones se usan solo dentro del fichero: el `export` se quita (o se declara la excepción con su razón) | `gobernanza/sin-codigo-muerto` |

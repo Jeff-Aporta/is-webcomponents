@@ -15,7 +15,7 @@
 // Cada test verifica el comportamiento QUE DEBERÍA tener. Si falla → bug real
 // que el captain decide si fixear o documentar como known limitation.
 import assert from 'node:assert/strict';
-import type { Page } from '@browserbasehq/stagehand';
+import type { Page } from 'playwright';
 import { arrancar, abrirGaleria, esperarMs, evidencia, crearTestE2E } from '../.audit/e2e/harness.ts';
 import { faltanRequisitos } from '../.audit/e2e/env.ts';
 import { type CtxE2E } from '../.audit/e2e/schemas.ts';
@@ -49,7 +49,7 @@ testE2E(
   'toast: color="danger" eleva role="alert" y aria-live="assertive"',
   { timeout: 60000 },
   async (t) => {
-    if (!DISPONIBLE) return t.skip('faltan variables E2E');
+    if (!DISPONIBLE) return t.skip('falta el navegador E2E');
     const page = pagina();
     await abrirGaleria(page, 'iswc-toast', { ms: 4000 });
     // Disparar toast danger via API estática.
@@ -93,7 +93,7 @@ testE2E(
   'carousel: Space pausa el autoplay',
   { timeout: 60000 },
   async (t) => {
-    if (!DISPONIBLE) return t.skip('faltan variables E2E');
+    if (!DISPONIBLE) return t.skip('falta el navegador E2E');
     const page = pagina();
     await abrirGaleria(page, 'iswc-carousel', { ms: 4000 });
     // Buscar carousel con autoplay activo.
@@ -132,7 +132,7 @@ testE2E(
   'carousel: Home/End saltan al primer/último slide',
   { timeout: 60000 },
   async (t) => {
-    if (!DISPONIBLE) return t.skip('faltan variables E2E');
+    if (!DISPONIBLE) return t.skip('falta el navegador E2E');
     const page = pagina();
     await abrirGaleria(page, 'iswc-carousel', { ms: 4000 });
     const total = await page.evaluate(() => {
@@ -177,7 +177,7 @@ testE2E(
   'tree: cada treeitem expone aria-level, aria-posinset, aria-setsize (WAI-ARIA APG)',
   { timeout: 60000 },
   async (t) => {
-    if (!DISPONIBLE) return t.skip('faltan variables E2E');
+    if (!DISPONIBLE) return t.skip('falta el navegador E2E');
     const page = pagina();
     await abrirGaleria(page, 'iswc-tree', { ms: 4000 });
     const r = await page.evaluate(() => {
@@ -210,7 +210,7 @@ testE2E(
   'tree: type-ahead — tipear letra salta al item que empieza con esa letra',
   { timeout: 60000 },
   async (t) => {
-    if (!DISPONIBLE) return t.skip('faltan variables E2E');
+    if (!DISPONIBLE) return t.skip('falta el navegador E2E');
     const page = pagina();
     await abrirGaleria(page, 'iswc-tree', { ms: 4000 });
     // Focus el primer treeitem.
@@ -239,7 +239,7 @@ testE2E(
   'command-palette: foco vuelve al opener (trigger) al cerrar con Escape',
   { timeout: 60000 },
   async (t) => {
-    if (!DISPONIBLE) return t.skip('faltan variables E2E');
+    if (!DISPONIBLE) return t.skip('falta el navegador E2E');
     const page = pagina();
     await abrirGaleria(page, 'iswc-command-palette', { ms: 4000 });
     // Buscar el trigger button y focusearlo.
@@ -287,7 +287,7 @@ testE2E(
   'dropdown: Home/End salta al primer/último item del listbox',
   { timeout: 60000 },
   async (t) => {
-    if (!DISPONIBLE) return t.skip('faltan variables E2E');
+    if (!DISPONIBLE) return t.skip('falta el navegador E2E');
     const page = pagina();
     await abrirGaleria(page, 'iswc-dropdown', { ms: 4000 });
     // Abrir el primer dropdown del demo.

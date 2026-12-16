@@ -17,7 +17,7 @@ export const CANALES_CHROMIUM = ['msedge'] as const;
  */
 export const TIMEOUT_RENDER_NAVEGADOR = 180_000;
 
-/** Ejecutables de Edge por plataforma (para Stagehand `localBrowser.launch({ executablePath })` o `CHROME_PATH`). */
+/** Ejecutables de Edge por plataforma (para `chromium.launch({ executablePath })` o `CHROME_PATH`). */
 export const RUTAS_EDGE = [
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
   'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
@@ -26,7 +26,7 @@ export const RUTAS_EDGE = [
   '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
 ];
 
-/** Ruta de `msedge.exe` del sistema (Stagehand busca Chrome si no se le da una); null si no hay Edge. */
+/** Ruta de `msedge.exe` del sistema (null si no hay Edge). */
 export function rutaEdge(): string | null {
   return RUTAS_EDGE.find((r) => existsSync(r)) ?? null;
 }

@@ -82,12 +82,13 @@ await import('./sondas/gen-shared-index.ts');
 // Todo lo de dist/cdn/ (los .min.mjs, .min.css, loader, skills, docs) es
 // GENERADO: se reconstruye entero en cada corrida.
 //
-// `dist/assets/` es FUENTE versionada (material del kit). No se genera desde
-// `src/` — `src/assets/` se eliminó para no duplicar.
+// `dist/assets/` es FUENTE versionada (material del kit: favicon, playlist, PDF).
 //
-// Íconos (4-nov-2026): ninguna colección completa viaja en el repo. Los que el kit,
-// y las apps usan de verdad viven en `assets/iconify/` (los genera `deno task icons`,
-// que corre antes de este script); el resto lo sirve la API de Iconify.
+// Íconos (4-nov-2026): ninguna colección completa viaja en el repo. Los que el kit
+// usa de verdad viven en `src/assets/iconify/` (los genera `deno task icons`, que
+// corre antes de este script); el resto lo sirve la API de Iconify. Este build
+// los publica en `dist/cdn/assets/iconify/` (regla R1: `assets/` dentro de `src/`
+// y el build publica lo que se descarga en `dist/cdn/`).
 //
 // Los assets fuera de dist/cdn/ evitan mezclar material estático con bundles CDN.
 const PRESERVAR = new Set();
@@ -297,6 +298,25 @@ for (const t of ['actions/button', 'layout/dialog', 'data/ag-grid', 'diagrams/fl
   console.log('  core/                     .min.mjs + .ts (base para extender)');
 }
 
+// El cluster de schemas de las fichas (utils/ + previews/_kit/) viaja publicado:
+//   - `src/previews/_kit/schemas.ts` es lo que la app pide por el RAW (`@iswc/component-schemas`),
+//   - `src/utils/section-schema.ts` es lo que ese raw importa por el ALIAS (`@jeff-aporta/iswc-base/utils/…`).
+// Sin estas copias, el consumidor recibe un 404 del CDN y no puede validar las fichas: el gate de la
+// foundation se queda rojo al instalar la app sembrada (el `deno install` no resuelve el módulo).
+// Guardián: tests/gobernanza/alias-imports.test.ts (L4: en dist no hay alias, todo relativo).
+{
+  const publicar = async (relSrc, carpetaDist) => {
+    const fuente = await readFile(join(root, 'src', relSrc), 'utf8');
+    await writeFile(join(dist, carpetaDist, posix.basename(relSrc)), aliasEnDist(fuente, carpetaDist));
+  };
+  await mkdir(join(dist, 'utils'), { recursive: true });
+  await publicar('utils/section-schema.ts', 'utils');
+  await publicar('utils/schemas.ts', 'utils');
+  await mkdir(join(dist, 'previews', '_kit'), { recursive: true });
+  await publicar('previews/_kit/schemas.ts', 'previews/_kit');
+  console.log('  utils/ + previews/_kit/   schemas.ts (los piden las apps por el alias y el raw)');
+}
+
 // Reescribe los @import a hermanos: en fuente son `./chart.css`, pero en dist
 // el archivo se llama `chart.min.css`. Sin esto los 10 charts tipados
 // (bar, line, pie...) importaban una ruta inexistente y perdian la hoja base
@@ -410,6 +430,25 @@ console.log(`  ${'loader.md'.padEnd(18)} docs`);
 // Consolidación 2026-09-07: src/cdn/LLM.md eliminado. El contenido del visor del
 // loader vive en agents/specs/cdn.md (catálogo visible por LLM); no se copia nada a
 // dist/cdn/LLM.md raíz (apps que lo enlazaban fueron migradas al spec).
+
+// ── Íconos del kit → dist/cdn/assets/iconify/ ─────────────────────
+// Regla R1 (autor, 11-dic-2026): `assets/` vive dentro de `src/`, y el build
+// publica lo que se descarga en `dist/cdn/`. Los SVG que usa el kit (los baja
+// `deno task icons` a `src/assets/iconify/`) se copian aquí: Pages y jsDelivr
+// los sirven desde el mismo origen que el resto del kit (`<kit>/dist/cdn/`),
+// que es la ruta que resuelve `core/icon-loader` para las páginas del kit.
+const iconsSrc = join(root, 'src', 'assets', 'iconify');
+const iconsOut = join(dist, 'assets', 'iconify');
+try {
+  await access(iconsSrc);
+  const { cp } = await import('node:fs/promises');
+  await mkdir(iconsOut, { recursive: true });
+  await cp(iconsSrc, iconsOut, { recursive: true, force: true });
+  const sets = await readdir(iconsSrc, { withFileTypes: true });
+  console.log(`  src/assets/iconify/  ${sets.length} sets → dist/cdn/assets/iconify/`);
+} catch {
+  // Sin iconos en src/assets/: no bloquear el build del CDN.
+}
 
 // ── Skills para agentes (Cursor / Claude / LLM) ──────────────────
 // Van a dist/cdn/skills/ para que jsDelivr y Pages las sirvan igual que
@@ -634,32 +673,8 @@ const copiarVendor = async (rel) => {
 };
 await copiarVendor('');
 console.log(`  ${'vendor-distrib./'.padEnd(18)} ${nVendor} archivos (shared, server, client) para vendorizar`);
-// El MÓDULO COMPARTIDO `deno-utils` (repo público `Jeff-Aporta/deno-utils`, pinado por SHA en
-// `vendor/deno-utils/vendor.json`): se publica en `dist/vendor/deno-utils/`, al MISMO nivel que en el
-// source (`vendor/deno-utils/`), para que la ruta relativa del import sea la misma en `src/` y en `dist/`:
-// lo que un consumidor importa o vendoriza resuelve sin imports rotos (guardián `no-reexports` X7).
-{
-  const modSrc = join(root, 'vendor', 'deno-utils');
-  if (existsSync(modSrc)) {
-    const modOut = join(root, 'dist', 'vendor', 'deno-utils');
-    await rm(modOut, { recursive: true, force: true });
-    await mkdir(modOut, { recursive: true });
-    let nMod = 0;
-    for (const e of await readdir(modSrc, { withFileTypes: true })) {
-      const sub = e.name;
-      if (e.isDirectory()) {
-        await mkdir(join(modOut, sub), { recursive: true });
-        for (const f of await readdir(join(modSrc, sub))) { await copyFile(join(modSrc, sub, f), join(modOut, sub, f)); nMod++; }
-      } else if (e.isFile()) {
-        await copyFile(join(modSrc, sub), join(modOut, sub));
-        nMod++;
-      }
-    }
-    console.log(`  ${'deno-utils'.padEnd(18)} ${nMod} ficheros del módulo compartido -> dist/vendor/deno-utils/`);
-    // Lo publicado va minificado (guardián `json-minificado`): el manifiesto también.
-    await minificarCarpetaJson(modOut);
-  }
-}
+// El MÓDULO COMPARTIDO `deno-utils` NO se copia: se consume por CDN con pin por SHA
+// (`src/vendor-distributions/shared/deno-utils.ts`): este repo no tiene carpeta `vendor/`.
 // Bundles autocontenidos de los scripts ONLINE (vendor, pin-update, download-iconify, render-lote, agents/skills/*/tools).
 {
   const { construirOnline } = await import(pathToFileURL(join(root, 'agents', 'scripts', 'build-online.mjs')).href);

@@ -116,7 +116,7 @@ layout o playground reimplementados: el guardián `W-DEMO-01..04` lo comprueba
 **iswc-base es el sistema de reuso entre apps.** Las apps (`paty-*`, `tk-*`…) tienen componentes
 propios, muchos de dominio; los **generales** se marcan en su `.json` `iswc-preview/v1` con
 `"reuso": { "candidato": "iswc-base", "motivo": "…", "propuesta": "iswc-…" }` (schema
-`ReusoCandidatoSchema` en `src/previews/_kit/schemas/component.schemas.ts`) para evaluarlos
+`ReusoCandidatoSchema` en `src/previews/_kit/schemas.ts`) para evaluarlos
 periódicamente y subirlos al kit.
 
 ## Contrato de componente y de control
@@ -420,12 +420,15 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | `<iswc-divider>` | Separar grupos de contenido o de acciones, con o sin texto al centro. | [layout/divider.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/divider.md) |
 | `<iswc-scrollspy>` | Resaltar en un índice propio la sección visible al desplazarse. | [layout/scrollspy.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/scrollspy.md) |
 | `<iswc-demo>` | Caja de demostración de la galería. | [layout/demo.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/demo.md) |
-| `<iswc-doc-index>` | Ver la guía del módulo antes de crear otro control. | — |
-| `<iswc-doc-layout>` | Ver la guía del módulo antes de crear otro control. | — |
-| `<iswc-md-docs-vault>` | Ver la guía del módulo antes de crear otro control. | — |
 | `<iswc-page-header>` | Fila de arriba de una vista: ícono, título, subtítulo, un slot para los botones y otro para una ilustración decorativa a la derecha. | [layout/page-header.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/page-header.md) |
 | `<iswc-dock>` | Barra compacta de accesos frecuentes (navegación secundaria, launcher de | [layout/dock.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/dock.md) |
 | `<iswc-dock-item>` | Ítem de <iswc-dock>. | [layout/dock-item.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/dock-item.md) |
+| `<iswc-block-layout>` | El contenedor flexible: una pieza por función (grupo 19 del plan del ecosistema). | [flex-layout.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/flex-layout.md) |
+| `<iswc-flex-layout>` | El contenedor flexible: una pieza por función (grupo 19 del plan del ecosistema). | [flex-layout.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/flex-layout.md) |
+| `<iswc-grid-layout>` | El contenedor de rejilla: una pieza por función (grupo 19 del plan del ecosistema). | [grid-layout.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/grid-layout.md) |
+| `<iswc-floor-plan>` | El plano del salón: las mesas se arrastran, cada una tiene su estado (libre, ocupada, reservada) y su sector, y el plano filtra. | [floor-plan.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/floor-plan.md) |
+| `<iswc-seat-panel>` | El panel de una mesa: la abre y la cierra, le asigna el garzón y lista los comensales con su cuenta. | [seat-panel.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/seat-panel.md) |
+| `<iswc-table-chip>` | La pastilla de una mesa: su número, su capacidad, su sector y su estado, con la «R» de la mesa reservada. | [table-chip.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/table-chip.md) |
 
 ### actions
 
@@ -465,6 +468,8 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | `<iswc-image-editor>` | Foto de perfil, logo de empresa, adjuntos que deban recortarse antes de | [media/image-editor.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/media/image-editor.md) |
 | `<iswc-icon-explorer>` | Explorador de las familias e íconos de Iconify: buscar, filtrar por familia y copiar el nombre para <iswc-icon>. | [media/icon-explorer.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/media/icon-explorer.md) |
 | `<iswc-qrcode>` | Enlaces cortos, datos de contacto, referencias de pago: cualquier carga que | [media/qrcode.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/media/qrcode.md) |
+| `<iswc-media-assign>` | La imagen de cada producto (o de cada nodo de la jerarquía): la galería de imágenes, la vista previa del resultado y el guardado. | [media-assign.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/media/media-assign.md) |
+| `<iswc-ai-chat-panel>` | El panel de **pregunta y respuesta sobre los datos del negocio**: la persona pregunta en lenguaje natural y la respuesta trae el. | [ai-chat-panel.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/media/ai-chat-panel.md) |
 
 ### feedback
 
@@ -489,6 +494,7 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | `<iswc-loading>` | Indicador de carga en línea: spinner y texto opcional. | [feedback/loading.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/loading.md) |
 | `<iswc-empty-state>` | Lo que se ve cuando una lista o un panel no tiene datos, está cargando o falló: ícono, título, texto y una acción opcional. | [feedback/empty-state.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/empty-state.md) |
 | `<iswc-palette-selector>` | Dejar que el usuario elija la paleta (y Panda) de la app o de un contenedor. | [feedback/palette-selector.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/palette-selector.md) |
+| `<iswc-offline-indicator>` | El estado de conexión de la app (en línea, caída o forzado) y el aviso del riesgo de perder información cuando no hay conexión. | [offline-indicator.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/offline/offline-indicator.md) |
 
 ### helpers
 
@@ -531,12 +537,14 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | `<iswc-stepper-step>` | Paso de <iswc-stepper>. | [navigation/stepper-step.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/stepper-step.md) |
 | `<iswc-pagination>` | Paginación numérica: pista de números desplazable (flechas, Shift+rueda, arrastre táctil) y selector de tamaño opcional. | [navigation/pagination.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/pagination.md) |
 | `<iswc-mega-menu>` | Cabeceras con muchas secciones que no caben en un dropdown de una columna. | [navigation/mega-menu.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/mega-menu.md) |
+| `<iswc-tree-view>` | La jerarquía con arrastre entre ramas y estado por nodo: la mesa (o la ficha) se mueve de sector arrastrándola y conserva su. | [tree-view.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/tree-view.md) |
 
 ### forms
 
 | Tag | Resumen | Guía |
 | --- | --- | --- |
 | `<iswc-combobox>` | Captura, selección y validación de valores compatibles con formularios. | [forms/combobox.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/combobox.md) |
+| `<iswc-btn-ref>` | Campo de referencia: busca por texto en la entidad DER del navegador, elige un registro y lo emite; con `allow-create` ofrece el alta rápida. | [forms/btn-ref.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/btn-ref.md) |
 | `<iswc-option>` | Captura, selección y validación de valores compatibles con formularios. | [forms/option.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/option.md) |
 | `<iswc-checkbox>` | Captura, selección y validación de valores compatibles con formularios. | [forms/checkbox.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/checkbox.md) |
 | `<iswc-switch>` | Captura, selección y validación de valores compatibles con formularios. | [forms/switch.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/switch.md) |
@@ -575,6 +583,13 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | `<iswc-signature>` | Capturar una firma o un trazo libre para adjuntarlo a un documento | [forms/signature.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/signature.md) |
 | `<iswc-rte>` | Capturar contenido con formato (notas, descripciones, plantillas de correo) | [forms/rte.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/rte.md) |
 | `<iswc-doc-editor>` | Cuando el usuario necesita redactar contenido estructurado y libre — | [forms/doc-editor.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/doc-editor.md) |
+| `<iswc-discount-control>` | Los descuentos y las promociones que aplican a un importe: los lista, deja aplicar uno y calcula el importe del descuento y el. | [discount-control.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/discount-control.md) |
+| `<iswc-modifier-picker>` | Los extras (los modificadores) de un producto: los lista con su precio, deja elegir entre un mínimo y un máximo, admite una nota. | [modifier-picker.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/modifier-picker.md) |
+| `<iswc-money-input>` | Campo de importe con su moneda y sus decimales: normaliza lo que se escribe, muestra el importe con su moneda y avisa del valor. | [money-input.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/money-input.md) |
+| `<iswc-tips-input>` | La propina de un cobro: por porcentaje sobre el consumo o por importe escrito, con los porcentajes sugeridos y el cálculo sobre. | [tips-input.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/tips-input.md) |
+| `<iswc-api-credentials>` | La credencial (clave de API) de una integración: la guarda en la base de datos del navegador, la enmascara y avisa si la copia. | [api-credentials.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/api-credentials.md) |
+| `<iswc-branch-selector>` | El selector de local de una cadena: la jerarquía (cadena → zona → local), el camino del nodo activo y el aviso del alcance de los. | [branch-selector.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/locales/branch-selector.md) |
+| `<iswc-reservation-form>` | El alta y la edición de una reserva: la fecha, la hora, la mesa, el turno y el cliente. | [reservation-form.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/reservas/reservation-form.md) |
 
 ### code
 
@@ -593,6 +608,19 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | `<iswc-meta-list>` | Lista de metadatos clave → valor, agrupada por secciones con título (ubicación, autor, estado, etiquetas, ruta…). | [data/meta-list.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/meta-list.md) |
 | `<iswc-transfer>` | Presentación, comparación, movimiento u organización de datos estructurados. | [data/transfer.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/transfer.md) |
 | `<iswc-transfer-item>` | Ítem de <iswc-transfer>. | [data/transfer-item.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/transfer-item.md) |
+| `<iswc-audit-trail>` | La trazabilidad de los movimientos: quién los hizo, cuándo, qué cambió y desde qué local, con los filtros por local, por usuario y por acción. | [data/audit-trail.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/audit-trail.md) |
+| `<iswc-bulk-clone-progress>` | El progreso de la clonacion masiva entre locales con su historial y su estado. | [data/bulk-clone-progress.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/bulk-clone-progress.md) |
+| `<iswc-export-bar>` | Exporta el conjunto filtrado a CSV y a Excel y avisa del estado de la descarga. | [data/export-bar.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/export-bar.md) |
+| `<iswc-kpi-dashboard>` | Tablero de indicadores: la variación contra el periodo anterior y un gráfico por indicador. | [data/kpi-dashboard.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/kpi-dashboard.md) |
+| `<iswc-permission-matrix>` | Matriz de roles por permiso: cada fila es un rol y cada columna un permiso; la celda se cambia y queda avisada. | [data/permission-matrix.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/permission-matrix.md) |
+| `<iswc-purchase-order>` | Orden de compra con lineas, cantidades, proveedor, total y la lista de las ordenes guardadas. | [data/purchase-order.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/purchase-order.md) |
+| `<iswc-receiving-sheet>` | El ingreso de una factura o de la mercadería: reparte las líneas entre bodegas y calcula el stock que queda en cada una. | [data/receiving-sheet.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/receiving-sheet.md) |
+| `<iswc-recipe-editor>` | El escandallo de una receta: los insumos, el rendimiento, el costo y el margen del plato. | [data/recipe-editor.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/recipe-editor.md) |
+| `<iswc-report-filters>` | Barra de filtros de los reportes: rango de fechas, local, canal, usuario y turno. Emite el conjunto de filtros aplicados. | [data/report-filters.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/report-filters.md) |
+| `<iswc-stock-count>` | Toma de inventario: se cuenta por insumo, se ve la diferencia y se genera el ajuste. | [data/stock-count.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/stock-count.md) |
+| `<iswc-stock-level>` | El nivel de stock de un insumo: la cantidad, el mínimo, el aviso y la unidad de medida. Calcula el estado y avisa del cambio. | [data/stock-level.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/stock-level.md) |
+| `<iswc-unit-converter>` | Convierte una cantidad entre las unidades de un mismo insumo y aplica el rendimiento de la receta (cuántas unidades rinde). | [data/unit-converter.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/unit-converter.md) |
+| `<iswc-warehouse-tree>` | Bodegas con jerarquia, existencias por bodega y traspaso entre bodegas. | [data/warehouse-tree.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/warehouse-tree.md) |
 | `<iswdt-panel>` | Shell de la vista «panel»: indicadores, tabla y metadatos con los componentes de la LIB. | [panel/iswdt-panel.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/panel/iswdt-panel.md) |
 | `<iswc-kanban>` | Presentación, comparación, movimiento u organización de datos estructurados. | [data/kanban.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/kanban.md) |
 | `<iswc-kanban-column>` | Columna de <iswc-kanban>. | [data/kanban-column.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/kanban-column.md) |
@@ -600,6 +628,44 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | `<iswc-pivot-table>` | - Cruzar dos dimensiones de un mismo conjunto de datos (ventas por vendedor × | [data/pivot-table.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/pivot-table.md) |
 | `<iswc-spreadsheet>` | - El usuario necesita calcular y dar formato como en Excel: presupuestos, cuadres, simuladores. | [data/spreadsheet.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/spreadsheet.md) |
 | `<iswc-ag-grid>` | Grillas densas con reorder/resize/pin/hide, filtros por columna, sidebar de columnas y estado | [data/ag-grid.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/ag-grid.md) |
+| `<iswc-audit-trail>` | La trazabilidad de los movimientos: quién los hizo, cuándo, qué cambió y desde qué local, con los filtros por local, por usuario y por acción. | [data/audit-trail.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/audit-trail.md) |
+| `<iswc-bulk-clone-progress>` | El progreso de la clonación masiva entre locales con su historial y su estado. | [data/bulk-clone-progress.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/bulk-clone-progress.md) |
+| `<iswc-export-bar>` | Exporta el conjunto filtrado a CSV y a Excel y avisa del estado de la descarga. | [data/export-bar.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/export-bar.md) |
+| `<iswc-kpi-dashboard>` | Tablero de indicadores: la variación contra el periodo anterior y un gráfico por indicador. | [data/kpi-dashboard.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/kpi-dashboard.md) |
+| `<iswc-permission-matrix>` | Matriz de roles por permiso: cada fila es un rol y cada columna un permiso; la celda se cambia y queda avisada. | [data/permission-matrix.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/permission-matrix.md) |
+| `<iswc-purchase-order>` | Orden de compra con líneas, cantidades, proveedor, total y la lista de las órdenes guardadas. | [data/purchase-order.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/purchase-order.md) |
+| `<iswc-receiving-sheet>` | La recepción de la mercancía: reparte las líneas entre bodegas. | [data/receiving-sheet.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/receiving-sheet.md) |
+| `<iswc-recipe-editor>` | El escandallo de una receta: los insumos, el rendimiento, el costo y el margen del plato. | [data/recipe-editor.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/recipe-editor.md) |
+| `<iswc-report-filters>` | Barra de filtros de los reportes: rango de fechas, local, canal, usuario y turno. | [data/report-filters.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/report-filters.md) |
+| `<iswc-stock-count>` | Toma de inventario: se cuenta por insumo, se ve la diferencia y se genera el ajuste. | [data/stock-count.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/stock-count.md) |
+| `<iswc-stock-level>` | El nivel de stock de un insumo: la cantidad, el mínimo, el aviso y la unidad de medida. | [data/stock-level.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/stock-level.md) |
+| `<iswc-unit-converter>` | Convierte una cantidad entre las unidades de un mismo insumo y aplica el rendimiento de la receta. | [data/unit-converter.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/unit-converter.md) |
+| `<iswc-warehouse-tree>` | Bodegas con jerarquía, existencias por bodega y traspaso entre bodegas. | [data/warehouse-tree.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/warehouse-tree.md) |
+| `<iswc-cart>` | El carrito: las líneas del pedido con su cantidad y su nota por ítem, y los totales (el subtotal, el descuento y el total). | [cart.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/cart/cart.md) |
+| `<iswc-cash-count>` | El conteo de efectivo por denominación: cuenta el dinero de la caja, muestra la diferencia con lo esperado y cierra el conteo. | [cash-count.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/cash/cash-count.md) |
+| `<iswc-cash-session>` | El turno y la caja: abre el turno dejando el efectivo inicial, muestra los movimientos del turno y lo cierra con el cierre X y el. | [cash-session.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/cash/cash-session.md) |
+| `<iswc-shift-prices>` | Las reglas de precio por turno o franja: las lista, deja aplicar una (con el total que queda) y avisa de las que se solapan. | [shift-prices.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/cash/shift-prices.md) |
+| `<iswc-catalog-grid>` | Grilla del catálogo: los productos agrupados por categoría, con su precio y su disponibilidad, el filtro por texto y la marca del. | [catalog-grid.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/catalog/catalog-grid.md) |
+| `<iswc-checkout-sheet>` | La hoja de cobro: la forma de pago, el descuento, la propina y el resumen (el consumo, el descuento, la propina y el total). | [checkout-sheet.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/checkout/checkout-sheet.md) |
+| `<iswc-split-bill>` | La división de la cuenta: en partes iguales o por monto, y el reparto del total entre las personas. | [split-bill.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/checkout/split-bill.md) |
+| `<iswc-courier-list>` | La lista de repartidores: cada uno con su estado (libre, ocupado, en descanso o fuera de línea), la carga que tiene asignada y el. | [courier-list.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/delivery/courier-list.md) |
+| `<iswc-delivery-board>` | La bandeja de delivery: una columna por estado (recibido, en preparación, en camino y entregado), con el canal de cada pedido y. | [delivery-board.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/delivery/delivery-board.md) |
+| `<iswc-delivery-zone-map>` | El mapa de las zonas de despacho: los polígonos de las zonas, la tarifa de cada una y la zona que queda dibujada (la elegida). | [delivery-zone-map.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/delivery/delivery-zone-map.md) |
+| `<iswc-proof-of-delivery>` | La prueba de una entrega: pide el código de cuatro dígitos, admite una foto de evidencia y cierra la entrega solo si el código. | [proof-of-delivery.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/delivery/proof-of-delivery.md) |
+| `<iswc-kds-board>` | El tablero de la cocina: una columna por estación, con el cronómetro de cada comanda, la alerta de retraso, el timbre del pedido. | [kds-board.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/kds/kds-board.md) |
+| `<iswc-prep-checklist>` | El checklist de preparación de un plato: los puntos de su receta, con los que ya están hechos marcados. | [prep-checklist.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/kds/prep-checklist.md) |
+| `<iswc-ticket-item-row>` | La línea de comanda: el plato, la cantidad, la nota de cocción (en rojo) y el estado de preparación. | [ticket-item-row.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/kds/ticket-item-row.md) |
+| `<iswc-ticket-preview>` | La vista imprimible de la comanda o de la precuenta: los ítems, las notas y los totales, con la forma de un papel. | [ticket-preview.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/ticket/ticket-preview.md) |
+| `<iswc-coupon-list>` | La lista de cupones: la vigencia, el estado, los usos y el historial de canje de cada uno. | [coupon-list.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/crm/coupon-list.md) |
+| `<iswc-customer-profile>` | La ficha del cliente: sus datos, el historial de compra, los canjes y el valor acumulado. | [customer-profile.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/crm/customer-profile.md) |
+| `<iswc-fiscal-document-list>` | El historial de documentos fiscales: la lista de lo emitido, con el filtro por fecha, por tipo y por estado. | [fiscal-document-list.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/fiscal/fiscal-document-list.md) |
+| `<iswc-fiscal-document-view>` | El documento fiscal: el QR, el folio, el CUFE y los datos del emisor, listo para imprimir y para reimprimir. | [fiscal-document-view.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/fiscal/fiscal-document-view.md) |
+| `<iswc-integration-catalog>` | El catálogo de integraciones: la lista filtrable por país, por categoría y por estado, con la ficha de cada integración. | [integration-catalog.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/integraciones/integration-catalog.md) |
+| `<iswc-order-void>` | Anula una orden cerrada y reinicia sus pagos: pide un motivo **obligatorio**, avisa de lo que va a pasar y deja la orden anulada. | [order-void.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/ventas/order-void.md) |
+| `<iswc-promotion-builder>` | El asistente de creación de una promoción: tres pasos (beneficio, audiencia y especificaciones), el resumen al lado y el guardado. | [promotion-builder.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/crm/promotion-builder.md) |
+| `<iswc-reservation-board>` | La agenda de reservas por día: la lista del día, el estado de cada reserva, el filtro por estado y por turno y la ficha de la. | [reservation-board.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/reservas/reservation-board.md) |
+| `<iswc-segment-picker>` | Elige la audiencia de una promoción: un grupo de clientes, un segmento (con su criterio a la vista) o nadie. | [segment-picker.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/crm/segment-picker.md) |
+| `<iswc-sync-queue>` | La cola de lo pendiente de sincronizar: lo que falta por salir, en ORDEN DE SALIDA (el primero en la cola es el primero que sale). | [sync-queue.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/sincronizacion/sync-queue.md) |
 
 ### data-viz
 
@@ -681,6 +747,36 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | `<iswc-slots-pg>` | Estándar W11: cualquier componente que tenga slots debe envolver su playground en <iswc-slots-pg tag="<iswc-x>"> con dos tabs: 1. | [preview/slots-pg.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/preview/slots-pg.md) |
 | `<iswc-examples-carousel>` | Carrusel de ejemplos predefinidos de un playground. | [preview/examples-carousel.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/preview/examples-carousel.md) |
 | `<iswc-demo-section>` | Sección homogénea de un demo: el título y el lede flotan a ancho completo y el resto del contenido va dentro de una card. | [preview/demo-section.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/preview/demo-section.md) |
+
+### docs
+
+| Tag | Resumen | Guía |
+| --- | --- | --- |
+| `<docs-method>` | Ver la guía del módulo antes de crear otro control. | — |
+| `<docs-path>` | Ver la guía del módulo antes de crear otro control. | — |
+| `<docs-json>` | Ver la guía del módulo antes de crear otro control. | — |
+| `<docs-doc>` | Ver la guía del módulo antes de crear otro control. | — |
+| `<docs-home>` | Ver la guía del módulo antes de crear otro control. | — |
+| `<docs-params>` | Ver la guía del módulo antes de crear otro control. | — |
+| `<docs-body>` | Ver la guía del módulo antes de crear otro control. | — |
+| `<docs-try>` | Ver la guía del módulo antes de crear otro control. | — |
+| `<docs-auth>` | Ver la guía del módulo antes de crear otro control. | — |
+| `<docs-export>` | Ver la guía del módulo antes de crear otro control. | — |
+| `<docs-doc-reload>` | Ver la guía del módulo antes de crear otro control. | — |
+| `<docs-doc-actions>` | Ver la guía del módulo antes de crear otro control. | — |
+| `<docs-layout>` | Ver la guía del módulo antes de crear otro control. | — |
+| `<docs-driver-switch>` | Ver la guía del módulo antes de crear otro control. | — |
+| `<docs-viewer>` | Ver la guía del módulo antes de crear otro control. | — |
+| `<docs-responses>` | Ver la guía del módulo antes de crear otro control. | — |
+| `<docs-operation>` | Ver la guía del módulo antes de crear otro control. | — |
+| `<docs-tag-group>` | Ver la guía del módulo antes de crear otro control. | — |
+| `<docs-info>` | Ver la guía del módulo antes de crear otro control. | — |
+| `<docs-server>` | Ver la guía del módulo antes de crear otro control. | — |
+| `<docs-nav>` | Ver la guía del módulo antes de crear otro control. | — |
+| `<docs-app>` | Ver la guía del módulo antes de crear otro control. | — |
+| `<docs-minidoc-code>` | Ver la guía del módulo antes de crear otro control. | — |
+| `<docs-minidoc-view>` | Ver la guía del módulo antes de crear otro control. | — |
+| `<docs-minidoc>` | Ver la guía del módulo antes de crear otro control. | — |
 
 <!-- catalogo:fin -->
 

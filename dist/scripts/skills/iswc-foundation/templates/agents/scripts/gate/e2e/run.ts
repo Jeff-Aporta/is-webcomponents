@@ -10,7 +10,18 @@
  */
 import { join } from 'node:path';
 import { archivosDePrueba, codigoSalida, correrPruebas, opcionesDeArgv, resumirReporte } from '../../../../src/vendor/iswc-base/tools/pruebas.ts';
-import { asegurarServidor } from './servidor.ts';
+import { asegurarServidor } from '../../../../src/vendor/iswc-base/tools/servidor-e2e.ts';
+
+/**
+ * El proxy de la máquina se traga la conexión CDP del navegador (que va a 127.0.0.1): Stagehand no
+ * encuentra el navegador y el arranque se agota (60 s) con un error que no menciona el proxy. Se mete el
+ * localhost en la excepción del proxy (`NO_PROXY`): los procesos hijos (uno por archivo de pruebas) la
+ * leen al arrancar y así hablan con el navegador por CDP. El resto de la red sigue yendo por el proxy.
+ */
+for (const clave of ['NO_PROXY', 'no_proxy']) {
+  const actual = (Deno.env.get(clave) ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+  Deno.env.set(clave, [...new Set([...actual, '127.0.0.1', 'localhost'])].join(','));
+}
 
 const raiz = Deno.cwd();
 const filtro = (Deno.env.get('E2E_FILES') ?? '').split(',').map((s) => s.trim()).filter(Boolean);

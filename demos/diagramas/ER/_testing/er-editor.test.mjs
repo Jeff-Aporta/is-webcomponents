@@ -3,7 +3,7 @@
 // Cobertura: smoke + funcional (drag, click-to-connect, undo/redo, export)
 // + determinismo (round-trip JSON idéntico) + accesibilidad básica.
 import assert from 'node:assert/strict';
-import { BASE_URL, newPage, close, waitReady, screenshot, report } from './lib/harness.mjs';
+import { BASE_URL, newPage, close, waitReady, screenshot, report } from '../../../_testing/lib/harness.mjs';
 
 const URL = `${BASE_URL}/demos/diagramas/ER/er-editor.html`;
 

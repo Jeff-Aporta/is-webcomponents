@@ -6,7 +6,7 @@
  */
 
 import { z } from 'zod';
-import { type Page, type Stagehand, type StagehandBrowser } from '@browserbasehq/stagehand';
+import { type Browser, type Page } from 'playwright';
 
 /**
  * e2e-config.ts — Zod schemas para los tipos extraídos de este módulo.
@@ -30,9 +30,6 @@ export const ConfigE2ESchema = z.object({
   headless: z.boolean(),
   escritura: z.boolean(),
   estricto: z.boolean(),
-  minimaxKey: z.string(),
-  minimaxModelo: z.string(),
-  minimaxUrl: z.string(),
   artefactos: z.string(),
   asentarseMs: z.number(),
   esperaMs: z.number(),
@@ -57,62 +54,6 @@ export const BotonVisibleSchema = z.object({
 export type BotonVisible = z.infer<typeof BotonVisibleSchema>;
 
 /**
- * minimax.ts — Zod schemas para los tipos extraídos de este módulo.
- *
- * Generado por `scripts/migrate-zod.py`. Refinar manualmente las
- * entradas marcadas con TODO cuando se quiera validación runtime.
- */
-
-export const ResultadoGeneradorSchema = z.object({
-  role: z.literal('assistant'),
-  content: z.object({
-  type: z.literal('text'),
-  text: z.string(),
-}),
-  outputFormat: z.literal('json_schema'),
-  structuredContent: z.unknown(),
-  usage: z.object({
-  inputTokens: z.number(),
-  outputTokens: z.number(),
-  totalTokens: z.number(),
-}),
-});
-export type ResultadoGenerador = z.infer<typeof ResultadoGeneradorSchema>;
-
-export const OpcionesGeneradorSchema = z.object({
-  apiKey: z.string(),
-  model: z.string(),
-  baseUrl: z.string().optional(),
-});
-export type OpcionesGenerador = z.infer<typeof OpcionesGeneradorSchema>;
-
-export const ParamsGeneradorSchema = z.object({
-  systemPrompt: z.string().optional(),
-  messages: z.array(z.object({
-  role: z.string(),
-  content: z.unknown(),
-})).optional(),
-  temperature: z.number().optional(),
-  responseFormat: z.object({
-  schema: z.unknown().optional(),
-}).optional(),
-});
-export type ParamsGenerador = z.infer<typeof ParamsGeneradorSchema>;
-
-export const ParteContenidoSchema = z.object({
-  type: z.string().optional(),
-  text: z.string().optional(),
-  mimeType: z.string().optional(),
-  data: z.string().optional(),
-  content: z.array(z.object({
-  type: z.string().optional(),
-  text: z.string().optional(),
-})).optional(),
-  input: z.unknown().optional(),
-});
-export type ParteContenido = z.infer<typeof ParteContenidoSchema>;
-
-/**
  * server.ts — Zod schemas para los tipos extraídos de este módulo.
  *
  * Generado por `scripts/migrate-zod.py`. Refinar manualmente las
@@ -131,23 +72,14 @@ export type ServidorE2E = z.infer<typeof ServidorE2ESchema>;
 /** Evento de consola ya normalizado (tipo + texto legible). */
 export type RegistroConsola = { tipo: string; texto: string };
 
+/** Opciones de espera (plazo maximo en ms). */
+export type OpcionesEspera = { ms?: number };
+
 /** Contexto que arrancar() devuelve a los tests. */
-export type CtxE2E = {
-  browser: StagehandBrowser;
-  stagehand: Stagehand;
-  page: Page;
-  consola: RegistroConsola[];
-  cerrar: () => Promise<void>;
-  etiqueta: string;
-};
+export type CtxE2E = { browser: Browser; page: Page; consola: RegistroConsola[]; cerrar: () => Promise<void>; etiqueta: string; };
 
 /** Host <iswc-code> visto desde el DOM (cast mínimo para los evaluate). */
-export type EditorIsCode = HTMLElement & {
-  value: string;
-  readonly: boolean;
-  mode: string;
-  shadowRoot: ShadowRoot;
-};
+export type EditorIsCode = HTMLElement & { value: string; readonly: boolean; mode: string; shadowRoot: ShadowRoot; };
 
 /** Contadores de eventos is-* usados en el test de escritura. */
 export type ContadoresEventos = { input: number; change: number; cursor: number };
@@ -156,35 +88,17 @@ export type ContadoresEventos = { input: number; change: number; cursor: number 
 export type FasesMarks = string[];
 
 /** Bags en window para cruzar evaluate() (documento navegador, no Node). */
-export type BagsE2E = {
-  __edE2E?: EditorIsCode;
-  __evs?: ContadoresEventos;
-  __edMarks?: EditorIsCode;
-  __phases?: FasesMarks;
-  __span?: HTMLElement;
-};
+export type BagsE2E = { __edE2E?: EditorIsCode; __evs?: ContadoresEventos; __edMarks?: EditorIsCode; __phases?: FasesMarks; __span?: HTMLElement; };
 
 /** Rastro de CodeMirror (debe quedar vacío: motor nativo). */
-export type RastroCodeMirror = {
-  nodos: number;
-  global: string;
-  recursos: string[];
-  tags: string[];
-  total: number;
-};
+export type RastroCodeMirror = { nodos: number; global: string; recursos: string[]; tags: string[]; total: number; };
 
 /** Resultado estructurado de un evaluate con forma conocida. */
-export type RecursoGrafico = {
-  svg: number;
-  canvas: number;
-  texto: number;
-  instancias: number;
-  demos: number;
-  definido: boolean;
-};
+export type RecursoGrafico = { svg: number; canvas: number; texto: number; instancias: number; demos: number; definido: boolean; };
 
 declare global {
-  interface Window extends BagsE2E {}
+  /** Los bags del E2E, si la pagina los colgo en `window`. */
+  var __bagsE2E: BagsE2E | undefined;
 }
 
 /**

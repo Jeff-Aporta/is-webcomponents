@@ -156,7 +156,7 @@ test('navegador/toc-render', { timeout: 180_000 }, async () => {
   // ─── 2. Helper: URL de la galería con ?s=<base64url(component=...)> ──────
   
   function galleryUrl(tag) {
-    // Mirror del formato `urlPreview()` en tests/.audit/engine/stagehand.ts.
+    // Mirror del formato `urlPreview()` en tests/.audit/engine/navegador.ts.
     const state = { component: tag };
     const enc = Buffer.from(JSON.stringify(state))
       .toString('base64')

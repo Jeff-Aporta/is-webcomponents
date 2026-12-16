@@ -10,7 +10,7 @@
 // CI, los iconos quedan en data-missing (espacio vacío); los tests verifican
 // que el componente degrada con elegancia sin lanzar excepciones.
 import assert from 'node:assert/strict';
-import { BASE_URL, newPage, close, waitReady, screenshot, report } from '../../_testing/lib/harness.mjs';
+import { BASE_URL, newPage, close, waitReady, screenshot, report } from '../../../_testing/lib/harness.mjs';
 
 const URL = `${BASE_URL}/demos/media/Icon/icon.html`;
 

@@ -1,20 +1,21 @@
 // @contexto INDICE.md · agents/tests/README.md
 // harness.ts: arranque y utilidades compartidas de los tests E2E de
-// iswc-base con Stagehand. Port del esquema de
+// iswc-base. Playwright DETERMINISTA (sin IA de pago): el navegador es el
+// del sistema (regla del repo: siempre Edge), la consola se escucha con el
+// evento nativo de Playwright y el árbol se arma recorriendo el DOM
+// (penetrando shadow roots). Port del esquema de
 // PatyIA/app/src/utils/health/e2e/lib/harness.ts adaptado a la galeria:
 // sin login ni ISS — el "estado" es el tag del componente (deep link ?s=).
 // TODO el codigo esta fuertemente tipado (tsc strict).
-import { localBrowser, Stagehand } from '@browserbasehq/stagehand';
-import { rutaEdge } from '../../_shared/navegador.ts';
+import { lanzarChromium } from '../../_shared/navegador.ts';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { ENV, faltanRequisitos } from './env.ts';
-import { crearGeneradorMiniMax } from './minimax.ts';
 import { estadoDe } from './estados.ts';
 import { levantarServidor } from './server.ts';
 import { titulo } from './e2e-config.ts';
-import type { Page, Locator, StagehandCreateOptions } from '@browserbasehq/stagehand';
+import type { Browser, Page, Locator } from 'playwright';
 import type { TestContext } from 'node:test';
 import { type ServidorE2E, type CtxE2E, type RegistroConsola, type RastroCodeMirror, type OpcionesEspera, type BotonVisible } from './schemas.ts';
 
@@ -295,30 +296,16 @@ export async function clicTagNav(page: Page, tag: string): Promise<boolean> {
 
 // -- consola y rastro --------------------------------------------------------
 
-/** Registra la consola del navegador (evento `console` de Stagehand, CDP). */
+/** Registra la consola del navegador (evento nativo `console` de Playwright). */
 export async function vigilarConsola(page: Page): Promise<RegistroConsola[]> {
   const eventos: RegistroConsola[] = [];
-  await page.on('console', (ev: unknown) => {
+  page.on('console', (mensaje: { type(): string; text(): string }) => {
     eventos.push({
-      tipo: String((ev as { params?: { type?: unknown } })?.params?.type ?? 'log'),
-      texto: resumirConsola(ev),
+      tipo: mensaje.type(),
+      texto: mensaje.text().slice(0, 600),
     });
   });
   return eventos;
-}
-
-function resumirConsola(ev: unknown): string {
-  try {
-    const p = (ev as { params?: { type?: string; args?: Array<{ value?: unknown; description?: string }> } })?.params ?? {};
-    const args = (p.args ?? []).map((a) => {
-      if (a.value !== undefined) return JSON.stringify(a.value).slice(0, 260);
-      if (a.description) return String(a.description).slice(0, 260);
-      return JSON.stringify(a).slice(0, 140);
-    });
-    return `[${p.type ?? ''}] ${args.join(' ')}`.slice(0, 600);
-  } catch {
-    return JSON.stringify(ev).slice(0, 400);
-  }
 }
 
 /** Errores de consola (type error) de los registros capturados. */
@@ -330,8 +317,7 @@ export function problemasDeConsola(eventos: RegistroConsola[]): RegistroConsola[
  * Rastro de CodeMirror en la pagina cargada (el "ataque" de la migracion
  * nativa): nodos .CodeMirror/cm-s-*, global CodeMirror, y recursos cargados
  * (performance resource entries + tags link/script) que apunten a codemirror.
- * Stagehand v4 no expone peticiones de red (solo console); el rastro por DOM
- * y resource entries cubre la afirmacion sin red.
+ * El rastro por DOM y resource entries cubre la afirmacion sin red.
  */
 export async function rastroCodeMirror(page: Page): Promise<RastroCodeMirror> {
   return (await page.evaluate(() => {
@@ -356,17 +342,34 @@ export function guardarArtefacto(nombre: string, bytes: Uint8Array): string {
   return p;
 }
 
-/** Texto plano del arbol de accesibilidad (penetra todos los shadow roots). */
+/**
+ * Arbol de la pagina en texto plano: una linea por elemento, con su tag y su
+ * texto visible. Penetra los shadow roots (los recorre en orden), asi que
+ * cualquier texto pintado por un componente del kit aparece en el arbol.
+ * Es determinista: no depende de un modelo ni de una API externa.
+ */
 export async function arbolTexto(page: Page): Promise<string> {
-  const s = await (page as unknown as { snapshot?: (o?: object) => Promise<{ formattedTree?: string } | null> })
-    .snapshot?.({ includeIframes: true }).catch(() => null);
-  return (s?.formattedTree ?? '').normalize('NFC');
+  const arbol = await page.evaluate(() => {
+    const lineas: string[] = [];
+    const visitar = (raiz: ParentNode, nivel: number): void => {
+      for (const el of Array.from(raiz.children)) {
+        const tag = el.tagName.toLowerCase();
+        const texto = (el.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 160);
+        lineas.push(`${'  '.repeat(nivel)}- ${tag}${texto ? `: ${texto}` : ''}`);
+        const sombra = (el as HTMLElement).shadowRoot;
+        if (sombra) visitar(sombra, nivel + 1);
+        visitar(el, nivel + 1);
+      }
+    };
+    visitar(document, 0);
+    return lineas.join('\n');
+  });
+  return (arbol ?? '').normalize('NFC');
 }
 
 /** Evidencia: captura PNG + arbol, devuelve rutas. */
 export async function evidencia(page: Page, nombre: string): Promise<{ png: string; arbol: string }> {
-  const bytes = await (page as unknown as { screenshot?: (o?: object) => Promise<Uint8Array> })
-    .screenshot?.().catch(() => new Uint8Array()) ?? new Uint8Array();
+  const bytes = await page.screenshot().catch(() => new Uint8Array());
   const ruta = guardarArtefacto(`${nombre}.png`, bytes);
   const arbol = await arbolTexto(page);
   guardarArtefacto(`${nombre}.arbol.txt`, Buffer.from(arbol, 'utf8'));
@@ -422,36 +425,25 @@ export async function arrancar({ etiqueta = 'e2e' }: { etiqueta?: string } = {})
   const faltan = faltanRequisitos();
   if (faltan.length) {
     throw new Error(
-      `Faltan variables E2E (copia src/utils/health/e2e/.env.example a .env): ${faltan.join(', ')}`,
+      `Faltan requisitos E2E: ${faltan.join(', ')}`,
     );
   }
   // Servidor controlado primero: url base resuelta antes de navegar y fallo
   // temprano si el puerto indicado está ocupado.
   await asegurarServidor();
-  const browser = await localBrowser.launch({
-    executablePath: rutaEdge() ?? undefined,
+  // Navegador del sistema (regla del repo: siempre Edge), sin IA: Playwright
+  // puro, determinista y sin coste.
+  const browser: Browser = await lanzarChromium({
     headless: ENV.headless,
     args: ['--disable-blink-features=AutomationControlled'],
   });
-  const generar = crearGeneradorMiniMax({
-    apiKey: ENV.minimaxKey,
-    model: ENV.minimaxModelo,
-    baseUrl: ENV.minimaxUrl,
-  });
-  // El contrato de modelo de Stagehand es un zod muy estricto; el generador
-  // MiniMax cumple el contrato JSON de act/extract/observe (como en PatyIA).
-  const model: NonNullable<StagehandCreateOptions['model']> = { generate: generar } as unknown as NonNullable<StagehandCreateOptions['model']>;
-  const stagehand = await Stagehand.create({
-    browser,
-    model,
-    domSettleTimeoutMs: 600,
-  });
-  const [page] = await browser.context.pages();
+  const contexto = await browser.newContext();
+  const page = await contexto.newPage();
   const consola = await vigilarConsola(page);
 
   const cerrar = async (): Promise<void> => {
     try {
-      await stagehand.close?.();
+      await contexto.close();
     } catch {
       /* ignore */
     }
@@ -464,7 +456,7 @@ export async function arrancar({ etiqueta = 'e2e' }: { etiqueta?: string } = {})
     await apagarServidor();
   };
 
-  return { browser, stagehand, page, consola, cerrar, etiqueta };
+  return { browser, page, consola, cerrar, etiqueta };
 }
 
 /**

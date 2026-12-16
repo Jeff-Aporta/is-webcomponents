@@ -44,7 +44,8 @@
   --iswc-brand-text: hsl(from var(--iswc-color-brand) h s 76%);
   --iswc-focus: var(--iswc-color-brand);
   --iswc-logo-bg: var(--iswc-color-brand);
-  --iswc-on-brand: oklch(from var(--iswc-color-brand-strong) clamp(0, calc((var(--iswc-bg2font-umbral, 0.65) - l) * 1000), 1) 0 0);
+  --iswc-on-brand: oklch(from var(--iswc-color-brand) clamp(0, calc((0.55 - l) * 1000), 1) 0 0);
+  --iswc-on-brand-strong: oklch(from var(--iswc-color-brand-strong) clamp(0, calc((0.56 - l) * 1000), 1) 0 0);
   --iswc-logo-fg: var(--iswc-on-brand);
   --iswc-logo-accent: var(--iswc-color-brand);
   --iswc-hue-rotate: calc((var(--iswc-brand-h) - var(--iswc-logo-h)) * 1deg);
@@ -112,6 +113,14 @@
 
   --iswc-radius: 0.5em;
   --iswc-radius-sm: 0.25em;
+}
+
+@supports (color: contrast-color(red)) {
+  :root,
+  [data-palette] {
+    --iswc-on-brand: contrast-color(var(--iswc-color-brand));
+    --iswc-on-brand-strong: contrast-color(var(--iswc-color-brand-strong));
+  }
 }
 
 /* ─── Semillas por paleta ───────────────────────────────────────────── */

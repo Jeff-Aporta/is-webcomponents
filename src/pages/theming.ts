@@ -12,7 +12,7 @@
 import { readIswc, removeIswc, writeIswc } from '@jeff-aporta/iswc-base/core/iswc-storage.js';
 import type { PreviewMountContext, IswcComponentPreviewLike } from '@jeff-aporta/iswc-base/previews/_kit/schemas.ts';
 import type { Rgb, Oklab, Seed, OklchTriplet, PersistedData, TokenMap, BuildTokensResult, ColorPicker, TextEditor, CheckboxEl } from './schemas.ts';
-import { BRAND_DERIVE, applyBrandVars, seedCss } from '@jeff-aporta/iswc-base/styles/palette-build.js';
+import { BRAND_DERIVE, applyBrandVars, contrastRatio, seedCss } from '@jeff-aporta/iswc-base/styles/palette-build.js';
 
 /** Tripleta RGB lineal (0..1). */
 /** Tripleta OKLab (L, a, b). */
@@ -138,6 +138,14 @@ export async function mount(ctx: PreviewMountContext, preview: IswcComponentPrev
     { label: 'brand-strongest', token: '--iswc-color-brand-strongest' },
   ];
 
+  /** El texto (negro o blanco) con MAS contraste sobre el color dado. */
+  function textoSobreMarca(hex: string): string {
+    const fondo = hexToRgb(hex);
+    const conNegro = contrastRatio([0, 0, 0], fondo);
+    const conBlanco = contrastRatio([255, 255, 255], fondo);
+    return conNegro >= conBlanco ? '#111111' : '#ffffff';
+  }
+
   function buildTokens(seed: Seed): BuildTokensResult {
     const b = toOklch(seed.brand);
     const hsb = hexToHsb(seed.brand);
@@ -146,7 +154,8 @@ export async function mount(ctx: PreviewMountContext, preview: IswcComponentPrev
       '--iswc-brand-s': hsb.s,
       '--iswc-brand-b': hsb.b,
       ...BRAND_DERIVE,
-      '--iswc-on-brand': b.l > 0.72 ? '#111111' : '#ffffff',
+      '--iswc-on-brand': textoSobreMarca(seed.brand),
+      '--iswc-on-brand-strong': textoSobreMarca(seed.brand),
     };
 
     const tint = Math.min(b.c * 0.22, 0.016);

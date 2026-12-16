@@ -3,11 +3,11 @@
 /**
  * props-registro.ts — qué claves de `.props` reconoce cada tag. Lo que no está aquí se avisa.
  *
- * Al crear un componente con `props`: su schema va en `consts/schemas/componentes.schemas.ts` y se
+ * Al crear un componente con `props`: su schema va en `consts/schemas.ts` y se
  * registra AQUÍ con una línea. Todo setter de `props` pasa por `revisarProps`.
  */
 import { avisarPropsNoIdentificadas, clavesDe, instalarVigilanciaAtributos } from './zod.js';
-import { __CLASE__AppPropsSchema, __CLASE__HolaPropsSchema } from '../consts/schemas/componentes.schemas.js';
+import { __CLASE__AppPropsSchema, __CLASE__HolaPropsSchema } from '../consts/schemas.ts';
 
 const MAPA = new Map<string, ReadonlySet<string>>();
 

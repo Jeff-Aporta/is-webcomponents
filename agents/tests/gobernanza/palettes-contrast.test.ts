@@ -46,7 +46,8 @@ test('palettes: palettes.scss generado desde palettes.json', () => {
 
 test('palettes: contraste AA en todas las paletas × claro/oscuro × panda', () => {
   const { checked, failures } = checkPaletteContrast();
-  assert.equal(checked, TOTAL * 2 * 14);
+  // 15 pares del contrato: el de `on-brand` ahora mira la MARCA y hay otro para `brand-strong`.
+  assert.equal(checked, TOTAL * 2 * 15);
   assert.deepEqual(failures.map((f) => `${f.palette} ${f.theme}${f.panda ? '+panda' : ''} ${f.fg}/${f.bg} ${f.ratio}<${f.min}`), []);
 });
 

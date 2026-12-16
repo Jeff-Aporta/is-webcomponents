@@ -216,7 +216,7 @@ Las pruebas son funciones puras. Para agregar una:
    función `(def, meta, rutaJson) => Hallazgo[]`.
 3. Si la prueba es JSON-only, agregala en `auditarComponente` dentro de
    `auditor.ts` después de los otros validadores.
-4. Si requiere browser, agregá un paso E2E en `engine/stagehand.ts`.
+4. Si requiere browser, agregá un paso E2E en `engine/navegador.ts`.
 5. Escribí un test en `audit/motor.test.ts`.
 6. Si agregás un nuevo campo al esquema, actualizá `RAIZ_PROPS` /
    `BLOQUE_PROPS` / `CONTROL_PROPS` en `json-schema.ts` y agregá un test

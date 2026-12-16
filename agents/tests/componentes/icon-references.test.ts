@@ -3,7 +3,7 @@
 // agents/tests/componentes/icon-references.test.ts
 //
 // Cada <iswc-icon icon="X:Y"> escrito en los demos (src/previews y los JSON de src/components) apunta a
-// un ícono que existe en `assets/iconify/X/Y.svg`, la carpeta que publica el kit con los íconos que usa
+// un ícono que existe en `src/assets/iconify/X/Y.svg`, la carpeta que publica el kit con los íconos que usa
 // de verdad (la genera `deno task icons`). Ninguna colección completa viaja en el repo (4-nov-2026).
 //
 // Evita el bug clásico: alguien escribe <iswc-icon icon="mdi:foo-bar"> y no corre `deno task icons`; en
@@ -23,7 +23,7 @@ const { test, lista } = coleccionPruebas({ categoria: 'what' });
 
 test('componentes/icon-references', async () => {
   const root = dirname(dirname(dirname(dirname(fileURLToPath(import.meta.url)))));
-  const iconsDir = join(root, 'assets', 'iconify');
+  const iconsDir = join(root, 'src', 'assets', 'iconify');
 
   const ICON_RE = /<iswc-icon\b[^>]*\bicon\s*=\s*["']([a-z0-9-]+):([a-z0-9-]+)["']/gi;
 
@@ -57,16 +57,16 @@ test('componentes/icon-references', async () => {
     return !existsSync(join(iconsDir, prefix, `${name}.svg`));
   });
 
-  console.log(`referencias totales: ${refs.size} · en assets/iconify: ${refs.size - faltan.length} · faltan: ${faltan.length}`);
+  console.log(`referencias totales: ${refs.size} · en src/assets/iconify: ${refs.size - faltan.length} · faltan: ${faltan.length}`);
   assert.ok(refs.size > 0, 'no se encontró ningún <iswc-icon icon="…"> en los demos: el barrido está roto');
   assert.equal(
     faltan.length,
     0,
-    'íconos usados en los demos que no están en assets/iconify/ (corre `deno task icons`):\n  ' +
+    'íconos usados en los demos que no están en src/assets/iconify/ (corre `deno task icons`):\n  ' +
       faltan.slice(0, 20).map(([k, sitios]) => `${k} (${sitios.slice(0, 2).join(', ')}${sitios.length > 2 ? '…' : ''})`).join('\n  '),
   );
 
-  console.log(`icon-references.test.ts: PASS — ${refs.size} íconos de los demos en assets/iconify`);
+  console.log(`icon-references.test.ts: PASS — ${refs.size} íconos de los demos en src/assets/iconify`);
 });
 
 export default lista();

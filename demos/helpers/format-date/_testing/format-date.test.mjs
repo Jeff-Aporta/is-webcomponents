@@ -12,7 +12,7 @@
 //   - fecha inválida → textContent vacío.
 //   - atributo datetime del <time> queda con ISO string.
 import assert from 'node:assert/strict';
-import { BASE_URL, newPage, close, waitReady, screenshot, report } from '../../_testing/lib/harness.mjs';
+import { BASE_URL, newPage, close, waitReady, screenshot, report } from '../../../_testing/lib/harness.mjs';
 
 const URL = `${BASE_URL}/demos/helpers/format-date/format-date.html`;
 

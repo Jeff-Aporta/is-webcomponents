@@ -13,7 +13,7 @@
  * Fuente de las reglas: `ESTANDARES-FORMATO.md` (repo `dsh-agentes`). Sin dependencias: solo Node.
  *
  * Uso:
- *   node check-formato.mjs                       # barre D:/VPS (PC) o /root/work (VPS)
+ *   node check-formato.mjs                       # barre la carpeta de trabajo actual
  *   node check-formato.mjs --raiz /root/work
  *   node check-formato.mjs --repo /root/work/projs/crm
  *   node check-formato.mjs --json
@@ -42,6 +42,16 @@ const SALTAR = new Set([
 const EXTENSIONES = new Set(['.ts', '.tsx', '.mts', '.js', '.mjs', '.cjs']);
 
 /**
+ * Carpetas con punto inicial que SÍ tienen código versionado de este repo.
+ *
+ * Por defecto el detector se salta toda carpeta que empieza por punto (`.git`, `.tmp`,
+ * caches de herramientas). En este repo el motor de auditoría vive en
+ * `agents/tests/.audit/` y es código versionado: sin esta lista, 25 ficheros del repo
+ * quedaban SIN vigilar (y con 7 violaciones dentro).
+ */
+const PUNTO_CON_CODIGO = new Set(['.audit']);
+
+/**
  * Quita de una línea lo que no es código (comentarios y cadenas), para que los detectores
  * no se-tripen con un `;` dentro de un texto.
  *
@@ -60,7 +70,7 @@ const PALABRAS_ANTES_DE_REGEX = new Set(['return', 'typeof', 'case', 'in', 'of',
  * @param {number} desde - Índice del `/` que abre el regex.
  * @returns {boolean}
  */
-export function cierraRegex(linea, desde) {
+function cierraRegex(linea, desde) {
   let cita = '';
   for (let k = desde + 1; k < linea.length; k++) {
     const c = linea[k];
@@ -93,7 +103,7 @@ export function cierraRegex(linea, desde) {
  * @param {{pila: Marco[]}} estado - El estado que viene de la línea anterior.
  * @returns {string} La línea enmascarada (MISMA longitud que la original).
  */
-export function enmascararLinea(linea, estado) {
+function enmascararLinea(linea, estado) {
   let out = '';
   let i = 0;
   /** @type {string} */
@@ -249,7 +259,7 @@ const RE_DECL_TIPO = /(?:^|[;}])[ \t]*(?:export[ \t]+)?(?:declare[ \t]+)?(type|i
  * @param {string} [raiz] - Raíz para las rutas relativas del informe.
  * @returns {{regla: string, archivo: string, linea: number, detalle: string}[]}
  */
-export function analizarArchivo(ruta, raiz = process.cwd()) {
+function analizarArchivo(ruta, raiz = process.cwd()) {
   /** @type {{regla: string, archivo: string, linea: number, detalle: string}[]} */
   const out = [];
   let texto;
@@ -359,7 +369,8 @@ export function ficherosCodigo(dir, acc = []) {
   for (const e of es) {
     const p = join(dir, e.name);
     if (e.isDirectory()) {
-      if (SALTAR.has(e.name) || e.name.startsWith('.')) continue;
+      if (SALTAR.has(e.name)) continue;
+      if (e.name.startsWith('.') && !PUNTO_CON_CODIGO.has(e.name)) continue;
       if (existsSync(join(p, '.git'))) continue;
       ficherosCodigo(p, acc);
     } else if (EXTENSIONES.has(e.name.slice(e.name.lastIndexOf('.'))) && !e.name.endsWith('.d.ts')) {
@@ -393,7 +404,7 @@ export function analizarRepo(repo) {
  * @param {string[]} [acc]
  * @returns {string[]}
  */
-export function repos(dir, prof = 4, acc = []) {
+function repos(dir, prof = 4, acc = []) {
   if (prof < 0) return acc;
   let es;
   try { es = readdirSync(dir, { withFileTypes: true }); } catch { return acc; }
@@ -412,7 +423,7 @@ export function repos(dir, prof = 4, acc = []) {
 if (!ES_MODULO) {
   const args = process.argv.slice(2);
   const opt = (/** @type {string} */ n, /** @type {string} */ d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
-  const RAIZ = opt('--raiz', process.platform === 'win32' ? 'D:/VPS' : '/root/work');
+  const RAIZ = opt('--raiz', process.cwd());
   const JSON_OUT = args.includes('--json');
   const SALIDA = opt('--salida', '');
   const UN_REPO = opt('--repo', '');

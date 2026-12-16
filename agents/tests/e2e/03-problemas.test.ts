@@ -6,7 +6,7 @@
 // captura como evidencia. Este test queda ROJO mientras existan problemas
 // reales en la galeria/componentes.
 import assert from 'node:assert/strict';
-import type { Page } from '@browserbasehq/stagehand';
+import type { Page } from 'playwright';
 import { arrancar, abrirGaleria, arbolTexto, evidencia, problemasDeConsola, rastroCodeMirror, crearTestE2E } from '../.audit/e2e/harness.ts';
 import { faltanRequisitos, ENV } from '../.audit/e2e/env.ts';
 import { type CtxE2E } from '../.audit/e2e/schemas.ts';
@@ -33,7 +33,7 @@ function pagina(): Page {
 }
 type Hallazgo = { vista: string; tipo: string; texto: string; captura: string; };
 testE2E('barrido: ninguna vista del catalogo debe producir errores ni peligros', { timeout: 900000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const page = pagina();
   const hallazgos: Hallazgo[] = [];
   const vistas: Array<string | null> = [null, ...ENV.sweep]; // home + sweep
@@ -82,7 +82,7 @@ testE2E('barrido: ninguna vista del catalogo debe producir errores ni peligros',
 });
 
 testE2E('sin rastro de CodeMirror tras el barrido (motor nativo)', { timeout: 60000 }, async (t) => {
-  if (!DISPONIBLE) return t.skip('faltan variables E2E');
+  if (!DISPONIBLE) return t.skip('falta el navegador E2E');
   const page = pagina();
   const rastro = await rastroCodeMirror(page);
   assert.equal(rastro.total, 0, `no debe quedar rastro de codemirror tras el barrido (${JSON.stringify(rastro)})`);

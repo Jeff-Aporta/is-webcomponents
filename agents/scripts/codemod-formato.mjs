@@ -41,17 +41,21 @@ const ES_MODULO = !process.argv[1] || fileURLToPath(import.meta.url) !== process
  * @param {string} codigo - La línea enmascarada (misma longitud).
  * @returns {string[]} Las líneas resultantes.
  */
-export function partirLinea(linea, codigo) {
+function partirLinea(linea, codigo) {
   let dentroParen = 0;
   let dentroLlave = 0;
   /** @type {number[]} */
   const cortes = [];
   for (let i = 0; i < codigo.length; i++) {
     const c = codigo[i];
+    // Los contadores NUNCA bajan de cero: una línea puede empezar por el cierre de algo
+    // que se abrió en la línea anterior (`})`, `};`, `),`). Sin este tope, el `}` de cierre
+    // dejaba el contador de llaves en -1 y el `{` siguiente lo subía a 0: los `;` de un
+    // objeto o de un predicado de tipo se tomaban como sentencias a separar (y se partía el tipo).
     if (c === '(' || c === '[') dentroParen++;
-    else if (c === ')' || c === ']') dentroParen--;
+    else if (c === ')' || c === ']') dentroParen = Math.max(0, dentroParen - 1);
     else if (c === '{') dentroLlave++;
-    else if (c === '}') dentroLlave--;
+    else if (c === '}') dentroLlave = Math.max(0, dentroLlave - 1);
     else if (c === ';' && dentroParen === 0 && dentroLlave === 0) {
       const resto = codigo.slice(i + 1).trim();
       if (resto) cortes.push(i + 1);
@@ -78,7 +82,7 @@ export function partirLinea(linea, codigo) {
  * @param {string} texto
  * @returns {{texto: string, cambios: number}}
  */
-export function aplicar(texto) {
+function aplicar(texto) {
   const eol = texto.includes('\r\n') ? '\r\n' : '\n';
   const lineas = texto.split(/\r?\n/);
   const codigos = enmascararLineas(lineas);

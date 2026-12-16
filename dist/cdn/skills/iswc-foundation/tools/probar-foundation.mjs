@@ -1,38 +1,18 @@
 // Bundle autocontenido de agents/skills/iswc-foundation/tools/probar-foundation.ts (agents/scripts/build-online.mjs): se ejecuta online con Deno desde @main. No editar: la fuente es agents/skills/iswc-foundation/tools/probar-foundation.ts.
 
 // agents/skills/iswc-foundation/tools/probar-foundation.ts
-import { join as join3 } from "node:path";
+import { join as join2 } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 // src/vendor-distributions/shared/testing/test-cooldown.ts
-import { existsSync as existsSync3, readFileSync as readFileSync2, writeFileSync as writeFileSync2 } from "node:fs";
-import { basename as basename2, join as join2 } from "node:path";
-import process2 from "node:process";
-
-// vendor/deno-utils/ficheros/atomico.mjs
-import { writeFileSync, renameSync, mkdirSync, rmSync, existsSync } from "node:fs";
-import { dirname, basename, join } from "node:path";
-function escribirAtomico(ruta, contenido, opciones = {}) {
-  const { codificacion = "utf8", crearCarpeta = true } = opciones;
-  const dir = dirname(ruta);
-  if (crearCarpeta && !existsSync(dir)) mkdirSync(dir, { recursive: true });
-  const temporal = join(dir, `.${basename(ruta)}.${process?.pid ?? "tmp"}.tmp`);
-  try {
-    writeFileSync(temporal, contenido, codificacion);
-    renameSync(temporal, ruta);
-  } catch (e) {
-    try {
-      rmSync(temporal, { force: true });
-    } catch {
-    }
-    throw e;
-  }
-  return ruta;
-}
+import { existsSync as existsSync2, readFileSync as readFileSync2, writeFileSync } from "node:fs";
+import { basename, join } from "node:path";
+import process from "node:process";
+import { escribirAtomico } from "https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@6d23b28c6b0793446ad641e262a9498e27037fce/ficheros/atomico.mjs";
 
 // src/vendor-distributions/shared/testing/salud-sqlite.ts
-import { existsSync as existsSync2, mkdirSync as mkdirSync2, readFileSync } from "node:fs";
-import { dirname as dirname2 } from "node:path";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { dirname } from "node:path";
 var DDL_SALUD = `
 CREATE TABLE IF NOT EXISTS salud_corridas (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -94,8 +74,9 @@ function hayDriverSqlite() {
 function abrirLogsSqlite(rutaSqlite) {
   const abrir = globalThis.__iswcAbrirSqlite;
   if (!abrir) throw new Error("salud: el consumidor no ha registrado el motor SQLite (globalThis.__iswcAbrirSqlite)");
-  mkdirSync2(dirname2(rutaSqlite), { recursive: true });
+  mkdirSync(dirname(rutaSqlite), { recursive: true });
   const db = abrir(rutaSqlite);
+  db.exec("PRAGMA busy_timeout = 15000");
   db.exec(DDL_SALUD);
   return db;
 }
@@ -104,7 +85,7 @@ function migrarCooldownsJsonSqlite(db, opciones) {
   const contexto = opciones.contexto ?? "e2e";
   const t = ahora();
   const res = { importados: 0, omitidos: 0, rutas: [] };
-  if (!existsSync2(opciones.rutaJson)) return res;
+  if (!existsSync(opciones.rutaJson)) return res;
   let crudo;
   try {
     crudo = JSON.parse(readFileSync(opciones.rutaJson, "utf8"));
@@ -149,7 +130,7 @@ function createTestCooldown(opts) {
   let db = null;
   const leer = () => {
     try {
-      const v = existsSync3(opts.dbPath) ? JSON.parse(readFileSync2(opts.dbPath, "utf8")) : {};
+      const v = existsSync2(opts.dbPath) ? JSON.parse(readFileSync2(opts.dbPath, "utf8")) : {};
       return v && typeof v === "object" && !Array.isArray(v) ? v : {};
     } catch {
       return {};
@@ -193,7 +174,7 @@ function createTestCooldown(opts) {
 function createTestCooldownSqlite(opts) {
   const factor = opts.factor ?? COOLDOWN_FACTOR;
   const now = opts.now ?? Date.now;
-  const app2 = opts.app ?? (process2.env.TEST_COOLDOWN_APP ?? basename2(process2.cwd()));
+  const app2 = opts.app ?? (process.env.TEST_COOLDOWN_APP ?? basename(process.cwd()));
   const db = abrirLogsSqlite(opts.dbPath);
   const leer = (id) => {
     const fila = db.prepare("SELECT duracion_ms, ok_at, until, fail_at FROM salud_cooldowns WHERE app = ? AND contexto = ? AND clave = ?").get(app2, "e2e", id);
@@ -263,17 +244,17 @@ function createTestCooldownSqlite(opts) {
   return { check, record, run, entries };
 }
 function testCooldownFromEnv(opts = {}) {
-  const dbPath = opts.dbPath ?? process2.env.TEST_COOLDOWN_DB ?? join2(process2.cwd(), ".tmp", "test-cooldown.sqlite");
+  const dbPath = opts.dbPath ?? process.env.TEST_COOLDOWN_DB ?? join(process.cwd(), ".tmp", "test-cooldown.sqlite");
   const base = {
-    disabled: process2.env.TEST_COOLDOWN === "0" || process2.argv.includes("--sin-cooldown"),
+    disabled: process.env.TEST_COOLDOWN === "0" || process.argv.includes("--sin-cooldown"),
     ...opts
   };
   if (dbPath.endsWith(".json")) return createTestCooldown({ ...base, dbPath });
-  if (!hayDriverSqlite()) return createTestCooldown({ ...base, dbPath: join2(process2.cwd(), ".tmp", "test-cooldown.json") });
-  const app2 = process2.env.TEST_COOLDOWN_APP ?? basename2(process2.cwd());
+  if (!hayDriverSqlite()) return createTestCooldown({ ...base, dbPath: join(process.cwd(), ".tmp", "test-cooldown.json") });
+  const app2 = process.env.TEST_COOLDOWN_APP ?? basename(process.cwd());
   const cd = createTestCooldownSqlite({ ...base, dbPath, app: app2 });
-  const legacy = join2(process2.cwd(), ".tmp", "test-cooldown.json");
-  if (existsSync3(legacy)) {
+  const legacy = join(process.cwd(), ".tmp", "test-cooldown.json");
+  if (existsSync2(legacy)) {
     const db = abrirLogsSqlite(dbPath);
     const ya = Number(db.prepare("SELECT COUNT(*) AS n FROM salud_cooldowns WHERE app = ? AND contexto = ?").get(app2, "e2e")?.n ?? 0);
     if (ya === 0) migrarCooldownsJsonSqlite(db, { rutaJson: legacy, app: app2 });
@@ -295,13 +276,13 @@ if (enCooldown.skip) {
 var INICIO = Date.now();
 var pasar = Deno.args.filter((a) => a.startsWith("--sha=") || a.startsWith("--repo="));
 if (!pasar.some((a) => a.startsWith("--sha="))) {
-  const r = new Deno.Command("git", { args: ["-C", join3(AQUI, "..", "..", ".."), "rev-parse", "origin/main"] }).outputSync();
+  const r = new Deno.Command("git", { args: ["-C", join2(AQUI, "..", "..", ".."), "rev-parse", "origin/main"] }).outputSync();
   const sha = new TextDecoder().decode(r.stdout).trim();
   if (!/^[0-9a-f]{40}$/.test(sha)) throw new Error("probar-foundation: no pude leer origin/main del kit; pasa --sha=<sha40>");
   pasar.push(`--sha=${sha}`);
 }
 if (!pasar.some((a) => a.startsWith("--repo="))) {
-  const r = new Deno.Command("git", { args: ["-C", join3(AQUI, "..", "..", ".."), "remote", "get-url", "origin"] }).outputSync();
+  const r = new Deno.Command("git", { args: ["-C", join2(AQUI, "..", "..", ".."), "remote", "get-url", "origin"] }).outputSync();
   const repo = new TextDecoder().decode(r.stdout).trim().match(/github\.com[/:]([^/]+\/[^/]+?)(?:\.git)?$/)?.[1];
   if (repo) pasar.push(`--repo=${repo}`);
 }
@@ -312,24 +293,24 @@ async function correr(cmd, cwd, env = {}) {
   return r.code;
 }
 async function herramientaDeIconosLocal(app2) {
-  const dl = join3(app2, "assets", "dl.js");
+  const dl = join2(app2, "assets", "dl.js");
   const texto = await Deno.readTextFile(dl);
   const url = texto.match(/from '([^']+)'/)?.[1];
   if (!url) return 1;
   const ok = await fetch(url, { method: "HEAD" }).then((r) => r.ok).catch(() => false);
   if (ok) return 0;
-  const local = pathToFileURL(join3(AQUI, "..", "..", "..", "src", "vendor-distributions", "client", "tools", "download-iconify.ts")).href;
+  const local = pathToFileURL(join2(AQUI, "..", "..", "..", "src", "vendor-distributions", "client", "tools", "download-iconify.ts")).href;
   await Deno.writeTextFile(dl, texto.replace(url, local));
   console.log(`[probar-foundation] la herramienta online no responde \u2192 assets/dl.js usa ${local}`);
   return 0;
 }
-if (await correr([Deno.execPath(), "run", "-A", join3(AQUI, "manifest.ts"), "--check"], AQUI)) {
+if (await correr([Deno.execPath(), "run", "-A", join2(AQUI, "manifest.ts"), "--check"], AQUI)) {
   COOLDOWN.record(ID, Date.now() - INICIO, false);
   Deno.exit(1);
 }
 var tmp = await Deno.makeTempDir({ prefix: "iswc-foundation-" });
-var app = join3(tmp, "app-prueba");
-var code = await correr([Deno.execPath(), "run", "-A", join3(AQUI, "create-iswc-app.ts"), app, "--prefijo=prueba", "--titulo=App de prueba", ...pasar], AQUI);
+var app = join2(tmp, "app-prueba");
+var code = await correr([Deno.execPath(), "run", "-A", join2(AQUI, "create-iswc-app.ts"), app, "--prefijo=prueba", "--titulo=App de prueba", ...pasar], AQUI);
 if (!code) code = await herramientaDeIconosLocal(app);
 if (!code) code = await correr([Deno.execPath(), "install"], app);
 if (!code) code = await correr([Deno.execPath(), "task", "test:all"], app, { TEST_COOLDOWN: "0" });

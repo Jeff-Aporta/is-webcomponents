@@ -1,23 +1,26 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="dark" data-palette="delfin">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>iswc-base · Documentación</title>
   <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="../dist/cdn/is-base.min.css" />
+  <link rel="stylesheet" href="../dist/cdn/palettes.min.css" />
+  <link rel="stylesheet" href="../demos/_demo.css" />
+  <link rel="stylesheet" href="../demos/_pie.css" />
+  <script type="module" src="../demos/_pie.js"></script>
   <style>
-    :root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --dim:#5b6470; --line:#d8dee4; }
-    @media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --dim:#9198a1; --line:#30363d; } }
-    body { margin: 0 auto; padding: 2rem 1.25rem 4rem; max-width: 60rem; background: var(--bg); color: var(--fg);
-           font: 16px/1.6 system-ui, -apple-system, Segoe UI, sans-serif; }
-    h1 { font-size: 1.6rem; margin: 0 0 .25rem; }
-    h2 { font-size: 1.15rem; margin: 2rem 0 .5rem; border-bottom: 1px solid var(--line); padding-bottom: .3rem; }
-    p.sub { color: var(--dim); margin: 0 0 1.5rem; }
-    ul { padding-left: 1.1rem; }
-    li { margin: .3rem 0; }
+    body { margin: 0 auto; padding: 2em 1.25em 4em; max-width: 60em; background: var(--iswc-bg); color: var(--iswc-text);
+           font: 1em/1.6 var(--iswc-sans); }
+    h1 { font-size: 1.6em; margin: 0 0 .25em; }
+    h2 { font-size: 1.15em; margin: 2em 0 .5em; border-bottom: 0.0625em solid var(--iswc-border); padding-bottom: .3em; }
+    p.sub { color: var(--iswc-text-dim); margin: 0 0 1.5em; }
+    ul { padding-left: 1.1em; }
+    li { margin: .3em 0; }
     a { color: inherit; }
-    code { background: color-mix(in srgb, var(--fg) 8%, transparent); padding: .1rem .35rem; border-radius: .3rem; font-size: .9em; }
-    .vacio { color: var(--dim); }
+    code { background: var(--iswc-code-bg); padding: .1em .35em; border-radius: .3em; font-size: .9em; }
+    .vacio { color: var(--iswc-text-dim); }
   </style>
 </head>
 <body>
@@ -35,5 +38,6 @@
   <script type="application/json" id="lista">
   ["010-General/010-Que-es.md"]
   </script>
+  <footer class="iswc-pie" data-iswc-pie aria-label="Paleta y modo de la pagina"></footer>
 </body>
 </html>
