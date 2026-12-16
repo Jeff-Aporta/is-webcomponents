@@ -8,7 +8,7 @@
   "@jeff-aporta/iswc-data-kit/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/iswc-data-kit@a9d14fe74cacc27df303ae8e17b73883958910c9/dist/cdn/",
     "@jeff-aporta/iswc-base/": "./src/",
     "@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@66caa75281b8a268adc352b2d497fa8b52afc90b/",
-    "@jeff-aporta/deno-utils/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@0aa2aa163af4a66aac9769a592bd9a6e7ae2cb8f/",
+    "@jeff-aporta/deno-utils/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@2177876d3007a195cf7c19ac3c9c8594bf5ea0d4/",
     "@std/http/file-server": "jsr:@std/http@1/file-server",
     "iswc:css": "./src/core/iswc-css-vacio.ts",
     "iswc:css/host-base": "./src/core/iswc-css-vacio.ts",
