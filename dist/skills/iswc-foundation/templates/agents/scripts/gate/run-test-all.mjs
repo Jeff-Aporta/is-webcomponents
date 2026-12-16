@@ -8,7 +8,7 @@
 //   2. check       - typecheck (`deno task check`). Mismo criterio de huella.
 //   3. pin         - inventario de pines: un solo SHA de 40 hex, sin refs mutables.
 //   4. test:health - agents/tests/ sin e2e; el cooldown es por prueba (runner del kit).
-//   5. test:e2e    - agents/tests/e2e en navegador (Stagehand); cooldown por prueba.
+//   5. test:e2e    - agents/tests/e2e en navegador (Playwright); cooldown por prueba.
 //
 // Por defecto corre TODO y sale con el peor exit (todos los rojos de una vez); `--halt` corta en el
 // primer rojo. `TEST_COOLDOWN=0` o `--sin-cooldown` corren todo (diagnostico; el sync nunca los usa).

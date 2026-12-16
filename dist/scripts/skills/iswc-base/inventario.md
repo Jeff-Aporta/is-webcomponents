@@ -237,7 +237,7 @@ Generado de los `.json` de `src/components`. Antes de crear algo, búscalo aquí
 | `iswc-image-editor` | Editor de imagen para recortar, hacer zoom y rotar antes de guardar. | aspect | `src/components/media/image-editor.json` |
 | `iswc-media-recorder` | Graba cámara, micrófono o pantalla (`getDisplayMedia`) con `MediaRecorder` y entrega un Blob. | source | `src/components/media/media-recorder.json` |
 | `iswc-parallax-collage` | Collage por capas con parallax opcional: desplazar, rotar o separar en profundidad. | efecto, direccion, distancia, velocidad, proporcion, quieto, capas | `src/components/media/parallax-collage.json` |
-| `iswc-person` | Una persona en línea: avatar con iniciales, nombre y detalle. | nombre, usuario, detalle, compacto | `src/components/media/person.json` |
+| `iswc-person` | Una persona en línea: avatar con iniciales, nombre y detalle. | name, username, detail, compacto | `iswc-ui-kit: src/js/components/iswm/media/person.json` |
 | `iswc-qrcode` | Genera un código QR en SVG a partir de un texto o enlace. | level, cell, bg | `src/components/media/qrcode.json` |
 | `iswc-speech` | Dictado (`SpeechRecognition`) y lectura (`SpeechSynthesis`) con `lang` del documento. | lang | `src/components/media/speech.json` |
 | `iswc-theme-img` | Imagen que cambia de versión según el tema claro u oscuro activo. | alt | `src/components/media/theme-img.json` |

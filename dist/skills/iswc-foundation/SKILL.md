@@ -29,7 +29,7 @@ cd mi-app && deno install && deno task build && deno task serve
 Crea el esqueleto COMPLETO con un hola mundo vivo y el pin fijo: shell `<mia-app>`, vista `hola`
 con `<mia-hola>`, registro de tags, base de componentes, Zod, SCSS, build con `?v=<hash>`, galería
 de demos (la **compartida**: `<iswc-doc-demo>` + el catálogo de la app, ver [[17-demo-compartida|17]]),
-gate de pruebas con Stagehand, sync a entregable, specs WHAT sembradas (`specs/` y
+gate de pruebas con Playwright determinista, sync a entregable, specs WHAT sembradas (`specs/` y
 `specs/iswc/`), los casos base de prueba (e2e determinista del modal, e2e con `act()` de MiniMax
 si hay `dev-token.json`, dominio) y `.gitignore` con `node_modules/` y `dev-token.json`. Las herramientas del kit quedan vendorizadas al **mismo SHA** del
 pin. Opciones: `--prefijo`, `--titulo`, `--puerto`, `--sha`, `--repo`. Detalle: [[13-crear-app|references/13-crear-app.md]].
@@ -58,6 +58,11 @@ pin. Opciones: `--prefijo`, `--titulo`, `--puerto`, `--sha`, `--repo`. Detalle: 
 | 18 | **SPA de verdad**: rutas reales sin `#/`, `pushState` + evento propio, `popstate`, enlaces profundos por `404.html` + `sessionStorage`, y una prueba que demuestre que navegar NO recarga (contador en `window`). Las páginas legales y las demos van FUERA del layout (páginas sueltas). Detalle: [[15-spa-y-paginas-sueltas|15]] |
 | 19 | **La demo se arma con los componentes COMPARTIDOS del kit**: el shell `<iswc-doc-demo>` + la galería del kit (`montarDemoCompartida` / `montarGaleria`) + el catálogo de la app (`view/demo/manifest.json`). Igual que la del kit (`iswc-base/index.html`): mismos componentes, misma estructura, mismo layout, misma navegación; **solo cambia el catálogo**. Nada de UI propia (nav, layout o playground reimplementados). Lo verifica el guardián `W-DEMO-01..04` (`src/vendor/iswc-base/tools/demo-compartida.ts`). Detalle: [[17-demo-compartida|17]] |
 | 20 | **El gate sabe lanzar al agente que lo arregla**: `deno task test:all` (y sus variantes) aceptan `--trigger`. Si sale rojo, se escribe el contexto (`.tmp/trigger-tests.md`) y se llama a `dsh-trigger <repo> --origen test-all --huella tests-<app>-<sha8>`; si sale verde, se marca el último verde (`.tmp/ultimo-verde.json`). **Paso 0 obligatorio del agente: el triaje de refactor** ([[transversales/iswc-full/base/is-webcomponents/agents/skills/iswc-foundation/TRIAJE-REFACTOR|TRIAJE-REFACTOR.md]]): más del 40 % de rojos **y** renombres/movidos de módulos públicos o más de 30 archivos de `src/` tocados = refactor masivo → protocolo de borrado. Detalle: [[19-triggers-testall|19]] |
+| 21 | **Nada de HTML puro** (autor, 16-dic-2026): en la estructura de un componente, vista o demo no van etiquetas HTML puras (`button`, `a`, `input`, `select`, `textarea`, `label`, `span`, `p`, `h1`-`h6`, `img`, `table`, `ul`, `ol`) si el kit tiene su equivalente: `iswc-button` (también en modo enlace), `iswc-input`, `iswc-select`, `iswc-textarea`, `iswc-heading` y el componente de texto, `iswc-icon`, `iswc-data-grid`… Detector: `dsh-agentes/herramientas/detectar-reglas-iswc.mjs` (gate y publicación): lo NUEVO es rojo, lo existente avisa y su deuda va a `dsh-agentes/docs/DEUDA-HTML-PURO.md`. Solo se exime con `@iswc-ok: <motivo>` |
+| 22 | **Nada desde cero**: prohibido fabricar lo que ya existe en el kit base o en sus plugins. Se reusan componentes, structures y layouts; los mixins y tools SCSS (p. ej. `bg2font` con oklch elige el color de fuente según el fondo, nunca `color: white` a mano); y las definiciones y patrones JSON de pruebas. Todo queda inventariado ([[transversales/iswc-full/base/is-webcomponents/agents/skills/iswc-base/inventario\|inventario]]) y enlazado a su md. El detector marca el custom element hecho a mano (`extends HTMLElement`, `customElements.define`), la etiqueta que duplica un `iswc-*` (`app-modal`, `x-button`…) y el contraste/luminancia propios |
+| 23 | **Prefijo por app**: lo propio de una app lleva su prefijo (administralo-eats usa `admeats-*`; en `.dsh-agentes.json` → `prefijoApp`). Lo genérico se PROPONE para subir al kit (marca `reuso` en su `.json`) y el autor aprueba antes de hacerlo; una app nunca define `iswc-*` |
+| 24 | **Pines siempre al día**: todas las apps y los plugins apuntan al SHA más reciente de `main` de cada kit ISWC (`iswc-base`, iswc-ui-kit, iswc-data-kit, iswc-docs-kit). Vigila `dsh-agentes/herramientas/verificar-pines-iswc.mjs` (recorre `projs/` y `transversales/`, lee import maps, `deno.json`, HTML, `PINES.json` y `plugins.json`, compara con `git ls-remote`): un pin atrasado avisa y con más de 24 h atrasado el script central de pruebas pone ROJO. `--actualizar` sube el pin, corre el gate del repo y commitea con trailers |
+| 25 | **Dónde se prueba**: en servidores LOCALES. GitHub Pages solo sirve para pruebas de rendimiento y para buscar cuellos de botella (el fichero se llama `perf`/`rendimiento`/`bench`); una prueba que apunta a `*.github.io` es rojo |
 
 ## 3. Mapa de referencias
 
@@ -73,9 +78,8 @@ pin. Opciones: `--prefijo`, `--titulo`, `--puerto`, `--sha`, `--repo`. Detalle: 
 | Íconos: `assets/dl.js`, `data-icons` (web publicada), localStorage `iswc:`, aviso «falta en local», API | [[10-iconos|10-iconos.md]] |
 | Zod y tipos | [[05-zod-y-tipos|05-zod-y-tipos.md]] |
 | Pines y vendor del kit | [[06-pines-y-vendor|06-pines-y-vendor.md]] · [[transversales/iswc-full/base/is-webcomponents/agents/skills/iswc-foundation/templates/specs/iswc/actualizar-pin|actualizar-pin.md]] |
-| Pruebas, Stagehand y gate | [[07-pruebas-y-gate|07-pruebas-y-gate.md]] |
-| Stagehand compartido: proveedores LLM, generador con fallback, destino por protocolo | [[11-stagehand|11-stagehand.md]] |
-| Jueces de calidad JEV y LLM (capa extra de pruebas, aviso nunca error, cooldown 24 h por llave, nunca en el entregable) | [[12-jueces|12-jueces.md]] |
+| Pruebas y gate | [[07-pruebas-y-gate|07-pruebas-y-gate.md]] |
+| Juez semántico local (capa extra de pruebas, sin IA de pago, nunca en el entregable) | [[12-jueces|12-jueces.md]] |
 | Specs y pruebas WHAT | [[transversales/iswc-full/base/is-webcomponents/agents/skills/iswc-foundation/templates/specs/especificar-what|templates/specs/especificar-what.md]] |
 | Sync a entregable (mirror) | [[08-sync-entregable|08-sync-entregable.md]] |
 | Alinear una app existente al estándar | [[09-alinear-app|09-alinear-app.md]] |

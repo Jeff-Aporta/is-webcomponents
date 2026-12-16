@@ -22,7 +22,8 @@ if (args.ayuda !== undefined || !args.paso || !args.base || !args.plugin || !arg
   console.error('uso: node verificar-plugins.mjs --paso <1..7|todo> --base <iswc-base> --plugin <carpeta> --repo <nombre> --dominios <a,b> [--excluir <dominio/prefijo,...>] [--compartir <dominio/ruta,...>]');
   process.exit(2);
 }
-const BASE = args.base.replace(/\\/g, '/'); const PLUG = args.plugin.replace(/\\/g, '/');
+const BASE = args.base.replace(/\\/g, '/');
+const PLUG = args.plugin.replace(/\\/g, '/');
 const DOMINIOS = args.dominios.split(',').map((s) => s.trim()).filter(Boolean);
 const EXCLUIR = (args.excluir ?? '').split(',').map((s) => s.trim()).filter(Boolean); // p. ej. media/icon
 const COMPARTIR = (args.compartir ?? '').split(',').map((s) => s.trim()).filter(Boolean); // p. ej. overlays/utils/_surface-bar.scss
@@ -32,7 +33,9 @@ const REPO = (args.repo.trim().split('/').pop() ?? args.repo.trim());
 // Archivos que se van ENTEROS a un plugin (con el dominio que usan): no son frontera del núcleo y sus imports no cuentan.
 // Protocolo 17, sección 2: `overlays/pdf-viewer.*` va con `files/` a iswc-medios.
 const SE_VAN_ENTEROS = ['overlays/pdf-viewer'];
-const res = []; const ok = (m) => res.push({ ok: true, m }); const falla = (m, hacer) => res.push({ ok: false, m, hacer });
+const res = [];
+const ok = (m) => res.push({ ok: true, m });
+const falla = (m, hacer) => res.push({ ok: false, m, hacer });
 const git = (cwd, ...a) => { try { return execFileSync('git', a, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return null; } };
 const leer = (f) => { try { return readFileSync(f, 'utf8'); } catch { return null; } };
 const archivos = (d, ext = null) => { const r = []; if (!existsSync(d)) return r; for (const f of readdirSync(d)) { const p = join(d, f).replace(/\\/g, '/'); if (statSync(p).isDirectory()) r.push(...archivos(p, ext)); else if (!ext || p.endsWith(ext)) r.push(p); } return r; };
@@ -117,7 +120,8 @@ function paso4() {
 function paso5() {
   const m = leer(join(PLUG, 'view/demo/manifest.json'));
   if (!m) return falla('no existe view/demo/manifest.json', 'créalo según el paso 5');
-  let lista = []; try { const j = JSON.parse(m); lista = Array.isArray(j) ? j : (j.componentes ?? j.items ?? []); } catch { return falla('view/demo/manifest.json no es JSON válido', 'corrígelo'); }
+  let lista = [];
+  try { const j = JSON.parse(m); lista = Array.isArray(j) ? j : (j.componentes ?? j.items ?? []); } catch { return falla('view/demo/manifest.json no es JSON válido', 'corrígelo'); }
   const jsons = DOMINIOS.flatMap((dom) => archivos(join(PLUG, CARPETA_COMPONENTES, dom), '.json').filter((f) => !/schemas|utils|\.schemas\./.test(f)));
   const sin = jsons.filter((f) => !lista.some((e) => String(e.file ?? '').split('?')[0].endsWith(f.split('/src/js/components/')[1])));
   sin.length ? falla(`manifest sin demo para ${sin.length} componentes: ${sin.slice(0, 5).map((f) => f.split('/').pop()).join(', ')}`, 'una entrada {tag, file} por componente') : ok(`manifest: ${jsons.length} demos`);
@@ -139,7 +143,8 @@ function paso7() {
   const conDiagrams = regs.find((f) => (leer(join(BASE, f)) ?? '').includes('iswc-diagrams'));
   if (!conDiagrams) return falla('no encuentro el registro de plugins de iswc-base (el que lista iswc-diagrams)', 'PARA y repórtalo');
   const txt = leer(join(BASE, conDiagrams));
-  let entrada = null; try { const j = JSON.parse(txt); const l = Array.isArray(j) ? j : (j.plugins ?? []); entrada = l.find((p) => JSON.stringify(p).includes(REPO)); } catch { /* no JSON */ }
+  let entrada = null;
+  try { const j = JSON.parse(txt); const l = Array.isArray(j) ? j : (j.plugins ?? []); entrada = l.find((p) => JSON.stringify(p).includes(REPO)); } catch { /* no JSON */ }
   if (!entrada) return falla(`${conDiagrams} no registra ${REPO}`, 'agrega la entrada igual que la de iswc-diagrams');
   const sha = String(entrada.sha ?? entrada.pin ?? '');
   SHA40.test(sha) ? (sha === head ? ok(`${conDiagrams}: ${args.repo} pineado a ${sha}`) : falla(`${conDiagrams}: el SHA (${sha}) no es el HEAD publicado del plugin (${head || '?'})`, 'pon el SHA del paso 6')) : falla(`${conDiagrams}: el pin de ${args.repo} es «${sha}», no un SHA de 40 hex`, 'regla 5: nunca main/latest/SHA corto');
