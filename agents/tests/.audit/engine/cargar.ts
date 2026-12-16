@@ -92,7 +92,7 @@ function buscarJsonEnComponentes(raiz: string, tag: string): string {
   return candidates.find((p) => existsSync(p)) ?? candidates[0];
 }
 
-/** Vacía la caché (útil entre rondas de Stagehand o al reauditar). */
+/** Vacía la caché (útil entre rondas de Playwright o al reauditar). */
 export function limpiarCache(): void {
   cache.clear();
 }

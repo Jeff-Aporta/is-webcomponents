@@ -11,7 +11,6 @@ aliases: [deno-y-build]
 
 ```json
 "imports": {
-  "@browserbasehq/stagehand": "npm:@browserbasehq/stagehand@4.1.0",
   "@types/node": "npm:@types/node@^22.20.5",
   "esbuild": "npm:esbuild@0.28.1",
   "jsdom": "npm:jsdom@29.1.1",

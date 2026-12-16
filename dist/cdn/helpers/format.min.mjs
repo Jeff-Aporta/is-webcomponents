@@ -9,4 +9,4 @@
  * cdn-install: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/is-cdn-install/SKILL.md
  * blob: https://github.com/Jeff-Aporta/is-webcomponents/blob/main/src/components/helpers/format.js
  */
-import{a,b,c,d,e,f,g,h,i}from"../_chunks/chunk-KGS2GB6P.mjs";import"../_chunks/chunk-ABB7QZ5I.mjs";import"../_chunks/chunk-X3ROZJEI.mjs";import"../_chunks/chunk-ZDW54QUG.mjs";import"../_chunks/chunk-IRBKFLCL.mjs";import"../_chunks/chunk-7FKORVLD.mjs";export{c as BYTE_MULT,b as BYTE_UNITS,f as EXCEL_PATTERNS,h as FormatElement,i as createFormatElement,e as formatBytes,g as normalizePattern,a as parseLooseDate,d as toBytes};
+import{a,b,c,d,e,f,g,h,i}from"../_chunks/chunk-GSGSB4ER.mjs";import"../_chunks/chunk-ABB7QZ5I.mjs";import"../_chunks/chunk-TOH7WLZP.mjs";import"../_chunks/chunk-ZDW54QUG.mjs";import"../_chunks/chunk-IRBKFLCL.mjs";import"../_chunks/chunk-7FKORVLD.mjs";export{c as BYTE_MULT,b as BYTE_UNITS,f as EXCEL_PATTERNS,h as FormatElement,i as createFormatElement,e as formatBytes,g as normalizePattern,a as parseLooseDate,d as toBytes};

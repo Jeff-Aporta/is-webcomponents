@@ -1,7 +1,7 @@
 // @vendor 2026-10-13T19:16:35.461Z Jeff-Aporta/is-webcomponents@main src/vendor-distributions/shared/testing/semantica.ts
 // @doc https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/12-jueces.md
 /**
- * semantica.ts — juez semántico DETERMINISTA de las pruebas (tercera capa, antes de JEV/LLM):
+ * semantica.ts — juez semántico DETERMINISTA de las pruebas (capa opcional, local y gratis):
  * embeddings locales con `multilingual-e5-base` (ONNX cuantizado, Xenova) vía
  * `@huggingface/transformers` (devDependency del CONSUMIDOR; en Deno `npm:@huggingface/transformers`).
  * Portado del ISS (`tests/_shared/semantica.ts`, WT-2026-10-08, Jeff); la calibración sigue en el ISS
@@ -12,8 +12,7 @@
  * LANZAN un error claro: el test que las use se salta con ese motivo (nunca verde por omisión).
  *
  * Orden de las capas de juicio (todas opcionales, ninguna obligatoria): primero lo simple (igualdad,
- * regex, `expect`), luego la semántica (esto: local, determinista, sin llaves), por último JEV/LLM
- * (`jueces.ts`: red, llaves, cooldown).
+ * regex, `expect`), luego la semántica (esto: local, determinista, sin llaves).
  *
  * Calibración: e5 comprime las similitudes (coseno de pares NO relacionados ~0,70-0,81; relacionados
  * ~0,86-0,96). Por eso hay dos formas de preguntar:

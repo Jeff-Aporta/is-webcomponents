@@ -34,7 +34,7 @@ de la misma versión, así la app nace con vendor = pin.
   catálogo de la app validado con Zod (manifest validado con Zod), vista aislada y demo de vista.
   Detalle: [[17-demo-compartida|17-demo-compartida.md]].
 - Build con `?v=<hash>`, registrador, `boot.js`, `app.css`.
-- Gate (`test:all`), e2e con Stagehand listo, sync a entregable, protocolo de pines.
+- Gate (`test:all`), e2e con Playwright determinista listo, sync a entregable, protocolo de pines.
 - Specs sembradas: `specs/{README,FOUNDATION,W2H,especificar-what}.md`, `specs/foundation/{10,20,70}`
   (con el WHAT del hola mundo), `specs/iswc/{nuevo-componente,demo-componente,nueva-vista,actualizar-pin}.md`
   y `specs/iswc/kit/` (skill general del kit con el catálogo de TODOS los componentes, fijada al pin;

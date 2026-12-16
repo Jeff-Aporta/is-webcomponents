@@ -22,8 +22,7 @@ apunta aquí con `// @doc <URL jsDelivr por SHA>`.
 | [[08-sync-entregable|08-sync-entregable.md]] | Sync `_experimental` → `_entregable` (`tools/sync-entregable.ts`) |
 | [[09-alinear-app|09-alinear-app.md]] | Alinear una app existente al estándar |
 | [[10-iconos|10-iconos.md]] | Íconos (`tools/download-iconify.ts`) |
-| [[11-stagehand|11-stagehand.md]] | Stagehand compartido: proveedores LLM, generador con fallback, destino por protocolo (`client/testing/stagehand.ts`, `shared/testing/proveedores-llm.ts`) |
-| [[12-jueces|12-jueces.md]] | Jueces opcionales de las pruebas: semántica local determinista (`shared/testing/semantica.ts`), JEV y LLM (`shared/testing/jueces.ts`) |
+| [[12-jueces|12-jueces.md]] | Juez semántico local determinista de las pruebas (`shared/testing/semantica.ts`); sin IA de pago |
 | [[13-crear-app|13-crear-app.md]] | `create-iswc-app` en detalle |
 | [[14-herramientas-de-test|14-herramientas-de-test.md]] | Herramientas de test: qué usar y cuándo (guía única para agentes) |
 | [[15-spa-y-paginas-sueltas|15-spa-y-paginas-sueltas.md]] | SPA de verdad, páginas sueltas (legal y demos), loader/plugin y retención de datos |

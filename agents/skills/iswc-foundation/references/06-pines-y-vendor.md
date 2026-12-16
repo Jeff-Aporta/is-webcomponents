@@ -104,7 +104,7 @@ lo que sí se vendoriza).
 
 | Se vendoriza (barrido por cabecera) | Por qué |
 | --- | --- |
-| `shared/testing/{pruebas,test-cooldown,jueces,semantica,proveedores-llm}.ts`, `client/testing/stagehand.ts`, `shared/schemas.ts` | los tests los importan con tipos (ISS es Node) |
+| `shared/testing/{pruebas,test-cooldown,semantica}.ts`, `shared/schemas.ts` | los tests los importan con tipos (ISS es Node) |
 | `shared/tools/sync-entregable.ts` | ISS lo importa con tsx |
 | `dist/cdn/build/*` | lo importa código entregado |
 
@@ -206,8 +206,8 @@ vendorizar esa línea se reescribe a la ruta local del consumidor si tiene la sk
 
 - **Qué hay para vendorizar**: todo vive en `dist/cdn/vendor-distributions/` separado por **perfil**:
   `shared/` (sin navegador: `schemas.ts` único · `lib/` obj, zod · `testing/` pruebas (con su modo hijo), test-cooldown
-  (con la cola), deno-test, proveedores-llm, jueces, semantica · `tools/` vendor, pin-update, sync-entregable), `server/`
-  (exclusivo de server; hoy vacío) y `client/` (`testing/` stagehand · `tools/` render-diagram, render-lab, render-lote,
+  (con la cola), deno-test, semantica · `tools/` vendor, pin-update, sync-entregable), `server/`
+  (exclusivo de server; hoy vacío) y `client/` (`tools/` render-diagram, render-lab, render-lote,
   hosts, sanitize-svg, static-server, download-iconify).
   Índice con propósito y doc de cada archivo: `dist/cdn/vendor-distributions/README.md`.
 - **Un solo `schemas.ts`, podado**: todos los contratos viven en `shared/schemas.ts` por secciones
@@ -215,15 +215,14 @@ vendorizar esa línea se reescribe a la ruta local del consumidor si tiene la sk
   `ISU/` (los módulos importan `./schemas.ts`), y `vendor.ts` conserva solo `comun` + las secciones de los módulos que
   esa carpeta trae + sus `requiere` transitivos (la CLI lista `secciones: …`). Guardián: `meta/vendor.test.ts` V10/V11.
 - **Perfil del consumidor** (`"perfil": "server" | "client"` en `vendor.json`): un server baja `shared/` + `server/` y
-  nunca tiene que instalar Playwright, Stagehand ni nada de navegador; un client baja `shared/` + `client/`. `vendor.ts`
+  nunca tiene que instalar Playwright ni nada de navegador; un client baja `shared/` + `client/`. `vendor.ts`
   BLOQUEA (no escribe, `ERROR … bloqueado por perfil`, sale con 1) lo de otro perfil, las rutas planas anteriores
   (`vendor-distributions/{lib,testing,tools}/…`) y, en `server`, cualquier archivo que importe `playwright`,
-  `@browserbasehq/stagehand`, `puppeteer`… (también `createRequire(u)('playwright')`). Sin `perfil` baja todo con aviso.
+  `puppeteer`… (también `createRequire(u)('playwright')`). Sin `perfil` baja todo con aviso.
   En el kit, `shared/` nunca importa `client/` ni `server/`, y `server/` ↔ `client/` no se cruzan (guardián
   `meta/vendor-perfiles.test.ts`).
-- **Aplanar entre perfiles**: si un archivo importa un relativo de otro perfil (`client/testing/stagehand.ts` →
-  `../../shared/testing/proveedores-llm.ts`) y la config trae los dos, `vendor.ts` reescribe el specifier a la ruta
-  entre los dos `hacia` (`./proveedores-llm.ts` si caen en la misma `ISU/`).
+- **Aplanar entre perfiles**: si un archivo importa un relativo de otro perfil y la config trae los dos, `vendor.ts` reescribe el specifier a la ruta
+  entre los dos `hacia` (`./archivo.ts` si caen en la misma `ISU/`).
 - **Carpeta `ISU/`**: lo vendorizado conserva su nombre normal y vive en una carpeta `ISU/` del proyecto, así no choca con los archivos propios.
 - **Pin por fecha ISO**: por archivo compiten el checkout local del kit (cabecera estampada, o «ahora» si tiene cambios sin commitear) y la web en el pin del proyecto; gana el más reciente y solo se escribe si es más nuevo que la copia (`@vendor <ISO>`). Nunca hay regresiones.
 - **Cabecera**: `// @vendor <ISO> <repo>@<sha|local> <desde>` (el propio archivo dice desde dónde se actualiza: no hace

@@ -5,7 +5,7 @@
  * Recibe una raíz de proyecto y opciones, recorre el catálogo entero,
  * ejecuta las pruebas por componente y agrega los hallazgos en un
  * `ReporteAuditoria` único. Es el ÚNICO punto que llama a los
- * validadores; los runners (CLI, Stagehand, programmatic) solo le
+ * validadores; los runners (CLI, Playwright, programmatic) solo le
  * pasan opciones.
  *
  * Fases del motor (orden importa):
@@ -15,7 +15,7 @@
  *      b. ejecutarValidacionContenido (json-contenido.ts)
  *      c. extraerMetaComponente + ejecutarValidacionConsistencia (consistency.ts)
  *      d. auditarRuntimeComponente (runtime.ts)
- *   3. si E2E está habilitado: inspeccionar con Stagehand
+ *   3. si E2E está habilitado: inspeccionar con Playwright
  *   4. agregar y devolver ReporteAuditoria
  */
 
@@ -139,7 +139,7 @@ export async function auditarComponente(estado: EstadoMotor, entrada: EntradaCat
     }
   }
 
-  // 6. E2E con Stagehand (si está habilitado).
+  // 6. E2E con Playwright (si está habilitado).
   if (!estado.opciones.soloJson && !estado.opciones.saltarE2E && estado.sesion) {
     try {
       const reporte = await estado.sesion.inspeccionarTag(tag, entrada.titulo);
@@ -147,7 +147,7 @@ export async function auditarComponente(estado: EstadoMotor, entrada: EntradaCat
     } catch (err: any) {
       hallazgos.push({
         categoria: 'runtime', severidad: 'warn', tag,
-        mensaje: `Stagehand no pudo inspeccionar: ${err?.message ?? String(err)}`,
+        mensaje: `Playwright no pudo inspeccionar: ${err?.message ?? String(err)}`,
       });
     }
   }
@@ -194,7 +194,7 @@ export async function auditarCatalogo(estado: EstadoMotor): Promise<ReporteAudit
     }
   }
 
-  // Cleanup Stagehand.
+  // Cleanup Playwright.
   if (estado.sesion) {
     try { await estado.sesion.cerrar(); } catch { /* ignore */ }
   }
@@ -214,7 +214,7 @@ export async function auditarCatalogo(estado: EstadoMotor): Promise<ReporteAudit
 
 /**
  * Genera un reporte "rápido" sin browser: solo validaciones JSON +
- * consistencia + runtime. No requiere Stagehand ni Playwright.
+ * consistencia + runtime. No requiere Playwright ni Playwright.
  */
 export async function auditarSoloJson(raiz: string, opciones: OpcionesRunner = {}): Promise<ReporteAuditoria> {
   const estado = crearEstado(raiz, opciones);
@@ -224,7 +224,7 @@ export async function auditarSoloJson(raiz: string, opciones: OpcionesRunner = {
 
 /**
  * Helper: orquesta un servidor de docs local (si el usuario no proveyó
- * URL) y arranca Stagehand contra él. Útil desde CLI.
+ * URL) y arranca Playwright contra él. Útil desde CLI.
  */
 export async function prepararSesionBrowser(
   raiz: string,

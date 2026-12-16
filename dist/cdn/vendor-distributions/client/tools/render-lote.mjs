@@ -36,40 +36,6 @@ var ZRefObj = z.object({
   query: ZConsulta,
   actions: z.array(ZAccionObj).optional()
 });
-var ZCooldownLlave = z.union([z.string().datetime({ offset: true }), z.literal(-1)]);
-var ZEntradaLlave = z.object({ nombre: z.string().min(1).optional(), model: z.string().optional(), cooldownHasta: ZCooldownLlave.optional() }).passthrough();
-var ZProveedorLlm = z.object({
-  /** Id del proveedor (`deepseek`, `minimax`, `openai`…); por defecto el `model`. */
-  nombre: z.string().trim().min(1).optional(),
-  apiKey: z.string().trim().min(1),
-  model: z.string().trim().min(1),
-  /** Base del API sin barra final. Default OpenAI. */
-  baseUrl: z.string().trim().min(1).default("https://api.openai.com/v1"),
-  /** Cuerpo extra que el proveedor exige o acepta (p. ej. MiniMax: `{ thinking: { type: 'disabled' } }`). */
-  extra: z.record(z.string(), z.unknown()).optional()
-}).transform((p) => ({ ...p, nombre: p.nombre ?? p.model, baseUrl: p.baseUrl.replace(/\/+$/, "") }));
-var ZArchivoProveedores = z.object({ proveedores: z.array(z.unknown()).default([]) });
-var ZCacheProveedor = z.object({ nombre: z.string().min(1), ts: z.number() });
-var ZLlaveJev = z.object({
-  nombre: z.string().min(1).default("jev"),
-  apiKey: z.string().trim().min(1),
-  model: z.string().trim().min(1).default("jev-latest"),
-  baseUrl: z.string().trim().min(1).default("https://api.typesafe.ai/v1")
-}).passthrough().transform((j) => ({ ...j, baseUrl: j.baseUrl.replace(/\/+$/, "") }));
-var ZPreguntaJev = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("noul"), instructions: z.string().min(1) }),
-  z.object({ type: z.literal("choice"), instructions: z.string().min(1), criteria: z.record(z.string(), z.string()) }),
-  z.object({ type: z.literal("score"), instructions: z.string().min(1), criteria: z.array(z.string()).min(2) })
-]);
-var ZRespuestaJev = z.object({
-  type: z.enum(["noul", "choice", "score"]),
-  noul: z.number().optional(),
-  choice: z.string().optional(),
-  score: z.number().optional(),
-  confidence: z.number().optional(),
-  probabilities: z.record(z.string(), z.number()).optional()
-}).passthrough();
-var ZCuerpoJev = z.object({ model: z.string().optional(), answers: z.record(z.string(), ZRespuestaJev) }).passthrough();
 var ZPerfilVendor = z.enum(["server", "client"]);
 var ZArchivoVendor = z.object({
   /** Ruta en el repo (p. ej. `dist/cdn/vendor-distributions/shared/lib/obj.ts` o `agents/skills/iswc-foundation`). */

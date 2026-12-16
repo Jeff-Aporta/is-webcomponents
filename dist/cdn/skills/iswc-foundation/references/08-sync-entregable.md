@@ -16,7 +16,7 @@ Para apps con par `_experimental/<app>` (mirror de trabajo, remoto personal) y `
   cooldown). No existen `--skip-gate` ni `--aprobado-por` (exit 2). Unidireccional.
 - **Modos**: real (gate → copia → checkpoint), `--check` (drift por contenido, exit 1 si hay), `--dry-run` (plan, sin gate).
 - **Qué viaja** (`replace`: el destino queda igual al origen): `src` (sin specs), `dist`, `index.html`,
-  `view` (sin `demo/` ni `stagehand/`), `README.md`, y lo que la app sirva (manifest, sw, config del hosting).
+  `view` (sin `demo/`), `README.md`, y lo que la app sirva (manifest, sw, config del hosting).
 - **Nunca se toca**: `.git`, `node_modules`, `.gitignore`, `deno.json`/`deno.lock` del entregable (si
   hace falta, un hook `despues` alinea solo los imports que el artefacto necesita).
 - **Checkpoint**: commit + push (sin forzar) del MIRROR. El entregable nunca recibe commits ni push

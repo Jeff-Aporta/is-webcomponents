@@ -31,7 +31,7 @@ existe): la app declara UNA vez dónde publica sus íconos y `<iswc-icon>` los p
    [iswc-icon] falta en local: mdi:home
    ```
 
-   El e2e (Stagehand/Playwright) lo lee de la consola, añade el id a `extra` de `assets/dl.js` si el
+   El e2e (Playwright) lo lee de la consola, añade el id a `extra` de `assets/dl.js` si el
    barrido no lo ve, y corre `deno task icons`. Una CSP de producción que no permita la API (ISW en
    Azure) convierte este paso en fallo: por eso `deno task icons` dentro de `build` debe dejarlo TODO publicado.
 

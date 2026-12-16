@@ -162,7 +162,7 @@ su enlace y una línea de para qué sirve. Cero huérfanos (lo vigila `migrar-ag
 - [documentacion](agents/specs/documentacion.md) — Spec — Documentación para agentes
 - [spec](agents/specs/ecosistema/spec.md) — Spec — el ecosistema ISWC
 - [flujo-sdd](agents/specs/flujo-sdd.md) — Flujo SDD — ISWC
-- [e2e](agents/specs/galeria/e2e.md) — E2E de la galería (Stagehand + MiniMax) — spec consolidada
+- [e2e](agents/specs/galeria/e2e.md) — E2E de la galería (Playwright determinista) — spec consolidada
 - [preview-cdn](agents/specs/galeria/preview-cdn.md) — Preview por CDN — contrato de consumo externo (apps ISWC)
 - [spec](agents/specs/galeria/spec.md) — Spec — Galería y previews
 - [checkpoint-actual](agents/specs/health/wip-history/checkpoint-actual.md) — Checkpoint actual — types-strong-2026
@@ -240,12 +240,11 @@ su enlace y una línea de para qué sirve. Cero huérfanos (lo vigila `migrar-ag
 - [04-estilos](agents/skills/iswc-foundation/references/04-estilos.md) — 04 — Estilos SCSS
 - [05-zod-y-tipos](agents/skills/iswc-foundation/references/05-zod-y-tipos.md) — 05 — Zod y tipos
 - [06-pines-y-vendor](agents/skills/iswc-foundation/references/06-pines-y-vendor.md) — 06 — Pines y vendor del kit
-- [07-pruebas-y-gate](agents/skills/iswc-foundation/references/07-pruebas-y-gate.md) — 07 — Pruebas, Stagehand y gate
+- [07-pruebas-y-gate](agents/skills/iswc-foundation/references/07-pruebas-y-gate.md) — 07 — Pruebas y gate
 - [08-sync-entregable](agents/skills/iswc-foundation/references/08-sync-entregable.md) — 08 — Sync a entregable (mirror → entregable)
 - [09-alinear-app](agents/skills/iswc-foundation/references/09-alinear-app.md) — 09 — Alinear una app existente al estándar
 - [10-iconos](agents/skills/iswc-foundation/references/10-iconos.md) — "10 — Íconos: localStorage, web publicada o API (sin mapa)"
-- [11-stagehand](agents/skills/iswc-foundation/references/11-stagehand.md) — "11 — Stagehand compartido: proveedores LLM, generador con fallback y destino por protocolo"
-- [12-jueces](agents/skills/iswc-foundation/references/12-jueces.md) — "Jueces de calidad: JEV y LLM (estándar entre apps)"
+- [12-jueces](agents/skills/iswc-foundation/references/12-jueces.md) — "Juez semántico local (determinista, sin IA de pago)"
 - [13-crear-app](agents/skills/iswc-foundation/references/13-crear-app.md) — 13 — create-iswc-app en detalle
 - [14-herramientas-de-test](agents/skills/iswc-foundation/references/14-herramientas-de-test.md) — "14 — Herramientas de test: qué usar y cuándo (guía para agentes)"
 - [15-spa-y-paginas-sueltas](agents/skills/iswc-foundation/references/15-spa-y-paginas-sueltas.md) — SPA, páginas sueltas, loader/plugin y deberes transversales de una app SaaS
@@ -281,7 +280,7 @@ su enlace y una línea de para qué sirve. Cero huérfanos (lo vigila `migrar-ag
 - [__PREFIJO__-hola](agents/skills/iswc-foundation/templates/view/hola/components/__PREFIJO__-hola.md) — Pantalla de bienvenida de __TITULO__ (shell de la vista `hola`). Úsala como referencia de un shell de vista hecho con piezas del kit, con un modal.
 - [SKILL](agents/skills/iswc-migrar-plugin/SKILL.md) — Separar un grupo de componentes de iswc-base a su propio repo-plugin y volver a consumirlo por el loader, siguiendo el protocolo 17 al pie de la letra. Usar en cualquier encargo que diga «plugin», «separar», «mover componentes a», «iswc-datos» o «iswc-medios». Pasos fijos, sin decisiones de diseño.
 - [SKILL](agents/skills/iswc-server-api-docs/SKILL.md) — Alias. Esta skill se absorbió en `iswc-server` (sección «La página de la API»): no se mantiene aquí. Usar `iswc-server` para el perfil `server` y su página `GET /api/docs`.
-- [SKILL](agents/skills/iswc-server/SKILL.md) — Estándar transversal para proyectos SERVER que consumen el kit (ISS): vendor y pines, pruebas con cooldown, jueces, sync al entregable, Zod y la guía de herramientas de test. Nada de componentes, estilos, íconos ni build de front. Usar al alinear o mantener una API/backend que trae piezas del kit por vendor (perfil `server`).
+- [SKILL](agents/skills/iswc-server/SKILL.md) — Estándar transversal para proyectos SERVER que consumen el kit (ISS): vendor y pines, pruebas con cooldown, juez semántico local, sync al entregable, Zod y la guía de herramientas de test. Nada de componentes, estilos, íconos ni build de front. Usar al alinear o mantener una API/backend que trae piezas del kit por vendor (perfil `server`).
 
 ## Herramientas y scripts
 
