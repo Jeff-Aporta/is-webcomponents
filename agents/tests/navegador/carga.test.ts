@@ -97,8 +97,14 @@ const BASE_COMPONENTES = ['iswc-element', 'attrs', 'props-element', 'iswc-reacti
  * El tope del cierre de un componente. El del icono subió de 8 517 a 8 524 B (7-dic-2026, al entrar
  * `core/cargar-controllers.ts`): el CÓDIGO del cierre es el mismo (los mismos 26 248 B sin comprimir) y
  * lo que cambió son los nombres con hash de los chunks, que comprimen distinto. Es un tope MEDIDO.
+ *
+ * 17-dic-2026 (iconos de varios plugins): aquí el cierre crece DE VERDAD. El resolutor de iconos prueba la base
+ * DECLARADA (`<html data-icons>`), la del kit local y la de cada plugin cargado (las publica el cargador al
+ * registrarlo): sin eso, los iconos del SEGUNDO plugin dan 404 y caen a la API de Iconify. Medido: 26 248 →
+ * 26 380 B sin comprimir (+132 B, 0,5 %) y 8 517 → 8 559 B brotli. El tope sube a 8 650: deja margen (como
+ * antes, para el ruido de los nombres con hash) y bloquea cualquier crecimiento real de aquí en adelante.
  */
-const MAX_CIERRE_BR: Record<string, number> = { 'iswc-icon': 8_528 };
+const MAX_CIERRE_BR: Record<string, number> = { 'iswc-icon': 8_650 };
 const MAX_RAFAGAS_LOTE = 2;
 const LATENCIA_LOTE_MS = 120;
 /** Presupuestos que dependen del reloj: N corridas en frío por tanda, y una tanda más (tras una pausa) si la primera no da. */

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T10:42:16.880Z",
+  "generatedAt": "2026-12-17T13:41:28.581Z",
   "count": 38,
   "modules": [
     {
@@ -214,20 +214,20 @@
       "id": "icon-loader",
       "path": "src/core/icon-loader.ts",
       "summary": "Módulo compartido `icon-loader.ts`.",
-      "bytes": 19188,
+      "bytes": 19912,
       "exports": [
         "iconApiUrl",
         "AVISO_FALTA_LOCAL",
         "baseAbsoluta",
         "resolveIconBase",
+        "resolveIconBases",
         "LS_TTL_MS",
         "purgarIconosVencidos",
         "clearPersistedIcons",
         "resolveIconSvg",
         "resolveIconRaw",
         "clearRawCache",
-        "listIconFamilies",
-        "listIconNames"
+        "listIconFamilies"
       ]
     },
     {

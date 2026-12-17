@@ -177,6 +177,9 @@ export async function cargarPluginExterno(entrada: unknown, deps: PluginExternoD
   const importar = deps.importar ?? ((u: string) => import(/* @vite-ignore */ u));
   const pedir = deps.fetchJson ?? defectoFetch;
   const falla = (campo: 'componentes' | 'paletas' | 'herramientas') => () => { if (ent![campo]) delete ent![campo]; };
+  // ¿El plugin quedó REGISTRADO (sus tags en el mapa de la app)? El núcleo espera este aviso para saber que la
+  // DECLARACIÓN de la página manda sobre el registro del kit.
+  let registrado = false;
 
   if (quiere('componentes')) {
     if (!ent.componentes) {
@@ -193,7 +196,12 @@ export async function cargarPluginExterno(entrada: unknown, deps: PluginExternoD
           // `registra`: los tags del ecosistema (`iswc-*`) que publica el plugin. Sin ellos el núcleo no sabe que
           // un plugin con prefijo propio (iswu-) también trae tags `iswc-*`, y avisa de que "no registró ningún tag".
           const registra = manifiesto.registra?.length ? { registra: manifiesto.registra } : {};
-          return await deps.loadPlugin({ app: manifiesto.app, repo: `${p.usuario}/${p.repo}`, sha: p.sha, prefijo: manifiesto.prefijo, ...registra, ...(p.host ? { host: p.host } : {}) });
+          const registro = await deps.loadPlugin({ app: manifiesto.app, repo: `${p.usuario}/${p.repo}`, sha: p.sha, prefijo: manifiesto.prefijo, ...registra, ...(p.host ? { host: p.host } : {}) });
+          // El plugin queda REGISTRADO (sus tags ya están en el mapa de la app): se lo avisa al núcleo, que espera
+          // aquí para que la DECLARACIÓN de la página mande sobre el registro del kit.
+          deps.registro?.(clave, true);
+          registrado = true;
+          return registro;
         })();
         ent.componentes.catch(falla('componentes'));
       }
@@ -241,7 +249,20 @@ export async function cargarPluginExterno(entrada: unknown, deps: PluginExternoD
     if (!paletas?.includes(p.paletaDefecto) && !KIT.has(p.paletaDefecto)) throw new Error(`cargarPlugin(${quien}): paletaDefecto ${p.paletaDefecto} no es del kit ni de este plugin`);
     fijarPaletaDefecto(p.paletaDefecto);
   }
+  // La entrada termina: si el plugin NO registró componentes (solo paletas o herramientas, o un manifiesto sin
+  // loader), la entrada se da por cerrada para que la espera del núcleo no se cuelgue.
+  if (!registrado) deps.registro?.(clave, false);
   return info(p, base, { componentes, paletas, herramientas });
+}
+
+/**
+ * Clave `usuario/repo@sha` de una entrada CRUDA (sin validar): la misma que usa la caché por SHA. Es lenient a
+ * propósito (una entrada con otro campo malo sigue teniendo usuario/repo/sha: el núcleo la espera igual).
+ */
+export function claveDeEntrada(entrada: unknown): string {
+  if (!entrada || typeof entrada !== 'object') return '';
+  const e = entrada as { usuario?: string; repo?: string; sha?: string };
+  return `${e.usuario ?? ''}/${e.repo ?? ''}@${e.sha ?? ''}`.toLowerCase();
 }
 
 /** Solo pruebas: olvida la caché por SHA. */
@@ -287,16 +308,23 @@ export function leerDeclarativos(raiz?: ParentNode): EntradaDeclarativa[] {
 export async function cargarDeclarativos(deps: PluginExternoDeps, raiz?: ParentNode): Promise<DeclarativosResultado> {
   const cargados: PluginExternoInfo[] = [];
   const errores: { entrada: unknown; error: Error }[] = [];
-  for (const { entrada, error } of leerDeclarativos(raiz)) {
-    if (error) {
-      errores.push({ entrada, error });
-      continue;
-    }
+  // Las entradas van EN PARALELO: el REGISTRO de una no puede depender de los COMPONENTES de otra (si una entrada
+  // espera un tag de la siguiente y esta espera a aquella, se deadlockean). El orden del resultado es el de la
+  // declaración (`Promise.all` conserva el orden).
+  type Salida = { cargada: PluginExternoInfo } | { fallo: { entrada: unknown; error: Error } };
+  const salidas = await Promise.all(leerDeclarativos(raiz).map(async ({ entrada, error }): Promise<Salida> => {
+    if (error) return { fallo: { entrada, error } };
     try {
-      cargados.push(await cargarPluginExterno(entrada, deps));
+      return { cargada: await cargarPluginExterno(entrada, deps) };
     } catch (e) {
-      errores.push({ entrada, error: e instanceof Error ? e : new Error(String(e)) });
+      // La entrada falló: su plugin no llegó a registrarse → el núcleo no espera por él.
+      deps.registro?.(claveDeEntrada(entrada), false);
+      return { fallo: { entrada, error: e instanceof Error ? e : new Error(String(e)) } };
     }
+  }));
+  for (const s of salidas) {
+    if ('cargada' in s) cargados.push(s.cargada);
+    else errores.push(s.fallo);
   }
   return { cargados, errores };
 }

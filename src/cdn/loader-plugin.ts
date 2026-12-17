@@ -125,6 +125,20 @@ async function importarLoader(ctx: PluginCtx, o: PluginOpts, importar: PluginImp
 }
 
 /**
+ * Publica la base de iconos del plugin: su raíz es `<repo>/dist/cdn/` y sus iconos viven en
+ * `<repo>/src/assets/iconify/` (regla R1). El resolutor de iconos prueba todas las bases publicadas: sin esto, los
+ * iconos del segundo plugin darían 404 (solo el primero que carga deja la suya en `<html data-icons>`).
+ */
+function publicarBaseDeIconos(raiz: string): void {
+  const g = globalThis as { iswcIconBases?: string[] };
+  const lista = g.iswcIconBases ??= [];
+  try {
+    const base = new URL('../../src/assets/iconify/', raiz).href;
+    if (!lista.includes(base)) lista.push(base);
+  } catch { /* raíz rara: se ignora */ }
+}
+
+/**
  * `loadPlugin`: lo que llama el núcleo. `plugins` es la lista viva del núcleo (la usa `getPlugins()` y el autoloader).
  * `importar` solo se inyecta en pruebas.
  */
@@ -156,6 +170,7 @@ export function cargarPlugin(api: PluginLoaderApi, ctx: PluginCtx, plugins: Plug
     if (!tags.length) throw new Error(`loadPlugin(${o.app}): ${loaderDe(o.prefijo)} no registró ningún tag ${o.prefijo}*`);
     const info: PluginInfo = { app: o.app, repo: o.repo, sha: o.sha, prefijo: o.prefijo, raiz, tags, alias: { [`@${o.app}/`]: raiz } };
     plugins.push(info);
+    publicarBaseDeIconos(raiz);
     return info;
   })();
   activos.set(o.app, { opts: o, promesa });

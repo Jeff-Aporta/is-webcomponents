@@ -90,6 +90,17 @@ export function resolveIconBase(): string | null {
   return baseDelKit();
 }
 
+/**
+ * Bases de iconos que se prueban, en orden: la DECLARADA (`<html data-icons>`), la del kit local y las que publica
+ * cada plugin cargado (`globalThis.iswcIconBases`, los publica el cargador al registrarlo). Hacen falta varias
+ * porque cada plugin publica la suya y solo el primero que carga deja la suya puesta: sin la lista, los iconos del
+ * segundo plugin darían 404 (y caerían a la API de Iconify).
+ */
+export function resolveIconBases(): string[] {
+  const g = globalThis as { iswcIconBases?: string[] };
+  return [...new Set([resolveIconBase(), ...(g.iswcIconBases ?? [])].filter((b): b is string => !!b))];
+}
+
 // ── localStorage: el SVG ya resuelto se queda en el navegador ─────────────────
 const LS_PREFIJO = 'icon:';
 /** Catálogo de la API (familias y nombres por set): `iswc:icon-catalogo:<clave>`, mismo TTL que los SVG. */
@@ -167,9 +178,13 @@ async function traerSvg(url: string): Promise<string | null> {
 
 /** Local (web publicada) → API, con el aviso si el local no lo tenía. Persiste lo que llega. */
 async function cargar(prefix: string, name: string, key: string): Promise<string | null> {
-  const base = resolveIconBase();
-  const local = base ? await traerSvg(`${base}${encodeURIComponent(prefix)}/${encodeURIComponent(name)}.svg`) : null;
-  if (base && !local && !estado.avisados.has(key)) {
+  const bases = resolveIconBases();
+  let local: string | null = null;
+  for (const base of bases) {
+    local = await traerSvg(`${base}${encodeURIComponent(prefix)}/${encodeURIComponent(name)}.svg`);
+    if (local) break;
+  }
+  if (bases.length && !local && !estado.avisados.has(key)) {
     estado.avisados.add(key);
     console.warn(`${AVISO_FALTA_LOCAL} ${key}`);
   }

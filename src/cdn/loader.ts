@@ -35,7 +35,7 @@ import {
   raizYCore,
 } from '@jeff-aporta/iswc-base/core/cdn-ref.js';
 import { createRegistry, planLoads, commitLoads, resolveTagId, isTagCovered } from './load-plan.js';
-import type { Catalog, LoadJob, SheetCacheApi, DepsLoader, LoaderCtx, PluginInfo, PluginOpts, OpcionesCarga, OpcionesCatalogo, Resolucion, RutaCatalogo, DeclarativosResultado, PluginExternoInfo, TipoPlugin, AppComponentEntry, AutoloadObserver, ConfigureOpts, iswcLoaderShape, LoadedSnapshot, LoadResult, LoaderSheets, LoaderState, Mirror, PageModuleKind, PageModuleSpec } from './schemas.ts';
+import type { Catalog, LoadJob, SheetCacheApi, DepsLoader, LoaderCtx, PluginExternoDeps, PluginInfo, PluginOpts, OpcionesCarga, OpcionesCatalogo, Resolucion, RutaCatalogo, DeclarativosResultado, PluginExternoInfo, TipoPlugin, AppComponentEntry, AutoloadObserver, ConfigureOpts, iswcLoaderShape, LoadedSnapshot, LoadResult, LoaderSheets, LoaderState, Mirror, PageModuleKind, PageModuleSpec } from './schemas.ts';
 import { ensureElement, isElementReady } from './ensure-element.js';
 import { ASSET_HASH_PARAM, ASSET_HASH_PARAM_LEGADO, esUrlInmutable, lookupHash, withAssetHash } from './build/asset-url.js';
 import type { Catalogo } from './build/catalogo.schemas.js';
@@ -640,6 +640,97 @@ const ctx: LoaderCtx = {
   cargarHashes,
 };
 
+// ── Fase declarativa: la página declara sus plugins y su DECLARACIÓN manda sobre el registro del kit ──────────
+/** Selector del bloque declarativo (el mismo que usa la capa 2; lo vigila un guardián). */
+const SELECTOR_DECLARATIVO = '[data-iswc-plugin]';
+/** Plugins declarados ya registrados: clave `usuario/repo@sha`. */
+const declaradosRegistrados = new Set<string>();
+/** Espera por clave: se resuelve al registrar el plugin (o al fallar su entrada). */
+const esperasDeclarativas = new Map<string, { promesa: Promise<void>; resolver: () => void }>();
+/** FASE: resuelve cuando los plugins declarados quedan REGISTRADOS (o sus entradas fallan). */
+let faseDeclarativa: Promise<void> | null = null;
+/** La carga declarativa en marcha: una sola vez por página (la piden el arranque, la app y la fase). */
+let cargaDeclarativa: Promise<DeclarativosResultado> | null = null;
+
+/** Clave `usuario/repo@sha` de una entrada declarativa (lenient: la misma que usa la capa 2). */
+function claveDeclarada(entrada: unknown): string | null {
+  if (!entrada || typeof entrada !== 'object') return null;
+  const e = entrada as { usuario?: string; repo?: string; sha?: string };
+  if (!e.usuario || !e.repo || !e.sha) return null;
+  return `${e.usuario}/${e.repo}@${e.sha}`.toLowerCase();
+}
+
+/** ¿El plugin de esa clave ya está registrado (cargado) en esta página? */
+function yaRegistrado(clave: string): boolean {
+  if (declaradosRegistrados.has(clave)) return true;
+  const corte = clave.lastIndexOf('@');
+  const repo = clave.slice(0, corte);
+  const sha = clave.slice(corte + 1);
+  return plugins.some((p) => p.repo.toLowerCase() === repo && p.sha.toLowerCase() === sha);
+}
+
+/** Espera (o reutiliza) el registro de una clave declarada. */
+function esperaDe(clave: string): Promise<void> {
+  let w = esperasDeclarativas.get(clave);
+  if (!w) {
+    let resolver!: () => void;
+    const promesa = new Promise<void>((r) => { resolver = r; });
+    w = { promesa, resolver };
+    esperasDeclarativas.set(clave, w);
+    if (yaRegistrado(clave)) resolver();
+  }
+  return w.promesa;
+}
+
+/** El plugin declarado queda REGISTRADO (o su entrada falló): suelta su espera. */
+function marcarDeclarado(clave: string, ok: boolean): void {
+  if (!clave) return;
+  if (ok) declaradosRegistrados.add(clave);
+  esperasDeclarativas.get(clave)?.resolver();
+}
+
+/** Deps de la capa 2 con el aviso de REGISTRO (el núcleo sabe cuándo queda registrado un plugin declarado). */
+function depsExternos(): PluginExternoDeps {
+  return {
+    loadPlugin: (o) => iswcLoader.loadPlugin(o),
+    routeHref: ctx.routeHref,
+    precargar: (href, tipo) => precargar(href, tipo),
+    configure: (o) => { iswcLoader.configure(o); },
+    registro: (clave, ok) => marcarDeclarado(clave, ok),
+  };
+}
+
+/** La carga declarativa: una sola vez por página (la piden el arranque, la app y la fase). */
+function cargarDeclarativosUna(): Promise<DeclarativosResultado> {
+  if (!cargaDeclarativa) cargaDeclarativa = pluginExterno().then((m) => m.cargarDeclarativos(depsExternos()));
+  return cargaDeclarativa;
+}
+
+/**
+ * FASE DE REGISTRO: espera a que los plugins declarados por la página queden REGISTRADOS (sus tags ya están en el
+ * mapa de la app). NO espera a que sus COMPONENTES se carguen: un componente puede pedir un tag mientras se carga y
+ * esperarse sería un deadlock (A espera a B y B espera a A).
+ *
+ * Sin bloque declarativo no hay fase: manda el registro del kit, como siempre.
+ */
+async function faseDeRegistro(): Promise<boolean> {
+  if (typeof document === 'undefined' || !document.querySelector(SELECTOR_DECLARATIVO)) return false;
+  if (!faseDeclarativa) {
+    faseDeclarativa = (async () => {
+      const m = await pluginExterno();
+      for (const { entrada, error } of m.leerDeclarativos()) {
+        if (error) continue;
+        const clave = claveDeclarada(entrada);
+        if (clave) esperaDe(clave);
+      }
+      void cargarDeclarativosUna().catch(() => undefined);
+      await Promise.all([...esperasDeclarativas.values()].map((w) => w.promesa));
+    })().catch(() => undefined);
+  }
+  await faseDeclarativa;
+  return true;
+}
+
 export const iswcLoader: iswcLoaderShape = {
   get catalog(): Catalog { return CATALOG; },
   /** Mapa de hashes vivo (`ruta` → 6 caracteres): embebido + diferido en orígenes mutables. */
@@ -897,6 +988,11 @@ export const iswcLoader: iswcLoaderShape = {
       if (appComponents.has(raw) || esHref(id)) continue;
       if (CATALOG.categories[CATALOG.aliases[raw] || raw]) continue;
       if (resolveTagId(id, CATALOG)) continue;
+      // La página puede DECLARAR sus plugins: su declaración manda sobre el registro del kit. Se espera al REGISTRO
+      // (no a la carga completa: un componente puede pedir un tag mientras se carga) y se vuelve a mirar el tag.
+      if (await faseDeRegistro()) {
+        if (appComponents.has(raw) || CATALOG.categories[CATALOG.aliases[raw] || raw] || resolveTagId(id, CATALOG)) continue;
+      }
       await plugin().then((m) => m.cargarPluginDeTag(ctx, iswcLoader, plugins, raw)).catch((e: unknown) => {
         console.warn(`[iswcLoader] no se pudo resolver el tag "${raw}"`, e);
       });
@@ -942,7 +1038,8 @@ export const iswcLoader: iswcLoaderShape = {
    */
   ensure(tag: string, opts: { href?: string } = {}): Promise<boolean> {
     const name = normTag(tag);
-    if (appComponents.has(name) || resolveTagId(tag, CATALOG) || CATALOG.categories[CATALOG.aliases[name] || name]) {
+    const conocido = (): boolean => !!(appComponents.has(name) || resolveTagId(tag, CATALOG) || CATALOG.categories[CATALOG.aliases[name] || name]);
+    if (conocido()) {
       return ensureElement(name, {
         load: async () => {
           await this.load(tag);
@@ -952,11 +1049,17 @@ export const iswcLoader: iswcLoaderShape = {
     }
     // Puede ser un tag de un PLUGIN del ecosistema: el registro del kit dice cuál es. Se carga el plugin (que
     // registra sus tags) y luego el tag; si no es de ningún plugin, responde `false` sin esperar.
-    return plugin().then((m) => m.cargarPluginDeTag(ctx, iswcLoader, plugins, name)).then(async (info) => {
+    return (async () => {
+      // La página puede DECLARAR sus plugins: su declaración manda sobre el registro del kit. Se espera al REGISTRO
+      // (no a la carga completa) y se vuelve a mirar el tag: si ya está, se carga desde el plugin declarado.
+      if (await faseDeRegistro() && conocido()) {
+        return ensureElement(name, { load: async () => { await this.load(tag); }, href: opts.href });
+      }
+      const info = await plugin().then((m) => m.cargarPluginDeTag(ctx, iswcLoader, plugins, name));
       if (!info) return ensureElement(name, opts.href ? { href: opts.href, load: () => cargarHref(opts.href!) } : {});
       await this.load(name);
       return ensureElement(name, { href: opts.href });
-    });
+    })();
   },
 
   /**
@@ -973,7 +1076,14 @@ export const iswcLoader: iswcLoaderShape = {
    * ./loader.md) y su prefijo para el autoloader. Misma petición = misma promesa; otro SHA para la misma app falla.
    */
   loadPlugin(opts: PluginOpts): Promise<PluginInfo> {
-    return plugin().then((m) => m.cargarPlugin(iswcLoader, ctx, plugins, opts));
+    const p = plugin().then((m) => m.cargarPlugin(iswcLoader, ctx, plugins, opts));
+    // La llamada SIN tags es el REGISTRO del plugin (sus tags ya están en el mapa de la app): aquí se suelta la espera
+    // de la fase declarativa (la página declarando manda sobre el registro del kit).
+    if (!opts.tags?.length) {
+      const clave = `${opts.repo}@${opts.sha}`.toLowerCase();
+      p.then(() => marcarDeclarado(clave, true), () => marcarDeclarado(clave, false));
+    }
+    return p;
   },
 
   /**
@@ -1012,14 +1122,9 @@ export const iswcLoader: iswcLoaderShape = {
    * precarga en paralelo con su loader y las paletas quedan en el `<iswc-palette-selector>`. Contrato en ./loader.md.
    */
   cargarPlugin(opts: { usuario: string; repo: string; sha: string; tipo?: TipoPlugin; tags?: string[]; paletaDefecto?: string; host?: string; ruta?: string }): Promise<PluginExternoInfo> {
-    return pluginExterno().then((m) =>
-      m.cargarPluginExterno(opts, {
-        loadPlugin: (o) => iswcLoader.loadPlugin(o),
-        routeHref: ctx.routeHref,
-        precargar: (href, tipo) => precargar(href, tipo),
-        configure: (o) => { iswcLoader.configure(o); },
-      })
-    );
+    // Las mismas deps que la carga declarativa (con el aviso de REGISTRO): así el núcleo sabe que el plugin quedó
+    // registrado aunque la app lo pida a mano.
+    return pluginExterno().then((m) => m.cargarPluginExterno(opts, depsExternos()));
   },
 
   /**
@@ -1028,14 +1133,7 @@ export const iswcLoader: iswcLoaderShape = {
    * resultado para que la app pueda esperarlo. Una entrada rota no tumba la página: queda en `errores`.
    */
   cargarDeclarativos(): Promise<DeclarativosResultado> {
-    return pluginExterno().then((m) =>
-      m.cargarDeclarativos({
-        loadPlugin: (o) => iswcLoader.loadPlugin(o),
-        routeHref: ctx.routeHref,
-        precargar: (href, tipo) => precargar(href, tipo),
-        configure: (o) => { iswcLoader.configure(o); },
-      })
-    );
+    return cargarDeclarativosUna();
   },
 
   /** Plugins ya registrados con `loadPlugin`. */
