@@ -67,7 +67,7 @@ const BASELINE = {
 };
 
 const PROCESO = /\/(README|constitution|constraints|flujo-sdd|lessons|adr|testing|iswc-refactor)/;
-const IGNORAR_DIR = new Set(['wip-history', 'auditoria', 'plantillas']);
+const IGNORAR_DIR = new Set(['auditoria', 'plantillas']);
 
 function mdFiles(dir, out = []) {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
