@@ -18,7 +18,8 @@ import { servidor } from '../_shared/servidor-der.ts';
 
 const { test, lista } = coleccionPruebas({ categoria: 'what' });
 
-test('cargar-controllers: S-CC7 en el navegador, el list() real llega al API', async (t) => {
+// El servidor DER de prueba compila el núcleo real (≈25 s en un PC lento) antes de abrir Edge: el presupuesto lo incluye.
+test('cargar-controllers: S-CC7 en el navegador, el list() real llega al API', { timeout: 90_000 }, async (t) => {
   const s = await servidor({ kit: true });
   let navegador;
   try {
