@@ -29,6 +29,14 @@
     storage-key-nav="__PREFIJO__-nav"
   ></iswc-doc-demo>
   <script type="module" src="../../dist/cdn/view/demo/components/__PREFIJO__-galeria.min.mjs"></script>
+  <script type="module">
+    // Arranque mínimo: el autoloader ve el resto del DOM (los plugins declarados los carga el loader).
+    const L = globalThis.iswcLoader;
+    if (L) {
+      await L.cargarDeclarativos();
+      await L.observar();
+    }
+  </script>
   <!-- La galería compartida marca `data-app-ready` al montar; el watchdog revela la página si falla. -->
   <script>setTimeout(function () { document.documentElement.setAttribute('data-app-ready', ''); }, 6000);</script>
 </body>

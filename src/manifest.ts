@@ -304,6 +304,7 @@ const manifest: ComponentManifestItem[] = [
   { tag: 'docs-server', title: 'Docs Server', category: 'docs', plugin: { repo: 'Jeff-Aporta/iswc-docs-kit', url: 'https://github.com/Jeff-Aporta/iswc-docs-kit' } },
   { tag: 'docs-nav', title: 'Docs Nav', category: 'docs', plugin: { repo: 'Jeff-Aporta/iswc-docs-kit', url: 'https://github.com/Jeff-Aporta/iswc-docs-kit' } },
   { tag: 'docs-app', title: 'Docs App', category: 'docs', plugin: { repo: 'Jeff-Aporta/iswc-docs-kit', url: 'https://github.com/Jeff-Aporta/iswc-docs-kit' } },
+  { tag: 'docs-book', title: 'Docs Book', category: 'docs', plugin: { repo: 'Jeff-Aporta/iswc-docs-kit', url: 'https://github.com/Jeff-Aporta/iswc-docs-kit' } },
   { tag: 'docs-minidoc-code', title: 'Docs Minidoc Code', category: 'docs', plugin: { repo: 'Jeff-Aporta/iswc-docs-kit', url: 'https://github.com/Jeff-Aporta/iswc-docs-kit' } },
   { tag: 'docs-minidoc-view', title: 'Docs Minidoc View', category: 'docs', plugin: { repo: 'Jeff-Aporta/iswc-docs-kit', url: 'https://github.com/Jeff-Aporta/iswc-docs-kit' } },
   { tag: 'docs-minidoc', title: 'Docs Minidoc', category: 'docs', plugin: { repo: 'Jeff-Aporta/iswc-docs-kit', url: 'https://github.com/Jeff-Aporta/iswc-docs-kit' } },
