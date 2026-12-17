@@ -8,6 +8,7 @@
  *   R3 un renderer que devuelve undefined usa el estándar; `porDefecto()` permite envolverlo
  *   R4 avisos `> [!NOTE]` llegan como `callout` con su tipo y título
  *   R5 un renderer que lanza no rompe el documento (cae al estándar)
+ *   R6 un fence de diagrama lleva sus atributos (`diagram-style=iswc`); `on*`, `class` y `color` se ignoran
  */
 import assert from 'node:assert/strict';
 import { mdToHtml } from '../../../src/components/helpers/utils/md-lite.ts';
@@ -99,6 +100,14 @@ test('R6 tablas: `\\|` y | dentro de código no parten la celda', () => {
 test('R5 renderer roto cae al estándar', () => {
   const html = mdToHtml('# Hola', { renderers: { heading: () => { throw new Error('x'); } } });
   assert.match(html, /<h1 id="hola">Hola<\/h1>/);
+});
+
+test('R6 un fence de diagrama lleva sus atributos; los manejadores on*, class y color se ignoran', () => {
+  const html = mdToHtml(['```iswc-flowchart diagram-style=iswc title="Rutas de productos" onclick=alert(1) class=x color=inline', '{"nodes":[]}', '```'].join('\n'));
+  assert.match(html, /<iswd-flowchart class="md-iswc-diagram" color="viewer" diagram-style="iswc" title="Rutas de productos">/);
+  assert.doesNotMatch(html, /onclick|class="x"|color="inline"/);
+  const codigo = mdToHtml(['```ts titulo=x', 'const a = 1;', '```'].join('\n'));
+  assert.doesNotMatch(codigo, /titulo/); // en un bloque de código los atributos no se aplican
 });
 
 export default lista();

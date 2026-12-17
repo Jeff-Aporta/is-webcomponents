@@ -17,6 +17,10 @@ El **lenguaje** del fence sigue siendo `iswc-<kind>` (es el dialecto del fence);
 (`iswd-`). Un kind que no esté en el mapa devuelve el nombre tal cual (`iswc-<kind>`); si el lang no
 empieza por `iswc-`, devuelve `null` y el fence se pinta como bloque de código.
 
+Tras el lenguaje, el fence acepta **atributos** del diagrama: `nombre=valor` o `nombre="valor con espacios"`
+(por ejemplo `diagram-style`, que con el estilo ISWC activa los carriles del flujo). Solo nombres en kebab; `on*`, `class` y
+`color` se ignoran. Los arma `fenceAttrs(info)` de `md-lite`.
+
 ## Importación
 
 ```js

@@ -23,7 +23,7 @@ const UL_ITEM = /^\s*[-*+]\s+(.*)$/;
 const OL_ITEM = /^\s*\d+[.)]\s+(.*)$/;
 const TABLE_SEP = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?\s*$/;
 const FENCE_LINE = /^\s*```/;
-const FENCE_OPEN = /^\s*```([\w:.#+-]*)\s*$/;
+const FENCE_OPEN = /^\s*```([\w:.#+-]*)(?:\s+([^`]*?))?\s*$/;
 const BLOCKQUOTE_LINE = /^\s*>/;
 const RAW_HTML_LINE = /^\s*</;
 /** Apertura de etiqueta HTML (no comentario / doctype). Captura el nombre. */
@@ -283,13 +283,28 @@ function parseList(lines: string[], start: number): { html: string; next: number
   return { html, next: i };
 }
 
-function renderFence(langRaw: string, body: string): string {
+/**
+ * Atributos del fence de un diagrama: lo que sigue al lenguaje, `nombre=valor` o `nombre="valor con espacios"`
+ * (` ```iswc-flowchart diagram-style=iswc `). Solo nombres en kebab y nunca manejadores `on*`; lo demás se ignora.
+ */
+export function fenceAttrs(info: string): string {
+  const out: string[] = [];
+  for (const m of String(info || '').matchAll(/([a-z][a-z0-9-]*)=(?:"([^"]*)"|([^\s"]+))/g)) {
+    const nombre = m[1]!;
+    if (nombre.startsWith('on') || nombre === 'class' || nombre === 'color') continue;
+    out.push(` ${nombre}="${escapeHtml(m[2] ?? m[3] ?? '')}"`);
+  }
+  return out.join('');
+}
+
+function renderFence(langRaw: string, body: string, info = ''): string {
   const lang = String(langRaw || '').trim();
   const iswcTag = resolveIswcFenceTag(lang);
   if (iswcTag) {
     const json = body.trim();
+    const attrs = fenceAttrs(info);
     return aplicar('diagram', { tipo: 'diagram', tag: iswcTag, json },
-      () => `<${iswcTag} class="md-iswc-diagram" color="viewer"><script type="application/json">${escapeJsonForScript(json)}</script></${iswcTag}>`,
+      () => `<${iswcTag} class="md-iswc-diagram" color="viewer"${attrs}><script type="application/json">${escapeJsonForScript(json)}</script></${iswcTag}>`,
       () => [iswcTag]);
   }
   return aplicar('codeblock', { tipo: 'codeblock', lang, code: body }, () => {
@@ -407,11 +422,12 @@ function convertir(src: string): string {
     const fenceOpen = line.match(FENCE_OPEN);
     if (fenceOpen || FENCE_LINE.test(line)) {
       const lang = fenceOpen ? (fenceOpen[1] || '') : '';
+      const info = fenceOpen ? (fenceOpen[2] || '') : '';
       const buf: string[] = [];
       i += 1;
       while (i < lines.length && !FENCE_LINE.test(lines[i])) { buf.push(lines[i]); i += 1; }
       i += 1;
-      out.push(renderFence(lang, buf.join('\n')));
+      out.push(renderFence(lang, buf.join('\n'), info));
       continue;
     }
 
