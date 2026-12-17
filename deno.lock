@@ -1147,6 +1147,8 @@
     "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@66caa75281b8a268adc352b2d497fa8b52afc90b/src/02-controllers/controller.ts": "bf624b2ab7ad1a40cb12cca45150ee4ccfdad1650a80308cd670ebf8d862850a",
     "https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@6d23b28c6b0793446ad641e262a9498e27037fce/ficheros/atomico.mjs": "d0a22ef288dea3a45032b4f2ecd1e33510eecec9d7a571139122b478fd24ab58",
     "https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@6d23b28c6b0793446ad641e262a9498e27037fce/reintentos/reintentar.mjs": "d21af5b6069c311ce7f6d5f2f0b138151ef6e116fcf56c2c9d15812c962a8b0f",
+    "https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@d1f8990f204f9f07b6c705803dfac17bf5dbc17c/atomic.mjs": "90da6546dba8bee0a46b108facbcd79168ca98977dd4dc2a600281cfa078ca2b",
+    "https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@d1f8990f204f9f07b6c705803dfac17bf5dbc17c/ficheros/atomico.mjs": "1eab59433fa218b5289bbad881f44c95c0e787688f95f98352b678b607582776",
     "https://cdn.jsdelivr.net/gh/Jeff-Aporta/jagudeloe-front@693ac8b60804b7152904756170375be32dea42a1/_dist/js/core/tk-color.js": "74c6028aee6f179a04ef41c1aedfcd8b1e0d18c1bf91a38f7e36ad074463aadb",
     "https://cdn.jsdelivr.net/gh/Jeff-Aporta/jagudeloe-front@693ac8b60804b7152904756170375be32dea42a1/_dist/js/core/tk-diagram-astar.js": "812b19919b62620dbe2e1b7b44740bbc1434cb66738cf76e871ebea8ec14b9c9",
     "https://cdn.jsdelivr.net/gh/Jeff-Aporta/jagudeloe-front@693ac8b60804b7152904756170375be32dea42a1/_dist/js/core/tk-diagram-grid.js": "56d490cb112144071ddcfdf20425b83edcdc3d42934351f51d42fa1f563f2c28",
