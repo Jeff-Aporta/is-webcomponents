@@ -22,6 +22,7 @@ import { execFileSync } from 'node:child_process';
 import { bloqueoDePerfil, dependenciasDeNavegador, vendorizar as vendorizarConRed } from '../../../src/vendor-distributions/shared/tools/vendor.ts';
 import { ZConfigVendor } from '../../../src/vendor-distributions/shared/schemas.ts';
 import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
+import { DENO_UTILS_SHA } from '../../../src/vendor-distributions/shared/deno-utils.ts';
 import { denoTestCon } from '../_shared/deno-test.ts';
 
 // Cada caso arma un checkout git temporal y `vendorizar` lanza 2 procesos `git` por archivo (fechaLocal): el reloj
@@ -293,7 +294,7 @@ denoTest('vendor: V20 los imports por CDN con pin se materializan en la carpeta 
   const kit = Deno.cwd();
   const app = await Deno.makeTempDir({ prefix: 'cdn-' });
   const VDS = 'src/vendor-distributions/shared';
-  const modulo = 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@6d23b28c6b0793446ad641e262a9498e27037fce/ficheros/atomico.mjs';
+  const modulo = `https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@${DENO_UTILS_SHA}/ficheros/atomico.mjs`;
   // La web falsa sirve SOLO el módulo compartido: lo demás responde 404 (el repo de pruebas no existe).
   const fetchFn = async (entrada: string | URL | Request): Promise<Response> => {
     const url = String(entrada);
@@ -317,7 +318,7 @@ denoTest('vendor: V20 los imports por CDN con pin se materializan en la carpeta 
   assert(copia.includes('../../deno-utils/ficheros/atomico.mjs'), `el import por CDN pasa a ser relativo:\n${copia.slice(0, 400)}`);
   const manifiesto = JSON.parse(await Deno.readTextFile(join(app, 'src/vendor/deno-utils/vendor.json'))) as { repo?: string; sha?: string };
   assertEquals(manifiesto.repo, 'Jeff-Aporta/deno-utils', 'el manifiesto deja el repo');
-  assertEquals(manifiesto.sha, '6d23b28c6b0793446ad641e262a9498e27037fce', 'el manifiesto deja el pin por SHA');
+  assertEquals(manifiesto.sha, DENO_UTILS_SHA, 'el manifiesto deja el pin por SHA');
   await Deno.remove(app, { recursive: true });
 });
 

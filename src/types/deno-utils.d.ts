@@ -6,7 +6,7 @@
 // El módulo es JS sin tipos; estas firmas son su contrato (ver `ficheros/atomico.mjs` y
 // `reintentos/reintentar.mjs` en el repo público). El SHA del pin va en la URL del specifier.
 
-declare module "https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@6d23b28c6b0793446ad641e262a9498e27037fce/ficheros/atomico.mjs" {
+declare module "https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@d1f8990f204f9f07b6c705803dfac17bf5dbc17c/ficheros/atomico.mjs" {
   /** Opciones de `escribirAtomico`. */
   interface OpcionesAtomico {
     /** Codificación de la escritura (por defecto `utf8`). */
@@ -22,7 +22,7 @@ declare module "https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@6d23b28c6b079
   export function escribirJsonAtomico(ruta: string, datos: unknown, opciones?: OpcionesAtomico): string;
 }
 
-declare module "https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@6d23b28c6b0793446ad641e262a9498e27037fce/reintentos/reintentar.mjs" {
+declare module "https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@d1f8990f204f9f07b6c705803dfac17bf5dbc17c/reintentos/reintentar.mjs" {
   /** Una respuesta HTTP (o algo con `headers`) de la que se lee el `Retry-After`. */
   interface RespuestaConRetryAfter {
     headers?: { get?: (nombre: string) => string | null } | null;

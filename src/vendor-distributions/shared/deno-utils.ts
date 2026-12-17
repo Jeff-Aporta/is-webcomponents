@@ -14,7 +14,7 @@
 export const DENO_UTILS_REPO = "Jeff-Aporta/deno-utils";
 
 /** SHA pineado (40 hex): el commit donde el módulo cambió por última vez. */
-export const DENO_UTILS_SHA = "6d23b28c6b0793446ad641e262a9498e27037fce";
+export const DENO_UTILS_SHA = "d1f8990f204f9f07b6c705803dfac17bf5dbc17c";
 
 /** Base del consumo por CDN (jsDelivr, GitHub, pin por SHA). */
 export const DENO_UTILS_BASE = `https://cdn.jsdelivr.net/gh/${DENO_UTILS_REPO}@${DENO_UTILS_SHA}/`;

@@ -42,7 +42,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import process from "node:process";
 
-import { escribirAtomico } from "https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@6d23b28c6b0793446ad641e262a9498e27037fce/ficheros/atomico.mjs";
+import { escribirAtomico } from "https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@d1f8990f204f9f07b6c705803dfac17bf5dbc17c/ficheros/atomico.mjs";
 import { abrirLogsSqlite, hayDriverSqlite, migrarCooldownsJsonSqlite } from "./salud-sqlite.ts";
 import type { OpcionesCola, TestCooldown, TestCooldownCheck, TestCooldownEntry, TestCooldownOptions, TestCooldownRun } from "../schemas.ts";
 
