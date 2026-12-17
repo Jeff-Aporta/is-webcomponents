@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T06:03:34.453Z",
+  "generatedAt": "2026-12-17T09:10:30.748Z",
   "count": 38,
   "modules": [
     {
@@ -7,7 +7,7 @@
       "id": "animar",
       "path": "src/core/animar.ts",
       "summary": "Módulo compartido `animar.ts`.",
-      "bytes": 1894,
+      "bytes": 1842,
       "exports": [
         "DURACION",
         "KEYFRAMES",
@@ -19,7 +19,7 @@
       "id": "anunciar",
       "path": "src/core/anunciar.ts",
       "summary": "Módulo compartido `anunciar.ts`.",
-      "bytes": 1312,
+      "bytes": 1275,
       "exports": [
         "regionViva",
         "anunciar"
@@ -235,7 +235,7 @@
       "id": "intl",
       "path": "src/core/intl.ts",
       "summary": "Módulo compartido `intl.ts`.",
-      "bytes": 2043,
+      "bytes": 1995,
       "exports": [
         "lista",
         "plural"
@@ -275,7 +275,7 @@
       "id": "iswc-form-chrome",
       "path": "src/core/iswc-form-chrome.ts",
       "summary": "Módulo compartido `iswc-form-chrome.ts`.",
-      "bytes": 1821,
+      "bytes": 1781,
       "exports": [
         "IswcFormChrome extends IswcFormControl"
       ]
@@ -356,7 +356,7 @@
       "id": "oklch",
       "path": "src/core/oklch.ts",
       "summary": "Módulo compartido `oklch.ts`.",
-      "bytes": 3319,
+      "bytes": 3252,
       "exports": [
         "hexToOklch",
         "oklchToHex",
@@ -461,7 +461,7 @@
       "id": "ranuras",
       "path": "src/core/ranuras.ts",
       "summary": "Módulo compartido `ranuras.ts`.",
-      "bytes": 2674,
+      "bytes": 2611,
       "exports": [
         "ranurasDe",
         "ranura",
@@ -474,7 +474,7 @@
       "id": "reemitir",
       "path": "src/core/reemitir.ts",
       "summary": "Módulo compartido `reemitir.ts`.",
-      "bytes": 1164,
+      "bytes": 1139,
       "exports": [
         "reemitir"
       ]
@@ -520,7 +520,7 @@
       "id": "tk-inline-md",
       "path": "src/core/tk-inline-md.ts",
       "summary": "Módulo compartido `tk-inline-md.ts`.",
-      "bytes": 4449,
+      "bytes": 4345,
       "exports": [
         "inlineMdWeb",
         "applySvgTextContent"
