@@ -4,8 +4,8 @@
   "compilerOptions": { "strict": true, "noImplicitOverride": true, "lib": ["dom", "dom.iterable", "esnext", "deno.ns"] },
   "unstable": ["sloppy-imports"],
   "imports": {
-  "@jeff-aporta/iswc-ui-kit/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/iswc-ui-kit@05cb8d9b5394667bbd49f1f08dbfb5ded45a5b21/dist/cdn/",
-  "@jeff-aporta/iswc-data-kit/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/iswc-data-kit@b5953251b4d4fe74c4d84d4674605de7fced4c6c/dist/cdn/",
+  "@jeff-aporta/iswc-ui-kit/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/iswc-ui-kit@dc361a07da9ad03fa31256f58548339ce7be7b56/dist/cdn/",
+  "@jeff-aporta/iswc-data-kit/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/iswc-data-kit@f32e1931547d8a5ae7e6b49bd809d37f223ebfd6/dist/cdn/",
     "@jeff-aporta/iswc-base/": "./src/",
     "@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@66caa75281b8a268adc352b2d497fa8b52afc90b/",
     "@jeff-aporta/deno-utils/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@6d23b28c6b0793446ad641e262a9498e27037fce/",

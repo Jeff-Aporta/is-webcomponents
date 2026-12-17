@@ -40,6 +40,8 @@
     // Host (boot + iswc-doc-demo) → SPA. Sin ?h= quemado: el loader enruta.
     await L.loadPageModules(['iswc-doc-demo-host']);
     await L.loadPageModules(['iswc-gallery-app']);
+    // El observador del kit: cualquier tag iswc-* que aparezca despues se carga solo.
+    await L.observar();
   </script>
 </head>
 <body>
