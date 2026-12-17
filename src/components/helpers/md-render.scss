@@ -60,17 +60,34 @@
     scroll-margin-top: var(--md-render-anchor-offset, 1.0417em);
     text-wrap: balance;
   }
+  /* Títulos con el subrayado del shell de demos (un solo estilo para docs y demos): una barra
+     corta de marca con degradado y brillo bajo el h1, y un hilo que se desvanece bajo el h2. */
   h1 {
     margin-block-start: 0.2em;
     font-size: 2em;
-    letter-spacing: -0.025em;
-    padding-block-end: 0.35em;
-    border-block-end: .0938em solid var(--_brand);
+    font-weight: 750;
+    letter-spacing: -0.04em;
+    &::after {
+      content: "";
+      display: block;
+      inline-size: 2.25em;
+      block-size: 0.0625em;
+      margin-block-start: 0.3em;
+      border-radius: 1em;
+      background: linear-gradient(90deg, var(--_brand), color-mix(in srgb, var(--_brand) 20%, transparent));
+      box-shadow: 0 0 0.75em color-mix(in srgb, var(--_brand) 45%, transparent);
+    }
   }
   h2 {
     font-size: 1.45em;
-    padding-block-end: 0.3em;
-    border-block-end: 1px solid color-mix(in srgb, var(--_brand) 30%, var(--iswc-border));
+    letter-spacing: -0.03em;
+    &::after {
+      content: "";
+      display: block;
+      block-size: 0.05em;
+      margin-block-start: 0.35em;
+      background: linear-gradient(90deg, color-mix(in srgb, var(--_brand) 45%, var(--iswc-border)), transparent 70%);
+    }
   }
   h3 { font-size: 1.2em; font-weight: 650; margin-block-start: 1.6em; }
   h4 { font-size: 1.05em; font-weight: 650; margin-block-start: 1.4em; }
