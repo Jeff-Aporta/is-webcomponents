@@ -18,8 +18,7 @@ El **lenguaje** del fence sigue siendo `iswc-<kind>` (es el dialecto del fence);
 empieza por `iswc-`, devuelve `null` y el fence se pinta como bloque de código.
 
 Tras el lenguaje, el fence acepta **atributos** del diagrama: `nombre=valor` o `nombre="valor con espacios"`
-(por ejemplo `diagram-style`, que con el estilo ISWC activa los carriles del flujo). Solo nombres en kebab; `on*`, `class` y
-`color` se ignoran. Los arma `fenceAttrs(info)` de `md-lite`.
+(por ejemplo `diagram-style`, que con el estilo ISWC activa los carriles del flujo). Solo nombres en kebab; `on*` y `class` se ignoran; `color` solo admite `viewer` (otro valor se descarta) y `tab` no llega al tag (lo usa el bloque de pestañas). `animation=flow` pasa al tag; `color=viewer` activa la auto-animación de la tortuga y el hover. Ejemplo: ```` ```iswc-flowchart animation=flow color=viewer tab="Enriquecido" ````. Los arma `fenceAttrs(info)` de `md-lite`.
 
 ## Importación
 
@@ -31,6 +30,25 @@ resolveIswcFenceTag('iswc-flowchart'); // 'iswd-flowchart'
 resolveIswcFenceTag('iswc-er');        // 'iswd-er-diagram'
 resolveIswcFenceTag('js');             // null
 ```
+
+### Fences en pestañas
+
+Dentro de un bloque `---` … `---` con dos o más elementos (imágenes o fences de diagrama, mezclables), `md-lite` arma un
+`iswc-tab-group`. La etiqueta de cada fence sale de `tab="…"` (sin él, «Diagrama N»). Si hay otra cosa dentro, no es bloque de pestañas.
+
+````md
+---
+
+```iswc-flowchart animation=flow color=viewer tab="Enriquecido"
+{ "nodes": [] }
+```
+
+```iswc-sequence tab="Secuencia"
+{ "participants": [] }
+```
+
+---
+````
 
 ## API
 

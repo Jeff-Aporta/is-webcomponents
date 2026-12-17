@@ -50,7 +50,7 @@ el.addEventListener('click', (e) => {
 
 ## Tabs de imágenes
 
-Un bloque entre dos `---` que solo trae imágenes (dos o más) se pinta como `iswc-tab-group`: una pestaña por imagen, con su `alt` como nombre y en el mismo orden. Los dos `---` no se pintan. En markdown plano (GitHub, Obsidian) el mismo texto se lee como separadores con imágenes, así que la nota sigue siendo legible fuera del kit.
+Un bloque entre dos `---` que solo trae imágenes y/o fences de diagrama (dos o más elementos en total) se pinta como `iswc-tab-group`: una pestaña por imagen, con su `alt` como nombre y en el mismo orden. Los dos `---` no se pintan. En markdown plano (GitHub, Obsidian) el mismo texto se lee como separadores con imágenes, así que la nota sigue siendo legible fuera del kit.
 
 ```md
 ---
@@ -62,6 +62,8 @@ Un bloque entre dos `---` que solo trae imágenes (dos o más) se pinta como `is
 ```
 
 Cada bloque es un grupo con `id` estable por documento (`md-tabs-1`, `md-tabs-2`…) y `state`: la pestaña elegida queda en `?s=` y al recargar se conserva. Con una sola imagen, o con texto entre los `---`, son separadores normales. Con `componentes: false` sale una figura por imagen con su nombre (`figcaption`). El hook de `renderers` es `tabs` (`DatosTabsMd`).
+
+Los fences completos también valen dentro del bloque; su pestaña se nombra con `tab="…"` (sin él, «Diagrama N»), y `tab` no pasa al tag `iswd-*`. Ejemplo (enriquecido primero, secuencia segunda): ver `md-iswc-fences.md`, sección «Fences en pestañas».
 
 ## Cadena con hydrate
 

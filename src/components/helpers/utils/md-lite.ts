@@ -291,8 +291,10 @@ export function fenceAttrs(info: string): string {
   const out: string[] = [];
   for (const m of String(info || '').matchAll(/([a-z][a-z0-9-]*)=(?:"([^"]*)"|([^\s"]+))/g)) {
     const nombre = m[1]!;
-    if (nombre.startsWith('on') || nombre === 'class' || nombre === 'color') continue;
-    out.push(` ${nombre}="${escapeHtml(m[2] ?? m[3] ?? '')}"`);
+    const valor = m[2] ?? m[3] ?? '';
+    // `color` solo admite `viewer` (activa la auto-animación y el hover); cualquier otro valor se descarta.
+    if (nombre.startsWith('on') || nombre === 'class' || nombre === 'tab' || (nombre === 'color' && valor !== 'viewer')) continue;
+    out.push(` ${nombre}="${escapeHtml(valor)}"`);
   }
   return out.join('');
 }
@@ -304,7 +306,7 @@ function renderFence(langRaw: string, body: string, info = ''): string {
     const json = body.trim();
     const attrs = fenceAttrs(info);
     return aplicar('diagram', { tipo: 'diagram', tag: iswcTag, json },
-      () => `<${iswcTag} class="md-iswc-diagram" color="viewer"${attrs}><script type="application/json">${escapeJsonForScript(json)}</script></${iswcTag}>`,
+      () => `<${iswcTag} class="md-iswc-diagram"${attrs.includes(' color="viewer"') ? '' : ' color="viewer"'}${attrs}><script type="application/json">${escapeJsonForScript(json)}</script></${iswcTag}>`,
       () => [iswcTag]);
   }
   return aplicar('codeblock', { tipo: 'codeblock', lang, code: body }, () => {
@@ -349,18 +351,37 @@ function renderBlockquote(buf: string[]): string {
 }
 
 /**
- * Bloque de tabs de imágenes que abre el `---` de la línea `i`: hasta el siguiente `---`, solo líneas
- * de imagen (y vacías), al menos dos. Devuelve las pestañas y la línea que sigue al `---` de cierre.
+ * Bloque de tabs que abre el `---` de la línea `i`: hasta el siguiente `---`, solo imágenes y fences
+ * completos de diagrama (mezclables, al menos dos). La etiqueta de un fence sale de su atributo
+ * `tab="…"` (sin él, «Diagrama N»). Si hay otra cosa dentro, no es bloque de pestañas (null).
+ * Los elementos se renderizan solo cuando el bloque es válido (sin efectos si se descarta).
  */
 function tabsDeImagenes(lines: string[], i: number): { tabs: TabImagenMd[]; next: number } | null {
-  const tabs: TabImagenMd[] = [];
+  const items: Array<() => TabImagenMd> = [];
   for (let k = i + 1; k < lines.length; k++) {
     const l = lines[k];
     if (!l.trim()) continue;
-    if (HR_LINE.test(l.trim())) return tabs.length >= 2 ? { tabs, next: k + 1 } : null;
+    if (HR_LINE.test(l.trim())) {
+      return items.length >= 2 ? { tabs: items.map((f) => f()), next: k + 1 } : null;
+    }
     const m = l.match(IMAGE_LINE);
-    if (!m) return null;
-    tabs.push({ label: m[1].trim() || `Imagen ${tabs.length + 1}`, src: m[2], title: m[3] ?? '', html: inline(l.trim()) });
+    if (m) {
+      const n = items.length + 1;
+      items.push(() => ({ label: m[1].trim() || `Imagen ${n}`, src: m[2], title: m[3] ?? '', html: inline(l.trim()) }));
+      continue;
+    }
+    const open = l.match(FENCE_OPEN);
+    if (!open || !open[1] || !resolveIswcFenceTag(open[1])) return null;
+    const buf: string[] = [];
+    let j = k + 1;
+    while (j < lines.length && !FENCE_LINE.test(lines[j])) { buf.push(lines[j]); j += 1; }
+    if (j >= lines.length) return null;
+    const lang = open[1];
+    const info = open[2] || '';
+    const n = items.length + 1;
+    const etiqueta = info.match(/(?:^|\s)tab=(?:"([^"]*)"|([^\s"]+))/);
+    items.push(() => ({ label: (etiqueta?.[1] ?? etiqueta?.[2] ?? '').trim() || `Diagrama ${n}`, src: '', title: '', html: renderFence(lang, buf.join('\n'), info) }));
+    k = j;
   }
   return null;
 }

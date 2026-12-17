@@ -39,6 +39,24 @@ import './md-render.js';
 <iswc-md-render value="Hola **mundo** y {{nombre}}."></iswc-md-render>
 ```
 
+## Pestañas
+
+Un bloque `---` … `---` con dos o más imágenes o fences de diagrama se pinta como `iswc-tab-group`. Cada fence se nombra con `tab="…"`; pon el enriquecido primero y la secuencia después:
+
+````md
+---
+
+```iswc-flowchart animation=flow color=viewer tab="Enriquecido"
+{ "nodes": [] }
+```
+
+```iswc-sequence tab="Secuencia"
+{ "participants": [] }
+```
+
+---
+````
+
 ## API
 
 ### Atributos y propiedades
