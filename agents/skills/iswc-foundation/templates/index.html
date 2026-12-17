@@ -23,7 +23,9 @@
      kit, desde src/utils/build.ts) entre las marcas: no editar a mano. -->
 <!-- iswc:precarga:inicio -->
 <!-- iswc:precarga:fin -->
-<!-- 2) Arranque: tags del kit y de la app, marca de lista con watchdog. -->
+<!-- 2) Arranque mínimo: el loader carga lo que la app pide, los plugins declarados se cargan solos y el
+     autoloader ve el resto del DOM. Ni una lista del kit entero ni estilos sueltos: la paleta y las hojas base
+     las pone el bloque de precarga que escribe `deno task build`. -->
 <script type="module">
   const L = globalThis.iswcLoader;
   const listo = () => document.documentElement.setAttribute('data-app-ready', '');
@@ -31,7 +33,9 @@
   try {
     if (!L) throw new Error('falta iswcLoader');
     const { KIT_TAGS, tagsArranque } = await import('./dist/cdn/js/kit-tags.min.mjs');
+    await L.cargarDeclarativos();
     await L.load(...KIT_TAGS, ...tagsArranque());
+    await L.observar();
   } catch (e) {
     console.warn('[__PREFIJO__] arranque', e);
   } finally {

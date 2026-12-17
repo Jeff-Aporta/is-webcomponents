@@ -16,7 +16,8 @@ export const APP_TAGS = ['mia-app'] as const;                                   
 export const VIEW_TAGS = { hola: ['mia-hola'] } as const;                          // por vista (hijos antes que el shell)
 export function rutaComponente(tag): string | null;   // 'js/components/mia/' | 'view/<v>/components/'
 export function mapaRutas(): Record<string, string>;  // tag → ruta del .js (exige el prefijo)
-export const tagsArranque = () => [...APP_TAGS, ...Object.values(VIEW_TAGS).flat()];
+export const VISTA_INICIAL: keyof typeof VIEW_TAGS = 'hola';                           // vista del primer pintado
+export const tagsArranque = () => [...APP_TAGS, ...VIEW_TAGS[VISTA_INICIAL]];   // NO todas las vistas
 ```
 
 - Un componente se declara **una vez**, en la lista que le toca. Todo lo demás se deriva: el
@@ -53,7 +54,9 @@ es la referencia que copian las apps existentes al re-pinear (F5b).
   const watchdog = setTimeout(listo, 6000);
   try {
     const { KIT_TAGS, tagsArranque } = await import('./dist/cdn/js/kit-tags.js');
+    await L.cargarDeclarativos();                        // plugins declarados (los hay o no)
     await L.load(...KIT_TAGS, ...tagsArranque());       // vista aislada: ...VIEW_TAGS.<v>
+    await L.observar();                                  // el autoloader ve el resto del DOM
   } finally { clearTimeout(watchdog); listo(); }
 </script>
 ```

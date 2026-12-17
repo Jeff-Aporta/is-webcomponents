@@ -35,6 +35,8 @@
     // 4. La galería compartida con el catálogo de la lib.
     const { montarGaleria } = await import(kit + 'preview/doc-demo-galeria.min.mjs');
     await montarGaleria({ manifest, categorias: {} });
+    // 5. El autoloader ve el resto del DOM (tags iswc-* que queden sueltos).
+    await L.observar();
   </script>
 </head>
 <body>
