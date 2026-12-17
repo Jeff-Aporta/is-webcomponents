@@ -45,4 +45,33 @@ denoTest('md tabs: T4 anota los tags del kit que necesita', () => {
   for (const t of ['iswc-tab-group', 'iswc-tab', 'iswc-tab-panel']) assert(tags.has(t), t);
 });
 
+const FENCES = '---\n\n```iswc-flowchart tab="Enriquecido" diagram-style=iswc\n{"nodes":[]}\n```\n\n```iswc-sequence tab="Secuencia"\n{"participants":[]}\n```\n\n---';
+
+denoTest('md tabs: T5 bloque con dos fences → tabs etiquetadas por tab="…", sin tab en el tag', () => {
+  const html = mdToHtml(FENCES);
+  assert(html.includes('<iswc-tab-group'), html);
+  const nombres = [...html.matchAll(/<iswc-tab slot="nav"[^>]*>([^<]*)<\/iswc-tab>/g)].map((m) => m[1]);
+  assertEquals(nombres, ['Enriquecido', 'Secuencia']);
+  assertEquals((html.match(/<iswd-[a-z-]+/g) ?? []).length, 2);
+  assert(!/<iswd-[^>]*\btab=/.test(html), 'tab no pasa al tag');
+  assert(html.includes('diagram-style="iswc"'), 'los demás atributos sí');
+});
+
+denoTest('md tabs: T6 fence sin tab → «Diagrama N»; mezcla con imagen; párrafo dentro no convierte', () => {
+  const sin = mdToHtml('---\n```iswc-flowchart\n{}\n```\n![Img](a.svg)\n---');
+  const nombres = [...sin.matchAll(/<iswc-tab slot="nav"[^>]*>([^<]*)<\/iswc-tab>/g)].map((m) => m[1]);
+  assertEquals(nombres, ['Diagrama 1', 'Img']);
+  const no = mdToHtml('---\n\n```iswc-flowchart tab="A"\n{}\n```\n\nUn párrafo\n\n```iswc-sequence tab="B"\n{}\n```\n\n---');
+  assert(!no.includes('iswc-tab-group'), no);
+});
+
+denoTest('md tabs: T7 color solo admite viewer y animation pasa al tag', () => {
+  const ok = mdToHtml('```iswc-flowchart animation=flow color=viewer tab="E"\n{}\n```');
+  assert(ok.includes('animation="flow"'), ok);
+  assertEquals((ok.match(/color="viewer"/g) ?? []).length, 1);
+  assert(!ok.includes('tab='), ok);
+  const mal = mdToHtml('```iswc-flowchart color=red\n{}\n```');
+  assert(!mal.includes('color="red"'), mal);
+});
+
 export default lista();
