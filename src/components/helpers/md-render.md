@@ -143,7 +143,7 @@ Los renders por defecto usan componentes del kit (el contenido queda legible den
 | `---` | `<iswc-divider>` |
 | Imagen | `<iswc-theme-img>` |
 | Tarea `- [x]` | `<iswc-checkbox readonly>` con el texto como etiqueta |
-| Fence ` ```iswc-<diagrama> ` | `<iswc-flowchart|… color="viewer">` |
+| Fence ` ```iswc-<diagrama> [attr=valor…] ` | `<iswd-flowchart|… color="viewer" attr="valor">` |
 
 Encabezados, párrafos, listas, enlaces y citas siguen nativos (ids de encabezado para el índice).
 
