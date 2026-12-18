@@ -42,6 +42,19 @@ export const MODULOS_CONSUMIDOR: [string, string][] = [
   ['src/cdn/collect-iswc-tags.ts', 'cdn/collect-iswc-tags.min'],
 ];
 
+/**
+ * Módulos que el kit publica para que los CONSUMIDORES los importen por alias: la fuente (`src/…`)
+ * y la ruta pública (`<carpeta>/<nombre>.min`). Un plugin que importa `@jeff-aporta/iswc-base/<ruta>`
+ * necesita que esa ruta exista en `dist/cdn/` del pin; si no, el CDN responde 404.
+ */
+export const MODULOS_CONSUMIDOR: [string, string][] = [
+  ['src/styles/palette-build.ts', 'styles/palette-build.min'],
+  ['src/styles/palette-registry.ts', 'styles/palette-registry.min'],
+  ['src/previews/_kit/render.ts', 'previews/_kit/render.min'],
+  ['src/previews/_kit/anatomia.ts', 'previews/_kit/anatomia.min'],
+  ['src/cdn/collect-iswc-tags.ts', 'cdn/collect-iswc-tags.min'],
+];
+
 const barras = (p: string) => p.replaceAll('\\', '/');
 
 /** Fuente de `src/components` que se publica: ni índices, ni schemas, ni previews, ni los compañeros de doc-demo. */
