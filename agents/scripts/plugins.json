@@ -1015,7 +1015,7 @@
       "repo": "Jeff-Aporta/cola-agentes",
       "rama": "main",
       "prefijo": "cola-",
-      "sha": "e999f9ec8de9799dee6a92a70b40b3d702f47560",
+      "sha": "9066e4a28be8bad925f3954dbcc732fc088f57bd",
       "tags": [
         "cola-panel"
       ],
@@ -1023,7 +1023,7 @@
       "ruta": "dist/cdn/",
       "loader": "colaLoader.min.mjs",
       "modulos": {
-        "cola-panel": "js/components/cola/panel/cola-panel.min.mjs"
+        "cola-panel": "js/components/queue/panel/queue-panel.min.mjs"
       },
       "titulo": "Cola de agentes (el panel del 4399)",
       "version": "0.1.0",
