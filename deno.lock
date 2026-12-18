@@ -15,6 +15,7 @@
     "jsr:@std/path@1": "1.1.6",
     "jsr:@std/path@^1.1.6": "1.1.6",
     "jsr:@std/streams@^1.2.0": "1.2.0",
+    "npm:@huggingface/transformers@*": "4.3.2",
     "npm:@huggingface/transformers@^3.8.0": "3.8.1",
     "npm:axe-core@^4.10.3": "4.14.0",
     "npm:esbuild@*": "0.25.0",
@@ -26,6 +27,7 @@
     "npm:runonweb@0.1.0": "0.1.0",
     "npm:sass@*": "1.105.1",
     "npm:sass@^1.105.0": "1.105.1",
+    "npm:sharp@*": "0.35.5",
     "npm:typescript@5.9.3": "5.9.3",
     "npm:typescript@^5.9.0": "5.9.3",
     "npm:zod@^4.4.3": "4.4.3"
