@@ -530,13 +530,13 @@
       "demos": [
         "index.html",
         "view/demo/index.html",
-        "view/catalogo/demo/index.html",
-        "view/carrito/demo/index.html",
+        "view/catalog/demo/index.html",
+        "view/cart/demo/index.html",
         "view/checkout/demo/index.html",
-        "view/cobro/demo/index.html",
-        "view/pago/demo/index.html",
-        "view/pedido/demo/index.html",
-        "view/reserva/demo/index.html"
+        "view/collection/demo/index.html",
+        "view/payment/demo/index.html",
+        "view/order/demo/index.html",
+        "view/booking/demo/index.html"
       ]
     }
   ]
