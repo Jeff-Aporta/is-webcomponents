@@ -1,8 +1,4 @@
-<<<<<<<< HEAD:dist/cdn/_chunks/chunk-WES4HUVA.mjs
 import{h as m,k as M,l as R}from"./chunk-HHM675ZM.mjs";import{f as g,g as l,h,i as n,j as r}from"./chunk-7FKORVLD.mjs";var L=":host,.base{display:contents}";var C=document.createElement("template");C.innerHTML=`
-========
-import{h as f,k as M,l as R}from"./chunk-H2OXO55W.mjs";import{f as m,g as l,h,i as n,j as r}from"./chunk-7FKORVLD.mjs";var L=":host,.base{display:contents}";var C=document.createElement("template");C.innerHTML=`
->>>>>>>> wt-paletas:dist/cdn/_chunks/chunk-XU5PW6DB.mjs
   <div class="base" part="base">
     <slot></slot>
   </div>
