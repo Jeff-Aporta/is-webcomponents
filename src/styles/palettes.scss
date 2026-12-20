@@ -19,7 +19,7 @@
  * --iswc-color-bright (hsl(h 100% 70%)), y DOS juegos de superficies:
  *   --iswc-sl-*  claras: bright mezclado hacia blanco (fondo 10%, papel 5%)
  *   --iswc-sd-*  oscuras: main mezclado hacia negro
- * El tema elige el juego; data-panda pone la página en el contrario y los papeles restauran el real.
+ * El tema elige el juego; data-panda pone SOLO el fondo y los textos de la página en el contrario.
  * Default palette = delfin, en :root.
  *
  * Brand es la 7a familia del helper canonico (color-tokens.ts); sus lineas
@@ -426,10 +426,9 @@
   --iswc-font-tint: 1;
 }
 
-/* ─── Tema → juego de superficies; data-panda invierte la página ────── */
+/* ─── Tema → juego de superficies; data-panda invierte solo la página ─ */
 /* Solo el nodo con data-theme (html o contenedor scoped); nunca :not([data-theme]) suelto. */
-[data-theme="light"]:not([data-panda]),
-[data-theme="dark"][data-panda] {
+[data-theme="light"] {
   color-scheme: light;
   --iswc-bg-page: var(--iswc-bg);
   --iswc-text-page: var(--iswc-text);
@@ -457,8 +456,7 @@
   --iswc-contrast-text: color-mix(in srgb, var(--iswc-color-contrast) 45%, black);
 }
 
-[data-theme="dark"]:not([data-panda]),
-[data-theme="light"][data-panda] {
+[data-theme="dark"] {
   color-scheme: dark;
   --iswc-bg-page: var(--iswc-bg);
   --iswc-text-page: var(--iswc-text);
@@ -484,6 +482,22 @@
   --iswc-brand-soft: rgb(from var(--iswc-accent) r g b / 18%);
   --iswc-brand-soft-active: rgb(from var(--iswc-accent) r g b / 28%);
   --iswc-contrast-text: hsl(from var(--iswc-color-contrast) h s 72%);
+}
+
+/* Panda: SOLO el fondo de la página y sus textos van al juego contrario; papeles, controles,
+   brand-text y color-scheme siguen el tema. */
+[data-theme="dark"][data-panda] {
+  --iswc-bg-page: var(--iswc-sl-bg);
+  --iswc-text-page: var(--iswc-sl-text);
+  --iswc-text-page-soft: var(--iswc-sl-text-soft);
+  --iswc-text-page-dim: var(--iswc-sl-text-dim);
+}
+
+[data-theme="light"][data-panda] {
+  --iswc-bg-page: var(--iswc-sd-bg);
+  --iswc-text-page: var(--iswc-sd-text);
+  --iswc-text-page-soft: var(--iswc-sd-text-soft);
+  --iswc-text-page-dim: var(--iswc-sd-text-dim);
 }
 
 [data-theme="light"] {

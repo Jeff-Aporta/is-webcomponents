@@ -72,6 +72,17 @@ for (const p of catalog) {
 check(html.includes('data-palette="delfin"'), 'missing root palette delfin on <html>');
 check(/\[data-theme="light"\]\[data-panda\]/.test(palettes) && /\[data-theme="dark"\]\[data-panda\]/.test(palettes), 'palettes.scss: data-panda invierte el fondo de página');
 check(/\[data-theme="light"\]\[data-panda\]/.test(isBase), 'is-base.scss: data-panda invierte el fondo de página neutro');
+// Panda invierte SOLO la página (fondo + textos): papeles, controles, brand-text y color-scheme siguen el tema.
+// Antes `[data-theme=dark][data-panda]` iba en el bloque de `[data-theme=light]` y volteaba el tema entero.
+for (const [nombre, css] of [['is-base.scss', isBase], ['palettes.scss', palettes]] as const) {
+  const bloques = [...css.matchAll(/([^{}]*\[data-panda\][^{}]*)\{([^{}]*)\}/g)];
+  check(bloques.length > 0, `${nombre}: sin bloques de data-panda`);
+  for (const [, sel, cuerpo] of bloques) {
+    const props = [...cuerpo.matchAll(/(--[\w-]+|color-scheme)\s*:/g)].map((m) => m[1]);
+    const ajenas = props.filter((x) => !/^--iswc-(bg-page|text-page(-soft|-dim)?|paper-fill)$/.test(x));
+    check(ajenas.length === 0, `${nombre}: ${sel.trim()} solo puede tocar --iswc-bg-page y --iswc-text-page*; toca ${ajenas.join(', ')}`);
+  }
+}
 
 // Una etiqueta inline es `<svg …>`, `<use …>` o `<symbol …>`: el cierre de etiqueta distingue
 // el markup de un tipo (`Record<symbol, unknown>`) o de una cadena que lo mentions.

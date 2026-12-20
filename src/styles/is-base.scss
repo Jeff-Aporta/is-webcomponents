@@ -15,8 +15,9 @@
  * añadir nada más), pero basta con `data-palette="turquesa"` (o cualquier
  * otra) en el nodo con data-theme para cambiarla.
  *
- * Modificador Panda: `data-panda` junto a `data-theme` cambia el contexto de la página al tema
- * contrario; los papeles restauran el contexto real con `--iswc-paper-*` (mixin `papel`).
+ * Modificador Panda: `data-panda` junto a `data-theme` invierte SOLO el fondo de la página
+ * (`--iswc-bg-page`) y sus textos (`--iswc-text-page*`). Todo lo demás (`--iswc-bg`, papeles,
+ * controles, `--iswc-brand-text`, color-scheme) sigue el tema.
  *
  * Esta hoja SOLO declara tokens (variables). No pinta el canvas de la página
  * (`html`/`body`): cada app define su `background`. Tampoco fuerza
@@ -193,8 +194,8 @@
 }
 
 
-/* Contexto de papel: siempre los valores del tema real. Con data-panda la página toma el juego
-   contrario y cada papel (`@include papel`) restaura estos, así todo lo que contiene se ajusta solo. */
+/* Contexto de papel: siempre los valores del tema real (`@include papel` los aplica en cada papel).
+   Panda ya no toca estos tokens: solo invierte el fondo y los textos de la página. */
 [data-theme="dark"] {
   --iswc-paper-scheme: dark;
   --iswc-paper-bg: #0b0d10;
@@ -268,8 +269,7 @@
    al cargar is-base.min.css sin más. La app (o un wrapper con [data-theme])
    es quien activa el esquema. El bloque oscuro repite los valores de :root
    para que un contenedor dark dentro de un html light vuelva al juego oscuro. */
-[data-theme="dark"]:not([data-panda]),
-[data-theme="light"][data-panda] {
+[data-theme="dark"] {
   color-scheme: dark;
   --iswc-bg: #0b0d10;
   --iswc-bg-page: var(--iswc-bg);
@@ -315,8 +315,7 @@
 
 /* Light: tokens de superficie/control + brand-text pasteles. Un solo bloque
    porque los tres cambian a la vez. */
-[data-theme="light"]:not([data-panda]),
-[data-theme="dark"][data-panda] {
+[data-theme="light"] {
   color-scheme: light;
   --iswc-bg: #fff;
   --iswc-bg-page: var(--iswc-bg);
@@ -360,6 +359,22 @@
   --iswc-brand-text: var(--iswc-color-brand-stronger);
   --iswc-brand-soft: var(--iswc-color-brand-paler);
   --iswc-brand-soft-active: var(--iswc-color-brand-pale);
+}
+
+/* Panda: SOLO el fondo de la página y sus textos van al juego contrario. `--iswc-bg`, papeles,
+   controles, `--iswc-brand-text` y color-scheme siguen el tema: cards, fuentes y controles no cambian. */
+[data-theme="dark"][data-panda] {
+  --iswc-bg-page: #fff;
+  --iswc-text-page: #1f2328;
+  --iswc-text-page-soft: #57606a;
+  --iswc-text-page-dim: #6e7781;
+}
+
+[data-theme="light"][data-panda] {
+  --iswc-bg-page: #0b0d10;
+  --iswc-text-page: #e6e8eb;
+  --iswc-text-page-soft: #a8b0bb;
+  --iswc-text-page-dim: #7a8390;
 }
 
 /* --- Scrollbars themizados (documento + overflow light DOM) ----------

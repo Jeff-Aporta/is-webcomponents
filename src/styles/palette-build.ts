@@ -322,8 +322,8 @@ export const CONTRAST_PAIRS: [string, string, number][] = [
 ];
 
 /**
- * Contrato de contraste: 25 paletas × claro/oscuro. Con panda la página usa el juego
- * contrario y los papeles el real: los dos juegos quedan cubiertos por claro y oscuro.
+ * Contrato de contraste: 25 paletas × claro/oscuro. Con panda solo la página (fondo + textos) usa el
+ * juego contrario, con sus propios pares: quedan cubiertos por claro y oscuro.
  */
 export function checkPaletteContrast(list: PaletteConfig[] = PALETTES): { checked: number; failures: ContrastFailure[] } {
   const failures: ContrastFailure[] = [];
@@ -367,6 +367,11 @@ function applyBlock(selector: string, set: 'sl' | 'sd', scheme: 'light' | 'dark'
   return `${selector} {\n${lines.join('\n')}\n}`;
 }
 
+/** Panda: la página (fondo y textos) toma el juego contrario; nada más cambia. */
+function pandaBlock(selector: string, set: 'sl' | 'sd'): string {
+  return `${selector} {\n  --iswc-bg-page: var(--iswc-${set}-bg);\n  --iswc-text-page: var(--iswc-${set}-text);\n  --iswc-text-page-soft: var(--iswc-${set}-text-soft);\n  --iswc-text-page-dim: var(--iswc-${set}-text-dim);\n}`;
+}
+
 /** Contexto de papel: las superficies del tema real, las que restaura `@include papel`. */
 function paperBlock(selector: string, set: 'sl' | 'sd'): string {
   return `${selector} {\n${APPLY_TOKENS.map((t) => `  --iswc-paper-${t}: var(--iswc-${set}-${t});`).join('\n')}\n}`;
@@ -396,7 +401,7 @@ export function palettesScss(list: PaletteConfig[] = PALETTES): string {
  * --iswc-color-bright (hsl(h 100% 70%)), y DOS juegos de superficies:
  *   --iswc-sl-*  claras: bright mezclado hacia blanco (fondo 10%, papel 5%)
  *   --iswc-sd-*  oscuras: main mezclado hacia negro
- * El tema elige el juego; data-panda pone la página en el contrario y los papeles restauran el real.
+ * El tema elige el juego; data-panda pone SOLO el fondo y los textos de la página en el contrario.
  * Default palette = ${def.value}, en :root.
  *
  * Brand es la 7a familia del helper canonico (color-tokens.ts); sus lineas
@@ -431,11 +436,17 @@ export function palettesScss(list: PaletteConfig[] = PALETTES): string {
   }).join('\n\n');
 
   const apply = [
-    '/* ─── Tema → juego de superficies; data-panda invierte la página ────── */',
+    '/* ─── Tema → juego de superficies; data-panda invierte solo la página ─ */',
     '/* Solo el nodo con data-theme (html o contenedor scoped); nunca :not([data-theme]) suelto. */',
-    applyBlock('[data-theme="light"]:not([data-panda]),\n[data-theme="dark"][data-panda]', 'sl', 'light'),
+    applyBlock('[data-theme="light"]', 'sl', 'light'),
     '',
-    applyBlock('[data-theme="dark"]:not([data-panda]),\n[data-theme="light"][data-panda]', 'sd', 'dark'),
+    applyBlock('[data-theme="dark"]', 'sd', 'dark'),
+    '',
+    '/* Panda: SOLO el fondo de la página y sus textos van al juego contrario; papeles, controles,',
+    '   brand-text y color-scheme siguen el tema. */',
+    pandaBlock('[data-theme="dark"][data-panda]', 'sl'),
+    '',
+    pandaBlock('[data-theme="light"][data-panda]', 'sd'),
     '',
     paperBlock('[data-theme="light"]', 'sl'),
     '',

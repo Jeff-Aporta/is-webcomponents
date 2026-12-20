@@ -30,6 +30,7 @@ Lecciones pagadas, agrupadas por tema. Cada fila: síntoma → regla/fix → gua
 | Dos grafías de marca conviviendo (la anterior y la vigente) | Unificar a `ISWC` en texto visible | `brand-casing` |
 | Shadows con `#fff`/`rgb(0 0 0 / X%)` hardcodeados sin override light | Override `[data-theme="light"]`: blanco a 75–92%, negro a 9–13% | — |
 | Halos/orbes con hues oscuros → manchas en light | `opacity` explícito (0.28–0.55) en light | — |
+| `[data-theme=dark][data-panda]` agrupado con `[data-theme=light]` → Panda volteaba el tema entero (cards, textos y controles claros en dark); las apps lo compensaban remapeando a `--iswc-paper-*` | Panda solo toca `--iswc-bg-page` y `--iswc-text-page*`; `--iswc-bg`, papeles, controles, brand-text y color-scheme siguen el tema. La vista previa del selector separa `data-page` (tema + Panda) de `data-set` (tema) | `theme-contract` |
 
 ## Color × appearance (botones)
 
