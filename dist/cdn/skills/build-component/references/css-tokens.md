@@ -41,6 +41,16 @@ Definidos en `src/styles/palettes.css`. Cada paleta sobrescribe:
 - `--iswc-brand-soft`, `--iswc-brand-soft-active`, `--iswc-brand-text`.
 - Análogo para `success`, `warning`, `danger`, `info`, `neutral`.
 
+### Superficie (texto derivado del fondo)
+
+Un componente que pinta su propio fondo es una superficie: incluye
+`@include superficie(<su fondo>)` en el `:host` (o en la parte que lo pinta) y el
+texto, los suaves, los tenues, `--iswc-control-text` y `--iswc-brand-text` salen de
+ese fondo con `bg2font`. `@include papel` ya lo hace sobre `--iswc-paper-bg`. Expone
+`--iswc-surface-bg` y `--iswc-surface-text`. Los tokens se resuelven en el elemento que
+incluye el mixin: una parte interna con otro fondo vuelve a incluirlo. Contrato:
+`checkSurfaceContrast()` (palette-build.ts), prueba `surface-contrast`.
+
 ### Componente
 
 Variables propias del componente, con prefijo

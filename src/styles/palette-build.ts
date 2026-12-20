@@ -1,7 +1,7 @@
 // @contexto INDICE.md · src/styles/README.md
 import palettes from './palettes.json' with { type: 'json' };
 import { brandRampRules, brandFamilyBlock, ISWC_COLOR_VARIANTS } from './color-tokens.ts';
-import type { IswcColorVariant, ContrastFailure, PaletteConfig, PaletteFamily, PaletteSeedInput, ResolvedSurfaces, Rgb, SurfaceRecipe } from './schemas.ts';
+import type { IswcColorVariant, ContrastFailure, PaletteConfig, PaletteFamily, PaletteSeedInput, ResolvedSurfaces, Rgb, SurfaceFailure, SurfaceRecipe, SurfaceText } from './schemas.ts';
 import { chartDerive } from './chart-tokens.ts';
 
 /**
@@ -335,6 +335,88 @@ export function checkPaletteContrast(list: PaletteConfig[] = PALETTES): { checke
         checked++;
         const ratio = contrastRatio(c[fg], c[bg]);
         if (ratio < min) failures.push({ palette: p.value, theme, panda: false, fg, bg, ratio: Math.round(ratio * 100) / 100, min });
+      }
+    }
+  }
+  return { checked, failures };
+}
+
+// ─── Superficies: texto derivado de su fondo (espejo de `@mixin superficie`) ──
+
+const linC = (c: number) => { const x = c / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; };
+const gamC = (x: number) => 255 * (x <= 0.0031308 ? 12.92 * x : 1.055 * Math.max(0, x) ** (1 / 2.4) - 0.055);
+
+function rgbToOklab([r, g, b]: Rgb): [number, number, number] {
+  const [R, G, B] = [linC(r), linC(g), linC(b)];
+  const l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B);
+  const m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B);
+  const s = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B);
+  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+}
+
+function oklabToRgb([L, A, B]: [number, number, number]): Rgb {
+  const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3;
+  const m = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3;
+  const s = (L - 0.0894841775 * A - 1.291485548 * B) ** 3;
+  const c = (x: number) => Math.min(255, Math.max(0, gamC(x)));
+  return [c(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s), c(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s), c(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s)];
+}
+
+/** `color-mix(in oklab, a p, b)`. */
+function mixOklab(a: Rgb, p: number, b: Rgb): Rgb {
+  const x = rgbToOklab(a), y = rgbToOklab(b);
+  return oklabToRgb([x[0] * p + y[0] * (1 - p), x[1] * p + y[1] * (1 - p), x[2] * p + y[2] * (1 - p)]);
+}
+
+/** Umbral por defecto de `--iswc-bg2font-umbral` (is-base). */
+export const BG2FONT_UMBRAL = 0.65;
+/** Porcentajes de `@mixin superficie` (_mixins.scss): texto suave, tenue y el de marca. */
+export const SURFACE_MIX = { soft: 0.72, dim: 0.64, brand: 0.55 } as const;
+
+/** `bg2font()`: blanco bajo el umbral de L oklch, negro encima. */
+export function bg2fontRgb(bg: Rgb): Rgb {
+  return oklchL(bg) < BG2FONT_UMBRAL ? [255, 255, 255] : [0, 0, 0];
+}
+
+
+/** Los textos que `@mixin superficie` deriva de un fondo. */
+export function surfaceTexts(bg: Rgb, brand: Rgb): Record<SurfaceText, Rgb> {
+  const t = bg2fontRgb(bg);
+  return { text: t, 'text-soft': mixOklab(t, SURFACE_MIX.soft, bg), 'text-dim': mixOklab(t, SURFACE_MIX.dim, bg), 'brand-text': mixOklab(brand, SURFACE_MIX.brand, t) };
+}
+
+/** Mínimos del contrato de superficies: [texto, mínimo]. */
+export const SURFACE_PAIRS: [SurfaceText, number][] = [['text', 4.5], ['text-soft', 4.5], ['text-dim', 4.5], ['brand-text', 4.5]];
+
+
+/**
+ * Contrato de superficies: cada paleta × {dark, light, dark+panda, light+panda} × {página, papel, papel elevado, barra}.
+ * La página usa `--iswc-bg-page` (con panda, el juego contrario); el papel y la barra, el fondo del tema
+ * (`--iswc-paper-bg` = `--iswc-bg`), y el papel elevado (popovers) pinta `bg-elev` con el texto del papel.
+ */
+export function checkSurfaceContrast(list: PaletteConfig[] = PALETTES): { checked: number; failures: SurfaceFailure[] } {
+  const failures: SurfaceFailure[] = [];
+  let checked = 0;
+  for (const p of list) {
+    const juego = { light: resolvePalette(p, 'light'), dark: resolvePalette(p, 'dark') };
+    for (const theme of ['dark', 'light'] as const) {
+      for (const panda of [false, true]) {
+        const tema = juego[theme];
+        const pagina = juego[panda ? (theme === 'dark' ? 'light' : 'dark') : theme];
+        const superficies: [string, Rgb, Rgb][] = [
+          ['pagina', pagina.bg, pagina.bg],
+          ['papel', tema.bg, tema.bg],
+          ['papel-elev', tema.bg, tema['bg-elev']],
+          ['barra', tema.bg, tema.bg],
+        ];
+        for (const [nombre, base, pintado] of superficies) {
+          const t = surfaceTexts(base, tema.brand);
+          for (const [fg, min] of SURFACE_PAIRS) {
+            checked++;
+            const ratio = contrastRatio(t[fg], pintado);
+            if (ratio < min) failures.push({ palette: p.value, modo: theme + (panda ? '+panda' : ''), superficie: nombre, fg, ratio: Math.round(ratio * 100) / 100, min });
+          }
+        }
       }
     }
   }

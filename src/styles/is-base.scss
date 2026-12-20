@@ -19,7 +19,8 @@
  * (`--iswc-bg-page`) y sus textos (`--iswc-text-page*`). Todo lo demás (`--iswc-bg`, papeles,
  * controles, `--iswc-brand-text`, color-scheme) sigue el tema.
  *
- * Esta hoja SOLO declara tokens (variables). No pinta el canvas de la página
+ * Esta hoja declara tokens (variables) y, con data-theme, el color de letra de cada superficie
+ * (ver «Superficies»). No pinta el canvas de la página
  * (`html`/`body`): cada app define su `background`. Tampoco fuerza
  * `color-scheme` en `:root` — solo en `[data-theme="dark"|"light"]`, para
  * que cargar el CDN no oscurezca una app clara por defecto. El contrato de
@@ -376,6 +377,25 @@
   --iswc-text-page-soft: #a8b0bb;
   --iswc-text-page-dim: #7a8390;
 }
+
+/* --- Superficies: cada fondo trae su color de letra -------------------
+ * `@include superficie` (_mixins.scss) deriva `--iswc-text*`, `--iswc-text-page*`,
+ * `--iswc-control-text` y `--iswc-brand-text` del fondo de la superficie con bg2font, así
+ * que el texto contrasta en dark, light y panda sin CSS propio de la app. Solo tokens y
+ * `color`: el fondo lo pinta quien lo tenga (`background: var(--iswc-surface-bg)`).
+ *   - body (con data-theme): la página, `--iswc-bg-page`.
+ *   - [data-iswc-surface="page"]  la página (un pie o una sección sobre el fondo de la página).
+ *   - [data-iswc-surface="paper"] el papel (cards, paneles, popovers): `@include papel`.
+ *   - [data-iswc-surface="bar"]   una barra (cabecera): `--iswc-bg` del tema.
+ *   - [data-iswc-surface="custom"] el fondo que la app ponga en `--iswc-surface-bg`.
+ * Los componentes de papel del kit (`@include papel`) y las barras del app-shell ya lo traen.
+ * Sin data-theme no se toca el body: cargar is-base no cambia el color de una app sin tema. */
+:where([data-theme]) body,
+body:where([data-theme]),
+[data-iswc-surface="page"] { @include superficie(var(--iswc-bg-page)); }
+[data-iswc-surface="paper"] { @include papel; }
+[data-iswc-surface="bar"] { @include superficie(var(--iswc-bg)); }
+[data-iswc-surface="custom"] { @include superficie; }
 
 /* --- Scrollbars themizados (documento + overflow light DOM) ----------
  * Un selector universal cubre el documento entero y los light DOMs anidados.

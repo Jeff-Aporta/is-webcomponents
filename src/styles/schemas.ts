@@ -83,6 +83,21 @@ const ContrastFailureSchema = z.object({
 });
 export type ContrastFailure = z.infer<typeof ContrastFailureSchema>;
 
+/** Los textos que `@mixin superficie` deriva del fondo de una superficie. */
+const SurfaceTextSchema = z.enum(['text', 'text-soft', 'text-dim', 'brand-text']);
+export type SurfaceText = z.infer<typeof SurfaceTextSchema>;
+
+/** Un texto de superficie que no llega al mínimo de contraste en un modo (tema ± panda). */
+const SurfaceFailureSchema = z.object({
+  palette: z.string(),
+  modo: z.string(),
+  superficie: z.string(),
+  fg: SurfaceTextSchema,
+  ratio: z.number(),
+  min: z.number(),
+});
+export type SurfaceFailure = z.infer<typeof SurfaceFailureSchema>;
+
 /**
  * palette-registry.schemas.ts — Zod schemas del registro de paletas de plugins (`palette-registry.ts`).
  */

@@ -27,9 +27,33 @@
   @return #{'oklch(from #{$bg} clamp(0, calc((var(--iswc-bg2font-umbral, 0.65) - l) * 1000), 1) 0 0)'};
 }
 
+// ─── superficie ───────────────────────────────────────────────────────────
+//   Contexto de letra de una superficie: el texto sale de SU fondo con bg2font (blanco o negro),
+//   y los suaves y tenues se mezclan con ese fondo. Así contrasta con dark, light y panda.
+//   `$bg` fija `--iswc-surface-bg`; sin `$bg` usa el que ya tenga el elemento (p. ej. inline).
+//   Los porcentajes los espeja SURFACE_MIX (palette-build.ts) y los vigila `surface-contrast`.
+//   Ojo: los tokens se resuelven en el elemento que incluye el mixin; una superficie anidada
+//   con otro fondo vuelve a incluirlo.
+@mixin superficie($bg: null) {
+  @if $bg {
+    --iswc-surface-bg: #{$bg};
+  }
+  --iswc-surface-text: #{bg2font(var(--iswc-surface-bg))};
+  --iswc-text: var(--iswc-surface-text);
+  --iswc-text-soft: color-mix(in oklab, var(--iswc-surface-text) 72%, var(--iswc-surface-bg));
+  --iswc-text-dim: color-mix(in oklab, var(--iswc-surface-text) 64%, var(--iswc-surface-bg));
+  --iswc-text-page: var(--iswc-text);
+  --iswc-text-page-soft: var(--iswc-text-soft);
+  --iswc-text-page-dim: var(--iswc-text-dim);
+  --iswc-control-text: #{bg2font(var(--iswc-control-bg))};
+  --iswc-brand-text: color-mix(in oklab, var(--iswc-color-brand) 55%, var(--iswc-surface-text));
+  color: var(--iswc-surface-text);
+}
+
 // ─── papel ────────────────────────────────────────────────────────────────
 //   Restaura el contexto del tema real en una superficie: con data-panda la página va
 //   invertida y todo lo que hay dentro del papel se ajusta solo. Va en el `:host`.
+//   Termina con `superficie` sobre el fondo del papel: los textos salen de ese fondo.
 @mixin papel {
   color-scheme: var(--iswc-paper-scheme);
   --iswc-bg: var(--iswc-paper-bg);
@@ -59,6 +83,7 @@
   --iswc-danger-soft: var(--iswc-paper-danger-soft);
   --iswc-info-text: var(--iswc-paper-info-text);
   --iswc-info-soft: var(--iswc-paper-info-soft);
+  @include superficie(var(--iswc-paper-bg));
 }
 
 // ─── Velo modal ──────────────────────────────────────────────────────────

@@ -31,6 +31,7 @@ Lecciones pagadas, agrupadas por tema. Cada fila: síntoma → regla/fix → gua
 | Shadows con `#fff`/`rgb(0 0 0 / X%)` hardcodeados sin override light | Override `[data-theme="light"]`: blanco a 75–92%, negro a 9–13% | — |
 | Halos/orbes con hues oscuros → manchas en light | `opacity` explícito (0.28–0.55) en light | — |
 | `[data-theme=dark][data-panda]` agrupado con `[data-theme=light]` → Panda volteaba el tema entero (cards, textos y controles claros en dark); las apps lo compensaban remapeando a `--iswc-paper-*` | Panda solo toca `--iswc-bg-page` y `--iswc-text-page*`; `--iswc-bg`, papeles, controles, brand-text y color-scheme siguen el tema. La vista previa del selector separa `data-page` (tema + Panda) de `data-set` (tema) | `theme-contract` |
+| Cada app remapeaba `--iswc-text*`, `--iswc-paper-text*` y `--iswc-control-text` por superficie para ganar contraste con panda (p. ej. `--fra-sup-*` en la tienda Fratelli) (2026-12-20) | El kit lo trae: `@include superficie(<fondo>)` deriva el texto de SU fondo con bg2font; va de serie en el body (con data-theme), en `papel` y en barra/pie del app-shell; `data-iswc-surface=page\|paper\|bar\|custom` para bloques propios | `surface-contrast` |
 
 ## Color × appearance (botones)
 
