@@ -34,7 +34,10 @@
   --iswc-brand: var(--iswc-color-brand);
   --iswc-color-brand-paler: hsl(from var(--iswc-color-brand) h s 97%);
   --iswc-color-brand-pale: hsl(from var(--iswc-color-brand) h s 93%);
-  --iswc-color-brand-strong: hsl(from var(--iswc-color-brand) h s calc(l * 0.88));
+  /* Relleno fuerte (botones filled, checks, switches): si su letra va blanca, la luminosidad se
+     limita a 0.53 para que el blanco cumpla AA (≥ 4.5); si va negra, el color no cambia. */
+  --iswc-color-brand-strong-base: hsl(from var(--iswc-color-brand) h s calc(l * 0.88));
+  --iswc-color-brand-strong: oklch(from var(--iswc-color-brand-strong-base) min(l, calc(0.53 + clamp(0, round(calc((l - (0.65 + c * 0.5)) * 1000), 1), 1))) c h);
   --iswc-color-brand-stronger: hsl(from var(--iswc-color-brand) h s calc(l * 0.72));
   --iswc-color-brand-strongest: hsl(from var(--iswc-color-brand) h s calc(l * 0.56));
   --iswc-accent: var(--iswc-color-brand);
@@ -45,7 +48,7 @@
   --iswc-focus: var(--iswc-color-brand);
   --iswc-logo-bg: var(--iswc-color-brand);
   --iswc-on-brand: oklch(from var(--iswc-color-brand) clamp(0, calc((0.55 - l) * 1000), 1) 0 0);
-  --iswc-on-brand-strong: oklch(from var(--iswc-color-brand-strong) clamp(0, calc((0.56 - l) * 1000), 1) 0 0);
+  --iswc-on-brand-strong: oklch(from var(--iswc-color-brand-strong-base) calc(1 - clamp(0, round(calc((l - (0.65 + c * 0.5)) * 1000), 1), 1)) 0 0);
   --iswc-logo-fg: var(--iswc-on-brand);
   --iswc-logo-accent: var(--iswc-color-brand);
   --iswc-hue-rotate: calc((var(--iswc-brand-h) - var(--iswc-logo-h)) * 1deg);
@@ -115,11 +118,12 @@
   --iswc-radius-sm: 0.25em;
 }
 
+/* Sin contrast-color(): el navegador puede elegir blanco donde el negro contrasta más (WCAG).
+   La letra sobre la marca sale de bg2font y el relleno fuerte se ajusta para que el blanco pase AA. */
 @supports (color: contrast-color(red)) {
   :root,
   [data-palette] {
-    --iswc-on-brand: contrast-color(var(--iswc-color-brand));
-    --iswc-on-brand-strong: contrast-color(var(--iswc-color-brand-strong));
+    --iswc-on-brand: oklch(from var(--iswc-color-brand) clamp(0, calc((0.55 - l) * 1000), 1) 0 0);
   }
 }
 

@@ -389,9 +389,13 @@
  *   - [data-iswc-surface="bar"]   una barra (cabecera): papel sobre el fondo base del tema (no cambia con panda).
  *   - [data-iswc-surface="custom"] el fondo que la app ponga en `--iswc-surface-bg`.
  * Los componentes de papel del kit (`@include papel`) y las barras del app-shell ya lo traen.
- * Sin data-theme no se toca el body: cargar is-base no cambia el color de una app sin tema. */
+ * Sin data-theme no se toca el body: cargar is-base no cambia el color de una app sin tema.
+ * La letra se deriva del fondo de la página, así que el body también PINTA ese fondo (especificidad
+ * cero: cualquier fondo propio de la app manda). Sin esto, una app que no pinta su body quedaba con
+ * letra clara (tema oscuro) sobre el blanco del lienzo. */
 :where([data-theme]) body,
 body:where([data-theme]) { @include superficie(var(--iswc-bg-page)); }
+:where(:where([data-theme]) body, body[data-theme]) { background-color: var(--iswc-bg-page); }
 @include reglas-superficie;
 
 /* --- Scrollbars themizados (documento + overflow light DOM) ----------
