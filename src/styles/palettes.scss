@@ -35,9 +35,9 @@
   --iswc-color-brand-paler: hsl(from var(--iswc-color-brand) h s 97%);
   --iswc-color-brand-pale: hsl(from var(--iswc-color-brand) h s 93%);
   /* Relleno fuerte (botones filled, checks, switches): si su letra va blanca, la luminosidad se
-     limita a 0.53 para que el blanco cumpla AA (≥ 4.5); si va negra, el color no cambia. */
+     limita a 0.5 para que el blanco cumpla AA (≥ 4.5); si va negra, el color no cambia. */
   --iswc-color-brand-strong-base: hsl(from var(--iswc-color-brand) h s calc(l * 0.88));
-  --iswc-color-brand-strong: oklch(from var(--iswc-color-brand-strong-base) min(l, calc(0.53 + clamp(0, round(calc((l - (0.65 + c * 0.5)) * 1000), 1), 1))) c h);
+  --iswc-color-brand-strong: oklch(from var(--iswc-color-brand-strong-base) min(l, calc(0.5 + clamp(0, round(calc((l - (0.65 + c * 0.5)) * 1000), 1), 1))) c h);
   --iswc-color-brand-stronger: hsl(from var(--iswc-color-brand) h s calc(l * 0.72));
   --iswc-color-brand-strongest: hsl(from var(--iswc-color-brand) h s calc(l * 0.56));
   --iswc-accent: var(--iswc-color-brand);

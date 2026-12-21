@@ -36,6 +36,15 @@
 //   Los porcentajes los espeja SURFACE_MIX (palette-build.ts) y los vigila `surface-contrast`.
 //   Ojo: los tokens se resuelven en el elemento que incluye el mixin; una superficie anidada
 //   con otro fondo vuelve a incluirlo.
+// Texto de color legible sobre la superficie actual: mezcla el tono con la letra del contexto y fija la L
+// (≤ 0.5 si la letra es oscura → fondo claro; ≥ 0.72 si es clara → fondo oscuro). Así un tono muy claro
+// (citrino) o muy oscuro también queda AA, sin depender del tema.
+@function texto-tono($c) {
+  $m: 'color-mix(in oklab, #{$c} 65%, var(--iswc-surface-text, var(--iswc-text)))';
+  $f: 'clamp(0, round(calc((l - 0.5) * 1000), 1), 1)';
+  @return unquote('oklch(from #{$m} calc(#{$f} * max(l, 0.72) + (1 - #{$f}) * min(l, 0.5)) c h)');
+}
+
 @mixin superficie($bg: null) {
   @if $bg {
     --iswc-surface-bg: #{$bg};
@@ -48,15 +57,15 @@
   --iswc-text-page-soft: var(--iswc-text-soft);
   --iswc-text-page-dim: var(--iswc-text-dim);
   --iswc-control-text: #{bg2font(var(--iswc-control-bg))};
-  --iswc-brand-text: color-mix(in oklab, var(--iswc-color-brand) 55%, var(--iswc-surface-text));
-  --iswc-contrast-text: color-mix(in oklab, var(--iswc-color-contrast) 55%, var(--iswc-surface-text));
+  --iswc-brand-text: #{texto-tono('var(--iswc-color-brand)')};
+  --iswc-contrast-text: #{texto-tono('var(--iswc-color-contrast)')};
   // Texto de color semántico por CONTEXTO (no por tema): el tono se acerca a la letra de esta superficie,
   // así una etiqueta success/warning/danger/error/info sin fondo propio contrasta sobre el fondo que tiene debajo.
-  --iswc-success-text: color-mix(in oklab, var(--iswc-color-success) 55%, var(--iswc-surface-text));
-  --iswc-warning-text: color-mix(in oklab, var(--iswc-color-warning) 50%, var(--iswc-surface-text));
-  --iswc-danger-text: color-mix(in oklab, var(--iswc-color-danger) 55%, var(--iswc-surface-text));
-  --iswc-error-text: color-mix(in oklab, var(--iswc-color-error, var(--iswc-color-danger)) 55%, var(--iswc-surface-text));
-  --iswc-info-text: color-mix(in oklab, var(--iswc-color-info) 55%, var(--iswc-surface-text));
+  --iswc-success-text: #{texto-tono('var(--iswc-color-success)')};
+  --iswc-warning-text: #{texto-tono('var(--iswc-color-warning)')};
+  --iswc-danger-text: #{texto-tono('var(--iswc-color-danger)')};
+  --iswc-error-text: #{texto-tono('var(--iswc-color-error, var(--iswc-color-danger))')};
+  --iswc-info-text: #{texto-tono('var(--iswc-color-info)')};
   color: var(--iswc-surface-text);
 }
 
@@ -185,7 +194,7 @@
   --_tone-strongest: var(--iswc-color-neutral-strongest);
   --_tone-paler: var(--iswc-color-neutral-paler);
   --_tone-pale: var(--iswc-color-neutral-pale);
-  --_tone-text: color-mix(in oklab, var(--iswc-color-neutral) 50%, var(--iswc-surface-text, var(--iswc-text)));
+  --_tone-text: #{texto-tono('var(--iswc-color-neutral)')};
   --_tone-soft: color-mix(in srgb, var(--_tone) 18%, transparent);
   --_tone-soft-active: color-mix(in srgb, var(--_tone) 28%, transparent);
   --_tone-on: #{bg2font(var(--_tone-strong))};
@@ -416,12 +425,12 @@ $fx-sepia-hue: 38deg;
  * fondo (botón relleno, chip, badge, día elegido…) llama a este mixin con su color; los que no
  * pintan fondo (plain, text, outlined, etiquetas) no lo usan y heredan la letra de su contexto.
  * - Bandera: 1 si el color es claro (L > 0.65 + C·0.5): letra negra, el color no cambia.
- *            0 si es oscuro o medio: letra blanca, y la L del fondo se limita a 0.53 (blanco ≥ 4.5).
+ *            0 si es oscuro o medio: letra blanca, y la L del fondo se limita a 0.5 (blanco ≥ 4.5 también en grises como luna).
  * - Hover/activo: se alejan de la letra (mezcla con el color opuesto), nunca bajan el contraste.
  * Expone: --iswc-fill-bg, --iswc-fill-text, --iswc-fill-bg-hover, --iswc-fill-bg-active. */
 @mixin relleno($color) {
   --iswc-fill-flag-base: #{$color};
-  --iswc-fill-bg: oklch(from var(--iswc-fill-flag-base) min(l, calc(0.53 + clamp(0, round(calc((l - (0.65 + c * 0.5)) * 1000), 1), 1))) c h);
+  --iswc-fill-bg: oklch(from var(--iswc-fill-flag-base) min(l, calc(0.5 + clamp(0, round(calc((l - (0.65 + c * 0.5)) * 1000), 1), 1))) c h);
   --iswc-fill-text: oklch(from var(--iswc-fill-flag-base) calc(1 - clamp(0, round(calc((l - (0.65 + c * 0.5)) * 1000), 1), 1)) 0 0);
   --iswc-fill-anti: oklch(from var(--iswc-fill-flag-base) clamp(0, round(calc((l - (0.65 + c * 0.5)) * 1000), 1), 1) 0 0);
   --iswc-fill-bg-hover: color-mix(in oklab, var(--iswc-fill-bg) 86%, var(--iswc-fill-anti));
