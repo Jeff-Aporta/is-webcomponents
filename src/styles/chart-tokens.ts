@@ -46,7 +46,7 @@ export function chartDerive(): Record<string, string> {
   for (let k = 0; k < CHART_SERIES; k++) {
     const n = k + 1;
     out[`--iswc-chart-${n}`] = `light-dark(${ramaCss(k, 'light')}, ${ramaCss(k, 'dark')})`;
-    out[`--iswc-chart-on-${n}`] = `oklch(from var(--iswc-chart-${n}) clamp(0, calc((var(--iswc-bg2font-umbral, 0.65) - l) * 100000), 1) 0 0)`;
+    out[`--iswc-chart-on-${n}`] = `oklch(from var(--iswc-chart-${n}) clamp(0, round(calc((var(--iswc-bg2font-umbral, 0.65) + c * 0.5 - l) * 1000), 1), 1) 0 0)`;
   }
   return out;
 }

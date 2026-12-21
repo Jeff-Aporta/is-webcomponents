@@ -49,7 +49,7 @@
 }
 
 .tab[aria-selected="true"] .tab__badge,
-.tab[active] .tab__badge { background: var(--iswc-color-brand); color: white; }
+.tab[active] .tab__badge { background: var(--iswc-color-brand); color: oklch(from var(--iswc-color-neutral) 1 0 0); }
 
 /* ────────────────────────────── panels ──────────────────────────────── */
 

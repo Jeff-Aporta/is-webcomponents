@@ -34,6 +34,9 @@ const css = readFileSync(IS_BASE, 'utf8');
 
 /** Parsea un hex `#rgb` o `#rrggbb` a [r, g, b] en 0..1 (sRGB). */
 function hexToRgb01(hex: string): [number, number, number] {
+  // Estandar de color: los tokens van como `oklch(from var(--iswc-color-neutral) L C H)` (mismo color).
+  const ok = hex.match(/^oklch\(from var\(--iswc-color-neutral\) ([\d.]+) ([\d.]+) ([\d.]+)/);
+  if (ok) return oklchToRgb01(+ok[1], +ok[2], +ok[3]);
   const raw = hex.replace('#', '');
   const m6 = raw.match(/^([0-9a-f]{6})$/i);
   const m3 = raw.match(/^([0-9a-f]{3})$/i);
@@ -53,6 +56,16 @@ function hexToRgb01(hex: string): [number, number, number] {
     return [rr, gg, bb];
   }
   throw new Error(`hex no valido: ${hex}`);
+}
+
+/** oklch → sRGB (0..1), recortado a gama. */
+function oklchToRgb01(L: number, C: number, H: number): [number, number, number] {
+  const a = C * Math.cos((H * Math.PI) / 180), b = C * Math.sin((H * Math.PI) / 180);
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  const g = (x: number) => Math.min(1, Math.max(0, x <= 0.0031308 ? 12.92 * x : 1.055 * Math.max(0, x) ** (1 / 2.4) - 0.055));
+  return [g(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s), g(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s), g(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s)];
 }
 
 /** Convierte un canal sRGB (0..1) a linear (0..1) segun WCAG. */
@@ -124,7 +137,8 @@ test('W23: las 5 variantes son geometricamente distintas del base', () => {
   ] as const;
   const pct: number[] = [];
   for (const [name, target] of variants) {
-    const v = expectToken(name);
+    // Blanco y negro van como variacion del neutral (L 1 / L 0, sin croma): mismo color.
+    const v = expectToken(name).replace(/oklch\(from var\(--iswc-color-neutral\) 1 0 0\)/g, 'white').replace(/oklch\(from var\(--iswc-color-neutral\) 0 0 0\)/g, 'black');
     const m = v.match(/(\d+(?:\.\d+)?)%\s*,\s*([a-z]+)\)/i);
     assert.ok(m, `${name} debe seguir la firma color-mix(in srgb, base N%, ${target})`);
     assert.equal(m[2].toLowerCase(), target, `${name} debe mezclar contra ${target}`);
@@ -194,7 +208,8 @@ test('W23: no hay overrides cromaticos del neutral en palettes.scss', () => {
   const PALETTES = join(root, 'src', 'styles', 'palettes.scss');
   const palettes = readFileSync(PALETTES, 'utf8');
   assert.ok(
-    !/--iswc-color-neutral\b/i.test(palettes),
+    // Se prohibe DECLARARLO; citarlo (`oklch(from var(--iswc-color-neutral) …)`, estandar de color) es lo esperado.
+    !/--iswc-color-neutral[\w-]*\s*:/i.test(palettes),
     'palettes.scss no debe declarar --iswc-color-neutral (es geometria, no marca)',
   );
 });

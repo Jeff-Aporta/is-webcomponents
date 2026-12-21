@@ -22,9 +22,11 @@
 
 // ─── bg2font ─────────────────────────────────────────────────────────────
 //   Texto legible sobre un fondo cualquiera: blanco o negro según la luminosidad
-//   oklch del fondo. `--iswc-bg2font-umbral` (is-base) es el corte: por debajo, blanco.
+//   oklch del fondo. `--iswc-bg2font-umbral` (is-base) es el corte: por debajo, blanco. El croma sube
+//   el corte (un azul o violeta saturado se ve más oscuro que su L) y `round()` lo deja en blanco o
+//   negro, nunca gris cerca del umbral. Espejo JS: `bg2fontRgb` (palette-build.ts).
 @function bg2font($bg) {
-  @return #{'oklch(from #{$bg} clamp(0, calc((var(--iswc-bg2font-umbral, 0.65) - l) * 1000), 1) 0 0)'};
+  @return #{'oklch(from #{$bg} clamp(0, round(calc((var(--iswc-bg2font-umbral, 0.65) + c * 0.5 - l) * 1000), 1), 1) 0 0)'};
 }
 
 // ─── superficie ───────────────────────────────────────────────────────────
@@ -90,7 +92,7 @@
 //   Fondo de todo lo modal: oscuridad + blur con un solo par de tokens, para que
 //   dialog, drawer, confirm, paleta y json-dialog se vean iguales en cualquier tema.
 //   Pasa color y blur propios solo si el componente expone su perilla.
-@mixin velo($color: var(--iswc-backdrop-color, rgb(0 0 0 / 55%)), $blur: var(--iswc-backdrop-blur, 0.5em)) {
+@mixin velo($color: var(--iswc-backdrop-color, oklch(from var(--iswc-color-neutral) 0 0 0 / 55%)), $blur: var(--iswc-backdrop-blur, 0.5em)) {
   background: $color;
   -webkit-backdrop-filter: blur($blur);
   backdrop-filter: blur($blur);
@@ -120,8 +122,8 @@
 @mixin brand-tones {
   --_tone: var(--iswc-color-brand);
   --_tone-strong: var(--iswc-color-brand-strong);
-  --_tone-stronger: var(--iswc-color-brand-stronger, color-mix(in srgb, dodgerblue 86%, black));
-  --_tone-strongest: var(--iswc-color-brand-strongest, color-mix(in srgb, dodgerblue 74%, black));
+  --_tone-stronger: var(--iswc-color-brand-stronger, color-mix(in srgb, dodgerblue 86%, oklch(from var(--iswc-color-neutral) 0 0 0)));
+  --_tone-strongest: var(--iswc-color-brand-strongest, color-mix(in srgb, dodgerblue 74%, oklch(from var(--iswc-color-neutral) 0 0 0)));
   --_tone-paler: var(--iswc-color-brand-paler);
   --_tone-pale: var(--iswc-color-brand-pale);
   --_tone-text: var(--iswc-brand-text, var(--_tone-stronger));
@@ -164,11 +166,11 @@
 // Toda la familia se deriva con color-mix local (text vs black/white).
 @mixin text-tones {
   --_tone: var(--iswc-text);
-  --_tone-strong: color-mix(in srgb, var(--iswc-text) 82%, black);
-  --_tone-stronger: color-mix(in srgb, var(--iswc-text) 62%, black);
-  --_tone-strongest: color-mix(in srgb, var(--iswc-text) 45%, black);
-  --_tone-paler: color-mix(in srgb, var(--iswc-text) 12%, white);
-  --_tone-pale: color-mix(in srgb, var(--iswc-text) 28%, white);
+  --_tone-strong: color-mix(in srgb, var(--iswc-text) 82%, oklch(from var(--iswc-color-neutral) 0 0 0));
+  --_tone-stronger: color-mix(in srgb, var(--iswc-text) 62%, oklch(from var(--iswc-color-neutral) 0 0 0));
+  --_tone-strongest: color-mix(in srgb, var(--iswc-text) 45%, oklch(from var(--iswc-color-neutral) 0 0 0));
+  --_tone-paler: color-mix(in srgb, var(--iswc-text) 12%, oklch(from var(--iswc-color-neutral) 1 0 0));
+  --_tone-pale: color-mix(in srgb, var(--iswc-text) 28%, oklch(from var(--iswc-color-neutral) 1 0 0));
   --_tone-text: var(--_tone);
   --_tone-soft: color-mix(in srgb, var(--_tone) 18%, transparent);
   --_tone-soft-active: color-mix(in srgb, var(--_tone) 28%, transparent);
@@ -285,7 +287,7 @@ $fx-sepia-hue: 38deg;
   animation: iswc-fx-pulse $speed ease-in-out infinite;
 }
 
-@mixin fx-radar($color: var(--iswc-fx-color, var(--iswc-color-danger, #e5484d)), $speed: var(--iswc-fx-speed, 1.6s)) {
+@mixin fx-radar($color: var(--iswc-fx-color, var(--iswc-color-danger, oklch(from var(--iswc-color-neutral) 0.6256 0.1933 23))), $speed: var(--iswc-fx-speed, 1.6s)) {
   --_fx-color: #{$color};
   animation: iswc-fx-radar $speed ease-out infinite;
 }
@@ -304,11 +306,11 @@ $fx-sepia-hue: 38deg;
 
 /// Presets semánticos: tono + color del aura.
 @mixin fx-presets {
-  &.iswc-fx-danger, &[data-fx-tone="danger"] { --iswc-fx-hue: 0deg; --iswc-fx-sat: 4; --iswc-fx-color: var(--iswc-color-danger, #e5484d); }
-  &.iswc-fx-warning, &[data-fx-tone="warning"] { --iswc-fx-hue: 30deg; --iswc-fx-sat: 4; --iswc-fx-color: var(--iswc-color-warning, #f59e0b); }
-  &.iswc-fx-success, &[data-fx-tone="success"] { --iswc-fx-hue: 130deg; --iswc-fx-sat: 3; --iswc-fx-color: var(--iswc-color-success, #22c55e); }
-  &.iswc-fx-info, &[data-fx-tone="info"] { --iswc-fx-hue: 210deg; --iswc-fx-sat: 3; --iswc-fx-color: var(--iswc-color-info, #3b82f6); }
-  &.iswc-fx-off, &[data-fx-tone="off"] { --iswc-fx-sat: 0; --iswc-fx-color: var(--iswc-text-dim, gray); }
+  &.iswc-fx-danger, &[data-fx-tone="danger"] { --iswc-fx-hue: 0deg; --iswc-fx-sat: 4; --iswc-fx-color: var(--iswc-color-danger, oklch(from var(--iswc-color-neutral) 0.6256 0.1933 23)); }
+  &.iswc-fx-warning, &[data-fx-tone="warning"] { --iswc-fx-hue: 30deg; --iswc-fx-sat: 4; --iswc-fx-color: var(--iswc-color-warning, oklch(from var(--iswc-color-neutral) 0.7686 0.1647 70.1)); }
+  &.iswc-fx-success, &[data-fx-tone="success"] { --iswc-fx-hue: 130deg; --iswc-fx-sat: 3; --iswc-fx-color: var(--iswc-color-success, oklch(from var(--iswc-color-neutral) 0.7227 0.192 149.6)); }
+  &.iswc-fx-info, &[data-fx-tone="info"] { --iswc-fx-hue: 210deg; --iswc-fx-sat: 3; --iswc-fx-color: var(--iswc-color-info, oklch(from var(--iswc-color-neutral) 0.6231 0.188 259.8)); }
+  &.iswc-fx-off, &[data-fx-tone="off"] { --iswc-fx-sat: 0; --iswc-fx-color: var(--iswc-text-dim, oklch(from var(--iswc-color-neutral) 0.5999 0 0)); }
 }
 
 // ── Contrato de color del componente ──
@@ -340,11 +342,11 @@ $fx-sepia-hue: 38deg;
 ///   .marca { color: var(--iswc-docs-book-color-text); }
 @mixin variantes($prefijo) {
   --#{$prefijo}-color: var(--iswc-color-brand, dodgerblue);
-  --#{$prefijo}-color-text: var(--iswc-brand-text, var(--iswc-color-brand-stronger, color-mix(in srgb, dodgerblue 86%, black)));
+  --#{$prefijo}-color-text: var(--iswc-brand-text, var(--iswc-color-brand-stronger, color-mix(in srgb, dodgerblue 86%, oklch(from var(--iswc-color-neutral) 0 0 0))));
   --#{$prefijo}-color-soft: var(--iswc-brand-soft, color-mix(in srgb, var(--iswc-color-brand, dodgerblue) 18%, transparent));
 
   &[color='neutral'] {
-    --#{$prefijo}-color: var(--iswc-color-neutral, #888);
+    --#{$prefijo}-color: var(--iswc-color-neutral, oklch(from var(--iswc-color-neutral) 0.6268 0 0));
     --#{$prefijo}-color-text: var(--iswc-text);
     --#{$prefijo}-color-soft: var(--iswc-bg-soft);
   }
@@ -354,14 +356,14 @@ $fx-sepia-hue: 38deg;
     --#{$prefijo}-color-soft: var(--iswc-bg-soft);
   }
   &[color='success'] {
-    --#{$prefijo}-color: var(--iswc-color-success, #40c057);
+    --#{$prefijo}-color: var(--iswc-color-success, oklch(from var(--iswc-color-neutral) 0.7146 0.1835 146.4));
     --#{$prefijo}-color-text: var(--iswc-success-text, var(--iswc-color-success-stronger));
-    --#{$prefijo}-color-soft: var(--iswc-success-soft, color-mix(in srgb, var(--iswc-color-success, #40c057) 18%, transparent));
+    --#{$prefijo}-color-soft: var(--iswc-success-soft, color-mix(in srgb, var(--iswc-color-success, oklch(from var(--iswc-color-neutral) 0.7146 0.1835 146.4)) 18%, transparent));
   }
   &[color='warning'] {
-    --#{$prefijo}-color: var(--iswc-color-warning, #f59f00);
+    --#{$prefijo}-color: var(--iswc-color-warning, oklch(from var(--iswc-color-neutral) 0.7702 0.1658 71));
     --#{$prefijo}-color-text: var(--iswc-warning-text, var(--iswc-color-warning-stronger));
-    --#{$prefijo}-color-soft: var(--iswc-warning-soft, color-mix(in srgb, var(--iswc-color-warning, #f59f00) 18%, transparent));
+    --#{$prefijo}-color-soft: var(--iswc-warning-soft, color-mix(in srgb, var(--iswc-color-warning, oklch(from var(--iswc-color-neutral) 0.7702 0.1658 71)) 18%, transparent));
   }
   &[color='danger'] {
     --#{$prefijo}-color: var(--iswc-color-danger, crimson);
@@ -369,13 +371,13 @@ $fx-sepia-hue: 38deg;
     --#{$prefijo}-color-soft: var(--iswc-danger-soft, color-mix(in srgb, var(--iswc-color-danger, crimson) 18%, transparent));
   }
   &[color='info'] {
-    --#{$prefijo}-color: var(--iswc-color-info, #339af0);
+    --#{$prefijo}-color: var(--iswc-color-info, oklch(from var(--iswc-color-neutral) 0.6689 0.1575 248.3));
     --#{$prefijo}-color-text: var(--iswc-info-text, var(--iswc-color-info-stronger));
-    --#{$prefijo}-color-soft: var(--iswc-info-soft, color-mix(in srgb, var(--iswc-color-info, #339af0) 18%, transparent));
+    --#{$prefijo}-color-soft: var(--iswc-info-soft, color-mix(in srgb, var(--iswc-color-info, oklch(from var(--iswc-color-neutral) 0.6689 0.1575 248.3)) 18%, transparent));
   }
   &[color='error'] {
-    --#{$prefijo}-color: var(--iswc-color-error, red);
+    --#{$prefijo}-color: var(--iswc-color-error, oklch(from var(--iswc-color-neutral) 0.628 0.2577 29.2));
     --#{$prefijo}-color-text: var(--iswc-error-text, var(--iswc-color-error-stronger));
-    --#{$prefijo}-color-soft: var(--iswc-error-soft, color-mix(in srgb, var(--iswc-color-error, red) 18%, transparent));
+    --#{$prefijo}-color-soft: var(--iswc-error-soft, color-mix(in srgb, var(--iswc-color-error, oklch(from var(--iswc-color-neutral) 0.628 0.2577 29.2)) 18%, transparent));
   }
 }

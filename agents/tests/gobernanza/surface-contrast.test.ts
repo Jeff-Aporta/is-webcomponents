@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
-import { PALETTES, checkSurfaceContrast, SURFACE_MIX, SURFACE_PAIRS, BG2FONT_UMBRAL } from '../../../src/styles/palette-build.ts';
+import { PALETTES, checkSurfaceContrast, SURFACE_MIX, SURFACE_PAIRS, BG2FONT_UMBRAL, BG2FONT_CROMA, bg2fontRgb, resolvePalette } from '../../../src/styles/palette-build.ts';
 
 const { test, lista } = coleccionPruebas({ categoria: 'what' });
 const root = join(import.meta.dirname ?? '.', '..', '..', '..');
@@ -41,6 +41,20 @@ test('superficies: is-base las aplica al body y a data-iswc-surface', () => {
   assert.match(css, /:where\(\[data-theme\]\) body,body:where\(\[data-theme\]\),\[data-iswc-surface=page\]\{--iswc-surface-bg: var\(--iswc-bg-page\)/);
   for (const v of ['paper', 'bar', 'custom']) assert.match(css, new RegExp(`\\[data-iswc-surface=${v}\\]\\{`), v);
   assert.ok(!/(^|[},])(html|body)\s*\{[^}]*background/.test(css), 'is-base no pinta el fondo de html/body');
+});
+
+test('bg2font: blanco o negro según L y croma, nunca gris (caso delfín)', () => {
+  const blanco = [255, 255, 255], negro = [0, 0, 0];
+  const delfin = PALETTES.find((p) => p.value === 'delfin')!;
+  // La marca de delfín tiene L ≈ 0.649 (pegada al umbral): con la fórmula vieja salía gris oklch(0.51 0 0).
+  assert.deepEqual(bg2fontRgb(resolvePalette(delfin, 'dark').brand), blanco, 'delfín: blanco sobre su marca');
+  assert.deepEqual(bg2fontRgb([90, 40, 220]), blanco, 'violeta saturado de tono medio: blanco');
+  assert.deepEqual(bg2fontRgb([255, 236, 140]), negro, 'amarillo claro: negro');
+  assert.deepEqual(bg2fontRgb([128, 128, 128]), blanco, 'gris medio (L≈0.6): blanco');
+  assert.deepEqual(bg2fontRgb([200, 200, 200]), negro, 'gris claro: negro');
+  const formula = `clamp(0, round(calc((var(--iswc-bg2font-umbral, ${BG2FONT_UMBRAL}) + c * ${BG2FONT_CROMA} - l) * 1000), 1), 1) 0 0)`;
+  assert.ok(leer('src/styles/_mixins.scss').includes(formula), '_mixins.scss: bg2font con croma y round()');
+  assert.ok(leer('src/styles/palettes.scss').includes(formula), 'palettes.scss: chart-on con la misma fórmula');
 });
 
 export default lista();

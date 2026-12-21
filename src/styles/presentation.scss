@@ -324,13 +324,13 @@ iswc-callout + iswc-callout { margin-block-start: 0.75rem; }
   display: flex;
   flex-direction: column;
   background:
-    linear-gradient(180deg, color-mix(in srgb, var(--iswc-bg-elev) 92%, #fff) 0%, var(--iswc-bg-elev) 100%);
+    linear-gradient(180deg, color-mix(in srgb, var(--iswc-bg-elev) 92%, oklch(from var(--iswc-color-neutral) 1 0 0)) 0%, var(--iswc-bg-elev) 100%);
   border: 1px solid var(--iswc-border);
   border-radius: calc(var(--iswc-radius) + 2px);
   padding: 1.375em 1.5em;
   margin-block: 0.75em 1.75em;
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 4%),
+    inset 0 1px 0 oklch(from var(--iswc-color-neutral) 1 0 0 / 4%),
     var(--iswc-shadow);
   overflow: hidden;
 
@@ -858,15 +858,15 @@ pre.code {
   tab-size: 2;
   white-space: pre;
   border-inline-start: 1px solid color-mix(in srgb, var(--iswc-accent) 35%, var(--iswc-border));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 3%);
+  box-shadow: inset 0 1px 0 oklch(from var(--iswc-color-neutral) 1 0 0 / 3%);
 }
 code.code { padding: 0.15em 0.4em; font-size: 0.86em; }
-.tag { color: #74c0fc; }
-.attr { color: #ffe066; }
-.val  { color: #b2f2bb; }
-.str  { color: #ffc078; }
-.kw   { color: #e599f7; }
-.com  { color: #868e96; font-style: italic; }
+.tag { color: oklch(from var(--iswc-color-neutral) 0.782 0.1147 243.8); }
+.attr { color: oklch(from var(--iswc-color-neutral) 0.9097 0.144 95.1); }
+.val  { color: oklch(from var(--iswc-color-neutral) 0.9038 0.0987 148.4); }
+.str  { color: oklch(from var(--iswc-color-neutral) 0.8503 0.1149 69); }
+.kw   { color: oklch(from var(--iswc-color-neutral) 0.7904 0.1516 319.8); }
+.com  { color: oklch(from var(--iswc-color-neutral) 0.6428 0.0152 248.1); font-style: italic; }
 
 /* --- Tables (referencia) ------------------------------------------- */
 
@@ -1070,7 +1070,7 @@ table.ref {
     background: var(--iswc-bg-soft);
     border: 1px solid var(--iswc-border);
     border-radius: var(--iswc-radius);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 3%);
+    box-shadow: inset 0 1px 0 oklch(from var(--iswc-color-neutral) 1 0 0 / 3%);
 
     iswc-button { font-size: 1.1rem; }
   }
@@ -1149,7 +1149,7 @@ table.ref {
   &:empty { display: none; }
   .row { padding: 2px 0; }
   .t { color: var(--iswc-text-dim); }
-  .e { color: #74c0fc; }
+  .e { color: oklch(from var(--iswc-color-neutral) 0.782 0.1147 243.8); }
   .hint { color: var(--iswc-text-dim); font-style: italic; }
 }
 
@@ -1169,10 +1169,10 @@ table.ref {
 
   /* inline code dentro de callout: mismos tokens que pre.code */
   code.code {
-    .tag { color: #74c0fc; }
-    .attr { color: #ffe066; }
-    .val { color: #b2f2bb; }
-    .str { color: #ffc078; }
+    .tag { color: oklch(from var(--iswc-color-neutral) 0.782 0.1147 243.8); }
+    .attr { color: oklch(from var(--iswc-color-neutral) 0.9097 0.144 95.1); }
+    .val { color: oklch(from var(--iswc-color-neutral) 0.9038 0.0987 148.4); }
+    .str { color: oklch(from var(--iswc-color-neutral) 0.8503 0.1149 69); }
   }
 }
 
@@ -1197,8 +1197,8 @@ table.ref {
 .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(13.75em, 1fr)); gap: 1em; margin-block: 0.875em 1.75em; > iswc-card { align-self: stretch; }; }
 .card-meta { font-size: 0.85rem; color: var(--iswc-text-soft); margin: 0.375em 0 0; line-height: 1.45; }
 .card-row-actions { display: flex; gap: 0.5em; flex-wrap: wrap; }
-.card-stage-h { block-size: auto; min-block-size: 0; border: 1px solid var(--iswc-border); border-radius: var(--iswc-radius); padding: 1.25em; margin-block: 0.75em 1.75em; background: var(--iswc-bg-soft); box-shadow: inset 0 1px 0 rgb(255 255 255 / 3%); display: flex; align-items: flex-start; }
-.card-demo-img { display: block; inline-size: 100%; block-size: 8.25em; object-fit: cover; background: linear-gradient(135deg, color-mix(in srgb, var(--iswc-color-brand) 85%, #fff), var(--iswc-color-brand-stronger)); }
+.card-stage-h { block-size: auto; min-block-size: 0; border: 1px solid var(--iswc-border); border-radius: var(--iswc-radius); padding: 1.25em; margin-block: 0.75em 1.75em; background: var(--iswc-bg-soft); box-shadow: inset 0 1px 0 oklch(from var(--iswc-color-neutral) 1 0 0 / 3%); display: flex; align-items: flex-start; }
+.card-demo-img { display: block; inline-size: 100%; block-size: 8.25em; object-fit: cover; background: linear-gradient(135deg, color-mix(in srgb, var(--iswc-color-brand) 85%, oklch(from var(--iswc-color-neutral) 1 0 0)), var(--iswc-color-brand-stronger)); }
 
 /* --- Preview chrome (theme + palette; hidden when ?embed=1) ---------- */
 

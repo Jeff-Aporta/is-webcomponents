@@ -29,24 +29,24 @@
  */
 
 :root {
-  --iswc-bg: #0b0d10;
-  --iswc-bg-soft: #14181d;
-  --iswc-bg-elev: #1c2128;
-  --iswc-border: #2a3038;
-  --iswc-border-soft: #1f242b;
-  --iswc-text: #e6e8eb;
-  --iswc-text-soft: #a8b0bb;
-  --iswc-text-dim: #7a8390;
+  --iswc-bg: oklch(from var(--iswc-color-neutral) 0.1582 0.0072 258.4);
+  --iswc-bg-soft: oklch(from var(--iswc-color-neutral) 0.2071 0.0117 254.1);
+  --iswc-bg-elev: oklch(from var(--iswc-color-neutral) 0.2458 0.0153 256.8);
+  --iswc-border: oklch(from var(--iswc-color-neutral) 0.3067 0.0167 255.6);
+  --iswc-border-soft: oklch(from var(--iswc-color-neutral) 0.2584 0.0151 256.8);
+  --iswc-text: oklch(from var(--iswc-color-neutral) 0.9303 0.0046 258.3);
+  --iswc-text-soft: oklch(from var(--iswc-color-neutral) 0.7543 0.0182 256.3);
+  --iswc-text-dim: oklch(from var(--iswc-color-neutral) 0.6069 0.0224 257.5);
   /* Enlace: el acento puro no llega a 4.5:1 sobre el fondo en varios temas;
      se mezcla con el color de texto para subir el contraste sin perder el tono. */
   --iswc-link: color-mix(in srgb, var(--iswc-accent) 55%, var(--iswc-text));
-  --iswc-code-bg: #0f1318;
-  --iswc-code-text: #d4d8de;
-  --iswc-shadow: 0 0.0625em 0 rgb(255 255 255 / 3%), 0 0.5em 1.5em rgb(0 0 0 / 25%);
+  --iswc-code-bg: oklch(from var(--iswc-color-neutral) 0.1848 0.012 254.1);
+  --iswc-code-text: oklch(from var(--iswc-color-neutral) 0.8809 0.0093 258.3);
+  --iswc-shadow: 0 0.0625em 0 oklch(from var(--iswc-color-neutral) 1 0 0 / 3%), 0 0.5em 1.5em oklch(from var(--iswc-color-neutral) 0 0 0 / 25%);
   --iswc-radius: 0.625em;
   --iswc-radius-sm: 0.375em;
   /* Velo de lo modal (dialog basic, drawer, confirm, paleta, json-dialog). */
-  --iswc-backdrop-color: rgb(0 0 0 / 55%);
+  --iswc-backdrop-color: oklch(from var(--iswc-color-neutral) 0 0 0 / 55%);
   --iswc-backdrop-blur: 0.25em;
   /* Escala de espaciado (em: crece con el font-size del contexto donde se usa). La
      usan card, dialog, drawer, callout (l), details y login (m); cada
@@ -62,15 +62,15 @@
   --iswc-space-2xl: 2em;
   --iswc-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   --iswc-sans: ui-sans-serif, system-ui, sans-serif;
-  --iswc-control-bg: #21262d;
-  --iswc-control-bg-hover: #30363d;
-  --iswc-control-bg-active: #3d444d;
-  --iswc-control-border: #59636e;
-  --iswc-control-text: #f0f3f6;
+  --iswc-control-bg: oklch(from var(--iswc-color-neutral) 0.2666 0.015 256.8);
+  --iswc-control-bg-hover: oklch(from var(--iswc-color-neutral) 0.33 0.0149 252.3);
+  --iswc-control-bg-active: oklch(from var(--iswc-color-neutral) 0.3837 0.0179 254.7);
+  --iswc-control-border: oklch(from var(--iswc-color-neutral) 0.4951 0.0215 250.8);
+  --iswc-control-text: oklch(from var(--iswc-color-neutral) 0.9627 0.0051 247.9);
   /* Alto único de controles (btn/input/select/switch). Escala con font-size. */
   --iswc-control-height: 2.5em;
-  --iswc-on-brand: #fff;
-  --iswc-on-brand-strong: #fff;
+  --iswc-on-brand: oklch(from var(--iswc-color-neutral) 1 0 0);
+  --iswc-on-brand-strong: oklch(from var(--iswc-color-neutral) 1 0 0);
   /* bg2font: L de oklch bajo la cual el texto sobre un fondo de color va en blanco (encima, negro). */
   --iswc-bg2font-umbral: 0.65;
   /* Cada familia semantica define UN SOLO tono base, sin sufijo; el resto son
@@ -102,36 +102,36 @@
      porque su base es parametrizable (h/s/b cambian por paleta). La interfaz
      publica (los 6 tokens por familia) es identica, solo cambia la matematica. */
   --iswc-color-success: #40c057;
-  --iswc-color-success-paler: color-mix(in srgb, var(--iswc-color-success) 12%, white);
-  --iswc-color-success-pale: color-mix(in srgb, var(--iswc-color-success) 28%, white);
-  --iswc-color-success-strong: color-mix(in srgb, var(--iswc-color-success) 82%, black);
-  --iswc-color-success-stronger: color-mix(in srgb, var(--iswc-color-success) 62%, black);
-  --iswc-color-success-strongest: color-mix(in srgb, var(--iswc-color-success) 45%, black);
+  --iswc-color-success-paler: color-mix(in srgb, var(--iswc-color-success) 12%, oklch(from var(--iswc-color-neutral) 1 0 0));
+  --iswc-color-success-pale: color-mix(in srgb, var(--iswc-color-success) 28%, oklch(from var(--iswc-color-neutral) 1 0 0));
+  --iswc-color-success-strong: color-mix(in srgb, var(--iswc-color-success) 82%, oklch(from var(--iswc-color-neutral) 0 0 0));
+  --iswc-color-success-stronger: color-mix(in srgb, var(--iswc-color-success) 62%, oklch(from var(--iswc-color-neutral) 0 0 0));
+  --iswc-color-success-strongest: color-mix(in srgb, var(--iswc-color-success) 45%, oklch(from var(--iswc-color-neutral) 0 0 0));
 
   --iswc-color-warning: #f59f00;
-  --iswc-color-warning-paler: color-mix(in srgb, var(--iswc-color-warning) 12%, white);
-  --iswc-color-warning-pale: color-mix(in srgb, var(--iswc-color-warning) 28%, white);
-  --iswc-color-warning-strong: color-mix(in srgb, var(--iswc-color-warning) 82%, black);
-  --iswc-color-warning-stronger: color-mix(in srgb, var(--iswc-color-warning) 62%, black);
-  --iswc-color-warning-strongest: color-mix(in srgb, var(--iswc-color-warning) 45%, black);
+  --iswc-color-warning-paler: color-mix(in srgb, var(--iswc-color-warning) 12%, oklch(from var(--iswc-color-neutral) 1 0 0));
+  --iswc-color-warning-pale: color-mix(in srgb, var(--iswc-color-warning) 28%, oklch(from var(--iswc-color-neutral) 1 0 0));
+  --iswc-color-warning-strong: color-mix(in srgb, var(--iswc-color-warning) 82%, oklch(from var(--iswc-color-neutral) 0 0 0));
+  --iswc-color-warning-stronger: color-mix(in srgb, var(--iswc-color-warning) 62%, oklch(from var(--iswc-color-neutral) 0 0 0));
+  --iswc-color-warning-strongest: color-mix(in srgb, var(--iswc-color-warning) 45%, oklch(from var(--iswc-color-neutral) 0 0 0));
 
   /* danger = accion destructiva ("Eliminar"). crimson: rojo profundo, tirando a
      carmin, que se lee como advertencia seria y no como fallo del sistema. */
   --iswc-color-danger: crimson;
-  --iswc-color-danger-paler: color-mix(in srgb, var(--iswc-color-danger) 12%, white);
-  --iswc-color-danger-pale: color-mix(in srgb, var(--iswc-color-danger) 28%, white);
-  --iswc-color-danger-strong: color-mix(in srgb, var(--iswc-color-danger) 82%, black);
-  --iswc-color-danger-stronger: color-mix(in srgb, var(--iswc-color-danger) 62%, black);
-  --iswc-color-danger-strongest: color-mix(in srgb, var(--iswc-color-danger) 45%, black);
+  --iswc-color-danger-paler: color-mix(in srgb, var(--iswc-color-danger) 12%, oklch(from var(--iswc-color-neutral) 1 0 0));
+  --iswc-color-danger-pale: color-mix(in srgb, var(--iswc-color-danger) 28%, oklch(from var(--iswc-color-neutral) 1 0 0));
+  --iswc-color-danger-strong: color-mix(in srgb, var(--iswc-color-danger) 82%, oklch(from var(--iswc-color-neutral) 0 0 0));
+  --iswc-color-danger-stronger: color-mix(in srgb, var(--iswc-color-danger) 62%, oklch(from var(--iswc-color-neutral) 0 0 0));
+  --iswc-color-danger-strongest: color-mix(in srgb, var(--iswc-color-danger) 45%, oklch(from var(--iswc-color-neutral) 0 0 0));
 
   /* info: fallback neutro azul; palettes.css lo pisa por marca (ya lo hacia para
      el visor swagger, ahora tambien alimenta el color semantico de componentes). */
   --iswc-color-info: #339af0;
-  --iswc-color-info-paler: color-mix(in srgb, var(--iswc-color-info) 12%, white);
-  --iswc-color-info-pale: color-mix(in srgb, var(--iswc-color-info) 28%, white);
-  --iswc-color-info-strong: color-mix(in srgb, var(--iswc-color-info) 82%, black);
-  --iswc-color-info-stronger: color-mix(in srgb, var(--iswc-color-info) 62%, black);
-  --iswc-color-info-strongest: color-mix(in srgb, var(--iswc-color-info) 45%, black);
+  --iswc-color-info-paler: color-mix(in srgb, var(--iswc-color-info) 12%, oklch(from var(--iswc-color-neutral) 1 0 0));
+  --iswc-color-info-pale: color-mix(in srgb, var(--iswc-color-info) 28%, oklch(from var(--iswc-color-neutral) 1 0 0));
+  --iswc-color-info-strong: color-mix(in srgb, var(--iswc-color-info) 82%, oklch(from var(--iswc-color-neutral) 0 0 0));
+  --iswc-color-info-stronger: color-mix(in srgb, var(--iswc-color-info) 62%, oklch(from var(--iswc-color-neutral) 0 0 0));
+  --iswc-color-info-strongest: color-mix(in srgb, var(--iswc-color-info) 45%, oklch(from var(--iswc-color-neutral) 0 0 0));
 
   /* error: distinto de danger a proposito.
        danger = accion destructiva  ("Eliminar")        -> crimson, rojo profundo
@@ -140,11 +140,11 @@
      puro es mas brillante y salta antes, que es lo que quieres de un fallo. Puestos
      uno al lado del otro se distinguen sin pensarlo. */
   --iswc-color-error: red;
-  --iswc-color-error-paler: color-mix(in srgb, var(--iswc-color-error) 12%, white);
-  --iswc-color-error-pale: color-mix(in srgb, var(--iswc-color-error) 28%, white);
-  --iswc-color-error-strong: color-mix(in srgb, var(--iswc-color-error) 82%, black);
-  --iswc-color-error-stronger: color-mix(in srgb, var(--iswc-color-error) 62%, black);
-  --iswc-color-error-strongest: color-mix(in srgb, var(--iswc-color-error) 45%, black);
+  --iswc-color-error-paler: color-mix(in srgb, var(--iswc-color-error) 12%, oklch(from var(--iswc-color-neutral) 1 0 0));
+  --iswc-color-error-pale: color-mix(in srgb, var(--iswc-color-error) 28%, oklch(from var(--iswc-color-neutral) 1 0 0));
+  --iswc-color-error-strong: color-mix(in srgb, var(--iswc-color-error) 82%, oklch(from var(--iswc-color-neutral) 0 0 0));
+  --iswc-color-error-stronger: color-mix(in srgb, var(--iswc-color-error) 62%, oklch(from var(--iswc-color-neutral) 0 0 0));
+  --iswc-color-error-strongest: color-mix(in srgb, var(--iswc-color-error) 45%, oklch(from var(--iswc-color-neutral) 0 0 0));
 
   /* neutral: gris central del espacio RGB (#888 = 136/255 ≈ 53% en cada
      canal). Es el color que mejor se aproxima al "centro" del espacio y
@@ -158,11 +158,11 @@
      ISWC_COLOR_MIX) y se derivan con color-mix() del base, igual que el resto
      de las 5 familias semanticas de color-mix. */
   --iswc-color-neutral: #888;
-  --iswc-color-neutral-paler: color-mix(in srgb, var(--iswc-color-neutral) 12%, white);
-  --iswc-color-neutral-pale: color-mix(in srgb, var(--iswc-color-neutral) 28%, white);
-  --iswc-color-neutral-strong: color-mix(in srgb, var(--iswc-color-neutral) 82%, black);
-  --iswc-color-neutral-stronger: color-mix(in srgb, var(--iswc-color-neutral) 62%, black);
-  --iswc-color-neutral-strongest: color-mix(in srgb, var(--iswc-color-neutral) 45%, black);
+  --iswc-color-neutral-paler: color-mix(in srgb, var(--iswc-color-neutral) 12%, oklch(from var(--iswc-color-neutral) 1 0 0));
+  --iswc-color-neutral-pale: color-mix(in srgb, var(--iswc-color-neutral) 28%, oklch(from var(--iswc-color-neutral) 1 0 0));
+  --iswc-color-neutral-strong: color-mix(in srgb, var(--iswc-color-neutral) 82%, oklch(from var(--iswc-color-neutral) 0 0 0));
+  --iswc-color-neutral-stronger: color-mix(in srgb, var(--iswc-color-neutral) 62%, oklch(from var(--iswc-color-neutral) 0 0 0));
+  --iswc-color-neutral-strongest: color-mix(in srgb, var(--iswc-color-neutral) 45%, oklch(from var(--iswc-color-neutral) 0 0 0));
   /* Alias cortos de los semánticos: los consumen los componentes con `var(--iswc-success)`. */
   --iswc-success: var(--iswc-color-success);
   --iswc-warning: var(--iswc-color-warning);
@@ -172,18 +172,18 @@
      con blanco (mejor contraste sobre fondo oscuro que el tono base crudo); `soft`/
      `soft-active` transparentan ese mismo base en dos pasos, en vez de un rgb()
      fijo que duplicaba el hex de la base y podia desalinearse de ella. */
-  --iswc-success-text: color-mix(in srgb, var(--iswc-color-success) 70%, white);
+  --iswc-success-text: color-mix(in srgb, var(--iswc-color-success) 70%, oklch(from var(--iswc-color-neutral) 1 0 0));
   --iswc-success-soft: color-mix(in srgb, var(--iswc-color-success) 18%, transparent);
   --iswc-success-soft-active: color-mix(in srgb, var(--iswc-color-success) 28%, transparent);
-  --iswc-warning-text: color-mix(in srgb, var(--iswc-color-warning) 78%, white);
+  --iswc-warning-text: color-mix(in srgb, var(--iswc-color-warning) 78%, oklch(from var(--iswc-color-neutral) 1 0 0));
   --iswc-warning-soft: color-mix(in srgb, var(--iswc-color-warning) 18%, transparent);
   --iswc-warning-soft-active: color-mix(in srgb, var(--iswc-color-warning) 28%, transparent);
-  --iswc-danger-text: color-mix(in srgb, var(--iswc-color-danger) 58%, white);
+  --iswc-danger-text: color-mix(in srgb, var(--iswc-color-danger) 58%, oklch(from var(--iswc-color-neutral) 1 0 0));
   --iswc-danger-soft: color-mix(in srgb, var(--iswc-color-danger) 18%, transparent);
   --iswc-danger-soft-active: color-mix(in srgb, var(--iswc-color-danger) 28%, transparent);
-  --iswc-info-text: color-mix(in srgb, var(--iswc-color-info) 68%, white);
+  --iswc-info-text: color-mix(in srgb, var(--iswc-color-info) 68%, oklch(from var(--iswc-color-neutral) 1 0 0));
   --iswc-info-soft-active: color-mix(in srgb, var(--iswc-color-info) 28%, transparent);
-  --iswc-error-text: color-mix(in srgb, var(--iswc-color-error) 70%, white);
+  --iswc-error-text: color-mix(in srgb, var(--iswc-color-error) 70%, oklch(from var(--iswc-color-neutral) 1 0 0));
   --iswc-error-soft: color-mix(in srgb, var(--iswc-color-error) 18%, transparent);
   --iswc-error-soft-active: color-mix(in srgb, var(--iswc-color-error) 28%, transparent);
   /* scrollbars (Firefox + WebKit) */
@@ -199,58 +199,58 @@
    Panda ya no toca estos tokens: solo invierte el fondo y los textos de la página. */
 [data-theme="dark"] {
   --iswc-paper-scheme: dark;
-  --iswc-paper-bg: #0b0d10;
-  --iswc-paper-bg-soft: #14181d;
-  --iswc-paper-bg-elev: #1c2128;
-  --iswc-paper-border: #2a3038;
-  --iswc-paper-border-soft: #1f242b;
-  --iswc-paper-code-bg: #0f1318;
-  --iswc-paper-code-text: #d4d8de;
-  --iswc-paper-control-bg: #21262d;
-  --iswc-paper-control-bg-hover: #30363d;
-  --iswc-paper-control-bg-active: #3d444d;
-  --iswc-paper-control-border: #59636e;
-  --iswc-paper-control-text: #f0f3f6;
-  --iswc-paper-text: #e6e8eb;
-  --iswc-paper-text-soft: #a8b0bb;
-  --iswc-paper-text-dim: #7a8390;
-  --iswc-paper-shadow: 0 0.0625em 0 rgb(255 255 255 / 3%), 0 0.5em 1.5em rgb(0 0 0 / 25%);
+  --iswc-paper-bg: oklch(from var(--iswc-color-neutral) 0.1582 0.0072 258.4);
+  --iswc-paper-bg-soft: oklch(from var(--iswc-color-neutral) 0.2071 0.0117 254.1);
+  --iswc-paper-bg-elev: oklch(from var(--iswc-color-neutral) 0.2458 0.0153 256.8);
+  --iswc-paper-border: oklch(from var(--iswc-color-neutral) 0.3067 0.0167 255.6);
+  --iswc-paper-border-soft: oklch(from var(--iswc-color-neutral) 0.2584 0.0151 256.8);
+  --iswc-paper-code-bg: oklch(from var(--iswc-color-neutral) 0.1848 0.012 254.1);
+  --iswc-paper-code-text: oklch(from var(--iswc-color-neutral) 0.8809 0.0093 258.3);
+  --iswc-paper-control-bg: oklch(from var(--iswc-color-neutral) 0.2666 0.015 256.8);
+  --iswc-paper-control-bg-hover: oklch(from var(--iswc-color-neutral) 0.33 0.0149 252.3);
+  --iswc-paper-control-bg-active: oklch(from var(--iswc-color-neutral) 0.3837 0.0179 254.7);
+  --iswc-paper-control-border: oklch(from var(--iswc-color-neutral) 0.4951 0.0215 250.8);
+  --iswc-paper-control-text: oklch(from var(--iswc-color-neutral) 0.9627 0.0051 247.9);
+  --iswc-paper-text: oklch(from var(--iswc-color-neutral) 0.9303 0.0046 258.3);
+  --iswc-paper-text-soft: oklch(from var(--iswc-color-neutral) 0.7543 0.0182 256.3);
+  --iswc-paper-text-dim: oklch(from var(--iswc-color-neutral) 0.6069 0.0224 257.5);
+  --iswc-paper-shadow: 0 0.0625em 0 oklch(from var(--iswc-color-neutral) 1 0 0 / 3%), 0 0.5em 1.5em oklch(from var(--iswc-color-neutral) 0 0 0 / 25%);
   --iswc-paper-brand-text: hsl(from var(--iswc-color-brand) h s 76%);
   --iswc-paper-brand-soft: rgb(from var(--iswc-accent) r g b / 18%);
   --iswc-paper-brand-soft-active: rgb(from var(--iswc-accent) r g b / 28%);
-  --iswc-paper-success-text: color-mix(in srgb, var(--iswc-color-success) 70%, white);
+  --iswc-paper-success-text: color-mix(in srgb, var(--iswc-color-success) 70%, oklch(from var(--iswc-color-neutral) 1 0 0));
   --iswc-paper-success-soft: color-mix(in srgb, var(--iswc-color-success) 18%, transparent);
-  --iswc-paper-warning-text: color-mix(in srgb, var(--iswc-color-warning) 78%, white);
+  --iswc-paper-warning-text: color-mix(in srgb, var(--iswc-color-warning) 78%, oklch(from var(--iswc-color-neutral) 1 0 0));
   --iswc-paper-warning-soft: color-mix(in srgb, var(--iswc-color-warning) 18%, transparent);
-  --iswc-paper-danger-text: color-mix(in srgb, var(--iswc-color-danger) 58%, white);
+  --iswc-paper-danger-text: color-mix(in srgb, var(--iswc-color-danger) 58%, oklch(from var(--iswc-color-neutral) 1 0 0));
   --iswc-paper-danger-soft: color-mix(in srgb, var(--iswc-color-danger) 18%, transparent);
-  --iswc-paper-info-text: color-mix(in srgb, var(--iswc-color-info) 68%, white);
+  --iswc-paper-info-text: color-mix(in srgb, var(--iswc-color-info) 68%, oklch(from var(--iswc-color-neutral) 1 0 0));
   --iswc-paper-info-soft: color-mix(in srgb, var(--iswc-color-info) 18%, transparent);
 }
 
 [data-theme="light"] {
-  --iswc-backdrop-color: rgb(15 23 42 / 40%);
+  --iswc-backdrop-color: oklch(from var(--iswc-color-neutral) 0.2077 0.0398 265.8 / 40%);
   --iswc-paper-scheme: light;
-  --iswc-paper-bg: #fff;
-  --iswc-paper-bg-soft: #f6f8fa;
-  --iswc-paper-bg-elev: #fff;
-  --iswc-paper-border: #d0d7de;
-  --iswc-paper-border-soft: #e1e4e8;
-  --iswc-paper-code-bg: #f6f8fa;
-  --iswc-paper-code-text: #1f2328;
-  --iswc-paper-control-bg: #f1f3f5;
-  --iswc-paper-control-bg-hover: #e9ecef;
-  --iswc-paper-control-bg-active: #dee2e6;
-  --iswc-paper-control-border: #adb5bd;
-  --iswc-paper-control-text: #212529;
-  --iswc-paper-text: #1f2328;
-  --iswc-paper-text-soft: #57606a;
-  --iswc-paper-text-dim: #6e7781;
-  --iswc-paper-shadow: 0 0.0625em 0 rgb(0 0 0 / 4%), 0 0.5em 1.5em rgb(0 0 0 / 6%);
+  --iswc-paper-bg: oklch(from var(--iswc-color-neutral) 1 0 0);
+  --iswc-paper-bg-soft: oklch(from var(--iswc-color-neutral) 0.9782 0.0034 247.9);
+  --iswc-paper-bg-elev: oklch(from var(--iswc-color-neutral) 1 0 0);
+  --iswc-paper-border: oklch(from var(--iswc-color-neutral) 0.8758 0.0123 248);
+  --iswc-paper-border-soft: oklch(from var(--iswc-color-neutral) 0.9177 0.0063 255.5);
+  --iswc-paper-code-bg: oklch(from var(--iswc-color-neutral) 0.9782 0.0034 247.9);
+  --iswc-paper-code-text: oklch(from var(--iswc-color-neutral) 0.2542 0.0111 254);
+  --iswc-paper-control-bg: oklch(from var(--iswc-color-neutral) 0.9632 0.0034 247.9);
+  --iswc-paper-control-bg-hover: oklch(from var(--iswc-color-neutral) 0.9417 0.0052 247.9);
+  --iswc-paper-control-bg-active: oklch(from var(--iswc-color-neutral) 0.9109 0.007 247.9);
+  --iswc-paper-control-border: oklch(from var(--iswc-color-neutral) 0.7692 0.0145 248);
+  --iswc-paper-control-text: oklch(from var(--iswc-color-neutral) 0.2621 0.0095 248.2);
+  --iswc-paper-text: oklch(from var(--iswc-color-neutral) 0.2542 0.0111 254);
+  --iswc-paper-text-soft: oklch(from var(--iswc-color-neutral) 0.4849 0.0196 251);
+  --iswc-paper-text-dim: oklch(from var(--iswc-color-neutral) 0.5651 0.0189 251);
+  --iswc-paper-shadow: 0 0.0625em 0 oklch(from var(--iswc-color-neutral) 0 0 0 / 4%), 0 0.5em 1.5em oklch(from var(--iswc-color-neutral) 0 0 0 / 6%);
   /* El texto de la marca sobre el papel claro: la misma mezcla que usa la paleta en claro
      (45 % de la marca + negro). Con «la marca al 72 % de su luz» las paletas claras (ambar, citrino,
      iguana, peridoto) se quedaban en 3.4:1-3.9:1 sobre el papel blanco: por debajo de AA (4.5:1). */
-  --iswc-paper-brand-text: color-mix(in srgb, var(--iswc-color-brand) 45%, black);
+  --iswc-paper-brand-text: color-mix(in srgb, var(--iswc-color-brand) 45%, oklch(from var(--iswc-color-neutral) 0 0 0));
   --iswc-paper-brand-soft: var(--iswc-color-brand-paler);
   --iswc-paper-brand-soft-active: var(--iswc-color-brand-pale);
   --iswc-paper-success-text: var(--iswc-color-success-stronger);
@@ -272,38 +272,38 @@
    para que un contenedor dark dentro de un html light vuelva al juego oscuro. */
 [data-theme="dark"] {
   color-scheme: dark;
-  --iswc-bg: #0b0d10;
+  --iswc-bg: oklch(from var(--iswc-color-neutral) 0.1582 0.0072 258.4);
   --iswc-bg-page: var(--iswc-bg);
   --iswc-text-page: var(--iswc-text);
   --iswc-text-page-soft: var(--iswc-text-soft);
   --iswc-text-page-dim: var(--iswc-text-dim);
-  --iswc-bg-soft: #14181d;
-  --iswc-bg-elev: #1c2128;
-  --iswc-border: #2a3038;
-  --iswc-border-soft: #1f242b;
-  --iswc-text: #e6e8eb;
-  --iswc-text-soft: #a8b0bb;
-  --iswc-text-dim: #7a8390;
-  --iswc-code-bg: #0f1318;
-  --iswc-code-text: #d4d8de;
-  --iswc-shadow: 0 0.0625em 0 rgb(255 255 255 / 3%), 0 0.5em 1.5em rgb(0 0 0 / 25%);
-  --iswc-control-bg: #21262d;
-  --iswc-control-bg-hover: #30363d;
-  --iswc-control-bg-active: #3d444d;
-  --iswc-control-border: #59636e;
-  --iswc-control-text: #f0f3f6;
-  --iswc-success-text: color-mix(in srgb, var(--iswc-color-success) 70%, white);
+  --iswc-bg-soft: oklch(from var(--iswc-color-neutral) 0.2071 0.0117 254.1);
+  --iswc-bg-elev: oklch(from var(--iswc-color-neutral) 0.2458 0.0153 256.8);
+  --iswc-border: oklch(from var(--iswc-color-neutral) 0.3067 0.0167 255.6);
+  --iswc-border-soft: oklch(from var(--iswc-color-neutral) 0.2584 0.0151 256.8);
+  --iswc-text: oklch(from var(--iswc-color-neutral) 0.9303 0.0046 258.3);
+  --iswc-text-soft: oklch(from var(--iswc-color-neutral) 0.7543 0.0182 256.3);
+  --iswc-text-dim: oklch(from var(--iswc-color-neutral) 0.6069 0.0224 257.5);
+  --iswc-code-bg: oklch(from var(--iswc-color-neutral) 0.1848 0.012 254.1);
+  --iswc-code-text: oklch(from var(--iswc-color-neutral) 0.8809 0.0093 258.3);
+  --iswc-shadow: 0 0.0625em 0 oklch(from var(--iswc-color-neutral) 1 0 0 / 3%), 0 0.5em 1.5em oklch(from var(--iswc-color-neutral) 0 0 0 / 25%);
+  --iswc-control-bg: oklch(from var(--iswc-color-neutral) 0.2666 0.015 256.8);
+  --iswc-control-bg-hover: oklch(from var(--iswc-color-neutral) 0.33 0.0149 252.3);
+  --iswc-control-bg-active: oklch(from var(--iswc-color-neutral) 0.3837 0.0179 254.7);
+  --iswc-control-border: oklch(from var(--iswc-color-neutral) 0.4951 0.0215 250.8);
+  --iswc-control-text: oklch(from var(--iswc-color-neutral) 0.9627 0.0051 247.9);
+  --iswc-success-text: color-mix(in srgb, var(--iswc-color-success) 70%, oklch(from var(--iswc-color-neutral) 1 0 0));
   --iswc-success-soft: color-mix(in srgb, var(--iswc-color-success) 18%, transparent);
   --iswc-success-soft-active: color-mix(in srgb, var(--iswc-color-success) 28%, transparent);
-  --iswc-warning-text: color-mix(in srgb, var(--iswc-color-warning) 78%, white);
+  --iswc-warning-text: color-mix(in srgb, var(--iswc-color-warning) 78%, oklch(from var(--iswc-color-neutral) 1 0 0));
   --iswc-warning-soft: color-mix(in srgb, var(--iswc-color-warning) 18%, transparent);
   --iswc-warning-soft-active: color-mix(in srgb, var(--iswc-color-warning) 28%, transparent);
-  --iswc-danger-text: color-mix(in srgb, var(--iswc-color-danger) 58%, white);
+  --iswc-danger-text: color-mix(in srgb, var(--iswc-color-danger) 58%, oklch(from var(--iswc-color-neutral) 1 0 0));
   --iswc-danger-soft: color-mix(in srgb, var(--iswc-color-danger) 18%, transparent);
   --iswc-danger-soft-active: color-mix(in srgb, var(--iswc-color-danger) 28%, transparent);
-  --iswc-info-text: color-mix(in srgb, var(--iswc-color-info) 68%, white);
+  --iswc-info-text: color-mix(in srgb, var(--iswc-color-info) 68%, oklch(from var(--iswc-color-neutral) 1 0 0));
   --iswc-info-soft-active: color-mix(in srgb, var(--iswc-color-info) 28%, transparent);
-  --iswc-error-text: color-mix(in srgb, var(--iswc-color-error) 70%, white);
+  --iswc-error-text: color-mix(in srgb, var(--iswc-color-error) 70%, oklch(from var(--iswc-color-neutral) 1 0 0));
   --iswc-error-soft: color-mix(in srgb, var(--iswc-color-error) 18%, transparent);
   --iswc-error-soft-active: color-mix(in srgb, var(--iswc-color-error) 28%, transparent);
   --iswc-scrollbar-track: transparent;
@@ -318,26 +318,26 @@
    porque los tres cambian a la vez. */
 [data-theme="light"] {
   color-scheme: light;
-  --iswc-bg: #fff;
+  --iswc-bg: oklch(from var(--iswc-color-neutral) 1 0 0);
   --iswc-bg-page: var(--iswc-bg);
   --iswc-text-page: var(--iswc-text);
   --iswc-text-page-soft: var(--iswc-text-soft);
   --iswc-text-page-dim: var(--iswc-text-dim);
-  --iswc-bg-soft: #f6f8fa;
-  --iswc-bg-elev: #fff;
-  --iswc-border: #d0d7de;
-  --iswc-border-soft: #e1e4e8;
-  --iswc-text: #1f2328;
-  --iswc-text-soft: #57606a;
-  --iswc-text-dim: #6e7781;
-  --iswc-code-bg: #f6f8fa;
-  --iswc-code-text: #1f2328;
-  --iswc-shadow: 0 0.0625em 0 rgb(0 0 0 / 4%), 0 0.5em 1.5em rgb(0 0 0 / 6%);
-  --iswc-control-bg: #f1f3f5;
-  --iswc-control-bg-hover: #e9ecef;
-  --iswc-control-bg-active: #dee2e6;
-  --iswc-control-border: #adb5bd;
-  --iswc-control-text: #212529;
+  --iswc-bg-soft: oklch(from var(--iswc-color-neutral) 0.9782 0.0034 247.9);
+  --iswc-bg-elev: oklch(from var(--iswc-color-neutral) 1 0 0);
+  --iswc-border: oklch(from var(--iswc-color-neutral) 0.8758 0.0123 248);
+  --iswc-border-soft: oklch(from var(--iswc-color-neutral) 0.9177 0.0063 255.5);
+  --iswc-text: oklch(from var(--iswc-color-neutral) 0.2542 0.0111 254);
+  --iswc-text-soft: oklch(from var(--iswc-color-neutral) 0.4849 0.0196 251);
+  --iswc-text-dim: oklch(from var(--iswc-color-neutral) 0.5651 0.0189 251);
+  --iswc-code-bg: oklch(from var(--iswc-color-neutral) 0.9782 0.0034 247.9);
+  --iswc-code-text: oklch(from var(--iswc-color-neutral) 0.2542 0.0111 254);
+  --iswc-shadow: 0 0.0625em 0 oklch(from var(--iswc-color-neutral) 0 0 0 / 4%), 0 0.5em 1.5em oklch(from var(--iswc-color-neutral) 0 0 0 / 6%);
+  --iswc-control-bg: oklch(from var(--iswc-color-neutral) 0.9632 0.0034 247.9);
+  --iswc-control-bg-hover: oklch(from var(--iswc-color-neutral) 0.9417 0.0052 247.9);
+  --iswc-control-bg-active: oklch(from var(--iswc-color-neutral) 0.9109 0.007 247.9);
+  --iswc-control-border: oklch(from var(--iswc-color-neutral) 0.7692 0.0145 248);
+  --iswc-control-text: oklch(from var(--iswc-color-neutral) 0.2621 0.0095 248.2);
   --iswc-control-height: 2.5em;
   --iswc-success-text: var(--iswc-color-success-stronger);
   --iswc-success-soft: var(--iswc-color-success-paler);
@@ -365,17 +365,17 @@
 /* Panda: SOLO el fondo de la página y sus textos van al juego contrario. `--iswc-bg`, papeles,
    controles, `--iswc-brand-text` y color-scheme siguen el tema: cards, fuentes y controles no cambian. */
 [data-theme="dark"][data-panda] {
-  --iswc-bg-page: #fff;
-  --iswc-text-page: #1f2328;
-  --iswc-text-page-soft: #57606a;
-  --iswc-text-page-dim: #6e7781;
+  --iswc-bg-page: oklch(from var(--iswc-color-neutral) 1 0 0);
+  --iswc-text-page: oklch(from var(--iswc-color-neutral) 0.2542 0.0111 254);
+  --iswc-text-page-soft: oklch(from var(--iswc-color-neutral) 0.4849 0.0196 251);
+  --iswc-text-page-dim: oklch(from var(--iswc-color-neutral) 0.5651 0.0189 251);
 }
 
 [data-theme="light"][data-panda] {
-  --iswc-bg-page: #0b0d10;
-  --iswc-text-page: #e6e8eb;
-  --iswc-text-page-soft: #a8b0bb;
-  --iswc-text-page-dim: #7a8390;
+  --iswc-bg-page: oklch(from var(--iswc-color-neutral) 0.1582 0.0072 258.4);
+  --iswc-text-page: oklch(from var(--iswc-color-neutral) 0.9303 0.0046 258.3);
+  --iswc-text-page-soft: oklch(from var(--iswc-color-neutral) 0.7543 0.0182 256.3);
+  --iswc-text-page-dim: oklch(from var(--iswc-color-neutral) 0.6069 0.0224 257.5);
 }
 
 /* --- Superficies: cada fondo trae su color de letra -------------------
@@ -446,4 +446,4 @@ body:where([data-theme]),
 }
 .iswc-fx-pulse { @include fx-pulse; }
 .iswc-fx-radar { @include fx-radar; border-radius: inherit; }
-.iswc-fx-pulse.iswc-fx-radar { animation: iswc-fx-pulse var(--iswc-fx-speed, 1.1s) ease-in-out infinite, iswc-fx-radar var(--iswc-fx-speed, 1.6s) ease-out infinite; --_fx-hue: var(--iswc-fx-hue, 0deg); --_fx-sat: var(--iswc-fx-sat, 4); --_fx-color: var(--iswc-fx-color, var(--iswc-color-danger, #e5484d)); }
+.iswc-fx-pulse.iswc-fx-radar { animation: iswc-fx-pulse var(--iswc-fx-speed, 1.1s) ease-in-out infinite, iswc-fx-radar var(--iswc-fx-speed, 1.6s) ease-out infinite; --_fx-hue: var(--iswc-fx-hue, 0deg); --_fx-sat: var(--iswc-fx-sat, 4); --_fx-color: var(--iswc-fx-color, var(--iswc-color-danger, oklch(from var(--iswc-color-neutral) 0.6256 0.1933 23))); }

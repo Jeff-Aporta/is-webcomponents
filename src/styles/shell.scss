@@ -39,8 +39,8 @@ iswc-doc-demo { display: contents; }
   -webkit-backdrop-filter: blur(0.875em) saturate(120%);
   border-block-end: 1px solid var(--iswc-border);
   box-shadow:
-    0 1px 0 color-mix(in srgb, #fff 5%, transparent) inset,
-    0 0.375em 1.25em rgb(0 0 0 / 14%);
+    0 1px 0 color-mix(in srgb, oklch(from var(--iswc-color-neutral) 1 0 0) 5%, transparent) inset,
+    0 0.375em 1.25em oklch(from var(--iswc-color-neutral) 0 0 0 / 14%);
   /* Encima del split/preview: herramientas siempre alcanzables. */
   z-index: 40;
 

@@ -102,7 +102,7 @@ export const SURFACE_DARK: SurfaceRecipe[] = [
 
 function recipeCss(r: SurfaceRecipe): string {
   const knob = r.tint === 'font' ? '--iswc-font-tint' : '--iswc-tint';
-  return `color-mix(in srgb, var(--iswc-color-${r.from}) calc(var(${knob}) * ${r.pct}%), ${r.base})`;
+  return `color-mix(in srgb, var(--iswc-color-${r.from}) calc(var(${knob}) * ${r.pct}%), ${derivadoCss(r.base)})`;
 }
 
 /** Derivadas de marca que un nodo con h/s/b recalcula (applyBrandVars las pinta en JS). */
@@ -343,7 +343,7 @@ export function checkPaletteContrast(list: PaletteConfig[] = PALETTES): { checke
 
 // ─── Superficies: texto derivado de su fondo (espejo de `@mixin superficie`) ──
 
-const linC = (c: number) => { const x = c / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; };
+function linC(c: number): number { const x = c / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }
 const gamC = (x: number) => 255 * (x <= 0.0031308 ? 12.92 * x : 1.055 * Math.max(0, x) ** (1 / 2.4) - 0.055);
 
 function rgbToOklab([r, g, b]: Rgb): [number, number, number] {
@@ -373,9 +373,14 @@ export const BG2FONT_UMBRAL = 0.65;
 /** Porcentajes de `@mixin superficie` (_mixins.scss): texto suave, tenue y el de marca. */
 export const SURFACE_MIX = { soft: 0.72, dim: 0.64, brand: 0.55 } as const;
 
-/** `bg2font()`: blanco bajo el umbral de L oklch, negro encima. */
+/** Peso del croma en el corte de `bg2font` (un color saturado se ve más oscuro que su L). */
+export const BG2FONT_CROMA = 0.5;
+
+/** `bg2font()`: blanco si `round((umbral + c·0.5 - l)·1000)` ≥ 1, negro si no; nunca gris. */
 export function bg2fontRgb(bg: Rgb): Rgb {
-  return oklchL(bg) < BG2FONT_UMBRAL ? [255, 255, 255] : [0, 0, 0];
+  const [l, a, b] = rgbToOklab(bg);
+  const c = Math.hypot(a, b);
+  return Math.round((BG2FONT_UMBRAL + c * BG2FONT_CROMA - l) * 1000) >= 1 ? [255, 255, 255] : [0, 0, 0];
 }
 
 
@@ -421,6 +426,34 @@ export function checkSurfaceContrast(list: PaletteConfig[] = PALETTES): { checke
     }
   }
   return { checked, failures };
+}
+
+
+// ─── Estándar de color: ningún literal en el CSS generado ───────────────────
+
+/** Un literal (hex, white, black) escrito como variación del neutral del kit: el MISMO color. */
+export function derivadoCss(lit: string): string {
+  const m = lit.match(/^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:\s*[/,]\s*([\d.]+)(%?))?\s*\)$/);
+  const alpha = m?.[4] ? (m[5] ? parseFloat(m[4]) / 100 : parseFloat(m[4])) : 1;
+  const rgb: Rgb = m ? [+m[1], +m[2], +m[3]] : lit === 'white' ? [255, 255, 255] : lit === 'black' ? [0, 0, 0] : hex(lit.length === 4 ? '#' + [...lit.slice(1)].map((c) => c + c).join('') : lit);
+  const a = alpha < 1 ? ` / ${Number((alpha * 100).toFixed(1))}%` : '';
+  return derivadoRgb(rgb, a);
+}
+
+function derivadoRgb(rgb: Rgb, alpha: string): string {
+  const [l, a, b] = rgbToOklab(rgb);
+  const c = Math.hypot(a, b);
+  const h = ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360;
+  const n = (x: number, d: number) => String(Number(x.toFixed(d)));
+  return c < 0.0005 ? `oklch(from var(--iswc-color-neutral) ${n(Math.min(1, Math.max(0, l)), 4)} 0 0${alpha})` : `oklch(from var(--iswc-color-neutral) ${n(l, 4)} ${n(c, 4)} ${n(h, 1)}${alpha})`;
+}
+
+/** Semillas: los únicos literales permitidos (colores de origen de la paleta). */
+const SEMILLA_CSS = /^\s*--iswc-color-(success|warning|danger|info|error|neutral)\s*:/;
+
+/** Pasa cada literal de color de las declaraciones a su variación del neutral (las semillas quedan). */
+function derivarLiterales(css: string): string {
+  return css.split('\n').map((l) => (/^\s*--/.test(l) && !SEMILLA_CSS.test(l) ? l.replace(/#[0-9a-fA-F]{3,8}\b|\brgba?\((?!\s*from\b)[^()]*\)|(?<![-\w$@.])(?:white|black)(?![-\w(])/g, (m) => derivadoCss(m)) : l)).join('\n');
 }
 
 // ─── Generador de palettes.scss ─────────────────────────────────────────────
@@ -548,5 +581,5 @@ export function palettesScss(list: PaletteConfig[] = PALETTES): string {
     '}',
   ].join('\n');
 
-  return `${header}\n\n/* ─── Capa comun: semillas → rampa, contraste, bright y superficies ─── */\n\n${common}\n\n${exacto}\n\n/* ─── Semillas por paleta ───────────────────────────────────────────── */\n\n${seeds}\n\n${apply}\n`;
+  return derivarLiterales(`${header}\n\n/* ─── Capa comun: semillas → rampa, contraste, bright y superficies ─── */\n\n${common}\n\n${exacto}\n\n/* ─── Semillas por paleta ───────────────────────────────────────────── */\n\n${seeds}\n\n${apply}\n`);
 }

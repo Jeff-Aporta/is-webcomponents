@@ -10,7 +10,7 @@
   /* variant=backdrop (default): backdrop completamente SOLIDO (sin
      transparencia). El usuario prefiere un oscurecido opaco al abrir el
      lightbox para evitar el efecto "vidrio esmerilado" que distrae. */
-  --iswc-lightbox-backdrop: rgb(0 0 0 / 70%);
+  --iswc-lightbox-backdrop: oklch(from var(--iswc-color-neutral) 0 0 0 / 70%);
   --iswc-lightbox-backdrop-blur: 0em;
 }
 
@@ -33,7 +33,7 @@
 
 /* solid: backdrop completamente opaco a pantalla completa. */
 :host([variant="solid"]) {
-  --iswc-lightbox-backdrop: rgb(0 0 0 / 85%);
+  --iswc-lightbox-backdrop: oklch(from var(--iswc-color-neutral) 0 0 0 / 85%);
   --iswc-lightbox-backdrop-blur: 0em;
 
 .lb { background: var(--iswc-lightbox-bg); &::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; } }
@@ -78,7 +78,7 @@
     color-mix(in srgb, var(--iswc-bg-soft, var(--iswc-lightbox-bg)) 92%, transparent));
   backdrop-filter: blur(.5em);
   border-bottom: 1px solid var(--iswc-lightbox-border);
-  box-shadow: 0 .0625em .1875em rgb(0 0 0 / 6%);
+  box-shadow: 0 .0625em .1875em oklch(from var(--iswc-color-neutral) 0 0 0 / 6%);
 }
 
 .lb-bar__group { display: inline-flex; align-items: center; gap: 0.35em; min-width: 0; }
@@ -182,7 +182,7 @@
   border-radius: var(--iswc-radius);
   font-size: 0.85em;
   z-index: 5;
-  box-shadow: 0 .4412em 1.3235em rgb(0 0 0 / 30%);
+  box-shadow: 0 .4412em 1.3235em oklch(from var(--iswc-color-neutral) 0 0 0 / 30%);
   &[hidden] { display: none; }
 }
 

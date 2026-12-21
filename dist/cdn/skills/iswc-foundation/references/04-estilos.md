@@ -57,3 +57,10 @@ propio basta un atributo (solo pone tokens y `color`; el fondo lo pinta la app c
 
 Deriva `--iswc-text`, `-soft`, `-dim`, `--iswc-text-page*`, `--iswc-control-text`
 (del fondo del control) y `--iswc-brand-text`. No remapees esos tokens a mano en la app.
+
+**Estándar de color.** Ningún color va quemado (hex, `rgb()`, `white`/`black`): todo sale de la
+paleta como variación `oklch(from var(--iswc-color-brand) …)` (o `hsl(from …)`, `rgb(from …)`)
+cambiando luz, croma, tono o alpha. Solo las semillas (`--iswc-color-<semantico>`, la marca y el
+contraste de cada paleta) son literales; las máscaras quedan fuera. El kit lo audita con
+`agents/scripts/colores-derivados.mjs` (prueba `colores-derivados`); una app hace lo mismo con
+sus tokens propios derivados de los del kit.
