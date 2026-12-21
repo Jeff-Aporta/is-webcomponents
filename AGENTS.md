@@ -46,6 +46,7 @@ Este repo es una **LIB** (`iswc-base`). Alrededor hay mas LIBs y hay APPs, con f
 |---|---|
 | [[constitution|agents/specs/constitution.md]] | Los invariantes: lo que no se negocia |
 | [[constraints|agents/specs/constraints.md]] | Lo prohibido, con su guardian |
+| [[diseno|agents/specs/diseno.md]] | Los lineamientos de diseño canónicos: color derivado de la paleta, texto por superficie, Panda, movimiento reducido, imágenes con ratio, 375 px y OG |
 | [[lessons|agents/specs/lessons.md]] | El diario: que paso, que se rompio y con que fix |
 | [[transversales/iswc-full/base/is-webcomponents/agents/specs/repo/spec|agents/specs/repo/spec.md]] | Estructura, comandos, convenciones y bases compartidas |
 | [[testing|agents/specs/testing.md]] | Que hace verde el gate y como se escribe un guardian |
@@ -137,7 +138,7 @@ su enlace y una línea de para qué sirve. Cero huérfanos (lo vigila `migrar-ag
 - [README](agents/runbooks/README.md) — runbooks — tareas aprendidas de este repo
 - [coherencia-paleta-y-modo](agents/runbooks/coherencia-paleta-y-modo.md) — Comprobar, en Edge headless, que una app ISWC mantiene la coherencia de paleta y modo (25 paletas × dark/light = 50 combinaciones): que ninguna superficie se queda con un color fijo ajeno al tema, que el texto llega a 4.5:1, que la marca sigue a la paleta y que la app acepta data-palette y data-theme.
 - [crear-lib-iswc](agents/runbooks/crear-lib-iswc.md) — Runbook para crear una LIB (plugin) ISWC con create-iswc-lib, moverle dominios del núcleo con migrar-a-plugin y calibrar con comparar-estructura. A prueba de Nemotron: pasos numerados, un comando por acción, verificación y qué hacer si falla.
-- [estandar-color](agents/runbooks/estandar-color.md) — Dejar el SCSS de un repo ISWC (kit, plugin o app) sin colores quemados: cada color pasa a ser una variación oklch(from …) de la paleta con el mismo valor (colores-derivados.mjs --fix) y el texto de cada superficie sale de bg2font (blanco o negro, nunca gris).
+- [estandar-color](agents/runbooks/estandar-color.md) — Dejar el SCSS de un repo ISWC (el kit, un plugin como iswc-ui-kit o una app) sin colores quemados (hex, rgb(), white/black): cada color pasa a ser una variación oklch(from …) de la paleta con el mismo valor, con la herramienta colores-derivados.mjs y sus guardianes. Incluye cómo comprobar que el texto sobre cada superficie sigue la fórmula bg2font (blanco o negro, nunca gris).
 - [gate-verde-build-staging](agents/runbooks/gate-verde-build-staging.md) — Dejar el gate de iswc-base en verde cuando el build se cae con «Could not resolve .tmp-scss/src/<hoja>.css» (el staging de SCSS a medias), cuando «build-scss: FAIL» aparece sin motivo, o cuando las pruebas salen en rojo con «attempt to write a readonly database» (el DENO_DIR no es escribible).
 - [gate-verde-fixtures-aislados](agents/runbooks/gate-verde-fixtures-aislados.md) — Dejar el gate de iswc-base (o de una app ISWC) en verde cuando las pruebas de fixture se pisan entre sí (ENOTEMPTY, ENOENT, Unexpected end of JSON input), cuando el localStorage falso no sustituye el real en Deno (fallos intermitentes de lectura) o cuando npm pack falla con EACCES en la caché.
 - [gate-verde-iswc-base](agents/runbooks/gate-verde-iswc-base.md) — Dejar el gate de iswc-base en verde cuando W54 marca type/interface top-level en src/, cuando la plantilla del kit no arma la demo compartida (W-DEMO-01/02), cuando W-HERM-01 encuentra una ruta local en lo versionado y cuando el cooldown esconde un rojo.
@@ -163,6 +164,7 @@ su enlace y una línea de para qué sirve. Cero huérfanos (lo vigila `migrar-ag
 - [constitution](agents/specs/constitution.md) — Constitution — ISWC
 - [constraints](agents/specs/constraints.md) — Constraints — ISWC
 - [spec](agents/specs/diagramas/spec.md) — Spec — diagramas
+- [diseno](agents/specs/diseno.md) — Lineamientos de diseño ISWC (canónico)
 - [documentacion](agents/specs/documentacion.md) — Spec — Documentación para agentes
 - [spec](agents/specs/ecosistema/spec.md) — Spec — el ecosistema ISWC
 - [flujo-sdd](agents/specs/flujo-sdd.md) — Flujo SDD — ISWC
@@ -247,6 +249,7 @@ su enlace y una línea de para qué sirve. Cero huérfanos (lo vigila `migrar-ag
 - [README](agents/skills/iswc-foundation/templates-lib/README.md) — Librería (plugin) de Web Components sobre el kit **iswc-base**, creada con `create-iswc-lib`
 - [30-galeria-y-estilos](agents/skills/iswc-foundation/templates-lib/specs/foundation/30-galeria-y-estilos.md) — Alcance: la galería (la SPA de la demo) y los estilos propios de la LIB. Fuera: el comportamiento de cada
 - [AGENTS](agents/skills/iswc-foundation/templates/AGENTS.md) — Punto de entrada para cualquier agente. App de web components sobre el kit **iswc-base**, creada con
+- [DISENO](agents/skills/iswc-foundation/templates/DISENO.md) — Lineamientos de diseño de esta app. La versión **canónica** vive en el kit y manda sobre esta:
 - [README](agents/skills/iswc-foundation/templates/README.md) — App de web components (vanilla, sin framework) sobre el kit
 - [README](agents/skills/iswc-foundation/templates/agents/salud/README.md) — Esta carpeta es el **semillero** de los chequeos de salud de una API. Cada API que ya está en
 - [FOUNDATION](agents/skills/iswc-foundation/templates/specs/FOUNDATION.md) — Prompt guía para lanzar agentes HOW «ciegos» que reconstruyan `src/` y `view/` SOLO a partir de
@@ -349,8 +352,12 @@ su enlace y una línea de para qué sirve. Cero huérfanos (lo vigila `migrar-ag
 
 ## Documentación
 
-- [INDICE](INDICE.md) — El indice de todo lo que hay que leer. La jerarquia para un agente es:
 - [README](README.md) — ISWC
+
+## Excepciones
+
+- `specs/` no se mueve: en la raíz solo quedan restos locales (specs/ está ignorado por .gitignore y skills/ es una carpeta vacía): lo versionado vive en agents/
+- `skills/` no se mueve: en la raíz solo quedan restos locales (specs/ está ignorado por .gitignore y skills/ es una carpeta vacía): lo versionado vive en agents/
 
 <!-- FIN ÍNDICE GENERADO POR migrar-agents.mjs -->
 

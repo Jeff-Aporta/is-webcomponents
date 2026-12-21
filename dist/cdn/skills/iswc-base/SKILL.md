@@ -119,6 +119,16 @@ propios, muchos de dominio; los **generales** se marcan en su `.json` `iswc-prev
 `ReusoCandidatoSchema` en `src/previews/_kit/schemas.ts`) para evaluarlos
 periódicamente y subirlos al kit.
 
+## Reglas de diseño (canónicas)
+
+Todo cambio visual del kit, de sus plugins o de una app cumple los **lineamientos de diseño**:
+[[transversales/iswc-full/base/is-webcomponents/agents/specs/diseno|agents/specs/diseno.md]]. En corto: color solo
+derivado de la paleta (`oklch(from …)`, `color-mix()`; nada quemado), texto por superficie con `bg2font`
+(`data-iswc-surface`, `@include papel`), Panda solo invierte la página, `prefers-reduced-motion` apaga lo
+decorativo, `ratio` en imágenes, paletas propias como plugin, 375 px sin scroll horizontal y OG completo.
+Guardianes: `colores-derivados`, `surface-contrast`, `movimiento-reducido` (kit) y `W-COLOR-05`, `W-MOV-01`,
+`media-carga`, `movimiento-reducido` (iswc-ui-kit).
+
 ## Reglas del autor (16-dic-2026, fase 6): con detector en el gate
 
 Detalle y filas 21–25 en [[transversales/iswc-full/base/is-webcomponents/agents/skills/iswc-foundation/SKILL|iswc-foundation]]. Las hace cumplir `dsh-agentes/herramientas/detectar-reglas-iswc.mjs` (y `verificar-pines-iswc.mjs`).
@@ -796,7 +806,7 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 Que documentos hay que leer cuando el encargo es de este dominio. La lista sale de
 `agents/scripts/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
 
-- **En este repo**: [src/components/README.md](../../src/components/README.md) · [src/core/README.md](../../src/core/README.md) · [src/cdn/README.md](../../src/cdn/README.md) · [src/cdn/loader.md](../../src/cdn/loader.md) · [src/cdn/build/README.md](../../src/cdn/build/README.md) · [src/styles/README.md](../../src/styles/README.md) · [src/utils/README.md](../../src/utils/README.md) · [src/app/README.md](../../src/app/README.md) · [src/pages/README.md](../../src/pages/README.md) · [src/previews/README.md](../../src/previews/README.md) · [src/ai/README.md](../../src/ai/README.md) · [agents/skills/iswc-base/catalog.md](../../agents/skills/iswc-base/catalog.md) · [agents/skills/iswc-base/inventario.md](../../agents/skills/iswc-base/inventario.md) · [agents/skills/iswc-base/reference.md](../../agents/skills/iswc-base/reference.md) · [agents/skills/iswc-base/tools/build.md](../../agents/skills/iswc-base/tools/build.md) · [agents/skills/iswc-base/tools/local.md](../../agents/skills/iswc-base/tools/local.md) · [agents/skills/iswc-base/tools/migrate.md](../../agents/skills/iswc-base/tools/migrate.md) · [agents/skills/iswc-base/tools/runtime.md](../../agents/skills/iswc-base/tools/runtime.md) · [agents/specs/componentes.md](../../agents/specs/componentes.md) · [agents/specs/documentacion.md](../../agents/specs/documentacion.md) · [agents/specs/iconos.md](../../agents/specs/iconos.md) · [agents/specs/repo/spec.md](../../agents/specs/repo/spec.md)
+- **En este repo**: [src/components/README.md](../../src/components/README.md) · [src/core/README.md](../../src/core/README.md) · [src/cdn/README.md](../../src/cdn/README.md) · [src/cdn/loader.md](../../src/cdn/loader.md) · [src/cdn/build/README.md](../../src/cdn/build/README.md) · [src/styles/README.md](../../src/styles/README.md) · [src/utils/README.md](../../src/utils/README.md) · [src/app/README.md](../../src/app/README.md) · [src/pages/README.md](../../src/pages/README.md) · [src/previews/README.md](../../src/previews/README.md) · [src/ai/README.md](../../src/ai/README.md) · [agents/skills/iswc-base/catalog.md](../../agents/skills/iswc-base/catalog.md) · [agents/skills/iswc-base/inventario.md](../../agents/skills/iswc-base/inventario.md) · [agents/skills/iswc-base/reference.md](../../agents/skills/iswc-base/reference.md) · [agents/skills/iswc-base/tools/build.md](../../agents/skills/iswc-base/tools/build.md) · [agents/skills/iswc-base/tools/local.md](../../agents/skills/iswc-base/tools/local.md) · [agents/skills/iswc-base/tools/migrate.md](../../agents/skills/iswc-base/tools/migrate.md) · [agents/skills/iswc-base/tools/runtime.md](../../agents/skills/iswc-base/tools/runtime.md) · [agents/specs/componentes.md](../../agents/specs/componentes.md) · [agents/specs/documentacion.md](../../agents/specs/documentacion.md) · [agents/specs/diseno.md](../../agents/specs/diseno.md) · [agents/specs/iconos.md](../../agents/specs/iconos.md) · [agents/specs/repo/spec.md](../../agents/specs/repo/spec.md)
 - **Las fichas de cada componente** (`src/components/<categoria>/<tag>.md`): las lista una a una el [catalogo](../../agents/skills/iswc-base/catalog.md).
 - Cubre el kit entero: el catalogo de componentes, el loader y el runtime.
 <!-- eco:fin -->

@@ -285,11 +285,14 @@ $fx-sepia-hue: 38deg;
   --_fx-hue: #{$hue};
   --_fx-sat: #{$sat};
   animation: iswc-fx-pulse $speed ease-in-out infinite;
+  // Decorativo: con reducción de movimiento queda quieto (specs/diseno.md §4).
+  @media (prefers-reduced-motion: reduce) { animation: none; }
 }
 
 @mixin fx-radar($color: var(--iswc-fx-color, var(--iswc-color-danger, oklch(from var(--iswc-color-neutral) 0.6256 0.1933 23))), $speed: var(--iswc-fx-speed, 1.6s)) {
   --_fx-color: #{$color};
   animation: iswc-fx-radar $speed ease-out infinite;
+  @media (prefers-reduced-motion: reduce) { animation: none; }
 }
 
 /// Declara las animaciones (una vez por hoja: global o dentro de un shadow root).

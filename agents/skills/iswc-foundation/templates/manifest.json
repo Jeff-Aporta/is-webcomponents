@@ -3,6 +3,7 @@
     ".gitattributes",
     ".gitignore",
     "AGENTS.md",
+    "DISENO.md",
     "README.md",
     "agents/salud/README.md",
     "agents/salud/suite.ejemplo.json",

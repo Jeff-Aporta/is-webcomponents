@@ -11,6 +11,12 @@ Cómo usar **tokens `--iswc-*`** (tema, paletas, espaciado, radio,
 tipografía) en el CSS de un componente del kit, y cómo no abusar de
 los hex literales.
 
+> **Lineamientos de diseño** ([agents/specs/diseno.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/specs/diseno.md)): el color de un componente
+> solo deriva de la paleta (`oklch(from var(--iswc-color-brand) …)`, `color-mix()`; nada quemado,
+> lo vigila `colores-derivados.mjs`), el texto sale de su superficie (`@include papel` /
+> `superficie($bg)`, nunca un color de letra fijo) y toda animación respeta
+> `prefers-reduced-motion` (`movimiento-reducido.mjs`).
+
 ## 1. El prefijo `--iswc-*` es ley
 
 - **Canónico**: `--iswc-bg`, `--iswc-text`, `--iswc-border`,

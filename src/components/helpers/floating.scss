@@ -71,6 +71,9 @@
   .popup.show-with-scale  { animation: iswc-popup-scale-in  var(--iswc-floating-show-duration) ease; }
   &.hide-with-scale .popup,
   .popup.hide-with-scale  { animation: iswc-popup-scale-out var(--iswc-floating-hide-duration) ease; }
+
+  /* Reducción de movimiento: el panel aparece y desaparece sin transición (specs/diseno.md §4). */
+  @media (prefers-reduced-motion: reduce) { .popup { animation: none !important; } }
 }
 
 @keyframes iswc-popup-fade-in  { from { opacity: 0; } to { opacity: 1; } }
