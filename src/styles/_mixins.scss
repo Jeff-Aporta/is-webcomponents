@@ -176,8 +176,8 @@
   --_tone-on: #{bg2font(var(--_tone-strong))};
 }
 
-// neutral: `_tone-text` es el propio tono (no control-text) para que el
-// outlined/plain/ghost/soft-filled quede #888 en dark y light. W47.
+// neutral: `_tone-text` es el gris neutro acercado a la letra del CONTEXTO (superficie de debajo), así el
+// outlined/plain/ghost/soft-filled se lee gris en ambos temas y sigue AA sobre página clara u oscura (y panda).
 @mixin neutral-tones {
   --_tone: var(--iswc-color-neutral);
   --_tone-strong: var(--iswc-color-neutral-strong);
@@ -185,7 +185,7 @@
   --_tone-strongest: var(--iswc-color-neutral-strongest);
   --_tone-paler: var(--iswc-color-neutral-paler);
   --_tone-pale: var(--iswc-color-neutral-pale);
-  --_tone-text: var(--_tone);
+  --_tone-text: color-mix(in oklab, var(--iswc-color-neutral) 50%, var(--iswc-surface-text, var(--iswc-text)));
   --_tone-soft: color-mix(in srgb, var(--_tone) 18%, transparent);
   --_tone-soft-active: color-mix(in srgb, var(--_tone) 28%, transparent);
   --_tone-on: #{bg2font(var(--_tone-strong))};
