@@ -101,7 +101,7 @@ a { color: var(--iswc-link); text-decoration: none; &:hover { text-decoration: u
       font-weight: 500;
       line-height: 1.35;
       color: var(--iswc-text-soft);
-      transition: background 140ms ease, color 140ms ease, translate 140ms ease;
+      transition: translate 140ms ease;
 
       &:hover {
         background: color-mix(in srgb, var(--iswc-bg-elev) 85%, transparent);
@@ -492,7 +492,7 @@ iswc-callout + iswc-callout { margin-block-start: 0.75rem; }
   cursor: pointer;
   font: inherit;
   line-height: 0;
-  transition: background-color 120ms ease, color 120ms ease;
+  transition: none;
 
   /* `.demo--with-code &` es CSS Nesting L2; sass solo soporta L1, asi que
      la regla sale del nesting: `.demo--with-code .demo-sources-btn`. */
@@ -588,7 +588,7 @@ iswc-dialog.iswc-view-sources {
   cursor: pointer;
   font: inherit;
   line-height: 0;
-  transition: background-color 120ms ease, color 120ms ease;
+  transition: none;
 
   &:hover {
     background: var(--iswc-control-bg-hover);
@@ -1120,7 +1120,7 @@ table.ref {
     cursor: pointer;
     font-size: 0.78rem;
     user-select: none;
-    transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+    transition: none;
 
     input { margin: 0; }
     &:has(input:checked) {

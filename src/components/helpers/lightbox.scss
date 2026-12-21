@@ -108,7 +108,7 @@
   background: transparent;
   color: inherit;
   cursor: pointer;
-  transition: background 120ms ease, border-color 120ms ease;
+  transition: none;
   &:hover {
     background: color-mix(in srgb, var(--iswc-lightbox-text) 12%, transparent);
     border-color: var(--iswc-lightbox-border);

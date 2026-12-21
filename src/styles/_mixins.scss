@@ -50,6 +50,13 @@
   --iswc-control-text: #{bg2font(var(--iswc-control-bg))};
   --iswc-brand-text: color-mix(in oklab, var(--iswc-color-brand) 55%, var(--iswc-surface-text));
   --iswc-contrast-text: color-mix(in oklab, var(--iswc-color-contrast) 55%, var(--iswc-surface-text));
+  // Texto de color semántico por CONTEXTO (no por tema): el tono se acerca a la letra de esta superficie,
+  // así una etiqueta success/warning/danger/error/info sin fondo propio contrasta sobre el fondo que tiene debajo.
+  --iswc-success-text: color-mix(in oklab, var(--iswc-color-success) 55%, var(--iswc-surface-text));
+  --iswc-warning-text: color-mix(in oklab, var(--iswc-color-warning) 50%, var(--iswc-surface-text));
+  --iswc-danger-text: color-mix(in oklab, var(--iswc-color-danger) 55%, var(--iswc-surface-text));
+  --iswc-error-text: color-mix(in oklab, var(--iswc-color-error, var(--iswc-color-danger)) 55%, var(--iswc-surface-text));
+  --iswc-info-text: color-mix(in oklab, var(--iswc-color-info) 55%, var(--iswc-surface-text));
   color: var(--iswc-surface-text);
 }
 

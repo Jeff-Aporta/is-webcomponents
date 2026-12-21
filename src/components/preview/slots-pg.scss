@@ -24,7 +24,7 @@
   font-weight: 600;
   font-size: 0.9em;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  transition: none;
   position: relative;
   top: 0.0625em;
 }
@@ -151,7 +151,7 @@
   background: var(--pg-bg-elev);
   color: inherit;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition: none;
 }
 
 .restart:hover { background: color-mix(in srgb, currentColor 8%, transparent); border-color: color-mix(in srgb, currentColor 24%, transparent); }

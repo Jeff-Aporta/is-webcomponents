@@ -77,8 +77,9 @@ iswc-doc-demo { display: contents; }
     text-decoration: none;
     cursor: pointer;
     user-select: none;
-    transition: background-color 120ms ease, border-color 120ms ease,
-                color 120ms ease, filter 120ms ease, transform 120ms ease;
+    transition: 
+      filter 120ms ease,
+      transform 120ms ease;
 
     &:hover {
       background: var(--iswc-control-bg-hover);
@@ -163,7 +164,7 @@ iswc-doc-demo { display: contents; }
       cursor: pointer;
       /* Apagado por defecto: cada item no seleccionado se distingue del activo. */
       opacity: 0.55;
-      transition: opacity 120ms ease, background-color 120ms ease, color 120ms ease;
+      transition: opacity 120ms ease;
 
       &:hover { opacity: 1; background: var(--iswc-control-bg-hover); }
       /* focus (teclado): mismo nivel visual que hover para no perdernos. */
@@ -342,8 +343,8 @@ iswc-doc-demo { display: contents; }
     text-align: left;
     user-select: text;
     -webkit-user-select: text;
-    transition: background-color 140ms ease, border-color 140ms ease,
-                color 140ms ease, padding-inline-start 140ms ease;
+    transition: 
+      padding-inline-start 140ms ease;
 
     &:hover {
       background: var(--iswc-control-bg-hover);
