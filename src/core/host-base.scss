@@ -1,4 +1,5 @@
 @charset "UTF-8";
+@use 'mixins' as *;
 /* Base de host, adoptada por `adopt-css.js` en TODOS los shadow roots.
  *
  * Un componente que declara `:host { display: inline-flex }` (o cualquier
@@ -11,3 +12,8 @@
 :host([hidden]) {
   display: none;
 }
+
+/* Superficies dentro del shadow: un panel, listbox o menú interno declara su fondo con
+ * data-iswc-surface="paper" (o la clase .iswc-surface-paper) y su letra sale de ese fondo,
+ * sin depender de que el componente sea una card. Mismas reglas que is-base. */
+@include reglas-superficie;

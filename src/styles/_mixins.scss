@@ -49,7 +49,29 @@
   --iswc-text-page-dim: var(--iswc-text-dim);
   --iswc-control-text: #{bg2font(var(--iswc-control-bg))};
   --iswc-brand-text: color-mix(in oklab, var(--iswc-color-brand) 55%, var(--iswc-surface-text));
+  --iswc-contrast-text: color-mix(in oklab, var(--iswc-color-contrast) 55%, var(--iswc-surface-text));
   color: var(--iswc-surface-text);
+}
+
+// ─── letra forzada ────────────────────────────────────────────────────────
+//   Para fondos que el kit no puede leer (foto, degradado): fija la letra clara u oscura y
+//   recalcula los textos derivados como si la superficie fuera de ese lado.
+@mixin letra-forzada($luz) {
+  @include superficie(oklch(from var(--iswc-color-neutral) #{if($luz, 0.2, 0.95)} 0 0));
+  --iswc-surface-text: oklch(from var(--iswc-color-neutral) #{if($luz, 1, 0)} 0 0);
+}
+
+// ─── reglas de superficie ─────────────────────────────────────────────────
+//   Las mismas en el documento (is-base) y dentro de cada shadow root (host-base), para que
+//   cualquier nodo, también el panel interno de un componente, declare dónde está pintado:
+//   atributo data-iswc-surface o clase .iswc-surface-*; .iswc-font-light / .iswc-font-dark.
+@mixin reglas-superficie {
+  [data-iswc-surface="page"], .iswc-surface-page { @include superficie(var(--iswc-bg-page)); }
+  [data-iswc-surface="paper"], .iswc-surface-paper { @include papel; }
+  [data-iswc-surface="bar"], .iswc-surface-bar { @include papel; @include superficie(var(--iswc-paper-bg)); }
+  [data-iswc-surface="custom"], .iswc-surface-custom { @include superficie; }
+  .iswc-font-light { @include letra-forzada(true); }
+  .iswc-font-dark { @include letra-forzada(false); }
 }
 
 // ─── papel ────────────────────────────────────────────────────────────────
