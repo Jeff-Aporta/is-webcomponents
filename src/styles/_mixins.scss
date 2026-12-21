@@ -37,12 +37,14 @@
 //   Ojo: los tokens se resuelven en el elemento que incluye el mixin; una superficie anidada
 //   con otro fondo vuelve a incluirlo.
 // Texto de color legible sobre la superficie actual: mezcla el tono con la letra del contexto y fija la L
-// (≤ 0.5 si la letra es oscura → fondo claro; ≥ 0.72 si es clara → fondo oscuro). Así un tono muy claro
+// (0.38–0.48 si la letra es oscura → fondo claro; ≥ 0.72 si es clara → fondo oscuro). Así un tono muy claro
 // (citrino) o muy oscuro también queda AA, sin depender del tema.
 @function texto-tono($c) {
-  $m: 'color-mix(in oklab, #{$c} 65%, var(--iswc-surface-text, var(--iswc-text)))';
+  // Mezcla al 50 %: la L resultante dice sin ambigüedad de qué lado está la letra (< 0.5 oscura, > 0.5 clara).
+  $m: 'color-mix(in oklab, #{$c} 50%, var(--iswc-surface-text, var(--iswc-text)))';
   $f: 'clamp(0, round(calc((l - 0.5) * 1000), 1), 1)';
-  @return unquote('oklch(from #{$m} calc(#{$f} * max(l, 0.72) + (1 - #{$f}) * min(l, 0.5)) c h)');
+  // Fondo claro: L entre 0.38 y 0.48 (AA sin volverse negro). Fondo oscuro: L ≥ 0.72. El croma se repone (×1.6).
+  @return unquote('oklch(from #{$m} calc(#{$f} * max(l, 0.72) + (1 - #{$f}) * clamp(0.38, l, 0.48)) calc(c * 1.6) h)');
 }
 
 @mixin superficie($bg: null) {
