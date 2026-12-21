@@ -15,7 +15,7 @@
 //       `oklch(from var(--iswc-color-neutral) L C H / A)` con el MISMO color (no cambia nada a la vista).
 //
 // Lo exporta `quemados(texto)` para las pruebas (surface-contrast / colores-derivados).
-import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import process from 'node:process';
 
@@ -145,8 +145,17 @@ function* scss(dir) {
 
 if (import.meta.main) {
   const args = process.argv.slice(2);
+  if (args.includes('--ayuda')) {
+    console.log('uso: deno run -A agents/scripts/colores-derivados.mjs <raiz> [--fix] [--json]\n  <raiz>  repo con src/ (kit, plugin o app)\n  --fix   convierte cada literal a oklch(from var(--iswc-color-neutral) …) con el mismo color\n  --json  salida JSON {raiz, convertidos, pendientes}\nsalida: 0 sin quemados · 1 quedan quemados · 2 raiz sin src/');
+    process.exit(0);
+  }
   const raiz = args.find((a) => !a.startsWith('--')) ?? '.';
   const fix = args.includes('--fix');
+  const json = args.includes('--json');
+  if (!existsSync(join(raiz, 'src'))) {
+    console.log(json ? JSON.stringify({ raiz, error: 'sin src/' }) : `${raiz}: no tiene src/`);
+    process.exit(2);
+  }
   let total = 0;
   const pendientes = [];
   for (const f of scss(join(raiz, 'src'))) {
@@ -154,13 +163,17 @@ if (import.meta.main) {
     const txt = readFileSync(f, 'utf8');
     if (fix) {
       const [nuevo, n, fallos] = convertir(txt);
-      if (n) { writeFileSync(f, nuevo); total += n; console.log(`${rel}: ${n}`); }
+      if (n) { writeFileSync(f, nuevo); total += n; if (!json) console.log(`${rel}: ${n}`); }
       for (const x of fallos) pendientes.push(`${rel}:${x}`);
     } else {
       for (const q of quemados(txt)) pendientes.push(`${rel}:${q.linea}: ${q.literal}`);
     }
   }
-  if (fix) console.log(`convertidos: ${total}`);
-  if (pendientes.length) { console.log(pendientes.join('\n')); console.log(`quemados: ${pendientes.length}`); process.exit(1); }
-  console.log('sin colores quemados');
+  if (json) console.log(JSON.stringify({ raiz, convertidos: total, pendientes }));
+  else {
+    if (fix) console.log(`convertidos: ${total}`);
+    if (pendientes.length) { console.log(pendientes.join('\n')); console.log(`quemados: ${pendientes.length}`); }
+    else console.log('sin colores quemados');
+  }
+  process.exit(pendientes.length ? 1 : 0);
 }
