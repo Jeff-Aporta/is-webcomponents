@@ -346,9 +346,9 @@ export const PaletaPluginSchema = z.object({
   contrastH: z.number().min(0).max(360).optional(),
   contrastS: Hsl("contrastS").optional(),
   contrastL: Hsl("contrastL").optional(),
-  /** 0 = superficies en gris neutro; 1 = tintadas. */
-  tint: z.number().min(0).max(1).optional(),
-  fontTint: z.number().min(0).max(1).optional(),
+  /** Multiplicador del tinte: 0 = superficies en gris neutro; 1 = tintadas; más de 1, más tinte (el kit llega a 1.2). */
+  tint: z.number().min(0).max(2).optional(),
+  fontTint: z.number().min(0).max(2).optional(),
 });
 export type PaletaPlugin = z.infer<typeof PaletaPluginSchema>;
 

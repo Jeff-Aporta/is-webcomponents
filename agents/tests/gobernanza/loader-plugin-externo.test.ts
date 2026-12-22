@@ -261,6 +261,9 @@ test('gobernanza/loader-plugin-externo: la entrada lista sus paletas — solo es
 test('gobernanza/loader-plugin-externo: una paleta del kit se republica solo con sus mismas semillas', async () => {
   const m = await modulos();
   const kit = JSON.parse(readFileSync(join(CDN, '..', 'styles', 'palettes.json'), 'utf8')) as Record<string, unknown>[];
+  const { PaletaPluginSchema } = await import('../../../src/cdn/schemas.ts');
+  const rotas = kit.filter((p) => !PaletaPluginSchema.safeParse(p).success).map((p) => p.value);
+  assert.deepEqual(rotas, [], 'las 25 del kit cumplen el esquema de paleta de plugin (un plugin las republica tal cual)');
   const delfin = kit.find((p) => p.value === 'delfin')!;
   const w = mundo({ [SHA]: { ...MANIFIESTO, paletas: [{ nombre: 'delfin', ruta: 'palettes/delfin.json' }] } });
   w.respuestas[`${raizDe(SHA)}palettes/delfin.json`] = delfin;
