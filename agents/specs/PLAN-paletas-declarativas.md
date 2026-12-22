@@ -37,8 +37,8 @@ quemadas: lista solo las que registran los plugins declarados.
 | --- | --- | --- | --- | --- |
 | 0 | (orquestador) | is-webcomponents | Contrato en el loader, `construirApp`, `loader.md` y pruebas. Commit `b30b91b5` (main) | hecho |
 | 1 | `pal-01-uikit` | iswc-ui-kit | `src/palettes.json` con las 25 del kit, pin del kit al día, `pie.ts`, ficha `.md`, pruebas | hecho (`45f930a4`, sub-agente Claude) |
-| 2 | `pal-02-der-docs` | DER | `docs/index.html` con los SHA nuevos y `paletas` por entrada; consola limpia | pendiente |
-| 3 | `pal-03-auditoria` | (los tres, solo lectura) | Auditoría completa contra este contrato; informe en `agents/specs/AUDITORIA-paletas-declarativas.md` | pendiente |
+| 2 | `pal-02-der-docs` | DER | `docs/index.html` con los SHA nuevos y `paletas` por entrada; consola limpia | hecho (DER `4c89125a`, verificado con Playwright: 25 paletas, consola 0/0) |
+| 3 | `pal-03-auditoria` | (los tres, solo lectura) | Auditoría completa contra este contrato; informe en `agents/specs/AUDITORIA-paletas-declarativas.md` | con hallazgos (puntos 6 y 8 ❌: rastros del formato viejo; falta `pal-04-reparar-rastros`) |
 | 4 | `pal-05-selector-teclado` | iswc-ui-kit | Buscador sin autofocus en táctil (selector y paneles con buscador) + flechas con el selector cerrado | pendiente |
 | 5 | `pal-06-ameh-pines` | ameh-electronics | Pines al ui-kit de la fase 4 y verificación móvil/escritorio | pendiente |
 | 6 | `pal-07-auditoria-teclado` | (solo lectura) | Auditoría de las fases 4 y 5; informe en `agents/specs/AUDITORIA-selector-teclado.md` | pendiente |
@@ -239,3 +239,7 @@ Estado: ❌ no completado (inventario hecho; sin cambios de código). Criterios 
 - Mayor concentración: iswc-full/base/iswc-docs-kit, iswc-ui-kit (view/*), muestralo-cli, muestralo-crm/front-crm.
 - Pendiente: (1) quitar comentarios con script por repo, sin tocar .ts/.scss/.md; (2) quitar emisores en plantillas/generadores (create-iswc-app, construirApp, previews, docs); (3) revisar JS/CSS inline > ~15 líneas y moverlos a componente/hoja del kit; (4) build y gate por repo; (5) regla anotada en AGENTS.md/iswc-foundation; (6) inventario final en 0.
 - Bloqueo: repos compartidos con otros agentes en paralelo y dependencia pal-14-auditoria-perfil; el alcance excede un relevo, se reparte por repo en encargos hijos.
+
+## Avance real fases 4-11 (2026-12-22)
+
+Fases 4 a 11 (`pal-05`, `pal-06`, `pal-07`, `pal-10`, `pal-11`, `pal-12`, `pal-13`, `pal-14`): sin empezar en este relevo (solo se cerraron las fases 2 y 3). Siguen **pendientes**; no se archivan. Depende de ellas el reparador `pal-04-reparar-rastros` (sin encolar: la cola es manual).
