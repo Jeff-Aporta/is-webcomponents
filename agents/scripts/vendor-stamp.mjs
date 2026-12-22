@@ -12,7 +12,7 @@
  *   --fecha=<ISO>   fecha a estampar (default ahora) · --repo=<dueño/repo> · --dry-run · --sin-add
  *
  * Formato por extensión (el mismo que entiende `vendor.ts`):
- *   .ts .js .mjs .cjs   // @vendor …        .md .html   <!-- @vendor … -->   (en un .md con front matter YAML, justo
+ *   .ts .js .mjs .cjs   // @vendor …        .md           <!-- @vendor … -->   (en un .md con front matter YAML, justo
  *   .css                /* @vendor … *​/     .json       "$vendor": "…"       después del `---` de cierre)
  * No se estampan: .json bajo `templates/` (plantillas que la app usa tal cual), ni extensiones sin formato (.scss, .gitignore…).
  * Transversal (Node y Deno): solo `node:fs`/`node:path`/`node:child_process`.
@@ -41,7 +41,7 @@ const posix = (p) => p.replaceAll('\\', '/');
 function estiloDe(ruta) {
   const e = extname(ruta).toLowerCase();
   if (['.ts', '.js', '.mjs', '.cjs'].includes(e)) return 'linea';
-  if (e === '.md' || e === '.html') return 'html';
+  if (e === '.md') return 'html'; // los .html fuente no llevan comentarios: no se estampan
   if (e === '.css') return 'css';
   if (e === '.json') return 'json';
   return null;

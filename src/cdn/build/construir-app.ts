@@ -26,7 +26,7 @@
  *   6. `deps.json` de la app (`graph.ts`: cierre por tag) y registrador `<prefijo>Loader.min.mjs`
  *      (`registerApp({ tag: { href, type: 'module' } })`, `deps` compactos en `<prefijo>Loader.deps.json` que pide con la
  *      primera interacción y pasa con `configure({ deps })`, y `<html data-icons>` desde `deno.json` → `iswc.host`).
- *   7. HTML: entre `<!-- iswc:precarga:inicio -->` y `<!-- iswc:precarga:fin -->`, import map (alias y `zod` del pin),
+ *   7. HTML: entre `<template data-iswc="precarga:inicio"></template>` y `<template data-iswc="precarga:fin"></template>`, import map (alias y `zod` del pin),
  *      `modulepreload` del cierre del kit y del de la app, hojas base del kit sin bloquear, loader y registrador. Fuera del
  *      bloque solo pone o quita el `?v=` de las referencias a `<salida>`. Idempotente.
  * Sigue siendo de cada app: sus entradas y vistas, el SCSS (`build:scss`), sus íconos, su despliegue y sus tests.
@@ -47,8 +47,8 @@ import { esUrlInmutable, withAssetHash } from './asset-url.js';
 import { construirLoteKit } from './lote-kit.js';
 
 const REPO_KIT = 'Jeff-Aporta/is-webcomponents';
-const MARCA_INICIO = '<!-- iswc:precarga:inicio -->';
-const MARCA_FIN = '<!-- iswc:precarga:fin -->';
+const MARCA_INICIO = '<template data-iswc="precarga:inicio"></template>';
+const MARCA_FIN = '<template data-iswc="precarga:fin"></template>';
 /** Marca de la raíz de `<salida>` relativa a cada archivo publicado; se sustituye tras el build (paso 2). */
 const RAIZ_APP = '@@iswc-raiz-app@@';
 const CARPETAS_FUERA = new Set(['tests', 'stagehand', 'node_modules', 'vendor']);

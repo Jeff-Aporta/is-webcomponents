@@ -19,8 +19,8 @@ import { mapaRutas, PREFIJO } from '../../src/js/kit-tags.ts';
 
 const raiz = new URL('../../', import.meta.url);
 const salida = new URL('dist/cdn/', raiz);
-const MARCA_INICIO = '<!-- iswc:precarga:inicio -->';
-const MARCA_FIN = '<!-- iswc:precarga:fin -->';
+const MARCA_INICIO = '<template data-iswc="precarga:inicio"></template>';
+const MARCA_FIN = '<template data-iswc="precarga:fin"></template>';
 
 const texto = (rel: string): string | null => {
   try {

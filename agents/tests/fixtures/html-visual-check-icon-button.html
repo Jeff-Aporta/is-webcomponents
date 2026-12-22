@@ -1,17 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
 <title>visual · iswc-check-icon-button</title>
-<!--
-  Banco visual de <iswc-check-icon-button> y de los tres componentes que lo
-  embeben. No es un test automatico: es la pagina que se fotografia con Chrome
-  headless antes y despues del refactor.
-
-  Los consumidores importan porque cada uno lo estiliza por una via distinta:
-  - iswc-speed-dial   lo pisa por ::part(button) (fondo de acento, radio de FAB)
-  - iswc-video        lo estiliza como HOST (.ctrl) sobre chrome oscura
-  - iswc-theme-toggle lo estira al 100% del host y le hereda el color
-  Si el refactor rompe alguna de esas tres vias, se ve aqui.
--->
 <link rel="stylesheet" href="/src/styles/is-base.css">
 <style>
   body {
@@ -54,7 +43,6 @@
     }
   }
 
-  /* Fondo claro para ver el boton en la otra polaridad de tema. */
   .claro {
     padding: 12px 16px;
     border-radius: 8px;

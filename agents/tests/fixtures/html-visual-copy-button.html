@@ -1,14 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
 <title>visual · iswc-copy-button</title>
-<!--
-  Banco visual de <iswc-copy-button>. Se fotografia con Chrome headless antes y
-  despues del refactor para comprobar que el boton no cambia de pinta.
-
-  Los tres estados de icono (reposo / exito / error) se fuerzan a mano
-  ensenando el <span data-state=...> que toque, porque el ciclo real depende
-  del portapapeles y en headless no hay permiso.
--->
 <link rel="stylesheet" href="/src/styles/is-base.css">
 <style>
   body {
@@ -107,7 +99,6 @@
     box.append(el, cap);
     estados.append(box);
 
-    // Forzar el icono del estado: el ciclo real necesita portapapeles.
     await new Promise((r) => setTimeout(r, 0));
     for (const s of ['copy', 'success', 'error']) {
       el.shadowRoot.querySelector(`[data-state="${s}"]`).hidden = s !== estado;

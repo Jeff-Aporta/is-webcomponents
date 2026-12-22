@@ -59,6 +59,7 @@ pin. Opciones: `--prefijo`, `--titulo`, `--puerto`, `--sha`, `--repo`. Detalle: 
 
 | # | Regla |
 | --- | --- |
+| 0 | **HTML sin comentarios** (`<!-- -->`, `/* */` en `<style>`, `//` en `<script>`) y con JS/CSS inline mínimo: la lógica va a un componente del kit; las anclas del build son `<template data-iswc>`. Test `html-sin-comentarios` |
 | 1 | **Deno** (`deno.json` con `imports` fijados); vanilla + Web Components. Cero React/MUI/JSX/Babel/bundler en runtime |
 | 2 | **Kit por CDN pineado**: un único SHA de 40 hex en toda la app. Nunca `@main`, `@latest`, SHA corto, GitHub Pages ni ramas en raw |
 | 3 | **Protocolo de pines del kit** (`deno task pin` / `pin --nuevo=<sha40\|ultimo>` / `vendor:ISWC`): vendor = pin |
@@ -140,7 +141,7 @@ cumplir. Contrato canónico (las siete reglas R1..R7 y el ejemplo del manifiesto
 | Qué | Cómo lo cumple la app |
 | --- | --- |
 | `construirApp` | Se llama con TODO: `tags`, `html` (una entrada por página con su `kit` y su `app`), `planos` (el `boot.ts`) y `plugin` si la app se publica como plugin |
-| Bloque `iswc:precarga` | Lo escribe el build entre `<!-- iswc:precarga:inicio -->` y `<!-- iswc:precarga:fin -->`: no se edita a mano |
+| Bloque `iswc:precarga` | Lo escribe el build entre `<template data-iswc="precarga:inicio"></template>` y `<template data-iswc="precarga:fin"></template>`: no se edita a mano |
 | `?v=` | No se escribe a mano: lo pone el build (solo en origen mutable) |
 | Primer pintado | No depende de JS: el splash o `boot.js` (IIFE) pinta tema y paleta antes; `data-app-ready` marca el final |
 | Paleta de marca | Se publica como paleta de plugin: `src/palettes/<nombre>.json` + `plugin.paletas`. Llega al `<iswc-palette-selector>` del consumidor y se cachea como el resto |

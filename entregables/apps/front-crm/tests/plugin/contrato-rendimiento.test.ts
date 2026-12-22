@@ -15,8 +15,8 @@ import { PREFIJO } from '../../src/js/kit-tags.ts';
 
 const raiz = new URL('../../', import.meta.url);
 const rutaCdn = new URL('dist/cdn/', raiz);
-const MARCA_INICIO = '<!-- iswc:precarga:inicio -->';
-const MARCA_FIN = '<!-- iswc:precarga:fin -->';
+const MARCA_INICIO = '<template data-iswc="precarga:inicio"></template>';
+const MARCA_FIN = '<template data-iswc="precarga:fin"></template>';
 
 const leer = (url: URL): Promise<string | null> => Deno.readTextFile(url).catch(() => null);
 const existe = (url: URL): Promise<boolean> => Deno.stat(url).then(() => true).catch(() => false);

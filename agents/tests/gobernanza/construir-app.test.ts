@@ -79,8 +79,8 @@ const FUENTES: Record<string, string> = {
 <title>fixture construirApp</title>
 <link rel="icon" href="data:,">
 <script src="../../dist/cdn/boot.js"></script>
-<!-- iswc:precarga:inicio -->
-<!-- iswc:precarga:fin -->
+<template data-iswc="precarga:inicio"></template>
+<template data-iswc="precarga:fin"></template>
 <script type="module">
   await globalThis.iswcLoader.load('xx-a', 'xx-b');
   document.documentElement.setAttribute('data-app-ready', '');
@@ -192,7 +192,7 @@ test('gobernanza/construir-app: A1–A5 conversor sobre una app de fixture', asy
   plug.reiniciarPlugins(plugins);
 
   // A2 orden del bloque
-  const bloque = htmlPin.slice(htmlPin.indexOf('<!-- iswc:precarga:inicio -->'), htmlPin.indexOf('<!-- iswc:precarga:fin -->'));
+  const bloque = htmlPin.slice(htmlPin.indexOf('<template data-iswc="precarga:inicio"></template>'), htmlPin.indexOf('<template data-iswc="precarga:fin"></template>'));
   const pos = (s: string) => {
     const i = bloque.indexOf(s);
     assert.ok(i >= 0, `A2 falta en el bloque: ${s}`);

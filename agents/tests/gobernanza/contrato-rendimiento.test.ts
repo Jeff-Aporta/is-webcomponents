@@ -77,14 +77,14 @@ function appDeEjemplo(mutable = true): void {
 <meta charset="utf-8">
 <title>fixture contrato</title>
 <link rel="stylesheet" href="./dist/cdn/styles/app.css${mutable ? '?v=cccccc' : ''}">
-<!-- iswc:precarga:inicio -->
+<template data-iswc="precarga:inicio"></template>
 <script type="importmap">{"imports":{}}</script>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@${'b'.repeat(40)}/dist/cdn/core/loader.min.mjs">
 <link rel="modulepreload" href="./dist/cdn/${ENTRADA}${v}">
 <link rel="modulepreload" href="./dist/cdn/${CHUNK}">
 <script type="module" src="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@${'b'.repeat(40)}/dist/cdn/core/loader.min.mjs"></script>
 <script type="module" src="./dist/cdn/${REGISTRADOR}${mutable ? '?v=aaaaaa' : ''}"></script>
-<!-- iswc:precarga:fin -->
+<template data-iswc="precarga:fin"></template>
 </head>
 <body><xx-a></xx-a></body>
 </html>
@@ -143,8 +143,8 @@ test('gobernanza/contrato-rendimiento: una ruta que no está publicada el guardi
 test('gobernanza/contrato-rendimiento: sin bloque de precarga el guardián falla', async () => {
   appDeEjemplo(true);
   const html = readFileSync(join(APP, 'index.html'), 'utf8')
-    .replace('<!-- iswc:precarga:inicio -->', '')
-    .replace('<!-- iswc:precarga:fin -->', '');
+    .replace('<template data-iswc="precarga:inicio"></template>', '')
+    .replace('<template data-iswc="precarga:fin"></template>', '');
   writeFileSync(join(APP, 'index.html'), html);
   const fallos = await verificarContratoRendimiento(opciones(true));
   assert.ok(reglas(fallos).includes('html-marcas'), `no se vio el bloque que falta:\n${resumenContrato(fallos)}`);
