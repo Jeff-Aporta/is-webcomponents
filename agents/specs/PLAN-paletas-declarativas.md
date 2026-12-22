@@ -230,3 +230,12 @@ cada paleta en claro y oscuro en la demo.
 Contra lo publicado por CDN (SHA): matriz de la fase 7 sobre todo el catálogo, e2e de las fases 8 y 9, capturas de
 cardenal y 5 paletas nuevas con y sin perfil, y `agents/specs/AUDITORIA-perfil-paletas.md` (✅/❌ con evidencia). Por
 cada ❌ un `pal-15-reparar-<punto>`.
+
+## Encargo html-sin-comentarios — avance real (2026-12-22)
+
+Estado: ❌ no completado (inventario hecho; sin cambios de código). Criterios del brief pendientes.
+
+- Inventario (solo lectura, `find` de *.html excluyendo node_modules, dist/, vendor/): 303 HTML con `<!--` en /root/work/transversales (incluye worktrees de otros agentes). Lista en /root/relevo-claude/html-comentarios-inventario.txt (conteo y ruta).
+- Mayor concentración: iswc-full/base/iswc-docs-kit, iswc-ui-kit (view/*), muestralo-cli, muestralo-crm/front-crm.
+- Pendiente: (1) quitar comentarios con script por repo, sin tocar .ts/.scss/.md; (2) quitar emisores en plantillas/generadores (create-iswc-app, construirApp, previews, docs); (3) revisar JS/CSS inline > ~15 líneas y moverlos a componente/hoja del kit; (4) build y gate por repo; (5) regla anotada en AGENTS.md/iswc-foundation; (6) inventario final en 0.
+- Bloqueo: repos compartidos con otros agentes en paralelo y dependencia pal-14-auditoria-perfil; el alcance excede un relevo, se reparte por repo en encargos hijos.
