@@ -7,7 +7,7 @@
  *   deno task catalogo:ecosistema --sin-cache   # vuelve a leer todas las fichas, aunque el SHA no haya cambiado
  *
  * Qué cubre (no se escribe a mano):
- *   - el NÚCLEO `is-webcomponents` (`iswc-*` de `src/components/**\/*.json`), al SHA del `PIN` del kit;
+ *   - el NÚCLEO del kit (`iswc-*` de `src/components/**\/*.json`), al SHA del `PIN` del kit;
  *   - cada PLUGIN del registro (`agents/scripts/plugins.json`): ui-kit, data-kit (con los `iswd-*` de diagramas),
  *     docs-kit y las APPS que publican `dist/cdn/plugin.json` (frontend-avatar `av-*`, front-crm `crm-*`,
  *     muestralo-cli `m2-*`, front-cocontable, cola-agentes…), cada uno a SU SHA fijado en el registro.
@@ -36,6 +36,8 @@ export const SALIDA_DIR = join(RAIZ, 'agents', 'skills', 'iswc-base', 'reference
 export const SALIDA_JSON = join(SALIDA_DIR, 'ecosistema.json');
 export const SALIDA_MD = join(SALIDA_DIR, 'ecosistema.md');
 export const REPO_KIT = 'Jeff-Aporta/is-webcomponents';
+/** Nombre del repo del kit (sin el dueño): el `app` de su entrada en el catálogo. */
+export const NOMBRE_REPO_KIT = REPO_KIT.split('/')[1]!;
 const SHA40 = /^[0-9a-f]{40}$/;
 
 export type Plugin = { app: string, repo: string, rama?: string, prefijo: string, sha: string, tags?: string[], modulos?: Record<string, string>, ruta?: string, manifiesto?: string, privado?: boolean, titulo?: string };
@@ -165,13 +167,13 @@ export function tagsDelNucleo(): { tag: string; md: string | null }[] {
 function nucleo(pin: string): { repo: RepoCatalogo; componentes: Componente[] } {
   const tags = tagsDelNucleo();
   const componentes = tags.map(({ tag, md }) => ({
-    tag, repo: REPO_KIT, app: 'is-webcomponents', prefijo: 'iswc-', sha: pin,
+    tag, repo: REPO_KIT, app: NOMBRE_REPO_KIT, prefijo: 'iswc-', sha: pin,
     resumen: md ? resumenDeMd(readFileSync(join(RAIZ, md), 'utf8')) : '',
     ficha: md ? `https://github.com/${REPO_KIT}/blob/${pin}/${md}` : null,
     modulo: null,
     carga: bloqueCarga(REPO_KIT, pin, 'dist/cdn/', true),
   }));
-  return { repo: { app: 'is-webcomponents', repo: REPO_KIT, prefijo: 'iswc-', sha: pin, ruta: 'dist/cdn/', nucleo: true, tags: tags.map((t) => t.tag) }, componentes };
+  return { repo: { app: NOMBRE_REPO_KIT, repo: REPO_KIT, prefijo: 'iswc-', sha: pin, ruta: 'dist/cdn/', nucleo: true, tags: tags.map((t) => t.tag) }, componentes };
 }
 
 // ── Plugins (GitHub, al SHA fijado) ────────────────────────────────────────────────────────────────
@@ -285,7 +287,7 @@ export async function construir(opts: { sinCache?: boolean } = {}): Promise<Cata
   const pin = leerPin();
   if (!SHA40.test(pin)) throw new Error(`PIN del kit inválido: ${pin}`);
   const partes = [nucleo(pin)];
-  console.log(`  ${'is-webcomponents'.padEnd(18)} ${REPO_KIT}@${pin.slice(0, 7)} · ${partes[0].componentes.length} tags (núcleo)`);
+  console.log(`  ${NOMBRE_REPO_KIT.padEnd(18)} ${REPO_KIT}@${pin.slice(0, 7)} · ${partes[0].componentes.length} tags (núcleo)`);
   for (const p of registro.plugins) partes.push(await plugin(p, previo, !!opts.sinCache));
   return {
     schema: 'iswc-catalogo-ecosistema/v1',

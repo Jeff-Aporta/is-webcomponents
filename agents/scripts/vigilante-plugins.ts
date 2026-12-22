@@ -28,7 +28,7 @@ import {
 
 const DUENO = 'Jeff-Aporta';
 /** Repos cuyo aviso NO se procesa (cortan el bucle push → aviso → commit → push). */
-export const IGNORADOS = new Set(['is-webcomponents', 'iswc-full', 'iswc-base']);
+const IGNORADOS = new Set(['is-webcomponents', 'iswc-full', 'iswc-base']);
 const MARCA = '[vigilante-plugins]';
 
 const git = (...a: string[]): string => execFileSync('git', ['-C', RAIZ, ...a], { encoding: 'utf8' }).trim();
@@ -41,7 +41,7 @@ const ghJson = (ruta: string): unknown => {
  * build, sin correr el build. El núcleo (SHA, raíz y tags del kit) se conserva del catálogo publicado: solo cambian
  * los plugins. Así el guardián `catalogo` (el publicado sale del registro) sigue en verde tras subir un pin.
  */
-export async function refrescarPublicado(reg: Registro): Promise<string[]> {
+async function refrescarPublicado(reg: Registro): Promise<string[]> {
   const dist = join(RAIZ, 'dist', 'cdn');
   const tocados: string[] = [];
   const plugins = reg.plugins
