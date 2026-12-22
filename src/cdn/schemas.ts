@@ -274,10 +274,18 @@ export const PeticionExternaSchema = z.object({
   repo: z.string().regex(/^[\w.-]+$/, "nombre del repo (sin barras ni usuario)"),
   /** Commit de 40 hex: nunca rama, `main` ni SHA corto. */
   sha: z.string().regex(/^[0-9a-f]{40}$/i, "SHA de 40 hex (nunca main, rama ni SHA corto)"),
-  /** Qué cargar; por defecto todo lo que el manifiesto declare. */
-  tipo: TipoPluginSchema.default("todo"),
+  /**
+   * Qué cargar. Sin `tipo`, todo lo que el manifiesto declare; salvo que la entrada liste `paletas`: entonces lo dicen
+   * `tags` (componentes) y `paletas` (solo esas).
+   */
+  tipo: TipoPluginSchema.optional(),
   /** Tags del plugin a cargar de inmediato (solo con componentes). */
   tags: z.array(z.string()).optional(),
+  /**
+   * Paletas del plugin que la página registra (`palettes/<nombre>.json` de su `plugin.json`): solo esas llegan al
+   * `<iswc-palette-selector>`. Una lista vacía no registra ninguna.
+   */
+  paletas: z.array(z.string().regex(/^[a-z][a-z0-9-]*$/, "nombre de paleta en minúsculas, dígitos y guiones")).optional(),
   /** Paleta por defecto del plugin: se fija con `fijarPaletaDefecto` tras registrar (solo si el usuario no eligió otra). */
   paletaDefecto: z.string().optional(),
   /** Raíz absoluta alterna de `dist/cdn/` (desarrollo y pruebas: `localhost`, Pages). Sustituye a jsDelivr y githack. */
@@ -363,7 +371,7 @@ export type EntradaCache = { raiz: Promise<{ manifiesto: ManifiestoExterno; raiz
 export type DeclarativosResultado = { /** Plugins cargados (uno por entrada válida). */ cargados: PluginExternoInfo[]; /** Entradas que fallaron: una app rota no tumba la página (queda el aviso, sigue el resto). */ errores: { entrada: unknown; error: Error }[]; };
 
 /** Dependencias de la capa (se inyectan en las pruebas). */
-export type PluginExternoDeps = { /** `iswcLoader.loadPlugin` (capa `plugin`): importa el loader de componentes. */ loadPlugin(opts: PluginOpts): Promise<PluginInfo>; routeHref(href: string): string; fetchJson?(url: string): Promise<unknown>; importar?(url: string): Promise<unknown>; /* Precarga un href sin esperar a que el loader llegue: `<link rel="modulepreload">` (módulos) o `<link rel="preload" as="fetch">` (JSON). Lo inyecta el núcleo, que ya deduplica. Sin ella, el plugin se carga en cascada (manifiesto → loader → entrada → chunk). */ precargar?(href: string, tipo?: 'module' | 'fetch'): void; /* Pasa el cierre de un plugin al loader (`configure({ deps })`): `load(tag)` precarga entrada + chunks de una vez. */ configure?(opts: { deps?: Record<string, string[]> }): void; /* Avisa de la FASE DE REGISTRO de un plugin declarado (`usuario/repo@sha`): el núcleo espera aquí para que la DECLARACIÓN de la página mande sobre el registro del kit. `ok=false` cuando la entrada falla antes de registrar. */ registro?(clave: string, ok: boolean): void; };
+export type PluginExternoDeps = { /** `iswcLoader.loadPlugin` (capa `plugin`): importa el loader de componentes. */ loadPlugin(opts: PluginOpts): Promise<PluginInfo>; routeHref(href: string): string; fetchJson?(url: string): Promise<unknown>; importar?(url: string): Promise<unknown>; /* Precarga un href sin esperar a que el loader llegue: `<link rel="modulepreload">` (módulos) o `<link rel="preload" as="fetch">` (JSON). Lo inyecta el núcleo, que ya deduplica. Sin ella, el plugin se carga en cascada (manifiesto → loader → entrada → chunk). */ precargar?(href: string, tipo?: 'module' | 'fetch'): void; /* Pasa el cierre de un plugin al loader (`configure({ deps })`): `load(tag)` precarga entrada + chunks de una vez. */ configure?(opts: { deps?: Record<string, string[]> }): void; /* Avisa de la FASE DE REGISTRO de un plugin declarado (`usuario/repo@sha`): el núcleo espera aquí para que la DECLARACIÓN de la página mande sobre el registro del kit. `ok=false` cuando la entrada falla antes de registrar. */ registro?(clave: string, ok: boolean): void; /* Enlaza la hoja de paletas del kit (`palettes.min.css`): la capa que convierte las semillas de una paleta en colores. Se llama cuando un plugin registra paletas; el núcleo la enlaza una sola vez. */ hojaPaletas?(): void; };
 
 /**
  * loader.schemas.ts — esquemas Zod para los tipos del loader CDN.

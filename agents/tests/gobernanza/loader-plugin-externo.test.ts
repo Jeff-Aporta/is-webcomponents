@@ -12,6 +12,8 @@
  *       baja otro manifiesto;
  *   (e) un manifiesto o una paleta que no cumple falla con la lista de campos (Zod); colisiones de paletas;
  *   (f) paleta por defecto y cambio en caliente (con un `document` mínimo);
+ *   (d2) `paletas` en la entrada: solo esas se registran (y se enlaza la hoja de paletas del kit); `[]` ninguna;
+ *       una paleta del kit se puede republicar con sus mismas semillas;
  *   (g) forma declarativa: el HTML declara el plugin (`[data-iswc-plugin]`) y el loader lo carga al arrancar; una
  *       entrada rota no tumba la página.
  *
@@ -95,7 +97,8 @@ test('gobernanza/loader-plugin-externo: el nucleo pide la capa con import(); el 
 
 test('gobernanza/loader-plugin-externo: validarPeticion exige SHA de 40 hex y usuario/repo sin barras', async () => {
   const { validarPeticion } = await modulos();
-  assert.deepEqual(validarPeticion({ ...PETICION, sha: SHA.toUpperCase() }), { ...PETICION, tipo: 'todo' }, 'normaliza el SHA y por defecto carga todo');
+  assert.deepEqual(validarPeticion({ ...PETICION, sha: SHA.toUpperCase() }), { ...PETICION }, 'normaliza el SHA (sin tipo: lo decide la carga)');
+  assert.deepEqual(validarPeticion({ ...PETICION, paletas: ['peligro-1'] }).paletas, ['peligro-1']);
   const malos: Array<[string, Record<string, unknown>, RegExp]> = [
     ['SHA corto', { sha: SHA.slice(0, 7) }, /sha: SHA de 40 hex/],
     ['main', { sha: 'main' }, /sha: SHA de 40 hex/],
@@ -103,6 +106,7 @@ test('gobernanza/loader-plugin-externo: validarPeticion exige SHA de 40 hex y us
     ['repo con usuario', { repo: 'Jeff-Aporta/crm' }, /repo/],
     ['usuario vacio', { usuario: '' }, /usuario/],
     ['tipo ajeno', { tipo: 'todos' }, /tipo/],
+    ['paleta con mayusculas', { paletas: ['Delfin'] }, /paletas/],
     ['host no http', { host: 'file:///C:/x/' }, /host/],
   ];
   for (const [que, cambio, patron] of malos) assert.throws(() => validarPeticion({ ...PETICION, ...cambio }), patron, `debio rechazar: ${que}`);
@@ -230,6 +234,46 @@ test('gobernanza/loader-plugin-externo: paletas invalidas o repetidas se rechaza
   await assert.rejects(() => m.cargarPluginExterno({ ...PETICION, tipo: 'paletas' }, mundo().deps), /ya la registró otro\/app/);
 });
 
+test('gobernanza/loader-plugin-externo: la entrada lista sus paletas — solo esas, con la hoja de paletas del kit', async () => {
+  const m = await modulos();
+  const w: Mundo = mundo();
+  let hojas = 0;
+  w.deps.hojaPaletas = () => { hojas++; };
+  const info = await m.cargarPluginExterno({ ...PETICION, tags: ['crm-chat'], paletas: ['suspendida'] }, w.deps);
+  assert.deepEqual(w.pedidos.slice(1), [`${raizDe(SHA)}palettes/suspendida.json`], 'solo baja la paleta pedida');
+  assert.deepEqual(m.paletasExternas().map((p) => p.value), ['suspendida'], 'el selector solo ve la pedida');
+  assert.deepEqual(info.cargado, { componentes: true, paletas: true, herramientas: false }, 'con paletas y tags: componentes + paletas, sin herramientas');
+  assert.equal(hojas, 1, 'registrar paletas enlaza palettes.min.css (la capa que deriva los colores)');
+  // Lista vacía: ninguna paleta, ni la hoja.
+  m.reiniciarExternos();
+  m.reiniciarPaletas();
+  const w2: Mundo = mundo();
+  let hojas2 = 0;
+  w2.deps.hojaPaletas = () => { hojas2++; };
+  const vacia = await m.cargarPluginExterno({ ...PETICION, tags: ['crm-chat'], paletas: [] }, w2.deps);
+  assert.deepEqual(w2.pedidos, [`${raizDe(SHA)}plugin.json`], 'paletas: [] no baja ninguna');
+  assert.deepEqual([vacia.cargado.componentes, vacia.cargado.herramientas, m.paletasExternas().length, hojas2], [true, false, 0, 0]);
+  // Una paleta que el plugin no publica.
+  m.reiniciarExternos();
+  await assert.rejects(() => m.cargarPluginExterno({ ...PETICION, paletas: ['nada'] }, mundo().deps), /no publica la paleta nada/);
+});
+
+test('gobernanza/loader-plugin-externo: una paleta del kit se republica solo con sus mismas semillas', async () => {
+  const m = await modulos();
+  const kit = JSON.parse(readFileSync(join(CDN, '..', 'styles', 'palettes.json'), 'utf8')) as Record<string, unknown>[];
+  const delfin = kit.find((p) => p.value === 'delfin')!;
+  const w = mundo({ [SHA]: { ...MANIFIESTO, paletas: [{ nombre: 'delfin', ruta: 'palettes/delfin.json' }] } });
+  w.respuestas[`${raizDe(SHA)}palettes/delfin.json`] = delfin;
+  const info = await m.cargarPluginExterno({ ...PETICION, paletas: ['delfin'] }, w.deps);
+  assert.deepEqual(info.paletas, ['delfin'], 'copia exacta del kit: se registra');
+  const p = m.paletasExternas()[0]!;
+  assert.deepEqual([p.label, p.family], [delfin.label, delfin.family], 'conserva nombre y familia del kit');
+  m.reiniciarExternos();
+  m.reiniciarPaletas();
+  w.respuestas[`${raizDe(SHA)}palettes/delfin.json`] = { ...delfin, h: 0 };
+  await assert.rejects(() => m.cargarPluginExterno({ ...PETICION, paletas: ['delfin'] }, w.deps), /la paleta delfin ya es del kit/, 'otras semillas: no se redefine');
+});
+
 test('gobernanza/loader-plugin-externo: paleta por defecto y cambio en caliente', async () => {
   const g = globalThis as Record<string, unknown>;
   const original = g.document;
@@ -301,6 +345,14 @@ test('gobernanza/loader-plugin-externo: la forma declarativa carga lo que declar
   const nucleo = readFileSync(join(CDN, 'loader.ts'), 'utf8');
   assert.match(nucleo, /data-iswc-plugin/, 'el núcleo busca los bloques declarativos');
   assert.match(nucleo, /cargarDeclarativos/, 'el núcleo los carga al arrancar');
+});
+
+test('gobernanza/loader-plugin-externo: la forma declarativa basta — el núcleo observa la página y enlaza la hoja de paletas', () => {
+  const nucleo = readFileSync(join(CDN, 'loader.ts'), 'utf8');
+  const arranque = nucleo.slice(nucleo.indexOf("if (!document.querySelector('[data-iswc-plugin]')) return;"));
+  assert.match(arranque.slice(0, 400), /iswcLoader\.observar\(\)/, 'con bloque declarativo el autoloader arranca solo (sin script de la app)');
+  assert.match(nucleo, /hojaPaletas: \(\) => \{ void injectCdnStylesheet\('palettes\.min\.css'\)/, 'registrar paletas enlaza palettes.min.css');
+  assert.match(nucleo, /if \(doc && observadorDoc\) return observadorDoc;/, 'observar() del documento es uno por página');
 });
 
 test('gobernanza/loader-plugin-externo: leerDeclarativos acepta un objeto o una lista y salta lo vacío', async () => {

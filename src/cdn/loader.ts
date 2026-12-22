@@ -651,6 +651,8 @@ const esperasDeclarativas = new Map<string, { promesa: Promise<void>; resolver: 
 let faseDeclarativa: Promise<void> | null = null;
 /** La carga declarativa en marcha: una sola vez por página (la piden el arranque, la app y la fase). */
 let cargaDeclarativa: Promise<DeclarativosResultado> | null = null;
+/** El observador del documento entero: uno por página (lo piden el arranque declarativo y la app). */
+let observadorDoc: Promise<AutoloadObserver> | null = null;
 
 /** Clave `usuario/repo@sha` de una entrada declarativa (lenient: la misma que usa la capa 2). */
 function claveDeclarada(entrada: unknown): string | null {
@@ -697,6 +699,8 @@ function depsExternos(): PluginExternoDeps {
     precargar: (href, tipo) => precargar(href, tipo),
     configure: (o) => { iswcLoader.configure(o); },
     registro: (clave, ok) => marcarDeclarado(clave, ok),
+    // La capa que convierte las semillas de las paletas en colores; idempotente (no duplica el <link>).
+    hojaPaletas: () => { void injectCdnStylesheet('palettes.min.css').catch(() => undefined); },
   };
 }
 
@@ -1065,10 +1069,19 @@ export const iswcLoader: iswcLoaderShape = {
   /**
    * Autoloader opcional (capa 2): pide `ensure` de cada tag `iswc-*` sin definir que aparezca
    * bajo `raiz` (o en el documento). El módulo se importa con `import()` la primera vez que se
-   * llama; devuelve el tirador `parar()` para dejar de observar.
+   * llama; devuelve el tirador `parar()` para dejar de observar. Sobre el documento entero es UNO por página: la
+   * forma declarativa ya lo enciende al arrancar y la app que lo vuelve a pedir recibe el mismo.
    */
   observar(raiz?: ParentNode): Promise<AutoloadObserver> {
-    return autoload().then((m) => m.observar(raiz, (tag) => iswcLoader.ensure(tag), () => plugins.map((p) => p.prefijo)));
+    const doc = !raiz || (typeof document !== 'undefined' && raiz === document);
+    if (doc && observadorDoc) return observadorDoc;
+    const prom: Promise<AutoloadObserver> = autoload().then((m) => {
+      const obs = m.observar(raiz, (tag) => iswcLoader.ensure(tag), () => plugins.map((p) => p.prefijo));
+      if (!doc) return obs;
+      return { parar() { obs.parar(); if (observadorDoc === prom) observadorDoc = null; } };
+    });
+    if (doc) observadorDoc = prom;
+    return prom;
   },
 
   /**
@@ -1121,7 +1134,7 @@ export const iswcLoader: iswcLoaderShape = {
    * `herramientas` | `todo` (por defecto). Caché por SHA (cache-first: un SHA no se revalida); el cierre del plugin se
    * precarga en paralelo con su loader y las paletas quedan en el `<iswc-palette-selector>`. Contrato en ./loader.md.
    */
-  cargarPlugin(opts: { usuario: string; repo: string; sha: string; tipo?: TipoPlugin; tags?: string[]; paletaDefecto?: string; host?: string; ruta?: string }): Promise<PluginExternoInfo> {
+  cargarPlugin(opts: { usuario: string; repo: string; sha: string; tipo?: TipoPlugin; tags?: string[]; paletas?: string[]; paletaDefecto?: string; host?: string; ruta?: string }): Promise<PluginExternoInfo> {
     // Las mismas deps que la carga declarativa (con el aviso de REGISTRO): así el núcleo sabe que el plugin quedó
     // registrado aunque la app lo pida a mano.
     return pluginExterno().then((m) => m.cargarPluginExterno(opts, depsExternos()));
@@ -1176,10 +1189,12 @@ if (typeof document !== 'undefined') {
   // W52: is-base.min.css por <link> (sin fetch ni IndexedDB), en una microtarea: un `configure({ host })` síncrono
   // tras el import estático ya cuenta. Idempotente: si la app ya lo enlazó en el HTML (con o sin `?v=`), no duplica.
   queueMicrotask(() => void injectCdnStylesheet('is-base.min.css').catch(() => undefined));
-  // Forma declarativa: si el HTML declara plugins (`[data-iswc-plugin]`), se cargan al arrancar, sin que la app llame
-  // a nada. Sin bloques en el HTML no se importa ni la capa (el núcleo no crece).
+  // Forma declarativa: si el HTML declara plugins (`[data-iswc-plugin]`), se cargan al arrancar y el autoloader
+  // observa la página, sin que la app llame a nada: la página es el `<script type="module" src>` del loader más el
+  // bloque JSON. Sin bloques en el HTML no se importa ni la capa (el núcleo no crece).
   queueMicrotask(() => {
     if (!document.querySelector('[data-iswc-plugin]')) return;
+    void iswcLoader.observar().catch((e: unknown) => console.warn('[iswcLoader] observar:', e));
     void iswcLoader.cargarDeclarativos()
       .then((r) => { for (const { error } of r.errores) console.warn('[iswcLoader] plugin declarativo:', error.message); })
       .catch((e: unknown) => console.warn('[iswcLoader] plugin declarativo:', e));

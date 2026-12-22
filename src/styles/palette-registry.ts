@@ -22,8 +22,24 @@ const CLAVE = Symbol.for('iswc.palette-registry');
 const EVENTO = 'iswc-palettes-change';
 const VALOR = /^[a-z][a-z0-9-]*$/;
 
-/** `value` de las 25 paletas del kit: un plugin no puede repetirlas. */
-export const PALETAS_KIT: ReadonlySet<string> = new Set((palettes as { value: string }[]).map((p) => p.value));
+/** Semillas de una paleta: lo que la define (el resto, nombre y textos, es del selector). */
+const SEMILLAS = ['h', 's', 'b', 'contrastH', 'contrastS', 'contrastL', 'tint', 'fontTint'] as const;
+type Semillas = Partial<Record<(typeof SEMILLAS)[number], string | number>>;
+
+/** Las 25 paletas del kit (`palettes.json`) por `value`. */
+const KIT_SEMILLAS: ReadonlyMap<string, Semillas> = new Map((palettes as ({ value: string } & Semillas)[]).map((p) => [p.value, p]));
+
+/**
+ * `value` de las 25 paletas del kit: un plugin no puede redefinirlas. Sí puede REPUBLICARLAS tal cual (mismas semillas):
+ * así un plugin (el del selector) lleva las del kit a la página y el selector lista solo lo que registran los plugins.
+ */
+export const PALETAS_KIT: ReadonlySet<string> = new Set(KIT_SEMILLAS.keys());
+
+/** ¿`p` trae exactamente las semillas de la paleta del kit con su `value`? */
+function esCopiaDelKit(p: PaletaExterna): boolean {
+  const kit = KIT_SEMILLAS.get(p.value);
+  return !!kit && SEMILLAS.every((k) => (kit[k] ?? null) === ((p as Semillas)[k] ?? null));
+}
 
 function estado(): EstadoPaletas {
   const g = globalThis as Record<symbol, EstadoPaletas | undefined>;
@@ -80,13 +96,14 @@ function reaplicar(e: EstadoPaletas): void {
 
 /**
  * Registra paletas de un plugin. `origen` identifica al dueño (`usuario/repo`): volver a registrarlas con el mismo origen
- * las reemplaza (otro SHA); el mismo `value` de otro origen o del kit (`reservados`) falla.
+ * las reemplaza (otro SHA); el mismo `value` de otro origen falla, y el de una del kit (`reservados`) también, salvo que
+ * sea copia exacta de sus semillas (republicar las del kit).
  */
 export function registrarPaletas(origen: string, lista: PaletaExterna[], reservados: ReadonlySet<string> = PALETAS_KIT): string[] {
   const e = estado();
   for (const p of lista) {
     if (!VALOR.test(p.value)) throw new TypeError(`registrarPaletas: value inválido (${p.value})`);
-    if (reservados.has(p.value)) throw new Error(`registrarPaletas(${origen}): la paleta ${p.value} ya es del kit`);
+    if (reservados.has(p.value) && !esCopiaDelKit(p)) throw new Error(`registrarPaletas(${origen}): la paleta ${p.value} ya es del kit (solo se republica con sus mismas semillas)`);
     const dueño = e.paletas.get(p.value)?.origenPlugin;
     if (dueño && dueño !== origen) throw new Error(`registrarPaletas(${origen}): la paleta ${p.value} ya la registró ${dueño}`);
   }

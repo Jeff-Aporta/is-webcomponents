@@ -237,6 +237,37 @@ La misma carga, sin una línea de JS: la página **declara** el plugin en el HTM
   devuelve lo mismo para que la app pueda esperarlo: `{ cargados: [...], errores: [...] }`.
 - Una entrada que falla (SHA malo, JSON roto, repo caído) **no tumba la página**: queda en `errores` con su mensaje y las
   demás siguen.
+- Con un bloque declarativo el núcleo **también enciende el autoloader** (`observar()` del documento, uno por página: si la
+  app lo vuelve a pedir recibe el mismo). La página entera es el `<script type="module" src=".../loader.min.mjs">` más el
+  bloque JSON: sin script propio.
+
+#### Paletas en la entrada (`paletas`)
+
+Cada entrada declara las paletas que la página registra de ese plugin: los nombres de `paletas` de su `plugin.json`
+(`palettes/<nombre>.json`). Solo esas llegan al `<iswc-palette-selector>`, que no trae paletas propias: lista lo que
+registran los plugins declarados.
+
+```html
+<script type="application/json" data-iswc-plugin>
+  [
+    {
+      "usuario": "Jeff-Aporta",
+      "repo": "iswc-ui-kit",
+      "sha": "<commit de 40 hex>",
+      "tags": ["iswc-palette-selector"],
+      "paletas": ["delfin", "cardenal"]
+    }
+  ]
+</script>
+```
+
+- Con `paletas` y sin `tipo`, lo pedido lo dicen `tags` (componentes) y `paletas` (solo esas); `"paletas": []` no registra
+  ninguna. Sin `paletas` ni `tipo` se carga todo, como siempre.
+- Al registrar paletas el núcleo enlaza `palettes.min.css` (la capa que deriva los colores de las semillas): la página no
+  lo pide a mano.
+- Un nombre que el plugin no publica falla (`no publica la paleta X`) sin tumbar las demás entradas.
+- Las paletas del kit (`palettes.json`) no se redefinen, pero un plugin puede **republicarlas tal cual** (mismas
+  semillas): así el ui-kit las lleva a la página como cualquier otra.
 
 ### Manifiesto homogéneo (`dist/cdn/plugin.json`)
 

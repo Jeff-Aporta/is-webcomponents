@@ -173,7 +173,11 @@ export async function cargarPluginExterno(entrada: unknown, deps: PluginExternoD
   }
   const base = await ent.raiz;
   const { manifiesto, raiz } = base;
-  const quiere = (t: string): boolean => p.tipo === 'todo' || p.tipo === t;
+  // Sin `tipo` se carga todo, salvo que la entrada liste sus `paletas`: entonces lo pedido lo dicen `tags`
+  // (componentes) y `paletas` (solo esas). Una lista de `paletas` las pide siempre (también junto a `tipo: componentes`).
+  const tipo = p.tipo ?? (p.paletas ? undefined : 'todo');
+  const quiere = (t: string): boolean => tipo === 'todo' || tipo === t
+    || (t === 'componentes' && !tipo && !!p.tags) || (t === 'paletas' && !!p.paletas?.length);
   const importar = deps.importar ?? ((u: string) => import(/* @vite-ignore */ u));
   const pedir = deps.fetchJson ?? defectoFetch;
   const falla = (campo: 'componentes' | 'paletas' | 'herramientas') => () => { if (ent![campo]) delete ent![campo]; };
@@ -207,10 +211,18 @@ export async function cargarPluginExterno(entrada: unknown, deps: PluginExternoD
       }
     }
   }
-  if (quiere('paletas') && !ent.paletas) {
-    const lista = manifiesto.paletas ?? [];
+  // Paletas pedidas por nombre (`paletas`): solo esas, y todas tienen que estar en el manifiesto. Una selección no se
+  // guarda en la caché por SHA (otra entrada del mismo plugin puede pedir otras); la carga completa sí.
+  let paletasPedidas: Promise<string[]> | undefined;
+  if (quiere('paletas') && (p.paletas || !ent.paletas)) {
+    const publicadas = manifiesto.paletas ?? [];
+    const faltan = (p.paletas ?? []).filter((n) => !publicadas.some((d) => d.nombre === n));
+    if (faltan.length) throw new Error(`cargarPlugin(${quien}): el plugin no publica la paleta ${faltan.join(', ')} (plugin.json sin ella en "paletas")`);
+    const lista = p.paletas ? publicadas.filter((d) => p.paletas!.includes(d.nombre)) : publicadas;
     if (!lista.length && p.tipo === 'paletas') throw new Error(`cargarPlugin(${quien}): el plugin no publica paletas (plugin.json sin "paletas")`);
-    ent.paletas = (async () => {
+    // Una paleta solo declara semillas: la capa que las convierte en colores es la hoja del kit (`palettes.min.css`).
+    if (lista.length) deps.hojaPaletas?.();
+    const carga = !lista.length && p.paletas ? Promise.resolve([] as string[]) : (async () => {
       const grupo = manifiesto.titulo ?? manifiesto.app;
       // Las paletas se piden EN PARALELO (una cascada de N fetch secuenciales es N niveles de red).
       const crudos = await Promise.all(lista.map(async (d) => {
@@ -221,7 +233,11 @@ export async function cargarPluginExterno(entrada: unknown, deps: PluginExternoD
       const cargadas: PaletaExterna[] = crudos.map(({ d, crudo }) => normalizarPaleta(d.nombre, crudo, grupo, quien));
       return registrarPaletas(`${p.usuario}/${p.repo}`.toLowerCase(), cargadas, KIT);
     })();
-    ent.paletas.catch(falla('paletas'));
+    if (p.paletas) paletasPedidas = carga;
+    else {
+      ent.paletas = carga;
+      ent.paletas.catch(falla('paletas'));
+    }
   }
   if (quiere('herramientas') && !ent.herramientas) {
     const lista = manifiesto.herramientas ?? [];
@@ -237,7 +253,7 @@ export async function cargarPluginExterno(entrada: unknown, deps: PluginExternoD
     })();
     ent.herramientas.catch(falla('herramientas'));
   }
-  const [componentes, paletas, herramientas] = await Promise.all([ent.componentes, ent.paletas, ent.herramientas]);
+  const [componentes, paletas, herramientas] = await Promise.all([ent.componentes, paletasPedidas ?? ent.paletas, ent.herramientas]);
   if (componentes && p.tags?.length) {
     // Un tag está en el plugin si su loader lo registró o si el manifiesto lo declara.
     const faltan = p.tags.filter((t) => !componentes.tags.includes(t) && !(t in (manifiesto.tags ?? {})));
