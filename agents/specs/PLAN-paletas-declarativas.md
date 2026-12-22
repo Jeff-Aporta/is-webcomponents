@@ -144,3 +144,44 @@ Commit, push y despliegue según el AGENTS.md del repo.
 Corre las e2e de la fase 4 y la verificación de la fase 5 contra lo publicado (SHA por CDN) y escribe
 `agents/specs/AUDITORIA-selector-teclado.md` (✅/❌ con evidencia por cada punto de A, B y de AMEH; lista de otras apps
 que consumen `iswc-palette-selector` y siguen con un pin viejo). Por cada ❌, un `pal-08-reparar-<punto>` con brief propio.
+
+## Fase 7 — Modo de fondo `bg-mode` en el núcleo (`pal-10-bg-mode-nucleo`, independiente)
+
+Pedido del autor (22-dic-2026, «me gusta mucho el estilo de cardenal»). Nuevo eje del sistema de paletas, ortogonal a la
+paleta y a panda: atributo `bg-mode` en `<html>` (y su API JS junto a la de panda, persistida igual que panda).
+
+| `bg-mode` | Fondo de página y de cards |
+|---|---|
+| `colorized` (**defecto**, sin atributo = este) | lo de hoy: colorización simple de los fondos con el tinte de la paleta |
+| `gray` | fondos desaturados al 100 % (escala de grises; la luminosidad de hoy se conserva) |
+| `softgray` | fondos desaturados al 50 % |
+| `bw` | fondos en blanco/negro: en oscuro página negra y cards casi negro levemente más claro; en claro cards blancas y página un tono levemente más oscuro |
+| `brand` | la página toma una variación del color de marca: un poco más clara que la marca en modo claro y un poco más oscura en modo oscuro; los cards se derivan de ella |
+
+Reglas que valen en todos los modos:
+- **los cards son siempre un tono más claros que el fondo de página** (claro y oscuro);
+- solo cambian los **fondos** (página, cards, superficies): marca, acentos, texto de color y estados no cambian, salvo
+  recalcular el color de texto para mantener el contraste AA por superficie (lineamientos ISWC);
+- **compatible con panda**: panda invierte el fondo de página como hoy, sobre el fondo que produce el `bg-mode` activo
+  (p. ej. `bw`+panda en claro = página negra y cards claras); se prueba la matriz completa;
+- vive en la capa de derivación (`palettes.scss` / `palette-build.ts` / `palettes.min.css`), sin JS obligatorio para
+  pintar; valores inválidos caen a `colorized`; respeta `prefers-reduced-motion` en la transición.
+
+**Pruebas del QUÉ:** por cada paleta del kit × {claro, oscuro} × {panda sí/no} × los 5 modos: luminancia(card) >
+luminancia(página); en `gray` la saturación de fondos = 0 y en `softgray` ≈ la mitad de `colorized`; en `bw` página
+#000/#fff; en `brand` el tono del fondo = el de la marca, más claro en claro y más oscuro en oscuro; contraste AA de texto
+sobre página y card; `colorized` idéntico al CSS anterior (no regresión). Ficha `.md` (palettes / loader) con la tabla.
+
+## Fase 8 — Selector de `bg-mode` en la interfaz (`pal-11-bg-mode-ui`, depende de fases 4 y 7)
+
+En iswc-ui-kit, junto al switch de panda (donde viva hoy ese switch, y en `iswc-palette-selector` si lo muestra), un
+`<select>` accesible (etiqueta visible o aria-label vía `t()`) con los 5 valores, defecto `colorized`; cambia el
+atributo vía la API del núcleo, emite su evento y persiste. Mover el pin del kit al commit de la fase 7. e2e: elegir cada
+valor cambia `bg-mode` del `<html>` y los fondos computados; recargar conserva el valor; funciona con panda activado.
+Ficha `.md` y demo actualizadas.
+
+## Fase 9 — Auditoría `bg-mode` (`pal-12-auditoria-bg-mode`, depende de la fase 8, solo lectura)
+
+Contra lo publicado por CDN (SHA): corre la matriz de la fase 7 y las e2e de la fase 8, saca capturas de 3 paletas
+(incluida cardenal) × 5 modos × claro/oscuro × panda, y escribe `agents/specs/AUDITORIA-bg-mode.md` (✅/❌ con evidencia).
+Por cada ❌ un `pal-13-reparar-<punto>`.
