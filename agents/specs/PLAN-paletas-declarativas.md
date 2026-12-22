@@ -39,6 +39,9 @@ quemadas: lista solo las que registran los plugins declarados.
 | 1 | `pal-01-uikit` | iswc-ui-kit | `src/palettes.json` con las 25 del kit, pin del kit al día, `pie.ts`, ficha `.md`, pruebas | pendiente |
 | 2 | `pal-02-der-docs` | DER | `docs/index.html` con los SHA nuevos y `paletas` por entrada; consola limpia | pendiente |
 | 3 | `pal-03-auditoria` | (los tres, solo lectura) | Auditoría completa contra este contrato; informe en `agents/specs/AUDITORIA-paletas-declarativas.md` | pendiente |
+| 4 | `pal-05-selector-teclado` | iswc-ui-kit | Buscador sin autofocus en táctil (selector y paneles con buscador) + flechas con el selector cerrado | pendiente |
+| 5 | `pal-06-ameh-pines` | ameh-electronics | Pines al ui-kit de la fase 4 y verificación móvil/escritorio | pendiente |
+| 6 | `pal-07-auditoria-teclado` | (solo lectura) | Auditoría de las fases 4 y 5; informe en `agents/specs/AUDITORIA-selector-teclado.md` | pendiente |
 
 ## Fase 1 — iswc-ui-kit (`pal-01-uikit`)
 
@@ -101,3 +104,43 @@ archivo que escribe y commitea). Para cada punto: ✅/❌, evidencia (comando y 
 
 Si algún punto es ❌, el informe lo dice y se encola un `pal-04-reparar-<punto>` con brief propio (no lo arregla la
 auditoría).
+
+## Fase 4 — Selector: táctil y teclado (`pal-05-selector-teclado`, depende de la fase 1)
+
+Pedidos del autor (22-dic-2026), repo iswc-ui-kit.
+
+**A. Buscador sin autofocus en táctil.** Al abrir `<iswc-palette-selector>` el buscador solo toma el foco si
+`matchMedia('(pointer: fine)').matches` o si el panel se abrió con el teclado (Enter/Espacio/flecha sobre el trigger).
+En táctil el foco queda en la lista (la opción activa, con `aria-activedescendant`) y las flechas siguen navegando; el
+teclado del celular solo sale si la persona toca el buscador. Una sola utilidad compartida (p. ej.
+`src/js/base/foco-buscador.ts`, `debeEnfocarBuscador(abiertoConTeclado)`) y la misma regla en TODOS los paneles del kit
+con buscador y autofocus: `combobox`, `btn-ref`, `branch-selector`, `segment-picker`, `coupon-list`, `catalog-grid` y
+los que salgan de `grep -rn "\.focus()" src/js/components` sobre un input de búsqueda al abrir.
+
+**B. Flechas con el selector cerrado.** Con el trigger enfocado y el panel CERRADO, ArrowDown/ArrowUp eligen la paleta
+siguiente/anterior (orden visible de la lista), la aplican y emiten `iswc-palette-change` igual que con el ratón; sin
+abrir el panel; en los extremos no da la vuelta (como el `<select>` nativo); Home/End van a la primera/última. El cambio
+se anuncia a lectores de pantalla con el patrón del kit (región `aria-live="polite"` o el que ya use el kit). Con el panel
+abierto las flechas siguen como hoy (navegan la lista y no chocan con el buscador).
+
+**Pruebas del QUÉ (e2e, Playwright):**
+- móvil (`hasTouch: true, isMobile: true`): tras abrir, `document.activeElement` (atravesando shadow roots) NO es el
+  buscador; ArrowDown mueve la opción activa;
+- escritorio: tras abrir con clic, el buscador SÍ tiene el foco;
+- teclado: foco en el trigger cerrado → ArrowDown cambia `value`, `data-palette` del `<html>` y emite el evento;
+  ArrowUp vuelve; en la última, ArrowDown no cambia;
+- lo mismo (A) para cada panel con buscador tocado.
+Fichas `.md` de cada componente tocado con la regla. Build, gate completo, commit y push.
+
+## Fase 5 — AMEH (`pal-06-ameh-pines`, depende de la fase 4)
+
+Repo `/root/work/transversales/ameh-electronics` (en el PC, `D:/Dev/fratelli-shop`). Mover el pin del ui-kit (y del kit
+si hace falta) al commit de la fase 4, con el bloque declarativo y `paletas` explícitas según el contrato. Verificar con
+Playwright en móvil y escritorio (las mismas comprobaciones de foco de la fase 4 sobre su selector) y consola limpia.
+Commit, push y despliegue según el AGENTS.md del repo.
+
+## Fase 6 — Auditoría (`pal-07-auditoria-teclado`, depende de la fase 5, solo lectura)
+
+Corre las e2e de la fase 4 y la verificación de la fase 5 contra lo publicado (SHA por CDN) y escribe
+`agents/specs/AUDITORIA-selector-teclado.md` (✅/❌ con evidencia por cada punto de A, B y de AMEH; lista de otras apps
+que consumen `iswc-palette-selector` y siguen con un pin viejo). Por cada ❌, un `pal-08-reparar-<punto>` con brief propio.
