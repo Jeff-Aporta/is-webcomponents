@@ -522,7 +522,7 @@
       "app": "front-cocontable",
       "repo": "Jeff-Aporta/front-cocontable",
       "prefijo": "coco-",
-      "sha": "e58512e6754122b0fb91530f7898ac944c9dfc95",
+      "sha": "727b71aafdd2ea875d672f215b848d84e8e9c1f9",
       "ruta": "dist/cdn/",
       "nucleo": false,
       "tags": [
@@ -5344,143 +5344,143 @@
       "repo": "Jeff-Aporta/front-cocontable",
       "app": "front-cocontable",
       "prefijo": "coco-",
-      "sha": "e58512e6754122b0fb91530f7898ac944c9dfc95",
+      "sha": "727b71aafdd2ea875d672f215b848d84e8e9c1f9",
       "resumen": "Diálogo para iniciar sesión o crear la cuenta contra el API de CoContable.",
-      "ficha": "https://github.com/Jeff-Aporta/front-cocontable/blob/e58512e6754122b0fb91530f7898ac944c9dfc95/src/js/components/coco/coco-acceso.md",
+      "ficha": "https://github.com/Jeff-Aporta/front-cocontable/blob/727b71aafdd2ea875d672f215b848d84e8e9c1f9/src/js/components/coco/coco-acceso.md",
       "modulo": "dist/cdn/js/app/app.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"front-cocontable\",\"sha\":\"e58512e6754122b0fb91530f7898ac944c9dfc95\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"front-cocontable\",\"sha\":\"727b71aafdd2ea875d672f215b848d84e8e9c1f9\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "coco-ajustes",
       "repo": "Jeff-Aporta/front-cocontable",
       "app": "front-cocontable",
       "prefijo": "coco-",
-      "sha": "e58512e6754122b0fb91530f7898ac944c9dfc95",
+      "sha": "727b71aafdd2ea875d672f215b848d84e8e9c1f9",
       "resumen": "Configuración de la cuenta: empresas y equipo, agentes de IA con su bitácora, y apariencia (tema y paleta).",
-      "ficha": "https://github.com/Jeff-Aporta/front-cocontable/blob/e58512e6754122b0fb91530f7898ac944c9dfc95/view/ajustes/components/coco-ajustes.md",
+      "ficha": "https://github.com/Jeff-Aporta/front-cocontable/blob/727b71aafdd2ea875d672f215b848d84e8e9c1f9/view/ajustes/components/coco-ajustes.md",
       "modulo": "dist/cdn/js/app/app.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"front-cocontable\",\"sha\":\"e58512e6754122b0fb91530f7898ac944c9dfc95\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"front-cocontable\",\"sha\":\"727b71aafdd2ea875d672f215b848d84e8e9c1f9\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "coco-app",
       "repo": "Jeff-Aporta/front-cocontable",
       "app": "front-cocontable",
       "prefijo": "coco-",
-      "sha": "e58512e6754122b0fb91530f7898ac944c9dfc95",
+      "sha": "727b71aafdd2ea875d672f215b848d84e8e9c1f9",
       "resumen": "Shell de CoContable sin barra superior: panel izquierdo con marca, módulos y usuario, y un área de trabajo divisible en dos vistas.",
-      "ficha": "https://github.com/Jeff-Aporta/front-cocontable/blob/e58512e6754122b0fb91530f7898ac944c9dfc95/src/js/components/coco/coco-app.md",
+      "ficha": "https://github.com/Jeff-Aporta/front-cocontable/blob/727b71aafdd2ea875d672f215b848d84e8e9c1f9/src/js/components/coco/coco-app.md",
       "modulo": "dist/cdn/js/app/app.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"front-cocontable\",\"sha\":\"e58512e6754122b0fb91530f7898ac944c9dfc95\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"front-cocontable\",\"sha\":\"727b71aafdd2ea875d672f215b848d84e8e9c1f9\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "coco-caja",
       "repo": "Jeff-Aporta/front-cocontable",
       "app": "front-cocontable",
       "prefijo": "coco-",
-      "sha": "e58512e6754122b0fb91530f7898ac944c9dfc95",
+      "sha": "727b71aafdd2ea875d672f215b848d84e8e9c1f9",
       "resumen": "Cierre de caja del día: lo esperado por el sistema contra lo contado, la diferencia y los cierres anteriores.",
-      "ficha": "https://github.com/Jeff-Aporta/front-cocontable/blob/e58512e6754122b0fb91530f7898ac944c9dfc95/view/cartera/components/coco-caja.md",
+      "ficha": "https://github.com/Jeff-Aporta/front-cocontable/blob/727b71aafdd2ea875d672f215b848d84e8e9c1f9/view/cartera/components/coco-caja.md",
       "modulo": "dist/cdn/js/app/app.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"front-cocontable\",\"sha\":\"e58512e6754122b0fb91530f7898ac944c9dfc95\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"front-cocontable\",\"sha\":\"727b71aafdd2ea875d672f215b848d84e8e9c1f9\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "coco-cartera",
       "repo": "Jeff-Aporta/front-cocontable",
       "app": "front-cocontable",
       "prefijo": "coco-",
-      "sha": "e58512e6754122b0fb91530f7898ac944c9dfc95",
+      "sha": "727b71aafdd2ea875d672f215b848d84e8e9c1f9",
       "resumen": "Cartera por cobrar o por pagar: búsqueda por nombre, totales (total, abonado, saldo, en mora), documentos pendientes, historial de abonos y registro de un abono.",
-      "ficha": "https://github.com/Jeff-Aporta/front-cocontable/blob/e58512e6754122b0fb91530f7898ac944c9dfc95/view/cartera/components/coco-cartera.md",
+      "ficha": "https://github.com/Jeff-Aporta/front-cocontable/blob/727b71aafdd2ea875d672f215b848d84e8e9c1f9/view/cartera/components/coco-cartera.md",
       "modulo": "dist/cdn/js/app/app.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"front-cocontable\",\"sha\":\"e58512e6754122b0fb91530f7898ac944c9dfc95\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"front-cocontable\",\"sha\":\"727b71aafdd2ea875d672f215b848d84e8e9c1f9\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "coco-catalogo",
       "repo": "Jeff-Aporta/front-cocontable",
       "app": "front-cocontable",
       "prefijo": "coco-",
-      "sha": "e58512e6754122b0fb91530f7898ac944c9dfc95",
+      "sha": "727b71aafdd2ea875d672f215b848d84e8e9c1f9",
       "resumen": "Pantalla de cualquier catálogo: barra con búsqueda, exportar y crear, tabla y ficha por pestañas.",
-      "ficha": "https://github.com/Jeff-Aporta/front-cocontable/blob/e58512e6754122b0fb91530f7898ac944c9dfc95/src/js/components/coco/coco-catalogo.md",
+      "ficha": "https://github.com/Jeff-Aporta/front-cocontable/blob/727b71aafdd2ea875d672f215b848d84e8e9c1f9/src/js/components/coco/coco-catalogo.md",
       "modulo": "dist/cdn/js/app/app.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"front-cocontable\",\"sha\":\"e58512e6754122b0fb91530f7898ac944c9dfc95\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"front-cocontable\",\"sha\":\"727b71aafdd2ea875d672f215b848d84e8e9c1f9\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "coco-comprobantes",
       "repo": "Jeff-Aporta/front-cocontable",
       "app": "front-cocontable",
       "prefijo": "coco-",
-      "sha": "e58512e6754122b0fb91530f7898ac944c9dfc95",
+      "sha": "727b71aafdd2ea875d672f215b848d84e8e9c1f9",
       "resumen": "Comprobantes contables: lista con filtros y editor de renglones con totales y diferencia; pendiente, finalizar, anular y eliminar.",
-      "ficha": "https://github.com/Jeff-Aporta/front-cocontable/blob/e58512e6754122b0fb91530f7898ac944c9dfc95/view/contabilidad/components/coco-comprobantes.md",
+      "ficha": "https://github.com/Jeff-Aporta/front-cocontable/blob/727b71aafdd2ea875d672f215b848d84e8e9c1f9/view/contabilidad/components/coco-comprobantes.md",
       "modulo": "dist/cdn/js/app/app.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"front-cocontable\",\"sha\":\"e58512e6754122b0fb91530f7898ac944c9dfc95\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"front-cocontable\",\"sha\":\"727b71aafdd2ea875d672f215b848d84e8e9c1f9\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "coco-documentos",
       "repo": "Jeff-Aporta/front-cocontable",
       "app": "front-cocontable",
       "prefijo": "coco-",
-      "sha": "e58512e6754122b0fb91530f7898ac944c9dfc95",
+      "sha": "727b71aafdd2ea875d672f215b848d84e8e9c1f9",
       "resumen": "Lista de documentos por clase con su estado, y el detalle con imprimir, finalizar, anular y nota crédito.",
-      "ficha": "https://github.com/Jeff-Aporta/front-cocontable/blob/e58512e6754122b0fb91530f7898ac944c9dfc95/view/ventas/components/coco-documentos.md",
+      "ficha": "https://github.com/Jeff-Aporta/front-cocontable/blob/727b71aafdd2ea875d672f215b848d84e8e9c1f9/view/ventas/components/coco-documentos.md",
       "modulo": "dist/cdn/js/app/app.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"front-cocontable\",\"sha\":\"e58512e6754122b0fb91530f7898ac944c9dfc95\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"front-cocontable\",\"sha\":\"727b71aafdd2ea875d672f215b848d84e8e9c1f9\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "coco-factura",
       "repo": "Jeff-Aporta/front-cocontable",
       "app": "front-cocontable",
       "prefijo": "coco-",
-      "sha": "e58512e6754122b0fb91530f7898ac944c9dfc95",
+      "sha": "727b71aafdd2ea875d672f215b848d84e8e9c1f9",
       "resumen": "Digitación de un documento con renglones: factura de venta, tirilla POS, cotización, remisión o factura de compra.",
-      "ficha": "https://github.com/Jeff-Aporta/front-cocontable/blob/e58512e6754122b0fb91530f7898ac944c9dfc95/view/ventas/components/coco-factura.md",
+      "ficha": "https://github.com/Jeff-Aporta/front-cocontable/blob/727b71aafdd2ea875d672f215b848d84e8e9c1f9/view/ventas/components/coco-factura.md",
       "modulo": "dist/cdn/js/app/app.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"front-cocontable\",\"sha\":\"e58512e6754122b0fb91530f7898ac944c9dfc95\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"front-cocontable\",\"sha\":\"727b71aafdd2ea875d672f215b848d84e8e9c1f9\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "coco-ficha",
       "repo": "Jeff-Aporta/front-cocontable",
       "app": "front-cocontable",
       "prefijo": "coco-",
-      "sha": "e58512e6754122b0fb91530f7898ac944c9dfc95",
+      "sha": "727b71aafdd2ea875d672f215b848d84e8e9c1f9",
       "resumen": "Formulario declarativo en un drawer con pestañas (derecha en tablet y escritorio, abajo en el celular); devuelve los valores al guardar.",
-      "ficha": "https://github.com/Jeff-Aporta/front-cocontable/blob/e58512e6754122b0fb91530f7898ac944c9dfc95/src/js/components/coco/coco-ficha.md",
+      "ficha": "https://github.com/Jeff-Aporta/front-cocontable/blob/727b71aafdd2ea875d672f215b848d84e8e9c1f9/src/js/components/coco/coco-ficha.md",
       "modulo": "dist/cdn/js/app/app.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"front-cocontable\",\"sha\":\"e58512e6754122b0fb91530f7898ac944c9dfc95\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"front-cocontable\",\"sha\":\"727b71aafdd2ea875d672f215b848d84e8e9c1f9\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "coco-galeria",
       "repo": "Jeff-Aporta/front-cocontable",
       "app": "front-cocontable",
       "prefijo": "coco-",
-      "sha": "e58512e6754122b0fb91530f7898ac944c9dfc95",
+      "sha": "727b71aafdd2ea875d672f215b848d84e8e9c1f9",
       "resumen": "",
       "ficha": null,
       "modulo": "dist/cdn/view/demo/components/coco-galeria.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"front-cocontable\",\"sha\":\"e58512e6754122b0fb91530f7898ac944c9dfc95\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"front-cocontable\",\"sha\":\"727b71aafdd2ea875d672f215b848d84e8e9c1f9\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "coco-informes",
       "repo": "Jeff-Aporta/front-cocontable",
       "app": "front-cocontable",
       "prefijo": "coco-",
-      "sha": "e58512e6754122b0fb91530f7898ac944c9dfc95",
+      "sha": "727b71aafdd2ea875d672f215b848d84e8e9c1f9",
       "resumen": "Todos los informes en una pantalla: índice por grupo, parámetros, totales, tabla y exportación a Excel.",
-      "ficha": "https://github.com/Jeff-Aporta/front-cocontable/blob/e58512e6754122b0fb91530f7898ac944c9dfc95/view/informes/components/coco-informes.md",
+      "ficha": "https://github.com/Jeff-Aporta/front-cocontable/blob/727b71aafdd2ea875d672f215b848d84e8e9c1f9/view/informes/components/coco-informes.md",
       "modulo": "dist/cdn/js/app/app.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"front-cocontable\",\"sha\":\"e58512e6754122b0fb91530f7898ac944c9dfc95\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"front-cocontable\",\"sha\":\"727b71aafdd2ea875d672f215b848d84e8e9c1f9\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "coco-inicio",
       "repo": "Jeff-Aporta/front-cocontable",
       "app": "front-cocontable",
       "prefijo": "coco-",
-      "sha": "e58512e6754122b0fb91530f7898ac944c9dfc95",
+      "sha": "727b71aafdd2ea875d672f215b848d84e8e9c1f9",
       "resumen": "Tablero de inicio: tarjetas por módulo con la cifra del mes, gráfica de los últimos meses y últimos documentos.",
-      "ficha": "https://github.com/Jeff-Aporta/front-cocontable/blob/e58512e6754122b0fb91530f7898ac944c9dfc95/view/inicio/components/coco-inicio.md",
+      "ficha": "https://github.com/Jeff-Aporta/front-cocontable/blob/727b71aafdd2ea875d672f215b848d84e8e9c1f9/view/inicio/components/coco-inicio.md",
       "modulo": "dist/cdn/js/app/app.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"front-cocontable\",\"sha\":\"e58512e6754122b0fb91530f7898ac944c9dfc95\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"front-cocontable\",\"sha\":\"727b71aafdd2ea875d672f215b848d84e8e9c1f9\",\"tipo\":\"componentes\"}</script>"
     }
   ]
 }
