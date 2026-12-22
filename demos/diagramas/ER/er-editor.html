@@ -20,23 +20,16 @@
   header kbd { background: var(--iswc-control-bg); border: 0.0625em solid var(--iswc-border); padding: 0.0625em 0.3125em; border-radius: 0.25em; font: 0.6875em var(--iswc-mono, ui-monospace, Menlo, Consolas, monospace); }
   main { display: grid; place-items: stretch; min-height: 0; padding: 0.75em; }
   iswd-er-editor { width: 100%; height: 100%; }
-  /* Anti-FOUC */
   iswd-er-editor:not(:defined) { visibility: hidden; }
   iswd-er-diagram:not(:defined) { visibility: hidden; }
 </style>
 <script type="importmap">{"imports":{"@jeff-aporta/iswc-base/":"../../../dist/cdn/","zod":"../../../dist/cdn/lib/zod.min.mjs"}}</script>
 <script type="module">
-  // Cargar solo los tags que necesitamos, desde los bundles pre-construidos en
-  // dist/cdn/. Esto hace funcionar los demos con cualquier servidor estático
-  // (incluido VS Code Live Server), no solo con el dev server que transpila TS.
-  // Los `iswd-*` NO son del kit: los publica la LIB `iswc-diagrams` (se cargan como plugin, con su SHA).
   const { cargarDiagramas } = await import('../_plugin.js');
   await cargarDiagramas(['iswd-er-diagram', 'iswd-er-editor']);
-  // El `<iswc-theme-toggle>` tampoco es del kit: lo publica la LIB `iswc-ui` (protocolo 17).
   const { cargarUI } = await import('../../_plugin.js');
   await cargarUI(['iswc-theme-toggle']);
 
-  // Definir un payload inicial para que el editor tenga algo que mostrar.
   const initial = {
     entities: [
       { id: 'user', name: 'Usuario', attributes: [
@@ -61,15 +54,12 @@
     ],
   };
 
-  // Esperar a que el custom element se defina
   await customElements.whenDefined('iswd-er-editor');
 
-  // Crear el editor y asignar payload
   const editor = document.createElement('iswd-er-editor');
   editor.setAttribute('animation', 'trace');
   editor.payload = initial;
 
-  // Escuchar cambios de estado para logging (útil en tests)
   editor.addEventListener('iswc-state-change', (e) => {
     console.log('[er-editor] state changed', e.detail);
   });
@@ -92,10 +82,6 @@
 </header>
 <main></main>
 <script>
-/* iswc-auto-rereload v2: backoff — polling client agnóstico del static server
- * W17: backoff exponencial + readyState wait + giveup tras MAX_FAILS fallos
- * consecutivos. Evita el loop infinito de reload-pin que vimos con Live
- * Server 5505 cuando el endpoint no responde. */
 (function () {
   var tries = [
     'dist/cdn/reload-pin',
@@ -106,9 +92,9 @@
   ];
   var pinUrl = null;
   var last = null;
-  var interval = 1500;          // arranca en 1.5s
-  var MAX_INTERVAL = 30000;     // tope: 30s
-  var MAX_FAILS = 6;            // tras 6 fallos consecutivos sin dev-server, dar up
+  var interval = 1500;
+  var MAX_INTERVAL = 30000;
+  var MAX_FAILS = 6;
   var fails = 0;
   var timer = 0;
 
@@ -122,7 +108,7 @@
       .then(function (h) {
         h = h.trim();
         fails = 0;
-        if (interval !== 1500) interval = 1500; // reset a 1.5s en éxito
+        if (interval !== 1500) interval = 1500;
         if (last !== null && last !== h) {
           location.reload();
           return;
@@ -133,11 +119,9 @@
       .catch(function () {
         fails++;
         if (fails >= MAX_FAILS) {
-          // Sin dev-server o server muerto: dejar de gastar batería.
           if (timer) clearTimeout(timer);
           return;
         }
-        // Backoff exponencial: 1.5s → 3s → 6s → 12s → 24s → 30s.
         interval = Math.min(interval * 2, MAX_INTERVAL);
         schedule();
       });
@@ -147,7 +131,7 @@
     timer = setTimeout(poll, interval);
   }
   function probe(i) {
-    if (i >= tries.length) return; // sin dev-server activo, no hacer nada
+    if (i >= tries.length) return;
     fetch(tries[i], { cache: 'no-store' })
       .then(function (res) {
         if (!res.ok) throw 0;
@@ -157,8 +141,6 @@
       })
       .catch(function () { probe(i + 1); });
   }
-  // Esperar a que la página esté lista antes de empezar (no quemar el
-  // primer frame de CPU + red en una página que aún no pintó).
   function start() {
     if (document.readyState === 'complete') probe(0);
     else window.addEventListener('load', function () { probe(0); }, { once: true });

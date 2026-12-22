@@ -19,16 +19,12 @@
   .swatch-light { background: #e2e8f0; color: #142033; padding: 8px 10px; border-radius: 6px; }
   footer { padding: 12px 20px; border-top: 1px solid rgba(255,255,255,0.1); background: #0f1620; font-size: 11px; color: #94a3b8; }
   footer code { background: rgba(255,255,255,0.06); padding: 1px 5px; border-radius: 3px; font: 11px ui-monospace, Menlo, Consolas, monospace; }
-  /* Anti-FOUC */
   iswc-icon:not(:defined) { visibility: hidden; }
 </style>
 <script type="module">
-  // Cargar solo el bundle de icon desde dist/cdn/. El icono se trae por
-  // fetch desde el sistema de iconos propio (assets/icons → dist/assets/icons).
   await import('../../../dist/cdn/media/icon.min.mjs?v=3cueq0');
   await customElements.whenDefined('iswc-icon');
 
-  // Esperar a que se resuelvan algunos iconos (puede ser async)
   await new Promise((r) => setTimeout(r, 300));
 
   document.documentElement.dataset.iconReady = '1';
@@ -80,10 +76,6 @@
   Atributos: <code>icon</code> ("grupo:nombre"), <code>name</code>+<code>library</code>, <code>label</code> (a11y), <code>src</code> (SVG custom).
 </footer>
 <script>
-/* iswc-auto-rereload v2: backoff — polling client agnóstico del static server
- * W17: backoff exponencial + readyState wait + giveup tras MAX_FAILS fallos
- * consecutivos. Evita el loop infinito de reload-pin que vimos con Live
- * Server 5505 cuando el endpoint no responde. */
 (function () {
   var tries = [
     'dist/cdn/reload-pin',
@@ -94,9 +86,9 @@
   ];
   var pinUrl = null;
   var last = null;
-  var interval = 1500;          // arranca en 1.5s
-  var MAX_INTERVAL = 30000;     // tope: 30s
-  var MAX_FAILS = 6;            // tras 6 fallos consecutivos sin dev-server, dar up
+  var interval = 1500;
+  var MAX_INTERVAL = 30000;
+  var MAX_FAILS = 6;
   var fails = 0;
   var timer = 0;
 
@@ -110,7 +102,7 @@
       .then(function (h) {
         h = h.trim();
         fails = 0;
-        if (interval !== 1500) interval = 1500; // reset a 1.5s en éxito
+        if (interval !== 1500) interval = 1500;
         if (last !== null && last !== h) {
           location.reload();
           return;
@@ -121,11 +113,9 @@
       .catch(function () {
         fails++;
         if (fails >= MAX_FAILS) {
-          // Sin dev-server o server muerto: dejar de gastar batería.
           if (timer) clearTimeout(timer);
           return;
         }
-        // Backoff exponencial: 1.5s → 3s → 6s → 12s → 24s → 30s.
         interval = Math.min(interval * 2, MAX_INTERVAL);
         schedule();
       });
@@ -135,7 +125,7 @@
     timer = setTimeout(poll, interval);
   }
   function probe(i) {
-    if (i >= tries.length) return; // sin dev-server activo, no hacer nada
+    if (i >= tries.length) return;
     fetch(tries[i], { cache: 'no-store' })
       .then(function (res) {
         if (!res.ok) throw 0;
@@ -145,8 +135,6 @@
       })
       .catch(function () { probe(i + 1); });
   }
-  // Esperar a que la página esté lista antes de empezar (no quemar el
-  // primer frame de CPU + red en una página que aún no pintó).
   function start() {
     if (document.readyState === 'complete') probe(0);
     else window.addEventListener('load', function () { probe(0); }, { once: true });
