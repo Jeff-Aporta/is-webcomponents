@@ -42,6 +42,11 @@ quemadas: lista solo las que registran los plugins declarados.
 | 4 | `pal-05-selector-teclado` | iswc-ui-kit | Buscador sin autofocus en táctil (selector y paneles con buscador) + flechas con el selector cerrado | pendiente |
 | 5 | `pal-06-ameh-pines` | ameh-electronics | Pines al ui-kit de la fase 4 y verificación móvil/escritorio | pendiente |
 | 6 | `pal-07-auditoria-teclado` | (solo lectura) | Auditoría de las fases 4 y 5; informe en `agents/specs/AUDITORIA-selector-teclado.md` | pendiente |
+| 7 | `pal-10-perfil-nucleo` | is-webcomponents | Perfil por entidad (bg/card/title: hue, lum, sat, angle, to), degradados, `init` y variantes, unicidad | pendiente |
+| 8 | `pal-11-controles-angulo` | iswc-ui-kit | `iswc-angle-dial` e `iswc-color-range` genéricos | pendiente |
+| 9 | `pal-12-selector-perfil` | iswc-ui-kit | Variantes agrupadas, `init` al elegir, panel «Ajustar» | pendiente |
+| 10 | `pal-13-paletas-nuevas` | iswc-ui-kit | 30 paletas base nuevas + variantes | pendiente |
+| 11 | `pal-14-auditoria-perfil` | (solo lectura) | Auditoría de las fases 7-10 | pendiente |
 
 ## Fase 1 — iswc-ui-kit (`pal-01-uikit`)
 
@@ -145,43 +150,83 @@ Corre las e2e de la fase 4 y la verificación de la fase 5 contra lo publicado (
 `agents/specs/AUDITORIA-selector-teclado.md` (✅/❌ con evidencia por cada punto de A, B y de AMEH; lista de otras apps
 que consumen `iswc-palette-selector` y siguen con un pin viejo). Por cada ❌, un `pal-08-reparar-<punto>` con brief propio.
 
-## Fase 7 — Modo de fondo `bg-mode` en el núcleo (`pal-10-bg-mode-nucleo`, independiente)
+## Fase 7 — Paleta como comportamiento: perfil de entidades y degradados (`pal-10-perfil-nucleo`, independiente)
 
-Pedido del autor (22-dic-2026, «me gusta mucho el estilo de cardenal»). Nuevo eje del sistema de paletas, ortogonal a la
-paleta y a panda: atributo `bg-mode` en `<html>` (y su API JS junto a la de panda, persistida igual que panda).
+Pedido del autor (22-dic-2026). **Sustituye** al `bg-mode` de cinco valores (gray/softgray/bw/brand/colorized): el fondo
+siempre se deriva de la **marca**, y lo que antes eran modos se logra con modificadores. Una paleta ya no es solo colores:
+es también cómo se comporta la página.
 
-| `bg-mode` | Fondo de página y de cards |
-|---|---|
-| `colorized` (**defecto**, sin atributo = este) | lo de hoy: colorización simple de los fondos con el tinte de la paleta |
-| `gray` | fondos desaturados al 100 % (escala de grises; la luminosidad de hoy se conserva) |
-| `softgray` | fondos desaturados al 50 % |
-| `bw` | fondos en blanco/negro: en oscuro página negra y cards casi negro levemente más claro; en claro cards blancas y página un tono levemente más oscuro |
-| `brand` | la página toma una variación del color de marca: un poco más clara que la marca en modo claro y un poco más oscura en modo oscuro; los cards se derivan de ella |
+**Entidades:** `bg` (fondo de página), `card` (superficies) y `title` (texto de títulos). Cada una tiene:
 
-Reglas que valen en todos los modos:
-- **los cards son siempre un tono más claros que el fondo de página** (claro y oscuro);
-- solo cambian los **fondos** (página, cards, superficies): marca, acentos, texto de color y estados no cambian, salvo
-  recalcular el color de texto para mantener el contraste AA por superficie (lineamientos ISWC);
-- **compatible con panda**: panda invierte el fondo de página como hoy, sobre el fondo que produce el `bg-mode` activo
-  (p. ej. `bw`+panda en claro = página negra y cards claras); se prueba la matriz completa;
-- vive en la capa de derivación (`palettes.scss` / `palette-build.ts` / `palettes.min.css`), sin JS obligatorio para
-  pintar; valores inválidos caen a `colorized`; respeta `prefers-reduced-motion` en la transición.
+| Campo | Rango | Qué hace |
+|---|---|---|
+| `hue` | −180…180 ° | rota el tono respecto a la marca (0 = el color original) |
+| `lum` | −100…100 | brillo **relativo al contexto**: el signo se interpreta según el tema; en `bg`/`card` «+» aleja del texto (más claro en light, más oscuro en dark) y en `title` «+» acerca al máximo contraste (más oscuro en light, más claro en dark). Sustituye a `bw`: a ±100 llega a blanco/negro |
+| `sat` | 0…100 % | solo `bg` y `card`: barra de desaturación (100 = color de hoy, 0 = gris). Sustituye a `gray`/`softgray` |
+| `angle` | 0…360 ° | dirección del degradado lineal |
+| `to` | `{hue, lum, sat}` | color final del degradado, **calculado como variación del color de la propia entidad** (no un color libre) |
 
-**Pruebas del QUÉ:** por cada paleta del kit × {claro, oscuro} × {panda sí/no} × los 5 modos: luminancia(card) >
-luminancia(página); en `gray` la saturación de fondos = 0 y en `softgray` ≈ la mitad de `colorized`; en `bw` página
-#000/#fff; en `brand` el tono del fondo = el de la marca, más claro en claro y más oscuro en oscuro; contraste AA de texto
-sobre página y card; `colorized` idéntico al CSS anterior (no regresión). Ficha `.md` (palettes / loader) con la tabla.
+Defectos = el aspecto de hoy (`colorized`): ningún modificador cambia el CSS actual. Reglas fijas:
+- `card` siempre al menos un tono más claro que `bg` en ambos temas (el derivador lo corrige si los valores lo violan);
+- contraste AA de `title` y del texto sobre `bg` y `card` en todos los puntos del degradado (el derivador ajusta `lum`);
+- **optimización:** si `to` produce el mismo color que el inicio, se emite `background-color`/`color` plano, sin
+  `linear-gradient`; en títulos el degradado usa `background-clip: text` solo cuando hay degradado real;
+- **panda** sigue invirtiendo el fondo de página sobre el resultado;
+- todo en la capa de derivación (variables CSS `--iswc-*`), sin JS obligatorio para pintar; `prefers-reduced-motion` en
+  transiciones.
 
-## Fase 8 — Selector de `bg-mode` en la interfaz (`pal-11-bg-mode-ui`, depende de fases 4 y 7)
+**Configuración inicial por paleta** (en `palettes.json` del plugin, validada con Zod en el kit):
+```json
+{ "value": "uikit-cardenal", "h": 350, "s": 70, "b": 45,
+  "init": { "panda": true,
+            "bg":    { "lum": 10, "sat": 60, "angle": 135, "to": { "hue": 20, "lum": -5 } },
+            "card":  { "lum": 15 },
+            "title": { "angle": 90, "to": { "hue": 30 } } } }
+```
+Al elegir la paleta se aplican su `panda` y su perfil (lo que el usuario haya ajustado a mano para esa paleta persiste
+por encima, con un «restablecer»).
 
-En iswc-ui-kit, junto al switch de panda (donde viva hoy ese switch, y en `iswc-palette-selector` si lo muestra), un
-`<select>` accesible (etiqueta visible o aria-label vía `t()`) con los 5 valores, defecto `colorized`; cambia el
-atributo vía la API del núcleo, emite su evento y persiste. Mover el pin del kit al commit de la fase 7. e2e: elegir cada
-valor cambia `bg-mode` del `<html>` y los fondos computados; recargar conserva el valor; funciona con panda activado.
-Ficha `.md` y demo actualizadas.
+**Variantes, no duplicados:** una entrada puede ser `{ "value": "uikit-cardenal-noche", "variante": "uikit-cardenal",
+"label": "Cardenal · noche", "init": {…} }`: reutiliza las semillas y el CSS de la base y solo cambia `init`. **Dos
+paletas base no pueden ser equivalentes**: la prueba exige distancia mínima entre bases (ΔE2000 ≥ 20 del color principal,
+o, entre colores con saturación > 25, diferencia de tono ≥ 18 °). Lo cercano se modela como variante.
 
-## Fase 9 — Auditoría `bg-mode` (`pal-12-auditoria-bg-mode`, depende de la fase 8, solo lectura)
+**Pruebas del QUÉ:** esquema (init, variante que apunta a una base existente, rangos); defectos = CSS de hoy; matriz por
+paleta × claro/oscuro × panda: card > bg en luminancia, AA en inicio y fin del degradado, signo de `lum` invertido por
+tema, `sat:0` da gris, `lum:±100` da blanco/negro, `to` igual al inicio → sin `linear-gradient`; unicidad de bases.
+Fichas `.md` (palettes, loader «Paletas en la entrada») con el esquema nuevo.
 
-Contra lo publicado por CDN (SHA): corre la matriz de la fase 7 y las e2e de la fase 8, saca capturas de 3 paletas
-(incluida cardenal) × 5 modos × claro/oscuro × panda, y escribe `agents/specs/AUDITORIA-bg-mode.md` (✅/❌ con evidencia).
-Por cada ❌ un `pal-13-reparar-<punto>`.
+## Fase 8 — Controles polares y de rango coloreado (`pal-11-controles-angulo`, depende de la fase 4)
+
+En iswc-ui-kit. Primero buscar si ya existe un dial (selector de hora, speed-dial u otro): si existe, abstraerlo; si no,
+fabricarlo. Dos componentes transversales y genéricos (con su `.ts`, `.scss`, `.md`, `.json` iswc-preview/v1, demo y
+pruebas, según build-component):
+- **`iswc-angle-dial`**: spinner polar 0–360 (o rango configurable, p. ej. −180…180), arrastre con puntero y táctil,
+  teclado (flechas ±1, Shift ±15, Home/End), `role="slider"` con `aria-valuenow`, form-associated; la pista puede
+  pintarse con un degradado cónico que se le pase (para el tono: a 0° el color original y en cada grado el color rotado,
+  como mapa de calor).
+- **`iswc-color-range`**: rango lineal cuya superficie muestra el color resultante en cada punto (0 = original), con el
+  sentido invertible según contexto (`invert` o lectura del tema), para `lum` y `sat`.
+
+## Fase 9 — Editor de perfil en el selector de paletas (`pal-12-selector-perfil`, depende de fases 7 y 8)
+
+En `iswc-palette-selector`: las variantes aparecen agrupadas bajo su base con su nombre de variación; al elegir una
+paleta se aplican su `init` (panda + perfil); un panel «Ajustar» con tres pestañas `bg` / `card` / `title`, cada una con
+dial de tono, dial de ángulo, `color-range` de brillo (y de saturación en bg/card) y el mismo trío para el color `to`;
+vista previa en vivo, persistencia por paleta, «restablecer a la paleta». Pin del kit al commit de la fase 7. e2e:
+elegir una paleta con `init` cambia panda y las variables; mover cada control cambia la variable correspondiente; en
+dark el mismo valor de `lum` va en sentido contrario; recargar conserva; teclado y táctil.
+
+## Fase 10 — 30 paletas nuevas (`pal-13-paletas-nuevas`, depende de las fases 1 y 7)
+
+En `iswc-ui-kit/src/palettes.json` (prefijo `uikit-`): **30 paletas base nuevas**, cada una con nombre propio y un
+`init` pensado para que se vea bien (panda, perfil y degradados donde luzcan), todas distintas entre sí y de las 25
+actuales según la regla de unicidad (si un color queda cerca de uno existente, va como variante). Además, variantes de las
+paletas que lo merezcan (cardenal incluida). Las pruebas de la fase 7 deben pasar con el catálogo completo; capturas de
+cada paleta en claro y oscuro en la demo.
+
+## Fase 11 — Auditoría (`pal-14-auditoria-perfil`, depende de las fases 9 y 10, solo lectura)
+
+Contra lo publicado por CDN (SHA): matriz de la fase 7 sobre todo el catálogo, e2e de las fases 8 y 9, capturas de
+cardenal y 5 paletas nuevas con y sin perfil, y `agents/specs/AUDITORIA-perfil-paletas.md` (✅/❌ con evidencia). Por
+cada ❌ un `pal-15-reparar-<punto>`.
