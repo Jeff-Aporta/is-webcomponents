@@ -17,7 +17,7 @@ El build es el del kit: `deno task build` → `scripts/build/build-app.ts` → `
 | Paso | Qué deja |
 | --- | --- |
 | `build:scss` | el CSS de `src/` y `view/` en `.tmp-scss/` |
-| `construirApp` | `dist/cdn/**/*.min.mjs` con splitting (`_chunks/chunk-<hash>.mjs`), `deps.json`, el registrador `m2Loader.min.mjs` y el bloque `<!-- iswc:precarga -->` de cada HTML (import map, `modulepreload` del cierre del kit y de la app, hojas base sin bloquear, loader y registrador) |
+| `construirApp` | `dist/cdn/**/*.min.mjs` con splitting (`_chunks/chunk-<hash>.mjs`), `deps.json`, el registrador `m2Loader.min.mjs` y el bloque `<template data-iswc="precarga"></template>` de cada HTML (import map, `modulepreload` del cierre del kit y de la app, hojas base sin bloquear, loader y registrador) |
 | `?v=` | lo pone el build (hash de contenido en `dist/cdn/asset-hashes.json`); no se escribe a mano |
 | `hornear` | el splash y la paleta de la app en el `<head>` (`index.html`), desde `app.config.json` |
 | `publicar-plugin` | `dist/cdn/plugin.json` (manifiesto `iswc-plugin/v1`) y `dist/cdn/palettes/<nombre>.json` |

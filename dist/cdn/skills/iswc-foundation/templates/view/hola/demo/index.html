@@ -1,4 +1,3 @@
-<!-- @vendor 2026-10-14T16:13:19.844Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/templates/view/hola/demo/index.html -->
 <!doctype html>
 <html lang="es" data-theme="dark" data-palette="delfin">
 <head>
@@ -11,15 +10,14 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"></noscript>
 <script src="../../../dist/cdn/boot.js"></script>
-<!-- iswc:precarga:inicio -->
-<!-- iswc:precarga:fin -->
+<template data-iswc="precarga:inicio"></template>
+<template data-iswc="precarga:fin"></template>
 <style>
   :root { --iswc-font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   body { display: grid; gap: 1.5rem; padding: 1.5rem; background: var(--iswc-bg); color: var(--iswc-text); font-family: var(--iswc-font-sans, "Inter", ui-sans-serif, system-ui, sans-serif); }
   h2 { margin: 0; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.07em; opacity: 0.6; }
 </style>
 <script type="module">
-  // Mismo arranque que la app: marca `data-app-ready` al terminar (watchdog de 6 s).
   const L = globalThis.iswcLoader;
   const listo = () => document.documentElement.setAttribute('data-app-ready', '');
   const watchdog = setTimeout(listo, 6000);
@@ -28,7 +26,6 @@
     await L.cargarDeclarativos();
     await L.load(...KIT_TAGS, ...VIEW_TAGS.hola);
     await L.observar();
-    // Datos de muestra: cada sub-pieza de la vista, aislada (aquí, la bienvenida con el modal abierto).
   } finally {
     clearTimeout(watchdog);
     listo();

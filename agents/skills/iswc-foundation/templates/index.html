@@ -1,4 +1,3 @@
-<!-- @vendor 2026-10-14T16:13:19.844Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/templates/index.html -->
 <!doctype html>
 <html lang="es" data-theme="dark" data-palette="delfin">
 <head>
@@ -8,24 +7,15 @@
 <title>__TITULO__</title>
 <meta name="description" content="__TITULO__ — app de web components sobre el kit iswc-base.">
 
-<!-- La fuente la define la app (NO la paleta) y no bloquea el arranque: la webfont llega despues
-     (display=swap) y la cola del kit cubre el caso de que no llegue. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"></noscript>
 
-<!-- Tema antes del primer pintado: ?s= (theme/palette) > localStorage del kit > dark. Script plano. -->
 <script src="./dist/cdn/boot.js"></script>
 <link rel="stylesheet" href="./dist/cdn/styles/app.css">
-<!-- 1) Import map (alias del kit y zod al pin), precarga del cierre del kit y de la app, hojas base del kit sin bloquear,
-     loader del kit (.min.mjs) y registrador `__PREFIJO__Loader.min.mjs`. Lo escribe `deno task build` (construirApp del
-     kit, desde src/utils/build.ts) entre las marcas: no editar a mano. -->
-<!-- iswc:precarga:inicio -->
-<!-- iswc:precarga:fin -->
-<!-- 2) Arranque mínimo: el loader carga lo que la app pide, los plugins declarados se cargan solos y el
-     autoloader ve el resto del DOM. Ni una lista del kit entero ni estilos sueltos: la paleta y las hojas base
-     las pone el bloque de precarga que escribe `deno task build`. -->
+<template data-iswc="precarga:inicio"></template>
+<template data-iswc="precarga:fin"></template>
 <script type="module">
   const L = globalThis.iswcLoader;
   const listo = () => document.documentElement.setAttribute('data-app-ready', '');

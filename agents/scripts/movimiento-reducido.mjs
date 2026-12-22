@@ -1,4 +1,5 @@
 #!/usr/bin/env -S deno run -A
+// @contexto INDICE.md · agents/scripts/README.md
 /**
  * movimiento-reducido.mjs — con `prefers-reduced-motion: reduce`, ningún efecto decorativo anima
  * (agents/specs/diseno.md §4). Audita el SCSS de `src/` de cualquier repo ISWC (kit, plugin o app): cada hoja

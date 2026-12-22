@@ -25,7 +25,7 @@ MISMO SHA que `src/js/iswc.ts`).
 | Paso | Qué deja |
 | --- | --- |
 | `icons` · `build:scss` | los iconos que usa la app y el CSS de `src/` y `view/` en `.tmp-scss/` |
-| `construirApp` | `dist/cdn/**/*.min.mjs` con splitting (`_chunks/chunk-<hash>.mjs`), `deps.json`, el registrador `crmLoader.min.mjs` y el bloque `<!-- iswc:precarga -->` de cada HTML (import map, `modulepreload` del cierre del kit y de la app, hojas base sin bloquear, loader y registrador) |
+| `construirApp` | `dist/cdn/**/*.min.mjs` con splitting (`_chunks/chunk-<hash>.mjs`), `deps.json`, el registrador `crmLoader.min.mjs` y el bloque `<template data-iswc="precarga"></template>` de cada HTML (import map, `modulepreload` del cierre del kit y de la app, hojas base sin bloquear, loader y registrador) |
 | `?v=` | lo pone el build (hash de contenido en `dist/cdn/asset-hashes.json`); no se escribe a mano |
 | `completarManifiesto` | `version`, `ruta` (el repo es un monorepo), `vistas` y el contrato de rendimiento (`deps`, `chunks`, `hashes`) en `dist/cdn/plugin.json` |
 

@@ -100,6 +100,7 @@ diagramas `iswd-*`, docs-kit) y los componentes de cada app que publica `dist/cd
 - Em, no px ni rem, en `src/components/**`.
 - Iconos: `<iswc-icon icon="mdi:home">`; nunca `<iconify-icon>` en light DOM.
 - Tipografia y tamano: `size="sm|md|lg"`; `pgSize` es deuda.
+- **HTML sin comentarios y con JS/CSS inline mínimo** (regla del autor, 22-dic-2026): ningun HTML fuente lleva `<!-- -->`, ni `/* */` en su `<style>`, ni `//`/`/* */` en su `<script>`; la documentacion va en .md o en comentarios del .ts/.scss. Las anclas del build son elementos (`<template data-iswc="precarga:inicio">`), no comentarios. La logica o el estilo de peso (mas de ~15 lineas) vive en un componente del kit o en su hoja, y el HTML queda declarativo. Lo vigila `agents/tests/gobernanza/html-sin-comentarios.test.ts`.
 
 ### 3.3 Comportamiento
 

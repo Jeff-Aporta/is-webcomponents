@@ -1,16 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
 <title>visual · iswc-fab</title>
-<!--
-  Banco de pruebas visual de <iswc-fab>. No es un test automatico: es la pagina
-  que se fotografia con Chrome headless (--screenshot) antes y despues de un
-  refactor para comprobar a ojo que la pinta no cambia.
-
-  Cubre la matriz que el CSS del componente distingue: cada color, extendido o
-  no, con sombra y sin ella, y las tres escalas de font-size. `position` se
-  fuerza a `inline` en todos para que quepan en la foto (el valor real es
-  fixed y los apilaria en la esquina).
--->
 <link rel="stylesheet" href="/src/styles/is-base.css">
 <style>
   body {
@@ -72,11 +62,8 @@
 <script type="module">
   import '/src/components/actions/fab.js';
 
-  // El vocabulario de `color` de iswc-fab es INTENT (5 valores), no los 7 de
-  // iswc-button: info/error no forman parte del contrato del fab.
   const COLORES = ['brand', 'neutral', 'success', 'warning', 'danger'];
 
-  /** Crea una celda etiquetada con el <iswc-fab> ya configurado. */
   const celda = (etiqueta, attrs, texto = '') => {
     const box = document.createElement('div');
     box.className = 'cell';

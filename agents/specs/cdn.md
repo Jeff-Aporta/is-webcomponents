@@ -126,7 +126,7 @@ definirse) y el resto con `load` (progresivo).
 - Componentes de app (`registerApp`): `.mjs` → `import()`, `.js` → script clásico; un módulo ES con extensión `.js`
   pasa `type: 'module'`. `deps` (`tag` → hrefs) precarga su cierre.
 - Implementación de referencia para apps: las plantillas de `agents/skills/iswc-foundation/templates/` (`index.html`,
-  `view/**/index.html` y `src/utils/build.ts`, que escribe el bloque `<!-- iswc:precarga:inicio -->`…`fin` desde
+  `view/**/index.html` y `src/utils/build.ts`, que escribe el bloque `<template data-iswc="precarga:inicio"></template>`…`fin` desde
   `src/vendor/iswc-base/deps.json`). Ojo al orden: el `<script type="module">` del loader va **antes** del registrador
   de la app (los módulos se ejecutan en orden de documento y el registrador necesita `globalThis.iswcLoader`).
 
@@ -278,7 +278,7 @@ Qué hace, en orden:
    sirven para lo que se pida después (cada página ya precarga su arranque) y no pesan en la carga. En Avatar, con los
    cierres dentro el registrador pesaba 19,6 KB; sin ellos, 11,6 KB (+5,8 KB de `deps` al interactuar).
    `asset-hashes.json` y `build-stamp.json`.
-7. **HTML.** Entre `<!-- iswc:precarga:inicio -->` y `<!-- iswc:precarga:fin -->`: import map (alias y `zod` del pin, más
+7. **HTML.** Entre `<template data-iswc="precarga:inicio"></template>` y `<template data-iswc="precarga:fin"></template>`: import map (alias y `zod` del pin, más
    `importMap`), `<meta name="iswc-precargado">`, `modulepreload` del cierre del loader, del de los `kit` de la página
    (sin los del lote) y de lo que la app importa del kit por alias, el lote, el cierre propio (`app`), `preload as=fetch`
    de las `.css` hermanas que los componentes piden por red (no las de `iswc:css`), `is-base`/`palettes` no

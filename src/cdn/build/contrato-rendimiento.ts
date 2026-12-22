@@ -28,8 +28,8 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import type { Incumplimiento, OpcionesContrato } from './contrato-rendimiento.schemas.js';
 
-const MARCA_INICIO = '<!-- iswc:precarga:inicio -->';
-const MARCA_FIN = '<!-- iswc:precarga:fin -->';
+const MARCA_INICIO = '<template data-iswc="precarga:inicio"></template>';
+const MARCA_FIN = '<template data-iswc="precarga:fin"></template>';
 const ASSET_HASHES = 'asset-hashes.json';
 
 const barras = (p: string): string => p.replaceAll('\\', '/');
