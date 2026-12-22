@@ -68,8 +68,10 @@ const FUENTES: Record<string, string> = {
     `class XxC extends IswcElement { static override tag = 'iswc-grafico'; onConnected() { this.shadowRoot!.textContent = 'c'; } }`,
     `define(XxC);`,
   ].join('\n'),
-  'src/palettes/peligro-1.json': JSON.stringify({ label: 'Peligro 1', family: 'Estados', mood: 'Naranja de aviso.', h: 35, s: '95%', b: '52%', tint: 0.6 }, null, 2) + '\n',
-  'src/palettes/suspendida.json': JSON.stringify({ label: 'Suspendida', family: 'Estados', mood: 'Gris neutro para estado suspendido.', h: 0, s: '0%', b: '50%', tint: 0 }, null, 2) + '\n',
+  'src/palettes.json': JSON.stringify([
+    { value: 'xx-peligro', label: 'Peligro 1', family: 'Estados', mood: 'Naranja de aviso.', h: 35, s: '95%', b: '52%', tint: 0.6 },
+    { value: 'xx-suspendida', label: 'Suspendida', family: 'Estados', mood: 'Gris neutro para estado suspendido.', h: 0, s: '0%', b: '50%', tint: 0 },
+  ], null, 2) + '\n',
   [VISTA]: `<!doctype html>
 <html lang="es">
 <head>
@@ -156,12 +158,11 @@ test('gobernanza/construir-app: A1–A5 conversor sobre una app de fixture', asy
   for (const href of [...Object.values(man.tags as Record<string, string>), ...Object.values(man.deps as Record<string, string[]>).flat()]) {
     assert.ok(existsSync(join(DIST, href)), `A6 plugin.json apunta a ${href}, que no existe`);
   }
-  // A6b plugin.json: paletas y herramientas
-  assert.ok(man.paletas, 'A6b plugin.json debe tener paletas');
-  assert.deepEqual(man.paletas!.map((p: { nombre: string }) => p.nombre).sort(), ['peligro-1', 'suspendida'], 'A6b paletas declaradas');
-  for (const p of man.paletas!) {
-    assert.ok(existsSync(join(DIST, p.ruta)), `A6b paleta ${p.nombre} no existe en ${p.ruta}`);
-  }
+  // A6b paletas: UN archivo de ruta fija (`palettes.json` junto a plugin.json), con hash y sin declararlo en el manifiesto.
+  assert.ok(!man.paletas, 'A6b plugin.json ya no lista las paletas: la ruta es fija');
+  const archivoPaletas = JSON.parse(readFileSync(join(DIST, 'palettes.json'), 'utf8')) as { value: string }[];
+  assert.deepEqual(archivoPaletas.map((p) => p.value), ['xx-peligro', 'xx-suspendida'], 'A6b palettes.json con todas las paletas');
+  assert.ok(man.hashes['palettes.json'], 'A6b palettes.json lleva hash de contenido');
   assert.ok(!man.herramientas || Array.isArray(man.herramientas), 'A6b herramientas opcional');
   const plug = await import('../../../src/cdn/loader-plugin.ts');
   const peticion = { app: 'xx', repo: 'Jeff-Aporta/fixture-xx', sha: 'a'.repeat(40), prefijo: 'xx-' };

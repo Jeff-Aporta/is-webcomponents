@@ -8,7 +8,7 @@
  *
  *   manifiesto   https://cdn.jsdelivr.net/gh/<usuario>/<repo>@<sha40>/dist/cdn/plugin.json  (respaldo: raw.githack.com)
  *   componentes  <raíz>/<prefijo sin guion>Loader.min.mjs      (lo importa `loadPlugin`; registra sus tags)
- *   paletas      <raíz>/palettes/<nombre>.json                 (se registran en el `<iswc-palette-selector>` del kit)
+ *   paletas      <raíz>/palettes.json                          (un solo archivo; se registran en el `<iswc-palette-selector>`)
  *   herramientas <raíz>/<ruta declarada>                       (módulos ESM; `info.herramientas[nombre]`)
  *
  * La carpeta publicada es `dist/cdn/`; un monorepo la declara con `ruta` (`front-crm/dist/cdn/`).
@@ -33,10 +33,12 @@
 import { z } from 'zod';
 import { fijarPaletaDefecto, PALETAS_KIT, registrarPaletas } from '@jeff-aporta/iswc-base/styles/palette-registry.js';
 import type { PaletaExterna } from '@jeff-aporta/iswc-base/styles/schemas.ts';
-import { ManifiestoExternoSchema, PaletaPluginSchema, PeticionExternaSchema, type DeclarativosResultado, type EntradaCache, type EntradaDeclarativa, type ManifiestoExterno, type PaletaPlugin, type PeticionExterna, type PluginExternoDeps, type PluginExternoInfo, type PluginInfo } from './schemas.ts';
+import { ArchivoPaletasSchema, ManifiestoExternoSchema, PeticionExternaSchema, type ArchivoPaletas, type DeclarativosResultado, type EntradaCache, type EntradaDeclarativa, type ManifiestoExterno, type PeticionExterna, type PluginExternoDeps, type PluginExternoInfo, type PluginInfo } from './schemas.ts';
 import { esUrlInmutable } from './build/asset-url.js';
 
 const RUTA_FIJA = 'dist/cdn/';
+/** Las paletas de un plugin: UN archivo, siempre en la misma ruta (junto a `plugin.json`), como los componentes. */
+export const ARCHIVO_PALETAS = 'palettes.json';
 const KIT = PALETAS_KIT;
 /** Caché por `usuario/repo@sha` (en minúsculas: GitHub no distingue). */
 const cache = new Map<string, EntradaCache>();
@@ -135,12 +137,10 @@ async function bajarManifiesto(p: PeticionExterna, d: PluginExternoDeps): Promis
   throw new Error(`cargarPlugin(${quien}): no se pudo bajar ${ruta}plugin.json (${ultimo || 'sin respuesta'}); comprueba usuario, repo, SHA y que el repo sea público`);
 }
 
-/** Paleta cruda → paleta del registro (`value` por defecto = el nombre del manifiesto). */
-function normalizarPaleta(nombre: string, crudo: unknown, grupo: string, quien: string): PaletaExterna {
-  const p: PaletaPlugin = parsear(PaletaPluginSchema, crudo, `cargarPlugin(${quien}): palettes/${nombre}.json no cumple`);
-  if (p.value !== undefined && p.value !== nombre) throw new Error(`cargarPlugin(${quien}): palettes/${nombre}.json declara value "${p.value}"; debe coincidir con el nombre del manifiesto`);
+/** Paleta del archivo → paleta del registro (el grupo por defecto es el título de la app). */
+function normalizarPaleta(p: ArchivoPaletas[number], grupo: string): PaletaExterna {
   return {
-    value: nombre, label: p.label ?? nombre, family: p.family ?? grupo, origin: p.origin ?? '', mood: p.mood ?? '',
+    value: p.value, label: p.label ?? p.value, family: p.family ?? grupo, origin: p.origin ?? '', mood: p.mood ?? '',
     h: p.h, s: p.s, b: p.b,
     ...(p.contrastH !== undefined ? { contrastH: p.contrastH } : {}), ...(p.contrastS ? { contrastS: p.contrastS } : {}),
     ...(p.contrastL ? { contrastL: p.contrastL } : {}), ...(p.tint !== undefined ? { tint: p.tint } : {}),
@@ -173,14 +173,10 @@ export async function cargarPluginExterno(entrada: unknown, deps: PluginExternoD
   }
   const base = await ent.raiz;
   const { manifiesto, raiz } = base;
-  // Sin `tipo` se carga todo, salvo que la entrada liste sus `paletas`: entonces lo pedido lo dicen `tags`
-  // (componentes) y `paletas` (solo esas). Una lista de `paletas` las pide siempre (también junto a `tipo: componentes`).
-  const tipo = p.tipo ?? (p.paletas ? undefined : 'todo');
-  const quiere = (t: string): boolean => tipo === 'todo' || tipo === t
-    || (t === 'componentes' && !tipo && !!p.tags) || (t === 'paletas' && !!p.paletas?.length);
+  const quiere = (t: string): boolean => p.tipo === 'todo' || p.tipo === t;
   const importar = deps.importar ?? ((u: string) => import(/* @vite-ignore */ u));
   const pedir = deps.fetchJson ?? defectoFetch;
-  const falla = (campo: 'componentes' | 'paletas' | 'herramientas') => () => { if (ent![campo]) delete ent![campo]; };
+  const falla = (campo: 'componentes' | 'archivoPaletas' | 'herramientas') => () => { if (ent![campo]) delete ent![campo]; };
   // ¿El plugin quedó REGISTRADO (sus tags en el mapa de la app)? El núcleo espera este aviso para saber que la
   // DECLARACIÓN de la página manda sobre el registro del kit.
   let registrado = false;
@@ -211,33 +207,42 @@ export async function cargarPluginExterno(entrada: unknown, deps: PluginExternoD
       }
     }
   }
-  // Paletas pedidas por nombre (`paletas`): solo esas, y todas tienen que estar en el manifiesto. Una selección no se
-  // guarda en la caché por SHA (otra entrada del mismo plugin puede pedir otras); la carga completa sí.
+  // Paletas: UN archivo de ruta fija (`palettes.json` junto a `plugin.json`), bajado una vez por SHA. Por defecto lo
+  // mínimo: `paletas` omitido o `[]` = ninguna (ni se baja el archivo); `["*"]` = todas (modo dev); `[...]` = solo esas.
   let paletasPedidas: Promise<string[]> | undefined;
-  if (quiere('paletas') && (p.paletas || !ent.paletas)) {
-    const publicadas = manifiesto.paletas ?? [];
-    const faltan = (p.paletas ?? []).filter((n) => !publicadas.some((d) => d.nombre === n));
-    if (faltan.length) throw new Error(`cargarPlugin(${quien}): el plugin no publica la paleta ${faltan.join(', ')} (plugin.json sin ella en "paletas")`);
-    const lista = p.paletas ? publicadas.filter((d) => p.paletas!.includes(d.nombre)) : publicadas;
-    if (!lista.length && p.tipo === 'paletas') throw new Error(`cargarPlugin(${quien}): el plugin no publica paletas (plugin.json sin "paletas")`);
-    // Una paleta solo declara semillas: la capa que las convierte en colores es la hoja del kit (`palettes.min.css`).
-    if (lista.length) deps.hojaPaletas?.();
-    const carga = !lista.length && p.paletas ? Promise.resolve([] as string[]) : (async () => {
-      const grupo = manifiesto.titulo ?? manifiesto.app;
-      // Las paletas se piden EN PARALELO (una cascada de N fetch secuenciales es N niveles de red).
-      const crudos = await Promise.all(lista.map(async (d) => {
-        const url = urlDe(raiz, d.ruta);
-        deps.precargar?.(url, 'fetch');
-        try { return { d, crudo: await pedir(url) }; } catch (e) { throw new Error(`cargarPlugin(${quien}): no se pudo bajar ${d.ruta}: ${e instanceof Error ? e.message : String(e)}`); }
-      }));
-      const cargadas: PaletaExterna[] = crudos.map(({ d, crudo }) => normalizarPaleta(d.nombre, crudo, grupo, quien));
-      return registrarPaletas(`${p.usuario}/${p.repo}`.toLowerCase(), cargadas, KIT);
-    })();
-    if (p.paletas) paletasPedidas = carga;
-    else {
-      ent.paletas = carga;
-      ent.paletas.catch(falla('paletas'));
+  const pedidas = p.paletas ?? [];
+  const todasPedidas = pedidas.includes('*');
+  if (quiere('paletas') && pedidas.length) {
+    if (!ent.archivoPaletas) {
+      const url = urlDe(raiz, ARCHIVO_PALETAS);
+      deps.precargar?.(url, 'fetch');
+      ent.archivoPaletas = (async () => {
+        let crudo: unknown;
+        try { crudo = await pedir(url); } catch (e) {
+          const motivo = e instanceof Error ? e.message : String(e);
+          if (/\b404\b/.test(motivo)) return null;
+          throw new Error(`cargarPlugin(${quien}): no se pudo bajar ${ARCHIVO_PALETAS}: ${motivo}`);
+        }
+        return parsear(ArchivoPaletasSchema, crudo, `cargarPlugin(${quien}): ${ARCHIVO_PALETAS} no cumple`);
+      })();
+      ent.archivoPaletas.catch(falla('archivoPaletas'));
     }
+    const archivo = ent.archivoPaletas;
+    paletasPedidas = (async () => {
+      const todas = await archivo;
+      if (!todas) throw new Error(`cargarPlugin(${quien}): el plugin no publica paletas (sin ${ARCHIVO_PALETAS})`);
+      const faltan = todasPedidas ? [] : pedidas.filter((n) => !todas.some((t) => t.value === n));
+      if (faltan.length) throw new Error(`cargarPlugin(${quien}): el plugin no publica la paleta ${faltan.join(', ')} (no está en ${ARCHIVO_PALETAS})`);
+      const lista = todasPedidas ? todas : todas.filter((t) => pedidas.includes(t.value));
+      if (!lista.length) return [];
+      // Contra colisiones entre apps: cada paleta lleva el prefijo del plugin; las del kit solo se republican tal cual.
+      const ajenas = lista.filter((t) => !t.value.startsWith(manifiesto.prefijo) && !KIT.has(t.value)).map((t) => t.value);
+      if (ajenas.length) throw new Error(`cargarPlugin(${quien}): la paleta ${ajenas.join(', ')} debe empezar por ${manifiesto.prefijo} (el prefijo del plugin)`);
+      // Una paleta solo declara semillas: la capa que las convierte en colores es la hoja del kit (`palettes.min.css`).
+      deps.hojaPaletas?.();
+      const grupo = manifiesto.titulo ?? manifiesto.app;
+      return registrarPaletas(`${p.usuario}/${p.repo}`.toLowerCase(), lista.map((t) => normalizarPaleta(t, grupo)), KIT);
+    })();
   }
   if (quiere('herramientas') && !ent.herramientas) {
     const lista = manifiesto.herramientas ?? [];
@@ -253,7 +258,7 @@ export async function cargarPluginExterno(entrada: unknown, deps: PluginExternoD
     })();
     ent.herramientas.catch(falla('herramientas'));
   }
-  const [componentes, paletas, herramientas] = await Promise.all([ent.componentes, paletasPedidas ?? ent.paletas, ent.herramientas]);
+  const [componentes, paletas, herramientas] = await Promise.all([ent.componentes, paletasPedidas, ent.herramientas]);
   if (componentes && p.tags?.length) {
     // Un tag está en el plugin si su loader lo registró o si el manifiesto lo declara.
     const faltan = p.tags.filter((t) => !componentes.tags.includes(t) && !(t in (manifiesto.tags ?? {})));

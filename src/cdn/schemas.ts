@@ -132,7 +132,7 @@ export const PluginManifestSchema = z.object({
    * comprueba que el plugin trae hash (sin hash, la caché no puede invalidarse).
    */
   hashes: z.record(z.string(), z.string()).optional(),
-  /** Paletas que publica la app: cada una es `palettes/<nombre>.json` junto al manifiesto (`cargarPlugin`, tipo paletas). */
+  /** HEREDADO (el loader ya no lo lee): las paletas viven en UN archivo de ruta fija, `palettes.json` junto al manifiesto. */
   paletas: z.array(z.object({ nombre: z.string(), ruta: z.string() })).optional(),
   /** Módulos de herramientas de la app (`cargarPlugin`, tipo herramientas): ruta relativa al manifiesto. */
   herramientas: z.array(z.object({ nombre: z.string(), ruta: z.string() })).optional(),
@@ -274,18 +274,16 @@ export const PeticionExternaSchema = z.object({
   repo: z.string().regex(/^[\w.-]+$/, "nombre del repo (sin barras ni usuario)"),
   /** Commit de 40 hex: nunca rama, `main` ni SHA corto. */
   sha: z.string().regex(/^[0-9a-f]{40}$/i, "SHA de 40 hex (nunca main, rama ni SHA corto)"),
-  /**
-   * Qué cargar. Sin `tipo`, todo lo que el manifiesto declare; salvo que la entrada liste `paletas`: entonces lo dicen
-   * `tags` (componentes) y `paletas` (solo esas).
-   */
-  tipo: TipoPluginSchema.optional(),
+  /** Qué cargar; por defecto todo lo que el plugin publique. */
+  tipo: TipoPluginSchema.default("todo"),
   /** Tags del plugin a cargar de inmediato (solo con componentes). */
   tags: z.array(z.string()).optional(),
   /**
-   * Paletas del plugin que la página registra (`palettes/<nombre>.json` de su `plugin.json`): solo esas llegan al
-   * `<iswc-palette-selector>`. Una lista vacía no registra ninguna.
+   * Paletas del plugin que la página registra, de su `palettes.json` (ruta fija junto a `plugin.json`). Por defecto lo
+   * mínimo: sin la clave o `[]`, ninguna (ni se baja el archivo); `["*"]`, todas (modo dev, para revisarlas); `[...]`,
+   * solo esas.
    */
-  paletas: z.array(z.string().regex(/^[a-z][a-z0-9-]*$/, "nombre de paleta en minúsculas, dígitos y guiones")).optional(),
+  paletas: z.array(z.string().regex(/^(\*|[a-z][a-z0-9-]*)$/, "nombre de paleta en minúsculas, dígitos y guiones, o \"*\" (todas)")).optional(),
   /** Paleta por defecto del plugin: se fija con `fijarPaletaDefecto` tras registrar (solo si el usuario no eligió otra). */
   paletaDefecto: z.string().optional(),
   /** Raíz absoluta alterna de `dist/cdn/` (desarrollo y pruebas: `localhost`, Pages). Sustituye a jsDelivr y githack. */
@@ -352,6 +350,15 @@ export const PaletaPluginSchema = z.object({
 });
 export type PaletaPlugin = z.infer<typeof PaletaPluginSchema>;
 
+/**
+ * `palettes.json` de un plugin (ruta fija junto a `plugin.json`): TODAS sus paletas en un solo archivo. Cada `value`
+ * lleva el prefijo del plugin (`crm-peligro`) para no chocar con otras apps; las del kit se republican tal cual.
+ */
+export const ArchivoPaletasSchema = z.array(PaletaPluginSchema.extend({
+  value: z.string().regex(/^[a-z][a-z0-9-]*$/, "value en minúsculas, dígitos y guiones"),
+}));
+export type ArchivoPaletas = z.infer<typeof ArchivoPaletasSchema>;
+
 /** Resultado de `cargarPlugin`. */
 export type PluginExternoInfo = { usuario: string; repo: string; sha: string; /** `app` del manifiesto (el nombre estable). */ nombre: string; version: string | null; prefijo: string; /** Raíz publicada de `dist/cdn/` (con barra final). */ raiz: string; /** Lo que ya está cargado de este plugin en la página. */ cargado: { componentes: boolean; paletas: boolean; herramientas: boolean }; /** Tags registrados (componentes). */ tags: string[]; /** Valores de las paletas registradas en el selector. */ paletas: string[]; /** Módulos de herramientas cargados, por nombre. */ herramientas: Record<string, unknown>; manifiesto: ManifiestoExterno; };
 
@@ -365,7 +372,7 @@ export type EntradaDeclarativa = { entrada: unknown; error?: Error };
  * Una entrada de la caché por SHA: el manifiesto y, si se pidieron, los componentes, las paletas y las herramientas.
  * Vive en el esquema por la misma razón que `EntradaDeclarativa` (W54).
  */
-export type EntradaCache = { raiz: Promise<{ manifiesto: ManifiestoExterno; raiz: string }>; componentes?: Promise<PluginInfo | null>; paletas?: Promise<string[]>; herramientas?: Promise<Record<string, unknown>>; };
+export type EntradaCache = { raiz: Promise<{ manifiesto: ManifiestoExterno; raiz: string }>; componentes?: Promise<PluginInfo | null>; /** `palettes.json` del plugin (`null` si no publica). */ archivoPaletas?: Promise<ArchivoPaletas | null>; herramientas?: Promise<Record<string, unknown>>; };
 
 /** Resultado de la forma declarativa: lo que se cargó y lo que falló. */
 export type DeclarativosResultado = { /** Plugins cargados (uno por entrada válida). */ cargados: PluginExternoInfo[]; /** Entradas que fallaron: una app rota no tumba la página (queda el aviso, sigue el resto). */ errores: { entrada: unknown; error: Error }[]; };

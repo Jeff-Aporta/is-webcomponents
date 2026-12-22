@@ -141,9 +141,8 @@ export async function verificarContratoRendimiento(opts: OpcionesContrato): Prom
         const ruta = sinQuery(hrefDeTag(tags[t]));
         if (ruta && !hashes[ruta]) sinHash.push(ruta);
       }
-      for (const p of (manifiesto.paletas ?? []) as { nombre: string; ruta: string }[]) {
-        if (!hashes[p.ruta]) sinHash.push(p.ruta);
-      }
+      // Las paletas: UN archivo de ruta fija (`palettes.json`), con su hash como lo demás.
+      if (existsSync(join(salida, 'palettes.json')) && !hashes['palettes.json']) sinHash.push('palettes.json');
       if (sinHash.length) {
         anota('manifiesto-hashes', `plugin.json no trae el hash de contenido de: ${sinHash.join(', ')}. Sin hash no hay caché invalidable (el ?v= no se puede poner)`);
       }

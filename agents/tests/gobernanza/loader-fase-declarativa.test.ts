@@ -33,9 +33,8 @@ const MANIFIESTO = {
   loader: 'crmLoader.min.mjs',
   kit: { repo: 'Jeff-Aporta/is-webcomponents', sha: SHA2 },
   tags: { 'crm-chat': 'js/components/crm/crm-chat.min.mjs' },
-  paletas: [{ nombre: 'peligro', ruta: 'palettes/peligro.json' }],
 };
-const PALETA = { label: 'Peligro', mood: 'Naranja de aviso.', h: 35, s: '95%', b: '52%', tint: 0.6 };
+const PALETA = { value: 'crm-peligro', label: 'Peligro', mood: 'Naranja de aviso.', h: 35, s: '95%', b: '52%', tint: 0.6 };
 
 type Aviso = [string, boolean];
 
@@ -46,8 +45,8 @@ function dobles(avisos: Aviso[], opciones: { esperaSegunda?: boolean } = {}) {
   const respuestas: Record<string, unknown> = {
     [`${raizDe(SHA)}plugin.json`]: MANIFIESTO,
     [`${raizDe(SHA2)}plugin.json`]: { ...MANIFIESTO, version: '2.0.0' },
-    [`${raizDe(SHA)}palettes/peligro.json`]: PALETA,
-    [`${raizDe(SHA2)}palettes/peligro.json`]: PALETA,
+    [`${raizDe(SHA)}palettes.json`]: [PALETA],
+    [`${raizDe(SHA2)}palettes.json`]: [PALETA],
   };
   let abrir: (() => void) | null = null;
   const deps: PluginExternoDeps = {
@@ -106,7 +105,7 @@ test('gobernanza/loader-fase-declarativa: la capa 2 avisa del REGISTRO (ok) y de
   ext.reiniciarExternos();
   const avisos2: Aviso[] = [];
   const w2 = dobles(avisos2);
-  const paletas = await ext.cargarPluginExterno({ ...PETICION, tipo: 'paletas' }, w2.deps);
+  const paletas = await ext.cargarPluginExterno({ ...PETICION, tipo: 'paletas', paletas: ['*'] }, w2.deps);
   assert.equal(paletas.cargado.componentes, false, 'una entrada de solo paletas no registra componentes');
   assert.deepEqual(avisos2, [[CLAVE, false]], 'la entrada se cierra (ok=false) para que la espera no se cuelgue');
 });

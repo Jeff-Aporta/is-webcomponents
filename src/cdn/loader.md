@@ -194,11 +194,11 @@ const crm = await L.cargarPlugin({
   sha: '<commit de 40 hex>',     // obligatorio; nunca main, rama ni SHA corto (TypeError con el campo)
   tipo: 'todo',                  // 'componentes' | 'paletas' | 'herramientas' | 'todo' (por defecto)
   tags: ['crm-chat'],            // opcional: cargar ya esos tags (solo con componentes)
-  paletaDefecto: 'peligro-1',    // opcional: paleta inicial de la app (solo si el usuario no eligió otra)
+  paletaDefecto: 'crm-peligro',    // opcional: paleta inicial de la app (solo si el usuario no eligió otra)
   ruta: 'front-crm/dist/cdn/',   // opcional: carpeta publicada dentro del repo (monorepos; por defecto `dist/cdn/`)
 });
 // → { usuario, repo, sha, nombre, version, prefijo, raiz, cargado: { componentes, paletas, herramientas },
-//     tags: [...], paletas: ['peligro-1', …], herramientas: { exportar: <módulo> }, manifiesto }
+//     tags: [...], paletas: ['crm-peligro', …], herramientas: { exportar: <módulo> }, manifiesto }
 ```
 
 **Rutas fijas** (todas bajo `dist/cdn/` del repo; jsDelivr y, de respaldo, githack con el mismo SHA; con `host` alterno solo ese
@@ -208,7 +208,7 @@ origen, para desarrollo y pruebas):
 | --- | --- |
 | manifiesto | `https://cdn.jsdelivr.net/gh/<usuario>/<repo>@<sha40>/dist/cdn/plugin.json` |
 | componentes | `<raíz>/<prefijo sin guion>Loader.min.mjs` (lo importa `loadPlugin`; registra sus tags) |
-| paletas | `<raíz>/palettes/<nombre>.json` (una paleta por archivo) |
+| paletas | `<raíz>/palettes.json` (UN archivo con todas las paletas del plugin, junto a `plugin.json`) |
 | herramientas | `<raíz>/<ruta declarada en plugin.json>` (módulos ESM) |
 
 Con `ruta` (monorepo) la raíz es otra: `<usuario>/<repo>@<sha40>/<ruta>/plugin.json`.
@@ -226,7 +226,7 @@ La misma carga, sin una línea de JS: la página **declara** el plugin en el HTM
 ```html
 <!-- Una app externa: el bloque trae la misma petición que cargarPlugin -->
 <script type="application/json" data-iswc-plugin>
-{ "usuario": "Jeff-Aporta", "repo": "crm", "sha": "<commit de 40 hex>", "tipo": "todo", "tags": ["crm-chat"], "paletaDefecto": "peligro-1" }
+{ "usuario": "Jeff-Aporta", "repo": "crm", "sha": "<commit de 40 hex>", "tipo": "todo", "tags": ["crm-chat"], "paletaDefecto": "crm-peligro" }
 </script>
 ```
 
@@ -243,9 +243,15 @@ La misma carga, sin una línea de JS: la página **declara** el plugin en el HTM
 
 #### Paletas en la entrada (`paletas`)
 
-Cada entrada declara las paletas que la página registra de ese plugin: los nombres de `paletas` de su `plugin.json`
-(`palettes/<nombre>.json`). Solo esas llegan al `<iswc-palette-selector>`, que no trae paletas propias: lista lo que
-registran los plugins declarados.
+Cada plugin publica **un solo** `palettes.json` en la ruta fija (junto a `plugin.json`, como sus componentes): el loader
+infiere la ruta sin leerla del manifiesto. Cada entrada dice cuáles registra; el `<iswc-palette-selector>` no trae
+paletas propias y lista solo esas. **Por defecto, lo mínimo**:
+
+| `paletas` en la entrada | Qué hace |
+| --- | --- |
+| omitido o `[]` | ninguna: ni se baja `palettes.json` |
+| `["*"]` | todas las del plugin (modo dev, para revisarlas en el selector) |
+| `["crm-peligro", …]` | solo esas; un nombre que el plugin no publica falla (`no publica la paleta X`) |
 
 ```html
 <script type="application/json" data-iswc-plugin>
@@ -261,13 +267,13 @@ registran los plugins declarados.
 </script>
 ```
 
-- Con `paletas` y sin `tipo`, lo pedido lo dicen `tags` (componentes) y `paletas` (solo esas); `"paletas": []` no registra
-  ninguna. Sin `paletas` ni `tipo` se carga todo, como siempre.
+- `null` no es un valor: ninguna es `[]` (o no poner la clave).
+- **Prefijo contra colisiones**: el `value` de cada paleta empieza por el `prefijo` del plugin (`crm-peligro` en el plugin
+  `crm-`). La única excepción son las 25 del kit, que un plugin puede **republicar tal cual** (mismas semillas; con otras,
+  `ya es del kit`): así el ui-kit las lleva a la página como cualquier otra.
 - Al registrar paletas el núcleo enlaza `palettes.min.css` (la capa que deriva los colores de las semillas): la página no
   lo pide a mano.
-- Un nombre que el plugin no publica falla (`no publica la paleta X`) sin tumbar las demás entradas.
-- Las paletas del kit (`palettes.json`) no se redefinen, pero un plugin puede **republicarlas tal cual** (mismas
-  semillas): así el ui-kit las lleva a la página como cualquier otra.
+- Una entrada que falla no tumba las demás. `palettes.json` se baja una vez por SHA aunque varias entradas lo pidan.
 
 ### Manifiesto homogéneo (`dist/cdn/plugin.json`)
 
@@ -281,31 +287,34 @@ registran los plugins declarados.
   "deps": { "crm-chat": ["_chunks/chunk-AAAA.mjs"] },   // el cierre de CADA tag (array vacío si no tiene)
   "chunks": ["_chunks/chunk-AAAA.mjs"],                  // TODOS los chunks (una ráfaga, no una cascada)
   "hashes": { "crmLoader.min.mjs": "1dj4v0" },          // hash de contenido de lo que se publica
-  "paletas": [ { "nombre": "peligro-1", "ruta": "palettes/peligro-1.json" }, { "nombre": "suspendida", "ruta": "palettes/suspendida.json" } ],
   "herramientas": [ { "nombre": "exportar", "ruta": "js/tools/exportar.min.mjs" } ]
 }
 ```
 
-`construirApp({ …, plugin: { app, repo, titulo?, version?, paletas?, herramientas? } })` lo escribe: copia cada
-`src/palettes/<nombre>.json` (carpeta configurable con `plugin.paletas`) a `dist/cdn/palettes/` y la declara en `paletas`; las
+`construirApp({ …, plugin: { app, repo, titulo?, version?, paletas?, herramientas? } })` lo escribe y copia
+`src/palettes.json` (archivo configurable con `plugin.paletas`) a `dist/cdn/palettes.json`, con su hash (no se declara en el
+manifiesto: la ruta es fija); las
 `herramientas` son módulos ya construidos (`ruta` relativa a `dist/cdn/`) y el build comprueba que existan. Un repo que
 publique `dist/cdn/` en una subcarpeta (monorepo) no cumple la ruta fija: usa `loadPlugin({ ruta })`, `cargarPlugin({ ruta })`
 o publica su `dist/cdn/` en la raíz.
 
-### Paletas de plugin (`palettes/<nombre>.json`)
+### Paletas de plugin (`palettes.json`)
 
-Una paleta son las **semillas** de `palettes.json` del kit (la rampa, el contraste y las superficies los deriva
-`palettes.min.css` desde `[data-palette]`). `value` es opcional y, si está, debe coincidir con `nombre`; el nombre va en
-minúsculas, dígitos y guiones (`peligro-1`) y no puede repetir una del kit ni de otro plugin:
+Un array con todas las paletas del plugin. Una paleta son las **semillas** de `palettes.json` del kit (la rampa, el
+contraste y las superficies los deriva `palettes.min.css` desde `[data-palette]`). `value` va en minúsculas, dígitos y
+guiones, empieza por el prefijo del plugin y no puede repetir una del kit (salvo copia exacta) ni de otro plugin:
 
 ```json
-{ "label": "Peligro 1", "family": "Estados", "mood": "Naranja de aviso.", "h": 35, "s": "95%", "b": "52%", "tint": 0.6 }
+[
+  { "value": "crm-peligro", "label": "Peligro 1", "family": "Estados", "mood": "Naranja de aviso.", "h": 35, "s": "95%", "b": "52%", "tint": 0.6 },
+  { "value": "crm-suspendida", "label": "Suspendida", "h": 0, "s": "0%", "b": "50%", "tint": 0 }
+]
 ```
 
-Campos: `h` (0–360), `s` y `b` (`56%`), opcionales `contrastH/S/L`, `tint` y `fontTint` (0–1; **`tint: 0` = superficies en
-grises neutros**, p. ej. `suspendida`: `{ "h": 0, "s": "0%", "b": "50%", "tint": 0 }`), `label`, `family` (grupo del selector;
+Campos: `h` (0–360), `s` y `b` (`56%`), opcionales `contrastH/S/L`, `tint` y `fontTint` (0–2; **`tint: 0` = superficies en
+grises neutros**, p. ej. `crm-suspendida`: `{ "h": 0, "s": "0%", "b": "50%", "tint": 0 }`), `label`, `family` (grupo del selector;
 por defecto el `titulo` de la app), `origin`, `mood`. Cada consumidor define las suyas: el kit no trae paletas de estado. Una
-escala de peligro, de naranja a rojo, son cinco archivos `peligro-1..5` con `h` de 35 a 0.
+escala de peligro, de naranja a rojo, son cinco paletas `crm-peligro-1..5` con `h` de 35 a 0.
 
 **Registro y selector**: `registrarPaletas` (`src/styles/palette-registry.ts`) escribe una `<style data-iswc-palettes-plugin>` con
 el bloque de semillas de cada paleta y avisa con el evento `iswc-palettes-change`. El `<iswc-palette-selector>` **lista también
@@ -314,9 +323,9 @@ las del plugin** (agrupadas por `family`) y se redibuja solo al llegar nuevas; c
 
 ```js
 import { fijarPaletaDefecto, cambiarPaleta, paletasExternas } from '@jeff-aporta/iswc-base/styles/palette-registry.js';
-fijarPaletaDefecto('peligro-1');            // paleta inicial de la app; solo manda si el usuario no guardó otra (también antes de cargar el plugin)
-cambiarPaleta('suspendida');                // cambio en caliente: data-palette del <html>; el selector lo sigue
-cambiarPaleta('peligro-3', { guardar: true }); // además queda como elección del usuario (app-cfg)
+fijarPaletaDefecto('crm-peligro');            // paleta inicial de la app; solo manda si el usuario no guardó otra (también antes de cargar el plugin)
+cambiarPaleta('crm-suspendida');                // cambio en caliente: data-palette del <html>; el selector lo sigue
+cambiarPaleta('crm-peligro-3', { guardar: true }); // además queda como elección del usuario (app-cfg)
 paletasExternas();                          // las registradas por plugins
 ```
 
@@ -360,9 +369,8 @@ caché que el kit **publica también**:
   "hashes": {                                                    // R3/R4: hash de contenido de lo que publica
     "crmLoader.min.mjs": "1dj4v0",
     "js/components/crm/crm-chat.min.mjs": "9f2a1c",
-    "palettes/peligro-1.json": "7c0b31"
+    "palettes.json": "7c0b31"
   },
-  "paletas": [ { "nombre": "peligro-1", "ruta": "palettes/peligro-1.json" } ],
   "herramientas": [ { "nombre": "exportar", "ruta": "js/tools/exportar.min.mjs" } ]
 }
 ```
@@ -389,8 +397,8 @@ El núcleo (`core/loader-plugin-externo.min.mjs`) hace, en este orden y **sin ca
    del loader.
 3. Importa el loader de la app (`<prefijo>Loader.min.mjs`), que registra sus tags con sus rutas propias.
 4. Pasa el cierre al loader (`configure({ deps })`): cuando se pida un tag, su entrada y sus chunks salen juntos.
-5. Pide las **paletas en paralelo** (`Promise.all`) y las registra; cada paleta también va precargada
-   (`<link rel="preload" as="fetch">`), con la misma caché inmutable que el resto.
+5. Si la entrada pide paletas, baja **un** `palettes.json` (precargado con `<link rel="preload" as="fetch">`, misma caché
+   inmutable) en paralelo con lo demás y registra solo las pedidas.
 6. Importa las **herramientas en paralelo**.
 
 Todo lo que se pide una vez por `usuario/repo@sha` queda en la caché de la página: repetir la llamada no toca la red.
@@ -405,7 +413,7 @@ Todo lo que se pide una vez por `usuario/repo@sha` queda en la caché de la pág
 - Cada HTML tiene las marcas `<!-- iswc:precarga:inicio -->` / `<!-- iswc:precarga:fin -->`: el bloque lo escribe el build,
   no se edita a mano.
 - El primer pintado no depende de JS (splash o `boot.js` IIFE); `?v=` no se escribe a mano (lo pone el build).
-- La paleta de marca de la app se publica como **paleta de plugin** (`src/palettes/<nombre>.json` + `plugin.paletas`): se
+- La paleta de marca de la app se publica como **paleta de plugin** (en `src/palettes.json`, con el prefijo de la app): se
   cachea igual que el resto y llega al `<iswc-palette-selector>` del consumidor.
 - La app se registra en el kit (`agents/scripts/plugins.json`) para que `deno task shas` la vigile.
 

@@ -33,7 +33,7 @@ const PREFIJO = 'xx';
 const REGISTRADOR = `${PREFIJO}Loader.min.mjs`;
 const ENTRADA = 'js/components/xx/xx-a.min.mjs';
 const CHUNK = '_chunks/chunk-ABCDEF12.mjs';
-const PALETA = 'palettes/peligro-1.json';
+const PALETA = 'palettes.json';
 
 /** Escribe un app publicada de ejemplo (lo que deja `construirApp`), para poder romperlo a propósito. */
 function appDeEjemplo(mutable = true): void {
@@ -48,7 +48,7 @@ function appDeEjemplo(mutable = true): void {
   escribir(ENTRADA, '// entrada\n');
   escribir(CHUNK, '// chunk\n');
   escribir('deps.json', '{"sha":"x","tags":{},"core":{}}\n');
-  escribir(PALETA, '{"h":35,"s":"95%","b":"52%"}\n');
+  escribir(PALETA, '[{"value":"xx-peligro","h":35,"s":"95%","b":"52%"}]\n');
   escribir('styles/app.css', 'body{color:#000}\n');
   const hashes: Record<string, string> = { [REGISTRADOR]: 'aaaaaa', [ENTRADA]: 'bbbbbb' };
   if (mutable) hashes['styles/app.css'] = 'cccccc';
@@ -67,7 +67,6 @@ function appDeEjemplo(mutable = true): void {
       deps: { [`${PREFIJO}-a`]: [CHUNK] },
       chunks: [CHUNK],
       hashes: { [REGISTRADOR]: 'aaaaaa', [ENTRADA]: 'bbbbbb', [PALETA]: 'dddddd' },
-      paletas: [{ nombre: 'peligro-1', ruta: PALETA }],
     })}\n`,
   );
   // El HTML que escribe `construirApp`: bloque de precarga, cierre del kit y de la app, loader y registrador.
@@ -193,9 +192,8 @@ const MANIFIESTO = {
   deps: { 'crm-chat': ['_chunks/chunk-ABCDEF12.mjs'] },
   chunks: ['_chunks/chunk-ABCDEF12.mjs'],
   hashes: { 'crmLoader.min.mjs': 'aaaaaa', 'js/components/crm/crm-chat.min.mjs': 'bbbbbb' },
-  paletas: [{ nombre: 'peligro-1', ruta: 'palettes/peligro-1.json' }],
 };
-const PELIGRO = { label: 'Peligro 1', family: 'Estados', mood: 'Naranja de aviso.', h: 35, s: '95%', b: '52%', tint: 0.6 };
+const PELIGRO = { value: 'crm-peligro', label: 'Peligro 1', family: 'Estados', mood: 'Naranja de aviso.', h: 35, s: '95%', b: '52%', tint: 0.6 };
 
 /** Fetch, import y loadPlugin simulados; cuentan pedidos, precargas y configuraciones. */
 function mundo() {
@@ -204,7 +202,7 @@ function mundo() {
   const configuraciones: { deps?: Record<string, string[]> }[] = [];
   const respuestas: Record<string, unknown> = {
     [`${raizPlugin}plugin.json`]: MANIFIESTO,
-    [`${raizPlugin}palettes/peligro-1.json`]: PELIGRO,
+    [`${raizPlugin}palettes.json`]: [PELIGRO],
   };
   const deps: PluginExternoDeps = {
     routeHref: (h) => h,
@@ -256,7 +254,7 @@ test('gobernanza/contrato-rendimiento: manifiesto y paletas se piden en paralelo
   const compuerta = new Promise<void>((r) => { abrir = r; });
   const respuestas: Record<string, unknown> = {
     [`${raizPlugin}plugin.json`]: MANIFIESTO,
-    [`${raizPlugin}palettes/peligro-1.json`]: PELIGRO,
+    [`${raizPlugin}palettes.json`]: [PELIGRO],
   };
   const deps: PluginExternoDeps = {
     routeHref: (h) => h,
@@ -267,14 +265,14 @@ test('gobernanza/contrato-rendimiento: manifiesto y paletas se piden en paralelo
     importar: (url) => Promise.resolve({}),
     loadPlugin: () => Promise.resolve({ app: 'crm', repo: 'Jeff-Aporta/crm', sha: SHA, prefijo: 'crm-', raiz: raizPlugin, tags: ['crm-chat'], alias: {} }),
   };
-  const carga = ext.cargarPluginExterno({ ...PETICION, tipo: 'paletas' }, deps);
+  const carga = ext.cargarPluginExterno({ ...PETICION, tipo: 'paletas', paletas: ['*'] }, deps);
   await new Promise((r) => setTimeout(r, 10));
   assert.deepEqual(pedidos, [`${raizPlugin}plugin.json`], 'mientras el manifiesto no llega no se pide nada más');
   abrir();
   await new Promise((r) => setTimeout(r, 10));
   assert.deepEqual(
     pedidos.sort(),
-    [`${raizPlugin}palettes/peligro-1.json`, `${raizPlugin}plugin.json`].sort(),
+    [`${raizPlugin}palettes.json`, `${raizPlugin}plugin.json`].sort(),
     'las paletas no se piden en paralelo: una cascada',
   );
   await carga;

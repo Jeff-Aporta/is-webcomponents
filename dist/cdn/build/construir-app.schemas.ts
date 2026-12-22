@@ -32,7 +32,7 @@ export const PluginAppSchema = z.object({
   titulo: z.string().optional(),
   /** Versión de la app que anuncia el manifiesto (informativa). */
   version: z.string().optional(),
-  /** Carpeta fuente (relativa a `raiz`) con `<nombre>.json` por paleta; se copia a `<salida>/palettes/` y se declara en `paletas`. Por defecto `src/palettes` si existe. */
+  /** Archivo fuente (relativo a `raiz`) con TODAS las paletas del plugin (array, `value` con el prefijo del plugin); se copia a `<salida>/palettes.json` (ruta fija, sin declararlo en el manifiesto). Por defecto `src/palettes.json` si existe. */
   paletas: z.string().optional(),
   /** Módulos de herramientas ya construidos (`ruta` relativa a `<salida>`, p. ej. `js/tools/x.min.mjs`) que `cargarPlugin` importa. */
   herramientas: z.array(z.object({ nombre: z.string(), ruta: z.string() })).optional(),

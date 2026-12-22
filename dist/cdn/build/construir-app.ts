@@ -400,18 +400,20 @@ export async function construirApp(opts: ConstruirAppOpts): Promise<InformeBuild
       pluginDeps[t] = chunksDe;
       for (const c of chunksDe) chunksPlugin.add(c);
     }
-    // Paletas (`palettes/<nombre>.json`, ruta fija que lee `iswcLoader.cargarPlugin`) y herramientas declaradas.
+    // Paletas: UN archivo, `palettes.json` junto a `plugin.json` (ruta fija que infiere `iswcLoader.cargarPlugin`, sin
+    // declararlo en el manifiesto). Fuente: `src/palettes.json` (array). Vacío o ausente = el plugin no publica paletas.
     const plug = opts.plugin;
-    const carpetaPaletas = join(raiz, plug.paletas ?? join('src', 'palettes'));
-    const paletas: { nombre: string; ruta: string }[] = [];
-    if (existsSync(carpetaPaletas)) {
-      for (const f of readdirSync(carpetaPaletas).filter((n) => n.endsWith('.json')).sort()) {
-        const nombre = f.slice(0, -5);
-        if (!/^[a-z][a-z0-9-]*$/.test(nombre)) throw new Error(`construirApp: plugin ${opts.plugin.app}: paleta ${f}: el nombre va en minúsculas, dígitos y guiones`);
-        mkdirSync(join(OUT, 'palettes'), { recursive: true });
-        writeFileSync(join(OUT, 'palettes', f), `${JSON.stringify(JSON.parse(readFileSync(join(carpetaPaletas, f), 'utf8')))}
-`);
-        paletas.push({ nombre, ruta: `palettes/${f}` });
+    const fuentePaletas = join(raiz, plug.paletas ?? join('src', 'palettes.json'));
+    const paletas: string[] = [];
+    if (existsSync(fuentePaletas) && statSync(fuentePaletas).isFile()) {
+      const lista: unknown = JSON.parse(readFileSync(fuentePaletas, 'utf8'));
+      if (!Array.isArray(lista)) throw new Error(`construirApp: plugin ${plug.app}: ${relative(raiz, fuentePaletas)} debe ser un array de paletas`);
+      for (const p of lista as { value?: unknown }[]) {
+        if (typeof p?.value !== 'string' || !/^[a-z][a-z0-9-]*$/.test(p.value)) throw new Error(`construirApp: plugin ${plug.app}: cada paleta lleva value en minúsculas, dígitos y guiones (${JSON.stringify(p?.value)})`);
+      }
+      if (lista.length) {
+        writeFileSync(join(OUT, 'palettes.json'), `${JSON.stringify(lista)}\n`);
+        paletas.push('palettes.json');
       }
     }
     const herramientas = (plug.herramientas ?? []).map((h) => {
@@ -452,7 +454,7 @@ export async function construirApp(opts: ConstruirAppOpts): Promise<InformeBuild
     }
     // Hash de contenido de lo que el plugin publica (registrador, entradas, chunks y paletas): el manifiesto lleva su
     // hash para que quien lo carga pueda sellar `?v=` y comprobar que el plugin trae hash (contrato de rendimiento).
-    const rutasConHash = [...new Set([registrador, ...Object.values(pubTag), ...[...chunksPlugin].sort(), ...paletas.map((p) => p.ruta)])].sort();
+    const rutasConHash = [...new Set([registrador, ...Object.values(pubTag), ...[...chunksPlugin].sort(), ...paletas])].sort();
     const pluginHashes: Record<string, string> = {};
     for (const rel of rutasConHash) pluginHashes[rel] = await hashFile(join(OUT, rel), rel);
     const manifiesto = {
@@ -463,11 +465,11 @@ export async function construirApp(opts: ConstruirAppOpts): Promise<InformeBuild
       ...(declarados.size ? { registra: [...declarados].sort() } : {}),
       ...(chunksPlugin.size ? { chunks: [...chunksPlugin].sort() } : {}),
       hashes: pluginHashes,
-      ...(paletas.length ? { paletas } : {}), ...(herramientas.length ? { herramientas } : {}),
+      ...(herramientas.length ? { herramientas } : {}),
       ...(Object.keys(vistas).length ? { vistas } : {}), ...(Object.keys(layouts).length ? { layouts } : {}), ...(Object.keys(rutas).length ? { rutas } : {}),
       ...(opts.plugin.datos ? { datos: opts.plugin.datos } : {}),
     };
-    for (const p of paletas) archivos.push(p.ruta);
+    for (const p of paletas) archivos.push(p);
     writeFileSync(join(OUT, 'plugin.json'), `${JSON.stringify(manifiesto)}
 `);
     archivos.push('plugin.json');
