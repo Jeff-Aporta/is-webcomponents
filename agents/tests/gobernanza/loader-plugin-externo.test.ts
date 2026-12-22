@@ -375,6 +375,8 @@ test('gobernanza/loader-plugin-externo: la forma declarativa basta — el núcle
   assert.match(arranque.slice(0, 400), /iswcLoader\.observar\(\)/, 'con bloque declarativo el autoloader arranca solo (sin script de la app)');
   assert.match(nucleo, /hojaPaletas: \(\) => \{ void injectCdnStylesheet\('palettes\.min\.css'\)/, 'registrar paletas enlaza palettes.min.css');
   assert.match(nucleo, /if \(doc && observadorDoc\) return observadorDoc;/, 'observar() del documento es uno por página');
+  // Lo que el usuario elige (tema, paleta, Panda) persiste en TODA app: el núcleo lo aplica al arrancar.
+  assert.match(nucleo, /import\('\.\.\/core\/app-init\.js'\)\.then\(\(\{ leerAppCfg, initApp/, 'el núcleo restaura iswc:app-cfg al arrancar');
 });
 
 test('gobernanza/loader-plugin-externo: leerDeclarativos acepta un objeto o una lista y salta lo vacío', async () => {

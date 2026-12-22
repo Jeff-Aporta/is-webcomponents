@@ -1189,6 +1189,13 @@ if (typeof document !== 'undefined') {
   // W52: is-base.min.css por <link> (sin fetch ni IndexedDB), en una microtarea: un `configure({ host })` síncrono
   // tras el import estático ya cuenta. Idempotente: si la app ya lo enlazó en el HTML (con o sin `?v=`), no duplica.
   queueMicrotask(() => void injectCdnStylesheet('is-base.min.css').catch(() => undefined));
+  // Preferencias del usuario (tema, paleta, Panda en `iswc:app-cfg`): ganan sobre los defaults del HTML en TODA app,
+  // llame o no a `initApp`. Solo si el usuario eligió algo; el botón de limpiar (`iswc-prefs-clear`) las borra.
+  void import('../core/app-init.js').then(({ leerAppCfg, initApp, esPaleta }) => {
+    if (!Object.keys(leerAppCfg()).length) return;
+    const root = document.documentElement;
+    initApp({ theme: root.dataset.theme === 'dark' ? 'dark' : 'light', palette: esPaleta(root.dataset.palette) ? root.dataset.palette : undefined, panda: 'panda' in root.dataset });
+  }).catch(() => undefined);
   // Forma declarativa: si el HTML declara plugins (`[data-iswc-plugin]`), se cargan al arrancar y el autoloader
   // observa la página, sin que la app llame a nada: la página es el `<script type="module" src>` del loader más el
   // bloque JSON. Sin bloques en el HTML no se importa ni la capa (el núcleo no crece).
