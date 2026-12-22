@@ -108,6 +108,8 @@ diagramas `iswd-*`, docs-kit) y los componentes de cada app que publica `dist/cd
    o si este trae un SHA viejo.
 <!-- catalogo-ecosistema:fin -->
 
+Cómo operarlo paso a paso (regenerar, subir pines, auditar, reparar el vigilante): [runbook catalogo-ecosistema](../../runbooks/catalogo-ecosistema.md).
+
 ## Regla de reuso
 
 **Nada se reimplementa si el kit ya lo resuelve.** Antes de escribir HTML, CSS o JS

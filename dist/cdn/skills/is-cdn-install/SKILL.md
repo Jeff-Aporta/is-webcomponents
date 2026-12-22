@@ -232,7 +232,7 @@ No inventar props/eventos que no están en el MD.
 Si la app tiene componentes propios en TypeScript (estándar `iswc-foundation`), el bloque de instalación de sus HTML
 (import map, `modulepreload`, hojas base, loader y registrador) no se escribe a mano: lo escribe `construirApp`, que la
 app ejecuta desde el pin (`https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@<sha40>/dist/cdn/build/construir-app.ts`)
-entre las marcas `<!-- iswc:precarga:inicio -->` y `<!-- iswc:precarga:fin -->`. Guía:
+entre las marcas `<template data-iswc="precarga:inicio"></template>` y `<template data-iswc="precarga:fin"></template>`. Guía:
 [02-deno-y-build.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/iswc-foundation/references/02-deno-y-build.md).
 
 ## Scripts online (Deno, siempre `@main` con `--reload`)

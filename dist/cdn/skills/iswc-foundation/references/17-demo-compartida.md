@@ -131,8 +131,8 @@ Tres archivos. Copiarlos tal cual (cambia `<p>` por el prefijo de tu app) y la d
 <title>Mi App · componentes</title>
 <meta name="robots" content="noindex">
 <script src="../../dist/cdn/boot.js"></script>
-<!-- iswc:precarga:inicio -->
-<!-- iswc:precarga:fin -->
+<template data-iswc="precarga:inicio"></template>
+<template data-iswc="precarga:fin"></template>
 <style>
   /* La fuente la define la app (NO la paleta): mismo token que el resto de la app. */
   :root { --iswc-font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }

@@ -1,4 +1,3 @@
-<!-- @vendor 2026-10-14T16:13:19.844Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/templates/view/hola/index.html -->
 <!doctype html>
 <html lang="es" data-theme="dark" data-palette="delfin">
 <head>
@@ -6,12 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>__TITULO__ · hola</title>
 <meta name="robots" content="noindex">
-<!-- Vista aislada (QA): mismo kit, mismo pin y mismo bootstrap que la app (index.html de la raíz). -->
 <script src="../../dist/cdn/boot.js"></script>
-<!-- iswc:precarga:inicio -->
-<!-- iswc:precarga:fin -->
+<template data-iswc="precarga:inicio"></template>
+<template data-iswc="precarga:fin"></template>
 <script type="module">
-  // Mismo arranque que la app: marca `data-app-ready` al terminar (watchdog de 6 s).
   const L = globalThis.iswcLoader;
   const listo = () => document.documentElement.setAttribute('data-app-ready', '');
   const watchdog = setTimeout(listo, 6000);

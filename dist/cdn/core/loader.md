@@ -410,7 +410,7 @@ Todo lo que se pide una vez por `usuario/repo@sha` queda en la caché de la pág
 
 - `src/utils/build.ts` llama a `construirApp` del kit (desde la URL del pin) con **todo**: `tags`, `html` (una entrada por
   página con su `kit` y su `app`), `planos` (el `boot.ts`), y `plugin` si la app se publica como plugin.
-- Cada HTML tiene las marcas `<!-- iswc:precarga:inicio -->` / `<!-- iswc:precarga:fin -->`: el bloque lo escribe el build,
+- Cada HTML tiene las marcas `<template data-iswc="precarga:inicio"></template>` / `<template data-iswc="precarga:fin"></template>`: el bloque lo escribe el build,
   no se edita a mano.
 - El primer pintado no depende de JS (splash o `boot.js` IIFE); `?v=` no se escribe a mano (lo pone el build).
 - La paleta de marca de la app se publica como **paleta de plugin** (en `src/palettes.json`, con el prefijo de la app): se
