@@ -3,7 +3,7 @@
   "nota": "Generado por agents/scripts/catalogo-ecosistema.ts: no se edita a mano.",
   "repos": [
     {
-      "app": "is-webcomponents",
+      "app": "iswc-base",
       "repo": "Jeff-Aporta/is-webcomponents",
       "prefijo": "iswc-",
       "sha": "c3179c2fb72116cab8779ab84d4465221dcb2508",
@@ -546,7 +546,7 @@
     {
       "tag": "iswc-demo-section",
       "repo": "Jeff-Aporta/is-webcomponents",
-      "app": "is-webcomponents",
+      "app": "iswc-base",
       "prefijo": "iswc-",
       "sha": "c3179c2fb72116cab8779ab84d4465221dcb2508",
       "resumen": "Envoltorio que aplica la política de los demos del kit: **todo el contenido de una sección va dentro de una card**; solo el título y el resumen principal (lede) flotan a ancho…",
@@ -557,7 +557,7 @@
     {
       "tag": "iswc-examples-carousel",
       "repo": "Jeff-Aporta/is-webcomponents",
-      "app": "is-webcomponents",
+      "app": "iswc-base",
       "prefijo": "iswc-",
       "sha": "c3179c2fb72116cab8779ab84d4465221dcb2508",
       "resumen": "Estandar W15: cada playground debe incluir un carrusel de ejemplos predefinidos. Cada card contiene una **instancia real** del componente target (escalada via CSS para caber en…",
@@ -568,7 +568,7 @@
     {
       "tag": "iswc-floating",
       "repo": "Jeff-Aporta/is-webcomponents",
-      "app": "is-webcomponents",
+      "app": "iswc-base",
       "prefijo": "iswc-",
       "sha": "c3179c2fb72116cab8779ab84d4465221dcb2508",
       "resumen": "Building block de posicionamiento anclado: coloca un panel respecto de un ancla resolviendo `flip`, `shift`, `auto-size`, flecha y hover bridge sobre `_shared/position.js`.",
@@ -579,7 +579,7 @@
     {
       "tag": "iswc-format",
       "repo": "Jeff-Aporta/is-webcomponents",
-      "app": "is-webcomponents",
+      "app": "iswc-base",
       "prefijo": "iswc-",
       "sha": "c3179c2fb72116cab8779ab84d4465221dcb2508",
       "resumen": "Web Component genérico de formateo con `Intl`. Un solo elemento cubre fechas, números, bytes y tiempo relativo vía `type`. Los nombres históricos (`iswc-format-date`,…",
@@ -590,7 +590,7 @@
     {
       "tag": "iswc-format-bytes",
       "repo": "Jeff-Aporta/is-webcomponents",
-      "app": "is-webcomponents",
+      "app": "iswc-base",
       "prefijo": "iswc-",
       "sha": "c3179c2fb72116cab8779ab84d4465221dcb2508",
       "resumen": "Tamaños de archivo legibles. value se interpreta según unit (default byte).",
@@ -601,7 +601,7 @@
     {
       "tag": "iswc-format-date",
       "repo": "Jeff-Aporta/is-webcomponents",
-      "app": "is-webcomponents",
+      "app": "iswc-base",
       "prefijo": "iswc-",
       "sha": "c3179c2fb72116cab8779ab84d4465221dcb2508",
       "resumen": "Formatea fechas con Intl.DateTimeFormat. Cualquier locale BCP 47 vía locale (o lang del documento).",
@@ -612,7 +612,7 @@
     {
       "tag": "iswc-format-number",
       "repo": "Jeff-Aporta/is-webcomponents",
-      "app": "is-webcomponents",
+      "app": "iswc-base",
       "prefijo": "iswc-",
       "sha": "c3179c2fb72116cab8779ab84d4465221dcb2508",
       "resumen": "Números con Intl.NumberFormat. Locale = lang del documento.",
@@ -623,7 +623,7 @@
     {
       "tag": "iswc-icon",
       "repo": "Jeff-Aporta/is-webcomponents",
-      "app": "is-webcomponents",
+      "app": "iswc-base",
       "prefijo": "iswc-",
       "sha": "c3179c2fb72116cab8779ab84d4465221dcb2508",
       "resumen": "API única de iconos del kit. Usa icon=\"grupo:nombre\" (ids Iconify) o src para un SVG/imagen. Escala con font-size. Iconify se carga solo como dependencia interna.",
@@ -634,7 +634,7 @@
     {
       "tag": "iswc-icon-explorer",
       "repo": "Jeff-Aporta/is-webcomponents",
-      "app": "is-webcomponents",
+      "app": "iswc-base",
       "prefijo": "iswc-",
       "sha": "c3179c2fb72116cab8779ab84d4465221dcb2508",
       "resumen": "Explorador de las familias e íconos de Iconify: buscar, filtrar por familia y copiar el nombre para `<iswc-icon>`.",
@@ -645,7 +645,7 @@
     {
       "tag": "iswc-intersection-observer",
       "repo": "Jeff-Aporta/is-webcomponents",
-      "app": "is-webcomponents",
+      "app": "iswc-base",
       "prefijo": "iswc-",
       "sha": "c3179c2fb72116cab8779ab84d4465221dcb2508",
       "resumen": "Responde a una pregunta simple: ¿este elemento está (parcialmente) visible dentro de un contenedor? Si sí, aplica una clase y/o dispara el evento iswc-intersect.",
@@ -656,7 +656,7 @@
     {
       "tag": "iswc-lightbox",
       "repo": "Jeff-Aporta/is-webcomponents",
-      "app": "is-webcomponents",
+      "app": "iswc-base",
       "prefijo": "iswc-",
       "sha": "c3179c2fb72116cab8779ab84d4465221dcb2508",
       "resumen": "Visor a pantalla completa, genérico: lo que metas en el slot default se monta dentro de un <dialog> top-layer con zoom anclado al cursor y pan. La barra por defecto trae…",
@@ -667,7 +667,7 @@
     {
       "tag": "iswc-md-render",
       "repo": "Jeff-Aporta/is-webcomponents",
-      "app": "is-webcomponents",
+      "app": "iswc-base",
       "prefijo": "iswc-",
       "sha": "c3179c2fb72116cab8779ab84d4465221dcb2508",
       "resumen": "Render inline de markdown/HTML híbrido con chips `{{variable}}`. Sin toolbar, diálogo ni API. Con `can-edit` permite edición in-place (contenteditable).",
@@ -678,7 +678,7 @@
     {
       "tag": "iswc-mutation-observer",
       "repo": "Jeff-Aporta/is-webcomponents",
-      "app": "is-webcomponents",
+      "app": "iswc-base",
       "prefijo": "iswc-",
       "sha": "c3179c2fb72116cab8779ab84d4465221dcb2508",
       "resumen": "Responde a: ¿cambió el HTML de este nodo? Cuando alguien añade/quita hijos, cambia un atributo o el texto, emite iswc-mutate con el detalle de qué pasó.",
@@ -689,7 +689,7 @@
     {
       "tag": "iswc-observer",
       "repo": "Jeff-Aporta/is-webcomponents",
-      "app": "is-webcomponents",
+      "app": "iswc-base",
       "prefijo": "iswc-",
       "sha": "c3179c2fb72116cab8779ab84d4465221dcb2508",
       "resumen": "Web Component genérico que envuelve `IntersectionObserver`, `MutationObserver` y `ResizeObserver` vía `type`. Los nombres históricos (`iswc-intersection-observer`,…",
@@ -700,7 +700,7 @@
     {
       "tag": "iswc-offscreen-canvas",
       "repo": "Jeff-Aporta/is-webcomponents",
-      "app": "is-webcomponents",
+      "app": "iswc-base",
       "prefijo": "iswc-",
       "sha": "c3179c2fb72116cab8779ab84d4465221dcb2508",
       "resumen": "Lienzo que transfiere el control a OffscreenCanvas (y opcionalmente a un Worker).",
@@ -711,7 +711,7 @@
     {
       "tag": "iswc-playground",
       "repo": "Jeff-Aporta/is-webcomponents",
-      "app": "is-webcomponents",
+      "app": "iswc-base",
       "prefijo": "iswc-",
       "sha": "c3179c2fb72116cab8779ab84d4465221dcb2508",
       "resumen": "Playground homogeneo (stage + knobs) para galeria y apps. CDN.",
@@ -722,7 +722,7 @@
     {
       "tag": "iswc-popover",
       "repo": "Jeff-Aporta/is-webcomponents",
-      "app": "is-webcomponents",
+      "app": "iswc-base",
       "prefijo": "iswc-",
       "sha": "c3179c2fb72116cab8779ab84d4465221dcb2508",
       "resumen": "Panel flotante con contenido interactivo. Ancla con for. Cierra con Escape, click fuera o data-popover=\"close\". El posicionamiento (flip, shift, auto-size, arrow) lo hace un…",
@@ -733,7 +733,7 @@
     {
       "tag": "iswc-relative-time",
       "repo": "Jeff-Aporta/is-webcomponents",
-      "app": "is-webcomponents",
+      "app": "iswc-base",
       "prefijo": "iswc-",
       "sha": "c3179c2fb72116cab8779ab84d4465221dcb2508",
       "resumen": "Fechas relativas con Intl.RelativeTimeFormat.",
@@ -744,7 +744,7 @@
     {
       "tag": "iswc-resize-observer",
       "repo": "Jeff-Aporta/is-webcomponents",
-      "app": "is-webcomponents",
+      "app": "iswc-base",
       "prefijo": "iswc-",
       "sha": "c3179c2fb72116cab8779ab84d4465221dcb2508",
       "resumen": "Observa hijos directos y emite iswc-resize con entries.",
@@ -755,7 +755,7 @@
     {
       "tag": "iswc-slots-pg",
       "repo": "Jeff-Aporta/is-webcomponents",
-      "app": "is-webcomponents",
+      "app": "iswc-base",
       "prefijo": "iswc-",
       "sha": "c3179c2fb72116cab8779ab84d4465221dcb2508",
       "resumen": "En el demo de un componente con slots, para mostrar la instancia simple y la versión con todos los slots.",
@@ -766,7 +766,7 @@
     {
       "tag": "iswc-ui",
       "repo": "Jeff-Aporta/is-webcomponents",
-      "app": "is-webcomponents",
+      "app": "iswc-base",
       "prefijo": "iswc-",
       "sha": "c3179c2fb72116cab8779ab84d4465221dcb2508",
       "resumen": "Primitivas de render para **apps consumidoras** del kit. **No es un custom element**: publica `globalThis.IswcUi` (alias `Ui`) y exports ESM (`html`, `adoptCss`, `define`, …).",
@@ -777,7 +777,7 @@
     {
       "tag": "iswc-wake-lock",
       "repo": "Jeff-Aporta/is-webcomponents",
-      "app": "is-webcomponents",
+      "app": "iswc-base",
       "prefijo": "iswc-",
       "sha": "c3179c2fb72116cab8779ab84d4465221dcb2508",
       "resumen": "Mantiene la pantalla encendida con Screen Wake Lock mientras `active` está puesto.",

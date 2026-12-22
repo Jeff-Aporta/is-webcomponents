@@ -38,6 +38,8 @@ export const SALIDA_MD = join(SALIDA_DIR, 'ecosistema.md');
 export const REPO_KIT = 'Jeff-Aporta/is-webcomponents';
 /** Nombre del repo del kit (sin el dueño): el `app` de su entrada en el catálogo. */
 export const NOMBRE_REPO_KIT = REPO_KIT.split('/')[1]!;
+/** Nombre del kit en el catálogo (el de la nomenclatura, no el del repo de GitHub). */
+const APP_KIT = 'iswc-base';
 const SHA40 = /^[0-9a-f]{40}$/;
 
 export type Plugin = { app: string, repo: string, rama?: string, prefijo: string, sha: string, tags?: string[], modulos?: Record<string, string>, ruta?: string, manifiesto?: string, privado?: boolean, titulo?: string };
@@ -167,13 +169,13 @@ export function tagsDelNucleo(): { tag: string; md: string | null }[] {
 function nucleo(pin: string): { repo: RepoCatalogo; componentes: Componente[] } {
   const tags = tagsDelNucleo();
   const componentes = tags.map(({ tag, md }) => ({
-    tag, repo: REPO_KIT, app: NOMBRE_REPO_KIT, prefijo: 'iswc-', sha: pin,
+    tag, repo: REPO_KIT, app: APP_KIT, prefijo: 'iswc-', sha: pin,
     resumen: md ? resumenDeMd(readFileSync(join(RAIZ, md), 'utf8')) : '',
     ficha: md ? `https://github.com/${REPO_KIT}/blob/${pin}/${md}` : null,
     modulo: null,
     carga: bloqueCarga(REPO_KIT, pin, 'dist/cdn/', true),
   }));
-  return { repo: { app: NOMBRE_REPO_KIT, repo: REPO_KIT, prefijo: 'iswc-', sha: pin, ruta: 'dist/cdn/', nucleo: true, tags: tags.map((t) => t.tag) }, componentes };
+  return { repo: { app: APP_KIT, repo: REPO_KIT, prefijo: 'iswc-', sha: pin, ruta: 'dist/cdn/', nucleo: true, tags: tags.map((t) => t.tag) }, componentes };
 }
 
 // ── Plugins (GitHub, al SHA fijado) ────────────────────────────────────────────────────────────────
@@ -287,7 +289,7 @@ export async function construir(opts: { sinCache?: boolean } = {}): Promise<Cata
   const pin = leerPin();
   if (!SHA40.test(pin)) throw new Error(`PIN del kit inválido: ${pin}`);
   const partes = [nucleo(pin)];
-  console.log(`  ${NOMBRE_REPO_KIT.padEnd(18)} ${REPO_KIT}@${pin.slice(0, 7)} · ${partes[0].componentes.length} tags (núcleo)`);
+  console.log(`  ${APP_KIT.padEnd(18)} ${REPO_KIT}@${pin.slice(0, 7)} · ${partes[0].componentes.length} tags (núcleo)`);
   for (const p of registro.plugins) partes.push(await plugin(p, previo, !!opts.sinCache));
   return {
     schema: 'iswc-catalogo-ecosistema/v1',

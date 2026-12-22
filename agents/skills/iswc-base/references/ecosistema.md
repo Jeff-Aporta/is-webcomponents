@@ -25,7 +25,7 @@ aliases: [catalogo-ecosistema, ecosistema]
 
 | App | Repo | Prefijo | SHA fijado | Tags |
 | --- | --- | --- | --- | --- |
-| **núcleo** `is-webcomponents` | [Jeff-Aporta/is-webcomponents](https://github.com/Jeff-Aporta/is-webcomponents) | `iswc-` | `c3179c2fb72116cab8779ab84d4465221dcb2508` | 22 |
+| **núcleo** `iswc-base` | [Jeff-Aporta/is-webcomponents](https://github.com/Jeff-Aporta/is-webcomponents) | `iswc-` | `c3179c2fb72116cab8779ab84d4465221dcb2508` | 22 |
 | `crm` | [Jeff-Aporta/muestralo-crm](https://github.com/Jeff-Aporta/muestralo-crm) | `crm-` | `00d4f9c156ded107bcebe531afb3e999ab2b8c4b` | 25 |
 | `muestralo-cli` | [Jeff-Aporta/muestralo-cli](https://github.com/Jeff-Aporta/muestralo-cli) | `m2-` | `648a205f9bdae65b17ff3c3ef1e2b2d90f9c13cd` | 25 |
 | `iswc-ui-kit` | [Jeff-Aporta/iswc-ui-kit](https://github.com/Jeff-Aporta/iswc-ui-kit) | `iswu-` | `406da6fa54059f0ddbd99898c9b250f31f1046cd` | 181 |
@@ -37,7 +37,7 @@ aliases: [catalogo-ecosistema, ecosistema]
 
 Total: **449** componentes en **9** repos.
 
-## is-webcomponents (`iswc-*`, 22)
+## iswc-base (`iswc-*`, 22)
 
 Repo [Jeff-Aporta/is-webcomponents](https://github.com/Jeff-Aporta/is-webcomponents) @ `c3179c2fb72116cab8779ab84d4465221dcb2508`. Carga (núcleo: viene con el loader):
 
