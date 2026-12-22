@@ -47,6 +47,8 @@ quemadas: lista solo las que registran los plugins declarados.
 | 9 | `pal-12-selector-perfil` | iswc-ui-kit | Variantes agrupadas, `init` al elegir, panel «Ajustar» | pendiente |
 | 10 | `pal-13-paletas-nuevas` | iswc-ui-kit | 30 paletas base nuevas + variantes | pendiente |
 | 11 | `pal-14-auditoria-perfil` | (solo lectura) | Auditoría de las fases 7-10 | pendiente |
+| 12 | `pal-15-cfg-singleton` | is-webcomponents (+ ui-kit) | Configuración de paletas única (singleton): catálogo kit + plugins, elección persistente, restauración tardía; sin listas fijas | pendiente |
+| 13 | `pal-16-iconos-sin-404` | is-webcomponents | `<iswc-icon>` sin peticiones fallidas a carpetas de plugins que no publican íconos | pendiente |
 
 ## Fase 1 — iswc-ui-kit (`pal-01-uikit`)
 
@@ -243,3 +245,36 @@ Estado: ❌ no completado (inventario hecho; sin cambios de código). Criterios 
 ## Avance real fases 4-11 (2026-12-22)
 
 Fases 4 a 11 (`pal-05`, `pal-06`, `pal-07`, `pal-10`, `pal-11`, `pal-12`, `pal-13`, `pal-14`): sin empezar en este relevo (solo se cerraron las fases 2 y 3). Siguen **pendientes**; no se archivan. Depende de ellas el reparador `pal-04-reparar-rastros` (sin encolar: la cola es manual).
+
+## Fase 12 — Configuración de paletas única (singleton) y modular (`pal-15-cfg-singleton`, va ANTES de la fase 7)
+
+Aprobado por el autor (22-dic-2026): «las palettas que llegan por pluggin deben funcionar siempre, por eso es que el json
+debe ser de cfg general, como si fuera un singleton … hay que refactorizar el sistema en ese aspecto, modularizar el
+diseño». Hoy hay varias fuentes de verdad: `PALETAS`/`esPaleta` fijos en `core/app-init.ts` (solo las 25 del kit),
+`palette-registry` (kit + plugins) y el selector. Consecuencia: una paleta de plugin (`crm-…`) se elige pero no se
+guarda en `iswc:app-cfg` y se pierde al recargar.
+
+Diseño:
+- **Un solo módulo de configuración de paletas** (singleton global vía `Symbol.for`, compartido entre bundles y SHA),
+  dueño de: catálogo (kit + cada plugin declarado, con su origen), paleta por defecto, elección del usuario y su
+  persistencia. API pequeña y tipada con Zod (registrar, listar, existe, elegir, porDefecto, escuchar).
+- `app-init` (`initApp`, `esPaleta`, `guardarAppCfg`), el loader, `palette-registry` y `iswc-palette-selector`
+  **consumen** ese módulo; desaparecen las listas fijas. `esPaleta` = «está registrada en el catálogo».
+- **Restauración tardía**: si la paleta guardada es de un plugin que aún no registró (carga asíncrona), queda
+  pendiente y se aplica en cuanto el plugin la registra (sin parpadeo al default ni borrar la elección).
+- Modular: catálogo, persistencia y aplicación al DOM en piezas separadas con su prueba; ficha `.md` del módulo
+  enlazada en AGENTS.md; `loader.md` y `palette-selector.md` actualizadas.
+
+Pruebas del QUÉ: elegir una paleta de plugin → recargar → sigue elegida (también si el plugin tarda en registrar);
+dos bundles/SHA distintos ven el mismo catálogo; `iswc-prefs-clear` vuelve al default; un nombre que nadie registra no
+se aplica ni rompe; sin regresión en las 25 del kit.
+
+## Fase 13 — Íconos sin 404 (`pal-16-iconos-sin-404`, depende de la fase 12)
+
+Hoy `<iswc-icon>` pide íconos locales a la carpeta `src/assets/iconify/` del plugin que lo cargó (p. ej.
+`iswc-data-kit@…/src/assets/iconify/mdi/dock-left.svg`), donde no existen, y luego cae a otra fuente: el ícono se ve
+pero la consola se llena de 404. Arreglo en el núcleo (`core/icon-loader.ts`, `components/media/icon.ts`): la base
+local solo se usa si el plugin la publica de verdad (su manifiesto/dist lo declara); si no, se va directo a la fuente
+que funciona (base del kit o API de Iconify) sin petición fallida. Revisar también los íconos que piden las vistas de
+los kits (p. ej. `heart-outline`, `message-text` en la vista admin-agentes del ui-kit). Prueba e2e: visor de DER y
+galería del kit con consola sin 404 de íconos.
