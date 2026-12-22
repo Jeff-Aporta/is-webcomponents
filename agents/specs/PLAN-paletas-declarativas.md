@@ -36,7 +36,7 @@ quemadas: lista solo las que registran los plugins declarados.
 | Fase | Encargo | Repo | Qué | Estado |
 | --- | --- | --- | --- | --- |
 | 0 | (orquestador) | is-webcomponents | Contrato en el loader, `construirApp`, `loader.md` y pruebas. Commit `b30b91b5` (main) | hecho |
-| 1 | `pal-01-uikit` | iswc-ui-kit | `src/palettes.json` con las 25 del kit, pin del kit al día, `pie.ts`, ficha `.md`, pruebas | pendiente |
+| 1 | `pal-01-uikit` | iswc-ui-kit | `src/palettes.json` con las 25 del kit, pin del kit al día, `pie.ts`, ficha `.md`, pruebas | hecho (`45f930a4`, sub-agente Claude) |
 | 2 | `pal-02-der-docs` | DER | `docs/index.html` con los SHA nuevos y `paletas` por entrada; consola limpia | pendiente |
 | 3 | `pal-03-auditoria` | (los tres, solo lectura) | Auditoría completa contra este contrato; informe en `agents/specs/AUDITORIA-paletas-declarativas.md` | pendiente |
 | 4 | `pal-05-selector-teclado` | iswc-ui-kit | Buscador sin autofocus en táctil (selector y paneles con buscador) + flechas con el selector cerrado | pendiente |
