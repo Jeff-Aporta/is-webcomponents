@@ -9,7 +9,7 @@
  *
  * Cómo se engancha: cada repo tiene `.github/workflows/avisar-vps.yml`, que en cada push a main entra al VPS y corre
  * `dsh-gh-pull <repo>`. Ese receptor llama a este vigilante en un clon dedicado del kit (con `--push`). Por cada repo:
- *   1. BUCLE: si el aviso es del propio kit (`is-webcomponents`) o del meta repo (`iswc-full`) no hace nada: el commit
+ *   1. BUCLE: si el aviso es del propio kit (el repo del kit) o del meta repo (`iswc-full`) no hace nada: el commit
  *      del vigilante dispara otro aviso del kit y sin este corte se repetiría para siempre. Además es idempotente: si el
  *      SHA fijado ya es el HEAD, no escribe ni hace commit.
  *   2. Si el repo no está en el registro pero publica `dist/cdn/plugin.json` (`iswc-plugin/v1`), lo AÑADE: el catálogo
@@ -22,13 +22,13 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  construir, escribir, leerArchivoRemoto, leerRegistro, problemas, RAIZ, REGISTRO, REPO_KIT, rutaDe, SALIDA_JSON, SALIDA_MD,
+  construir, escribir, leerArchivoRemoto, leerRegistro, NOMBRE_REPO_KIT, problemas, RAIZ, REGISTRO, REPO_KIT, rutaDe, SALIDA_JSON, SALIDA_MD,
   type Plugin, type Registro,
 } from './catalogo-ecosistema.ts';
 
 const DUENO = 'Jeff-Aporta';
 /** Repos cuyo aviso NO se procesa (cortan el bucle push → aviso → commit → push). */
-export const IGNORADOS = new Set(['is-webcomponents', 'iswc-full', 'iswc-base']);
+const IGNORADOS = new Set([NOMBRE_REPO_KIT, 'iswc-full', 'iswc-base']);
 const MARCA = '[vigilante-plugins]';
 
 const git = (...a: string[]): string => execFileSync('git', ['-C', RAIZ, ...a], { encoding: 'utf8' }).trim();
@@ -41,7 +41,7 @@ const ghJson = (ruta: string): unknown => {
  * build, sin correr el build. El núcleo (SHA, raíz y tags del kit) se conserva del catálogo publicado: solo cambian
  * los plugins. Así el guardián `catalogo` (el publicado sale del registro) sigue en verde tras subir un pin.
  */
-export async function refrescarPublicado(reg: Registro): Promise<string[]> {
+async function refrescarPublicado(reg: Registro): Promise<string[]> {
   const dist = join(RAIZ, 'dist', 'cdn');
   const tocados: string[] = [];
   const plugins = reg.plugins
@@ -101,7 +101,7 @@ function subirConsumidoresDelKit(reg: Registro, p: Plugin): string[] {
 }
 
 /** Procesa un repo. Devuelve una línea de resumen si cambió algo, o null. */
-export async function vigilar(reg: Registro, entrada: string): Promise<string | null> {
+async function vigilar(reg: Registro, entrada: string): Promise<string | null> {
   const nombre = entrada.includes('/') ? entrada.split('/')[1] : entrada;
   const repo = `${entrada.includes('/') ? entrada.split('/')[0] : DUENO}/${nombre}`;
   if (IGNORADOS.has(nombre)) { console.log(`  · ${repo}: es el kit o el meta repo, se ignora (corta el bucle)`); return null; }
@@ -152,7 +152,7 @@ export async function vigilar(reg: Registro, entrada: string): Promise<string | 
 }
 
 /** Repos del dueño que publican `dist/cdn/plugin.json` y no están en el registro. */
-export function auditar(reg: Registro): string[] {
+function auditar(reg: Registro): string[] {
   const lista = JSON.parse(execFileSync('gh', ['repo', 'list', DUENO, '--limit', '500', '--no-archived', '--json', 'name'], { encoding: 'utf8' })) as { name: string }[];
   const registrados = new Set(reg.plugins.map((p) => p.repo.split('/')[1].toLowerCase()));
   const faltan: string[] = [];

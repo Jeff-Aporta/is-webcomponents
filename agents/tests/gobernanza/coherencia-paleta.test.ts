@@ -69,7 +69,7 @@ function ejecutar(args: string[]): { codigo: number; salida: string } {
  * El guardián NO las abre (una prueba unitaria no lanza Edge): las páginas se montan a mano, se sirven en un
  * puerto libre y se pasan a la herramienta. Ver `agents/runbooks/coherencia-paleta-y-modo.md`.
  */
-export const PAGINAS = {
+const PAGINAS = {
   coherente: `<!doctype html>
 <html lang="es" data-theme="dark" data-palette="delfin">
 <head>

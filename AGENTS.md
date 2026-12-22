@@ -158,6 +158,7 @@ su enlace y una línea de para qué sirve. Cero huérfanos (lo vigila `migrar-ag
 ## Runbooks
 
 - [README](agents/runbooks/README.md) — runbooks — tareas aprendidas de este repo
+- [catalogo-ecosistema](agents/runbooks/catalogo-ecosistema.md) — Operar el catálogo vivo del ecosistema: regenerar, subir pines, auditar apps, guardián y reparar el vigilante/receptor.
 - [coherencia-paleta-y-modo](agents/runbooks/coherencia-paleta-y-modo.md) — Comprobar, en Edge headless, que una app ISWC mantiene la coherencia de paleta y modo (25 paletas × dark/light = 50 combinaciones): que ninguna superficie se queda con un color fijo ajeno al tema, que el texto llega a 4.5:1, que la marca sigue a la paleta y que la app acepta data-palette y data-theme.
 - [crear-lib-iswc](agents/runbooks/crear-lib-iswc.md) — Runbook para crear una LIB (plugin) ISWC con create-iswc-lib, moverle dominios del núcleo con migrar-a-plugin y calibrar con comparar-estructura. A prueba de Nemotron: pasos numerados, un comando por acción, verificación y qué hacer si falla.
 - [estandar-color](agents/runbooks/estandar-color.md) — Dejar el SCSS de un repo ISWC (el kit, un plugin como iswc-ui-kit o una app) sin colores quemados (hex, rgb(), white/black): cada color pasa a ser una variación oklch(from …) de la paleta con el mismo valor, con la herramienta colores-derivados.mjs y sus guardianes. Incluye cómo comprobar que el texto sobre cada superficie sigue la fórmula bg2font (blanco o negro, nunca gris).
