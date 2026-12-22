@@ -10,7 +10,7 @@
       "rama": "main",
       "prefijo": "crm-",
       "privado": true,
-      "sha": "7086b5054d612734125f0b0dcad6594304ffa364",
+      "sha": "00d4f9c156ded107bcebe531afb3e999ab2b8c4b",
       "tags": [
         "crm-acceso-telefono",
         "crm-app",
@@ -229,7 +229,7 @@
       "repo": "Jeff-Aporta/muestralo-cli",
       "rama": "main",
       "prefijo": "m2-",
-      "sha": "d00efe6118e343a3d133c983d6500f721bb8a9ff",
+      "sha": "648a205f9bdae65b17ff3c3ef1e2b2d90f9c13cd",
       "tags": [
         "m2-app",
         "m2-asistencia",
@@ -249,8 +249,8 @@
         "m2-recomendados",
         "m2-reserva",
         "m2-seccion",
-        "m2-vista-catalogo",
         "m2-vista-carrito",
+        "m2-vista-catalogo",
         "m2-vista-checkout",
         "m2-vista-cobro",
         "m2-vista-pago",
@@ -264,14 +264,43 @@
       "docs": [
         "https://github.com/Jeff-Aporta/muestralo-cli/blob/main/AGENTS.md",
         "https://github.com/Jeff-Aporta/muestralo-cli/blob/main/specs/FOUNDATION.md"
-      ]
+      ],
+      "modulos": {
+        "m2-app": "js/components/m2/m2-app.min.mjs",
+        "m2-asistencia": "js/components/m2/m2-asistencia.min.mjs",
+        "m2-boton-whatsapp": "js/components/m2/m2-boton-whatsapp.min.mjs",
+        "m2-calificar": "js/components/m2/m2-calificar.min.mjs",
+        "m2-carrito": "js/components/m2/m2-carrito.min.mjs",
+        "m2-catalogo": "js/components/m2/m2-catalogo.min.mjs",
+        "m2-chat": "js/components/m2/m2-chat.min.mjs",
+        "m2-checkout": "js/components/m2/m2-checkout.min.mjs",
+        "m2-estado-pedido": "js/components/m2/m2-estado-pedido.min.mjs",
+        "m2-fuera-servicio": "js/components/m2/m2-fuera-servicio.min.mjs",
+        "m2-hero": "js/components/m2/m2-hero.min.mjs",
+        "m2-item-card": "js/components/m2/m2-item-card.min.mjs",
+        "m2-item-detalle": "js/components/m2/m2-item-detalle.min.mjs",
+        "m2-pago": "js/components/m2/m2-pago.min.mjs",
+        "m2-perfil": "js/components/m2/m2-perfil.min.mjs",
+        "m2-recomendados": "js/components/m2/m2-recomendados.min.mjs",
+        "m2-reserva": "js/components/m2/m2-reserva.min.mjs",
+        "m2-seccion": "js/components/m2/m2-seccion.min.mjs",
+        "m2-vista-carrito": "view/carrito/components/m2-vista-carrito.min.mjs",
+        "m2-vista-catalogo": "view/catalogo/components/m2-vista-catalogo.min.mjs",
+        "m2-vista-checkout": "view/checkout/components/m2-vista-checkout.min.mjs",
+        "m2-vista-cobro": "view/cobro/components/m2-vista-cobro.min.mjs",
+        "m2-vista-pago": "view/pago/components/m2-vista-pago.min.mjs",
+        "m2-vista-pedido": "view/pedido/components/m2-vista-pedido.min.mjs",
+        "m2-vista-reserva": "view/reserva/components/m2-vista-reserva.min.mjs"
+      },
+      "titulo": "Muéstralo Demo",
+      "version": "0.1.0"
     },
     {
       "app": "iswc-ui-kit",
       "repo": "Jeff-Aporta/iswc-ui-kit",
       "rama": "main",
       "prefijo": "iswu-",
-      "sha": "2f882bcb6a5b9a4f8828abb2585b16d8c6b31ec8",
+      "sha": "406da6fa54059f0ddbd99898c9b250f31f1046cd",
       "tags": [
         "iswc-ai-chat-panel",
         "iswc-ai-tool",
@@ -567,7 +596,7 @@
         "iswc-option": "js/components/iswu/forms/option.min.mjs",
         "iswc-order-void": "js/components/iswu/ventas/order-void.min.mjs",
         "iswc-page-header": "js/components/iswu/layout/page-header.min.mjs",
-        "iswc-pager": "js/components/iswu/navigation/pager.min.mjs",
+        "iswc-pager": "js/components/iswu/navigation/pagination.min.mjs",
         "iswc-pagination": "js/components/iswu/navigation/pagination.min.mjs",
         "iswc-palette-selector": "js/components/iswu/feedback/palette-selector.min.mjs",
         "iswc-parallax-collage": "js/components/iswm/media/parallax-collage.min.mjs",
@@ -580,7 +609,7 @@
         "iswc-prep-checklist": "js/components/iswu/kds/prep-checklist.min.mjs",
         "iswc-preview-component": "js/components/iswu/layout/preview-component.min.mjs",
         "iswc-preview-controls": "js/components/iswu/layout/preview-controls.min.mjs",
-        "iswc-progress-bar": "js/components/iswu/feedback/progress-bar.min.mjs",
+        "iswc-progress-bar": "js/components/iswu/feedback/progress-ring.min.mjs",
         "iswc-progress-ring": "js/components/iswu/feedback/progress-ring.min.mjs",
         "iswc-promotion-builder": "js/components/iswu/crm/promotion-builder.min.mjs",
         "iswc-proof-of-delivery": "js/components/iswu/delivery/proof-of-delivery.min.mjs",
@@ -1015,7 +1044,7 @@
       "repo": "Jeff-Aporta/cola-agentes",
       "rama": "main",
       "prefijo": "cola-",
-      "sha": "9066e4a28be8bad925f3954dbcc732fc088f57bd",
+      "sha": "256d492ff48b50a4f019835f778f31910b4d93ea",
       "tags": [
         "cola-panel"
       ],
@@ -1057,7 +1086,7 @@
       "repo": "Jeff-Aporta/frontend-avatar",
       "rama": "main",
       "prefijo": "av-",
-      "sha": "a79ad36fcf6e9c330484dbf36d4f955b85260e0c",
+      "sha": "5bcd8afc1efa0b147955c1bf4297ed04334d803c",
       "tags": [
         "av-abierto",
         "av-acceso",
@@ -1505,7 +1534,7 @@
       "repo": "Jeff-Aporta/front-cocontable",
       "rama": "main",
       "prefijo": "coco-",
-      "sha": "ab38da757ce090a0686088fc6aa22557c06a75bf",
+      "sha": "e58512e6754122b0fb91530f7898ac944c9dfc95",
       "tags": [
         "coco-acceso",
         "coco-ajustes",

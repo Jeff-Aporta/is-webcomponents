@@ -12,6 +12,7 @@
  *   deno task sync:pins
  *
  * Lista de destinos: agents/scripts/pin-targets
+ * Al final regenera el catálogo del ecosistema (agents/scripts/catalogo-ecosistema.ts) con el PIN nuevo.
  * También escribe PIN (la raiz del repo: lo leen las apps y las herramientas; en `dist/cdn/` no
  * se copia porque la raiz de dist/cdn es una lista cerrada de artefactos, lo vigila el guardián
  * `cdn-folders`).
@@ -169,3 +170,13 @@ for (const raw of readFileSync(TARGETS, 'utf8').split(/\r?\n/)) {
 }
 
 console.log('listo — consumidores alineados a', SHA);
+
+// El catálogo del ecosistema (skill iswc-base) lleva el SHA del núcleo (el PIN): se regenera aquí para que no envejezca.
+// Los pines de los plugins los sube el vigilante (`deno task pin-update`, o el VPS en cada push de un plugin).
+if (!dry) {
+  try {
+    execFileSync('deno', ['run', '-A', '--no-check', join(ROOT, 'agents', 'scripts', 'catalogo-ecosistema.ts')], { cwd: ROOT, stdio: 'inherit' });
+  } catch {
+    console.error('aviso: el catálogo del ecosistema no se pudo regenerar (deno task catalogo:ecosistema)');
+  }
+}

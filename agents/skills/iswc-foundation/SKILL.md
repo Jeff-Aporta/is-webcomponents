@@ -14,6 +14,27 @@ Una app ISWC es una app estática (HTML + módulos ES servidos tal cual) hecha c
 Este estándar es el que siguen todas (ISW-TestPatyIA y las nuevas) para que se mantengan,
 actualicen y escalen igual, por cualquier agente en cualquier sesión.
 
+<!-- catalogo-ecosistema:inicio -->
+## Catálogo del ecosistema: reutilizar por plugin, nunca redefinir
+
+Antes de crear **cualquier** componente, búscalo en el catálogo de TODO el ecosistema:
+[references/ecosistema.md](../iswc-base/references/ecosistema.md). Trae el núcleo `iswc-*`, los plugins del kit (ui-kit, data-kit con los
+diagramas `iswd-*`, docs-kit) y los componentes de cada app que publica `dist/cdn/plugin.json` (`av-*`, `crm-*`,
+`m2-*`, `coco-*`, `cola-*`…). De cada tag da el repo, el prefijo, el SHA fijado, un resumen, la ficha `.md` y el bloque de carga.
+
+1. **Si ya existe, se reutiliza por el sistema de plugins, con su SHA fijado**: el bloque
+   `<script type="application/json" data-iswc-plugin>{usuario, repo, sha, tipo}</script>` o `iswcLoader.cargarPlugin(...)`.
+   Nunca se copia su código ni se crea un equivalente con otro prefijo (no se crea un `ame-link`, porque ya existe `av-link`).
+2. **Si no cubre el caso nuevo, se adapta en SU repo**: se vuelve genérico y transversal, se publica y las demás apps lo
+   consumen por plugin.
+3. **Crear, cambiar o borrar un componente obliga a actualizar el catálogo.** Lo hace solo el push: `avisar-vps.yml` →
+   `dsh-gh-pull` en el VPS → `agents/scripts/vigilante-plugins.ts` del kit sube el pin al HEAD, actualiza el registro
+   (`agents/scripts/plugins.json`) y regenera el catálogo. Una app nueva con `plugin.json` entra sola en su primer push.
+   A mano, en el kit: `deno task pin-update` y luego `deno task catalogo:ecosistema` (`deno task sync:pins` también lo regenera).
+4. El guardián `agents/tests/gobernanza/catalogo-ecosistema.test.ts` del kit falla si un tag publicado falta en el catálogo
+   o si este trae un SHA viejo. Esta app publica su `plugin.json`: sus tags tienen que estar en el catálogo.
+<!-- catalogo-ecosistema:fin -->
+
 ## 1. Crear una app: `create-iswc-app`
 
 Se ejecuta **directo desde la URL** (Deno no necesita descargar ni clonar nada) o desde un checkout
