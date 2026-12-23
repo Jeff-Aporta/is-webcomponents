@@ -144,7 +144,7 @@ cumplir. Contrato canónico (las siete reglas R1..R7 y el ejemplo del manifiesto
 | Bloque `iswc:precarga` | Lo escribe el build entre `<template data-iswc="precarga:inicio"></template>` y `<template data-iswc="precarga:fin"></template>`: no se edita a mano |
 | `?v=` | No se escribe a mano: lo pone el build (solo en origen mutable) |
 | Primer pintado | No depende de JS: el splash o `boot.js` (IIFE) pinta tema y paleta antes; `data-app-ready` marca el final |
-| Paleta de marca | Se publica como paleta de plugin: `src/palettes/<nombre>.json` + `plugin.paletas`. Llega al `<iswc-palette-selector>` del consumidor y se cachea como el resto |
+| Paleta de marca | Se publica como paleta de plugin: un solo `src/palettes.json` (array; `plugin.paletas` cambia la ruta). La página la pide con `paletas` en su entrada. Llega al `<iswc-palette-selector>` del consumidor y se cachea como el resto |
 | Manifiesto (`plugin.json`) | Publica `deps` (el cierre de CADA tag), `chunks` (la lista completa de `_chunks/`) y `hashes` (hash de contenido del registrador, de cada entrada, de cada chunk y de cada paleta) |
 | Guardián | `verificarContratoRendimiento` (el del kit) falla si falta un hash, falta la precarga o hay cascada. La app lo corre sobre su `dist/cdn/` |
 
