@@ -42,12 +42,12 @@ quemadas: lista solo las que registran los plugins declarados.
 | 4 | `pal-05-selector-teclado` | iswc-ui-kit | Buscador sin autofocus en táctil (selector y paneles con buscador) + flechas con el selector cerrado | hecho (ui-kit `8b455f90` + `6e5dd189`; e2e W-PSK-01..07 y test:all 336/336 + 243/243 en verde en el PC; de paso se quitó el pie duplicado de 53 páginas) |
 | 5 | `pal-06-ameh-pines` | ameh-electronics | Pines al ui-kit de la fase 4 y verificación móvil/escritorio | hecho (ameh-electronics `f7b5fa9`/merge `5faddfe`; ui-kit `6e5dd189`, kit `6fa80252`; Playwright: móvil foco en la lista, escritorio en el buscador, consola 0 errores; ver también su bloque declarativo con las 25 paletas) |
 | 6 | `pal-07-auditoria-teclado` | (solo lectura) | Auditoría de las fases 4 y 5; informe en `agents/specs/AUDITORIA-selector-teclado.md` | pendiente |
-| 7 | `pal-10-perfil-nucleo` | iswc-base | Perfil por entidad (bg/card/title: hue, lum, sat, angle, to), degradados, `init` y variantes, unicidad | pendiente |
+| 7 | `pal-10-perfil-nucleo` | iswc-base | Perfil por entidad (bg/card/title: hue, lum, sat, angle, to), degradados, `init` y variantes, unicidad | en curso: módulos de color/perfil, esquema init y W-PERF-01..06 en dsh/pal-10 (751deedd7f); falta palettes.json, registro, comparación con navegador y docs |
 | 8 | `pal-11-controles-angulo` | iswc-ui-kit | `iswc-angle-dial` e `iswc-color-range` genéricos | pendiente |
 | 9 | `pal-12-selector-perfil` | iswc-ui-kit | Variantes agrupadas, `init` al elegir, panel «Ajustar» | pendiente |
 | 10 | `pal-13-paletas-nuevas` | iswc-ui-kit | 30 paletas base nuevas + variantes | pendiente |
 | 11 | `pal-14-auditoria-perfil` | (solo lectura) | Auditoría de las fases 7-10 | pendiente |
-| 12 | `pal-15-cfg-singleton` | iswc-base (+ ui-kit) | Configuración de paletas única (singleton): catálogo kit + plugins, elección persistente, restauración tardía; sin listas fijas | pendiente |
+| 12 | `pal-15-cfg-singleton` | iswc-base (+ ui-kit) | Configuración de paletas única (singleton): catálogo kit + plugins, elección persistente, restauración tardía; sin listas fijas | hecho (b3374911b9) |
 | 13 | `pal-16-iconos-sin-404` | iswc-base | `<iswc-icon>` sin peticiones fallidas a carpetas de plugins que no publican íconos | pendiente |
 
 ## Fase 1 — iswc-ui-kit (`pal-01-uikit`)
