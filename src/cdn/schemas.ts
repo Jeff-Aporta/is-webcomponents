@@ -132,8 +132,6 @@ export const PluginManifestSchema = z.object({
    * comprueba que el plugin trae hash (sin hash, la caché no puede invalidarse).
    */
   hashes: z.record(z.string(), z.string()).optional(),
-  /** HEREDADO (el loader ya no lo lee): las paletas viven en UN archivo de ruta fija, `palettes.json` junto al manifiesto. */
-  paletas: z.array(z.object({ nombre: z.string(), ruta: z.string() })).optional(),
   /** Módulos de herramientas de la app (`cargarPlugin`, tipo herramientas): ruta relativa al manifiesto. */
   herramientas: z.array(z.object({ nombre: z.string(), ruta: z.string() })).optional(),
   /** Vista → tags (informativo) o vista → `{ruta, tags, layout}` (v2). */
@@ -255,7 +253,7 @@ export type PlanLoadsResult = z.infer<typeof PlanLoadsResultSchema>;
  *
  *   https://cdn.jsdelivr.net/gh/<usuario>/<repo>@<sha40>/dist/cdn/plugin.json        (manifiesto `iswc-plugin/v1`)
  *   <raíz>/<prefijo>Loader.min.mjs                                                   (componentes)
- *   <raíz>/palettes/<nombre>.json                                                    (una paleta por archivo)
+ *   <raíz>/palettes.json                                                              (todas las paletas del plugin, un solo archivo)
  *   <raíz>/<ruta de cada herramienta>                                                (módulos ESM)
  *
  * El consumidor solo cambia el SHA para mover el pin. Se valida todo con Zod: un manifiesto que no cumple falla con la
@@ -263,7 +261,7 @@ export type PlanLoadsResult = z.infer<typeof PlanLoadsResultSchema>;
  */
 
 /** Lo que se puede pedir de un plugin externo. */
-const TipoPluginSchema = z.enum(["componentes", "paletas", "herramientas", "todo"]);
+const TipoPluginSchema = z.enum(["componentes", "herramientas", "todo"]);
 export type TipoPlugin = z.infer<typeof TipoPluginSchema>;
 
 /** Petición de `cargarPlugin`. */
@@ -300,12 +298,6 @@ const PREFIJO = /^[a-z][a-z0-9]*-$/;
 /** Ruta relativa y segura: sin `..`, sin esquema, sin barra inicial. */
 const RUTA_RELATIVA = /^(?!\/)(?!.*\.\.)(?![a-z][a-z0-9+.-]*:)[\w./-]+$/i;
 
-/** Entrada de `paletas` del manifiesto: la ruta es fija, `palettes/<nombre>.json`. */
-const PaletaDeclaradaSchema = z.object({
-  nombre: z.string().regex(/^[a-z][a-z0-9-]*$/, "nombre en minúsculas, dígitos y guiones"),
-  ruta: z.string().regex(/^palettes\/[\w.-]+\.json$/, "ruta fija palettes/<nombre>.json"),
-});
-
 /** Entrada de `herramientas` del manifiesto. */
 const HerramientaDeclaradaSchema = z.object({
   nombre: z.string().regex(/^[a-z][\w-]*$/i),
@@ -315,7 +307,6 @@ const HerramientaDeclaradaSchema = z.object({
 /** Manifiesto homogéneo de una app externa (`dist/cdn/plugin.json`). */
 export const ManifiestoExternoSchema = PluginManifestSchema.extend({
   prefijo: z.string().regex(PREFIJO, "prefijo con guion final (crm-)"),
-  paletas: z.array(PaletaDeclaradaSchema).optional(),
   herramientas: z.array(HerramientaDeclaradaSchema).optional(),
 }).superRefine((m, ctx) => {
   if (m.prefijo === "iswc-") ctx.addIssue({ code: "custom", path: ["prefijo"], message: "iswc- es del kit" });

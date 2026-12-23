@@ -55,9 +55,9 @@ Todo repo de app publica su `dist/cdn/` **en la raíz del repo** (rutas fijas; u
 
 | Fichero | Origen |
 | --- | --- |
-| `dist/cdn/plugin.json` | `iswc-plugin/v1`: `app`, `repo`, `prefijo`, `version`, `loader`, `kit`, `tags`, `deps`, `chunks`, `hashes`, `paletas`, `herramientas` |
+| `dist/cdn/plugin.json` | `iswc-plugin/v1`: `app`, `repo`, `prefijo`, `version`, `loader`, `kit`, `tags`, `deps`, `chunks`, `hashes`, `herramientas` |
 | `dist/cdn/<prefijo>Loader.min.mjs` | registrador de los tags (siempre ese nombre) |
-| `dist/cdn/palettes/<nombre>.json` | una paleta por archivo, copiada de `src/palettes/<nombre>.json` (carpeta configurable con `plugin.paletas`) |
+| `dist/cdn/palettes.json` | todas las paletas del plugin en un archivo, copiado de `src/palettes.json` (ruta configurable con `plugin.paletas`; no se declara en el manifiesto) |
 | `dist/cdn/<ruta>` de cada herramienta | módulos ya construidos que declaras en `plugin.herramientas: [{ nombre, ruta }]` (el build falla si no existen) |
 
 `deps` se declara para TODOS los tags (array vacío si el tag no arrastra chunks), `chunks` es la lista completa de
