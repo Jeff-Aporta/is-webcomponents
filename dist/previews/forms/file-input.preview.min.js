@@ -1,0 +1,1 @@
+async function m(o){let i=o.main,e=document.getElementById("fi"),t=document.getElementById("log");e&&t&&e.addEventListener("iswc-change",s=>{let n=s.detail,l=n.files.map(a=>a.name).join(", ");t.textContent=`Archivos: ${n.files.length} \u2014 ${l||"ninguno"}`})}function c(){}export{m as mount,c as unmount};

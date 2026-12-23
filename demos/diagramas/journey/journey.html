@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es" data-theme="dark" data-palette="delfin">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Demo — <iswd-journey-map> onboarding</title>
+<style>
+  html, body { margin: 0; padding: 0; min-height: 100vh; background: var(--iswc-bg); color: var(--iswc-text); font-family: var(--iswc-sans); }
+  body { display: grid; grid-template-rows: auto 1fr auto; }
+  header { padding: 1em 1.25em; border-bottom: 0.0625em solid var(--iswc-border); background: var(--iswc-bg-soft); }
+  header h1 { font-size: 1em; font-weight: 700; margin: 0; }
+  header p { font-size: 0.75em; color: var(--iswc-text-soft); margin: 0.25em 0 0 0; }
+  main { padding: 1.25em; display: grid; place-items: center; }
+  iswd-journey-map { width: 100%; max-width: 67.5em; height: 32.5em; display: block; }
+  iswd-journey-map:not(:defined) { visibility: hidden; }
+
+</style>
+<script type="importmap">{"imports":{"@jeff-aporta/iswc-base/":"../../../dist/cdn/","zod":"../../../dist/cdn/lib/zod.min.mjs"}}</script>
+<script type="module">
+  // El diagrama NO es del kit: lo publica la LIB `iswc-diagrams` (plugin con su SHA).
+  const { cargarDiagramas } = await import('../_plugin.js');
+  await cargarDiagramas(['iswd-journey-map']);
+  await customElements.whenDefined('iswd-journey-map');
+
+  const el = document.createElement('iswd-journey-map');
+  el.payload = {
+    title: 'Onboarding de nuevo cliente',
+    subtitle: 'Satisfacción por paso (1–5)',
+    scale: { min: 1, max: 5 },
+    phases: [
+      { id: 'discover', name: 'Descubrir' },
+      { id: 'signup', name: 'Registro' },
+      { id: 'first-use', name: 'Primer uso' },
+    ],
+    steps: [
+      { id: 's1', phase: 'discover', label: 'Buscar solución', score: 4, actor: 'Visitante' },
+      { id: 's2', phase: 'discover', label: 'Comparar opciones', score: 3, actor: 'Visitante' },
+      { id: 's3', phase: 'signup', label: 'Crear cuenta', score: 4, actor: 'Visitante → Cliente' },
+      { id: 's4', phase: 'signup', label: 'Verificar email', score: 2, actor: 'Cliente' },
+      { id: 's5', phase: 'first-use', label: 'Tutorial', score: 5, actor: 'Cliente' },
+      { id: 's6', phase: 'first-use', label: 'Crear primer proyecto', score: 5, actor: 'Cliente' },
+    ],
+  };
+  document.getElementById('host').appendChild(el);
+
+  document.documentElement.dataset.journeyReady = '1';
+</script>
+  <link rel="stylesheet" href="../../../dist/cdn/is-base.min.css?v=dtm0cx" />
+  <link rel="stylesheet" href="../../../dist/cdn/palettes.min.css?v=9u33d0" />
+  <link rel="stylesheet" href="../../_demo.css" />
+  <link rel="stylesheet" href="../../_pie.css" />
+  <script type="module" src="../../_pie.js"></script>
+</head>
+<body>
+<header>
+  <h1>Demo funcional — <code>&lt;iswd-journey-map&gt;</code></h1>
+  <p>3 fases, 6 pasos con score 1–5 y responsable por paso.</p>
+</header>
+<main>
+  <div id="host"></div>
+</main>
+<footer class="iswc-pie">
+  Estado: curva une solo pasos con <code>score</code>; bandas de fase agrupadas contiguamente.
+</footer>
+<script>
+/* iswc-auto-rereload v2: backoff — polling client agnóstico del static server
+ * W17: backoff exponencial + readyState wait + giveup tras MAX_FAILS fallos
+ * consecutivos. Evita el loop infinito de reload-pin que vimos con Live
+ * Server 5505 cuando el endpoint no responde. */
+(function () {
+  var tries = [
+    'dist/cdn/reload-pin',
+    '../dist/cdn/reload-pin',
+    '../../dist/cdn/reload-pin',
+    '../../../dist/cdn/reload-pin',
+    '../../../../dist/cdn/reload-pin'
+  ];
+  var pinUrl = null;
+  var last = null;
+  var interval = 1500;          // arranca en 1.5s
+  var MAX_INTERVAL = 30000;     // tope: 30s
+  var MAX_FAILS = 6;            // tras 6 fallos consecutivos sin dev-server, dar up
+  var fails = 0;
+  var timer = 0;
+
+  function poll() {
+    if (!pinUrl) return;
+    fetch(pinUrl, { cache: 'no-store' })
+      .then(function (r) {
+        if (!r.ok) throw 0;
+        return r.text();
+      })
+      .then(function (h) {
+        h = h.trim();
+        fails = 0;
+        if (interval !== 1500) interval = 1500; // reset a 1.5s en éxito
+        if (last !== null && last !== h) {
+          location.reload();
+          return;
+        }
+        last = h;
+        schedule();
+      })
+      .catch(function () {
+        fails++;
+        if (fails >= MAX_FAILS) {
+          // Sin dev-server o server muerto: dejar de gastar batería.
+          if (timer) clearTimeout(timer);
+          return;
+        }
+        // Backoff exponencial: 1.5s → 3s → 6s → 12s → 24s → 30s.
+        interval = Math.min(interval * 2, MAX_INTERVAL);
+        schedule();
+      });
+  }
+  function schedule() {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(poll, interval);
+  }
+  function probe(i) {
+    if (i >= tries.length) return; // sin dev-server activo, no hacer nada
+    fetch(tries[i], { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw 0;
+        pinUrl = tries[i];
+        last = null;
+        schedule();
+      })
+      .catch(function () { probe(i + 1); });
+  }
+  // Esperar a que la página esté lista antes de empezar (no quemar el
+  // primer frame de CPU + red en una página que aún no pintó).
+  function start() {
+    if (document.readyState === 'complete') probe(0);
+    else window.addEventListener('load', function () { probe(0); }, { once: true });
+  }
+  start();
+})();
+</script>
+</body>
+</html>

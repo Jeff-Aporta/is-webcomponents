@@ -1,0 +1,1 @@
+async function c(t){let o=t.main,n=document.getElementById("log");document.querySelectorAll("iswc-duration-picker").forEach(i=>{i.addEventListener("iswc-change",s=>{let e=s.detail;console.log("duration",e.value,e.text)})})}function r(){}export{c as mount,r as unmount};

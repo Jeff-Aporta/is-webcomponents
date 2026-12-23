@@ -1,0 +1,1 @@
+import{a as t}from"./chunk-EG2FX6WU.min.mjs";import"./chunk-CIDVIQAM.min.mjs";import"./chunk-YZ72RWW5.min.mjs";var n=async(a,e)=>{let r=new t({from:a.de,to:a.a,onProgress:e});return await r.load(),{ejecutar:async s=>({texto:(await r.translate(s)).text}),liberar:()=>r.dispose()}};export{n as crear};

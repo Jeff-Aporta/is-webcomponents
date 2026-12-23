@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es" data-theme="dark" data-palette="delfin">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>__TITULO__</title>
+<meta name="description" content="__TITULO__ — app de web components sobre el kit iswc-base.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"></noscript>
+
+<script src="./dist/cdn/boot.js"></script>
+<link rel="stylesheet" href="./dist/cdn/styles/app.css">
+<template data-iswc="precarga:inicio"></template>
+<template data-iswc="precarga:fin"></template>
+<script type="module">
+  const L = globalThis.iswcLoader;
+  const listo = () => document.documentElement.setAttribute('data-app-ready', '');
+  const watchdog = setTimeout(() => { console.warn('[__PREFIJO__] el arranque excedió 6 s; se revela la página'); listo(); }, 6000);
+  try {
+    if (!L) throw new Error('falta iswcLoader');
+    const { KIT_TAGS, tagsArranque } = await import('./dist/cdn/js/kit-tags.min.mjs');
+    await L.cargarDeclarativos();
+    await L.load(...KIT_TAGS, ...tagsArranque());
+    await L.observar();
+  } catch (e) {
+    console.warn('[__PREFIJO__] arranque', e);
+  } finally {
+    clearTimeout(watchdog);
+    listo();
+  }
+</script>
+</head>
+<body>
+  <noscript>JavaScript requerido.</noscript>
+  <iswc-toast placement="bottom-end"></iswc-toast>
+  <__PREFIJO__-app></__PREFIJO__-app>
+</body>
+</html>

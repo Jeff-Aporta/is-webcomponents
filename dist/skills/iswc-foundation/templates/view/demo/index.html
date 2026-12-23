@@ -1,0 +1,35 @@
+<!-- @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/templates/view/demo/index.html -->
+<!doctype html>
+<html lang="es" data-theme="dark" data-palette="delfin">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITULO__ · componentes</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"></noscript>
+<script src="../../dist/cdn/boot.js"></script>
+<!-- iswc:precarga:inicio -->
+<!-- iswc:precarga:fin -->
+<style>
+  /* La fuente la define la app (NO la paleta): mismo token que el resto de la app. */
+  :root { --iswc-font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+</style>
+</head>
+<body>
+  <!-- La MISMA demo que la del kit (iswc-base/index.html): shell <iswc-doc-demo> + galería compartida.
+       La app no pinta nav, ni layout, ni playground: solo aporta su catálogo (view/demo/manifest.json). -->
+  <iswc-doc-demo
+    brand="__TITULO__"
+    brand-icon="mdi:apps-box"
+    brand-href="../../"
+    sheets-cache="__PREFIJO__-sheets"
+    storage-key-nav="__PREFIJO__-nav"
+  ></iswc-doc-demo>
+  <script type="module" src="../../dist/cdn/view/demo/components/__PREFIJO__-galeria.min.mjs"></script>
+  <!-- La galería compartida marca `data-app-ready` al montar; el watchdog revela la página si falla. -->
+  <script>setTimeout(function () { document.documentElement.setAttribute('data-app-ready', ''); }, 6000);</script>
+</body>
+</html>

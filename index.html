@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark" data-palette="delfin">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ISWC</title>
+  <meta name="description" content="Galería de Web Components open source (iswc-*).">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jeff-aporta.github.io/is-webcomponents/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ISWC">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:url" content="https://jeff-aporta.github.io/is-webcomponents/">
+  <meta property="og:title" content="ISWC">
+  <meta property="og:description" content="Galería de Web Components open source (iswc-*).">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "ISWC",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Cualquiera con navegador moderno",
+    "url": "https://jeff-aporta.github.io/is-webcomponents/",
+    "description": "Galería de Web Components vanilla open source (iswc-*): catálogo, previews y consumo por CDN o local."
+  }
+  </script>
+  <link rel="icon" href="dist/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./demos/_pie.css" />
+  <script type="module" src="./demos/_pie.js"></script>
+  <link rel="modulepreload" href="./dist/cdn/core/loader-pages.min.mjs">
+  <link rel="modulepreload" href="./dist/cdn/core/loader-hashes.min.mjs">
+  <script type="module">
+    import { iswcLoader as L } from './dist/cdn/core/loader.min.mjs';
+    if (!L.getPageModules()['iswc-gallery-app']) {
+      L.registerPageModule('iswc-gallery-app', 'dist/gallery-app.min.js', { type: 'module' });
+    }
+    await L.loadPageModules(['iswc-doc-demo-host']);
+    await L.loadPageModules(['iswc-gallery-app']);
+    await L.observar();
+  </script>
+</head>
+<body>
+  <iswc-doc-demo
+    brand="ISWC"
+    brand-icon="mdi:apps-box"
+    brand-href="./"
+    local
+    dev
+    sheets-cache="iswc-gallery-sheets"
+    storage-key-nav="gallery-nav"
+  ></iswc-doc-demo>
+  <footer class="iswc-pie" data-iswc-pie aria-label="Paleta y modo de la pagina"></footer>
+</body>
+</html>

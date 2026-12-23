@@ -1,0 +1,2 @@
+async function c(s){let r=s.main,e=document.getElementById("log");if(!e)return;let i=t=>{e.textContent=t+`
+`+e.textContent,e.scrollTop=0};document.querySelectorAll("iswc-mention").forEach(t=>{t.addEventListener("iswc-select",o=>{let n=o.detail;i(`select ${n.trigger}${n.item}`)}),t.addEventListener("iswc-change",o=>{let n=o.detail;i(`change: ${n.value}`)})})}function a(){}export{c as mount,a as unmount};

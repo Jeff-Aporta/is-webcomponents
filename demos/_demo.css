@@ -1,0 +1,20 @@
+/* @contexto INDICE.md · demos/README.md
+ * demos/_demo.css — el chrome COMUN de las demos del kit.
+ *
+ * Solo el fondo y el texto de la pagina (tokens `--iswc-*`). El pie (la paleta y el modo) es
+ * comun a TODAS las paginas del kit y vive en `_pie.css` + `_pie.js`.
+ *
+ * Solo tokens `--iswc-*` y medidas en `em`.
+ */
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  /* La pagina ocupa la pantalla: el pie (que va en la ultima fila del grid) queda
+     abajo y no flotando en medio. */
+  min-height: 100vh;
+  background: var(--iswc-bg);
+  color: var(--iswc-text);
+  font-family: var(--iswc-sans);
+}

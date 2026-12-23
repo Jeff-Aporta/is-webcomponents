@@ -1,0 +1,1 @@
+var e=null,t=null;async function s(o){let n=o.main.querySelector("#doc"),l=o.main.querySelector("#out");!n||!l||(t=n,e=()=>{let i=n.blocks;l.textContent=JSON.stringify(i,null,2)},n.addEventListener("iswc-change",e),e())}function c(){t&&e&&t.removeEventListener("iswc-change",e),t=null,e=null}export{s as mount,c as unmount};

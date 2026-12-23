@@ -1,0 +1,386 @@
+---
+title: AGENTS.md — Cerebro de agentes para ISWC
+tags: [iswc-base, raiz]
+aliases: [AGENTS, agents]
+---
+
+# AGENTS.md — Cerebro de agentes para ISWC
+
+> **Norma única:** [ESTANDAR — ecosistema VPS](https://github.com/Jeff-Aporta/dev-vps/blob/main/ESTANDAR.md). Gana sobre este archivo si hay conflicto.
+>
+> **Lee este archivo ANTES de tocar nada.** Resume lo que ya descubrimos a base
+> de errores. Si haces algo que esta en "Errores a NO repetir" y lo rompes de
+> nuevo, te vas a ganar un commit revertido.
+>
+> **Despues:** [[transversales/iswc-full/base/is-webcomponents/INDICE|INDICE.md]] es el mapa de todos los documentos del kit
+> (generado). Cada fuente lleva en su cabecera las dos rutas que hay que leer
+> antes de editarla: `// @contexto INDICE.md · <md del dominio>`.
+
+## 1. Que es este repo
+
+Galeria de Web Components vanilla de ISWC (`iswc-*`), sin frameworks, con Shadow
+DOM, empaquetada con esbuild y servida por CDN jsDelivr.
+
+- Demo: <https://jeff-aporta.github.io/is-webcomponents/>
+- Repo: `Jeff-Aporta/is-webcomponents`; el nombre del kit es `iswc-base` en prosa, rutas y carpetas.
+- Las fuentes viven en `src/`; los contratos, en `agents/specs/`; el diario, en `agents/specs/lessons.md`.
+
+### 1.1 El ecosistema (LIB y APP)
+
+Este repo es una **LIB** (`iswc-base`). Alrededor hay mas LIBs y hay APPs, con folderizacion distinta:
+
+| Tipo | Proyectos | Distribucion |
+|---|---|---|
+| LIB | `iswc-base` (este), `iswc-diagrams` y los repos de dominio que salgan de aqui | **loader plugin** (`iswcLoader.loadPlugin`) |
+| APP | `crm`, `muestralo` | **loader plugin** (las apps base tambien) |
+
+- El mapa de TODO (componentes con su `.md` y la skill que los cubre, libs, apps y sus demos) esta en
+  `INDICE.md`; su fuente unica es `agents/scripts/ecosistema.json`.
+- Se reusa al maximo: un componente que ya se distribuye en otra lib o app **no** se reimplementa.
+- Las demos son las estandarizadas (`iswc-doc-demo` + `montarGaleria` con el manifiesto de la app).
+- Las reglas: `agents/specs/ecosistema/spec.md`.
+
+## 2. Mapa de documentos (lee el que corresponda a lo que tocas)
+
+| Documento | Que responde |
+|---|---|
+| [[constitution|agents/specs/constitution.md]] | Los invariantes: lo que no se negocia |
+| [[constraints|agents/specs/constraints.md]] | Lo prohibido, con su guardian |
+| [[diseno|agents/specs/diseno.md]] | Los lineamientos de diseño canónicos: color derivado de la paleta, texto por superficie, Panda, movimiento reducido, imágenes con ratio, 375 px y OG |
+| [[lessons|agents/specs/lessons.md]] | El diario: que paso, que se rompio y con que fix |
+| [[transversales/iswc-full/base/is-webcomponents/agents/specs/repo/spec|agents/specs/repo/spec.md]] | Estructura, comandos, convenciones y bases compartidas |
+| [[testing|agents/specs/testing.md]] | Que hace verde el gate y como se escribe un guardian |
+| [[iconos|agents/specs/iconos.md]] | Como se resuelven los iconos |
+| [[componentes|agents/specs/componentes.md]] | La forma de un `iswc-*` |
+| [[transversales/iswc-full/base/is-webcomponents/agents/specs/cdn|agents/specs/cdn.md]] | Como se publica por CDN |
+| [[transversales/iswc-full/base/is-webcomponents/agents/specs/ecosistema/spec|agents/specs/ecosistema/spec.md]] | El ecosistema: LIBs y APPs, loader plugin, demos y que md cubre cada skill |
+| [[transversales/iswc-full/base/is-webcomponents/agents/specs/plan-ecosistema-plugins|agents/specs/plan-ecosistema-plugins.md]] | El ecosistema como plugins de iswc-base: auditoria de redundancia, catalogo aglomerado y gateway |
+| [[transversales/iswc-full/base/is-webcomponents/agents/specs/README|agents/specs/README.md]] | El indice de specs |
+| [[transversales/iswc-full/base/is-webcomponents/agents/skills/iswc-base/SKILL|agents/skills/iswc-base/SKILL.md]] | La skill principal: consumo del kit |
+| [[transversales/iswc-full/base/is-webcomponents/agents/skills/build-component/SKILL|agents/skills/build-component/SKILL.md]] | Construir y documentar un componente |
+| [[transversales/iswc-full/base/is-webcomponents/agents/skills/iswc-foundation/SKILL|agents/skills/iswc-foundation/SKILL.md]] | El estandar de las apps |
+| [[transversales/iswc-full/base/is-webcomponents/agents/runbooks/README|agents/runbooks/README.md]] | Encargos repetibles ya resueltos (el gate en verde) |
+
+<!-- catalogo-ecosistema:inicio -->
+## Catálogo del ecosistema: reutilizar por plugin, nunca redefinir
+
+Antes de crear **cualquier** componente, búscalo en el catálogo de TODO el ecosistema:
+[references/ecosistema.md](agents/skills/iswc-base/references/ecosistema.md). Trae el núcleo `iswc-*`, los plugins del kit (ui-kit, data-kit con los
+diagramas `iswd-*`, docs-kit) y los componentes de cada app que publica `dist/cdn/plugin.json` (`av-*`, `crm-*`,
+`m2-*`, `coco-*`, `cola-*`…). De cada tag da el repo, el prefijo, el SHA fijado, un resumen, la ficha `.md` y el bloque de carga.
+
+1. **Si ya existe, se reutiliza por el sistema de plugins, con su SHA fijado**: el bloque
+   `<script type="application/json" data-iswc-plugin>{usuario, repo, sha, tipo}</script>` o `iswcLoader.cargarPlugin(...)`.
+   Nunca se copia su código ni se crea un equivalente con otro prefijo (no se crea un `ame-link`, porque ya existe `av-link`).
+2. **Si no cubre el caso nuevo, se adapta en SU repo**: se vuelve genérico y transversal, se publica y las demás apps lo
+   consumen por plugin.
+3. **Crear, cambiar o borrar un componente obliga a actualizar el catálogo.** Lo hace solo el push: `avisar-vps.yml` →
+   `dsh-gh-pull` en el VPS → `agents/scripts/vigilante-plugins.ts` del kit sube el pin al HEAD, actualiza el registro
+   (`agents/scripts/plugins.json`) y regenera el catálogo. Una app nueva con `plugin.json` entra sola en su primer push.
+   A mano, en el kit: `deno task pin-update` y luego `deno task catalogo:ecosistema` (`deno task sync:pins` también lo regenera).
+4. El guardián `agents/tests/gobernanza/catalogo-ecosistema.test.ts` del kit falla si un tag publicado falta en el catálogo
+   o si este trae un SHA viejo.
+<!-- catalogo-ecosistema:fin -->
+
+## 3. Las reglas que no se rompen
+
+### 3.1 Donde vive cada cosa
+
+- Fuente en `src/`. En la raiz **no** se recrean `components/`, `styles/`, `previews/` ni `skills/`.
+- `src/manifest.ts` es el inventario de tags: un tag nuevo entra ahi y en `src/previews/`.
+- Un componente son 4 archivos: `.ts`, `.scss`, `.md` y `.json` (`iswc-preview/v1`).
+- `dist/cdn/` se genera: no se edita a mano.
+- Un dominio nuevo de docs va en `agents/specs/<dominio>/spec.md` y entra en el mapa de `agents/specs/README.md`.
+
+### 3.2 Estilo
+
+- Tokens `--iswc-*`; nunca `--pg-*` (legacy) ni hex literales.
+- `data-theme="light|dark"` + `data-palette="..."`; `palettes.scss` se genera.
+- SCSS: usa los mixins del kit (`@use 'kit' as *;`) antes de escribir CSS a mano; el guardian `scss-simple` lo vigila.
+- Em, no px ni rem, en `src/components/**`.
+- Iconos: `<iswc-icon icon="mdi:home">`; nunca `<iconify-icon>` en light DOM.
+- Tipografia y tamano: `size="sm|md|lg"`; `pgSize` es deuda.
+- **HTML sin comentarios y con JS/CSS inline mínimo** (regla del autor, 22-dic-2026): ningun HTML fuente lleva `<!-- -->`, ni `/* */` en su `<style>`, ni `//`/`/* */` en su `<script>`; la documentacion va en .md o en comentarios del .ts/.scss. Las anclas del build son elementos (`<template data-iswc="precarga:inicio">`), no comentarios. La logica o el estilo de peso (mas de ~15 lineas) vive en un componente del kit o en su hoja, y el HTML queda declarativo. Lo vigila `agents/tests/gobernanza/html-sin-comentarios.test.ts`.
+
+### 3.3 Comportamiento
+
+- Un componente es reactivo: `@prop`/`@state`/`@watch` + `render()`; textos por `t()`; eventos tipados.
+- Bases: `IswcFormControl` (form-control), `ModalBase` (modal), `IswcReactive` (el resto). Ver `agents/specs/repo/spec.md` R5.
+- Nada de HTML suelto fuera de un shadow.
+- Sin `any` nuevo ni `@ts-ignore`: el typecheck no puede subir del baseline (`deno.json`).
+
+### 3.4 Antes de cerrar
+
+- `deno task build` -> `deno task bundle` -> `deno task test:all` (typecheck + test + audit) en verde.
+- `deno task prepush` (el tour) antes de cada push a `main` y `deno task postpush` despues: si el tour sale rojo, no se hace push. Ver `agents/runbooks/tour-deploy.md`.
+- `deno task test -- --solo=<id>` para filtrar; el cooldown es obligatorio (no se salta con `--sin-cooldown`).
+- Un cambio de comportamiento entra con su spec y su guardian (`agents/specs/testing.md` S-T3).
+- Un cambio de SCSS se mide: `deno task css:equivalente` (0 archivos distintos).
+- `deno task indice` regenera `INDICE.md`; las cabeceras `@contexto` van al dia.
+- `deno task skills:ecosistema` escribe en cada `SKILL.md` los md que cubre; `deno task verificar:ecosistema` comprueba que el mapa (`agents/scripts/ecosistema.json`) sigue siendo cierto.
+
+### 3.5 Git y shell
+
+- Conventional commits en espanol, un tema por commit.
+- **Nunca** `git add -A` ni `git add .`: adds por rutas (`git -c core.safecrlf=false add <rutas>`).
+- `dist/` se commitea en un commit aparte del codigo.
+- En PowerShell: `&&` no existe, `wc -l` no existe y `<`/`>` rompen los mensajes de commit (usa `git commit -F archivo.txt`).
+- No edites texto con `Get-Content`/`Set-Content` (corrompe UTF-8): usa las herramientas de fichero o un script de Node/Deno.
+- No hagas push sin que lo pida el owner, y nunca desde una carpeta de trabajo que no sea el repo.
+
+## 4. Errores a NO repetir
+
+La bitacora completa esta en [[lessons|agents/specs/lessons.md]]. Los que mas caro salen:
+
+| Error | Fix |
+|---|---|
+| Un preview que apunta a un `.ts` crudo (404 silencioso, pagina en blanco) | El build compila el TS: no apuntes a fuentes sin compilar |
+| `git add -A` con 13k ficheros de iconos | Ninguna coleccion completa en el repo |
+| `<base href>` rompiendo los iconos locales | `rootFromBaseURI()` (el `pathname`, no el `baseURI`) |
+| Un `git commit -m` con `<` en el mensaje | `git commit -F archivo.txt` |
+| Un `.scss` reescrito a mano con distinto CSS | `deno task css:equivalente` antes de darlo por bueno |
+
+## 5. Checklist de entrega
+
+- [ ] Spec y guardian si el cambio es de comportamiento.
+- [ ] `deno task build` + `deno task bundle` + `deno task test:all` en verde (cooldown respetado).
+- [ ] `deno task css:equivalente` si tocaste SCSS.
+- [ ] Cabeceras `@contexto` al dia y `INDICE.md` regenerado.
+- [ ] Informes y commits en espanol, sin CJK.
+- [ ] Commit con el tema del cambio y `dist/` en su propio commit.
+
+## 6. Índice maestro
+
+Este bloque lo genera `herramientas/migrar-agents.mjs` (patrón `agents/`): son **TODOS** los `.md` del repo, cada uno con
+su enlace y una línea de para qué sirve. Cero huérfanos (lo vigila `migrar-agents.mjs --verificar-indice`).
+
+<!-- INICIO ÍNDICE GENERADO POR migrar-agents.mjs -->
+## Runbooks
+
+- [README](agents/runbooks/README.md) — runbooks — tareas aprendidas de este repo
+- [catalogo-ecosistema](agents/runbooks/catalogo-ecosistema.md) — Operar el catálogo vivo del ecosistema: regenerar, subir pines, auditar apps, guardián y reparar el vigilante/receptor.
+- [coherencia-paleta-y-modo](agents/runbooks/coherencia-paleta-y-modo.md) — Comprobar, en Edge headless, que una app ISWC mantiene la coherencia de paleta y modo (25 paletas × dark/light = 50 combinaciones): que ninguna superficie se queda con un color fijo ajeno al tema, que el texto llega a 4.5:1, que la marca sigue a la paleta y que la app acepta data-palette y data-theme.
+- [crear-lib-iswc](agents/runbooks/crear-lib-iswc.md) — Runbook para crear una LIB (plugin) ISWC con create-iswc-lib, moverle dominios del núcleo con migrar-a-plugin y calibrar con comparar-estructura. A prueba de Nemotron: pasos numerados, un comando por acción, verificación y qué hacer si falla.
+- [estandar-color](agents/runbooks/estandar-color.md) — Dejar el SCSS de un repo ISWC (el kit, un plugin como iswc-ui-kit o una app) sin colores quemados (hex, rgb(), white/black): cada color pasa a ser una variación oklch(from …) de la paleta con el mismo valor, con la herramienta colores-derivados.mjs y sus guardianes. Incluye cómo comprobar que el texto sobre cada superficie sigue la fórmula bg2font (blanco o negro, nunca gris).
+- [gate-verde-build-staging](agents/runbooks/gate-verde-build-staging.md) — Dejar el gate de iswc-base en verde cuando el build se cae con «Could not resolve .tmp-scss/src/<hoja>.css» (el staging de SCSS a medias), cuando «build-scss: FAIL» aparece sin motivo, o cuando las pruebas salen en rojo con «attempt to write a readonly database» (el DENO_DIR no es escribible).
+- [gate-verde-fixtures-aislados](agents/runbooks/gate-verde-fixtures-aislados.md) — Dejar el gate de iswc-base (o de una app ISWC) en verde cuando las pruebas de fixture se pisan entre sí (ENOTEMPTY, ENOENT, Unexpected end of JSON input), cuando el localStorage falso no sustituye el real en Deno (fallos intermitentes de lectura) o cuando npm pack falla con EACCES en la caché.
+- [gate-verde-iswc-base](agents/runbooks/gate-verde-iswc-base.md) — Dejar el gate de iswc-base en verde cuando W54 marca type/interface top-level en src/, cuando la plantilla del kit no arma la demo compartida (W-DEMO-01/02), cuando W-HERM-01 encuentra una ruta local en lo versionado y cuando el cooldown esconde un rojo.
+- [gate-verde-tras-avance-del-autor](agents/runbooks/gate-verde-tras-avance-del-autor.md) — Dejar el gate de iswc-base (o de una app ISWC) en verde cuando el repo AVANZÓ mientras la sesión estaba abierta (el autor commiteó), cuando el reporte de rojos que te pasaron está obsoleto, cuando un md nuevo rompe la hermeticidad por nombrar carpetas locales o cuando no está indexado, o cuando un repo hermano (plugin) hay que entregar por parche.
+- [gate-verde-tras-el-protocolo-17](agents/runbooks/gate-verde-tras-el-protocolo-17.md) — Dejar el gate de iswc-base en verde cuando el núcleo se quedó SIN los componentes de interfaz (protocolo 17): el shell doc-demo y tags como iswc-button o iswc-tree-view viven ahora en la LIB iswc-ui-kit y las pruebas del kit siguen pidiendo lo que el kit ya no publica.
+- [indices-ecosistema-iswc](agents/runbooks/indices-ecosistema-iswc.md) — Runbook para poner al dia los indices de un repo ISWC (INDICE.md, el bloque «Los md que cubre» de cada SKILL.md y el indice de agents/skills/README.md): componentes con su md y su skill, libs y apps con sus md y demos, todo desde una sola fuente (agents/scripts/ecosistema.json). A prueba de Nemotron: pasos numerados, un comando por accion, verificacion y que hacer si falla.
+- [inventario-tags-plugin](agents/runbooks/inventario-tags-plugin.md) — Runbook para meter en el INVENTARIO del kit (src/manifest.ts) los tags que publica un plugin del ecosistema, con su fila en la skill y en el catalogo, y el guardian que lo exige. A prueba de Nemotron: pasos numerados, un comando por accion, verificacion y que hacer si falla.
+- [modulo-compartido-deno-utils](agents/runbooks/modulo-compartido-deno-utils.md) — Usar el MODULO COMPARTIDO del repo publico Jeff-Aporta/deno-utils en vez de una copia propia (el reintento con espera creciente y Retry-After, la escritura atomica): consumirlo por CDN con PIN por SHA (import por URL, tipos declarados aparte, sin carpeta vendor), subir el pin y dejar el pin registrado. Usar cuando el repo tenga una copia de algo que ya vive en deno-utils, cuando haya que subir el pin, o cuando el typecheck estricto no resuelva el modulo.
+- [preparar-nucleo-para-plugins](agents/runbooks/preparar-nucleo-para-plugins.md) — Preparar iswc-base para repartirse en plugins (protocolo 17): que el núcleo deje de importar los dominios que se van, que los pida por tag (static deps) y que el loader sepa de qué plugin sale cada tag (registro del kit).
+- [sembrar-salud-api](agents/runbooks/sembrar-salud-api.md) — Runbook para dar de alta los chequeos de salud (contexto consistencia) de una API que ya esta en funcionamiento: sembrar la carpeta agents/salud/ con su suite, migrar los cooldowns del JSON legacy al SQLite de logs, correr el runner de consistencia y comprobar el estado. Pasos numerados, un comando por accion, verificacion y que hacer si falla.
+- [tour-deploy](agents/runbooks/tour-deploy.md) — El tour que se corre antes y despues de cada push a main: que comprueba (bundles criticos, catalogo de demos y consola del navegador), que se hace cuando sale en rojo y los antipatrones que lo rompen.
+
+## Especificaciones
+
+- [README](agents/specs/README.md) — Specs ISWC (SDD)
+- [adr](agents/specs/adr.md) — ADR — decisiones cerradas
+- [spec](agents/specs/app-shell/spec.md) — Spec — Armazón de aplicación (app-shell)
+- [catalogo-variants](agents/specs/catalogo-variants.md) — Todo componente con **superficie propia** (fondo o borde que el consumidor ubica en su diseño) acepta
+- [cdn](agents/specs/cdn.md) — Spec — CDN y build
+- [README](agents/specs/commons/auditoria/README.md) — Auditoría recíproca — sistema feedback
+- [plantilla-feedback](agents/specs/commons/auditoria/plantilla-feedback.md) — Feedback — corrida <runid> (<proyecto>)
+- [componentes](agents/specs/componentes.md) — Spec — Componentes is-
+- [constitution](agents/specs/constitution.md) — Constitution — ISWC
+- [constraints](agents/specs/constraints.md) — Constraints — ISWC
+- [spec](agents/specs/diagramas/spec.md) — Spec — diagramas
+- [diseno](agents/specs/diseno.md) — Lineamientos de diseño ISWC (canónico)
+- [documentacion](agents/specs/documentacion.md) — Spec — Documentación para agentes
+- [spec](agents/specs/ecosistema/spec.md) — Spec — el ecosistema ISWC
+- [flujo-sdd](agents/specs/flujo-sdd.md) — Flujo SDD — ISWC
+- [e2e](agents/specs/galeria/e2e.md) — E2E de la galería (Playwright determinista) — spec consolidada
+- [preview-cdn](agents/specs/galeria/preview-cdn.md) — Preview por CDN — contrato de consumo externo (apps ISWC)
+- [spec](agents/specs/galeria/spec.md) — Spec — Galería y previews
+- [spec](agents/specs/herramientas/spec.md) — Spec — herramientas online y pines
+- [iconos](agents/specs/iconos.md) — Spec — Iconos
+- [iswc-refactor-f6](agents/specs/iswc-refactor-f6.md) — Reporte F6 — Refactor ISWC iswc-base (2026-09-08)
+- [iswc-refactor-plan](agents/specs/iswc-refactor-plan.md) — Plan de refactor ISWC — iswc-base (2026-09-08)
+- [lessons](agents/specs/lessons.md) — Lessons — catálogo de errores
+- [paridad-webawesome](agents/specs/paridad-webawesome.md) — Paridad con Web Awesome — F8 «nada que envidiarle» (2026-11-06)
+- [plan-ecosistema-plugins](agents/specs/plan-ecosistema-plugins.md) — Auditoría de componentes, layouts y vistas de todo el ecosistema, los grupos de redundancia con su decisión, el diseño del gateway (catálogo aglomerado + enrutado por ruta) y la primera ola: el catálogo publicado y una app piloto registrada como plugin.
+- [plan-editors](agents/specs/plan-editors.md) — El plan ya cerrado de los 16 editores de diagramas (las 13 decisiones tomadas, el contrato canonico, los gates por nivel y el reparto de ficheros por worktree): sigue pendiente de la luz verde del autor y ahora vive en la LIB de datos.
+- [spec.template](agents/specs/plantillas/spec.template.md) — Copiar a `agents/specs/<dominio>/spec.md`. Plantilla canónica de este repo.
+- [tasks.template](agents/specs/plantillas/tasks.template.md) — Vive en `docs/superpowers/plans/AAAA-MM-DD-<tema>.md` mientras la feature está abierta.
+- [spec](agents/specs/posicion-flotante/spec.md) — Spec — Posicionamiento de los paneles flotantes
+- [spec](agents/specs/public-controllers/spec.md) — Spec — Public-controllers (los controllers de cliente los sirve el API)
+- [spec](agents/specs/repo/spec.md) — Spec — El repo y cómo se trabaja en él
+- [testing](agents/specs/testing.md) — Spec — Testing y gate
+- [spec](agents/specs/typescript/spec.md) — Spec — TypeScript
+- [tasks](agents/specs/typescript/tasks.md) — Tareas — TypeScript
+- [spec](agents/specs/urls-cortas/spec.md) — Spec — Enlaces cortos (#u-<código>)
+
+## Skills
+
+- [README](agents/skills/README.md) — skills — las skills del kit
+- [SKILL](agents/skills/build-component/SKILL.md) — Cómo construir un componente nuevo del kit iswc-* desde cero: anatomía obligatoria de su .md, molde reactivo (IswcReactive / IswcFormControl con @prop, @state, @watch y render() con html), textos por t(), eventos tipados, CSS custom states con this.estado(), CSS parts y slots semánticos, overlays por la pila de capas, uso exclusivo de tokens --iswc-*, accesibilidad (aria + teclado + foco), tests y los cuatro archivos obligatorios: .ts, .scss, .md y .json iswc-preview/v1. Usar cuando se vaya a crear un iswc-* nuevo, refactorizar uno existente para que cumpla el contrato, o revisar un PR que añade/renombra un componente del kit.
+- [accessibility](agents/skills/build-component/references/accessibility.md) — Accesibilidad
+- [anatomy-section](agents/skills/build-component/references/anatomy-section.md) — <iswc-foo>
+- [code-blocks](agents/skills/build-component/references/code-blocks.md) — Bloques de código en las fichas ISWC
+- [css-tokens](agents/skills/build-component/references/css-tokens.md) — CSS tokens
+- [custom-states](agents/skills/build-component/references/custom-states.md) — Custom states en las fichas ISWC
+- [lifecycle](agents/skills/build-component/references/lifecycle.md) — Lifecycle
+- [parts-slots](agents/skills/build-component/references/parts-slots.md) — Parts & Slots
+- [props-events](agents/skills/build-component/references/props-events.md) — Props & Events
+- [states](agents/skills/build-component/references/states.md) — States
+- [visual-style](agents/skills/build-component/references/visual-style.md) — Estilo visual y consistencia en las fichas ISWC
+- [SKILL](agents/skills/document-component/SKILL.md) — Alias. Esta skill se absorbió en `build-component` (sección «11. Documentar el componente»): no se mantiene aquí. Usar `build-component` para construir y documentar un componente del kit.
+- [SKILL](agents/skills/is-cdn-install/SKILL.md) — Instala y consume el kit ISWC solo por CDN (jsDelivr / GitHub Pages), sin npm ni npx. Cubre bootstrap (is-base + palettes + .min.js), espejos, pin por SHA, boot con fallback, y lectura de docs vía iswc-cdn-snippet. Usar cuando el usuario pida instalar is-*, enlaces CDN, loader.min.mjs, L.load, mirrors, o copiar el panel Consumo por CDN.
+- [reference](agents/skills/is-cdn-install/reference.md) — is-cdn-install — referencia de espejos
+- [PROMPT](agents/skills/iswc-base/PROMPT.md) — ISWC (Instrucciones para LLM)
+- [SKILL](agents/skills/iswc-base/SKILL.md) — Obliga a reusar el kit iswc-* (Jeff-Aporta/is-webcomponents) al fundar o extender apps de web components sin framework. Usar cuando hay CDN loader.min.mjs / is-base / palettes, tags iswc-button iswc-dialog iswc-data-grid iswc-chart iswc-icon, APIs IswcUi / md-hydrate / response-cache, apps tipo frontend-webcomponents / tk-*, migraciones desde React/MUI/Svelte, o cuando se pueda reinventar UI del catálogo.
+- [catalog](agents/skills/iswc-base/catalog.md) — Fuente viva: regenerar con `node agents/scripts/sondas/sync-skill-catalog.mjs`.
+- [inventario](agents/skills/iswc-base/inventario.md) — Inventario de componentes ISWC
+- [reference](agents/skills/iswc-base/reference.md) — Intención → componente is-
+- [build](agents/skills/iswc-base/tools/build.md) — /iswc-base:build
+- [local](agents/skills/iswc-base/tools/local.md) — /iswc-base:local
+- [migrate](agents/skills/iswc-base/tools/migrate.md) — /iswc-base:migrate
+- [runtime](agents/skills/iswc-base/tools/runtime.md) — /iswc-base:runtime — APIs sin custom element
+- [SKILL](agents/skills/iswc-crm-foundation/SKILL.md) — Como ADAPTAR el CRM (api-crm + front-crm sobre DER) a cada TIPO DE EMPRESA (tenant): catalogo de tipos de tiquete, campos, flujos, textos, paleta, modulos visibles y seed. Usar al montar el CRM en una empresa nueva (restaurante, hotel, clinica, tienda), al cambiar lo particular de una empresa ya montada, al dar soporte particular (\"esta empresa no usa tal cosa\", \"necesita estos estados\") y al decidir si un cambio vive en la capa de la empresa o sube al nucleo del producto. No es la skill del estandar de apps (esa es iswc-foundation) ni la del catalogo de componentes del kit (esa es iswc-base).
+- [01-modelo-tenant](agents/skills/iswc-crm-foundation/references/01-modelo-tenant.md) — 01 — El modelo de empresa (tenant)
+- [02-catalogo-y-flujos](agents/skills/iswc-crm-foundation/references/02-catalogo-y-flujos.md) — 02 — Catalogo de tipos de tiquete, campos y flujos
+- [03-ui-textos-paleta-modulos](agents/skills/iswc-crm-foundation/references/03-ui-textos-paleta-modulos.md) — 03 — Textos, paleta, marca y modulos visibles
+- [04-verticales](agents/skills/iswc-crm-foundation/references/04-verticales.md) — 04 — Un ejemplo completo por vertical
+- [05-consumo-como-plugin](agents/skills/iswc-crm-foundation/references/05-consumo-como-plugin.md) — 05 — Consumir el CRM como plugin del kit
+- [06-onboarding-checklist](agents/skills/iswc-crm-foundation/references/06-onboarding-checklist.md) — 06 — Lista de verificacion de un onboarding
+- [SKILL](agents/skills/iswc-diagramas-enriquecidos/SKILL.md) — Convenciones para dibujar diagramas enriquecidos con el kit ISWC (rutas ilustradas de endpoints: flujo con carriles + clases + tablas del DER + componentes; y sus vistas restringidas de secuencia, DER y componentes). Usar al crear o modificar el editable JSON de un diagrama de un proyecto (ISS, ISW…), al agregar una ruta/EP a la documentación, al conectar un paso con una tabla, una clase o un sistema externo, o al revisar que un diagrama siga las convenciones homogéneas.
+- [SKILL](agents/skills/iswc-foundation/SKILL.md) — Estándar de creación y mantenimiento de APPS sobre el kit iswc-base (el «create-react-app» de ISWC, vanilla + web components + Deno). Usar al crear una app nueva (create-iswc-app), al añadir componentes, vistas o demos a una app ISWC, al escribir sus specs y pruebas WHAT, al actualizar pines o vendor del kit, al configurar build, gate de pruebas (Stagehand) o sync a entregable, o al alinear una app existente (ISW…) con el estándar. Todas las apps ISWC deben ser homogéneas: misma estructura, mismas tareas, mismas reglas.
+- [TRIAJE-REFACTOR](agents/skills/iswc-foundation/TRIAJE-REFACTOR.md) — Triaje de refactor — el paso 0 del agente que arregla tests rojos
+- [01-estructura](agents/skills/iswc-foundation/references/01-estructura.md) — 01 — Estructura de una app ISWC
+- [02-deno-y-build](agents/skills/iswc-foundation/references/02-deno-y-build.md) — 02 — Deno, tareas y build
+- [03-registro-y-carga](agents/skills/iswc-foundation/references/03-registro-y-carga.md) — 03 — Registro y carga de componentes
+- [04-estilos](agents/skills/iswc-foundation/references/04-estilos.md) — 04 — Estilos SCSS
+- [05-zod-y-tipos](agents/skills/iswc-foundation/references/05-zod-y-tipos.md) — 05 — Zod y tipos
+- [06-pines-y-vendor](agents/skills/iswc-foundation/references/06-pines-y-vendor.md) — 06 — Pines y vendor del kit
+- [07-pruebas-y-gate](agents/skills/iswc-foundation/references/07-pruebas-y-gate.md) — 07 — Pruebas y gate
+- [08-sync-entregable](agents/skills/iswc-foundation/references/08-sync-entregable.md) — 08 — Sync a entregable (mirror → entregable)
+- [09-alinear-app](agents/skills/iswc-foundation/references/09-alinear-app.md) — 09 — Alinear una app existente al estándar
+- [10-iconos](agents/skills/iswc-foundation/references/10-iconos.md) — "10 — Íconos: localStorage, web publicada o API (sin mapa)"
+- [12-jueces](agents/skills/iswc-foundation/references/12-jueces.md) — "Juez semántico local (determinista, sin IA de pago)"
+- [13-crear-app](agents/skills/iswc-foundation/references/13-crear-app.md) — 13 — create-iswc-app en detalle
+- [14-herramientas-de-test](agents/skills/iswc-foundation/references/14-herramientas-de-test.md) — "14 — Herramientas de test: qué usar y cuándo (guía para agentes)"
+- [15-spa-y-paginas-sueltas](agents/skills/iswc-foundation/references/15-spa-y-paginas-sueltas.md) — SPA, páginas sueltas, loader/plugin y deberes transversales de una app SaaS
+- [16-patrones-de-producto](agents/skills/iswc-foundation/references/16-patrones-de-producto.md) — 16 — Patrones de producto (lo que el CRM enseño al kit)
+- [17-demo-compartida](agents/skills/iswc-foundation/references/17-demo-compartida.md) — "17 — La demo de una app: el armazón compartido de iswc-base"
+- [17-protocolo-plugins](agents/skills/iswc-foundation/references/17-protocolo-plugins.md) — Protocolo paso a paso para sacar un grupo de componentes de iswc-base a su propio repo-plugin (lib ISWC) y volver a consumirlo por el loader. Escrito para agentes de razonamiento bajo (Nemotron): sin decisiones de diseño, solo pasos y verificaciones.
+- [18-crear-lib](agents/skills/iswc-foundation/references/18-crear-lib.md) — Cómo crear una LIB (plugin) ISWC con create-iswc-lib, cómo mover dominios del núcleo a esa LIB con migrar-a-plugin y cómo calibrar con comparar-estructura. Tabla app vs lib. Escrito para agentes que ejecutan comandos y verifican.
+- [19-triggers-testall](agents/skills/iswc-foundation/references/19-triggers-testall.md) — 19 — Triggers del gate: `test:all --trigger` y el triaje de refactor
+- [README](agents/skills/iswc-foundation/references/README.md) — Referencias de iswc-foundation
+- [AGENTS](agents/skills/iswc-foundation/templates-lib/AGENTS.md) — Punto de entrada para cualquier agente. LIB (plugin) de web components sobre el kit **iswc-base**, creada con
+- [README](agents/skills/iswc-foundation/templates-lib/README.md) — Librería (plugin) de Web Components sobre el kit **iswc-base**, creada con `create-iswc-lib`
+- [30-galeria-y-estilos](agents/skills/iswc-foundation/templates-lib/specs/foundation/30-galeria-y-estilos.md) — Alcance: la galería (la SPA de la demo) y los estilos propios de la LIB. Fuera: el comportamiento de cada
+- [AGENTS](agents/skills/iswc-foundation/templates/AGENTS.md) — Punto de entrada para cualquier agente. App de web components sobre el kit **iswc-base**, creada con
+- [DISENO](agents/skills/iswc-foundation/templates/DISENO.md) — Lineamientos de diseño de esta app. La versión **canónica** vive en el kit y manda sobre esta:
+- [README](agents/skills/iswc-foundation/templates/README.md) — App de web components (vanilla, sin framework) sobre el kit
+- [README](agents/skills/iswc-foundation/templates/agents/salud/README.md) — Esta carpeta es el **semillero** de los chequeos de salud de una API. Cada API que ya está en
+- [FOUNDATION](agents/skills/iswc-foundation/templates/specs/FOUNDATION.md) — Prompt guía para lanzar agentes HOW «ciegos» que reconstruyan `src/` y `view/` SOLO a partir de
+- [README](agents/skills/iswc-foundation/templates/specs/README.md) — Normativo**: `FOUNDATION.md`, `W2H.md` y `foundation/`.
+- [W2H](agents/skills/iswc-foundation/templates/specs/W2H.md) — Pasos que sigue el agente que cambia __TITULO__ para dejar `specs/foundation/` al día, con foco en
+- [especificar-what](agents/skills/iswc-foundation/templates/specs/especificar-what.md) — Cómo se escriben specs y pruebas en una app ISWC (estándar común). Úsala antes de escribir o cambiar una spec, una prueba o un comportamiento observable.
+- [10-plataforma](agents/skills/iswc-foundation/templates/specs/foundation/10-plataforma.md) — Alcance: qué es __TITULO__, cómo arranca la página, las tareas de Deno, el build a `dist/cdn/` y los
+- [20-componentes-y-vistas](agents/skills/iswc-foundation/templates/specs/foundation/20-componentes-y-vistas.md) — Alcance: cómo se define un componente `__PREFIJO__-*`, cómo se registra, cómo se define una vista
+- [70-pruebas-gate-y-sync](agents/skills/iswc-foundation/templates/specs/foundation/70-pruebas-gate-y-sync.md) — Alcance: el sistema común de pruebas del kit, la batería `test:all` y el sync al entregable.
+- [README](agents/skills/iswc-foundation/templates/specs/foundation/README.md) — Desde estas specs se reconstruye la app (`../FOUNDATION.md`); se mantienen con
+- [_BRIEF](agents/skills/iswc-foundation/templates/specs/foundation/_BRIEF.md) — Objetivo: specs AUTOSUFICIENTES. Si `src/` y `view/` se borran, agentes HOW «ciegos» deben poder
+- [README](agents/skills/iswc-foundation/templates/specs/iswc/README.md) — Copias sembradas por `create-iswc-app` desde el kit (`iswc-base/agents/skills/iswc-foundation`). Son el
+- [actualizar-pin](agents/skills/iswc-foundation/templates/specs/iswc/actualizar-pin.md) — Subir el kit iswc-base a otro SHA en una app ISWC (pin congelado + vendor + gate). Úsala para alinear la app con la última versión del kit, periódicamente.
+- [demo-componente](agents/skills/iswc-foundation/templates/specs/iswc/demo-componente.md) — Escribir el playground .json (iswc-preview/v1) y registrar un componente en la galería de la app. Úsala al crear un componente o al cambiar su API pública.
+- [nueva-vista](agents/skills/iswc-foundation/templates/specs/iswc/nueva-vista.md) — Crear una vista view/<v>/ en una app ISWC (shell, página aislada, demo, utils y registro). Úsala cuando nace un dominio nuevo de la app.
+- [nuevo-componente](agents/skills/iswc-foundation/templates/specs/iswc/nuevo-componente.md) — Crear un componente __PREFIJO__-* en una app iswc. Úsala cada vez que nace una pieza visible nueva o se migra una existente al estándar.
+- [__PREFIJO__-app](agents/skills/iswc-foundation/templates/src/js/components/__PREFIJO__/__PREFIJO__-app.md) — Shell de __TITULO__. Úsalo una sola vez, en index.html; monta la barra y el shell de la vista activa.
+- [README](agents/skills/iswc-foundation/templates/view/hola/README.md) — Vista autocontenida del estándar iswc-foundation. Reemplázala por la primera vista real de
+- [__PREFIJO__-hola-mundo](agents/skills/iswc-foundation/templates/view/hola/components/__PREFIJO__-hola-mundo.md) — Título «Hola mundo». Referencia mínima de un componente del estándar iswc-foundation; úsalo como molde.
+- [__PREFIJO__-hola](agents/skills/iswc-foundation/templates/view/hola/components/__PREFIJO__-hola.md) — Pantalla de bienvenida de __TITULO__ (shell de la vista `hola`). Úsala como referencia de un shell de vista hecho con piezas del kit, con un modal.
+- [SKILL](agents/skills/iswc-migrar-plugin/SKILL.md) — Separar un grupo de componentes de iswc-base a su propio repo-plugin y volver a consumirlo por el loader, siguiendo el protocolo 17 al pie de la letra. Usar en cualquier encargo que diga «plugin», «separar», «mover componentes a», «iswc-datos» o «iswc-medios». Pasos fijos, sin decisiones de diseño.
+- [SKILL](agents/skills/iswc-server-api-docs/SKILL.md) — Alias. Esta skill se absorbió en `iswc-server` (sección «La página de la API»): no se mantiene aquí. Usar `iswc-server` para el perfil `server` y su página `GET /api/docs`.
+- [SKILL](agents/skills/iswc-server/SKILL.md) — Estándar transversal para proyectos SERVER que consumen el kit (ISS): vendor y pines, pruebas con cooldown, juez semántico local, sync al entregable, Zod y la guía de herramientas de test. Nada de componentes, estilos, íconos ni build de front. Usar al alinear o mantener una API/backend que trae piezas del kit por vendor (perfil `server`).
+
+## Herramientas y scripts
+
+- [README](agents/scripts/README.md) — Las herramientas de los agentes del kit: escaneos, verificadores y pins, con --ayuda, salida JSON y códigos 0/1/2.
+- [mapa-herramientas](agents/scripts/mapa-herramientas.md) — scripts — las herramientas del repo
+- [README](agents/tests/.audit/motor/README.md) — Plugin auditor disciplinado, especializado en testear y probar las
+- [README](agents/tests/README.md) — Pruebas del kit
+- [README](agents/tests/_shared/README.md) — tests/shared — los ayudantes de las pruebas
+- [README](agents/tests/auditoria/README.md) — agents/tests/auditoria — la auditoria del repo
+- [README](agents/tests/componentes/README.md) — agents/tests/componentes — los componentes, uno a uno
+- [README](agents/tests/core/README.md) — README
+- [README](agents/tests/e2e/README.md) — agents/tests/e2e — el recorrido completo
+- [README](agents/tests/exhaustivo/README.md) — Todos los tests exhaustivos de una categoría
+- [README](agents/tests/fixtures/README.md) — agents/tests/fixtures — los datos de ejemplo
+- [README](agents/tests/fixtures/ayudas-ejemplo/README.md) — Fixture Kit (mínimo, versionado)
+- [README](agents/tests/gobernanza/README.md) — agents/tests/gobernanza — las reglas del repo
+- [README](agents/tests/navegador/README.md) — agents/tests/navegador — lo que pasa en el navegador
+- [README](agents/tests/server/README.md) — agents/tests/server — el servidor y el componente de API
+
+## Subproyectos
+
+- [README](demos/README.md) — demos — las demos
+- [README](demos/diagramas/estilos-de-riel/README.md) — estilos-de-riel — la demo de los estilos de riel
+- [010-Que-es](docs/010-General/010-Que-es.md) — Qué es el kit iswc-base, las tareas de Deno que lo construyen y lo prueban, y qué reglas mandan.
+- [README](docs/README.md) — El índice de la documentación del kit: qué hay en cada sección de docs/ y para qué sirve cada documento.
+- [APLICAR](entregables/apps/APLICAR.md) — La sesión no pudo escribir fuera de `iswc-base` (el sandbox solo concede escritura en la carpeta de trabajo), así
+- [README](entregables/apps/cuestralo-v2/README.md) — App de web components (vanilla, sin framework) sobre el kit
+- [README](entregables/apps/front-crm/README.md) — App de web components (vanilla, sin framework) sobre el kit
+- [README](src/README.md) — src — el codigo del kit
+- [README](src/ai/README.md) — src/ai — las herramientas de IA del kit
+- [ai](src/ai/ai.md) — Utilidades del kit para correr modelos con `runonweb@0.1.0` sin servidor. No dependen de ninguna UI: cualquier componente las usa directo, y `<iswc-ai-tool>` es
+- [README](src/app/README.md) — src/app — la galeria
+- [README](src/assets/README.md) — src/assets — los recursos que se descargan
+- [README](src/cdn/README.md) — src/cdn — el loader
+- [README](src/cdn/build/README.md) — Lo que usa el build para convertir el repo en lo que se publica: el conversor de apps, el
+- [loader](src/cdn/loader.md) — Entry CDN liviano del kit. Carga solo lo pedido, con pin, mirrors y anti-redundancia.
+- [README](src/components/README.md) — src/components — los componentes del kit
+- [README](src/components/helpers/README.md) — Ayudantes: formato, observadores y utilidades sin interfaz propia.
+- [floating](src/components/helpers/floating.md) — tag: iswc-floating
+- [format-bytes](src/components/helpers/format-bytes.md) — tag: iswc-format-bytes
+- [format-date](src/components/helpers/format-date.md) — tag: iswc-format-date
+- [format-number](src/components/helpers/format-number.md) — tag: iswc-format-number
+- [format](src/components/helpers/format.md) — tag: iswc-format
+- [intersection-observer](src/components/helpers/intersection-observer.md) — tag: iswc-intersection-observer
+- [lightbox](src/components/helpers/lightbox.md) — tag: iswc-lightbox
+- [md-render](src/components/helpers/md-render.md) — tag: iswc-md-render
+- [mutation-observer](src/components/helpers/mutation-observer.md) — tag: iswc-mutation-observer
+- [observer](src/components/helpers/observer.md) — tag: iswc-observer
+- [offscreen-canvas](src/components/helpers/offscreen-canvas.md) — tag: iswc-offscreen-canvas
+- [popover](src/components/helpers/popover.md) — tag: iswc-popover
+- [relative-time](src/components/helpers/relative-time.md) — tag: iswc-relative-time
+- [resize-observer](src/components/helpers/resize-observer.md) — tag: iswc-resize-observer
+- [ui](src/components/helpers/ui.md) — tag: iswc-ui
+- [md-editor-api](src/components/helpers/utils/md-editor-api.md) — tag: â€”
+- [md-hydrate](src/components/helpers/utils/md-hydrate.md) — tag: —
+- [md-iswc-fences](src/components/helpers/utils/md-iswc-fences.md) — tag: ""
+- [md-lite](src/components/helpers/utils/md-lite.md) — tag: â€”
+- [response-cache](src/components/helpers/utils/response-cache.md) — tag: iswc-response-cache
+- [wake-lock](src/components/helpers/wake-lock.md) — tag: iswc-wake-lock
+- [README](src/components/media/README.md) — Multimedia: iconos, imagenes, video, audio y codigos.
+- [icon-explorer](src/components/media/icon-explorer.md) — tag: iswc-icon-explorer
+- [icon](src/components/media/icon.md) — tag: iswc-icon
+- [README](src/components/preview/README.md) — Galeria: los componentes que la propia galeria usa para mostrar los demas.
+- [demo-section](src/components/preview/demo-section.md) — tag: iswc-demo-section
+- [examples-carousel](src/components/preview/examples-carousel.md) — tag: iswc-examples-carousel
+- [playground](src/components/preview/playground.md) — tag: iswc-playground
+- [slots-pg](src/components/preview/slots-pg.md) — tag: iswc-slots-pg
+- [README](src/core/README.md) — src/core — el nucleo del kit
+- [README](src/pages/README.md) — src/pages — las paginas de la galeria
+- [README](src/previews/README.md) — src/previews — las fichas de la galeria
+- [README](src/styles/README.md) — src/styles — los tokens y los estilos compartidos
+- [README](src/utils/README.md) — src/utils — ayudas de la galeria
+- [README](src/utils/system/README.md) — src/utils/system — definiciones de sistema (toons, dev-only)
+- [README](src/vendor-distributions/README.md) — vendor-distributions/ — todo lo que un consumidor trae del kit por vendor, separado por perfil
+- [README](src/vendor-distributions/server/README.md) — server/ — perfil server (APIs Deno)
+- [obj](src/vendor-distributions/shared/lib/obj.md) — Biblioteca común de ISWC (sin dependencias de DOM), en dos objetos separados:
+
+## Documentación
+
+- [README](README.md) — ISWC
+
+## Excepciones
+
+- `specs/` no se mueve: en la raíz solo quedan restos locales (specs/ está ignorado por .gitignore y skills/ es una carpeta vacía): lo versionado vive en agents/
+- `skills/` no se mueve: en la raíz solo quedan restos locales (specs/ está ignorado por .gitignore y skills/ es una carpeta vacía): lo versionado vive en agents/
+
+<!-- FIN ÍNDICE GENERADO POR migrar-agents.mjs -->
+

@@ -1,0 +1,1 @@
+async function a(n){let i=n.main,t=document.getElementById("gInteractive"),e=document.getElementById("gSlider");!t||!e||e.addEventListener("iswc-input",o=>{let s=o.detail;t.setAttribute("value",s.value)})}function r(){}export{a as mount,r as unmount};

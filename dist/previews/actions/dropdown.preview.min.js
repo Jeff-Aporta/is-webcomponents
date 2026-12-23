@@ -1,0 +1,1 @@
+async function c(n){let o=n.main,t=document.getElementById("dd"),e=document.getElementById("log");!t||!e||t.addEventListener("iswc-select",s=>{let i=s.detail;e.textContent=`selecci\xF3n: ${i.item.value}`})}function a(){}export{c as mount,a as unmount};

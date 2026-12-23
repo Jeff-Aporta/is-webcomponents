@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark" data-palette="delfin" data-icons="https://cdn.jsdelivr.net/gh/__REPO__@__SHA__/assets/iconify/">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>__TITULO__</title>
+  <meta name="description" content="Galería de los componentes __PREFIJO__-* (plugin del kit ISWC).">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="__TITULO__">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:title" content="__TITULO__">
+  <meta property="og:description" content="Galería de los componentes __PREFIJO__-* (plugin del kit ISWC).">
+  <link rel="icon" href="https://cdn.jsdelivr.net/gh/__REPO__@__SHA__/dist/assets/favicon.svg" type="image/svg+xml">
+  <template data-iswc="precarga:inicio"></template>
+  <template data-iswc="precarga:fin"></template>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/__REPO__@__SHA__/dist/cdn/core/loader.min.mjs">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/__REPO__@__SHA__/dist/cdn/preview/doc-demo-host.min.mjs">
+  <script type="module">
+    const kit = 'https://cdn.jsdelivr.net/gh/__REPO__@__SHA__/dist/cdn/';
+    await import(kit + 'preview/doc-demo-host.min.mjs');
+    const { iswcLoader: L } = await import(kit + 'core/loader.min.mjs');
+    await import('./dist/cdn/__PREFIJO__Loader.min.mjs');
+    const manifest = new URL('view/demo/manifest.json', location.href);
+    fetch(manifest).then((r) => r.json()).then((m) => L.load(...m.map((x) => x.tag))).catch((e) => console.warn('__PREFIJO__:', e));
+    await customElements.whenDefined('iswc-doc-demo');
+    await document.querySelector('iswc-doc-demo').whenReady();
+    const { montarGaleria } = await import(kit + 'preview/doc-demo-galeria.min.mjs');
+    await montarGaleria({ manifest, categorias: {} });
+    await L.observar();
+  </script>
+</head>
+<body>
+  <iswc-doc-demo
+    brand="__TITULO__"
+    brand-icon="mdi:package-variant-closed"
+    brand-href="./"
+    sheets-cache="__PREFIJO__-gallery-sheets"
+    storage-key-nav="__PREFIJO__-gallery-nav"
+  ></iswc-doc-demo>
+</body>
+</html>

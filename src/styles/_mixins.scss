@@ -1,0 +1,386 @@
+// _mixins.scss — mixins compartidos para componentes iswc-*
+//
+// Contrato de estilo: cada mixin emite CSS con la misma forma byte-a-byte
+// que las reglas inline que reemplaza, para que la compilación SCSS
+// (build-scss.mjs) produzca .css identico al original.
+//
+// Convenciones:
+//   * Los mixins se llaman desde dentro de `:host(...) { @include ... }`.
+//   * Ningún mixin emite `:host(...)` por su cuenta: quien decide la
+//     especificidad (selector, atributos) es el caller. Así se evita el
+//     riesgo de que el orden de las reglas cambie y rompa cascada.
+//   * Cuando una familia tiene un caso especial (brand con fallbacks
+//     dodgerblue, info con `strongest=stronger`, text con color-mix local,
+//     neutral con `_tone-text: var(--_tone)`) hay un mixin dedicado con
+//     el nombre de la familia, no un flag del genérico.
+//
+// Familias cubiertas por `tones($family)`:
+//   success, warning, danger, error  — todas comparten la rampa canonica
+//   de color-mix (helper ISWC_COLOR_MIX en color-tokens.ts).
+// Familias con mixin dedicado por la variación:
+//   brand, info, neutral, text.
+
+// ─── bg2font ─────────────────────────────────────────────────────────────
+//   Texto legible sobre un fondo cualquiera: blanco o negro según la luminosidad
+//   oklch del fondo. `--iswc-bg2font-umbral` (is-base) es el corte: por debajo, blanco. El croma sube
+//   el corte (un azul o violeta saturado se ve más oscuro que su L) y `round()` lo deja en blanco o
+//   negro, nunca gris cerca del umbral. Espejo JS: `bg2fontRgb` (palette-build.ts).
+@function bg2font($bg) {
+  @return #{'oklch(from #{$bg} clamp(0, round(calc((var(--iswc-bg2font-umbral, 0.65) + c * 0.5 - l) * 1000), 1), 1) 0 0)'};
+}
+
+// ─── superficie ───────────────────────────────────────────────────────────
+//   Contexto de letra de una superficie: el texto sale de SU fondo con bg2font (blanco o negro),
+//   y los suaves y tenues se mezclan con ese fondo. Así contrasta con dark, light y panda.
+//   `$bg` fija `--iswc-surface-bg`; sin `$bg` usa el que ya tenga el elemento (p. ej. inline).
+//   Los porcentajes los espeja SURFACE_MIX (palette-build.ts) y los vigila `surface-contrast`.
+//   Ojo: los tokens se resuelven en el elemento que incluye el mixin; una superficie anidada
+//   con otro fondo vuelve a incluirlo.
+@mixin superficie($bg: null) {
+  @if $bg {
+    --iswc-surface-bg: #{$bg};
+  }
+  --iswc-surface-text: #{bg2font(var(--iswc-surface-bg))};
+  --iswc-text: var(--iswc-surface-text);
+  --iswc-text-soft: color-mix(in oklab, var(--iswc-surface-text) 72%, var(--iswc-surface-bg));
+  --iswc-text-dim: color-mix(in oklab, var(--iswc-surface-text) 64%, var(--iswc-surface-bg));
+  --iswc-text-page: var(--iswc-text);
+  --iswc-text-page-soft: var(--iswc-text-soft);
+  --iswc-text-page-dim: var(--iswc-text-dim);
+  --iswc-control-text: #{bg2font(var(--iswc-control-bg))};
+  --iswc-brand-text: color-mix(in oklab, var(--iswc-color-brand) 55%, var(--iswc-surface-text));
+  color: var(--iswc-surface-text);
+}
+
+// ─── papel ────────────────────────────────────────────────────────────────
+//   Restaura el contexto del tema real en una superficie: con data-panda la página va
+//   invertida y todo lo que hay dentro del papel se ajusta solo. Va en el `:host`.
+//   Termina con `superficie` sobre el fondo del papel: los textos salen de ese fondo.
+@mixin papel {
+  color-scheme: var(--iswc-paper-scheme);
+  --iswc-bg: var(--iswc-paper-bg);
+  --iswc-bg-soft: var(--iswc-paper-bg-soft);
+  --iswc-bg-elev: var(--iswc-paper-bg-elev);
+  --iswc-border: var(--iswc-paper-border);
+  --iswc-border-soft: var(--iswc-paper-border-soft);
+  --iswc-code-bg: var(--iswc-paper-code-bg);
+  --iswc-code-text: var(--iswc-paper-code-text);
+  --iswc-control-bg: var(--iswc-paper-control-bg);
+  --iswc-control-bg-hover: var(--iswc-paper-control-bg-hover);
+  --iswc-control-bg-active: var(--iswc-paper-control-bg-active);
+  --iswc-control-border: var(--iswc-paper-control-border);
+  --iswc-control-text: var(--iswc-paper-control-text);
+  --iswc-text: var(--iswc-paper-text);
+  --iswc-text-soft: var(--iswc-paper-text-soft);
+  --iswc-text-dim: var(--iswc-paper-text-dim);
+  --iswc-shadow: var(--iswc-paper-shadow);
+  --iswc-brand-text: var(--iswc-paper-brand-text);
+  --iswc-brand-soft: var(--iswc-paper-brand-soft);
+  --iswc-brand-soft-active: var(--iswc-paper-brand-soft-active);
+  --iswc-success-text: var(--iswc-paper-success-text);
+  --iswc-success-soft: var(--iswc-paper-success-soft);
+  --iswc-warning-text: var(--iswc-paper-warning-text);
+  --iswc-warning-soft: var(--iswc-paper-warning-soft);
+  --iswc-danger-text: var(--iswc-paper-danger-text);
+  --iswc-danger-soft: var(--iswc-paper-danger-soft);
+  --iswc-info-text: var(--iswc-paper-info-text);
+  --iswc-info-soft: var(--iswc-paper-info-soft);
+  @include superficie(var(--iswc-paper-bg));
+}
+
+// ─── Velo modal ──────────────────────────────────────────────────────────
+//   Fondo de todo lo modal: oscuridad + blur con un solo par de tokens, para que
+//   dialog, drawer, confirm, paleta y json-dialog se vean iguales en cualquier tema.
+//   Pasa color y blur propios solo si el componente expone su perilla.
+@mixin velo($color: var(--iswc-backdrop-color, oklch(from var(--iswc-color-neutral) 0 0 0 / 55%)), $blur: var(--iswc-backdrop-blur, 0.5em)) {
+  background: $color;
+  -webkit-backdrop-filter: blur($blur);
+  backdrop-filter: blur($blur);
+}
+
+// ─── Tono (botones + familia) ────────────────────────────────────────────
+//   Rampa canonica W24: tokens `--iswc-color-$family{-strong,-stronger,
+//   -paler,-pale}` + `--iswc-$family-text` (con fallback a stronger) +
+//   alpha del color via color-mix + `--iswc-on-brand` como texto sobre
+//   fondo saturado. Se usa dentro de `:host([color="X"])`.
+@mixin tones($family) {
+  --_tone: var(--iswc-color-#{$family});
+  --_tone-strong: var(--iswc-color-#{$family}-strong);
+  --_tone-stronger: var(--iswc-color-#{$family}-stronger);
+  --_tone-strongest: var(--iswc-color-#{$family}-stronger);
+  --_tone-paler: var(--iswc-color-#{$family}-paler);
+  --_tone-pale: var(--iswc-color-#{$family}-pale);
+  --_tone-text: var(--iswc-#{$family}-text, var(--_tone-stronger));
+  --_tone-soft: color-mix(in srgb, var(--_tone) 18%, transparent);
+  --_tone-soft-active: color-mix(in srgb, var(--_tone) 28%, transparent);
+  --_tone-on: #{bg2font(var(--_tone-strong))};
+}
+
+// brand: `_tone-stronger` y `_tone-strongest` llevan fallback a dodgerblue
+// por si la paleta se desactiva (palettes.css ausente) y no se pueden
+// derivar las rampa de hsl(from ...). W24 phase.
+@mixin brand-tones {
+  --_tone: var(--iswc-color-brand);
+  --_tone-strong: var(--iswc-color-brand-strong);
+  --_tone-stronger: var(--iswc-color-brand-stronger, color-mix(in srgb, dodgerblue 86%, oklch(from var(--iswc-color-neutral) 0 0 0)));
+  --_tone-strongest: var(--iswc-color-brand-strongest, color-mix(in srgb, dodgerblue 74%, oklch(from var(--iswc-color-neutral) 0 0 0)));
+  --_tone-paler: var(--iswc-color-brand-paler);
+  --_tone-pale: var(--iswc-color-brand-pale);
+  --_tone-text: var(--iswc-brand-text, var(--_tone-stronger));
+  --_tone-soft: color-mix(in srgb, var(--_tone) 18%, transparent);
+  --_tone-soft-active: color-mix(in srgb, var(--_tone) 28%, transparent);
+  --_tone-on: #{bg2font(var(--_tone-strong))};
+}
+
+// info: `_tone-strongest` cae a `stronger` (la rampa info solo tiene 4
+// escalones canonicos + paler/pale, no deepest).
+@mixin info-tones {
+  --_tone: var(--iswc-color-info);
+  --_tone-strong: var(--iswc-color-info-strong);
+  --_tone-stronger: var(--iswc-color-info-stronger);
+  --_tone-strongest: var(--iswc-color-info-strongest, var(--iswc-color-info-stronger));
+  --_tone-paler: var(--iswc-color-info-paler);
+  --_tone-pale: var(--iswc-color-info-pale);
+  --_tone-text: var(--iswc-info-text, var(--_tone-stronger));
+  --_tone-soft: color-mix(in srgb, var(--_tone) 18%, transparent);
+  --_tone-soft-active: color-mix(in srgb, var(--_tone) 28%, transparent);
+  --_tone-on: #{bg2font(var(--_tone-strong))};
+}
+
+// neutral: `_tone-text` es el propio tono (no control-text) para que el
+// outlined/plain/ghost/soft-filled quede #888 en dark y light. W47.
+@mixin neutral-tones {
+  --_tone: var(--iswc-color-neutral);
+  --_tone-strong: var(--iswc-color-neutral-strong);
+  --_tone-stronger: var(--iswc-color-neutral-stronger);
+  --_tone-strongest: var(--iswc-color-neutral-strongest);
+  --_tone-paler: var(--iswc-color-neutral-paler);
+  --_tone-pale: var(--iswc-color-neutral-pale);
+  --_tone-text: var(--_tone);
+  --_tone-soft: color-mix(in srgb, var(--_tone) 18%, transparent);
+  --_tone-soft-active: color-mix(in srgb, var(--_tone) 28%, transparent);
+  --_tone-on: #{bg2font(var(--_tone-strong))};
+}
+
+// text: el "color" es el foreground del tema, sin rampa `--iswc-color-*`.
+// Toda la familia se deriva con color-mix local (text vs black/white).
+@mixin text-tones {
+  --_tone: var(--iswc-text);
+  --_tone-strong: color-mix(in srgb, var(--iswc-text) 82%, oklch(from var(--iswc-color-neutral) 0 0 0));
+  --_tone-stronger: color-mix(in srgb, var(--iswc-text) 62%, oklch(from var(--iswc-color-neutral) 0 0 0));
+  --_tone-strongest: color-mix(in srgb, var(--iswc-text) 45%, oklch(from var(--iswc-color-neutral) 0 0 0));
+  --_tone-paler: color-mix(in srgb, var(--iswc-text) 12%, oklch(from var(--iswc-color-neutral) 1 0 0));
+  --_tone-pale: color-mix(in srgb, var(--iswc-text) 28%, oklch(from var(--iswc-color-neutral) 1 0 0));
+  --_tone-text: var(--_tone);
+  --_tone-soft: color-mix(in srgb, var(--_tone) 18%, transparent);
+  --_tone-soft-active: color-mix(in srgb, var(--_tone) 28%, transparent);
+  --_tone-on: var(--iswc-bg);
+}
+
+// ─── Roles de color (badge / tag / callout / toast) ──────────────────────
+//   Patrón de 3-4 vars: `--_bg` (alpha), `--_border` (saturado), `--_text`
+//   (foreground del tema). Para `color=neutral` los tres se derivan de
+//   `--iswc-control-*` y `--iswc-text`; para `color=text` se usa color-mix
+//   local. `tag-roles` / `toast-roles` / `badge-roles` / `callout-roles`
+//   especializan los nombres de los tokens y la `--_bg` exacta.
+//
+// Estos mixins se usan dentro de `:host([color="X"]) { @include ... }` y
+// producen exactamente el mismo CSS que las reglas inline.
+
+// Tag: `_bg` = `-pale` (pastel), `_text` = `-stronger` (tinta). Patron
+// comun a iswc-tag, iswc-toast-item, iswc-callout (con token names custom).
+// Tonos mezclados con el FONDO y el TEXTO del tema (10-dic-2026): pastel en claro y profundos en oscuro.
+//
+// El `_text` es texto sobre un fondo teñido con el color de familia: al 72% se quedaba
+// en 3.2:1 sobre el fondo claro (axe color-contrast). Al 45% el color de familia deja de
+// mandar y el texto del tema (oscuro en claro, claro en oscuro) lleva el contraste: >=4.5:1
+// en los dos temas.
+@mixin tag-roles($family) {
+  --_bg: color-mix(in srgb, var(--iswc-color-#{$family}) 16%, var(--iswc-bg, Canvas));
+  --_border: color-mix(in srgb, var(--iswc-color-#{$family}) 55%, var(--iswc-bg, Canvas));
+  --_text: color-mix(in srgb, var(--iswc-color-#{$family}) 45%, var(--iswc-text, CanvasText));
+}
+
+// Toast-item: `_bg` = `-paler` (mas suave que `-pale`), mismo `_text` que
+// tag. Usa tambien `--_accent` que delega a `--iswc-muted` o al color.
+@mixin toast-roles($family) {
+  --_bg: color-mix(in srgb, var(--iswc-color-#{$family}) 12%, var(--iswc-bg-elev, var(--iswc-bg, Canvas)));
+  --_border: color-mix(in srgb, var(--iswc-color-#{$family}) 55%, var(--iswc-bg, Canvas));
+  --_text: color-mix(in srgb, var(--iswc-color-#{$family}) 45%, var(--iswc-text, CanvasText));
+  --_accent: var(--iswc-color-#{$family});
+}
+
+// Switch: `--iswc-switch-accent` = color saturado, `--iswc-switch-thumb`
+// siempre on-brand. Para `color=neutral` la fuente del accent no es la
+// rampa `--iswc-color-$family` sino `--iswc-control-border`; para
+// `color=text` es `--iswc-text`. Esos dos casos quedan inline (no entran
+// en este mixin parametrico).
+@mixin switch-accent($family) {
+  --iswc-switch-accent: var(--iswc-color-#{$family});
+  --iswc-switch-thumb: var(--iswc-on-brand);
+}
+
+// ── Tono mezclado (10-dic-2026) ─────────────────────────────────────────────────────────────────────
+// Superficies que se adaptan al entorno: el fondo de la página con "un poquito" del color elegido, y los
+// estados (hover, seleccionado, activo) suben la mezcla. Las variantes soft usan transparencia en vez de
+// mezclar con el fondo, para dejar ver lo que hay detrás. Se importan en cualquier app o plugin:
+//   @use 'mixins' as *;
+//   .tarjeta { @include tono-superficie(var(--mi-color)); }
+//   .tarjeta:hover { @include tono-estado(hover); }
+
+/// Mezcla `$tono` con la superficie del entorno (`$base`, default el fondo del tema) al `$pct`.
+@function tono-mix($tono, $pct: 6%, $base: var(--iswc-bg, Canvas)) {
+  @return color-mix(in srgb, #{$tono} #{$pct}, #{$base});
+}
+
+/// Tono translúcido: `$tono` al `$pct` sobre transparente (para variantes soft y velos).
+@function tono-alfa($tono, $pct: 10%) {
+  @return color-mix(in srgb, #{$tono} #{$pct}, transparent);
+}
+
+/// Declara los tokens de una superficie teñida. Después se usan var(--_tono-bg) etc. o tono-estado().
+/// $suave: true → translúcida (soft); false → mezclada con el fondo (sólida).
+@mixin tono-superficie($tono, $suave: false, $base: var(--iswc-bg, Canvas)) {
+  --_tono: #{$tono};
+  @if $suave {
+    --_tono-bg: #{tono-alfa($tono, 8%)};
+    --_tono-bg-hover: #{tono-alfa($tono, 14%)};
+    --_tono-bg-sel: #{tono-alfa($tono, 22%)};
+  } @else {
+    --_tono-bg: #{tono-mix($tono, 6%, $base)};
+    --_tono-bg-hover: #{tono-mix($tono, 11%, $base)};
+    --_tono-bg-sel: #{tono-mix($tono, 18%, $base)};
+  }
+  --_tono-borde: #{tono-alfa($tono, 28%)};
+  --_tono-borde-fuerte: #{$tono};
+  background: var(--_tono-bg);
+  border-color: var(--_tono-borde);
+}
+
+/// Aplica un estado sobre una superficie declarada con tono-superficie(): hover | sel | activo.
+@mixin tono-estado($estado) {
+  @if $estado == hover {
+    background: var(--_tono-bg-hover);
+    border-color: color-mix(in srgb, var(--_tono) 50%, transparent);
+  } @else if $estado == sel {
+    background: var(--_tono-bg-sel);
+    border-color: var(--_tono-borde-fuerte);
+    box-shadow: 0 0 0 0.0625em var(--_tono-borde-fuerte);
+  } @else if $estado == activo {
+    background: var(--_tono-bg-sel);
+  }
+}
+
+// ── Efectos de alerta (10-dic-2026) ─────────────────────────────────────────────────────────────────
+// Pulso: titila hacia un tono con filtros (sepia lleva todo a ~38°; saturate y hue-rotate lo llevan al
+// tono pedido). Radar: aura que crece y se desvanece del color pedido. Ambos por variables, para que
+// cualquier componente o app los reuse sin redefinir nada:
+//   --iswc-fx-hue    tono destino en grados (0 rojo · 30 naranja · 130 verde · 210 azul)
+//   --iswc-fx-sat    saturación del destino (0 = gris)
+//   --iswc-fx-color  color del aura del radar
+//   --iswc-fx-speed  duración de un ciclo
+$fx-sepia-hue: 38deg;
+
+@mixin fx-pulse($hue: var(--iswc-fx-hue, 0deg), $sat: var(--iswc-fx-sat, 4), $speed: var(--iswc-fx-speed, 1.1s)) {
+  --_fx-hue: #{$hue};
+  --_fx-sat: #{$sat};
+  animation: iswc-fx-pulse $speed ease-in-out infinite;
+  // Decorativo: con reducción de movimiento queda quieto (specs/diseno.md §4).
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}
+
+@mixin fx-radar($color: var(--iswc-fx-color, var(--iswc-color-danger, oklch(from var(--iswc-color-neutral) 0.6256 0.1933 23))), $speed: var(--iswc-fx-speed, 1.6s)) {
+  --_fx-color: #{$color};
+  animation: iswc-fx-radar $speed ease-out infinite;
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}
+
+/// Declara las animaciones (una vez por hoja: global o dentro de un shadow root).
+@mixin fx-keyframes {
+  @keyframes iswc-fx-pulse {
+    0%, 100% { filter: none; }
+    50% { filter: sepia(1) saturate(var(--_fx-sat)) hue-rotate(calc(var(--_fx-hue) - #{$fx-sepia-hue})) brightness(0.95); }
+  }
+  @keyframes iswc-fx-radar {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--_fx-color) 70%, transparent); }
+    100% { box-shadow: 0 0 0 0.9em color-mix(in srgb, var(--_fx-color) 0%, transparent); }
+  }
+}
+
+/// Presets semánticos: tono + color del aura.
+@mixin fx-presets {
+  &.iswc-fx-danger, &[data-fx-tone="danger"] { --iswc-fx-hue: 0deg; --iswc-fx-sat: 4; --iswc-fx-color: var(--iswc-color-danger, oklch(from var(--iswc-color-neutral) 0.6256 0.1933 23)); }
+  &.iswc-fx-warning, &[data-fx-tone="warning"] { --iswc-fx-hue: 30deg; --iswc-fx-sat: 4; --iswc-fx-color: var(--iswc-color-warning, oklch(from var(--iswc-color-neutral) 0.7686 0.1647 70.1)); }
+  &.iswc-fx-success, &[data-fx-tone="success"] { --iswc-fx-hue: 130deg; --iswc-fx-sat: 3; --iswc-fx-color: var(--iswc-color-success, oklch(from var(--iswc-color-neutral) 0.7227 0.192 149.6)); }
+  &.iswc-fx-info, &[data-fx-tone="info"] { --iswc-fx-hue: 210deg; --iswc-fx-sat: 3; --iswc-fx-color: var(--iswc-color-info, oklch(from var(--iswc-color-neutral) 0.6231 0.188 259.8)); }
+  &.iswc-fx-off, &[data-fx-tone="off"] { --iswc-fx-sat: 0; --iswc-fx-color: var(--iswc-text-dim, oklch(from var(--iswc-color-neutral) 0.5999 0 0)); }
+}
+
+// ── Contrato de color del componente ──
+/// Estandar de color del kit: un componente no se pinta con un color literal, PIDE una
+/// VARIANTE (atributo `color`) y el kit la resuelve a tokens. La variante por defecto es
+/// `brand` (la familia de color de la paleta activa).
+///
+/// Publica tres variables propias del componente:
+///   --<prefijo>-color       el color de la familia
+///   --<prefijo>-color-text  el texto sobre ese color
+///   --<prefijo>-color-soft  el fondo suave de esa familia
+///
+/// Las variantes son las del catalogo `INTENT_VALUES` del nucleo (attrs.ts), que es la
+/// unica fuente: una variante mal escrita se queda en `brand` sin necesidad de JavaScript.
+///
+///   brand (defecto)  --iswc-color-brand    --iswc-brand-text    --iswc-brand-soft
+///   neutral          --iswc-color-neutral  --iswc-text          --iswc-bg-soft
+///   text             --iswc-text           --iswc-text          --iswc-bg-soft
+///   success          --iswc-color-success  --iswc-success-text  --iswc-success-soft
+///   warning          --iswc-color-warning  --iswc-warning-text  --iswc-warning-soft
+///   danger           --iswc-color-danger   --iswc-danger-text   --iswc-danger-soft
+///   info             --iswc-color-info     --iswc-info-text     --iswc-info-soft
+///   error            --iswc-color-error    --iswc-error-text    --iswc-error-soft
+///
+/// El mixin NO emite `:host(...)`: el caller decide la especificidad (como los demas
+/// mixins de este fichero).
+///
+///   :host { @include variantes('iswc-docs-book'); }
+///   .marca { color: var(--iswc-docs-book-color-text); }
+@mixin variantes($prefijo) {
+  --#{$prefijo}-color: var(--iswc-color-brand, dodgerblue);
+  --#{$prefijo}-color-text: var(--iswc-brand-text, var(--iswc-color-brand-stronger, color-mix(in srgb, dodgerblue 86%, oklch(from var(--iswc-color-neutral) 0 0 0))));
+  --#{$prefijo}-color-soft: var(--iswc-brand-soft, color-mix(in srgb, var(--iswc-color-brand, dodgerblue) 18%, transparent));
+
+  &[color='neutral'] {
+    --#{$prefijo}-color: var(--iswc-color-neutral, oklch(from var(--iswc-color-neutral) 0.6268 0 0));
+    --#{$prefijo}-color-text: var(--iswc-text);
+    --#{$prefijo}-color-soft: var(--iswc-bg-soft);
+  }
+  &[color='text'] {
+    --#{$prefijo}-color: var(--iswc-text);
+    --#{$prefijo}-color-text: var(--iswc-text);
+    --#{$prefijo}-color-soft: var(--iswc-bg-soft);
+  }
+  &[color='success'] {
+    --#{$prefijo}-color: var(--iswc-color-success, oklch(from var(--iswc-color-neutral) 0.7146 0.1835 146.4));
+    --#{$prefijo}-color-text: var(--iswc-success-text, var(--iswc-color-success-stronger));
+    --#{$prefijo}-color-soft: var(--iswc-success-soft, color-mix(in srgb, var(--iswc-color-success, oklch(from var(--iswc-color-neutral) 0.7146 0.1835 146.4)) 18%, transparent));
+  }
+  &[color='warning'] {
+    --#{$prefijo}-color: var(--iswc-color-warning, oklch(from var(--iswc-color-neutral) 0.7702 0.1658 71));
+    --#{$prefijo}-color-text: var(--iswc-warning-text, var(--iswc-color-warning-stronger));
+    --#{$prefijo}-color-soft: var(--iswc-warning-soft, color-mix(in srgb, var(--iswc-color-warning, oklch(from var(--iswc-color-neutral) 0.7702 0.1658 71)) 18%, transparent));
+  }
+  &[color='danger'] {
+    --#{$prefijo}-color: var(--iswc-color-danger, crimson);
+    --#{$prefijo}-color-text: var(--iswc-danger-text, var(--iswc-color-danger-stronger));
+    --#{$prefijo}-color-soft: var(--iswc-danger-soft, color-mix(in srgb, var(--iswc-color-danger, crimson) 18%, transparent));
+  }
+  &[color='info'] {
+    --#{$prefijo}-color: var(--iswc-color-info, oklch(from var(--iswc-color-neutral) 0.6689 0.1575 248.3));
+    --#{$prefijo}-color-text: var(--iswc-info-text, var(--iswc-color-info-stronger));
+    --#{$prefijo}-color-soft: var(--iswc-info-soft, color-mix(in srgb, var(--iswc-color-info, oklch(from var(--iswc-color-neutral) 0.6689 0.1575 248.3)) 18%, transparent));
+  }
+  &[color='error'] {
+    --#{$prefijo}-color: var(--iswc-color-error, oklch(from var(--iswc-color-neutral) 0.628 0.2577 29.2));
+    --#{$prefijo}-color-text: var(--iswc-error-text, var(--iswc-color-error-stronger));
+    --#{$prefijo}-color-soft: var(--iswc-error-soft, color-mix(in srgb, var(--iswc-color-error, oklch(from var(--iswc-color-neutral) 0.628 0.2577 29.2)) 18%, transparent));
+  }
+}
