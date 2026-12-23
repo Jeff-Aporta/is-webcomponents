@@ -56,6 +56,7 @@ export const EXCEPCIONES_ARCHIVO: [string, string][] = [
   ['src/pages/', 'páginas de la galería: el router las carga por URL y llama mount/unmount'],
   ['src/manifest.ts', 'manifest del kit (build, galería, catálogo del loader)'],
   ['agents/tests/.audit/', 'motor de deno task test/audit (CLI y adaptadores con contrato propio)'],
+  ['agents/tests/navegador/fixtures/iconos-plugin/', 'fixture del e2e de iconos: el loader del plugin lo carga el nucleo por URL (import dinamico)'],
   ['agents/scripts/codemods/', 'codemods reutilizables: CLI a mano (propuesta aplanar §4.1)'],
   ['agents/scripts/sondas/sync-skill-catalog.mjs', 'regenera agents/skills/iswc-base/catalog.md'],
   // API pública que consume el PLUGIN de diagramas (repo `iswc-diagrams`): el kit ya no la usa,

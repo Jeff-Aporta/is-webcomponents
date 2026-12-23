@@ -199,7 +199,10 @@ export async function cargarPluginExterno(entrada: unknown, deps: PluginExternoD
           // `registra`: los tags del ecosistema (`iswc-*`) que publica el plugin. Sin ellos el núcleo no sabe que
           // un plugin con prefijo propio (iswu-) también trae tags `iswc-*`, y avisa de que "no registró ningún tag".
           const registra = manifiesto.registra?.length ? { registra: manifiesto.registra } : {};
-          const registro = await deps.loadPlugin({ app: manifiesto.app, repo: `${p.usuario}/${p.repo}`, sha: p.sha, prefijo: manifiesto.prefijo, ...registra, ...(p.host ? { host: p.host } : {}) });
+          // La carpeta de íconos la DECLARA el manifiesto: sin ella el plugin no publica iconos y el núcleo no
+          // pide nada a esa carpeta (cero 404).
+          const iconos = manifiesto.iconos ? { iconos: manifiesto.iconos } : {};
+          const registro = await deps.loadPlugin({ app: manifiesto.app, repo: `${p.usuario}/${p.repo}`, sha: p.sha, prefijo: manifiesto.prefijo, ...registra, ...iconos, ...(p.host ? { host: p.host } : {}) });
           // El plugin queda REGISTRADO (sus tags ya están en el mapa de la app): se lo avisa al núcleo, que espera
           // aquí para que la DECLARACIÓN de la página mande sobre el registro del kit.
           deps.registro?.(clave, true);
@@ -267,7 +270,8 @@ export async function cargarPluginExterno(entrada: unknown, deps: PluginExternoD
     const faltan = p.tags.filter((t) => !componentes.tags.includes(t) && !(t in (manifiesto.tags ?? {})));
     if (faltan.length) throw new Error(`cargarPlugin(${quien}): el plugin no trae ${faltan.join(', ')}`);
     const registra = manifiesto.registra?.length ? { registra: manifiesto.registra } : {};
-    await deps.loadPlugin({ app: manifiesto.app, repo: `${p.usuario}/${p.repo}`, sha: p.sha, prefijo: manifiesto.prefijo, tags: p.tags, ...registra, ...(p.host ? { host: p.host } : {}) });
+    const iconos = manifiesto.iconos ? { iconos: manifiesto.iconos } : {};
+    await deps.loadPlugin({ app: manifiesto.app, repo: `${p.usuario}/${p.repo}`, sha: p.sha, prefijo: manifiesto.prefijo, tags: p.tags, ...registra, ...iconos, ...(p.host ? { host: p.host } : {}) });
   }
   if (p.paletaDefecto !== undefined) {
     if (!paletas?.includes(p.paletaDefecto) && !KIT.has(p.paletaDefecto)) throw new Error(`cargarPlugin(${quien}): paletaDefecto ${p.paletaDefecto} no es del kit ni de este plugin`);

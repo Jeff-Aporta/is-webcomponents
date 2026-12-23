@@ -5,7 +5,7 @@
  * QUÉ se prueba (caja negra, `fetch` simulado que registra cada petición):
  *   (a) un icono que solo tiene la base del segundo plugin se pide UNA vez, a esa base: ni un solo 404 en el camino;
  *   (b) un icono que ninguna base lista cae a la API de Iconify sin tocar las bases (ni 404 ni petición de más);
- *   (c) una base sin índice (pin viejo) se sigue sondeando, solo ella;
+ *   (c) una base sin índice NO se toca: no publica iconos y no recibe ni una petición;
  *   (d) el índice de cada base se lee una sola vez por página;
  *   (e) `publicarBaseDeIconos` (el cargador de plugins) lee el índice de la base que publica y no repite la lectura.
  */
@@ -96,16 +96,23 @@ test('icon-indice (b): un icono que ninguna base lista va a la API sin tocar las
   assert.equal(avisos.length, 1, 'un aviso «falta en local»');
 });
 
-test('icon-indice (c): una base sin índice se sondea; las que tienen índice no', async () => {
+test('icon-indice (c): una base sin índice no se toca (cero peticiones a esa carpeta)', async () => {
   const m = mundo({
     [KIT]: { indice: ['mdi:home'], tiene: ['mdi:home'] },
     [VIEJO]: { tiene: ['mdi:star'] },
   });
-  await conMundo([KIT, VIEJO], m, async () => {
-    assert.match(String(await resolveIconRaw('mdi', 'star')), /<title>mdi:star/);
-  });
-  const sondeos = m.pedidos.filter((p) => p.url.endsWith('.svg')).map((p) => p.url);
-  assert.deepEqual(sondeos, [`${VIEJO}mdi/star.svg`], 'el kit con índice no se sondea');
+  const aviso = console.warn;
+  console.warn = () => {};
+  try {
+    await conMundo([KIT, VIEJO], m, async () => {
+      assert.match(String(await resolveIconRaw('mdi', 'star')), /<title>api/);
+    });
+  } finally {
+    console.warn = aviso;
+  }
+  const sondeos = m.pedidos.filter((p) => p.url.endsWith('.svg') && !p.url.includes('api.iconify.design')).map((p) => p.url);
+  assert.deepEqual(sondeos, [], 'una base sin índice no publica iconos: no se le pide ningún SVG');
+  assert.deepEqual(m.pedidos.filter((p) => p.url === `${VIEJO}icons.json`).length, 1, 'su índice se lee una vez y basta');
 });
 
 test('icon-indice (d): cada índice se lee una sola vez por página', async () => {
@@ -122,8 +129,8 @@ test('icon-indice (e): el cargador de plugins lee el índice de la base que publ
   const leidos: string[] = [];
   try {
     const leer = (base: string) => { leidos.push(base); return Promise.resolve(['mdi:broom']); };
-    publicarBaseDeIconos(raiz, leer);
-    publicarBaseDeIconos(raiz, leer);
+    publicarBaseDeIconos(raiz, 'src/assets/iconify/', leer);
+    publicarBaseDeIconos(raiz, 'src/assets/iconify/', leer);
     assert.deepEqual(g.iswcIconBases, [DATA]);
     assert.deepEqual(leidos, [DATA], 'una lectura, no dos');
     assert.deepEqual(await g.__iswcIcons!.indices![DATA], ['mdi:broom']);

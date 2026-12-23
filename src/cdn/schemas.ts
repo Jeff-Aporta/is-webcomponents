@@ -60,6 +60,11 @@ export const PluginOptsSchema = z.object({
   ruta: z.string().optional(),
   /** Raíz absoluta alterna (desarrollo y pruebas: Pages de la app, `localhost`). Sustituye a jsDelivr y githack. */
   host: z.string().optional(),
+  /**
+   * Carpeta de íconos que publica el plugin, RELATIVA A LA RAÍZ del repo (`src/assets/iconify/`): sin ella el
+   * plugin no publica iconos y el núcleo no pide NADA a esa carpeta (ni el índice ni un SVG: cero 404).
+   */
+  iconos: z.string().optional(),
 });
 export type PluginOpts = z.infer<typeof PluginOptsSchema>;
 
@@ -135,6 +140,11 @@ export const PluginManifestSchema = z.object({
   hashes: z.record(z.string(), z.string()).optional(),
   /** Módulos de herramientas de la app (`cargarPlugin`, tipo herramientas): ruta relativa al manifiesto. */
   herramientas: z.array(z.object({ nombre: z.string(), ruta: z.string() })).optional(),
+  /**
+   * Carpeta de íconos que publica el plugin, RELATIVA A LA RAÍZ del repo (`src/assets/iconify/`). Sin ella el
+   * plugin no publica iconos: el núcleo no pide nada a esa carpeta (cero 404). El índice es `<carpeta>icons.json`.
+   */
+  iconos: z.string().optional(),
   /** Vista → tags (informativo) o vista → `{ruta, tags, layout}` (v2). */
   vistas: VistasPluginSchema.optional(),
   /** Layout (armazón) → sus tags (v2). */

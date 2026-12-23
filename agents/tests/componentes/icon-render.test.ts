@@ -65,7 +65,10 @@ test('componentes/icon-render', async () => {
     const avisos = [];
     globalThis.fetch = async (url, init = {}) => {
       pedidos.push({ url: String(url), cache: init.cache });
-      const esLocal = String(url).startsWith('https://iconos.example.test/');
+      const u = String(url);
+      // El índice de la base (`<base>icons.json`): sin él la base no publica iconos y no se le pide nada.
+      if (u.endsWith('icons.json')) return Response.json(['render-test:b', 'render-test:c']);
+      const esLocal = u.startsWith('https://iconos.example.test/');
       return esLocal && !localResponde ? new Response('no', { status: 404 }) : new Response(svg, { status: 200 });
     };
     console.warn = (...a) => { avisos.push(a.join(' ')); };

@@ -3,7 +3,7 @@
 // como caja negra sobre `resolveIconRaw` con la red simulada. Sin mapa: localStorage → web publicada
 // de la app (`<html data-icons>`, URL absoluta) → API de Iconify.
 //   R1 con `data-icons` el ícono se pide a `<base><set>/<n>.svg` (la web publicada de la app).
-//   R2 no está publicado (404) → API, y UN aviso por ícono `[iswc-icon] falta en local: <set>:<n>`
+//   R2 no está publicado (el índice no lo lista) → API, y UN aviso por ícono `[iswc-icon] falta en local: <set>:<n>`
 //      aunque lo pidan muchos a la vez; un solo fetch en vuelo por ícono.
 //   R3 el archivo publicado no responde (red/CORS) → API con el mismo aviso.
 //   R4 sin `data-icons` → API directo: ni pedido local ni aviso.
@@ -54,6 +54,8 @@ const html = { dataset: {} as Record<string, string | undefined> };
 const g = globalThis as { document?: { documentElement: typeof html } };
 g.document = { documentElement: html };
 
+// La base publica su índice (`<base>icons.json`): solo se le pide el ícono que lista.
+rutas.set(`${BASE}icons.json`, () => Response.json(['mdi:home', 'mdi:roto', 'mdi:lento']));
 rutas.set(`${BASE}mdi/home.svg`, () => new Response(svg('local-home')));
 rutas.set(`${BASE}mdi/roto.svg`, () => { throw new TypeError('sin red'); });
 rutas.set(`${BASE}mdi/lento.svg`, () => new Promise((ok) => setTimeout(() => ok(new Response(svg('lento'))), 20)));
@@ -81,7 +83,7 @@ denoTest('icon-registry: R2 no publicado → API con UN aviso y un solo fetch en
   reiniciar(BASE);
   const rs = await Promise.all([1, 2, 3].map(() => resolveIconRaw('fluent', 'cat-24-regular')));
   for (const r of rs) assert(r?.includes('api:fluent/cat-24-regular.svg'));
-  assertEquals(pedidos, [`${BASE}icons.json`, `${BASE}fluent/cat-24-regular.svg`, 'https://api.iconify.design/fluent/cat-24-regular.svg']);
+  assertEquals(pedidos, [`${BASE}icons.json`, 'https://api.iconify.design/fluent/cat-24-regular.svg'], 'el indice no lo lista: no se pide a la base (cero 404)');
   assertEquals(avisos, [`${AVISO_FALTA_LOCAL} fluent:cat-24-regular`]);
   assertEquals(AVISO_FALTA_LOCAL, '[iswc-icon] falta en local:');
   await resolveIconRaw('fluent', 'cat-24-regular');

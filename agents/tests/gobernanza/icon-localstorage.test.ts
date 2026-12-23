@@ -41,6 +41,8 @@ const svg = (marca: string) => `<svg viewBox="0 0 24 24"><path d="${marca}"/></s
 globalThis.fetch = (async (input: string | URL | Request) => {
   const url = String(input instanceof Request ? input.url : input);
   pedidos.push(url);
+  // La base publica su índice: sin él no se le pide ningún SVG (cero 404).
+  if (url === 'https://app.example/assets/iconify/icons.json') return Response.json(['mdi:home']);
   if (url === 'https://app.example/assets/iconify/mdi/home.svg') return new Response(svg('local-home'));
   if (url.startsWith('https://api.iconify.design/solar/')) return new Response(svg(`api:${url.slice(27)}`));
   return new Response('', { status: 404 });
@@ -121,7 +123,7 @@ denoTest('P6 clearIswcStorage deja los íconos como en la primera carga', async 
   assertEquals(localStorage.getItem('otra:clave'), 'x', 'lo ajeno al kit no se toca');
   pedidos.length = 0;
   await resolveIconRaw('solar', 'sol');
-  assertEquals(pedidos.length, 3, 'vuelve a la red: índice de la web publicada (404), el SVG de la web publicada (404) y luego la API');
+  assertEquals(pedidos.length, 2, 'vuelve a la red: el índice de la web publicada y luego la API (la base no lista el ícono: cero 404)');
   console.warn = warnOriginal;
   localStorage.clear();
 });

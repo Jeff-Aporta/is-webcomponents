@@ -30,6 +30,8 @@ const activos = new Map<string, PluginActivo>();
 let registro: Promise<PluginRegistro[]> | null = null;
 
 const SHA40 = /^[0-9a-f]{40}$/;
+/** Carpeta de iconos declarada por el plugin: relativa a la raíz del repo, sin `..` ni barra inicial. */
+const CARPETA_ICONOS = /^[a-z0-9][a-z0-9._-]*(?:\/[a-z0-9][a-z0-9._-]*)*\/?$/i;
 
 /**
  * Lee el registro del kit (`{ plugins: [...] }`): solo se queda lo que cumple el contrato (app, repo, SHA de 40 hex,
@@ -73,7 +75,7 @@ const esObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 
 /** Valida y normaliza la petición; lanza `TypeError` con el campo que falla. */
 export function validarOpts(entrada: unknown): PluginOpts {
   if (!esObj(entrada)) throw new TypeError('loadPlugin: falta { app, repo, sha, prefijo }');
-  const { app, repo, sha, prefijo, tags, registra, ruta, host } = entrada;
+  const { app, repo, sha, prefijo, tags, registra, ruta, host, iconos } = entrada;
   if (typeof app !== 'string' || !/^[a-z][a-z0-9-]*$/.test(app)) throw new TypeError(`loadPlugin: app inválida (${String(app)}): minúsculas, dígitos y guiones`);
   if (typeof repo !== 'string' || !/^[\w.-]+\/[\w.-]+$/.test(repo)) throw new TypeError(`loadPlugin(${app}): repo debe ser dueño/repo`);
   if (typeof sha !== 'string' || !/^[0-9a-f]{40}$/i.test(sha)) throw new TypeError(`loadPlugin(${app}): sha debe ser un commit de 40 hex (nunca main, rama ni SHA corto)`);
@@ -87,7 +89,8 @@ export function validarOpts(entrada: unknown): PluginOpts {
   }
   if (ruta !== undefined && typeof ruta !== 'string') throw new TypeError(`loadPlugin(${app}): ruta debe ser texto`);
   if (host !== undefined && (typeof host !== 'string' || !/^https?:\/\//i.test(host))) throw new TypeError(`loadPlugin(${app}): host debe ser una URL http(s)`);
-  return { app, repo, sha: sha.toLowerCase(), prefijo, ...(tags ? { tags: [...tags] as string[] } : {}), ...(registra ? { registra: [...registra] as string[] } : {}), ...(ruta ? { ruta } : {}), ...(host ? { host } : {}) };
+  if (iconos !== undefined && (typeof iconos !== 'string' || !CARPETA_ICONOS.test(iconos))) throw new TypeError(`loadPlugin(${app}): iconos debe ser una carpeta relativa a la raíz del repo (p. ej. src/assets/iconify/)`);
+  return { app, repo, sha: sha.toLowerCase(), prefijo, ...(tags ? { tags: [...tags] as string[] } : {}), ...(registra ? { registra: [...registra] as string[] } : {}), ...(ruta ? { ruta } : {}), ...(host ? { host } : {}), ...(iconos ? { iconos } : {}) };
 }
 
 /** Raíces candidatas (con barra final), en orden de fallback. Con `host` solo esa. */
@@ -126,15 +129,17 @@ async function importarLoader(ctx: PluginCtx, o: PluginOpts, importar: PluginImp
 }
 
 /**
- * Publica la base de iconos del plugin: su raíz es `<repo>/dist/cdn/` y sus iconos viven en
- * `<repo>/src/assets/iconify/` (regla R1). El resolutor de iconos prueba todas las bases publicadas: sin esto, los
- * iconos del segundo plugin darían 404 (solo el primero que carga deja la suya en `<html data-icons>`).
+ * Publica la base de iconos del plugin: la DECLARADA por su manifiesto (`iconos`, relativa a la raíz del repo,
+ * p. ej. `src/assets/iconify/`). Sin declaración el plugin NO publica iconos y el núcleo no pide nada a esa
+ * carpeta: ni el índice ni un SVG (cero 404). Con declaración, el índice `<base>icons.json` se lee una vez y solo
+ * se piden los íconos que lista.
  */
-export function publicarBaseDeIconos(raiz: string, leer: (base: string) => Promise<string[] | null> = leerIndiceDeIconos): void {
+export function publicarBaseDeIconos(raiz: string, carpeta: string | undefined, leer: (base: string) => Promise<string[] | null> = leerIndiceDeIconos): void {
+  if (!carpeta) return;
   const g = globalThis as { iswcIconBases?: string[]; __iswcIcons?: EstadoIconos };
   const lista = g.iswcIconBases ??= [];
   try {
-    const base = new URL('../../src/assets/iconify/', raiz).href;
+    const base = new URL(`../../${carpeta}`, raiz).href;
     if (!lista.includes(base)) lista.push(base);
     ((g.__iswcIcons ??= { svg: new Map(), enVuelo: new Map(), avisados: new Set() } as EstadoIconos).indices ??= {})[base] ??= leer(base);
   } catch { /* raíz rara: se ignora */ }
@@ -178,7 +183,7 @@ export function cargarPlugin(api: PluginLoaderApi, ctx: PluginCtx, plugins: Plug
     if (!tags.length) throw new Error(`loadPlugin(${o.app}): ${loaderDe(o.prefijo)} no registró ningún tag ${o.prefijo}*`);
     const info: PluginInfo = { app: o.app, repo: o.repo, sha: o.sha, prefijo: o.prefijo, raiz, tags, alias: { [`@${o.app}/`]: raiz } };
     plugins.push(info);
-    publicarBaseDeIconos(raiz, leerIndice);
+    publicarBaseDeIconos(raiz, o.iconos, leerIndice);
     return info;
   })();
   activos.set(o.app, { opts: o, promesa });

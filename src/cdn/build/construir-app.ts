@@ -457,6 +457,10 @@ export async function construirApp(opts: ConstruirAppOpts): Promise<InformeBuild
     const rutasConHash = [...new Set([registrador, ...Object.values(pubTag), ...[...chunksPlugin].sort(), ...paletas])].sort();
     const pluginHashes: Record<string, string> = {};
     for (const rel of rutasConHash) pluginHashes[rel] = await hashFile(join(OUT, rel), rel);
+    // Carpeta de íconos que publica el plugin: SOLO si de verdad la publica (con su índice `icons.json` al lado).
+    // El núcleo la usa para pedir los íconos sin 404; sin esta declaración no pide nada a esa carpeta.
+    const carpetaIconos = 'src/assets/iconify/';
+    const publicaIconos = existsSync(join(raiz, carpetaIconos, 'icons.json'));
     const manifiesto = {
       schema: 'iswc-plugin/v1', app: opts.plugin.app, repo: opts.plugin.repo, prefijo: `${opts.prefijo}-`,
       ...(opts.plugin.titulo ? { titulo: opts.plugin.titulo } : {}), ...(opts.plugin.version ? { version: opts.plugin.version } : {}),
@@ -465,6 +469,7 @@ export async function construirApp(opts: ConstruirAppOpts): Promise<InformeBuild
       ...(declarados.size ? { registra: [...declarados].sort() } : {}),
       ...(chunksPlugin.size ? { chunks: [...chunksPlugin].sort() } : {}),
       hashes: pluginHashes,
+      ...(publicaIconos ? { iconos: carpetaIconos } : {}),
       ...(herramientas.length ? { herramientas } : {}),
       ...(Object.keys(vistas).length ? { vistas } : {}), ...(Object.keys(layouts).length ? { layouts } : {}), ...(Object.keys(rutas).length ? { rutas } : {}),
       ...(opts.plugin.datos ? { datos: opts.plugin.datos } : {}),
