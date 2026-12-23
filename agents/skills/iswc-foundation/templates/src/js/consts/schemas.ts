@@ -5,6 +5,8 @@
  * Un solo fichero por carpeta: aquí viven los tipos y los schemas de los módulos de al lado.
  */
 
+import { z } from '../base/zod.ts';
+
 
 // @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/templates/src/js/consts/schemas.ts
 

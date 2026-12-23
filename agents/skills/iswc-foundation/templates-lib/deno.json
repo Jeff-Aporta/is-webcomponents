@@ -19,6 +19,8 @@
   ],
   "imports": {
     "@jeff-aporta/iswc-base/": "https://cdn.jsdelivr.net/gh/__REPO__@__SHA__/dist/cdn/",
+    "@jeff-aporta/iswc-base/utils/": "https://raw.githubusercontent.com/__REPO__/__SHA__/src/utils/",
+    "@jeff-aporta/iswc-base/previews/": "https://raw.githubusercontent.com/__REPO__/__SHA__/src/previews/",
     "iswc:css": "./src/utils/iswc-css-vacio.ts",
     "esbuild": "npm:esbuild@0.28.1",
     "zod": "npm:zod@4.4.3",
