@@ -16,7 +16,7 @@
  * Las bases (superficies claras/oscuras) replican `palettes.scss`; `palette-perfil.test` las compara con el navegador.
  * Sin JS para pintar: el resultado son variables CSS `--iswc-*` que escribe `palette-registry` en la hoja de la paleta.
  */
-import { aHex, contraste, enteros, hslARgb, luminancia, mezclarSrgb, oklchARgb, rgbAOklch } from './palette-color.ts';
+import { aHex, contraste, deltaE2000, diferenciaDeTono, enteros, hslARgb, luminancia, mezclarSrgb, oklchARgb, rgbAOklch } from './palette-color.ts';
 import type { Oklch, Srgb01 } from './schemas.ts';
 import type { AjusteColor, EntidadDerivada, Pareja, PerfilDerivado, PerfilInit, PerfilSuperficie, Semillas } from './schemas.ts';
 
@@ -178,11 +178,11 @@ export function perfilCss(value: string, sem: Semillas, init: PerfilInit | undef
  * ¿Dos paletas BASE son lo bastante distintas? ΔE2000 ≥ 20 del color principal o, si ambos tienen saturación > 25 %,
  * diferencia de tono ≥ 18°. Lo cercano se modela como variante, no como otra base.
  */
-export function sonDistintas(a: Semillas, b: Semillas, deltaE: (x: Srgb01, y: Srgb01) => number, difTono: (h1: number, h2: number) => number): boolean {
+export function sonDistintas(a: Semillas, b: Semillas): boolean {
   const ca = hslARgb(Number(a.h), pct(a.s, 1), pct(a.b, 0.5));
   const cb = hslARgb(Number(b.h), pct(b.s, 1), pct(b.b, 0.5));
-  if (deltaE(ca, cb) >= 20) return true;
+  if (deltaE2000(ca, cb) >= 20) return true;
   const sa = pct(a.s, 1) * 100;
   const sb = pct(b.s, 1) * 100;
-  return sa > 25 && sb > 25 && difTono(Number(a.h), Number(b.h)) >= 18;
+  return sa > 25 && sb > 25 && diferenciaDeTono(Number(a.h), Number(b.h)) >= 18;
 }

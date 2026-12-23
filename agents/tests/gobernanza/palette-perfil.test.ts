@@ -55,8 +55,8 @@ test('W-PERF-04 lum relativo al tema: +100 llega al extremo', () => {
 });
 
 test('W-PERF-05 unicidad de bases', () => {
-  assert.equal(sonDistintas({ h: 210, s: '60%', b: '45%' }, { h: 215, s: '60%', b: '45%' }, deltaE2000, diferenciaDeTono), false);
-  assert.equal(sonDistintas({ h: 210, s: '60%', b: '45%' }, { h: 20, s: '70%', b: '50%' }, deltaE2000, diferenciaDeTono), true);
+  assert.equal(sonDistintas({ h: 210, s: '60%', b: '45%' }, { h: 215, s: '60%', b: '45%' }), false);
+  assert.equal(sonDistintas({ h: 210, s: '60%', b: '45%' }, { h: 20, s: '70%', b: '50%' }), true);
 });
 
 test('W-PERF-06 esquema init estricto', () => {
