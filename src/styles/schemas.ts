@@ -102,6 +102,44 @@ export type SurfaceFailure = z.infer<typeof SurfaceFailureSchema>;
  * palette-registry.schemas.ts — Zod schemas del registro de paletas de plugins (`palette-registry.ts`).
  */
 
+/**
+ * Perfil de una entidad de la página (`bg` fondo, `card` superficies, `title` texto de títulos). Todo opcional: los
+ * defectos dan el CSS de hoy. `lum` es RELATIVO al tema (ver `palette-perfil.ts`); `sat` solo existe en `bg` y `card`.
+ */
+const AjusteColorSchema = z.object({
+  hue: z.number().min(-180).max(180).optional(),
+  lum: z.number().min(-100).max(100).optional(),
+  sat: z.number().min(0).max(100).optional(),
+}).strict();
+export type AjusteColor = z.infer<typeof AjusteColorSchema>;
+
+const PerfilEntidadBase = z.object({
+  hue: z.number().min(-180).max(180).optional(),
+  lum: z.number().min(-100).max(100).optional(),
+  angle: z.number().min(0).max(360).optional(),
+  /** Color final del degradado: variación del color de la propia entidad (no un color libre). */
+  to: AjusteColorSchema.optional(),
+});
+/** `bg` y `card` admiten `sat` (barra de desaturación: 100 = color de hoy, 0 = gris). */
+const PerfilSuperficieSchema = PerfilEntidadBase.extend({ sat: z.number().min(0).max(100).optional() }).strict();
+/** `title` no tiene `sat`. */
+const PerfilTituloSchema = PerfilEntidadBase.strict();
+export type PerfilSuperficie = z.infer<typeof PerfilSuperficieSchema>;
+export type PerfilTitulo = z.infer<typeof PerfilTituloSchema>;
+
+/** `init` de una paleta (`palettes.json`): Panda y el perfil de las tres entidades. */
+export const PerfilInitSchema = z.object({
+  panda: z.boolean().optional(),
+  bg: PerfilSuperficieSchema.optional(),
+  card: PerfilSuperficieSchema.optional(),
+  title: PerfilTituloSchema.optional(),
+}).strict();
+export type PerfilInit = z.infer<typeof PerfilInitSchema>;
+
+/** Una entidad derivada para un tema (+ Panda): colores 0..255, degradado y CSS listo. */
+export type EntidadDerivada = { inicio: [number, number, number]; fin: [number, number, number]; degradado: boolean; css: string; };
+export type PerfilDerivado = { bg: EntidadDerivada; card: EntidadDerivada; title: EntidadDerivada; texto: [number, number, number]; };
+
 /** Paleta de un plugin, ya normalizada (semillas del kit + datos del selector). */
 const PaletaExternaSchema = z.object({
   value: z.string(),
@@ -117,6 +155,10 @@ const PaletaExternaSchema = z.object({
   contrastL: z.string().optional(),
   tint: z.number().optional(),
   fontTint: z.number().optional(),
+  /** Configuración inicial: Panda y perfil de entidades (`init` de `palettes.json`). */
+  init: PerfilInitSchema.optional(),
+  /** Variante: `value` de la base cuyas semillas y CSS reutiliza; solo cambia `init`. */
+  variante: z.string().optional(),
   /** Dueño (`usuario/repo`); lo pone el registro. */
   origenPlugin: z.string().optional(),
 });
