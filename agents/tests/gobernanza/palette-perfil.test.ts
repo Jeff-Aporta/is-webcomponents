@@ -11,13 +11,14 @@
  */
 import assert from 'node:assert/strict';
 import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
-import { contraste, deltaE2000, diferenciaDeTono, luminancia, type Rgb } from '../../../src/styles/palette-color.ts';
+import { contraste, deltaE2000, diferenciaDeTono, luminancia } from '../../../src/styles/palette-color.ts';
+import type { Srgb01 } from '../../../src/styles/schemas.ts';
 import { derivarPerfil, perfilCss, sonDistintas } from '../../../src/styles/palette-perfil.ts';
 import { PerfilInitSchema } from '../../../src/styles/schemas.ts';
 
 const { test, lista } = coleccionPruebas({ categoria: 'what' });
 const SEM = { h: 210, s: '60%', b: '45%' };
-const rgb = (t: [number, number, number]): Rgb => ({ r: t[0] / 255, g: t[1] / 255, b: t[2] / 255 });
+const rgb = (t: [number, number, number]): Srgb01 => ({ r: t[0] / 255, g: t[1] / 255, b: t[2] / 255 });
 const CASOS: Array<['light' | 'dark', boolean]> = [['light', false], ['light', true], ['dark', false], ['dark', true]];
 
 test('W-PERF-01 defecto = CSS de hoy: sin ajustes no se emite nada', () => {

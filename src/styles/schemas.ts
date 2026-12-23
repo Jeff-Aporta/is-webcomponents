@@ -169,3 +169,10 @@ export type EstadoPaletas = { paletas: Map<string, PaletaExterna>; defecto: stri
 
 /** Semillas de una paleta (lo que la define): las claves de `SEMILLAS` de palette-registry.ts. */
 export type Semillas = Partial<Record<'h' | 's' | 'b' | 'contrastH' | 'contrastS' | 'contrastL' | 'tint' | 'fontTint', string | number>>;
+
+/** Color sRGB con canales 0..1 (`palette-color.ts`). */
+export type Srgb01 = { r: number; g: number; b: number };
+/** Color OKLCH (`palette-color.ts`). */
+export type Oklch = { l: number; c: number; h: number };
+/** Inicio y fin de una entidad con degradado (`palette-perfil.ts`). */
+export type Pareja = { inicio: Srgb01; fin: Srgb01 };

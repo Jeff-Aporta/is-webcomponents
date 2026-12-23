@@ -16,18 +16,19 @@
  * Las bases (superficies claras/oscuras) replican `palettes.scss`; `palette-perfil.test` las compara con el navegador.
  * Sin JS para pintar: el resultado son variables CSS `--iswc-*` que escribe `palette-registry` en la hoja de la paleta.
  */
-import { aHex, contraste, enteros, hslARgb, luminancia, mezclarSrgb, oklchARgb, rgbAOklch, type Oklch, type Rgb } from './palette-color.ts';
-import type { AjusteColor, EntidadDerivada, PerfilDerivado, PerfilInit, PerfilSuperficie, Semillas } from './schemas.ts';
+import { aHex, contraste, enteros, hslARgb, luminancia, mezclarSrgb, oklchARgb, rgbAOklch } from './palette-color.ts';
+import type { Oklch, Srgb01 } from './schemas.ts';
+import type { AjusteColor, EntidadDerivada, Pareja, PerfilDerivado, PerfilInit, PerfilSuperficie, Semillas } from './schemas.ts';
 
 const AA = 4.5;
-const BLANCO: Rgb = { r: 1, g: 1, b: 1 };
-const NEGRO: Rgb = { r: 0, g: 0, b: 0 };
-const ok = (l: number, c: number, h: number): Rgb => oklchARgb({ l, c, h });
+const BLANCO: Srgb01 = { r: 1, g: 1, b: 1 };
+const NEGRO: Srgb01 = { r: 0, g: 0, b: 0 };
+const ok = (l: number, c: number, h: number): Srgb01 => oklchARgb({ l, c, h });
 
 const pct = (v: string | number | undefined, defecto: number): number => (v === undefined ? defecto : typeof v === 'number' ? v : Number.parseFloat(v) / 100);
 
 /** Superficies y textos base de una paleta (los de `palettes.scss`), claros y oscuros. */
-function bases(sem: Semillas): { slBg: Rgb; slElev: Rgb; slText: Rgb; sdBg: Rgb; sdElev: Rgb; sdText: Rgb } {
+function bases(sem: Semillas): { slBg: Srgb01; slElev: Srgb01; slText: Srgb01; sdBg: Srgb01; sdElev: Srgb01; sdText: Srgb01 } {
   const h = Number(sem.h ?? 0);
   const s = pct(sem.s, 1);
   const b = pct(sem.b, 0.5);
@@ -49,7 +50,7 @@ function bases(sem: Semillas): { slBg: Rgb; slElev: Rgb; slText: Rgb; sdBg: Rgb;
  * Aplica un ajuste a un color. `haciaClaro`: el sentido de `lum` «+» (true = hacia el blanco). `lum` mueve L una
  * fracción del camino hacia el extremo (a +100 llega al extremo; a −100, al contrario); `sat` escala el croma; `hue` rota.
  */
-function ajustar(c: Rgb, a: AjusteColor | PerfilSuperficie, haciaClaro: boolean): Rgb {
+function ajustar(c: Srgb01, a: AjusteColor | PerfilSuperficie, haciaClaro: boolean): Srgb01 {
   const o = rgbAOklch(c);
   const lum = a.lum ?? 0;
   const objetivo = (lum >= 0) === haciaClaro ? 1 : 0;
@@ -59,19 +60,18 @@ function ajustar(c: Rgb, a: AjusteColor | PerfilSuperficie, haciaClaro: boolean)
   return oklchARgb({ l, c: chroma, h: o.h + (a.hue ?? 0) } satisfies Oklch);
 }
 
-type Pareja = { inicio: Rgb; fin: Rgb };
 
-function entidad(base: Rgb, p: PerfilSuperficie | undefined, haciaClaro: boolean): Pareja {
+function entidad(base: Srgb01, p: PerfilSuperficie | undefined, haciaClaro: boolean): Pareja {
   const inicio = ajustar(base, p ?? {}, haciaClaro);
   // `to`: variación del color de la propia entidad (ya ajustado); sin `to` el fin es el inicio.
   const fin = p?.to ? ajustar(inicio, p.to, haciaClaro) : inicio;
   return { inicio, fin };
 }
 
-const iguales = (a: Rgb, b: Rgb): boolean => enteros(a).join() === enteros(b).join();
+const iguales = (a: Srgb01, b: Srgb01): boolean => enteros(a).join() === enteros(b).join();
 
 /** Empuja `c` por L (OKLCH) hasta que `ok(c)` se cumpla o se agote el recorrido; devuelve el primer color que cumple. */
-function empujar(c: Rgb, haciaClaro: boolean, cumple: (x: Rgb) => boolean): Rgb {
+function empujar(c: Srgb01, haciaClaro: boolean, cumple: (x: Srgb01) => boolean): Srgb01 {
   const o = rgbAOklch(c);
   for (let i = 0; i <= 100; i++) {
     const l = Math.min(1, Math.max(0, o.l + (haciaClaro ? 1 : -1) * (i / 100)));
@@ -109,7 +109,7 @@ export function derivarPerfil(sem: Semillas, init: PerfilInit | undefined, tema:
   const bgTema = panda ? entidad(claroTema ? b.slBg : b.sdBg, init?.bg, claroTema) : bg;
   const minimo = (p: Pareja, q: Pareja) => Math.min(luminancia(p.inicio), luminancia(p.fin)) >= Math.max(luminancia(q.inicio), luminancia(q.fin)) + 0.004;
   if (!minimo(card, bgTema)) {
-    const sube = (x: Rgb) => minimo({ inicio: x, fin: card.fin === card.inicio ? x : card.fin }, bgTema);
+    const sube = (x: Srgb01) => minimo({ inicio: x, fin: card.fin === card.inicio ? x : card.fin }, bgTema);
     card.inicio = empujar(card.inicio, true, sube);
     if (card.fin === entidad(baseCard, init?.card, claroTema).inicio) card.fin = card.inicio;
     else card.fin = empujar(card.fin, true, (x) => luminancia(x) >= Math.max(luminancia(bgTema.inicio), luminancia(bgTema.fin)) + 0.004);
@@ -123,7 +123,7 @@ export function derivarPerfil(sem: Semillas, init: PerfilInit | undefined, tema:
 
   // title: base = texto de página; «+» acerca al máximo contraste (negro en light, blanco en dark, según la página).
   const t = entidad(textoPagina, init?.title ? { ...init.title } : undefined, !claroPagina);
-  const cumpleTitulo = (x: Rgb) => fondos.every((f) => contraste(x, f) >= AA);
+  const cumpleTitulo = (x: Srgb01) => fondos.every((f) => contraste(x, f) >= AA);
   const tituloClaro = !claroPagina;
   if (!cumpleTitulo(t.inicio)) t.inicio = empujar(t.inicio, tituloClaro, cumpleTitulo);
   if (!cumpleTitulo(t.fin)) t.fin = empujar(t.fin, tituloClaro, cumpleTitulo);
@@ -178,7 +178,7 @@ export function perfilCss(value: string, sem: Semillas, init: PerfilInit | undef
  * ¿Dos paletas BASE son lo bastante distintas? ΔE2000 ≥ 20 del color principal o, si ambos tienen saturación > 25 %,
  * diferencia de tono ≥ 18°. Lo cercano se modela como variante, no como otra base.
  */
-export function sonDistintas(a: Semillas, b: Semillas, deltaE: (x: Rgb, y: Rgb) => number, difTono: (h1: number, h2: number) => number): boolean {
+export function sonDistintas(a: Semillas, b: Semillas, deltaE: (x: Srgb01, y: Srgb01) => number, difTono: (h1: number, h2: number) => number): boolean {
   const ca = hslARgb(Number(a.h), pct(a.s, 1), pct(a.b, 0.5));
   const cb = hslARgb(Number(b.h), pct(b.s, 1), pct(b.b, 0.5));
   if (deltaE(ca, cb) >= 20) return true;

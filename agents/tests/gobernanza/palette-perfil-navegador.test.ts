@@ -32,16 +32,32 @@ type Pintado = { page: [number, number, number]; elev: [number, number, number];
 async function leer(page: Page, palette: string, theme: string, panda: boolean, css = ''): Promise<Pintado> {
   return await page.evaluate(({ palette, theme, panda, css }) => {
     const d = document.documentElement;
-    d.dataset.theme = theme; d.dataset.palette = palette;
-    if (panda) d.dataset.panda = ''; else delete d.dataset.panda;
+    d.dataset.theme = theme;
+    d.dataset.palette = palette;
+    if (panda) {
+      d.dataset.panda = '';
+    } else {
+      delete d.dataset.panda;
+    }
     let st = document.getElementById('perfil-test') as HTMLStyleElement | null;
-    if (!st) { st = document.createElement('style'); st.id = 'perfil-test'; document.head.appendChild(st); }
+    if (!st) {
+      st = document.createElement('style');
+      st.id = 'perfil-test';
+      document.head.appendChild(st);
+    }
     st.textContent = css;
     const sonda = (v: string) => {
-      const e = document.createElement('div'); e.style.background = `var(${v})`; document.body.appendChild(e);
-      const c = getComputedStyle(e).backgroundColor; e.remove();
-      const cv = document.createElement('canvas'); cv.width = cv.height = 1;
-      const g = cv.getContext('2d', { colorSpace: 'srgb' })!; g.fillStyle = c; g.fillRect(0, 0, 1, 1);
+      const e = document.createElement('div');
+      e.style.background = `var(${v})`;
+      document.body.appendChild(e);
+      const c = getComputedStyle(e).backgroundColor;
+      e.remove();
+      const cv = document.createElement('canvas');
+      cv.width = 1;
+      cv.height = 1;
+      const g = cv.getContext('2d', { colorSpace: 'srgb' })!;
+      g.fillStyle = c;
+      g.fillRect(0, 0, 1, 1);
       const m = Array.from(g.getImageData(0, 0, 1, 1).data.slice(0, 3));
       return m as [number, number, number];
     };

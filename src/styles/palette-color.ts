@@ -5,15 +5,15 @@
  * sRGB 0..1 con gamma ↔ OKLCH, `color-mix(in srgb)`, luminancia y contraste WCAG, ΔE2000 (CIEDE2000) y diferencia de
  * tono. Replica lo que hace el navegador con `palettes.scss`; la prueba `palette-perfil` lo compara con el navegador real.
  */
-export type Rgb = { r: number; g: number; b: number };
-export type Oklch = { l: number; c: number; h: number };
+import type { Oklch, Srgb01 } from './schemas.ts';
+
 
 const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
 const aLineal = (v: number): number => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 const deLineal = (v: number): number => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
 
 /** `hsl(h s% l%)` → sRGB (0..1). */
-export function hslARgb(h: number, s: number, l: number): Rgb {
+export function hslARgb(h: number, s: number, l: number): Srgb01 {
   const hh = ((h % 360) + 360) % 360;
   const k = (n: number) => (n + hh / 30) % 12;
   const a = s * Math.min(l, 1 - l);
@@ -22,7 +22,7 @@ export function hslARgb(h: number, s: number, l: number): Rgb {
 }
 
 /** OKLCH → sRGB sin recortar (puede salir de 0..1: fuera de gama). */
-function oklchARgbSinRecorte({ l, c, h }: Oklch): Rgb {
+function oklchARgbSinRecorte({ l, c, h }: Oklch): Srgb01 {
   const hr = (h * Math.PI) / 180;
   const a = c * Math.cos(hr);
   const b = c * Math.sin(hr);
@@ -36,10 +36,10 @@ function oklchARgbSinRecorte({ l, c, h }: Oklch): Rgb {
   };
 }
 
-const enGama = (x: Rgb): boolean => [x.r, x.g, x.b].every((v) => v >= -1e-4 && v <= 1 + 1e-4);
+const enGama = (x: Srgb01): boolean => [x.r, x.g, x.b].every((v) => v >= -1e-4 && v <= 1 + 1e-4);
 
 /** OKLCH → sRGB dentro de gama: si se sale, baja el croma (como el mapeo de gama de CSS). */
-export function oklchARgb(o: Oklch): Rgb {
+export function oklchARgb(o: Oklch): Srgb01 {
   const l = clamp01(o.l);
   let c = Math.max(0, o.c);
   let rgb = oklchARgbSinRecorte({ l, c, h: o.h });
@@ -48,7 +48,11 @@ export function oklchARgb(o: Oklch): Rgb {
     let hi = c;
     for (let i = 0; i < 24; i++) {
       const mid = (lo + hi) / 2;
-      if (enGama(oklchARgbSinRecorte({ l, c: mid, h: o.h }))) lo = mid; else hi = mid;
+      if (enGama(oklchARgbSinRecorte({ l, c: mid, h: o.h }))) {
+        lo = mid;
+      } else {
+        hi = mid;
+      }
     }
     c = lo;
     rgb = oklchARgbSinRecorte({ l, c, h: o.h });
@@ -57,7 +61,7 @@ export function oklchARgb(o: Oklch): Rgb {
 }
 
 /** sRGB → OKLCH. */
-export function rgbAOklch({ r, g, b }: Rgb): Oklch {
+export function rgbAOklch({ r, g, b }: Srgb01): Oklch {
   const R = aLineal(r);
   const G = aLineal(g);
   const B = aLineal(b);
@@ -72,36 +76,36 @@ export function rgbAOklch({ r, g, b }: Rgb): Oklch {
 }
 
 /** `color-mix(in srgb, A pct%, B)`: mezcla en el espacio codificado, como el CSS de las superficies. */
-export function mezclarSrgb(a: Rgb, pctA: number, b: Rgb): Rgb {
+export function mezclarSrgb(a: Srgb01, pctA: number, b: Srgb01): Srgb01 {
   const p = clamp01(pctA / 100);
   return { r: a.r * p + b.r * (1 - p), g: a.g * p + b.g * (1 - p), b: a.b * p + b.b * (1 - p) };
 }
 
 /** Luminancia relativa WCAG (0..1). */
-export function luminancia({ r, g, b }: Rgb): number {
+export function luminancia({ r, g, b }: Srgb01): number {
   return 0.2126 * aLineal(r) + 0.7152 * aLineal(g) + 0.0722 * aLineal(b);
 }
 
 /** Razón de contraste WCAG (1..21). */
-export function contraste(a: Rgb, b: Rgb): number {
+export function contraste(a: Srgb01, b: Srgb01): number {
   const la = luminancia(a);
   const lb = luminancia(b);
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
 
 /** `#rrggbb`. */
-export function aHex({ r, g, b }: Rgb): string {
+export function aHex({ r, g, b }: Srgb01): string {
   const h = (v: number) => Math.round(clamp01(v) * 255).toString(16).padStart(2, '0');
   return `#${h(r)}${h(g)}${h(b)}`;
 }
 
 /** Un color como tres enteros 0..255 (para comparar «el mismo color»). */
-export function enteros({ r, g, b }: Rgb): [number, number, number] {
+export function enteros({ r, g, b }: Srgb01): [number, number, number] {
   return [Math.round(clamp01(r) * 255), Math.round(clamp01(g) * 255), Math.round(clamp01(b) * 255)];
 }
 
 /** sRGB → CIE Lab (D65). */
-function aLab(rgb: Rgb): [number, number, number] {
+function aLab(rgb: Srgb01): [number, number, number] {
   const R = aLineal(rgb.r);
   const G = aLineal(rgb.g);
   const B = aLineal(rgb.b);
@@ -116,7 +120,7 @@ function aLab(rgb: Rgb): [number, number, number] {
 }
 
 /** ΔE2000 (CIEDE2000) entre dos colores sRGB. */
-export function deltaE2000(c1: Rgb, c2: Rgb): number {
+export function deltaE2000(c1: Srgb01, c2: Srgb01): number {
   const [L1, a1, b1] = aLab(c1);
   const [L2, a2, b2] = aLab(c2);
   const rad = Math.PI / 180;
