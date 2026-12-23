@@ -105,7 +105,7 @@ test('gobernanza/loader-fase-declarativa: la capa 2 avisa del REGISTRO (ok) y de
   ext.reiniciarExternos();
   const avisos2: Aviso[] = [];
   const w2 = dobles(avisos2);
-  const paletas = await ext.cargarPluginExterno({ ...PETICION, tipo: 'paletas', paletas: ['*'] }, w2.deps);
+  const paletas = await ext.cargarPluginExterno({ ...PETICION, tags: [], paletas: ['*'] }, w2.deps);
   assert.equal(paletas.cargado.componentes, false, 'una entrada de solo paletas no registra componentes');
   assert.deepEqual(avisos2, [[CLAVE, false]], 'la entrada se cierra (ok=false) para que la espera no se cuelgue');
 });

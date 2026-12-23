@@ -14,7 +14,7 @@
  * La carpeta publicada es `dist/cdn/`; un monorepo la declara con `ruta` (`front-crm/dist/cdn/`).
  *
  * Pasos: valida la petición (Zod, SHA de 40 hex), baja y valida el manifiesto (`iswc-plugin/v1`, mensaje con los campos que
- * fallan) y carga solo lo que pide `tipo` (`componentes` | `paletas` | `herramientas` | `todo`). Caché por SHA: el
+ * fallan) y carga solo lo que pide `tipo` (`componentes` | `herramientas` | `todo` (las paletas las pide la clave `paletas`)). Caché por SHA: el
  * manifiesto, los componentes, cada paleta y cada herramienta se piden UNA vez por `usuario/repo@sha` y página; repetir
  * la petición devuelve lo ya cargado. Una página usa una sola versión de los componentes por app (regla de `loadPlugin`).
  *
@@ -173,7 +173,9 @@ export async function cargarPluginExterno(entrada: unknown, deps: PluginExternoD
   }
   const base = await ent.raiz;
   const { manifiesto, raiz } = base;
-  const quiere = (t: string): boolean => p.tipo === 'todo' || p.tipo === t;
+  // `tags: []` = entrada de solo paletas (ni componentes ni herramientas); sin `tipo` se carga todo lo que la entrada pida.
+  const soloPaletas = Array.isArray(p.tags) && p.tags.length === 0;
+  const quiere = (t: string): boolean => !soloPaletas && (p.tipo === 'todo' || p.tipo === t);
   const importar = deps.importar ?? ((u: string) => import(/* @vite-ignore */ u));
   const pedir = deps.fetchJson ?? defectoFetch;
   const falla = (campo: 'componentes' | 'archivoPaletas' | 'herramientas') => () => { if (ent![campo]) delete ent![campo]; };
@@ -212,7 +214,7 @@ export async function cargarPluginExterno(entrada: unknown, deps: PluginExternoD
   let paletasPedidas: Promise<string[]> | undefined;
   const pedidas = p.paletas ?? [];
   const todasPedidas = pedidas.includes('*');
-  if (quiere('paletas') && pedidas.length) {
+  if (p.tipo === 'todo' && pedidas.length) {
     if (!ent.archivoPaletas) {
       const url = urlDe(raiz, ARCHIVO_PALETAS);
       deps.precargar?.(url, 'fetch');

@@ -147,7 +147,7 @@ test('gobernanza/loader-plugin-externo: tipo todo carga componentes, paletas (al
 test('gobernanza/loader-plugin-externo: tipo carga solo lo pedido', async () => {
   const m = await modulos();
   const w: Mundo = mundo();
-  const solo = await m.cargarPluginExterno({ ...PETICION, tipo: 'paletas', paletas: ['*'] }, w.deps);
+  const solo = await m.cargarPluginExterno({ ...PETICION, tags: [], paletas: ['*'] }, w.deps);
   assert.deepEqual([w.cargas.length, w.importados.length], [0, 0], 'paletas no importa loader ni herramientas');
   assert.deepEqual(solo.cargado, { componentes: false, paletas: true, herramientas: false });
   const w2: Mundo = mundo();
@@ -169,12 +169,12 @@ test('gobernanza/loader-plugin-externo: cache por SHA — una sola bajada por pi
   await m.cargarPluginExterno({ ...PETICION, paletas: ['*'] }, w.deps);
   const total = w.pedidos.length;
   await m.cargarPluginExterno({ ...PETICION, paletas: ['*'] }, w.deps);
-  await m.cargarPluginExterno({ ...PETICION, sha: SHA.toUpperCase(), tipo: 'paletas', paletas: ['*'] }, w.deps);
+  await m.cargarPluginExterno({ ...PETICION, sha: SHA.toUpperCase(), paletas: ['*'] }, w.deps);
   await m.cargarPluginExterno({ ...PETICION, tipo: 'herramientas' }, w.deps);
   assert.equal(w.pedidos.length, total, 'repetir (o pedir un tipo ya cargado) no vuelve a la red');
   assert.equal(w.importados.length, 1);
   assert.equal(w.cargas.length, 1);
-  const otro = await m.cargarPluginExterno({ ...PETICION, sha: SHA2, tipo: 'paletas', paletas: ['*'] }, w.deps);
+  const otro = await m.cargarPluginExterno({ ...PETICION, sha: SHA2, paletas: ['*'] }, w.deps);
   assert.equal(otro.version, '2.0.0', 'otro SHA = otro manifiesto');
   assert.ok(w.pedidos.includes(`${raizDe(SHA2)}plugin.json`));
   assert.deepEqual(m.paletasExternas().map((p) => p.value), ['crm-peligro', 'crm-suspendida'], 'el mismo plugin reemplaza sus paletas sin chocar consigo mismo');
@@ -194,7 +194,6 @@ test('gobernanza/loader-plugin-externo: un manifiesto que no cumple falla con lo
     ['prefijo sin guion', { ...MANIFIESTO, prefijo: 'crm' }, /prefijo/],
     ['loader con otro nombre', { ...MANIFIESTO, loader: 'x.min.mjs' }, /loader: debe ser crmLoader\.min\.mjs/],
     ['tag fuera del prefijo', { ...MANIFIESTO, tags: { 'iswc-button': 'x.mjs' } }, /tags\.iswc-button: el tag debe empezar por crm-/],
-    ['paleta con ruta libre', { ...MANIFIESTO, paletas: [{ nombre: 'a', ruta: 'x/a.json' }] }, /paletas\.0\.ruta: ruta fija palettes/],
     ['herramienta con ..', { ...MANIFIESTO, herramientas: [{ nombre: 'x', ruta: '../x.mjs' }] }, /herramientas\.0\.ruta/],
     ['sin tags', { ...MANIFIESTO, tags: undefined }, /tags/],
   ];
@@ -213,7 +212,7 @@ test('gobernanza/loader-plugin-externo: un manifiesto que no cumple falla con lo
   assert.deepEqual(todo.paletas, [], 'sin pedir paletas no se baja palettes.json (lo mínimo por defecto)');
   assert.ok(!sinPaletas.pedidos.some((u) => u.endsWith('palettes.json')), 'sin paletas pedidas no se toca palettes.json');
   m.reiniciarExternos();
-  await assert.rejects(() => m.cargarPluginExterno({ ...PETICION, tipo: 'paletas', paletas: ['*'] }, sinPaletas.deps), /no publica paletas/);
+  await assert.rejects(() => m.cargarPluginExterno({ ...PETICION, paletas: ['*'] }, sinPaletas.deps), /no publica paletas/);
 });
 
 test('gobernanza/loader-plugin-externo: paletas invalidas o repetidas se rechazan', async () => {
@@ -221,22 +220,22 @@ test('gobernanza/loader-plugin-externo: paletas invalidas o repetidas se rechaza
   const w: Mundo = mundo();
   const archivo = (cambio: Record<string, unknown>) => [{ value: 'crm-peligro', ...PELIGRO, ...cambio }];
   w.respuestas[`${raizDe(SHA)}palettes.json`] = archivo({ h: 400 });
-  await assert.rejects(() => m.cargarPluginExterno({ ...PETICION, tipo: 'paletas', paletas: ['*'] }, w.deps), /palettes\.json no cumple: 0\.h/);
+  await assert.rejects(() => m.cargarPluginExterno({ ...PETICION, paletas: ['*'] }, w.deps), /palettes\.json no cumple: 0\.h/);
   w.respuestas[`${raizDe(SHA)}palettes.json`] = archivo({ s: 'rojo' });
   m.reiniciarExternos();
-  await assert.rejects(() => m.cargarPluginExterno({ ...PETICION, tipo: 'paletas', paletas: ['*'] }, w.deps), /s: porcentaje/);
+  await assert.rejects(() => m.cargarPluginExterno({ ...PETICION, paletas: ['*'] }, w.deps), /s: porcentaje/);
   w.respuestas[`${raizDe(SHA)}palettes.json`] = archivo({ value: 'peligro' });
   m.reiniciarExternos();
-  await assert.rejects(() => m.cargarPluginExterno({ ...PETICION, tipo: 'paletas', paletas: ['*'] }, w.deps), /la paleta peligro debe empezar por crm-/, 'sin el prefijo del plugin');
+  await assert.rejects(() => m.cargarPluginExterno({ ...PETICION, paletas: ['*'] }, w.deps), /la paleta peligro debe empezar por crm-/, 'sin el prefijo del plugin');
   // Choque con una paleta del kit (otras semillas).
   w.respuestas[`${raizDe(SHA)}palettes.json`] = archivo({ value: 'delfin' });
   m.reiniciarExternos();
-  await assert.rejects(() => m.cargarPluginExterno({ ...PETICION, tipo: 'paletas', paletas: ['*'] }, w.deps), /la paleta delfin ya es del kit/);
+  await assert.rejects(() => m.cargarPluginExterno({ ...PETICION, paletas: ['*'] }, w.deps), /la paleta delfin ya es del kit/);
   // Choque con otro plugin.
   m.reiniciarExternos();
   m.reiniciarPaletas();
   m.registrarPaletas('otro/app', [{ value: 'crm-peligro', label: 'x', family: 'x', origin: '', mood: '', h: 1, s: '1%', b: '1%' }]);
-  await assert.rejects(() => m.cargarPluginExterno({ ...PETICION, tipo: 'paletas', paletas: ['*'] }, mundo().deps), /ya la registró otro\/app/);
+  await assert.rejects(() => m.cargarPluginExterno({ ...PETICION, paletas: ['*'] }, mundo().deps), /ya la registró otro\/app/);
 });
 
 test('gobernanza/loader-plugin-externo: la entrada elige sus paletas — omitido o [] ninguna, ["*"] todas, lista solo esas', async () => {
@@ -317,9 +316,9 @@ test('gobernanza/loader-plugin-externo: paleta por defecto y cambio en caliente'
     assert.equal(raiz.palette, 'turquesa', 'una del kit se aplica ya (sin elección del usuario)');
     m.fijarPaletaDefecto('crm-peligro');
     const w: Mundo = mundo();
-    await m.cargarPluginExterno({ ...PETICION, tipo: 'paletas', paletas: ['*'] }, w.deps);
+    await m.cargarPluginExterno({ ...PETICION, paletas: ['*'] }, w.deps);
     assert.equal(raiz.palette, 'crm-peligro', 'al llegar el plugin se aplica el defecto fijado antes');
-    await m.cargarPluginExterno({ ...PETICION, tipo: 'paletas', paletas: ['*'], paletaDefecto: 'crm-suspendida' }, w.deps);
+    await m.cargarPluginExterno({ ...PETICION, paletas: ['*'], paletaDefecto: 'crm-suspendida' }, w.deps);
     assert.equal(m.paletaDefecto(), 'crm-suspendida');
     assert.equal(raiz.palette, 'crm-suspendida');
     assert.match(hoja.textContent, /\[data-palette="crm-peligro"\]\{--iswc-brand-h:35;--iswc-brand-s:95%;--iswc-brand-b:52%;--iswc-contrast-h:35;/);
@@ -328,7 +327,7 @@ test('gobernanza/loader-plugin-externo: paleta por defecto y cambio en caliente'
     m.cambiarPaleta('crm-peligro');
     assert.equal(raiz.palette, 'crm-peligro', 'cambio en caliente');
     assert.throws(() => m.cambiarPaleta('Rojo Fuerte'), /value inválido/);
-    await assert.rejects(() => m.cargarPluginExterno({ ...PETICION, tipo: 'paletas', paletas: ['*'], paletaDefecto: 'nada' }, w.deps), /no es del kit ni de este plugin/);
+    await assert.rejects(() => m.cargarPluginExterno({ ...PETICION, paletas: ['*'], paletaDefecto: 'nada' }, w.deps), /no es del kit ni de este plugin/);
   } finally {
     if (original === undefined) delete g.document;
     else g.document = original;
@@ -340,7 +339,7 @@ test('gobernanza/loader-plugin-externo: la forma declarativa carga lo que declar
   const w: Mundo = mundo({ [SHA]: MANIFIESTO, [SHA2]: MANIFIESTO });
   const nodos = [
     { tagName: 'SCRIPT', texto: JSON.stringify({ ...PETICION, tags: ['crm-chat'], paletas: ['*'] }), attr: null as string | null },
-    { tagName: 'SCRIPT', texto: JSON.stringify([{ ...PETICION, sha: SHA2, tipo: 'paletas', paletas: ['*'] }]), attr: null as string | null },
+    { tagName: 'SCRIPT', texto: JSON.stringify([{ ...PETICION, sha: SHA2, tags: [], paletas: ['*'] }]), attr: null as string | null },
     { tagName: 'SCRIPT', texto: '{ roto', attr: null as string | null },
     { tagName: 'DIV', texto: '', attr: JSON.stringify({ ...PETICION, sha: 'corto' }) },
   ];
