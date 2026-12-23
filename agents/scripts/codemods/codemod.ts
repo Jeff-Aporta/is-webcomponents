@@ -77,7 +77,7 @@ const CICLO = [
  * Solo actúa cuando la asignación es una consulta con genérico explícito: es el
  * único caso donde el tipo es inequívoco. Los demás campos se anotan a mano.
  */
-function tiparCamposPrivados(t) {
+function tiparFieldsPrivados(t) {
   const tipos = new Map();
   const RE_ASIG = /this\.(#\w+)\s*=\s*[\w.!]*\.querySelector(?:All)?<([^>]+)>\([^)]*\)(!?)/g;
   for (const m of t.matchAll(RE_ASIG)) {
@@ -115,16 +115,16 @@ if (!objetivo) {
   console.error('uso: deno run -A --no-check scripts/ts-codemod.ts <carpeta o fichero>');
   process.exit(2);
 }
-const lista = statSync(objetivo).isDirectory() ? ficheros(objetivo) : [objetivo];
+const list = statSync(objetivo).isDirectory() ? ficheros(objetivo) : [objetivo];
 
 let tocados = 0;
-for (const p of lista) {
+for (const p of list) {
   const antes = readFileSync(p, 'utf8');
   let t = antes;
   for (const [re, rep] of [...QUERY_TIPADA, ...QUERY_NO_NULA, ...SHADOW, ...PARAMS, ...CICLO, ...ATRIBUTO_NULO]) t = t.replace(re, rep);
-  t = tiparCamposPrivados(t);
+  t = tiparFieldsPrivados(t);
   // Doble `!` si el fichero ya venía migrado a medias.
   t = t.replace(/\)!!+/g, ')!');
   if (t !== antes) { writeFileSync(p, t, 'utf8'); tocados++; }
 }
-console.log(`codemod: ${tocados} de ${lista.length} ficheros modificados`);
+console.log(`codemod: ${tocados} de ${list.length} ficheros modificados`);

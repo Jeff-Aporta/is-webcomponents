@@ -1,6 +1,6 @@
 // @contexto INDICE.md · src/components/helpers/README.md
 import { mdToHtml } from './md-lite.js';
-import type { OpcionesMdLite, BodySegment, VarPlaceholder } from '@jeff-aporta/iswc-base/components/helpers/schemas.ts';
+import type { MdLiteOptions, BodySegment, VarPlaceholder } from '@jeff-aporta/iswc-base/components/helpers/schemas.ts';
 
 /**
  * prompt-md.js — Variables {{nombre}} + render MD/HTML híbrido para
@@ -110,7 +110,7 @@ export function varChipHtml(name: string): string {
 }
 
 /** Sustituye {{vars}} por tokens, renderiza MD+HTML una vez y reemplaza por chips. */
-function renderBodyWithVarChips(body: unknown, opts: OpcionesMdLite = {}): string {
+function renderBodyWithVarChips(body: unknown, opts: MdLiteOptions = {}): string {
   const src = repairPromptVarBraces(body);
   if (!src) return '';
 
@@ -131,7 +131,7 @@ function renderBodyWithVarChips(body: unknown, opts: OpcionesMdLite = {}): strin
 }
 
 /** Vista previa de solo lectura: markdown + HTML + chips de variable inline. */
-export function bodyPreviewHtml(body: unknown, opts: OpcionesMdLite = {}): string {
+export function bodyPreviewHtml(body: unknown, opts: MdLiteOptions = {}): string {
   const src = String(body ?? '');
   if (!src) return '';
   return renderBodyWithVarChips(src, opts);

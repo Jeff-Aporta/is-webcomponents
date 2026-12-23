@@ -1,5 +1,5 @@
 // @contexto INDICE.md · src/components/helpers/README.md
-import { repaint, prettyHtml } from '@jeff-aporta/iswc-base/core/code.js';
+import { repaint, prettyHtml } from '@jeff-aporta/iswc-base/core/format/code.js';
 import type { CodeLike, DescribePart } from '@jeff-aporta/iswc-base/components/helpers/schemas.ts';
 
 /**

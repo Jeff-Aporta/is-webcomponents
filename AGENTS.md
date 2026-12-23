@@ -35,7 +35,7 @@ Este repo es una **LIB** (`iswc-base`). Alrededor hay mas LIBs y hay APPs, con f
 | APP | `crm`, `muestralo` | **loader plugin** (las apps base tambien) |
 
 - El mapa de TODO (componentes con su `.md` y la skill que los cubre, libs, apps y sus demos) esta en
-  `INDICE.md`; su fuente unica es `agents/scripts/ecosistema.json`.
+  `INDICE.md`; su fuente unica es `agents/scripts/quality/ecosistema.json`.
 - Se reusa al maximo: un componente que ya se distribuye en otra lib o app **no** se reimplementa.
 - Las demos son las estandarizadas (`iswc-doc-demo` + `montarGaleria` con el manifiesto de la app).
 - Las reglas: `agents/specs/ecosistema/spec.md`.
@@ -93,7 +93,7 @@ Este repo es una **LIB** (`iswc-base`). Alrededor hay mas LIBs y hay APPs, con f
 - Un cambio de comportamiento entra con su spec y su guardian (`agents/specs/testing.md` S-T3).
 - Un cambio de SCSS se mide: `deno task css:equivalente` (0 archivos distintos).
 - `deno task indice` regenera `INDICE.md`; las cabeceras `@contexto` van al dia.
-- `deno task skills:ecosistema` escribe en cada `SKILL.md` los md que cubre; `deno task verificar:ecosistema` comprueba que el mapa (`agents/scripts/ecosistema.json`) sigue siendo cierto.
+- `deno task skills:ecosistema` escribe en cada `SKILL.md` los md que cubre; `deno task verificar:ecosistema` comprueba que el mapa (`agents/scripts/quality/ecosistema.json`) sigue siendo cierto.
 
 ### 3.5 Git y shell
 
@@ -140,7 +140,7 @@ su enlace y una línea de para qué sirve. Cero huérfanos (lo vigila `migrar-ag
 - [gate-verde-iswc-base](agents/runbooks/gate-verde-iswc-base.md) — Dejar el gate de iswc-base en verde cuando W54 marca type/interface top-level en src/, cuando la plantilla del kit no arma la demo compartida (W-DEMO-01/02), cuando W-HERM-01 encuentra una ruta local en lo versionado y cuando el cooldown esconde un rojo.
 - [gate-verde-tras-avance-del-autor](agents/runbooks/gate-verde-tras-avance-del-autor.md) — Dejar el gate de iswc-base (o de una app ISWC) en verde cuando el repo AVANZÓ mientras la sesión estaba abierta (el autor commiteó), cuando el reporte de rojos que te pasaron está obsoleto, cuando un md nuevo rompe la hermeticidad por nombrar carpetas locales o cuando no está indexado, o cuando un repo hermano (plugin) hay que entregar por parche.
 - [gate-verde-tras-el-protocolo-17](agents/runbooks/gate-verde-tras-el-protocolo-17.md) — Dejar el gate de iswc-base en verde cuando el núcleo se quedó SIN los componentes de interfaz (protocolo 17): el shell doc-demo y tags como iswc-button o iswc-tree-view viven ahora en la LIB iswc-ui-kit y las pruebas del kit siguen pidiendo lo que el kit ya no publica.
-- [indices-ecosistema-iswc](agents/runbooks/indices-ecosistema-iswc.md) — Runbook para poner al dia los indices de un repo ISWC (INDICE.md, el bloque «Los md que cubre» de cada SKILL.md y el indice de agents/skills/README.md): componentes con su md y su skill, libs y apps con sus md y demos, todo desde una sola fuente (agents/scripts/ecosistema.json). A prueba de Nemotron: pasos numerados, un comando por accion, verificacion y que hacer si falla.
+- [indices-ecosistema-iswc](agents/runbooks/indices-ecosistema-iswc.md) — Runbook para poner al dia los indices de un repo ISWC (INDICE.md, el bloque «Los md que cubre» de cada SKILL.md y el indice de agents/skills/README.md): componentes con su md y su skill, libs y apps con sus md y demos, todo desde una sola fuente (agents/scripts/quality/ecosistema.json). A prueba de Nemotron: pasos numerados, un comando por accion, verificacion y que hacer si falla.
 - [inventario-tags-plugin](agents/runbooks/inventario-tags-plugin.md) — Runbook para meter en el INVENTARIO del kit (src/manifest.ts) los tags que publica un plugin del ecosistema, con su fila en la skill y en el catalogo, y el guardian que lo exige. A prueba de Nemotron: pasos numerados, un comando por accion, verificacion y que hacer si falla.
 - [modulo-compartido-deno-utils](agents/runbooks/modulo-compartido-deno-utils.md) — Usar el MODULO COMPARTIDO del repo publico Jeff-Aporta/deno-utils en vez de una copia propia (el reintento con espera creciente y Retry-After, la escritura atomica): vendorizar el modulo con su PIN por SHA, cambiar el codigo para que lo use, borrar la copia y dejar el pin registrado. Usar cuando el repo tenga una copia de algo que ya vive en deno-utils, cuando haya que subir el pin, o cuando el typecheck estricto no resuelva el modulo.
 - [preparar-nucleo-para-plugins](agents/runbooks/preparar-nucleo-para-plugins.md) — Preparar iswc-base para repartirse en plugins (protocolo 17): que el núcleo deje de importar los dominios que se van, que los pida por tag (static deps) y que el loader sepa de qué plugin sale cada tag (registro del kit).
@@ -189,8 +189,8 @@ su enlace y una línea de para qué sirve. Cero huérfanos (lo vigila `migrar-ag
 - [lessons](agents/specs/lessons.md) — Lessons — catálogo de errores
 - [paridad-webawesome](agents/specs/paridad-webawesome.md) — Paridad con Web Awesome — F8 «nada que envidiarle» (2026-11-06)
 - [plan-ecosistema-plugins](agents/specs/plan-ecosistema-plugins.md) — Auditoría de componentes, layouts y vistas de todo el ecosistema, los grupos de redundancia con su decisión, el diseño del gateway (catálogo aglomerado + enrutado por ruta) y la primera ola: el catálogo publicado y una app piloto registrada como plugin.
-- [spec.template](agents/specs/plantillas/spec.template.md) — Copiar a `agents/specs/<dominio>/spec.md`. Plantilla canónica de este repo.
-- [tasks.template](agents/specs/plantillas/tasks.template.md) — Vive en `docs/superpowers/plans/AAAA-MM-DD-<tema>.md` mientras la feature está abierta.
+- [spec.template](agents/specs/templates/spec.template.md) — Copiar a `agents/specs/<dominio>/spec.md`. Plantilla canónica de este repo.
+- [tasks.template](agents/specs/templates/tasks.template.md) — Vive en `docs/superpowers/plans/AAAA-MM-DD-<tema>.md` mientras la feature está abierta.
 - [spec](agents/specs/public-controllers/spec.md) — Spec — Public-controllers (los controllers de cliente los sirve el API)
 - [spec](agents/specs/repo/spec.md) — Spec — El repo y cómo se trabaja en él
 - [testing](agents/specs/testing.md) — Spec — Testing y gate
@@ -291,13 +291,13 @@ su enlace y una línea de para qué sirve. Cero huérfanos (lo vigila `migrar-ag
 - [README](agents/tests/README.md) — Pruebas del kit
 - [README](agents/tests/_shared/README.md) — tests/shared — los ayudantes de las pruebas
 - [README](agents/tests/auditoria/README.md) — agents/tests/auditoria — la auditoria del repo
-- [README](agents/tests/componentes/README.md) — agents/tests/componentes — los componentes, uno a uno
+- [README](agents/tests/components/README.md) — agents/tests/componentes — los componentes, uno a uno
 - [README](agents/tests/core/README.md) — README
 - [README](agents/tests/e2e/README.md) — agents/tests/e2e — el recorrido completo
 - [README](agents/tests/exhaustivo/README.md) — Todos los tests exhaustivos de una categoría
 - [README](agents/tests/fixtures/README.md) — agents/tests/fixtures — los datos de ejemplo
 - [README](agents/tests/fixtures/ayudas-ejemplo/README.md) — Fixture Kit (mínimo, versionado)
-- [README](agents/tests/gobernanza/README.md) — agents/tests/gobernanza — las reglas del repo
+- [README](agents/tests/governance/repo/README.md) — agents/tests/gobernanza — las reglas del repo
 - [README](agents/tests/navegador/README.md) — agents/tests/navegador — lo que pasa en el navegador
 - [README](agents/tests/server/README.md) — agents/tests/server — el servidor y el componente de API
 
@@ -305,7 +305,7 @@ su enlace y una línea de para qué sirve. Cero huérfanos (lo vigila `migrar-ag
 
 - [README](src/assets/README.md) — assets — los recursos que se descargan
 - [README](demos/README.md) — demos — las demos
-- [README](demos/diagramas/estilos-de-riel/README.md) — estilos-de-riel — la demo de los estilos de riel
+- [README](demos/diagramas/rail-styles/README.md) — rail-styles — la demo de los estilos de riel
 - [010-Que-es](docs/010-General/010-Que-es.md) — Qué es el kit iswc-base, las tareas de Deno que lo construyen y lo prueban, y qué reglas mandan.
 - [README](docs/README.md) — El índice de la documentación del kit: qué hay en cada sección de docs/ y para qué sirve cada documento.
 - [APLICAR](entregables/apps/APLICAR.md) — La sesión no pudo escribir fuera de `iswc-base` (el sandbox solo concede escritura en la carpeta de trabajo), así

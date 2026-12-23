@@ -1,0 +1,75 @@
+// @contexto INDICE.md · agents/tests/README.md
+// _identity.mjs — núcleo compartido del guardián de identidad (FASE B.2).
+//
+// La marca del kit es `iswc`. Este módulo sabe cómo se escribe la marca que el kit
+// YA NO TIENE sin escribirla: los patrones se arman con trozos, para que este archivo
+// (y los guardianes que lo usan) puedan escanearse a sí mismos sin marcar un falso
+// positivo. Si aquí se escribiera la marca vieja completa, el guardián se forbids a sí mismo.
+//
+// También centraliza lo que SÍ se puede decir de la marca: en prosa y en datos de
+// muestra la marca va en minúscula (`iswc`), como el nombre del paquete (`iswc-base`).
+import { execFileSync } from 'node:child_process';
+
+// Trozos: la marca vieja nunca aparece junta en este archivo.
+const A = 'in';
+const B = 'soft';
+const C = 'conta';
+const D = 'pyme';
+const E = 'ayudas';
+const F = 'cpia';
+
+/** La marca que el kit ya no tiene (tres nombres históricos), en cualquier grafía. */
+export const BRAND_OLD = new RegExp(
+  `${A}\\s?[-_]?${B}|${C}\\s?[-_]?${D}|${E}\\s?[-_]?${F}`,
+  'i',
+);
+
+/** Los nombres de las empresas de muestra (ficticios). */
+const BRAND_EJEMPLO = /acme|beta/i;
+
+/** Los datos de ejemplo que conservan el nombre histórico (son de otro dueño: el proyecto de
+ *  ejemplo del kit). Se enmascaran con o sin barra delante: el nombre se nombra en un solo trozo
+ *  (`iss-…-flujos`) o por segmentos. */
+const FOLDERS_LABS = new RegExp(`(?:labs[/\\\\])?iss-${E}${F}-[a-z]+`, 'g');
+
+/** Quita de un texto las rutas a los datos de ejemplo de nombre histórico (no cuentan: son de otro dueño). */
+export function sinFoldersLabs(text) {
+  return text.replace(FOLDERS_LABS, 'datos-del-iss');
+}
+
+/**
+ * Ficheros que SÍ pueden nombrar la marca vieja: documentan el ALIAS deprecado del
+ * estilo de diagrama (el nombre viejo del estilo → `paradigm`). Son los únicos sitios
+ * donde se escribe a propósito; en cualquier otro, la marca vieja no aparece.
+ *
+ * La marca se escribe aquí con trozos (arriba), como en el resto del fichero: este
+ * archivo se escanea a sí mismo.
+ */
+export const EXCEPTO_BRAND_OLD = new Set([
+  'agents/specs/diagramas/spec.md',
+  'agents/specs/lessons.md',
+  'agents/skills/iswc-diagramas-enriquecidos/SKILL.md',
+  'agents/skills/iswc-base/SKILL.md',
+  'src/cdn/loader.md',
+  'agents/tests/governance/structure/diagram-style-name.test.ts',
+]);
+
+/** ¿El texto trae alguna marca que el kit ya no tiene? (sin contar los datos de ejemplo) */
+export function traeBrandOld(text) {
+  return BRAND_OLD.test(sinFoldersLabs(text));
+}
+
+/** ¿El texto nombra una empresa de ejemplo (ficticia)? */
+export function traeBrandEjemplo(text) {
+  return BRAND_EJEMPLO.test(text);
+}
+
+/** Rutas versionadas del repo (relative, con `/`). */
+export function routesVersionadas(raiz) {
+  try {
+    return execFileSync('git', ['ls-files'], { cwd: raiz, encoding: 'utf8', maxBuffer: 1 << 28 })
+      .split('\n').map((s) => s.trim()).filter(Boolean);
+  } catch {
+    return [];
+  }
+}

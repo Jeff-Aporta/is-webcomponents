@@ -11,7 +11,7 @@ aliases: [file-locks-editors]
 | Archivo | Locked desde | Notas |
 |---|---|---|
 | `src/components/diagrams/utils/diagram-types.ts` | baseline | READ-ONLY (lock permanente heredado de types-strong-2026) |
-| `src/core/svg-chart-engine.ts` | baseline | READ-ONLY |
+| `src/core/app/svg-chart-engine.ts` | baseline | READ-ONLY |
 | `src/components/diagrams/utils/diagram-element-base.ts` | baseline | READ-ONLY |
 | `src/components/diagrams/diagram-edit.ts` | baseline | READ-ONLY (motor de edición compartido) |
 | `src/previews/_shell.html` | baseline | READ-ONLY |

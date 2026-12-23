@@ -7,8 +7,8 @@
  */
 import { join } from 'node:path';
 import { stop } from 'esbuild';
-import { construirApp, vigilarApp } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@09c03466c68fe6b57255eee086aca5759cfc73ac/dist/cdn/build/construir-app.ts';
-import { KIT_TAGS, mapaRutas, PREFIJO, SHELL_CRITICO, tagsArranque, VIEW_TAGS } from '../js/kit-tags.ts';
+import { buildApp, vigilarApp } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@09c03466c68fe6b57255eee086aca5759cfc73ac/dist/cdn/build/construir-app.ts';
+import { KIT_TAGS, mapaRoutes, PREFIJO, SHELL_CRITICO, tagsArranque, VIEW_TAGS } from '../js/kit-tags.ts';
 import { completarManifiesto } from './plugin-manifiesto.ts';
 
 const fuente = (rel: string) => (rel.startsWith('js/') ? `src/${rel}` : rel).replace(/\.js$/, '.ts');
@@ -20,7 +20,7 @@ const opts = {
   raiz: join(import.meta.dirname!, '..', '..'),
   prefijo: PREFIJO,
   planos: ['src/js/boot.ts'],
-  tags: Object.fromEntries(Object.entries(mapaRutas()).map(([t, r]) => [t, fuente(r)])),
+  tags: Object.fromEntries(Object.entries(mapaRoutes()).map(([t, r]) => [t, fuente(r)])),
   html: [
     { archivo: 'index.html', kit: [...SHELL_CRITICO], app: [...tagsArranque(), MODULO_ARRANQUE] },
     ...(Object.keys(VIEW_TAGS) as (keyof typeof VIEW_TAGS)[]).map((v) => ({ archivo: `view/${v}/index.html`, ...vista(v) })),
@@ -31,7 +31,7 @@ const opts = {
   // y la cachea igual que el resto. El prefijo `crm-` evita que choque con la de otra app de la misma marca.
   plugin: { app: 'crm', repo: 'Jeff-Aporta/crm', titulo: 'CRM conversacional', paletas: 'src/palettes' },
 };
-await construirApp(opts);
+await buildApp(opts);
 // El manifiesto iswc-plugin/v1 sale de construirApp; aca se le suman version, ruta (monorepo), vistas y el
 // contrato de rendimiento (deps, chunks, hashes).
 completarManifiesto(opts.raiz);

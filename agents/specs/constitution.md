@@ -34,7 +34,7 @@ Flujo: [[flujo-sdd|flujo-sdd.md]].
 
 - Toda la fuente de producto bajo `src/` (incl. `src/manifest.ts`). En la raíz: `agents/scripts/`, `dist/`, `agents/tests/`, `index.html`, `docs/` (HTML SEO generado).
 - **Prohibido** recrear `components/`, `styles/`, `previews/`, `skills/` en la raíz del repo.
-- Guardián: `agents/tests/gobernanza/src-layout.test.ts`.
+- Guardián: `agents/tests/governance/components/src-layout.test.ts`.
 
 ## C-4 Guardianes
 

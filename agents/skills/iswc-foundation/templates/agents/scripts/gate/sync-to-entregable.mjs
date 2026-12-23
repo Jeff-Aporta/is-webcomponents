@@ -14,7 +14,7 @@
 import { existsSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 import process from 'node:process';
-import { codigoSync, correrSync, modoDeArgv } from '../../../src/vendor/iswc-base/tools/sync-entregable.ts';
+import { codeSync, correrSync, modoOfArgv } from '../../../src/vendor/iswc-base/tools/sync-entregable.ts';
 
 const MIRROR = resolve(import.meta.dirname, '..', '..', '..');
 const ENTREGABLE = process.env.ENTREGABLE ?? resolve(MIRROR, '..', '..', '_entregable', basename(MIRROR));
@@ -45,5 +45,5 @@ export const CONFIG = {
   checkpoint: { mensaje: 'feat: sync to entregable', push: true },
 };
 
-const resumen = await correrSync(CONFIG, modoDeArgv(args));
-process.exit(codigoSync(resumen));
+const resumen = await correrSync(CONFIG, modoOfArgv(args));
+process.exit(codeSync(resumen));

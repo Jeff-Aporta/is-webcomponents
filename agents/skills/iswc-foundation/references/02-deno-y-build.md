@@ -77,7 +77,7 @@ else await stop();
 - Las raíces van en UN build con splitting (lo común una vez); las demás fuentes salen sueltas y autónomas (las
   importan los tests y los barriles `all.ts`).
 - **Kit por alias**: `@jeff-aporta/iswc-base/<ruta>` se reescribe a la URL del pin (la misma que usa el loader); `zod`
-  y los `externos` los resuelve el import map. En Deno, `iswc:css` resuelve a `src/utils/iswc-css-vacio.ts` (`''`).
+  y los `externos` los resuelve el import map. En Deno, `iswc:css` resuelve a `src/utils/iswc-css-empty.ts` (`''`).
 - **`?v=`** solo en origen mutable (Pages, local) y nunca dentro de un `.mjs` ni en un chunk; `asset-hashes.json`.
 - **Registrador**: `L.registerApp({ tag: { href, type: 'module' } }, { installSheets: false })` y `<html data-icons>`; los
   cierres de cada tag (`<p>Loader.deps.json`) los pide con la primera interacción y los pasa con `configure({ deps })`.
@@ -109,7 +109,7 @@ reglas R1..R7 y el ejemplo del manifiesto): [`src/cdn/loader.md`](https://raw.gi
 los HTML de la app, y devuelve los incumplimientos (vacío = cumple). La app lo corre en su propio test:
 
 ```ts
-// agents/tests/gobernanza/contrato-rendimiento.test.ts
+// agents/tests/governance/quality/performance-contract.test.ts
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { resumenContrato, verificarContratoRendimiento } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@<sha40>/dist/cdn/build/contrato-rendimiento.ts';

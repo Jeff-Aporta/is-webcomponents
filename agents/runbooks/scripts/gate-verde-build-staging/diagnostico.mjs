@@ -37,7 +37,7 @@ const out = {
   ok: false,
   codigo: 1,
   repo,
-  staging: { existe: false, hojas_core: [], faltan: [] },
+  staging: { existe: false, sheets_core: [], faltan: [] },
   deno_dir: { actual: null, escribible: false, usable: null },
   builds_corriendo: [],
   accion: '',
@@ -57,10 +57,10 @@ function escribible(dir) {
 // ── 1. El staging ──────────────────────────────────────────────────────────────
 const staging = join(repo, '.tmp-scss', 'src');
 out.staging.existe = existsSync(staging);
-const HOJAS_CORE = ['core/scrollbars.css', 'core/host-base.css'];
-for (const h of HOJAS_CORE) {
+const SHEETS_CORE = ['core/scrollbars.css', 'core/host-base.css'];
+for (const h of SHEETS_CORE) {
   const hay = existsSync(join(staging, h));
-  out.staging.hojas_core.push(h);
+  out.staging.sheets_core.push(h);
   if (!hay) out.staging.faltan.push(h);
 }
 

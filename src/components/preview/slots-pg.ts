@@ -17,7 +17,7 @@
  *   │ 2nd instance (live)                      │
  *   ├───────────────────────┬──────────────────┤
  *   │ Shadow DOM template   │ Real impl code   │  ← split horizontal
- *   │ (read-only)           │ (editable)       │
+ *   │ (solo lectura)        │ (editable)       │
  *   ├───────────────────────┴──────────────────┤
  *   │ Per-slot dropdown editors                │
  *   ├──────────────────────────────────────────┤
@@ -39,7 +39,7 @@
  * Atributos
  *   tag           string  — el target component (e.g. "iswc-button"). Required.
  *   title         string  — titulo visible del header (default: "<iswc-x> slots")
- *   default-tab   simple | slots   | auto (default: "auto")
+ *   default-tab   simple | slots   | auto (por defecto: "auto")
  *                           auto usa "simple" salvo que el target tenga >2 slots.
  *
  * Slots light DOM
@@ -50,9 +50,9 @@
  * Eventos
  *   iswc-slots-pg-restart — al pulsar Restart. detail: { tag, slots }.
  */
-import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
+import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/base/iswc-element.js';
 import css from 'iswc:css';
-import type { SlotsPgDefaultTab, SlotsPgEventos, SlotsPgTab } from './schemas.ts';
+import type { SlotsPgDefaultTab, SlotsPgEvents, SlotsPgTab } from './schemas.ts';
 import type { SlotInfo } from './slots-pg.schemas.ts';
 
 (() => {
@@ -131,7 +131,7 @@ import type { SlotInfo } from './slots-pg.schemas.ts';
 
   class IswcSlotsPg extends IswcElement {
     static override tag = 'iswc-slots-pg';
-    declare static events: SlotsPgEventos;
+    declare static events: SlotsPgEvents;
     static override css = css;
     static override deps = ['iswc-button', 'iswc-icon'];
     static override observed = OBSERVED;
@@ -153,7 +153,7 @@ import type { SlotInfo } from './slots-pg.schemas.ts';
 
     /** Snapshot del HTML inicial del Light DOM (text content del primer target). */
     #initialTargetHtml = '';
-    /** Slot info: name → initial HTML (captured at connect time). */
+    /** Información del slot: nombre → HTML inicial (capturado en el momento de conectar). */
     #slots: SlotInfo[] = [];
     /** Initial Shadow DOM template string. */
     #initialShadowTemplate = '';
@@ -331,7 +331,7 @@ import type { SlotInfo } from './slots-pg.schemas.ts';
       this.#stageSlots.replaceChildren();
       this.#stageSlots.append(this.#buildTargetInstance(true));
 
-      // Shadow DOM template (read-only).
+      // Plantilla del Shadow DOM (solo lectura).
       this.#shadowPre.textContent = this.#initialShadowTemplate;
 
       // Impl code editable: empezamos con la versión "bonita" (un nodo por slot).

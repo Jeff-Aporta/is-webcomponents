@@ -68,7 +68,7 @@ tests.push({
           entities: [{ id: 'a', name: 'A' }],
           relations: [],
           // Campos "futuros" o heredados de BD que el editor no conoce.
-          campo_legacy_desconocido: 'preservar-en-silencio',
+          field_legacy_desconocido: 'preservar-en-silencio',
           metadata_interna: { id: 42 },
         };
         await new Promise((r) => setTimeout(r, 80));

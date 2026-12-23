@@ -16,14 +16,14 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
+import { coleccionTests } from '../../../src/vendor-distributions/shared/testing/tests.ts';
 
-const { test, lista } = coleccionPruebas({ categoria: 'what' });
+const { test, list } = coleccionTests({ categoria: 'what' });
 
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = dirname(dirname(dirname(here)));
-const scriptPath = join(repo, 'agents', 'scripts', 'dev-reload.js');
+const scriptPath = join(repo, 'agents', 'scripts', 'dev', 'dev-reload.js');
 
 test('dev-reload: interval por defecto >= 3000ms (era 1500ms)', async () => {
   const src = await readFile(scriptPath, 'utf8');
@@ -99,4 +99,4 @@ test('dev-reload: la rama `!visible()` cancela el fetch', async () => {
 
 console.log('dev-reload-loop.test.mjs: ready');
 
-export default lista();
+export default list();

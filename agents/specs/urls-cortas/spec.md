@@ -6,7 +6,7 @@ aliases: [spec]
 
 # Spec — Enlaces cortos (`#u-<código>`)
 
-> Plantilla: [[spec.template|../plantillas/spec.template.md]]. Diario: [[lessons|../lessons.md]].
+> Plantilla: [[spec.template|../templates/spec.template.md]]. Diario: [[lessons|../lessons.md]].
 
 ## Contexto
 

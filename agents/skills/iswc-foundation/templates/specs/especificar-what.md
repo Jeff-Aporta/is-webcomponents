@@ -53,7 +53,7 @@ Todas en `agents/tests/<area>/*.test.ts` (áreas: `plataforma`, `componentes`, `
 archivo exporta su lista:
 
 ```ts
-import { definirPruebas } from '../../src/vendor/iswc-base/tools/pruebas.ts';
+import { definirPruebas } from '../../src/vendor/iswc-base/tools/tests.ts';
 export default definirPruebas([
   { nombre: 'bienvenida W-CAT-02 cuatro piezas del estándar', categoria: 'what', correr({ eq }) {
     eq('títulos', caracteristicas().map((c) => c.titulo), ['Componentes', 'Vistas', 'Tipos', 'Pruebas']);

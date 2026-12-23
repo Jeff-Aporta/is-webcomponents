@@ -16,9 +16,9 @@ if (!args.base) {
   process.exit(2);
 }
 const BASE = args.base.replace(/\\/g, '/');
-const COMPONENTES = join(BASE, 'src', 'components');
-if (!existsSync(COMPONENTES)) {
-  console.error(JSON.stringify({ ok: false, error: `no existe ${COMPONENTES}` }));
+const Components = join(BASE, 'src', 'components');
+if (!existsSync(Components)) {
+  console.error(JSON.stringify({ ok: false, error: `no existe ${Components}` }));
   process.exit(2);
 }
 const DOMINIOS = (args.dominios ?? 'charts,data-viz,data,files,media').split(',').map((s) => s.trim()).filter(Boolean);
@@ -35,14 +35,14 @@ const visitar = (dir) => {
     else if (p.endsWith('.ts')) archivos.push(p);
   }
 };
-visitar(COMPONENTES);
+visitar(Components);
 
 const cruces = [];
 const excepciones = [];
 for (const abs of archivos) {
-  const rel = relative(COMPONENTES, abs).split('\\').join('/');
-  const dominioArchivo = rel.split('/')[0];
-  if (DOMINIOS.includes(dominioArchivo)) continue; // el dominio entero se va
+  const rel = relative(Components, abs).split('\\').join('/');
+  const dominioFile = rel.split('/')[0];
+  if (DOMINIOS.includes(dominioFile)) continue; // el dominio entero se va
   const txt = readFileSync(abs, 'utf8');
   for (const m of txt.matchAll(/@jeff-aporta\/iswc-base\/components\/([^'"\s]+)/g)) {
     const destino = m[1].replace(/\.js$/, '');

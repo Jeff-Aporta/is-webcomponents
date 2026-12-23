@@ -22,25 +22,25 @@ const cache = new Map<string, { def: any; fuente: string } | null>();
  * @param raiz raíz del proyecto (donde vive src/)
  * @returns objeto con `def` parseada y `fuente` raw, o null si no se pudo cargar.
  */
-export function cargarDefinicion(tag: string, raiz: string): { def: any; fuente: string } | null {
+export function loadDefinicion(tag: string, raiz: string): { def: any; fuente: string } | null {
   if (cache.has(tag)) return cache.get(tag)!;
 
   const candidatas: string[] = [];
   // Páginas (home, theming, ecosystem, phase7).
   candidatas.push(join(raiz, 'src', 'pages', `${tag}.json`));
   // Componentes: probar todas las categorías (buscar recursivo).
-  candidatas.push(buscarJsonEnComponentes(raiz, tag));
+  candidatas.push(findJsonInComponents(raiz, tag));
 
-  for (const ruta of candidatas) {
-    if (!ruta || !existsSync(ruta)) continue;
+  for (const route of candidatas) {
+    if (!route || !existsSync(route)) continue;
     let raw: string;
     try {
-      raw = readFileSync(ruta, 'utf8');
+      raw = readFileSync(route, 'utf8');
     } catch {
       continue;
     }
     try {
-      const def = JSON.parse(limpiarJson(raw));
+      const def = JSON.parse(clearJson(raw));
       const out = { def, fuente: raw };
       cache.set(tag, out);
       return out;
@@ -55,18 +55,18 @@ export function cargarDefinicion(tag: string, raiz: string): { def: any; fuente:
 }
 
 /** Variante que solo parsea y devuelve la def o null. */
-export function leerDefinicion(tag: string, raiz: string): any | null {
-  const c = cargarDefinicion(tag, raiz);
+export function readDefinicion(tag: string, raiz: string): any | null {
+  const c = loadDefinicion(tag, raiz);
   return c ? c.def : null;
 }
 
 /** Limpia comentarios de bloque y de línea en JSON (tolerante). */
-function limpiarJson(src: string): string {
+function clearJson(src: string): string {
   return src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 }
 
 /** Busca el primer <tag>.json bajo src/components/. */
-function buscarJsonEnComponentes(raiz: string, tag: string): string {
+function findJsonInComponents(raiz: string, tag: string): string {
   // Convención: el archivo se llama <tag-sin-prefijo-is>.json. p.ej.
   // iswc-button → button.json. Algunos casos especiales (toast-item) mantienen
   // el sufijo. Probamos ambas formas.
@@ -93,6 +93,6 @@ function buscarJsonEnComponentes(raiz: string, tag: string): string {
 }
 
 /** Vacía la caché (útil entre rondas de Stagehand o al reauditar). */
-export function limpiarCache(): void {
+export function clearCache(): void {
   cache.clear();
 }

@@ -10,13 +10,13 @@
  */
 
 /** Una petición medida: URL, inicio y fin en ms desde el arranque de la medición. */
-export type Peticion = { url: string; inicio: number; fin: number | null };
+export type Request = { url: string; inicio: number; fin: number | null };
 
 /** Ráfagas en orden de inicio; cada una con sus peticiones en orden. */
-export function rafagas(peticiones: readonly Peticion[], umbralMs = 50): Peticion[][] {
-  const orden = [...peticiones].sort((a, b) => a.inicio - b.inicio);
-  const out: Peticion[][] = [];
-  let previa: Peticion | null = null;
+export function rafagas(requests: readonly Request[], umbralMs = 50): Request[][] {
+  const orden = [...requests].sort((a, b) => a.inicio - b.inicio);
+  const out: Request[][] = [];
+  let previa: Request | null = null;
   for (const p of orden) {
     if (!previa || p.inicio - previa.inicio > umbralMs) out.push([]);
     out[out.length - 1]!.push(p);
@@ -32,9 +32,9 @@ export function rafagas(peticiones: readonly Peticion[], umbralMs = 50): Peticio
  * equipo está ocupado: visto en el gate de F7b, 3 «ráfagas» sin ninguna espera entre ellas). Con el servidor de las
  * pruebas respondiendo con latencia > umbral, un nivel nuevo siempre empieza después de un `fin` del anterior.
  */
-export function rafagasEncadenadas(peticiones: readonly Peticion[], umbralMs = 50): Peticion[][] {
-  const out: Peticion[][] = [];
-  for (const g of rafagas(peticiones, umbralMs)) {
+export function rafagasEncadenadas(requests: readonly Request[], umbralMs = 50): Request[][] {
+  const out: Request[][] = [];
+  for (const g of rafagas(requests, umbralMs)) {
     const previa = out[out.length - 1];
     const finPrevio = previa ? Math.min(...previa.map((p) => p.fin ?? Infinity)) : -Infinity;
     if (previa && g[0]!.inicio < finPrevio) previa.push(...g);
@@ -44,13 +44,13 @@ export function rafagasEncadenadas(peticiones: readonly Peticion[], umbralMs = 5
 }
 
 /** URLs pedidas más de una vez (misma URL exacta, query incluida). */
-export function duplicadas(peticiones: readonly Peticion[]): string[] {
+export function duplicadas(requests: readonly Request[]): string[] {
   const n = new Map<string, number>();
-  for (const p of peticiones) n.set(p.url, (n.get(p.url) ?? 0) + 1);
+  for (const p of requests) n.set(p.url, (n.get(p.url) ?? 0) + 1);
   return [...n].filter(([, k]) => k > 1).map(([u]) => u);
 }
 
 /** Rutas (sin query) pedidas más de una vez: dos `?v=` del mismo módulo lo evaluarían dos veces. */
-export function rutasDuplicadas(peticiones: readonly Peticion[]): string[] {
-  return duplicadas(peticiones.map((p) => ({ ...p, url: p.url.split(/[?#]/)[0]! })));
+export function routesDuplicadas(requests: readonly Request[]): string[] {
+  return duplicadas(requests.map((p) => ({ ...p, url: p.url.split(/[?#]/)[0]! })));
 }

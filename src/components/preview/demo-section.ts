@@ -34,10 +34,10 @@
  *                                  `complementary` salvo que el JSON ya traiga
  *                                  un `role` explicito.
  *
- * CSS Parts: ::part(head) ::part(card)
+ * CSS parts: ::part(head) ::part(card)
  */
-import { setStringAttr } from '@jeff-aporta/iswc-base/core/attrs.js';
-import { IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
+import { setStringAttr } from '@jeff-aporta/iswc-base/core/dom/attrs.js';
+import { IswcElement, define } from '@jeff-aporta/iswc-base/core/base/iswc-element.js';
 import css from 'iswc:css';
 import type { DemoSectionAs } from './schemas.ts';
 

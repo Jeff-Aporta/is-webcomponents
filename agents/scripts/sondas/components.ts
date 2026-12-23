@@ -51,7 +51,7 @@ const BASE_MIXIN = /extends\s+withStyleAttrs\s*\(/;
  *  hereda el molde y su `attributeChangedCallback` a través de la fábrica. */
 const BASE_FABRICA = /extends\s+create[A-Z][A-Za-z0-9]*\s*\(/;
 /** Una clase de custom element: hay que anclar `extends` a la clase (en TS también hay genéricos). */
-const CLASE_KIT = /class\s+[A-Za-z_$][\w$]*\s+extends\s+(HTMLElement|Element)\b/;
+const CLASS_KIT = /class\s+[A-Za-z_$][\w$]*\s+extends\s+(HTMLElement|Element)\b/;
 
 /** Registra un custom element: `define(Clase)` del molde o `customElements.define`. */
 const REGISTRA = /(^|[^.\w])define\s*\(/;
@@ -132,7 +132,7 @@ const tieneFicha = (f: string): boolean =>
   ['.json', '.md', '.scss'].some((ext) => existsSync(f.replace(/\.ts$/, ext)));
 
 /** ¿Registra el fichero algún custom element? */
-const registraElemento = (src: string): boolean =>
+const registraElement = (src: string): boolean =>
   REGISTRA.test(src) || REGISTRA_DIRECTO.test(src) ||
   (IMPORTA_FABRICA.test(src) && LLAMA_FABRICA.test(src));
 
@@ -149,10 +149,10 @@ for (const f of walk(compRoot)) {
   // Un módulo entra si registra un custom element, si declara un tag propio
   // (aunque no lo registre: eso es un hallazgo), si trae una clase de custom
   // element o si lleva la ficha del componente al lado.
-  const registra = registraElemento(src);
+  const registra = registraElement(src);
   if (ES_SCHEMA(rel)) continue;
   if (ES_PREVIEW(rel) && !registra) continue;
-  if (!registra && !DECLARA_TAG.test(src) && !CLASE_KIT.test(src) && !tieneFicha(f)) continue;
+  if (!registra && !DECLARA_TAG.test(src) && !CLASS_KIT.test(src) && !tieneFicha(f)) continue;
   auditados++;
 
   const issues: string[] = [];
@@ -177,7 +177,7 @@ for (const f of walk(compRoot)) {
   const hasScss = existsSync(f.replace(/\.ts$/, '.scss'));
   const importaCss = IMPORTA_CSS.test(src);
   const usesShadow = !LIGHT_DOM.test(src) &&
-    (BASE_MOLDE.test(src) || CLASE_KIT.test(src) || /attachShadow/.test(src));
+    (BASE_MOLDE.test(src) || CLASS_KIT.test(src) || /attachShadow/.test(src));
   if (hasScss && usesShadow && !importaCss) {
     issues.push("css-huerfano: existe .scss pero el shadow no adopta la hoja (falta import css from 'iswc:css')");
   }

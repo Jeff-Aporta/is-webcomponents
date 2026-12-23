@@ -17,7 +17,7 @@ Referencia viva: `<__PREFIJO__-hola>` (`view/hola/components/`). Copia su forma.
 
 ## 2. Los cuatro archivos hermanos (mismo nombre base, misma carpeta)
 
-Los exige `agents/tests/vistas/contrato-componentes.test.ts`: un tag de `kit-tags.ts` sin alguno de ellos deja el gate en rojo.
+Los exige `agents/tests/vistas/component-contract.test.ts`: un tag de `kit-tags.ts` sin alguno de ellos deja el gate en rojo.
 
 | Archivo | Contenido |
 | --- | --- |
@@ -33,9 +33,9 @@ según lo que tenga el componente: `Componente<P>` (objeto `props` con Zod, el c
 sueltos con `@prop`) o `IswcElement` (estático).
 
 ```ts
-import { define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
+import { define } from '@jeff-aporta/iswc-base/core/base/iswc-element.min.mjs';
 import css from 'iswc:css';
-import { Componente, html } from '../../../src/js/base/componente.js';
+import { Componente, html } from '../../../src/js/base/component.js';
 import type { __CLASE__XProps } from '../../../src/js/consts/schemas.ts';
 
 class __CLASE__X extends Componente<__CLASE__XProps> {
@@ -58,18 +58,18 @@ define(__CLASE__X);
 
 - `static tag` es exactamente el nombre del archivo; `define(Clase)` lo lee de ahí (idempotente).
 - `import css from 'iswc:css'`: el build incrusta el `.css` compilado de su `.scss` hermano y el molde lo adopta (una
-  hoja por clase). En Deno (`deno task check`) resuelve a `''` (`deno.json` → `src/utils/iswc-css-vacio.ts`).
+  hoja por clase). En Deno (`deno task check`) resuelve a `''` (`deno.json` → `src/utils/iswc-css-empty.ts`).
 - `static observed`: atributos observados (`onAttributeChanged(nombre, viejo, nuevo)`); nada de
   `static get observedAttributes`. `static deps`: tags del kit que pinta; el molde los pide al loader al conectar.
 - Eventos `__PREFIJO__-<dominio>-<acción>` con `this.emit(nombre, detail)` (bubbles + composed), `detail` mínimo.
 - Repintado parcial: `protected override parcial(props, previos)` devuelve `true` si ya aplicó el cambio.
 - Sin `props` pero con atributos o estado: `class X extends IswcReactive`
-  (`import { IswcReactive, prop, state } from '@jeff-aporta/iswc-base/core/iswc-reactive.min.mjs'`) con
+  (`import { IswcReactive, prop, state } from '@jeff-aporta/iswc-base/core/base/iswc-reactive.min.mjs'`) con
   `@prop() accessor label = ''`, `@prop({ type: 'bool' }) accessor abierto = false`, `@prop({ enum: [...] })`,
   `@state()` para lo interno; el atributo es el nombre en kebab-case y se refleja. **Nunca** un par get/set que lee y
   escribe el atributo a mano, ni el mismo atributo en `static observed`.
 - Estático (sin props ni atributos): `class X extends IswcElement`
-  (`import { IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs'`) con `static template`.
+  (`import { IswcElement, define } from '@jeff-aporta/iswc-base/core/base/iswc-element.min.mjs'`) con `static template`.
   Referencia: `<__PREFIJO__-hola-mundo>`.
 - Los estáticos van sin `override` (el molde llega como JS publicado y TypeScript no los ve declarados); los
   métodos (`onConnected`, `pintar`, `inicial`, `parcial`) sí lo llevan.
@@ -78,7 +78,7 @@ define(__CLASE__X);
 ## 4. Props con Zod
 
 1. Schema en `src/js/consts/schemas.ts`: `export const __CLASE__XPropsSchema = z.object({...})` y su `type … = z.infer<…>`.
-2. Registro en `src/js/base/props-registro.ts`: `registrarClaves('__PREFIJO__-x', __CLASE__XPropsSchema)`.
+2. Registro en `src/js/base/props-registry.ts`: `registrarClaves('__PREFIJO__-x', __CLASE__XPropsSchema)`.
 3. Datos de fuera (API, URL, almacenamiento): `safeParse`, nunca `as`.
 
 ## 5. Registro (una vez)

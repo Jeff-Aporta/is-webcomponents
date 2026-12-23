@@ -1,11 +1,11 @@
 // @contexto INDICE.md · src/ai/README.md
 /** embed.ts — motor de la herramienta `embed`; `vectorizar` es lo que usa `vector-local.ts` para buscar, con el mismo modelo ya cargado. */
 import { cosineSimilarity, TextEmbedder } from 'runonweb/embed';
-import type { Crear } from '@jeff-aporta/iswc-base/ai/schemas.ts';
+import type { Create } from '@jeff-aporta/iswc-base/ai/schemas.ts';
 import { MODELO_LOCAL } from '@jeff-aporta/iswc-base/ai/herramientas.js';
 
 /** Cada línea contra la primera. */
-export const crear: Crear = async (_o, alProgreso) => {
+export const create: Create = async (_o, alProgreso) => {
   const m = new TextEmbedder({ model: MODELO_LOCAL, device: 'wasm', onProgress: alProgreso });
   await m.load();
   return {
@@ -18,3 +18,11 @@ export const crear: Crear = async (_o, alProgreso) => {
     liberar: () => m.dispose(),
   };
 };
+
+
+// ── Alias @deprecated (migracion de idioma, 11-dic-2026): el nombre viejo sigue vivo dos olas.
+/**
+ * @deprecated Renombrado a `create` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export const crear = create;

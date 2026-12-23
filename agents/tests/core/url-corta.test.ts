@@ -16,22 +16,22 @@
  * falta navegador para probar el comportamiento.
  */
 import assert from 'node:assert/strict';
-import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
-import { cargarIdioma } from '../../../src/core/localize.ts';
+import { coleccionTests } from '../../../src/vendor-distributions/shared/testing/tests.ts';
+import { loadIdioma } from '../../../src/core/format/localize.ts';
 import {
-  detectarUrlCorta,
+  detectUrlCorta,
   initUrlCorta,
-  resolverUrlCorta,
-  textoEstadoUrlCorta,
-} from '../../../src/core/url-corta.ts';
+  resolveUrlCorta,
+  textStateUrlCorta,
+} from '../../../src/core/data/short-url.ts';
 
-const { test, lista } = coleccionPruebas({ categoria: 'what' });
+const { test, list } = coleccionTests({ categoria: 'what' });
 
 /** Un elemento falso: el tag y los atributos que se le ponen. */
-type ElementoFalso = { tag: string; atributos: Record<string, string>; setAttribute(nombre: string, valor: string): void; }
+type ElementFalse = { tag: string; atributos: Record<string, string>; setAttribute(nombre: string, valor: string): void; }
 
 /** Lo que el doble del entorno deja ver de la app. */
-type Entorno = { /** Las URLs pedidas al server, en orden. */ pedidas: string[]; /** Las URLs a las que se navegó. */ navegadas: string[]; /** Las URLs con las que se quitó el fragmento de la barra. */ reemplazadas: string[]; /** Los elementos pintados (el estado). */ pintados: ElementoFalso[]; /** Dispara el cambio de fragmento. */ cambiaFragmento(hash: string): void; /** Cambia el fragmento actual (como si el usuario pegara otro enlace). */ pegaFragmento(hash: string): void; /** Restaura los globales. */ restaura(): void; }
+type Entorno = { /** Las URLs pedidas al server, en orden. */ pedidas: string[]; /** Las URLs a las que se navegó. */ navegadas: string[]; /** Las URLs con las que se quitó el fragmento de la barra. */ reemplazadas: string[]; /** Los elementos pintados (el estado). */ pintados: ElementFalse[]; /** Dispara el cambio de fragmento. */ cambiaFragmento(hash: string): void; /** Cambia el fragmento actual (como si el usuario pegara otro enlace). */ pegaFragmento(hash: string): void; /** Restaura los globales. */ restaura(): void; }
 
 /** Respuesta del server: el cuerpo, el status y si el cuerpo es JSON válido. */
 type Respuesta = { status: number; cuerpo: unknown };
@@ -44,15 +44,15 @@ type Respuesta = { status: number; cuerpo: unknown };
  * @param html    el `data-url-server` del `<html>`
  */
 function entorno(
-  opciones: { hash?: string; server?: Respuesta | null; html?: string; lang?: string } = {},
+  options: { hash?: string; server?: Respuesta | null; html?: string; lang?: string } = {},
 ): Entorno {
   const pedidas: string[] = [];
   const navegadas: string[] = [];
   const reemplazadas: string[] = [];
-  const pintados: ElementoFalso[] = [];
+  const pintados: ElementFalse[] = [];
   const escuchas: Record<string, Array<() => void>> = {};
   const location = {
-    hash: opciones.hash ?? '',
+    hash: options.hash ?? '',
     pathname: '/app',
     search: '',
     assign(url: string) {
@@ -62,16 +62,16 @@ function entorno(
   const doc = {
     readyState: 'complete',
     documentElement: {
-      dataset: { urlServer: opciones.html ?? '' },
-      lang: opciones.lang ?? 'es',
+      dataset: { urlServer: options.html ?? '' },
+      lang: options.lang ?? 'es',
     },
     body: {
-      appendChild(el: ElementoFalso) {
+      appendChild(el: ElementFalse) {
         pintados.push(el);
       },
     },
-    createElement(tag: string): ElementoFalso {
-      const el: ElementoFalso = {
+    createElement(tag: string): ElementFalse {
+      const el: ElementFalse = {
         tag,
         atributos: {},
         setAttribute(nombre: string, valor: string) {
@@ -99,7 +99,7 @@ function entorno(
   };
   g['fetch'] = async (url: string) => {
     pedidas.push(String(url));
-    const r = opciones.server;
+    const r = options.server;
     if (!r) throw new TypeError('no se pudo conectar');
     return new Response(JSON.stringify(r.cuerpo), { status: r.status, headers: { 'content-type': 'application/json' } });
   };
@@ -133,19 +133,19 @@ const asienta = async () => {
 // ── S-UC1 ──────────────────────────────────────────────────────────────────────
 
 test('url-corta: S-UC1 un fragmento #u-<código> es un enlace corto', () => {
-  assert.deepEqual(detectarUrlCorta('#u-000007'), { tipo: null, codigo: '000007' });
-  assert.deepEqual(detectarUrlCorta('#u-pago-000007'), { tipo: 'pago', codigo: '000007' });
-  assert.deepEqual(detectarUrlCorta('#u-login-00A0z'), { tipo: 'login', codigo: '00A0z' });
+  assert.deepEqual(detectUrlCorta('#u-000007'), { tipo: null, codigo: '000007' });
+  assert.deepEqual(detectUrlCorta('#u-pago-000007'), { tipo: 'pago', codigo: '000007' });
+  assert.deepEqual(detectUrlCorta('#u-login-00A0z'), { tipo: 'login', codigo: '00A0z' });
 });
 
 test('url-corta: S-UC1 un fragmento que no es un enlace corto no se toca', () => {
   for (const hash of ['', '#seccion', '#u-', '#u-abc-def-', '#otra-cosa']) {
-    assert.equal(detectarUrlCorta(hash), null, `no debería ser enlace corto: ${hash}`);
+    assert.equal(detectUrlCorta(hash), null, `no debería ser enlace corto: ${hash}`);
   }
 });
 
 test('url-corta: S-UC1 con tipo, el último guion separa el tipo del código', () => {
-  assert.deepEqual(detectarUrlCorta('#u-con-guion'), { tipo: 'con', codigo: 'guion' });
+  assert.deepEqual(detectUrlCorta('#u-con-guion'), { tipo: 'con', codigo: 'guion' });
 });
 
 test('url-corta: S-UC1 con un fragmento normal no se pregunta nada al server', async () => {
@@ -166,7 +166,7 @@ test('url-corta: S-UC1 con un fragmento normal no se pregunta nada al server', a
 test('url-corta: S-UC2 el estado y el destino se piden al server de la app', async () => {
   const e = entorno({ server: { status: 200, cuerpo: { codigo: '000007', destino: 'https://miapp.ejemplo/pagar/9', estado: 'activo' } } });
   try {
-    const r = await resolverUrlCorta('000007', { server: 'https://api.ejemplo.com/api' });
+    const r = await resolveUrlCorta('000007', { server: 'https://api.ejemplo.com/api' });
     assert.deepEqual(e.pedidas, ['https://api.ejemplo.com/api/url/000007?json=1']);
     assert.equal(r.estado, 'activo');
     assert.equal(r.destino, 'https://miapp.ejemplo/pagar/9');
@@ -186,7 +186,7 @@ test('url-corta: S-UC2 un enlace anulado, usado o vencido se distinguen', async 
         e.pedidas.push(String(url));
         return new Response(JSON.stringify(server.cuerpo), { status: server.status, headers: { 'content-type': 'application/json' } });
       };
-      const r = await resolverUrlCorta('000007', { server: 'https://api.ejemplo.com/api' });
+      const r = await resolveUrlCorta('000007', { server: 'https://api.ejemplo.com/api' });
       assert.equal(r.estado, estado);
       assert.equal(r.destino, null);
     }
@@ -198,12 +198,12 @@ test('url-corta: S-UC2 un enlace anulado, usado o vencido se distinguen', async 
 test('url-corta: S-UC2 un enlace que no existe y un server que no responde se distinguen', async () => {
   const e = entorno({ server: { status: 404, cuerpo: { error: 'No existe ese enlace' } } });
   try {
-    const noExiste = await resolverUrlCorta('000007', { server: 'https://api.ejemplo.com/api' });
+    const noExiste = await resolveUrlCorta('000007', { server: 'https://api.ejemplo.com/api' });
     assert.equal(noExiste.estado, 'inexistente');
     (globalThis as unknown as Record<string, unknown>)['fetch'] = async () => {
       throw new TypeError('no se pudo conectar');
     };
-    const caido = await resolverUrlCorta('000008', { server: 'https://api.ejemplo.com/api' });
+    const caido = await resolveUrlCorta('000008', { server: 'https://api.ejemplo.com/api' });
     assert.equal(caido.estado, 'error');
   } finally {
     e.restaura();
@@ -266,12 +266,12 @@ test('url-corta: S-UC4 un enlace que no existe tampoco redirige', async () => {
 test('url-corta: S-UC4 un enlace de un solo uso, abierto otra vez, muestra el estado de usado', async () => {
   const e = entorno({ server: { status: 200, cuerpo: { codigo: '000011', destino: 'https://miapp.ejemplo/entrar', estado: 'activo', unSoloUso: true } } });
   try {
-    const primero = await resolverUrlCorta('000011', { server: 'https://api.ejemplo.com/api' });
+    const primero = await resolveUrlCorta('000011', { server: 'https://api.ejemplo.com/api' });
     assert.equal(primero.estado, 'activo');
     assert.equal(primero.unSoloUso, true);
     (globalThis as unknown as Record<string, unknown>)['fetch'] = async () =>
       new Response(JSON.stringify({ codigo: '000011', estado: 'usado' }), { status: 410, headers: { 'content-type': 'application/json' } });
-    const segundo = await resolverUrlCorta('000011', { server: 'https://api.ejemplo.com/api' });
+    const segundo = await resolveUrlCorta('000011', { server: 'https://api.ejemplo.com/api' });
     assert.equal(segundo.estado, 'usado');
     assert.equal(segundo.destino, null);
   } finally {
@@ -297,7 +297,7 @@ test('url-corta: S-UC4 si el server no responde no se redirige: se muestra el es
 test('url-corta: S-UC5 el server se puede declarar en el <html>', async () => {
   const e = entorno({ html: 'https://api.otro.com/api', server: { status: 200, cuerpo: { destino: 'https://x', estado: 'activo' } } });
   try {
-    await resolverUrlCorta('000007', {});
+    await resolveUrlCorta('000007', {});
     assert.deepEqual(e.pedidas, ['https://api.otro.com/api/url/000007?json=1']);
   } finally {
     e.restaura();
@@ -318,7 +318,7 @@ test('url-corta: S-UC5 la app puede cambiar los textos del estado', async () => 
   try {
     initUrlCorta({
       server: 'https://api.ejemplo.com/api',
-      textos: { anulado: { titulo: 'Link viejo', texto: 'Pide uno nuevo' } },
+      textos: { anulado: { titulo: 'Link viejo', text: 'Pide uno nuevo' } },
     });
     await asienta();
     assert.equal(e.pintados[0].atributos['titulo'], 'Link viejo');
@@ -351,14 +351,14 @@ test('url-corta: S-UC6 el mismo enlace no se resuelve dos veces', async () => {
 test('url-corta: S-UC7 los textos del estado salen en el idioma de la página', async () => {
   const e = entorno({ lang: 'es' });
   try {
-    const es = textoEstadoUrlCorta('vencido');
+    const es = textStateUrlCorta('vencido');
     assert.match(es.titulo, /caducado/i);
-    await cargarIdioma('en');
+    await loadIdioma('en');
     (globalThis as unknown as Record<string, unknown>)['document'] = {
       ...(globalThis as unknown as Record<string, unknown>)['document'],
       documentElement: { dataset: {}, lang: 'en' },
     };
-    const en = textoEstadoUrlCorta('vencido');
+    const en = textStateUrlCorta('vencido');
     assert.match(en.titulo, /expired/i);
     assert.notEqual(en.titulo, es.titulo);
   } finally {
@@ -366,4 +366,4 @@ test('url-corta: S-UC7 los textos del estado salen en el idioma de la página', 
   }
 });
 
-export default lista();
+export default list();

@@ -6,7 +6,7 @@
   "attrs": {
     "diagram-style": "iswc"
   },
-  "_fuente": "Diagrama curado (restaurado de b394afe8, 2026-10-07). Fuente oficial de clases.svg; se edita a mano. Nombres por referencia a fuentes/codigo.json; los métodos y atributos son los de esa versión que siguen existiendo en el código. La vista generada desde el código (tríos) es clases-trios.json (clases-trios.mjs, oficial: false).",
+  "_fuente": "Diagrama curado (restaurado de b394afe8, 2026-10-07). Fuente oficial de clases.svg; se edita a mano. Nombres por referencia a fuentes/code.json; los métodos y atributos son los de esa versión que siguen existiendo en el código. La vista generada desde el código (tríos) es clases-trios.json (clases-trios.mjs, oficial: false).",
   "payload": {
     "classDiagram": {
       "title": "ISS PatyIA · Clases del servidor",
@@ -125,7 +125,7 @@
         {
           "id": "base",
           "name": {
-            "path": "../fuentes/codigo.json",
+            "path": "../fuentes/code.json",
             "query": {
               "clases": {
                 "[name=TBasePatyIAServer]": {
@@ -147,7 +147,7 @@
         {
           "id": "conv",
           "name": {
-            "path": "../fuentes/codigo.json",
+            "path": "../fuentes/code.json",
             "query": {
               "clases": {
                 "[name=TConversacionController]": {
@@ -173,7 +173,7 @@
         {
           "id": "log",
           "name": {
-            "path": "../fuentes/codigo.json",
+            "path": "../fuentes/code.json",
             "query": {
               "clases": {
                 "[name=TConversationLogController]": {
@@ -195,7 +195,7 @@
         {
           "id": "tiq",
           "name": {
-            "path": "../fuentes/codigo.json",
+            "path": "../fuentes/code.json",
             "query": {
               "clases": {
                 "[name=TConversationTicketController]": {
@@ -217,7 +217,7 @@
         {
           "id": "msg",
           "name": {
-            "path": "../fuentes/codigo.json",
+            "path": "../fuentes/code.json",
             "query": {
               "clases": {
                 "[name=TQualifiedMessageController]": {
@@ -240,7 +240,7 @@
         {
           "id": "mcp",
           "name": {
-            "path": "../fuentes/codigo.json",
+            "path": "../fuentes/code.json",
             "query": {
               "clases": {
                 "[name=TMcpSessionController]": {
@@ -263,7 +263,7 @@
         {
           "id": "sys",
           "name": {
-            "path": "../fuentes/codigo.json",
+            "path": "../fuentes/code.json",
             "query": {
               "clases": {
                 "[name=TSysValueController]": {
@@ -285,7 +285,7 @@
         {
           "id": "prov",
           "name": {
-            "path": "../fuentes/codigo.json",
+            "path": "../fuentes/code.json",
             "query": {
               "clases": {
                 "[name=TProviderController]": {
@@ -307,7 +307,7 @@
         {
           "id": "td",
           "name": {
-            "path": "../fuentes/codigo.json",
+            "path": "../fuentes/code.json",
             "query": {
               "clases": {
                 "[name=TTdConsultationController]": {
@@ -326,7 +326,7 @@
         {
           "id": "ident",
           "name": {
-            "path": "../fuentes/codigo.json",
+            "path": "../fuentes/code.json",
             "query": {
               "clases": {
                 "[name=TIdentityController]": {
@@ -346,7 +346,7 @@
         {
           "id": "perm",
           "name": {
-            "path": "../fuentes/codigo.json",
+            "path": "../fuentes/code.json",
             "query": {
               "clases": {
                 "[name=TPermissionsController]": {
@@ -366,7 +366,7 @@
         {
           "id": "err",
           "name": {
-            "path": "../fuentes/codigo.json",
+            "path": "../fuentes/code.json",
             "query": {
               "clases": {
                 "[name=TErrorController]": {
@@ -388,7 +388,7 @@
         {
           "id": "file",
           "name": {
-            "path": "../fuentes/codigo.json",
+            "path": "../fuentes/code.json",
             "query": {
               "clases": {
                 "[name=TFileStorageController]": {
@@ -410,7 +410,7 @@
         {
           "id": "info",
           "name": {
-            "path": "../fuentes/codigo.json",
+            "path": "../fuentes/code.json",
             "query": {
               "clases": {
                 "[name=TInfoController]": {
@@ -429,7 +429,7 @@
         {
           "id": "cdn",
           "name": {
-            "path": "../fuentes/codigo.json",
+            "path": "../fuentes/code.json",
             "query": {
               "clases": {
                 "[name=TCdnController]": {
@@ -448,7 +448,7 @@
         {
           "id": "m_conv",
           "name": {
-            "path": "../fuentes/codigo.json",
+            "path": "../fuentes/code.json",
             "query": {
               "clases": {
                 "[name=TConversacion]": {
@@ -472,7 +472,7 @@
         {
           "id": "m_log",
           "name": {
-            "path": "../fuentes/codigo.json",
+            "path": "../fuentes/code.json",
             "query": {
               "clases": {
                 "[name=TConversationLog]": {
@@ -494,7 +494,7 @@
         {
           "id": "m_tiq",
           "name": {
-            "path": "../fuentes/codigo.json",
+            "path": "../fuentes/code.json",
             "query": {
               "clases": {
                 "[name=TConversationTicket]": {
@@ -516,7 +516,7 @@
         {
           "id": "m_msg",
           "name": {
-            "path": "../fuentes/codigo.json",
+            "path": "../fuentes/code.json",
             "query": {
               "clases": {
                 "[name=TQualifiedMessage]": {
@@ -538,7 +538,7 @@
         {
           "id": "m_mcp",
           "name": {
-            "path": "../fuentes/codigo.json",
+            "path": "../fuentes/code.json",
             "query": {
               "clases": {
                 "[name=TMcpSession]": {
@@ -559,7 +559,7 @@
         {
           "id": "m_sys",
           "name": {
-            "path": "../fuentes/codigo.json",
+            "path": "../fuentes/code.json",
             "query": {
               "clases": {
                 "[name=TSysValue]": {
@@ -580,7 +580,7 @@
         {
           "id": "m_prov",
           "name": {
-            "path": "../fuentes/codigo.json",
+            "path": "../fuentes/code.json",
             "query": {
               "clases": {
                 "[name=TProvider]": {
@@ -602,7 +602,7 @@
         {
           "id": "m_td",
           "name": {
-            "path": "../fuentes/codigo.json",
+            "path": "../fuentes/code.json",
             "query": {
               "clases": {
                 "[name=TTdConsulta]": {
@@ -624,7 +624,7 @@
         {
           "id": "m_err",
           "name": {
-            "path": "../fuentes/codigo.json",
+            "path": "../fuentes/code.json",
             "query": {
               "clases": {
                 "[name=TError_]": {
@@ -646,7 +646,7 @@
         {
           "id": "m_file",
           "name": {
-            "path": "../fuentes/codigo.json",
+            "path": "../fuentes/code.json",
             "query": {
               "clases": {
                 "[name=TFileStorage]": {

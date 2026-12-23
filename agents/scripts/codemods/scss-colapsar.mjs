@@ -30,7 +30,7 @@ const args = process.argv.slice(2);
 const valor = (k, def) => args.find((a) => a.startsWith('--' + k + '='))?.slice(k.length + 3) ?? def;
 const ANCHO = Number(valor('ancho', '120'));
 const CHECK = args.includes('--check');
-const CARPETA = valor('carpeta', 'src');
+const Folder = valor('carpeta', 'src');
 
 /** Archivos que no se tocan: se generan. */
 const GENERADOS = new Set(['src/styles/palettes.scss']);
@@ -46,9 +46,9 @@ function scssFiles(dir, out = []) {
 }
 
 /** El terminador de linea del archivo (CRLF, CR o LF). */
-const terminadorDe = (texto) => {
-  if (texto.includes('\r\n')) return '\r\n';
-  if (/\r(?![\n])/.test(texto)) return '\r';
+const terminadorOf = (text) => {
+  if (text.includes('\r\n')) return '\r\n';
+  if (/\r(?![\n])/.test(text)) return '\r';
   return '\n';
 };
 
@@ -60,7 +60,7 @@ const compilar = (abs) => compile(abs, {
 }).css;
 
 /** Si una declaracion sigue en la linea siguiente (valor largo, parentesis abierto). */
-const sigueEn = (s) => {
+const sigueIn = (s) => {
   if (!s.endsWith(';') && !s.endsWith(',')) return true;
   const a = (s.match(/\(/g) ?? []).length;
   const c = (s.match(/\)/g) ?? []).length;
@@ -72,7 +72,7 @@ const sigueEn = (s) => {
  *
  * Devuelve null si la regla no se puede colapsar (comentarios, selectores repartidos...).
  */
-function reglaEn(lineas, i) {
+function ruleIn(lineas, i) {
   const t = lineas[i].trim();
   const decls = [];
   const hijas = [];
@@ -90,7 +90,7 @@ function reglaEn(lineas, i) {
       continue;
     }
     if (dt.endsWith('{')) {
-      const r = reglaEn(lineas, j);
+      const r = ruleIn(lineas, j);
       if (!r) { bloqueable = false; break; }
       hijas.push(r);
       j = r.fin + 1;
@@ -103,7 +103,7 @@ function reglaEn(lineas, i) {
     const siguiente = lineas[j + 1]?.trim() ?? '';
     if (!dt.endsWith(';') && siguiente.endsWith('{')) { bloqueable = false; j++; continue; }
     let decl = dt;
-    while (sigueEn(decl) && j + 1 < lineas.length) {
+    while (sigueIn(decl) && j + 1 < lineas.length) {
       const sig = lineas[j + 1].trim();
       if (!sig || sig.endsWith('{') || sig === '}' || sig === '};') break;
       decl += ' ' + sig;
@@ -114,9 +114,9 @@ function reglaEn(lineas, i) {
   }
   if (!bloqueable || !decls.length) return null;
   const cuerpo = decls.map((d) => d.replace(/;$/, '')).join('; ') + ';';
-  const textoHijas = hijas.map((h) => h.texto).join(' ');
-  const texto = t + ' ' + (cuerpo ? cuerpo + ' ' : '') + (textoHijas ? textoHijas + ' ' : '') + '}';
-  return { ini: i, fin: j, texto, lineas: 1 + hijas.length, selectorMultiple };
+  const textoHijas = hijas.map((h) => h.text).join(' ');
+  const text = t + ' ' + (cuerpo ? cuerpo + ' ' : '') + (textoHijas ? textoHijas + ' ' : '') + '}';
+  return { ini: i, fin: j, text, lineas: 1 + hijas.length, selectorMultiple };
 }
 
 /**
@@ -124,9 +124,9 @@ function reglaEn(lineas, i) {
  *
  * Devuelve el texto nuevo y cuantas reglas se colapsaron.
  */
-export function colapsar(texto, ancho = ANCHO, profundidad = 0) {
-  const term = terminadorDe(texto);
-  const lineas = texto.replaceAll('\r\n', '\n').replaceAll('\r', '\n').split('\n');
+export function colapsar(text, ancho = ANCHO, profundidad = 0) {
+  const term = terminadorOf(text);
+  const lineas = text.replaceAll('\r\n', '\n').replaceAll('\r', '\n').split('\n');
   const salida = [];
   let colapsadas = 0;
   let i = 0;
@@ -137,7 +137,7 @@ export function colapsar(texto, ancho = ANCHO, profundidad = 0) {
       i++;
       continue;
     }
-    const r = reglaEn(lineas, i);
+    const r = ruleIn(lineas, i);
     if (!r) {
       // No se puede colapsar: se copia la regla COMPLETA (hasta su cierre), no solo la primera
       // linea: si no, sus lineas sueltas se tratarian como reglas aparte.
@@ -159,10 +159,10 @@ export function colapsar(texto, ancho = ANCHO, profundidad = 0) {
     }
     // La regla tiene hijas: se aplana de dentro hacia fuera.
     if (r.lineas > 1 && profundidad < 12) {
-      const interior = colapsar(lineas.slice(i, r.fin + 1).join('\n'), ancho, profundidad + 1).texto.split('\n');
-      const r2 = reglaEn(interior, 0);
-      if (r2 && r2.texto.length <= ancho) {
-        salida.push(r2.texto);
+      const interior = colapsar(lineas.slice(i, r.fin + 1).join('\n'), ancho, profundidad + 1).text.split('\n');
+      const r2 = ruleIn(interior, 0);
+      if (r2 && r2.text.length <= ancho) {
+        salida.push(r2.text);
         colapsadas++;
         i = r.fin + 1;
         continue;
@@ -171,8 +171,8 @@ export function colapsar(texto, ancho = ANCHO, profundidad = 0) {
       i = r.fin + 1;
       continue;
     }
-    if (r.texto.length <= ancho) {
-      salida.push(r.texto);
+    if (r.text.length <= ancho) {
+      salida.push(r.text);
       colapsadas++;
       i = r.fin + 1;
       continue;
@@ -182,7 +182,7 @@ export function colapsar(texto, ancho = ANCHO, profundidad = 0) {
   }
   // Quitar los blancos entre dos reglas que han quedado en una linea: si cada regla es una
   // linea, el blanco ya no separa nada. El CSS no cambia (los espacios no cuentan).
-  const esRegla = (l) => {
+  const esRule = (l) => {
     const t = l.trim();
     return t.endsWith('}') && t.includes('{') && !t.startsWith('//') && !t.startsWith('/*');
   };
@@ -190,37 +190,37 @@ export function colapsar(texto, ancho = ANCHO, profundidad = 0) {
   for (let i = 0; i < salida.length; i++) {
     if (
       salida[i].trim() === '' &&
-      limpio.length && esRegla(limpio[limpio.length - 1]) &&
-      esRegla(salida[i + 1] ?? '')
+      limpio.length && esRule(limpio[limpio.length - 1]) &&
+      esRule(salida[i + 1] ?? '')
     ) continue;
     limpio.push(salida[i]);
   }
-  return { texto: limpio.join(term), colapsadas };
+  return { text: limpio.join(term), colapsadas };
 }
 
 function ejecutar() {
-  const archivos = scssFiles(join(RAIZ, CARPETA));
+  const archivos = scssFiles(join(RAIZ, Folder));
   let lineasAntes = 0;
   let lineasDespues = 0;
   let colapsadas = 0;
   let tocados = 0;
   let descartados = 0;
-  const porArchivo = [];
+  const porFile = [];
   for (const abs of archivos) {
     const rel = relative(RAIZ, abs).replaceAll('\\', '/');
     if (GENERADOS.has(rel)) continue;
     const antes = readFileSync(abs, 'utf8');
-    const { texto, colapsadas: n } = colapsar(antes, ANCHO);
+    const { text, colapsadas: n } = colapsar(antes, ANCHO);
     if (!n) continue;
     const la = antes.split(/\r\n|\r|\n/).length;
-    const ld = texto.split(/\r\n|\r|\n/).length;
+    const ld = text.split(/\r\n|\r|\n/).length;
     // La comprobacion: si el CSS cambia, el archivo no se toca.
     const temporal = abs + '.tmp-colapsar.scss';
     let cssAntes = '';
     let cssDespues = '';
     try {
       cssAntes = compilar(abs);
-      writeFileSync(temporal, texto, 'utf8');
+      writeFileSync(temporal, text, 'utf8');
       cssDespues = compilar(temporal);
     } catch {
       descartados++;
@@ -231,18 +231,18 @@ function ejecutar() {
       descartados++;
       continue;
     }
-    if (!CHECK) writeFileSync(abs, texto, 'utf8');
+    if (!CHECK) writeFileSync(abs, text, 'utf8');
     tocados++;
     colapsadas += n;
     lineasAntes += la;
     lineasDespues += ld;
-    porArchivo.push({ rel, n, la, ld });
+    porFile.push({ rel, n, la, ld });
   }
-  porArchivo.sort((a, b) => (b.la - b.ld) - (a.la - a.ld));
+  porFile.sort((a, b) => (b.la - b.ld) - (a.la - a.ld));
   console.log('archivos: ' + tocados + ' tocados | ' + descartados + ' descartados (el CSS cambiaba)');
   console.log('reglas colapsadas: ' + colapsadas);
   console.log('lineas: ' + lineasAntes + ' -> ' + lineasDespues + '  (' + (lineasDespues - lineasAntes) + ')');
-  for (const p of porArchivo.slice(0, 12)) console.log('  ' + String(p.la - p.ld).padStart(5) + ' lineas  ' + String(p.n).padStart(4) + ' reglas  ' + p.rel);
+  for (const p of porFile.slice(0, 12)) console.log('  ' + String(p.la - p.ld).padStart(5) + ' lineas  ' + String(p.n).padStart(4) + ' reglas  ' + p.rel);
 }
 
 if (import.meta.main) ejecutar();

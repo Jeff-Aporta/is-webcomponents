@@ -1,7 +1,7 @@
 // @contexto INDICE.md · src/components/helpers/format.md
-import { formato, resolverLocale } from '@jeff-aporta/iswc-base/core/localize.js';
+import { format, resolveLocale } from '@jeff-aporta/iswc-base/core/format/localize.js';
 import type { ByteUnit, ExcelPreset, RelativeUnit, NumberFormatKind, RelativeStyle, RelativeNumeric, TextCase, FormatType, FormatBytesOpts } from './schemas.ts';
-import { IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
+import { IswcElement, define } from '@jeff-aporta/iswc-base/core/base/iswc-element.js';
 import css from 'iswc:css';
 
 /**
@@ -85,7 +85,7 @@ export function formatBytes(bytes: number, { locale, display = 'short', autofit 
     : (n < 10 && i > 0 ? 1 : 2);
 
   try {
-    return formato('number', resolverLocale(null, locale), {
+    return format('number', resolveLocale(null, locale), {
       style: 'unit',
       unit: BYTE_UNITS[i],
       unitDisplay: display,
@@ -332,7 +332,7 @@ export class FormatElement extends IswcElement {
   }
 
   get locale(): string {
-    return resolverLocale(this, this.getAttribute('locale'));
+    return resolveLocale(this, this.getAttribute('locale'));
   }
   set locale(v: string | null | undefined) {
     if (v == null || v === '') this.removeAttribute('locale');
@@ -431,7 +431,7 @@ export class FormatElement extends IswcElement {
 
   #formatWithIntlNumber(n: number, opts: Intl.NumberFormatOptions): string {
     try {
-      return formato('number', this.locale, opts).format(n);
+      return format('number', this.locale, opts).format(n);
     } catch {
       return String(n);
     }
@@ -447,7 +447,7 @@ export class FormatElement extends IswcElement {
       const d = parseLooseDate(raw);
       if (!d) { this.#el.textContent = ''; return true; }
       try {
-        this.#el.textContent = formato('date', this.locale, preset.opts).format(d);
+        this.#el.textContent = format('date', this.locale, preset.opts).format(d);
       } catch {
         this.#el.textContent = d.toLocaleString(this.locale);
       }
@@ -512,7 +512,7 @@ export class FormatElement extends IswcElement {
     }
     let visible: string;
     try {
-      visible = formato('date', this.locale, opts).format(d);
+      visible = format('date', this.locale, opts).format(d);
     } catch {
       visible = d.toLocaleString(this.locale);
     }
@@ -597,14 +597,14 @@ export class FormatElement extends IswcElement {
     const minInt = this.getAttribute('minimum-integer-digits');
     const minIntN = minInt != null && minInt !== '' ? parseInt(minInt, 10) : NaN;
     if (Number.isFinite(minIntN) && minIntN >= 1) opts.minimumIntegerDigits = Math.min(21, minIntN);
-    let texto = this.#formatWithIntlNumber(n, opts);
+    let text = this.#formatWithIntlNumber(n, opts);
     // Relleno a la izquierda: `pad-length` con `pad-start` (relleno "0").
     const padLen = this.getAttribute('pad-length');
     const padN = padLen != null && padLen !== '' ? parseInt(padLen, 10) : NaN;
     if (Number.isFinite(padN) && padN > 0) {
-      texto = texto.padStart(padN, this.getAttribute('pad-start') || '0');
+      text = text.padStart(padN, this.getAttribute('pad-start') || '0');
     }
-    this.#el.textContent = texto;
+    this.#el.textContent = text;
   }
 
   #renderBytes(): void {
@@ -672,14 +672,14 @@ export class FormatElement extends IswcElement {
   #formatRelative(d: Date, diffSec: number, abs: number, style: RelativeStyle, numeric: RelativeNumeric): string {
     const unit = this.#pickUnit(abs);
     try {
-      const rtf = formato('relative', this.locale, { numeric, style });
-      return rtf.format(Math.round(diffSec / unit.segundos), unit.nombre);
+      const rtf = format('relative', this.locale, { numeric, style });
+      return rtf.format(Math.round(diffSec / unit.seconds), unit.nombre);
     } catch {
       // Locale raro o motor sin RelativeTimeFormat completo → reintento es/en.
       try {
         const fallback = this.locale.toLowerCase().startsWith('en') ? 'en' : 'es';
-        const rtf = formato('relative', fallback, { numeric, style });
-        return rtf.format(Math.round(diffSec / unit.segundos), unit.nombre);
+        const rtf = format('relative', fallback, { numeric, style });
+        return rtf.format(Math.round(diffSec / unit.seconds), unit.nombre);
       } catch {
         return d.toLocaleString(this.locale);
       }
@@ -687,11 +687,11 @@ export class FormatElement extends IswcElement {
   }
 
   /** Unidad de la diferencia: la mayor que cabe (o segundos). */
-  #pickUnit(abs: number): { nombre: RelativeUnit; segundos: number } {
-    for (const [nombre, segundos] of RELATIVE_UNITS) {
-      if (abs >= segundos || nombre === 'second') return { nombre, segundos };
+  #pickUnit(abs: number): { nombre: RelativeUnit; seconds: number } {
+    for (const [nombre, seconds] of RELATIVE_UNITS) {
+      if (abs >= seconds || nombre === 'second') return { nombre, seconds };
     }
-    return { nombre: 'second', segundos: 1 };
+    return { nombre: 'second', seconds: 1 };
   }
 
   #renderText(override: string): void {

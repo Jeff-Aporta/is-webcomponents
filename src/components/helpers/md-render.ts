@@ -1,6 +1,6 @@
 // @contexto INDICE.md · src/components/helpers/md-render.md
-import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
-import { setOptionalAttr, setStringAttr } from '@jeff-aporta/iswc-base/core/attrs.js';
+import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/base/iswc-element.js';
+import { setOptionalAttr, setStringAttr } from '@jeff-aporta/iswc-base/core/dom/attrs.js';
 import {
   bodyPreviewHtml,
   bodyToEditorHtml,
@@ -8,7 +8,7 @@ import {
   surfaceHasRawVarTokens,
 } from './utils/prompt-md.js';
 import { hydrateMdEmbeds } from './utils/md-hydrate.js';
-import type { HidratacionMd, RenderersMd, MdRenderEventos } from './schemas.ts';
+import type { HidratacionMd, RenderersMd, MdRenderEvents } from './schemas.ts';
 import css from 'iswc:css';
 
 /**
@@ -94,7 +94,7 @@ import css from 'iswc:css';
 
   class IswcMdRender extends IswcElement {
     static override tag = 'iswc-md-render';
-    declare static events: MdRenderEventos;
+    declare static events: MdRenderEvents;
     static override css = css;
     static override observed = OBSERVED;
 

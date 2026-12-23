@@ -26,13 +26,13 @@ function definido(tag: string): boolean {
 }
 
 /** La raíz de trabajo: la que se pasa o el documento; `null` si no hay DOM. */
-function raizDe(raiz: ParentNode | undefined): AutoloadRaiz | null {
+function raizOf(raiz: ParentNode | undefined): AutoloadRaiz | null {
   if (raiz) return raiz as AutoloadRaiz;
   return typeof document !== 'undefined' ? document : null;
 }
 
 /** Tags `iswc-*` sin definir que cuelgan de `raiz` (incluido `raiz` si es uno). */
-function pendientes(raiz: AutoloadRaiz, prefijos: readonly string[] = []): string[] {
+function pending(raiz: AutoloadRaiz, prefijos: readonly string[] = []): string[] {
   const out = new Set<string>();
   if (raiz.nodeType === 1) {
     const el = raiz as Element;
@@ -50,20 +50,20 @@ function pendientes(raiz: AutoloadRaiz, prefijos: readonly string[] = []): strin
  * `parar()` deja de observar.
  */
 export function observar(raiz: ParentNode | undefined, ensure: AutoloadEnsureTag, prefijos: () => readonly string[] = () => []): AutoloadObserver {
-  const nodo = raizDe(raiz);
+  const nodo = raizOf(raiz);
   if (!nodo || typeof MutationObserver === 'undefined') {
     return { parar() { /* sin DOM no hay nada que observar */ } };
   }
-  const enVuelo = new Set<string>();
+  const inVuelo = new Set<string>();
   const pedir = (tag: string): void => {
-    if (enVuelo.has(tag) || definido(tag)) return;
-    enVuelo.add(tag);
+    if (inVuelo.has(tag) || definido(tag)) return;
+    inVuelo.add(tag);
     void Promise.resolve()
       .then(() => ensure(tag))
       .catch(() => false)
-      .finally(() => { enVuelo.delete(tag); });
+      .finally(() => { inVuelo.delete(tag); });
   };
-  const pedirDe = (nodo: Node): void => {
+  const requestOf = (nodo: Node): void => {
     if (nodo.nodeType !== 1) return;
     const el = nodo as Element;
     if (esObservado(el.localName, prefijos())) pedir(el.localName);
@@ -71,10 +71,10 @@ export function observar(raiz: ParentNode | undefined, ensure: AutoloadEnsureTag
       if (esObservado(hijo.localName, prefijos())) pedir(hijo.localName);
     }
   };
-  for (const tag of pendientes(nodo, prefijos())) pedir(tag);
+  for (const tag of pending(nodo, prefijos())) pedir(tag);
   const observador = new MutationObserver((mutaciones) => {
     for (const mutacion of mutaciones) {
-      for (const anadido of mutacion.addedNodes) pedirDe(anadido);
+      for (const anadido of mutacion.addedNodes) requestOf(anadido);
     }
   });
   observador.observe(nodo, { childList: true, subtree: true });
@@ -86,7 +86,7 @@ export function observar(raiz: ParentNode | undefined, ensure: AutoloadEnsureTag
  * el equivalente de `allDefined()`.
  */
 export function listos(raiz: ParentNode | undefined, prefijos: readonly string[] = []): boolean {
-  const nodo = raizDe(raiz);
+  const nodo = raizOf(raiz);
   if (!nodo) return true;
-  return pendientes(nodo, prefijos).length === 0;
+  return pending(nodo, prefijos).length === 0;
 }

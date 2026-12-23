@@ -19,35 +19,35 @@
  * componente y los que aparecen en el markup de su demo, para que el playground se vea igual que en el kit.
  */
 import { collectCustomTags, collectIsTags, GALLERY_CHROME_TAGS } from '@jeff-aporta/iswc-base/cdn/collect-iswc-tags.js';
-import { montarAnatomia, resolverAnatomia } from '@jeff-aporta/iswc-base/previews/_kit/anatomia.js';
-import type { DefinicionConAnatomia } from '@jeff-aporta/iswc-base/previews/_kit/anatomia.schemas.js';
-import { codificarEstado, leerEstado, readPanelsCompactPref, writePanelsCompactPref } from '@jeff-aporta/iswc-base/core/doc-demo-estado.js';
-import type { Definicion, HostPreview, Loader, Cajon, EstadoGaleria, OpcionesGaleria } from './schemas.ts';
-import { categoriaDe } from './categoria-galeria.ts';
+import { montarAnatomia, resolveAnatomia } from '@jeff-aporta/iswc-base/previews/_kit/anatomia.js';
+import type { DefinicionWithAnatomia } from '@jeff-aporta/iswc-base/previews/_kit/anatomia.schemas.js';
+import { encodeState, readState, readPanelsCompactPref, writePanelsCompactPref } from '@jeff-aporta/iswc-base/core/app/doc-demo-state.js';
+import type { Definicion, HostPreview, Loader, Cajon, GalleryState, GalleryOptions } from './schemas.ts';
+import { categoryOf } from './categoria-galeria.ts';
 
 
 
 const TAGS_PLAYGROUND = ['iswc-tab-group', 'iswc-playground', 'iswc-preview-controls', 'iswc-select', 'iswc-option', 'iswc-input', 'iswc-details'];
 
 /** Espera máxima a que el loader conozca un tag (el registrador de la app puede ir detrás). */
-const MS_ESPERA_TAG = 3000;
+const MS_WAIT_TAG = 3000;
 
 /** Mismo `?s=` que la galería del kit: un enlace conserva el componente abierto. */
-function guardarEstado(cambio: EstadoGaleria): void {
-  const estado = { ...leerEstado<EstadoGaleria>(), ...cambio };
+function saveState(cambio: GalleryState): void {
+  const estado = { ...readState<GalleryState>(), ...cambio };
   const dest = new URL(location.href);
   dest.hash = '';
-  dest.search = `?s=${codificarEstado(estado)}`;
+  dest.search = `?s=${encodeState(estado)}`;
   history.replaceState(null, '', dest);
 }
 
-async function leerDefiniciones(manifest: string | URL): Promise<Definicion[]> {
+async function readDefiniciones(manifest: string | URL): Promise<Definicion[]> {
   const base = new URL(manifest, location.href);
   const indice = await fetch(base).then((r) => r.json()) as Array<{ tag: string; file: string }>;
   const leidas = await Promise.all(indice.map(async (item) => {
     try {
       const def = await fetch(new URL(item.file, base)).then((r) => r.json()) as Definicion;
-      if (def.tag === item.tag && Array.isArray(def.sections)) return { ...def, anatomy: resolverAnatomia(def.anatomy, new URL(item.file, base)) };
+      if (def.tag === item.tag && Array.isArray(def.sections)) return { ...def, anatomy: resolveAnatomia(def.anatomy, new URL(item.file, base)) };
       console.warn(`[galería] ${item.file}: no cumple iswc-preview/v1`);
     } catch (e) {
       console.warn(`[galería] ${item.file}: no se pudo leer`, e);
@@ -59,16 +59,16 @@ async function leerDefiniciones(manifest: string | URL): Promise<Definicion[]> {
 
 /** Tags del kit que pinta el demo, sin los que el loader no resuelve (rechazarlos tumbaría toda la carga). */
 function tagsDe(def: Definicion, L: Loader): string[] {
-  const conControles = def.sections.some((s) => s.blocks?.some((b) => b.target && b.controls?.length));
+  const withControles = def.sections.some((s) => s.blocks?.some((b) => b.target && b.controls?.length));
   const tags = [
     ...GALLERY_CHROME_TAGS,
     ...collectIsTags(def),
     ...collectCustomTags(def),
     // El propio componente de la demo: sin él, el playground se ve vacío.
     def.tag,
-    ...(conControles ? TAGS_PLAYGROUND : []),
+    ...(withControles ? TAGS_PLAYGROUND : []),
   ];
-  return [...new Set<string>(tags)].filter((t) => sabeResolver(L, t));
+  return [...new Set<string>(tags)].filter((t) => sabeResolve(L, t));
 }
 
 /**
@@ -76,7 +76,7 @@ function tagsDe(def: Definicion, L: Loader): string[] {
  * Un tag desconocido NO se pide: el loader lanza si le piden algo que no conoce, y con él se cae
  * toda la carga (y con ella, la demo entera).
  */
-function sabeResolver(L: Loader, tag: string): boolean {
+function sabeResolve(L: Loader, tag: string): boolean {
   if (!tag) return false;
   if (L.catalog?.tags?.[tag]) return true;
   const alias = L.catalog?.aliases?.[tag] ?? tag;
@@ -92,19 +92,19 @@ function sabeResolver(L: Loader, tag: string): boolean {
  * Espera a que el loader conozca el tag. El registrador de la app (`<prefijo>Loader.min.mjs`) y la
  * galería son dos módulos: si el registro llega después, el componente aún no se puede pedir.
  */
-async function esperarTag(L: Loader, tag: string, ms = MS_ESPERA_TAG): Promise<boolean> {
-  if (sabeResolver(L, tag)) return true;
+async function waitTag(L: Loader, tag: string, ms = MS_WAIT_TAG): Promise<boolean> {
+  if (sabeResolve(L, tag)) return true;
   const t0 = Date.now();
   while (Date.now() - t0 < ms) {
     await new Promise((r) => setTimeout(r, 100));
-    if (sabeResolver(L, tag)) return true;
+    if (sabeResolve(L, tag)) return true;
   }
   console.warn(`[galería] el loader no conoce <${tag}> (¿falta registrarlo con registerApp?)`);
   return false;
 }
 
 /** Carga los tags del demo. Si el lote falla, va tag a tag: un tag raro no tumba la demo. */
-async function cargarTags(L: Loader, tags: string[]): Promise<void> {
+async function loadTags(L: Loader, tags: string[]): Promise<void> {
   if (!tags.length) return;
   try {
     await L.load(...tags);
@@ -121,7 +121,7 @@ async function cargarTags(L: Loader, tags: string[]): Promise<void> {
 }
 
 /** Vuelca el shell como SPA: nav por categorías y selección en `?s=`; tema y paleta los pone el propio shell. */
-export async function montarGaleria({ manifest, categorias = {}, categoriasPorTag = {}, prefijo }: OpcionesGaleria): Promise<void> {
+export async function montarGallery({ manifest, categorias = {}, categoriasPorTag = {}, prefijo }: GalleryOptions): Promise<void> {
   const L = (globalThis as unknown as { iswcLoader: Loader }).iswcLoader;
   await customElements.whenDefined('iswc-doc-demo');
   const shell = document.querySelector('iswc-doc-demo') as HTMLElement & { whenReady(): Promise<unknown> };
@@ -140,13 +140,13 @@ export async function montarGaleria({ manifest, categorias = {}, categoriasPorTa
   document.head.append(estilo);
   document.getElementById('fullscreenBtn')?.toggleAttribute('hidden', true);
 
-  const defs = await leerDefiniciones(manifest);
-  const enElNav = prefijo ? defs.filter((d) => d.tag.startsWith(prefijo)) : defs;
+  const defs = await readDefiniciones(manifest);
+  const inElNav = prefijo ? defs.filter((d) => d.tag.startsWith(prefijo)) : defs;
   const seleccionar = async (def: Definicion): Promise<void> => {
     (document.getElementById('navDrawer') as Cajon | null)?.hide?.();
     // El componente de la demo y sus ayudantes: sin esperarlos, el playground sale vacío.
-    await esperarTag(L, def.tag);
-    await cargarTags(L, tagsDe(def, L));
+    await waitTag(L, def.tag);
+    await loadTags(L, tagsDe(def, L));
     await Promise.race([
       customElements.whenDefined(def.tag),
       new Promise<void>((r) => setTimeout(() => r(), 1000)),
@@ -164,18 +164,18 @@ export async function montarGaleria({ manifest, categorias = {}, categoriasPorTa
         }
         // La definición de la galería es más laxa que la del preview (`Bloque` admite `props`/`target`): el
         // contrato de la anatomía es el del preview, y el JSON ya está validado.
-        if (main) montarAnatomia(def as DefinicionConAnatomia, main as HTMLElement);
+        if (main) montarAnatomia(def as DefinicionWithAnatomia, main as HTMLElement);
       },
     };
     for (const n of nav.querySelectorAll<HTMLElement>('.shell-nav__item')) n.setAttribute('aria-current', String(n.dataset.tag === def.tag));
     nav.querySelector<HTMLElement>('[aria-current="true"]')?.scrollIntoView({ block: 'nearest' });
     document.title = `${def.navTitle ?? def.tag} | ${marca}`;
-    guardarEstado({ component: def.tag });
+    saveState({ component: def.tag });
   };
 
   const grupos = new Map<string, Definicion[]>();
-  for (const def of enElNav) {
-    const grupo = categoriaDe(def, categoriasPorTag);
+  for (const def of inElNav) {
+    const grupo = categoryOf(def, categoriasPorTag);
     grupos.set(grupo, [...(grupos.get(grupo) ?? []), def]);
   }
   const conocidas = Object.keys(categorias).filter((c) => grupos.has(c));
@@ -189,8 +189,8 @@ export async function montarGaleria({ manifest, categorias = {}, categoriasPorTa
     titulo.className = 'shell-nav__heading';
     titulo.textContent = categorias[categoria] ?? categoria;
     grupo.append(titulo);
-    const lista = [...grupos.get(categoria)!].sort((a, b) => (a.navTitle ?? a.tag).localeCompare(b.navTitle ?? b.tag, 'es', { sensitivity: 'base' }));
-    for (const def of lista) {
+    const list = [...grupos.get(categoria)!].sort((a, b) => (a.navTitle ?? a.tag).localeCompare(b.navTitle ?? b.tag, 'es', { sensitivity: 'base' }));
+    for (const def of list) {
       const item = document.createElement('button');
       item.type = 'button';
       item.className = 'shell-nav__item';
@@ -210,8 +210,8 @@ export async function montarGaleria({ manifest, categorias = {}, categoriasPorTa
   }
 
   montarCompacto(nav);
-  const pedido = leerEstado<EstadoGaleria>()?.component;
-  const inicial = enElNav.find((d) => d.tag === pedido) ?? enElNav[0];
+  const pedido = readState<GalleryState>()?.component;
+  const inicial = inElNav.find((d) => d.tag === pedido) ?? inElNav[0];
   if (inicial) await seleccionar(inicial);
   document.documentElement.setAttribute('data-app-ready', '');
 }
@@ -220,38 +220,38 @@ export async function montarGaleria({ manifest, categorias = {}, categoriasPorTa
 function montarCompacto(nav: HTMLElement): void {
   const division = document.getElementById('mainSplit');
   const cajon = document.getElementById('navDrawer') as Cajon | null;
-  const abrir = document.getElementById('navToggle');
+  const open = document.getElementById('navToggle');
   const boton = document.getElementById('panelsCompactBtn');
-  if (!division || !cajon || !abrir) return;
+  if (!division || !cajon || !open) return;
   const movil = matchMedia('(max-width: 640px)');
-  let compacto = leerEstado<EstadoGaleria>()?.panelsCompact === true || readPanelsCompactPref();
-  const aplicar = (): void => {
-    const enCajon = movil.matches || compacto;
-    abrir.hidden = !enCajon;
-    document.body.dataset.navLayout = enCajon ? 'drawer' : 'split';
+  let compacto = readState<GalleryState>()?.panelsCompact === true || readPanelsCompactPref();
+  const apply = (): void => {
+    const inCajon = movil.matches || compacto;
+    open.hidden = !inCajon;
+    document.body.dataset.navLayout = inCajon ? 'drawer' : 'split';
     if (compacto) document.body.dataset.panelsCompact = '1';
     else delete document.body.dataset.panelsCompact;
     document.dispatchEvent(new Event('iswc-panels-compact-change'));
     boton?.setAttribute('aria-pressed', String(compacto));
     boton?.querySelector('iswc-icon')?.setAttribute('icon', compacto ? 'mdi:arrow-expand-horizontal' : 'mdi:arrow-collapse-horizontal');
-    if (enCajon && nav.parentElement !== cajon) {
+    if (inCajon && nav.parentElement !== cajon) {
       nav.removeAttribute('slot');
       cajon.append(nav);
       division.setAttribute('collapse', 'start');
-    } else if (!enCajon && nav.parentElement !== division) {
+    } else if (!inCajon && nav.parentElement !== division) {
       cajon.hide?.();
       nav.setAttribute('slot', 'start');
       division.prepend(nav);
       division.removeAttribute('collapse');
     }
   };
-  movil.addEventListener('change', aplicar);
-  abrir.addEventListener('click', () => cajon.show?.());
+  movil.addEventListener('change', apply);
+  open.addEventListener('click', () => cajon.show?.());
   boton?.addEventListener('click', () => {
     compacto = !compacto;
     writePanelsCompactPref(compacto);
-    guardarEstado({ panelsCompact: compacto || undefined });
-    aplicar();
+    saveState({ panelsCompact: compacto || undefined });
+    apply();
   });
-  aplicar();
+  apply();
 }

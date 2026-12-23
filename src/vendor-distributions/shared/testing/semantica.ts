@@ -5,7 +5,7 @@
  * embeddings locales con `multilingual-e5-base` (ONNX cuantizado, Xenova) vía
  * `@huggingface/transformers` (devDependency del CONSUMIDOR; en Deno `npm:@huggingface/transformers`).
  * Portado del ISS (`tests/_shared/semantica.ts`, WT-2026-10-08, Jeff); la calibración sigue en el ISS
- * (`tests/unit/74-semantica-what.test.ts`) y el kit la replica en `meta/semantica.test.ts`.
+ * (`tests/unit/74-semantica-what.test.ts`) y el kit la replica en `meta/semantics.test.ts`.
  *
  * SIN RED: el modelo sale SOLO del cache de Hugging Face del equipo (`~/.cache/huggingface/hub`) o de
  * `TEST_E5_MODEL_DIR`; nunca se descarga. Si no está, `semanticaDisponible()` es `false` y las funciones
@@ -34,13 +34,13 @@ import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
 import process from 'node:process';
-import type { ExtractorSemantico, ResultadoCoincide, ResultadoMasCercana, ResultadoPrefiere, UbicacionModelo } from '../schemas.ts';
+import type { ExtractorSemantico, CoincideResult, MasCercanaResult, PrefiereResult, UbicacionModelo } from '../schemas.ts';
 
 export const MODELO = 'Xenova/multilingual-e5-base';
 /** Coseno mínimo para decir que dos textos hablan de lo mismo (calibrado: pares no relacionados quedan < 0,82). */
 export const UMBRAL_COINCIDE = 0.84;
 /** Ventaja mínima de la orientación deseada sobre la contraria. */
-export const MARGEN_PREFIERE = 0.02;
+export const MARGIN_PREFIERE = 0.02;
 
 let extractorP: Promise<ExtractorSemantico> | null = null;
 const cache = new Map<string, Float32Array>();
@@ -61,17 +61,17 @@ export function semanticaDisponible(): boolean {
 }
 
 /** Motivo del skip cuando no hay modelo (el mismo texto del error que lanzan las funciones). */
-export const MOTIVO_SIN_MODELO = `semantica: no está el modelo ${MODELO} en ~/.cache/huggingface/hub ni en TEST_E5_MODEL_DIR (nunca se descarga)`;
+export const REASON_SIN_MODELO = `semantica: no está el modelo ${MODELO} en ~/.cache/huggingface/hub ni en TEST_E5_MODEL_DIR (nunca se descarga)`;
 
 async function extractor(): Promise<ExtractorSemantico> {
   if (!extractorP) {
     extractorP = (async () => {
       const dir = ubicacionModelo();
-      if (!dir) throw new Error(MOTIVO_SIN_MODELO);
+      if (!dir) throw new Error(REASON_SIN_MODELO);
       // Import dinámico: la lib es devDependency del consumidor y solo se carga si de verdad se usa.
       const tf = await import('@huggingface/transformers') as {
         env: { allowRemoteModels: boolean; localModelPath: string };
-        pipeline: (tarea: 'feature-extraction', modelo: string, opciones: { dtype: string }) => Promise<ExtractorSemantico>;
+        pipeline: (tarea: 'feature-extraction', modelo: string, options: { dtype: string }) => Promise<ExtractorSemantico>;
       };
       tf.env.allowRemoteModels = false;
       tf.env.localModelPath = dir.localModelPath;
@@ -83,8 +83,8 @@ async function extractor(): Promise<ExtractorSemantico> {
 }
 
 /** Embedding normalizado (e5 espera el prefijo `query:` en ambos lados para similitud simétrica). */
-export async function embed(texto: string): Promise<Float32Array> {
-  const key = String(texto ?? '').trim().replace(/\s+/g, ' ').slice(0, 2000);
+export async function embed(text: string): Promise<Float32Array> {
+  const key = String(text ?? '').trim().replace(/\s+/g, ' ').slice(0, 2000);
   const hit = cache.get(key);
   if (hit) return hit;
   const fe = await extractor();
@@ -106,8 +106,8 @@ export async function similitud(a: string, b: string): Promise<number> {
 }
 
 /** `texto` habla de lo mismo que `deseado` (umbral absoluto). Devuelve el detalle para el mensaje del expect. */
-export async function coincide(texto: string, deseado: string, umbral = UMBRAL_COINCIDE): Promise<ResultadoCoincide> {
-  const sim = await similitud(texto, deseado);
+export async function coincide(text: string, deseado: string, umbral = UMBRAL_COINCIDE): Promise<CoincideResult> {
+  const sim = await similitud(text, deseado);
   return { ok: sim >= umbral, sim, umbral };
 }
 
@@ -115,8 +115,8 @@ export async function coincide(texto: string, deseado: string, umbral = UMBRAL_C
  * `texto` se orienta más hacia `deseado` que hacia `contrario` (contraste). Con varios candidatos,
  * `deseado`/`contrario` pueden ser listas: se toma el mejor de cada lado.
  */
-export async function prefiere(texto: string, deseado: string | string[], contrario: string | string[], margen = MARGEN_PREFIERE): Promise<ResultadoPrefiere> {
-  const v = await embed(texto);
+export async function prefiere(text: string, deseado: string | string[], contrario: string | string[], margen = MARGIN_PREFIERE): Promise<PrefiereResult> {
+  const v = await embed(text);
   const mejor = async (c: string | string[]) => Math.max(...(await Promise.all((Array.isArray(c) ? c : [c]).map(async (x) => coseno(v, await embed(x))))));
   const simDeseado = await mejor(deseado);
   const simContrario = await mejor(contrario);
@@ -124,10 +124,10 @@ export async function prefiere(texto: string, deseado: string | string[], contra
 }
 
 /** Entre varias orientaciones, la que más se parece a `texto` (clasificación por cercanía). */
-export async function masCercana(texto: string, opciones: Record<string, string>): Promise<ResultadoMasCercana> {
-  const v = await embed(texto);
+export async function masCercana(text: string, options: Record<string, string>): Promise<MasCercanaResult> {
+  const v = await embed(text);
   const todas: Record<string, number> = {};
-  for (const [k, t] of Object.entries(opciones)) todas[k] = coseno(v, await embed(t));
+  for (const [k, t] of Object.entries(options)) todas[k] = coseno(v, await embed(t));
   const [clave = '', sim = Number.NaN] = Object.entries(todas).sort((a, b) => b[1] - a[1])[0] ?? [];
   return { clave, sim, todas };
 }

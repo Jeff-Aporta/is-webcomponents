@@ -12,13 +12,13 @@
 import { z } from 'zod';
 
 /** Los cuatro tipos de hallazgo del detector (los mismos que el detector de DER). */
-export const TIPOS_HALLAZGO_VENDOR = ['vendor-der', 'vendor-cliente', 'import-der', 'schemas-duplicados'] as const;
-export type TipoHallazgoVendor = (typeof TIPOS_HALLAZGO_VENDOR)[number];
-export const ZTipoHallazgoVendor = z.enum(TIPOS_HALLAZGO_VENDOR);
+export const TYPES_HALLAZGO_VENDOR = ['vendor-der', 'vendor-cliente', 'import-der', 'schemas-duplicados'] as const;
+export type TypeHallazgoVendor = (typeof TYPES_HALLAZGO_VENDOR)[number];
+export const ZTypeHallazgoVendor = z.enum(TYPES_HALLAZGO_VENDOR);
 
 /** Un hallazgo: qué pasó, en qué archivo y por qué. */
 export const ZHallazgoVendor = z.object({
-  tipo: ZTipoHallazgoVendor,
+  tipo: ZTypeHallazgoVendor,
   archivo: z.string(),
   detalle: z.string(),
 });

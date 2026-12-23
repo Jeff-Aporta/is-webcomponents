@@ -62,7 +62,7 @@
     &[hidden] { @include oculto; }
   }
 
-  /* Built-in animation classes (apply on host or on ::part(popup)) */
+  /* Clases de animación integradas (aplicar en el host o en ::part(popup)) */
   &.show .popup,
   .popup.show             { animation: iswc-popup-fade-in  var(--iswc-floating-show-duration) ease; }
   &.hide .popup,

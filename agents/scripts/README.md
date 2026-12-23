@@ -31,9 +31,9 @@ Los **scripts** son las herramientas: escaneos, verificadores y pins. Con `--ayu
 | Script | Qué hace | Cómo se llama |
 |---|---|---|
 | `bench-iconos-cdn.mjs` | mide cuánto tarda en llegar un **lote** de íconos SVG desde cada raíz candidata (Pages, jsDelivr, githack, raw, API de Iconify), en pasado fría y tibia | `deno run -A agents/scripts/bench-iconos-cdn.mjs [--semilla=N] [--concurrencia=N] [--lotes=25,100,300] [--solo=pages,githack,raw]` |
-| `check-formato.mjs` | vigila las **tres reglas de formato** del autor (11-dic-2026): una sentencia por línea, un type por línea y `type` en vez de `interface` | `node agents/scripts/check-formato.mjs --repo .` |
-| `codemod-formato.mjs` | **parte** las líneas que tienen dos sentencias (regla 1); no toca la lógica | `node agents/scripts/codemod-formato.mjs --repo . [--aplicar]` |
-| `codemods/tipos-formato.mjs` | deja cada tipo en **una línea** y convierte `interface` en `type` (reglas 2 y 3) | `node agents/scripts/codemods/tipos-formato.mjs --repo . [--aplicar]` |
+| `check-format.mjs` | vigila las **tres reglas de formato** del autor (11-dic-2026): una sentencia por línea, un type por línea y `type` en vez de `interface` | `node agents/scripts/quality/check-format.mjs --repo .` |
+| `codemod-format.mjs` | **parte** las líneas que tienen dos sentencias (regla 1); no toca la lógica | `node agents/scripts/quality/codemod-format.mjs --repo . [--aplicar]` |
+| `codemods/format-types.mjs` | deja cada tipo en **una línea** y convierte `interface` en `type` (reglas 2 y 3) | `node agents/scripts/codemods/format-types.mjs --repo . [--aplicar]` |
 
 Las conclusiones del bench (la decisión de cómo se sirven los íconos) viven en
 [`agents/specs/iconos.md`](../specs/iconos.md) § «Bench de raices CDN»; los resultados crudos de cada

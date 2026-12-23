@@ -4,7 +4,7 @@
 // A diferencia de un servidor estatico simple, la galeria importa MODULOS TS
 // en crudo (src/previews/registry.ts, src/cdn/collect-iswc-tags.ts) y los
 // componentes piden ./x.js cuando en disco hay x.ts: hay que transpilar TS al
-// vuelo y mapear .js → .ts, igual que agents/scripts/serve.mjs del repo.
+// vuelo y mapear .js → .ts, igual que agents/scripts/dev/serve.mjs del repo.
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve, sep } from 'node:path';
@@ -79,8 +79,8 @@ export async function levantarServidor(opts: { root?: string; puerto?: number; h
           'content-type': 'text/javascript; charset=utf-8',
           'cache-control': 'no-store',
         });
-        // `@jeff-aporta/iswc-base/<ruta>` → `/src/<ruta>`, como agents/scripts/serve.mjs (root = el repo).
-        res.end(reescribirAlias(salida.code, (ruta) => `/src/${ruta}`));
+        // `@jeff-aporta/iswc-base/<ruta>` → `/src/<ruta>`, como agents/scripts/dev/serve.mjs (root = el repo).
+        res.end(reescribirAlias(salida.code, (route) => `/src/${route}`));
         return;
       }
       res.writeHead(200, {

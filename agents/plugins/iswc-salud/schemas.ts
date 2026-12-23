@@ -16,27 +16,27 @@
 // por CDN, donde el import map del consumidor no gobierna el `zod` del kit.
 import { z } from "npm:zod@^4.4.3";
 import type { TSqliteDb } from "../../../src/vendor-distributions/shared/schemas.ts";
-import { DIAS_RETENCION } from "../../../src/vendor-distributions/shared/testing/salud-sqlite.ts";
+import { DAYS_RETENCION } from "../../../src/vendor-distributions/shared/testing/salud-sqlite.ts";
 
 /** Los dos contextos del sistema de pruebas. */
-export const CONTEXTOS = ["e2e", "consistencia"] as const;
+export const Contexts = ["e2e", "consistencia"] as const;
 
 /** Contexto de una corrida, un chequeo o un cooldown. */
-export type Contexto = (typeof CONTEXTOS)[number];
+export type Context = (typeof Contexts)[number];
 
 /** Contexto validado. */
-export const ZContexto = z.enum(CONTEXTOS);
+export const ZContext = z.enum(Contexts);
 
 /** Los estados de un chequeo o de una corrida. */
-export const ESTADOS = ["verde", "rojo", "omitido", "pendiente"] as const;
+export const States = ["verde", "rojo", "omitido", "pendiente"] as const;
 
 /** Estado validado. */
-export const ZEstado = z.enum(ESTADOS);
+export const ZState = z.enum(States);
 
-export { DIAS_RETENCION };
+export { DAYS_RETENCION };
 
 /** Retención por defecto (días) de los registros del SQLite de logs. */
-export const RETENCION_DEFECTO = DIAS_RETENCION;
+export const RETENCION_DEFECTO = DAYS_RETENCION;
 
 /** Factor estándar de cooldown (mismo que el de los tests: 1 min de verde -> 24 h). */
 export const FACTOR_COOLDOWN = 1440;
@@ -52,10 +52,10 @@ export const FACTOR_COOLDOWN = 1440;
 export const INTERVALO_DEFECTO_MIN = 30;
 
 /** Cómo se comprueba un caso de consistencia. */
-export const TIPOS_CHEQUEO = ["comando", "endpoint", "funcion"] as const;
+export const TYPES_CHEQUEO = ["comando", "endpoint", "funcion"] as const;
 
 /** Tipo de comprobación validado. */
-export const ZTipoChequeo = z.enum(TIPOS_CHEQUEO);
+export const ZTypeChequeo = z.enum(TYPES_CHEQUEO);
 
 /** Reconfirmación de un fallo: cada cuánto se vuelve a mirar y cuánto dura la holgura. */
 export const ZReconfirmacion = z.strictObject({
@@ -70,7 +70,7 @@ export type TReconfirmacion = z.infer<typeof ZReconfirmacion>;
 export const ZChequeo = z.strictObject({
     caso: z.string().min(1),
     descripcion: z.string().min(1).optional(),
-    tipo: ZTipoChequeo,
+    tipo: ZTypeChequeo,
     comando: z.string().min(1).optional(),
     endpoint: z.string().min(1).optional(),
     funcion: z.string().min(1).optional(),
@@ -96,21 +96,21 @@ export const ZSuiteConsistencia = z.strictObject({
 export type TSuiteConsistencia = z.infer<typeof ZSuiteConsistencia>;
 
 /** Resultado de ejecutar un caso base. */
-export const ZResultadoChequeo = z.strictObject({
+export const ZResultChequeo = z.strictObject({
     ok: z.boolean(),
     detalle: z.string().optional(),
     evidencia: z.string().optional(),
 });
 
 /** Resultado validado. */
-export type TResultadoChequeo = z.infer<typeof ZResultadoChequeo>;
+export type TResultChequeo = z.infer<typeof ZResultChequeo>;
 
 /** Una corrida (una vuelta del runner o del gate). */
 export const ZCorrida = z.strictObject({
     app: z.string().min(1),
-    contexto: ZContexto,
+    contexto: ZContext,
     suite: z.string().min(1),
-    estado: ZEstado,
+    estado: ZState,
     inicio: z.number().int(),
     fin: z.number().int(),
     duracionMs: z.number().int().nonnegative(),
@@ -122,12 +122,12 @@ export type TCorrida = z.infer<typeof ZCorrida>;
 
 /** El resultado de un caso base dentro de una corrida. */
 /** Una fila de `salud_chequeos`: el caso, su estado y su evidencia. */
-export const ZFilaChequeo = z.strictObject({
+export const ZRowChequeo = z.strictObject({
     app: z.string().min(1),
-    contexto: ZContexto,
+    contexto: ZContext,
     suite: z.string().min(1),
     caso: z.string().min(1),
-    estado: ZEstado,
+    estado: ZState,
     inicio: z.number().int(),
     fin: z.number().int(),
     duracionMs: z.number().int().nonnegative(),
@@ -137,12 +137,12 @@ export const ZFilaChequeo = z.strictObject({
 });
 
 /** Fila de chequeo validada. */
-export type TFilaChequeo = z.infer<typeof ZFilaChequeo>;
+export type TRowChequeo = z.infer<typeof ZRowChequeo>;
 
 /** Una fila de `salud_cooldowns`. */
 export const ZCooldown = z.strictObject({
     app: z.string().min(1),
-    contexto: ZContexto,
+    contexto: ZContext,
     clave: z.string().min(1),
     duracionMs: z.number().int().nonnegative(),
     okAt: z.number().int().nullable(),
@@ -154,18 +154,18 @@ export const ZCooldown = z.strictObject({
 export type TCooldown = z.infer<typeof ZCooldown>;
 
 /** Una fila de `salud_reconfirmaciones`: un intento de reconfirmar un fallo. */
-export const ZReconfirmacionFila = z.strictObject({
+export const ZReconfirmacionRow = z.strictObject({
     app: z.string().min(1),
     caso: z.string().min(1),
-    intento: z.number().int().positive(),
+    attempt: z.number().int().positive(),
     inicio: z.number().int(),
     fin: z.number().int(),
-    estado: ZEstado,
+    estado: ZState,
     detalle: z.string().optional(),
 });
 
 /** Reconfirmación validada. */
-export type TReconfirmacionFila = z.infer<typeof ZReconfirmacionFila>;
+export type TReconfirmacionRow = z.infer<typeof ZReconfirmacionRow>;
 
 /** La entrada del cooldown legacy (JSON) que se migra a SQLite. */
 export const ZEntradaCooldownLegacy = z.strictObject({
@@ -193,7 +193,7 @@ export const ZResumenConsistencia = z.strictObject({
 export type TResumenConsistencia = z.infer<typeof ZResumenConsistencia>;
 
 /** El almacén de logs de tests (SQLite): las dos tablas de contexto y las de soporte. */
-export type TAlmacenSalud = { /** La base SQLite subyacente (la usan los que migran o consultan directo). */ db: TSqliteDb; /** Registra una corrida y devuelve su id. */ registrarCorrida(corrida: TCorrida): number; /** Registra el resultado de un caso base y devuelve su id. */ registrarChequeo(chequeo: TFilaChequeo, corrida?: number): number; /** Registra un intento de reconfirmación. */ registrarReconfirmacion(fila: TReconfirmacionFila): number; /** Guarda (o replaces) el cooldown de una clave. */ guardarCooldown(cooldown: TCooldown): void; /** El cooldown vigente de una clave (o `null`). */ leerCooldown(app: string, contexto: Contexto, clave: string): TCooldown | null; /** Todos los cooldowns de una app y un contexto. */ cooldowns(app: string, contexto: Contexto): TCooldown[]; /** El último resultado de un caso base (para saber si toca correr). */ ultimoChequeo(app: string, contexto: Contexto, caso: string): TFilaChequeo | null; /** Los resultados de un caso base (historial). */ historialChequeo(app: string, contexto: Contexto, caso: string, limite?: number): TFilaChequeo[]; /** Purga los registros con más de `dias` días; devuelve cuántos se fueron. */ purgar(dias: number, ahora?: number): number; /** Cuántas filas hay en una tabla. */ contar(tabla: string): number; /** Cuántas filas hay en una tabla de un contexto (`e2e` | `consistencia`). */ contarContexto(tabla: string, contexto: Contexto): number; /** Cierra la base. */ cerrar(): void; };
+export type TStoreSalud = { /** La base SQLite subyacente (la usan los que migran o consultan directo). */ db: TSqliteDb; /** Registra una corrida y devuelve su id. */ registerCorrida(corrida: TCorrida): number; /** Registra el resultado de un caso base y devuelve su id. */ registerChequeo(chequeo: TRowChequeo, corrida?: number): number; /** Registra un intento de reconfirmación. */ registerReconfirmacion(fila: TReconfirmacionRow): number; /** Guarda (o replaces) el cooldown de una clave. */ saveCooldown(cooldown: TCooldown): void; /** El cooldown vigente de una clave (o `null`). */ readCooldown(app: string, contexto: Context, clave: string): TCooldown | null; /** Todos los cooldowns de una app y un contexto. */ cooldowns(app: string, contexto: Context): TCooldown[]; /** El último resultado de un caso base (para saber si toca correr). */ lastChequeo(app: string, contexto: Context, caso: string): TRowChequeo | null; /** Los resultados de un caso base (historial). */ historyChequeo(app: string, contexto: Context, caso: string, limite?: number): TRowChequeo[]; /** Purga los registros con más de `dias` días; devuelve cuántos se fueron. */ purgar(dias: number, ahora?: number): number; /** Cuántas filas hay en una tabla. */ contar(tabla: string): number; /** Cuántas filas hay en una tabla de un contexto (`e2e` | `consistencia`). */ contarContext(tabla: string, contexto: Context): number; /** Cierra la base. */ cerrar(): void; };
 
 /** Decision de cooldown para una clave. */
 export type TDecisionCooldown = { skip: boolean; until: number; remainingMs: number };
@@ -202,10 +202,10 @@ export type TDecisionCooldown = { skip: boolean; until: number; remainingMs: num
 export type TCooldownSqlite = { /** ¿Toca correr esta clave? */ check(clave: string): TDecisionCooldown; /** Registra el resultado de una corrida (verde: cooldown; rojo: sin cooldown). */ record(clave: string, duracionMs: number, ok: boolean, factorCooldown?: number): void; /** El cooldown vigente de una clave (o `null`). */ leer(clave: string): TCooldown | null; };
 
 /** Resultado de migrar los cooldowns del JSON legacy al SQLite. */
-export type TResultadoMigracion = { importados: number; omitidos: number; rutas: string[] };
+export type TResultMigracion = { importados: number; omitidos: number; routes: string[] };
 
 /** Cómo se ejecuta un caso base (lo aporta el consumidor: comando, endpoint o función). */
-export type TEjecutorChequeo = (chequeo: TChequeo) => Promise<TResultadoChequeo> | TResultadoChequeo;
+export type TEjecutorChequeo = (chequeo: TChequeo) => Promise<TResultChequeo> | TResultChequeo;
 
 /** Qué se reporta cuando una falla se CONFIRMA. */
 export type TFallaConfirmada = { app: string; api: string; caso: string; criterio: string; admin: string; intentos: number; detalle: string; evidencia?: string; };
@@ -214,4 +214,4 @@ export type TFallaConfirmada = { app: string; api: string; caso: string; criteri
 export type TReportadorFalla = (falla: TFallaConfirmada) => void | Promise<void>;
 
 /** Opciones de una vuelta del runner de consistencia. */
-export type TOptsConsistencia = { /** La suite (definida en JSON) de la API. */ definicion: TSuiteConsistencia; /** El SQLite de logs de la app. */ almacen: TAlmacenSalud; /** Cómo se ejecuta cada caso base. */ ejecutar: TEjecutorChequeo; /** A quién se reporta la falla confirmada (el sistema de errores de DER). */ reportar?: TReportadorFalla; /** Reloj (las pruebas lo falsean). */ ahora?: () => number; /** Espera entre reconfirmaciones (las pruebas la falsean). */ dormir?: (ms: number) => Promise<void>; /** Nombre de la suite en las trazas (por defecto, el nombre de la API). */ suite?: string; };
+export type TOptsConsistencia = { /** La suite (definida en JSON) de la API. */ definicion: TSuiteConsistencia; /** El SQLite de logs de la app. */ almacen: TStoreSalud; /** Cómo se ejecuta cada caso base. */ ejecutar: TEjecutorChequeo; /** A quién se reporta la falla confirmada (el sistema de errores de DER). */ reportar?: TReportadorFalla; /** Reloj (las pruebas lo falsean). */ ahora?: () => number; /** Espera entre reconfirmaciones (las pruebas la falsean). */ dormir?: (ms: number) => Promise<void>; /** Nombre de la suite en las trazas (por defecto, el nombre de la API). */ suite?: string; };

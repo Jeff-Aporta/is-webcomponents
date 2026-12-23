@@ -20,7 +20,7 @@ const aqui = dirname(fileURLToPath(import.meta.url));
  * empaqueta a dist.
  * @param {string} tag
  */
-export function cargarToon(tag: string): ToonDoc {
+export function loadToon(tag: string): ToonDoc {
   const archivo = join(aqui, `${tag}.toon.json`);
   const raw = readFileSync(archivo, 'utf8');
   const doc = JSON.parse(raw) as ToonDoc;
@@ -30,8 +30,8 @@ export function cargarToon(tag: string): ToonDoc {
 }
 
 /** Texto canónico de un toon con su primera variante si existe. */
-export function textoDe(toon: ToonDoc, clave: string): string {
+export function textOf(toon: ToonDoc, clave: string): string {
   const t = toon.textos?.[clave];
-  return t?.texto ?? '';
+  return t?.text ?? '';
 }
 

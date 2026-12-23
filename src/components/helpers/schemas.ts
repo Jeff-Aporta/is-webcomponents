@@ -11,8 +11,8 @@ import { z } from 'zod';
  * floating.schemas.ts — tipos de `<iswc-floating>`.
  */
 
-/** Eventos del componente (HOW-6): `declare static events` en la clase; los documenta agents/scripts/sondas/eventos.ts. */
-export type FloatingEventos = { 'iswc-reposition': { placement: string; x: number; y: number }; 'iswc-hover-bridge': { hovering: boolean } };
+/** Eventos del componente (HOW-6): `declare static events` en la clase; los documenta agents/scripts/sondas/events.ts. */
+export type FloatingEvents = { 'iswc-reposition': { placement: string; x: number; y: number }; 'iswc-hover-bridge': { hovering: boolean } };
 
 /**
  * format-bytes.ts — Zod schemas para los tipos extraídos de este módulo.
@@ -123,8 +123,8 @@ const ViewTransformSchema = z.object({
 });
 export type ViewTransform = z.infer<typeof ViewTransformSchema>;
 
-/** Eventos del componente (HOW-6): `declare static events` en la clase; los documenta agents/scripts/sondas/eventos.ts. */
-export type LightboxEventos = { 'iswc-reposition': { x: number; y: number; width: number; height: number }; 'iswc-after-show': undefined; 'iswc-after-hide': undefined };
+/** Eventos del componente (HOW-6): `declare static events` en la clase; los documenta agents/scripts/sondas/events.ts. */
+export type LightboxEvents = { 'iswc-reposition': { x: number; y: number; width: number; height: number }; 'iswc-after-show': undefined; 'iswc-after-hide': undefined };
 
 /**
  * md-editor-api.ts — Zod schemas para los tipos extraídos de este módulo.
@@ -240,8 +240,8 @@ const EditorHistorySchema = z.object({
 });
 export type EditorHistory = z.infer<typeof EditorHistorySchema>;
 
-/** Eventos del componente (HOW-6): `declare static events` en la clase; los documenta agents/scripts/sondas/eventos.ts. */
-export type MdEditorEventos = { 'iswc-open': Record<string, never>; 'iswc-close': Record<string, never>; 'iswc-load': { document: unknown }; 'iswc-error': { action: 'load' | 'persist' | 'delete'; error: string }; 'iswc-persist': { value: string; document: unknown }; 'iswc-delete': { document: unknown }; 'iswc-download': { filename: string; bytes: number }; 'iswc-change': undefined };
+/** Eventos del componente (HOW-6): `declare static events` en la clase; los documenta agents/scripts/sondas/events.ts. */
+export type MdEditorEvents = { 'iswc-open': Record<string, never>; 'iswc-close': Record<string, never>; 'iswc-load': { document: unknown }; 'iswc-error': { action: 'load' | 'persist' | 'delete'; error: string }; 'iswc-persist': { value: string; document: unknown }; 'iswc-delete': { document: unknown }; 'iswc-download': { filename: string; bytes: number }; 'iswc-change': undefined };
 
 /**
  * md-hydrate.ts — contratos de la carga perezosa de los componentes que pinta el markdown.
@@ -254,19 +254,19 @@ const LoaderLikeSchema = z.object({
 export type LoaderLike = z.infer<typeof LoaderLikeSchema>;
 
 /** Un elemento del árbol pintado (basta su nombre de tag). */
-export type NodoMd = { readonly localName: string };
+export type NodeMd = { readonly localName: string };
 
 /** El árbol pintado: un ShadowRoot o Element lo cumple. */
-export type RaizMd<N extends NodoMd = Element> = { querySelector(selectors: string): N | null; querySelectorAll(selectors: string): Iterable<N>; };
+export type RaizMd<N extends NodeMd = Element> = { querySelector(selectors: string): N | null; querySelectorAll(selectors: string): Iterable<N>; };
 
 /** Vigila nodos y avisa cuando uno se acerca a la pantalla. */
-type VigiaMd<N extends NodoMd = Element> = { observar(nodo: N): void; dejar(nodo: N): void; cancelar(): void; };
+type VigiaMd<N extends NodeMd = Element> = { observar(nodo: N): void; dejar(nodo: N): void; cancelar(): void; };
 
 /** Crea el vigía; `null` si el entorno no puede vigilar (entonces se carga de una vez). */
-export type CrearVigiaMd<N extends NodoMd = Element> = (alVer: (nodo: N) => void) => VigiaMd<N> | null;
+export type CreateVigiaMd<N extends NodeMd = Element> = (alSee: (nodo: N) => void) => VigiaMd<N> | null;
 
 /** Hidratación en curso de un render: lo pedido al pintar y la vigilancia de lo que espera a verse. */
-export type HidratacionMd = { /** Tags pedidos al pintar; resuelve cuando el loader los entrega (los de "en vista" no esperan). */ listo: Promise<string[]>; /** Tags que esperan a entrar en pantalla. */ enEspera: readonly string[]; /** Deja de vigilar (nuevo render o el host salió del DOM). */ cancelar(): void; };
+export type HidratacionMd = { /** Tags pedidos al pintar; resuelve cuando el loader los entrega (los de "en vista" no esperan). */ listo: Promise<string[]>; /** Tags que esperan a entrar en pantalla. */ inWait: readonly string[]; /** Deja de vigilar (nuevo render o el host salió del DOM). */ cancelar(): void; };
 
 /**
  * Contratos de los hooks de render de `md-lite` / `<iswc-md-render>`.
@@ -282,39 +282,39 @@ export type HidratacionMd = { /** Tags pedidos al pintar; resuelve cuando el loa
  *   };
  */
 
-export type DatosHeadingMd = { tipo: 'heading'; level: 1 | 2 | 3 | 4 | 5 | 6; text: string; html: string; id: string };
-type DatosParagraphMd = { tipo: 'paragraph'; text: string; html: string };
-type DatosImageMd = { tipo: 'image'; src: string; alt: string; title: string };
-type DatosLinkMd = { tipo: 'link'; href: string; text: string; html: string; title: string; external: boolean };
-type DatosCodeMd = { tipo: 'code'; code: string };
-type DatosCodeblockMd = { tipo: 'codeblock'; lang: string; code: string };
-type DatosTableMd = { tipo: 'table'; /** Celdas del encabezado (texto markdown tal cual). */ header: string[]; /** Matriz de filas × columnas (texto markdown tal cual). */ rows: string[][]; /** Alineación por columna: `left` | `center` | `right` | `''`. */ aligns: string[]; headerHtml: string[]; rowsHtml: string[][]; };
-export type ItemListaMd = { text: string; html: string; checked: boolean | null };
-type DatosListMd = { tipo: 'list'; ordered: boolean; start: number; items: ItemListaMd[] };
-type DatosBlockquoteMd = { tipo: 'blockquote'; text: string; html: string };
+export type HeadingMdData = { tipo: 'heading'; level: 1 | 2 | 3 | 4 | 5 | 6; text: string; html: string; id: string };
+type ParagraphMdData = { tipo: 'paragraph'; text: string; html: string };
+type ImageMdData = { tipo: 'image'; src: string; alt: string; title: string };
+type LinkMdData = { tipo: 'link'; href: string; text: string; html: string; title: string; external: boolean };
+type CodeMdData = { tipo: 'code'; code: string };
+type CodeblockMdData = { tipo: 'codeblock'; lang: string; code: string };
+type TableMdData = { tipo: 'table'; /** Celdas del encabezado (texto markdown tal cual). */ header: string[]; /** Matriz de filas × columnas (texto markdown tal cual). */ rows: string[][]; /** Alineación por columna: `left` | `center` | `right` | `''`. */ aligns: string[]; headerHtml: string[]; rowsHtml: string[][]; };
+export type ItemListMd = { text: string; html: string; checked: boolean | null };
+type ListMdData = { tipo: 'list'; ordered: boolean; start: number; items: ItemListMd[] };
+type BlockquoteMdData = { tipo: 'blockquote'; text: string; html: string };
 /** Aviso estilo GitHub: `> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`. */
-export type DatosCalloutMd = { tipo: 'callout'; kind: 'note' | 'tip' | 'important' | 'warning' | 'caution'; title: string; text: string; html: string };
-type DatosHrMd = { tipo: 'hr' };
+export type CalloutMdData = { tipo: 'callout'; kind: 'note' | 'tip' | 'important' | 'warning' | 'caution'; title: string; text: string; html: string };
+type HrMdData = { tipo: 'hr' };
 /** Una pestaña de imagen: el `alt` es su nombre. */
-export type TabImagenMd = { label: string; src: string; title: string; html: string };
+export type TabImageMd = { label: string; src: string; title: string; html: string };
 /**
  * Tabs de imágenes: entre dos `---`, solo líneas de imagen (2 o más). Cada imagen es una pestaña y
  * su `alt` el nombre. En markdown plano se lee como separadores con imágenes.
  */
-export type DatosTabsMd = { tipo: 'tabs'; tabs: TabImagenMd[] };
-type DatosHtmlMd = { tipo: 'html'; html: string };
-type DatosDiagramMd = { tipo: 'diagram'; tag: string; json: string };
+export type TabsMdData = { tipo: 'tabs'; tabs: TabImageMd[] };
+type HtmlMdData = { tipo: 'html'; html: string };
+type DiagramMdData = { tipo: 'diagram'; tag: string; json: string };
 
-export type DatosPorTipoMd = { heading: DatosHeadingMd; paragraph: DatosParagraphMd; image: DatosImageMd; link: DatosLinkMd; code: DatosCodeMd; codeblock: DatosCodeblockMd; table: DatosTableMd; list: DatosListMd; blockquote: DatosBlockquoteMd; callout: DatosCalloutMd; hr: DatosHrMd; tabs: DatosTabsMd; html: DatosHtmlMd; diagram: DatosDiagramMd; };
+export type PorTypeMdData = { heading: HeadingMdData; paragraph: ParagraphMdData; image: ImageMdData; link: LinkMdData; code: CodeMdData; codeblock: CodeblockMdData; table: TableMdData; list: ListMdData; blockquote: BlockquoteMdData; callout: CalloutMdData; hr: HrMdData; tabs: TabsMdData; html: HtmlMdData; diagram: DiagramMdData; };
 
-export type TipoElementoMd = keyof DatosPorTipoMd;
+export type TypeElementMd = keyof PorTypeMdData;
 
 /** Hook de un tipo: HTML propio, o `undefined`/`null` para el estándar. */
-export type RendererMd<K extends TipoElementoMd> = (datos: DatosPorTipoMd[K], porDefecto: () => string) => string | null | undefined;
+export type RendererMd<K extends TypeElementMd> = (datos: PorTypeMdData[K], porDefecto: () => string) => string | null | undefined;
 
-export type RenderersMd = { [K in TipoElementoMd]?: RendererMd<K> };
+export type RenderersMd = { [K in TypeElementMd]?: RendererMd<K> };
 
-export type OpcionesMdLite = { renderers?: RenderersMd; /* Renders por defecto con componentes del kit (`true`, default): código → `iswc-code` + `iswc-copy-button`, tabla → `iswc-scroller`, aviso → `iswc-callout`, `---` → `iswc-divider`, imagen → `iswc-theme-img`, tarea → `iswc-checkbox`. `false`: HTML plano (superficie editable, que se vuelve a serializar a markdown). */ componentes?: boolean; /** Recibe los tags `iswc-*` que introdujeron los renders por defecto (no los de los hooks). */ tags?: Set<string>; };
+export type MdLiteOptions = { renderers?: RenderersMd; /* Renders por defecto con componentes del kit (`true`, default): código → `iswc-code` + `iswc-copy-button`, tabla → `iswc-scroller`, aviso → `iswc-callout`, `---` → `iswc-divider`, imagen → `iswc-theme-img`, tarea → `iswc-checkbox`. `false`: HTML plano (superficie editable, que se vuelve a serializar a markdown). */ componentes?: boolean; /** Recibe los tags `iswc-*` que introdujeron los renders por defecto (no los de los hooks). */ tags?: Set<string>; };
 
 /**
  * md-render.schemas.ts — tipos de `<iswc-md-render>`.
@@ -323,8 +323,8 @@ export type OpcionesMdLite = { renderers?: RenderersMd; /* Renders por defecto c
  * re-exportan desde aquí: el consumidor importa un solo módulo de tipos para el componente.
  */
 
-/** Eventos del componente (HOW-6): `declare static events` en la clase; los documenta agents/scripts/sondas/eventos.ts. */
-export type MdRenderEventos = { 'iswc-input': { value: string }; 'iswc-change': { value: string }; 'iswc-persist': { value: string } };
+/** Eventos del componente (HOW-6): `declare static events` en la clase; los documenta agents/scripts/sondas/events.ts. */
+export type MdRenderEvents = { 'iswc-input': { value: string }; 'iswc-change': { value: string }; 'iswc-persist': { value: string } };
 
 /**
  * mutation-observer.preview.ts — Zod schemas para los tipos extraídos de este módulo.
@@ -356,15 +356,15 @@ export type DescribePart = z.infer<typeof DescribePartSchema>;
 const ObserverTypeSchema = z.union([z.literal('intersection'), z.literal('mutation'), z.literal('resize')]);
 export type ObserverType = z.infer<typeof ObserverTypeSchema>;
 
-/** Eventos del componente (HOW-6): `declare static events` en la clase; los documenta agents/scripts/sondas/eventos.ts. */
-export type ObserverEventos = { 'iswc-intersect': { entry: IntersectionObserverEntry }; 'iswc-mutate': { records: MutationRecord[] }; 'iswc-resize': { entries: ResizeObserverEntry[] } };
+/** Eventos del componente (HOW-6): `declare static events` en la clase; los documenta agents/scripts/sondas/events.ts. */
+export type ObserverEvents = { 'iswc-intersect': { entry: IntersectionObserverEntry }; 'iswc-mutate': { records: MutationRecord[] }; 'iswc-resize': { entries: ResizeObserverEntry[] } };
 
 /**
  * offscreen-canvas.schemas.ts — tipos de `<iswc-offscreen-canvas>`.
  */
 
-/** Eventos del componente (HOW-6): `declare static events` en la clase; los documenta agents/scripts/sondas/eventos.ts. */
-export type OffscreenCanvasEventos = { 'iswc-ready': { offscreen: OffscreenCanvas | null; fallback: boolean } };
+/** Eventos del componente (HOW-6): `declare static events` en la clase; los documenta agents/scripts/sondas/events.ts. */
+export type OffscreenCanvasEvents = { 'iswc-ready': { offscreen: OffscreenCanvas | null; fallback: boolean } };
 
 /**
  * popover.ts — Zod schemas para los tipos extraídos de este módulo.
@@ -396,8 +396,8 @@ const FloatingElementSchema = z.intersection(z.custom<HTMLElement>(), z.object({
 }));
 export type FloatingElement = z.infer<typeof FloatingElementSchema>;
 
-/** Eventos del componente (HOW-6): `declare static events` en la clase; los documenta agents/scripts/sondas/eventos.ts. */
-export type PopoverEventos = { 'iswc-show': undefined; 'iswc-after-show': undefined; 'iswc-hide': undefined; 'iswc-after-hide': undefined };
+/** Eventos del componente (HOW-6): `declare static events` en la clase; los documenta agents/scripts/sondas/events.ts. */
+export type PopoverEvents = { 'iswc-show': undefined; 'iswc-after-show': undefined; 'iswc-hide': undefined; 'iswc-after-hide': undefined };
 
 /**
  * prompt-md.ts — Zod schemas para los tipos extraídos de este módulo.
@@ -464,10 +464,10 @@ const CreateResponseCacheOptsSchema = z.object({
 });
 export type CreateResponseCacheOpts = z.infer<typeof CreateResponseCacheOptsSchema>;
 
-const ClaveDeInputSchema = z.object({
+const KeyOfInputSchema = z.object({
   app: z.string().optional(),
   metodo: z.string().optional(),
-  ruta: z.string().optional(),
+  route: z.string().optional(),
   cuerpo: z.unknown().optional(),
   quien: z.string().optional(),
   user: z.string().optional(),
@@ -475,28 +475,28 @@ const ClaveDeInputSchema = z.object({
   path: z.string().optional(),
   body: z.unknown().optional(),
 });
-export type ClaveDeInput = z.infer<typeof ClaveDeInputSchema>;
+export type KeyOfInput = z.infer<typeof KeyOfInputSchema>;
 
 const CachedRowSchema = z.object({
   clave: z.string(),
   datos: z.unknown(),
-  texto: z.string(),
-  guardadoEn: z.number(),
+  text: z.string(),
+  guardadoIn: z.number(),
 });
 /** Fila cacheada: la clave, los datos y su texto canonico. */
 export type CachedRow<T = unknown> = Omit<z.infer<typeof CachedRowSchema>, 'datos'> & { datos: T };
 
 /** Aviso de "vivo": de donde sale el dato y si cambio respecto al cache. */
-type VivoAviso = { origen: 'cache' | 'red'; cambio: boolean };
+type VivoNotice = { origen: 'cache' | 'red'; cambio: boolean };
 
 /** Opciones de `vivo()`: la clave y los callbacks de pintado. */
-export type VivoOpts<T = unknown> = { key: string; pintar?: (datos: T, aviso: VivoAviso) => void; onCached?: (datos: T, aviso: VivoAviso) => void; onError?: (e: unknown) => void; };
+export type VivoOpts<T = unknown> = { key: string; pintar?: (datos: T, aviso: VivoNotice) => void; onCached?: (datos: T, aviso: VivoNotice) => void; onError?: (e: unknown) => void; };
 
 /**
  * Cache de respuestas (SWR): pinta lo ultimo conocido al instante y
  * repinta solo si la red difiere.
  */
-export type ResponseCache = { dbName: string; storeName: string; ttlMs: number; canonico: (valor: unknown) => string; claveDe: (input?: ClaveDeInput) => string; leer: <T = unknown>(clave: string) => Promise<CachedRow<T> | null>; guardar: <T = unknown>(clave: string, datos: T) => Promise<boolean>; borrar: (clave: string) => Promise<void>; invalidar: (coincide: string | ((c: string) => boolean)) => Promise<void>; vaciar: () => Promise<void>; vivo: <T = unknown>(fetchFresh: () => Promise<T>, opts: VivoOpts<T>) => Promise<T>; };
+export type ResponseCache = { dbName: string; storeName: string; ttlMs: number; canonico: (valor: unknown) => string; keyOf: (input?: KeyOfInput) => string; leer: <T = unknown>(clave: string) => Promise<CachedRow<T> | null>; guardar: <T = unknown>(clave: string, datos: T) => Promise<boolean>; borrar: (clave: string) => Promise<void>; invalidar: (coincide: string | ((c: string) => boolean)) => Promise<void>; vaciar: () => Promise<void>; vivo: <T = unknown>(fetchFresh: () => Promise<T>, opts: VivoOpts<T>) => Promise<T>; };
 
 /**
  * ui.preview.ts — Zod schemas para los tipos extraídos de este módulo.
@@ -540,5 +540,5 @@ export type HandlerEntry = z.infer<typeof HandlerEntrySchema>;
  * wake-lock.schemas.ts — tipos de `<iswc-wake-lock>`.
  */
 
-/** Eventos del componente (HOW-6): `declare static events` en la clase; los documenta agents/scripts/sondas/eventos.ts. */
-export type WakeLockEventos = { 'iswc-change': { held: boolean } };
+/** Eventos del componente (HOW-6): `declare static events` en la clase; los documenta agents/scripts/sondas/events.ts. */
+export type WakeLockEvents = { 'iswc-change': { held: boolean } };

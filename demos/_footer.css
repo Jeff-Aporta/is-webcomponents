@@ -1,0 +1,42 @@
+/* @contexto INDICE.md · demos/README.md
+ * demos/_footer.css — el pie COMUN de las paginas del kit (la paleta y el modo).
+ *
+ * El pie es el MISMO en todas las paginas (demos, documentacion y galeria): lo marca `_footer.js`
+ * y lo carga el loader. Solo tokens `--iswc-*` y medidas en `em`.
+ */
+
+/* Anti-FOUC: los controles del kit tardan en definirse; sin esto el pie
+   aparece vacio y luego salta. */
+iswc-palette-selector:not(:defined),
+iswc-theme-toggle:not(:defined) { visibility: hidden; }
+
+.iswc-pie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--iswc-space-l);
+  flex-wrap: wrap;
+  padding: var(--iswc-space-s) var(--iswc-space-l);
+  border-top: 0.0625em solid var(--iswc-border);
+  background: var(--iswc-bg-soft);
+  color: var(--iswc-text-soft);
+  font-size: 0.75em;
+}
+
+.iswc-pie__note { margin: 0; }
+
+.iswc-pie code {
+  background: var(--iswc-code-bg);
+  padding: 0.0625em 0.3125em;
+  border-radius: 0.1875em;
+  font: 0.9375em var(--iswc-mono);
+}
+
+.iswc-pie__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--iswc-space-s);
+  margin-inline-start: auto;
+}
+
+.iswc-pie__controls > * { flex: none; }

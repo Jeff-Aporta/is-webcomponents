@@ -67,7 +67,7 @@ No expone. Hidrata desde hijo `<script type="text/markdown">` o `<textarea hidde
 
 ### Eventos
 
-<!-- eventos: generado por agents/scripts/sondas/eventos.ts desde declare static events -->
+<!-- eventos: generado por agents/scripts/sondas/events.ts desde declare static events -->
 
 | Evento | detail | cancelable |
 | --- | --- | --- |

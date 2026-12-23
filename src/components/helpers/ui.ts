@@ -1,6 +1,6 @@
 // @contexto INDICE.md · src/components/helpers/ui.md
-import { defineElement } from '@jeff-aporta/iswc-base/core/iswc-element.js';
-import { DEFAULT_INTENT, INTENT, ensureDefaultColor, normalizeIntent, setEnumAttr, DEFAULT_TONE, TONE, normalizeTone, setEnumToneAttr } from '@jeff-aporta/iswc-base/core/attrs.js';
+import { defineElement } from '@jeff-aporta/iswc-base/core/base/iswc-element.js';
+import { DEFAULT_INTENT, INTENT, ensureDefaultColor, normalizeIntent, setEnumAttr, DEFAULT_TONE, TONE, normalizeTone, setEnumToneAttr } from '@jeff-aporta/iswc-base/core/dom/attrs.js';
 import type { ElChild, ElAttrs, Crudo, HandlerEntry } from './schemas.ts';
 
 /**
@@ -46,8 +46,8 @@ export const el = (tag: string, attrs: ElAttrs = {}, children: ElChild | ElChild
     else if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2), v);
     else node.setAttribute(k, v === true ? '' : String(v));
   }
-  const lista = Array.isArray(children) ? children : [children];
-  for (const c of lista) {
+  const list = Array.isArray(children) ? children : [children];
+  for (const c of list) {
     if (c == null) continue;
     if (typeof c === 'string') node.append(document.createTextNode(c));
     else if (c instanceof Node) node.append(c);
@@ -105,8 +105,8 @@ export function region(
     else sec.setAttribute('aria-label', text);
     sec.setAttribute('role', 'region');
   }
-  const lista = Array.isArray(children) ? children : children == null ? [] : [children];
-  for (const c of lista) {
+  const list = Array.isArray(children) ? children : children == null ? [] : [children];
+  for (const c of list) {
     if (c == null || c === false || c === true) continue;
     if (typeof c === 'string') sec.append(document.createTextNode(c));
     else if (c instanceof Node) sec.append(c);
@@ -132,8 +132,8 @@ export function dialog(
   if (opts.modal !== false) dlg.setAttribute('aria-modal', 'true');
   if (opts.label) dlg.setAttribute('aria-label', opts.label);
   if (opts.labelledby) dlg.setAttribute('aria-labelledby', opts.labelledby);
-  const lista = Array.isArray(children) ? children : children == null ? [] : [children];
-  for (const c of lista) {
+  const list = Array.isArray(children) ? children : children == null ? [] : [children];
+  for (const c of list) {
     if (c == null || c === false || c === true) continue;
     if (typeof c === 'string') dlg.append(document.createTextNode(c));
     else if (c instanceof Node) dlg.append(c);
@@ -174,8 +174,8 @@ export const html = (strings: TemplateStringsArray, ...values: unknown[]): Docum
       continue;
     }
 
-    const lista = Array.isArray(v) ? v as unknown[] : [v];
-    for (const item of lista) {
+    const list = Array.isArray(v) ? v as unknown[] : [v];
+    for (const item of list) {
       if (item == null || item === false || item === true) continue;
       if (item instanceof Node) {
         acc += `<template data-iswc-ui-nodo="${nodos.length}"></template>`;
@@ -223,7 +223,7 @@ const FECHA_HORA = new Intl.DateTimeFormat('es-CO', {
   day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
 });
 
-export const fecha = (iso: string, conHora = false): string => {
+export const date = (iso: string, conHora = false): string => {
   if (!iso) return '';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return String(iso);
@@ -257,7 +257,7 @@ export const adoptCss = (shadowRoot: ShadowRoot, moduleUrl: string | URL): void 
   shadowRoot.prepend(link);
 };
 
-const esUrlModulo = (s: unknown): boolean =>
+const esUrlModule = (s: unknown): boolean =>
   typeof s === 'string' && (/^[a-z][a-z0-9+.-]*:/i.test(s) || /\.m?js$/i.test(s));
 
 /**
@@ -267,7 +267,7 @@ const esUrlModulo = (s: unknown): boolean =>
  *   - `import.meta.url` → CSS hermano vía `adoptCss` (recomendado en apps CDN)
  *   - string CSS        → hoja constructable vía `css` (solo prototipos)
  */
-export const crearComponente = <P extends Record<string, unknown>>(
+export const createComponent = <P extends Record<string, unknown>>(
   cssOrModuleUrl: string,
   render: (root: ShadowRoot, props: P, host: HTMLElement) => void,
   inicial: P,
@@ -292,13 +292,13 @@ export const crearComponente = <P extends Record<string, unknown>>(
   #render(): void {
     while (this.#root.firstChild) this.#root.removeChild(this.#root.firstChild);
     render(this.#root, this.#props, this);
-    if (esUrlModulo(this.#cssOrUrl)) adoptCss(this.#root, this.#cssOrUrl);
+    if (esUrlModule(this.#cssOrUrl)) adoptCss(this.#root, this.#cssOrUrl);
     else if (typeof this.#cssOrUrl === 'string' && this.#cssOrUrl.trim()) css(this.#root, this.#cssOrUrl);
   }
 };
 
 export const IswcUi = {
-  css, adoptCss, el, html, raw, esc, rec, fecha, jsonScript, define, crearComponente,
+  css, adoptCss, el, html, raw, esc, rec, date, jsonScript, define, createComponent,
   region, dialog,
   // Semántica compartida (color/variant) — homogeneidad entre apps CDN
   INTENT, DEFAULT_INTENT, normalizeIntent, setEnumAttr, ensureDefaultColor,

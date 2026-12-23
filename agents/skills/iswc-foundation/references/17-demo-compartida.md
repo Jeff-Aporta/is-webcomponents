@@ -217,8 +217,8 @@ deno task demo:verificar
 | **W-DEMO-03** | **todo componente registrado** (`APP_TAGS` + `VIEW_TAGS` de `src/js/kit-tags.ts`) está en el catálogo |
 | **W-DEMO-04** | cada entrada apunta a su definición `iswc-preview/v1`, del mismo tag, con al menos un bloque `demo` (el playground) |
 
-En la app entra en el gate por `tests/vistas/demo-compartida.test.ts` (`deno task test:all`).
-En el kit lo prueba `agents/tests/gobernanza/demo-compartida.test.ts`, que además exige que **la plantilla**
+En la app entra en el gate por `tests/vistas/shared-demo.test.ts` (`deno task test:all`).
+En el kit lo prueba `agents/tests/governance/components/shared-demo.test.ts`, que además exige que **la plantilla**
 pase el guardián.
 
 ## 5. Errores típicos

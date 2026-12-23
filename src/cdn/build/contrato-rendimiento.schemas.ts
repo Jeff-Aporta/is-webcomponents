@@ -15,7 +15,7 @@ export const IncumplimientoSchema = z.object({
 export type Incumplimiento = z.infer<typeof IncumplimientoSchema>;
 
 /** Qué comprobar en una app o plugin publicado. */
-export const OpcionesContratoSchema = z.object({
+export const ContratoSchemaOptions = z.object({
   /** Carpeta de la app (la que tiene `deno.json`). */
   raiz: z.string(),
   /** Carpeta publicada, relativa a `raiz`. Por defecto `dist/cdn`. */
@@ -29,4 +29,4 @@ export const OpcionesContratoSchema = z.object({
   /** Páginas a comprobar (relativas a `raiz`). Por defecto: los HTML con las marcas `iswc:precarga`. */
   html: z.array(z.string()).optional(),
 });
-export type OpcionesContrato = z.infer<typeof OpcionesContratoSchema>;
+export type ContratoOptions = z.infer<typeof ContratoSchemaOptions>;

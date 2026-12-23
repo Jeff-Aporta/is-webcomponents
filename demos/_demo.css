@@ -2,7 +2,7 @@
  * demos/_demo.css — el chrome COMUN de las demos del kit.
  *
  * Solo el fondo y el texto de la pagina (tokens `--iswc-*`). El pie (la paleta y el modo) es
- * comun a TODAS las paginas del kit y vive en `_pie.css` + `_pie.js`.
+ * comun a TODAS las paginas del kit y vive en `_footer.css` + `_footer.js`.
  *
  * Solo tokens `--iswc-*` y medidas en `em`.
  */

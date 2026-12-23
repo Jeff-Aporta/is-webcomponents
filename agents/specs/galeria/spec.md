@@ -25,7 +25,7 @@ La galería (`index.html` + `src/previews/`) es el laboratorio visual del kit. C
 
 - Componente: `<iswc-preview-component>` (`src/components/layout/preview-component.js`).
 - Catálogo: `src/previews/catalog.ts` + `registry.loadPreview(tag)`.
-- Utilerías públicas en `helpers/`: tab en nav + JSON + MD (`agents/tests/gobernanza/helpers-homogeneity.test.ts`).
+- Utilerías públicas en `helpers/`: tab en nav + JSON + MD (`agents/tests/governance/components/helpers-homogeneity.test.ts`).
 - Playground de producto: `<iswc-playground>` ([[playground|playground.md]]).
   Si el JSON trae seccion playground, va **primera**. Knobs = contrato `controls`;
   no HTML nativo de formularios en el chrome.
@@ -40,7 +40,7 @@ La galería (`index.html` + `src/previews/`) es el laboratorio visual del kit. C
 
 - CSS en `<link>` estático; shell mínimo con `await`; resto on-demand (`GALLERY_CHROME_TAGS` + tags del JSON activo).
 - `setHostPreview`: borrar own-property `.preview` antes de asignar al CE.
-- Dev server oficial: `deno run -A --no-check agents/scripts/serve.mjs` (puerto 8391, `Cache-Control: no-store`).
+- Dev server oficial: `deno run -A --no-check agents/scripts/dev/serve.mjs` (puerto 8391, `Cache-Control: no-store`).
 
 ## S-G5 Demo compartida de las apps (el armazón es del kit)
 
@@ -77,8 +77,8 @@ el catálogo de componentes de la app.** Nada de UI propia reinventada.
 | **W-DEMO-03** | todo componente registrado (`APP_TAGS` + `VIEW_TAGS`) está en el catálogo |
 | **W-DEMO-04** | cada entrada apunta a su definición `iswc-preview/v1`, del mismo tag, con ≥1 bloque `demo` |
 
-- En la app: `tests/vistas/demo-compartida.test.ts` (gate) y `deno run -A src/vendor/iswc-base/tools/demo-compartida.ts`.
-- En el kit: `agents/tests/gobernanza/demo-compartida.test.ts` (además exige que la plantilla lo pase).
+- En la app: `tests/vistas/shared-demo.test.ts` (gate) y `deno run -A src/vendor/iswc-base/tools/demo-compartida.ts`.
+- En el kit: `agents/tests/governance/components/shared-demo.test.ts` (además exige que la plantilla lo pase).
 - Doc del COMO: `agents/skills/iswc-foundation/references/17-demo-compartida.md`.
 
 ## Contratos
@@ -88,16 +88,16 @@ el catálogo de componentes de la app.** Nada de UI propia reinventada.
 | Manifest | `page: "<cat>/<tag>.json"` |
 | Schema | `$schema: "iswc-preview/v1"` |
 | URL | `?s=` único; sin params sueltos |
-| Servidor dev | `agents/scripts/serve.mjs` :8391 |
+| Servidor dev | `agents/scripts/dev/serve.mjs` :8391 |
 
 ## Aceptación
 
 | Caso | Resultado | Verificación |
 |---|---|---|
-| JSON válido por tag con page | schema + chrome montado | `agents/tests/gobernanza/preview-json-contract.test.ts` |
+| JSON válido por tag con page | schema + chrome montado | `agents/tests/governance/components/preview-json-contract.test.ts` |
 | Controller sin eval | behaviors aislados | `tests/componentes/preview-controller.test.ts` |
-| Paths de assets en preview | 0 links rotos | `agents/tests/gobernanza/preview-paths.test.ts` |
+| Paths de assets en preview | 0 links rotos | `agents/tests/governance/components/preview-paths.test.ts` |
 | Solo `?s=` en nav | sin query huérfanos | `tests/gobernanza/url-nav.test.ts` |
 | Boot sin FOUC crítico | shell + deps ordenadas | `tests/componentes/gallery-boot.test.ts` |
-| Invariantes UX galería | tabs, meta, fuentes | `agents/tests/gobernanza/ux-gallery-invariants.test.ts` |
-| Demo de app con el armazón del kit | W-DEMO-01..04 en verde | `agents/tests/gobernanza/demo-compartida.test.ts` |
+| Invariantes UX galería | tabs, meta, fuentes | `agents/tests/governance/quality/ux-gallery-invariants.test.ts` |
+| Demo de app con el armazón del kit | W-DEMO-01..04 en verde | `agents/tests/governance/components/shared-demo.test.ts` |

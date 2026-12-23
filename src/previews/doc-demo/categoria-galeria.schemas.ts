@@ -6,4 +6,4 @@
  */
 
 /** Una ficha de la galería: su tag y su categoría. */
-export type FichaGaleria = { tag: string; category?: string };
+export type FichaGallery = { tag: string; category?: string };

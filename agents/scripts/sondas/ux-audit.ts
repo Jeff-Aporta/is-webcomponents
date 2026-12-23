@@ -4,7 +4,7 @@
  * captura pantallazos y recolecta errores de consola / pageerror.
  *
  * Uso:
- *   deno run -A --no-check agents/scripts/serve.mjs 8391          # en otra terminal
+ *   deno run -A --no-check agents/scripts/dev/serve.mjs 8391          # en otra terminal
  *   deno run -A --no-check scripts/ux-audit.ts            # barrido completo
  *   deno run -A --no-check scripts/ux-audit.ts --only iswc-button,iswc-toast
  *   deno run -A --no-check scripts/ux-audit.ts --limit 10
@@ -57,7 +57,7 @@ async function ensureServer() {
   }
   if (!START_SERVER) throw new Error(`Nada escucha en :${PORT} y --no-server`);
   const { spawn } = await import('node:child_process');
-  const child = spawn(process.execPath, [join(root, 'agents', 'scripts', 'serve.mjs'), String(PORT)], {
+  const child = spawn(process.execPath, [join(root, 'agents', 'scripts', 'dev', 'serve.mjs'), String(PORT)], {
     cwd: root,
     stdio: ['ignore', 'pipe', 'pipe'],
   });
@@ -195,7 +195,7 @@ for (let i = 0; i < tags.length; i += 1) {
       }
     }
 
-    // Hover tooltips / first iswc-button
+    // Tooltips en hover / primer iswc-button
     const tip = page.locator('iswc-demo iswc-tooltip, iswc-demo [aria-describedby]').first();
     if (await tip.count()) {
       try {

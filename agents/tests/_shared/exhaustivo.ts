@@ -9,7 +9,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { rutaDeEspecificador } from './alias.ts';
+import { routeOfEspecificador } from './alias.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -40,24 +40,24 @@ const RE_OBS_CONST = /(?:static\s+get\s+observedAttributes[\s\S]*?return|static\
  *  Si el módulo declara `extends DiagramElementBase` (u otra base
  *  class) y no tiene sus propios observados, busca los atributos
  *  observados del padre. */
-export function extraerObservados(rutaOContenido: string): string[] {
+export function extractObservados(routeOContent: string): string[] {
   // Acepta tanto una ruta como el código fuente directamente.
   let src: string;
-  let ruta: string | null = null;
-  if (isAbsolute(rutaOContenido) && exists(rutaOContenido)) {
+  let route: string | null = null;
+  if (isAbsolute(routeOContent) && exists(routeOContent)) {
     // Path absoluto que existe.
-    ruta = rutaOContenido;
-    src = read(rutaOContenido);
-  } else if (exists(rutaOContenido)) {
+    route = routeOContent;
+    src = read(routeOContent);
+  } else if (exists(routeOContent)) {
     // Path relativo que existe.
-    ruta = rutaOContenido;
-    src = read(rutaOContenido);
-  } else if (exists(join(process.cwd(), rutaOContenido))) {
+    route = routeOContent;
+    src = read(routeOContent);
+  } else if (exists(join(process.cwd(), routeOContent))) {
     // Path relativo desde CWD.
-    ruta = join(process.cwd(), rutaOContenido);
-    src = read(ruta);
+    route = join(process.cwd(), routeOContent);
+    src = read(route);
   } else {
-    src = rutaOContenido;
+    src = routeOContent;
   }
   const set = new Set<string>();
 
@@ -71,15 +71,15 @@ export function extraerObservados(rutaOContenido: string): string[] {
     // Re-mapear el índice al src original.
     const startInSrc = src.indexOf(obsStart[0].slice(0, -1));
     // Buscamos el último `return [` antes del final del bloque (medido por la primera `}`).
-    const idxEnSrc = startInSrc >= 0 ? startInSrc + obsStart[0].length - 1 : -1;
-    if (idxEnSrc >= 0) {
+    const idxInSrc = startInSrc >= 0 ? startInSrc + obsStart[0].length - 1 : -1;
+    if (idxInSrc >= 0) {
       let depth = 0;
-      let end = idxEnSrc;
-      for (let i = idxEnSrc; i < src.length; i++) {
+      let end = idxInSrc;
+      for (let i = idxInSrc; i < src.length; i++) {
         if (src[i] === '[') depth++;
         else if (src[i] === ']') { depth--; if (depth === 0) { end = i; break; } }
       }
-      const literal = src.substring(idxEnSrc + 1, end);
+      const literal = src.substring(idxInSrc + 1, end);
       for (const m of literal.matchAll(/['"`]([a-zA-Z0-9-]+)['"`]/g)) set.add(m[1]);
       for (const m of literal.matchAll(/\.\.\.\s*([A-Za-z_$][\w$\.]*)/g)) {
         const alias = m[1];
@@ -88,13 +88,13 @@ export function extraerObservados(rutaOContenido: string): string[] {
         // Ya tenemos los attrs del base en `set` — nada que hacer aquí.
         if (alias.startsWith('super.')) continue;
         let aliasMatch = src.match(new RegExp(`(?:const|let|var)\\s+${alias}\\s*(?::[^=\\n]*)?=\\s*(?:Object\\.freeze\\()?\\[([\\s\\S]*?)\\]\\)?`));
-        if (!aliasMatch && ruta) {
+        if (!aliasMatch && route) {
           // Buscar como import: `import { X } from '...'` y leer el archivo.
           const importMatch = src.match(new RegExp(`import\\s*\\{[^}]*\\b${alias}\\b[^}]*\\}\\s*from\\s*['"]([^'"]+)['"]`));
           if (importMatch) {
             const impPath = importMatch[1];
-            const dir = dirname(ruta);
-            let target = rutaDeEspecificador(dir, impPath) ?? join(dir, impPath);
+            const dir = dirname(route);
+            let target = routeOfEspecificador(dir, impPath) ?? join(dir, impPath);
             if (!exists(target)) target = target.replace(/\.js$/, '.ts');
             if (exists(target)) {
               const impSrc = read(target);
@@ -148,22 +148,22 @@ export function extraerObservados(rutaOContenido: string): string[] {
   //    Siempre añadimos los attrs del base, no solo cuando el wrapper tiene
   //    pocos. Esto cubre diagramas que extienden DiagramElementBase y
   //    exponen `color`/`open-on-click` solo via el base.
-  if (ruta) {
+  if (route) {
     const extMatch = srcSinComentarios.match(/extends\s+([A-Z][A-Za-z0-9_]*Base)\b/);
     if (extMatch) {
       const baseName = extMatch[1];
       const kebab = baseName.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
-      const modDir = dirname(ruta);
+      const modDir = dirname(route);
       // Primero: la ruta real del `import { Base } from '...'` del wrapper
       // (sigue al módulo aunque se mueva de carpeta, p. ej. _shared → utils).
-      const desdeImport: string[] = [];
+      const fromImport: string[] = [];
       const impBase = src.match(new RegExp(`import\\s*\\{[^}]*\\b${baseName}\\b[^}]*\\}\\s*from\\s*['"]([^'"]+)['"]`));
       if (impBase) {
         const t = join(modDir, impBase[1]);
-        desdeImport.push(t.replace(/\.js$/, '.ts'), t);
+        fromImport.push(t.replace(/\.js$/, '.ts'), t);
       }
       const candidates = [
-        ...desdeImport,
+        ...fromImport,
         join(modDir, '..', '_shared', `${kebab}.ts`),
         join(modDir, '..', '_shared', `${baseName}.ts`),
         join(modDir, `${kebab}.ts`),
@@ -211,8 +211,8 @@ export function extraerObservados(rutaOContenido: string): string[] {
   //    source del wrapper o de sus archivos relacionados (incluido el
   //    base), los añadimos (mejor falso positivo que faltante).
   const usedAttrRegex = /(?:hasAttribute|getAttribute|:host\(\[\s*|getElementsByTagName)\(\s*['"`]([a-zA-Z][a-zA-Z0-9-]*)['"`]/g;
-  const srcParaAttrs = src + (ruta ? read(ruta) : '');
-  for (const m of srcParaAttrs.matchAll(usedAttrRegex)) {
+  const srcForAttrs = src + (route ? read(route) : '');
+  for (const m of srcForAttrs.matchAll(usedAttrRegex)) {
     if (m[1].length >= 2 && !m[1].startsWith('on') && m[1] !== 'data' && m[1] !== 'class' && m[1] !== 'style' && m[1] !== 'id') {
       set.add(m[1]);
     }

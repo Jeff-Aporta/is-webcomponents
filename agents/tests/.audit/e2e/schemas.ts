@@ -15,8 +15,8 @@ import { type Page, type Stagehand, type StagehandBrowser } from '@browserbasehq
  * entradas marcadas con TODO cuando se quiera validación runtime.
  */
 
-export const EstadoE2ESchema = z.union([z.literal('success'), z.literal('error'), z.literal('warn'), z.literal('run'), z.literal('info')]);
-export type EstadoE2E = z.infer<typeof EstadoE2ESchema>;
+export const E2ESchemaState = z.union([z.literal('success'), z.literal('error'), z.literal('warn'), z.literal('run'), z.literal('info')]);
+export type E2EState = z.infer<typeof E2ESchemaState>;
 
 /**
  * env.ts — Zod schemas para los tipos extraídos de este módulo.
@@ -50,11 +50,11 @@ export type ConfigE2E = z.infer<typeof ConfigE2ESchema>;
  * entradas marcadas con TODO cuando se quiera validación runtime.
  */
 
-export const BotonVisibleSchema = z.object({
+export const ButtonVisibleSchema = z.object({
   i: z.number(),
-  texto: z.string(),
+  text: z.string(),
 });
-export type BotonVisible = z.infer<typeof BotonVisibleSchema>;
+export type ButtonVisible = z.infer<typeof ButtonVisibleSchema>;
 
 /**
  * minimax.ts — Zod schemas para los tipos extraídos de este módulo.
@@ -63,7 +63,7 @@ export type BotonVisible = z.infer<typeof BotonVisibleSchema>;
  * entradas marcadas con TODO cuando se quiera validación runtime.
  */
 
-export const ResultadoGeneradorSchema = z.object({
+export const GeneradorSchemaResult = z.object({
   role: z.literal('assistant'),
   content: z.object({
   type: z.literal('text'),
@@ -77,14 +77,14 @@ export const ResultadoGeneradorSchema = z.object({
   totalTokens: z.number(),
 }),
 });
-export type ResultadoGenerador = z.infer<typeof ResultadoGeneradorSchema>;
+export type GeneradorResult = z.infer<typeof GeneradorSchemaResult>;
 
-export const OpcionesGeneradorSchema = z.object({
+export const GeneradorSchemaOptions = z.object({
   apiKey: z.string(),
   model: z.string(),
   baseUrl: z.string().optional(),
 });
-export type OpcionesGenerador = z.infer<typeof OpcionesGeneradorSchema>;
+export type GeneradorOptions = z.infer<typeof GeneradorSchemaOptions>;
 
 export const ParamsGeneradorSchema = z.object({
   systemPrompt: z.string().optional(),
@@ -99,7 +99,7 @@ export const ParamsGeneradorSchema = z.object({
 });
 export type ParamsGenerador = z.infer<typeof ParamsGeneradorSchema>;
 
-export const ParteContenidoSchema = z.object({
+export const PartContentSchema = z.object({
   type: z.string().optional(),
   text: z.string().optional(),
   mimeType: z.string().optional(),
@@ -110,7 +110,7 @@ export const ParteContenidoSchema = z.object({
 })).optional(),
   input: z.unknown().optional(),
 });
-export type ParteContenido = z.infer<typeof ParteContenidoSchema>;
+export type PartContent = z.infer<typeof PartContentSchema>;
 
 /**
  * server.ts — Zod schemas para los tipos extraídos de este módulo.
@@ -129,28 +129,28 @@ export type ServidorE2E = z.infer<typeof ServidorE2ESchema>;
 // Convención: las formas se declaran como `type` en UNA línea.
 
 /** Evento de consola ya normalizado (tipo + texto legible). */
-export type RegistroConsola = { tipo: string; texto: string };
+export type RegistryConsole = { tipo: string; text: string };
 
 /** Contexto que arrancar() devuelve a los tests. */
-export type CtxE2E = { browser: StagehandBrowser; stagehand: Stagehand; page: Page; consola: RegistroConsola[]; cerrar: () => Promise<void>; etiqueta: string; };
+export type CtxE2E = { browser: StagehandBrowser; stagehand: Stagehand; page: Page; consola: RegistryConsole[]; cerrar: () => Promise<void>; etiqueta: string; };
 
 /** Host <iswc-code> visto desde el DOM (cast mínimo para los evaluate). */
 export type EditorIsCode = HTMLElement & { value: string; readonly: boolean; mode: string; shadowRoot: ShadowRoot; };
 
 /** Contadores de eventos is-* usados en el test de escritura. */
-export type ContadoresEventos = { input: number; change: number; cursor: number };
+export type CountersEvents = { input: number; change: number; cursor: number };
 
 /** Contadores de fases iswc-mark-activate. */
 export type FasesMarks = string[];
 
 /** Bags en window para cruzar evaluate() (documento navegador, no Node). */
-export type BagsE2E = { __edE2E?: EditorIsCode; __evs?: ContadoresEventos; __edMarks?: EditorIsCode; __phases?: FasesMarks; __span?: HTMLElement; };
+export type BagsE2E = { __edE2E?: EditorIsCode; __evs?: CountersEvents; __edMarks?: EditorIsCode; __phases?: FasesMarks; __span?: HTMLElement; };
 
 /** Rastro de CodeMirror (debe quedar vacío: motor nativo). */
-export type RastroCodeMirror = { nodos: number; global: string; recursos: string[]; tags: string[]; total: number; };
+export type RastroCodeMirror = { nodos: number; global: string; resources: string[]; tags: string[]; total: number; };
 
 /** Resultado estructurado de un evaluate con forma conocida. */
-export type RecursoGrafico = { svg: number; canvas: number; texto: number; instancias: number; demos: number; definido: boolean; };
+export type ResourceGrafico = { svg: number; canvas: number; text: number; instancias: number; demos: number; definido: boolean; };
 
 declare global {
   /** Los bags del E2E, si la pagina los colgo en `window`. */
@@ -164,5 +164,5 @@ declare global {
  * entradas marcadas con TODO cuando se quiera validación runtime.
  */
 
-export const ResultadoVendorSchema = z.union([z.literal('ok'), z.literal('skip')]);
-export type ResultadoVendor = z.infer<typeof ResultadoVendorSchema>;
+export const VendorSchemaResult = z.union([z.literal('ok'), z.literal('skip')]);
+export type VendorResult = z.infer<typeof VendorSchemaResult>;

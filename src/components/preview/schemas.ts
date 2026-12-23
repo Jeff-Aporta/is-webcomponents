@@ -33,15 +33,15 @@ const ExampleSpecSchema = z.object({
 });
 export type ExampleSpec = z.infer<typeof ExampleSpecSchema>;
 
-/** Eventos del componente (HOW-6): `declare static events` en la clase; los documenta agents/scripts/sondas/eventos.ts. */
-export type ExamplesCarouselEventos = { 'iswc-examples-category': { category: string }; 'iswc-examples-pick': { example: unknown; index: number; applied: boolean } };
+/** Eventos del componente (HOW-6): `declare static events` en la clase; los documenta agents/scripts/sondas/events.ts. */
+export type ExamplesCarouselEvents = { 'iswc-examples-category': { category: string }; 'iswc-examples-pick': { example: unknown; index: number; applied: boolean } };
 
 /**
  * playground.schemas.ts — tipos de `<iswc-playground>`.
  */
 
-/** Eventos del componente (HOW-6): `declare static events` en la clase; los documenta agents/scripts/sondas/eventos.ts. */
-export type PlaygroundEventos = { 'iswc-controls-change': { def: unknown; valor: unknown } };
+/** Eventos del componente (HOW-6): `declare static events` en la clase; los documenta agents/scripts/sondas/events.ts. */
+export type PlaygroundEvents = { 'iswc-controls-change': { def: unknown; valor: unknown } };
 
 /**
  * slots-pg.schemas.ts — tipos de `<iswc-slots-pg>`.
@@ -53,5 +53,5 @@ export type SlotsPgTab = 'simple' | 'slots';
 /** Valor público del atributo `default-tab`. */
 export type SlotsPgDefaultTab = 'auto' | SlotsPgTab;
 
-/** Eventos del componente (HOW-6): `declare static events` en la clase; los documenta agents/scripts/sondas/eventos.ts. */
-export type SlotsPgEventos = { 'iswc-slots-pg-restart': { tag: string; slots: number } };
+/** Eventos del componente (HOW-6): `declare static events` en la clase; los documenta agents/scripts/sondas/events.ts. */
+export type SlotsPgEvents = { 'iswc-slots-pg-restart': { tag: string; slots: number } };

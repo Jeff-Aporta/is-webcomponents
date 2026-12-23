@@ -33,7 +33,7 @@ vuelva a publicar una copia de la LIB.
 | --- | --- | --- |
 | Repo del kit | `D:/work/transversales/iswc-full/base/is-webcomponents` | `/root/work/transversales/iswc-full/base/is-webcomponents` |
 | Worktree de un encargo | `D:/work/wt/<nombre>` | `/root/esclavos/wt/<nombre>` |
-| Registro de plugins | `agents/scripts/plugins.json` | el mismo |
+| Registro de plugins | `agents/scripts/quality/plugins.json` | el mismo |
 | Catálogo del kit | `dist/cdn/catalogo.json` (lo publica el build) | el mismo |
 
 ## Los seis rojos de esta situación (y su arreglo)
@@ -70,7 +70,7 @@ grep -rn "doc-demo\|SHELL_CRITICO\|iswc-button" agents/tests/ | head -20
 ### Paso 3 - Regenerar las fuentes vivas (fichas, catálogo de skills, índice)
 
 ```bash
-deno run -A --no-check agents/scripts/sondas/eventos.ts
+deno run -A --no-check agents/scripts/sondas/events.ts
 node agents/scripts/sondas/sync-skill-catalog.mjs
 ```
 
@@ -89,7 +89,7 @@ node agents/scripts/sondas/sync-skill-catalog.mjs
 ### Paso 5 - Rebuild y gate
 
 ```bash
-deno task build:scss && deno run -A --no-check agents/scripts/build.mjs && deno task bundle
+deno task build:scss && deno run -A --no-check agents/scripts/build/build.mjs && deno task bundle
 deno task test:all
 ```
 

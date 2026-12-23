@@ -38,7 +38,7 @@ El kit se llama `iswc-base` en prosa, rutas y carpetas; el repo de GitHub conser
 | `deno task test:all:demos` | El gate en su variante de demos. |
 | `deno task test:all:full` | El gate completo (todo lo anterior). |
 | `deno task test` | Solo las pruebas del auditor (`tests/.audit/run.ts`). |
-| `deno task test:foundation` | Las pruebas del estándar `iswc-foundation` (plantillas de apps y LIBs). |
+| `deno task test:foundation` | Las pruebas del estándar `iswc-foundation` (templates de apps y LIBs). |
 | `deno task typecheck` | El typecheck de TypeScript (no puede subir del baseline). |
 | `deno task audit` | La auditoría del repo, en JSON. |
 | `deno task test -- --solo=<id>` | Filtra las pruebas por id (el cooldown es obligatorio: no se salta). |
@@ -49,7 +49,7 @@ El kit se llama `iswc-base` en prosa, rutas y carpetas; el repo de GitHub conser
 |---|---|
 | `deno task indice` | Regenera `INDICE.md`, el mapa de todos los documentos del kit. |
 | `deno task skills:ecosistema` | Escribe en cada `SKILL.md` los `.md` que cubre. |
-| `deno task verificar:ecosistema` | Comprueba que `agents/scripts/ecosistema.json` sigue siendo cierto. |
+| `deno task verificar:ecosistema` | Comprueba que `agents/scripts/quality/ecosistema.json` sigue siendo cierto. |
 | `deno task readmes` | Regenera los README de los componentes. |
 | `deno task css:equivalente` | Comprueba que un cambio de SCSS no altera el CSS (0 ficheros distintos). |
 

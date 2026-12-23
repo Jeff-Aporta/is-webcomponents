@@ -24,7 +24,7 @@ disparadores:
 | Qué | PC | VPS |
 | --- | --- | --- |
 | Kit (`iswc-base`) | `<raiz-local>\transversales\iswc-full\base\is-webcomponents` | `/root/work/transversales/iswc-full/base/is-webcomponents` |
-| REGISTRO del ecosistema | `<raiz-local>\transversales\iswc-full\base\is-webcomponents\agents\scripts\plugins.json` | `/root/work/transversales/iswc-full/base/is-webcomponents/agents/scripts/plugins.json` |
+| REGISTRO del ecosistema | `<raiz-local>\transversales\iswc-full\base\is-webcomponents\agents\scripts\plugins.json` | `/root/work/transversales/iswc-full/base/is-webcomponents/agents/scripts/quality/plugins.json` |
 | Inventario del kit | `<raiz-local>\transversales\iswc-full\base\is-webcomponents\src\manifest.ts` | `/root/work/transversales/iswc-full/base/is-webcomponents/src/manifest.ts` |
 | Fichas de los plugins | `<raiz-local>\transversales\iswc-full\base\iswc-ui-kit` (o `iswc-data-kit`) | `/root/work/transversales/iswc-full/base/iswc-ui-kit` (o `iswc-data-kit`) |
 | Este runbook | `<raiz-local>\transversales\iswc-full\base\is-webcomponents\agents\runbooks\inventario-tags-plugin.md` | `/root/work/transversales/iswc-full/base/is-webcomponents/agents/runbooks/inventario-tags-plugin.md` |
@@ -37,7 +37,7 @@ disparadores:
 - **Una sola implementación**: los componentes de un plugin **no** se copian al kit. Su ficha (`.json`),
   su `.md` y su `.ts` viven en el repo del plugin; el kit solo los **referencia** (una fila del
   inventario, una fila de la skill y una del catálogo). Copiar la ficha al kit es una duplicación.
-- **El REGISTRO manda**: `agents/scripts/plugins.json` dice qué plugin publica cada tag (con su repo y su
+- **El REGISTRO manda**: `agents/scripts/quality/plugins.json` dice qué plugin publica cada tag (con su repo y su
   SHA). El inventario del kit es la lista de tags; el catálogo (`dist/cdn/catalogo.json`) es lo que el
   gateway enruta.
 - **El prefijo no es solo `iswc-`**: los diagramas son `iswd-`, el panel `iswdt-`, los medios `iswm-`. Los
@@ -130,15 +130,15 @@ turno-pesado bash -c "deno task build && deno task bundle && deno task test:all"
 **Verificación**: `typecheck`, `test` y `audit` en verde. Los rojos de red (cargar-controllers,
 loader-rafagas, smoke, stagehand) son del entorno sin salida a internet: no se tocan.
 **Si falla** con «tag invalido» o «cargar.ts debe listar category X»: el guardián valida el nombre del tag
-o la categoría; se actualizan `agents/tests/gobernanza/manifest-paths.test.ts` y
+o la categoría; se actualizan `agents/tests/governance/components/manifest-paths.test.ts` y
 `agents/tests/.audit/engine/cargar.ts`.
 
 ### Paso 8 — Commit, rebase y push
 
 ```bash
 git add src/manifest.ts agents/skills/iswc-base/SKILL.md agents/skills/iswc-base/catalog.md \
-        agents/scripts/sondas/sync-skill-catalog.mjs agents/tests/gobernanza/manifest-plugins.test.ts \
-        agents/tests/gobernanza/manifest-paths.test.ts agents/tests/.audit/engine/cargar.ts \
+        agents/scripts/sondas/sync-skill-catalog.mjs agents/tests/governance/components/manifest-plugins.test.ts \
+        agents/tests/governance/components/manifest-paths.test.ts agents/tests/.audit/engine/cargar.ts \
         agents/runbooks/inventario-tags-plugin.md agents/runbooks/README.md
 git commit -F <archivo-de-mensaje>
 git fetch origin && git rebase origin/main && git push origin HEAD:main

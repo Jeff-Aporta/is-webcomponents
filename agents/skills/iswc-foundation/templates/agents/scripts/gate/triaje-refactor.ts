@@ -17,20 +17,20 @@
 export const UMBRAL_PROPORCION_ROJOS = 0.4;
 
 /** Archivos de `src/` tocados a partir de los cuales se sospecha un refactor masivo (más de 30). */
-export const UMBRAL_ARCHIVOS_SRC = 30;
+export const UMBRAL_FILES_SRC = 30;
 
 /** Lo que hay que medir para decidir. */
-export type MedidaTriaje = { /** Pruebas que corrieron en total (la corrida completa, no solo las rojas). */ totalPruebas: number; /** Cuántas salieron rojas. */ pruebasRojas: number; /** Si hubo renombres o movidos de módulos públicos. */ renombresOMovidosModulosPublicos: boolean; /** Cuántos archivos de `src/` se tocaron desde el último verde. */ archivosSrcTocados: number; }
+export type MedidaTriaje = { /** Pruebas que corrieron en total (la corrida completa, no solo las rojas). */ totalTests: number; /** Cuántas salieron rojas. */ testsRojas: number; /** Si hubo renombres o movidos de módulos públicos. */ renombresOMovidosModulesPublicos: boolean; /** Cuántos archivos de `src/` se tocaron desde el último verde. */ filesSrcTocados: number; }
 
 /** Proporción de rojos (0 si no corrieron pruebas). */
 export function proporcionRojos(m: MedidaTriaje): number {
-  if (!m || m.totalPruebas <= 0) return 0;
-  return m.pruebasRojas / m.totalPruebas;
+  if (!m || m.totalTests <= 0) return 0;
+  return m.testsRojas / m.totalTests;
 }
 
 /** Si hubo un cambio estructural (renombre/movida de módulo público o muchos archivos de `src/`). */
 export function cambioEstructural(m: MedidaTriaje): boolean {
-  return Boolean(m?.renombresOMovidosModulosPublicos) || (m?.archivosSrcTocados ?? 0) > UMBRAL_ARCHIVOS_SRC;
+  return Boolean(m?.renombresOMovidosModulesPublicos) || (m?.filesSrcTocados ?? 0) > UMBRAL_FILES_SRC;
 }
 
 /**
@@ -43,17 +43,17 @@ export function cambioEstructural(m: MedidaTriaje): boolean {
  */
 export function esRefactorMasivo(m: MedidaTriaje): boolean {
   if (!m) return false;
-  if (m.totalPruebas <= 0) return false;
+  if (m.totalTests <= 0) return false;
   return proporcionRojos(m) > UMBRAL_PROPORCION_ROJOS && cambioEstructural(m);
 }
 
 /** Por qué se decidió (para el informe del agente): una frase. */
-export function motivoTriaje(m: MedidaTriaje): string {
+export function reasonTriaje(m: MedidaTriaje): string {
   const p = proporcionRojos(m);
   const pct = `${(p * 100).toFixed(1)} %`;
-  const estructural = m?.renombresOMovidosModulosPublicos
+  const estructural = m?.renombresOMovidosModulesPublicos
     ? 'hay renombres o movidos de módulos públicos'
-    : `${m?.archivosSrcTocados ?? 0} archivos de src/ tocados`;
+    : `${m?.filesSrcTocados ?? 0} archivos de src/ tocados`;
   if (esRefactorMasivo(m)) {
     return `refactor masivo: ${pct} de rojos (> ${UMBRAL_PROPORCION_ROJOS * 100} %) y ${estructural}`;
   }

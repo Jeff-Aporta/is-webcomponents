@@ -20,12 +20,12 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { plantillaTestsDsh } from './plantilla-tests-dsh.ts';
+import { templateTestsDsh } from './test-template-dsh.ts';
 
 /** Dónde queda el contexto que se le pasa al agente. */
-export const RUTA_CONTEXTO = '.tmp/trigger-tests.md';
+export const ROUTE_CONTEXT = '.tmp/trigger-tests.md';
 /** Dónde queda la marca del último verde. */
-export const RUTA_MARCA = '.tmp/ultimo-verde.json';
+export const ROUTE_BRAND = '.tmp/ultimo-verde.json';
 /** Reports de pruebas que se leen para saber qué salió rojo (kit y app). */
 export const REPORTS = ['.tmp/tests-reporte.json', '.tmp/test-health.json'];
 
@@ -37,7 +37,7 @@ export function git(raiz, args) {
 }
 
 /** Rama y SHA actuales (`main` y `a1b2c3…` si no hay repo). */
-export function datosGit(raiz) {
+export function gitData(raiz) {
   const rama = git(raiz, ['rev-parse', '--abbrev-ref', 'HEAD']) || 'desconocida';
   const sha = git(raiz, ['rev-parse', 'HEAD']) || 'desconocido';
   return { rama, sha };
@@ -48,14 +48,14 @@ export function ultimosCommits(raiz, n = 10) {
   const out = git(raiz, ['log', `-${n}`, '--pretty=format:%h|%s|%ad', '--date=short']);
   if (!out) return [];
   return out.split('\n').filter(Boolean).map((l) => {
-    const [sha, mensaje, fecha] = l.split('|');
-    return { sha, mensaje: mensaje ?? '', fecha: fecha ?? '' };
+    const [sha, mensaje, date] = l.split('|');
+    return { sha, mensaje: mensaje ?? '', date: date ?? '' };
   });
 }
 
 /** La marca del último verde (null si no hay). */
-export function leerUltimoVerde(raiz) {
-  const f = join(raiz, RUTA_MARCA);
+export function readLastGreen(raiz) {
+  const f = join(raiz, ROUTE_BRAND);
   if (!existsSync(f)) return null;
   try {
     const o = JSON.parse(readFileSync(f, 'utf8'));
@@ -66,10 +66,10 @@ export function leerUltimoVerde(raiz) {
 }
 
 /** Escribe la marca del último verde (se hace al pasar en verde). */
-export function marcarUltimoVerde(raiz, { sha, rama }) {
+export function markLastGreen(raiz, { sha, rama }) {
   mkdirSync(join(raiz, '.tmp'), { recursive: true });
-  const marca = { sha, rama, fecha: new Date().toISOString() };
-  writeFileSync(join(raiz, RUTA_MARCA), JSON.stringify(marca, null, 2) + '\n', 'utf8');
+  const marca = { sha, rama, date: new Date().toISOString() };
+  writeFileSync(join(raiz, ROUTE_BRAND), JSON.stringify(marca, null, 2) + '\n', 'utf8');
   return marca;
 }
 
@@ -77,43 +77,43 @@ export function marcarUltimoVerde(raiz, { sha, rama }) {
  * El diff resumido desde el último verde: qué se tocó, qué se renombró/movió y cuánto de `src/`.
  * Sin marca de último verde devuelve un texto que lo dice (el agente decide con `git log`).
  */
-export function diffDesdeUltimoVerde(raiz, ultimoVerde) {
-  if (!ultimoVerde?.sha) {
+export function diffFromLastGreen(raiz, lastGreen) {
+  if (!lastGreen?.sha) {
     return {
       resumen: '(sin marca de último verde: decide con `git log`)',
       archivos: [],
       renombres: [],
-      archivosSrc: 0,
+      filesSrc: 0,
     };
   }
-  const rango = `${ultimoVerde.sha}..HEAD`;
+  const rango = `${lastGreen.sha}..HEAD`;
   const estado = git(raiz, ['diff', '--name-status', '--find-renames', rango]);
   const archivos = [];
   const renombres = [];
-  let archivosSrc = 0;
+  let filesSrc = 0;
   for (const l of estado.split('\n').filter(Boolean)) {
     const [tipo, a, b] = l.split('\t');
-    const ruta = b ?? a ?? '';
-    archivos.push(ruta);
+    const route = b ?? a ?? '';
+    archivos.push(route);
     if (tipo?.startsWith('R')) renombres.push(`${a} → ${b}`);
-    if (ruta.startsWith('src/')) archivosSrc++;
+    if (route.startsWith('src/')) filesSrc++;
   }
   const stat = git(raiz, ['diff', '--stat', rango]) || '(sin diferencias)';
   const resumen = [
-    `Rango: ${rango} (último verde: ${ultimoVerde.sha.slice(0, 8)}).`,
-    `Archivos tocados: ${archivos.length} · de \`src/\`: ${archivosSrc} · renombres o movidas: ${renombres.length}`,
+    `Rango: ${rango} (último verde: ${lastGreen.sha.slice(0, 8)}).`,
+    `Archivos tocados: ${archivos.length} · de \`src/\`: ${filesSrc} · renombres o movidas: ${renombres.length}`,
     renombres.length ? `Renombres/movidas:\n${renombres.map((r) => `  - ${r}`).join('\n')}` : 'Renombres/movidas: ninguna',
     '',
     stat,
   ].join('\n');
-  return { resumen, archivos, renombres, archivosSrc };
+  return { resumen, archivos, renombres, filesSrc };
 }
 
 /**
  * Lee el reporte de pruebas y devuelve el total y los rojos con su salida.
  * Formato: el que escribe el runner común (`pruebas.ts`): `{ resultados: [{ nombre, archivo, ok, error }] }`.
  */
-export function leerReporte(raiz) {
+export function readReport(raiz) {
   for (const rel of REPORTS) {
     const f = join(raiz, rel);
     if (!existsSync(f)) continue;
@@ -137,9 +137,9 @@ export function leerReporte(raiz) {
  * Los rojos que se leen de la SALIDA de un paso (el runner común imprime `✗ <nombre> — <error>`).
  * Sirve para los pasos que no dejan reporte JSON (el e2e de la app).
  */
-export function rojosDeSalida(texto) {
+export function rojosOfSalida(text) {
   const out = [];
-  for (const l of String(texto ?? '').split('\n')) {
+  for (const l of String(text ?? '').split('\n')) {
     const m = l.match(/^\s*✗\s+(.+?)(?:\s+—\s+(.*))?$/);
     if (m) out.push({ nombre: m[1].trim(), salida: (m[2] ?? '').trim() });
   }
@@ -147,14 +147,14 @@ export function rojosDeSalida(texto) {
 }
 
 /** Junta los rojos del reporte con los de la salida (sin repetir). */
-export function juntarRojos(reporteRojos, salidaRojos) {
+export function juntarRojos(reportRojos, salidaRojos) {
   const out = [];
-  const porNombre = new Map();
-  for (const r of [...(reporteRojos ?? []), ...(salidaRojos ?? [])]) {
+  const porName = new Map();
+  for (const r of [...(reportRojos ?? []), ...(salidaRojos ?? [])]) {
     const nombre = r.nombre ?? '';
-    const i = porNombre.get(nombre);
+    const i = porName.get(nombre);
     if (i === undefined) {
-      porNombre.set(nombre, out.length);
+      porName.set(nombre, out.length);
       out.push(r);
       continue;
     }
@@ -165,9 +165,9 @@ export function juntarRojos(reporteRojos, salidaRojos) {
 }
 
 /** Los archivos de spec y de test que el encargo tiene que mirar. */
-export function archivosDeContexto(raiz, pruebasRojas) {
+export function filesOfContext(raiz, testsRojas) {
   const tests = new Set();
-  for (const p of pruebasRojas) if (p.archivo) tests.add(p.archivo);
+  for (const p of testsRojas) if (p.archivo) tests.add(p.archivo);
   const areas = new Set([...tests].map((t) => t.split('/').slice(0, 2).join('/')).filter(Boolean));
   const todosSpecs = git(raiz, ['ls-files', 'specs']).split('\n').filter(Boolean);
   // Los specs del area de los tests rojos primero; si no hay area, los primeros del repo.
@@ -175,34 +175,34 @@ export function archivosDeContexto(raiz, pruebasRojas) {
     [...areas].some((a) => s.startsWith(`${a}/`) || s.includes(a.split('/').pop() ?? ''))
   );
   const specs = (delArea.length ? delArea : todosSpecs).slice(0, 20);
-  return { archivosSpec: specs, archivosTest: [...tests] };
+  return { filesSpec: specs, filesTest: [...tests] };
 }
 
 /** El markdown del contexto (plantilla pura + lo juntado aquí). */
-export function contextoDsh({ raiz, app, repo, pruebasRojas, extra, rama, sha, totalPruebas }) {
-  const ultimoVerde = leerUltimoVerde(raiz);
-  const diff = diffDesdeUltimoVerde(raiz, ultimoVerde);
-  const { archivosSpec, archivosTest } = archivosDeContexto(raiz, pruebasRojas);
-  return plantillaTestsDsh({
+export function dshContext({ raiz, app, repo, testsRojas, extra, rama, sha, totalTests }) {
+  const lastGreen = readLastGreen(raiz);
+  const diff = diffFromLastGreen(raiz, lastGreen);
+  const { filesSpec, filesTest } = filesOfContext(raiz, testsRojas);
+  return templateTestsDsh({
     app,
     repo,
     rama: rama ?? 'desconocida',
     sha,
-    pruebasRojas,
-    totalPruebas,
-    archivosSpec,
-    archivosTest,
+    testsRojas,
+    totalTests,
+    filesSpec,
+    filesTest,
     commits: ultimosCommits(raiz),
     diffResumen: diff.resumen,
-    ultimoVerde: ultimoVerde ?? undefined,
+    lastGreen: lastGreen ?? undefined,
     extra,
   });
 }
 
 /** Escribe `.tmp/trigger-tests.md` y devuelve la ruta. */
-export function escribirContexto(raiz, md) {
+export function writeContext(raiz, md) {
   mkdirSync(join(raiz, '.tmp'), { recursive: true });
-  const f = join(raiz, RUTA_CONTEXTO);
+  const f = join(raiz, ROUTE_CONTEXT);
   writeFileSync(f, md, 'utf8');
   return f;
 }

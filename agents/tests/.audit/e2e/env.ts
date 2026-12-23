@@ -11,7 +11,7 @@ import { type ConfigE2E } from './schemas.ts';
 
 const e2eDir: string = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '.');
 
-function subirHastaRaiz(inicio: string): string {
+function uploadUntilRaiz(inicio: string): string {
   let d = inicio;
   for (let i = 0; i < 10; i++) {
     if (existsSync(path.join(d, 'deno.json'))) return d;
@@ -22,7 +22,7 @@ function subirHastaRaiz(inicio: string): string {
   return inicio;
 }
 
-const repoDir: string = subirHastaRaiz(e2eDir);
+const repoDir: string = uploadUntilRaiz(e2eDir);
 
 /** Archivo de secretos: ISWC_SECRETS o `.secrets.json` en la raíz del repo (proyecto hermético). */
 export const SECRETOS_PATH = process.env.ISWC_SECRETS ?? path.join(repoDir, '.secrets.json');
@@ -33,16 +33,16 @@ function o(clave: string, defecto: string): string {
 }
 
 /** Lee un archivo JSON y devuelve {} si no existe o es inválido. */
-function leerJson(ruta: string): Record<string, unknown> {
+function readJson(route: string): Record<string, unknown> {
   try {
-    if (!existsSync(ruta)) return {};
-    return JSON.parse(readFileSync(ruta, 'utf8')) as Record<string, unknown>;
+    if (!existsSync(route)) return {};
+    return JSON.parse(readFileSync(route, 'utf8')) as Record<string, unknown>;
   } catch {
     return {};
   }
 }
 
-function valorEn(objeto: unknown, ...claves: string[]): unknown {
+function valueIn(objeto: unknown, ...claves: string[]): unknown {
   let actual: unknown = objeto;
   for (const c of claves) {
     if (!actual || typeof actual !== 'object') return undefined;
@@ -51,14 +51,14 @@ function valorEn(objeto: unknown, ...claves: string[]): unknown {
   return actual;
 }
 
-function strValor(objeto: unknown, ...claves: string[]): string {
-  const v = valorEn(objeto, ...claves);
+function strValue(objeto: unknown, ...claves: string[]): string {
+  const v = valueIn(objeto, ...claves);
   return typeof v === 'string' ? v : '';
 }
 
 // Secretos desde rutas fijas (nunca .env ni variables sueltas).
-const secrets = leerJson(SECRETOS_PATH);
-const MINIMAX_KEY = strValor(secrets, 'Values', 'MINIMAX_API_KEY_50USD');
+const secrets = readJson(SECRETOS_PATH);
+const MINIMAX_KEY = strValue(secrets, 'Values', 'MINIMAX_API_KEY_50USD');
 
 export const ENV: ConfigE2E = {
   // Base URL quemada (no secreta): la del autoservidor o un host local.

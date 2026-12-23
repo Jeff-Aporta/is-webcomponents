@@ -23,8 +23,8 @@ const FNV_OFFSET = 0xcbf29ce484222325n;
 const FNV_PRIME = 0x100000001b3n;
 const SPAN = 36n ** BigInt(HASH_LEN);
 
-export function hashBase(texto: string): string {
-  const bytes = new TextEncoder().encode(texto);
+export function hashBase(text: string): string {
+  const bytes = new TextEncoder().encode(text);
   let h = FNV_OFFSET;
   for (let i = 0; i < bytes.length; i++) {
     h ^= BigInt(bytes[i]);
@@ -39,31 +39,31 @@ export function hashBase(texto: string): string {
   return s;
 }
 
-const colapsar = (texto: string): string => texto.replace(/\s+/g, ' ').trim();
+const colapsar = (text: string): string => text.replace(/\s+/g, ' ').trim();
 
 /** Quita comentarios fuera de cadenas. `lineas`: también `// …` (JS), solo a inicio de línea o
  *  tras blanco, para que en código minificado un `//` de una regex no se trague el archivo. */
-function sinComentarios(texto: string, lineas: boolean): string {
+function sinComentarios(text: string, lineas: boolean): string {
   let out = '';
   let i = 0;
-  const n = texto.length;
+  const n = text.length;
   while (i < n) {
-    const c = texto[i];
+    const c = text[i];
     if (c === '"' || c === "'" || c === '`') {
       let j = i + 1;
-      while (j < n && texto[j] !== c) j += texto[j] === '\\' ? 2 : 1;
-      out += texto.slice(i, j + 1);
+      while (j < n && text[j] !== c) j += text[j] === '\\' ? 2 : 1;
+      out += text.slice(i, j + 1);
       i = j + 1;
       continue;
     }
-    if (c === '/' && texto[i + 1] === '*') {
-      const fin = texto.indexOf('*/', i + 2);
+    if (c === '/' && text[i + 1] === '*') {
+      const fin = text.indexOf('*/', i + 2);
       i = fin < 0 ? n : fin + 2;
       out += ' ';
       continue;
     }
-    if (lineas && c === '/' && texto[i + 1] === '/' && (i === 0 || /\s/.test(texto[i - 1]))) {
-      const fin = texto.indexOf('\n', i + 2);
+    if (lineas && c === '/' && text[i + 1] === '/' && (i === 0 || /\s/.test(text[i - 1]))) {
+      const fin = text.indexOf('\n', i + 2);
       i = fin < 0 ? n : fin;
       continue;
     }
@@ -73,31 +73,39 @@ function sinComentarios(texto: string, lineas: boolean): string {
   return out;
 }
 
-export function hashJs(texto: string): string {
-  return hashBase(colapsar(sinComentarios(texto, true)));
+export function hashJs(text: string): string {
+  return hashBase(colapsar(sinComentarios(text, true)));
 }
 
-export function hashCss(texto: string): string {
-  return hashBase(colapsar(sinComentarios(texto, false)));
+export function hashCss(text: string): string {
+  return hashBase(colapsar(sinComentarios(text, false)));
 }
 
-export function hashHtml(texto: string): string {
-  return hashBase(colapsar(texto.replace(/<!--[\s\S]*?-->/g, ' ')));
+export function hashHtml(text: string): string {
+  return hashBase(colapsar(text.replace(/<!--[\s\S]*?-->/g, ' ')));
 }
 
 /** Hash de un archivo por su ruta: la ruta entra al hash (dos archivos iguales no comparten
  *  `?v=`) y la extensión elige el especializado. */
-export function hashPorRuta(ruta: string, texto: string): string {
-  const huella = /\.(?:m?js|ts)$/i.test(ruta) ? hashJs : /\.css$/i.test(ruta) ? hashCss : /\.html?$/i.test(ruta) ? hashHtml : hashBase;
-  return hashBase(`${ruta}\n${huella(texto)}`);
+export function hashPorRoute(route: string, text: string): string {
+  const huella = /\.(?:m?js|ts)$/i.test(route) ? hashJs : /\.css$/i.test(route) ? hashCss : /\.html?$/i.test(route) ? hashHtml : hashBase;
+  return hashBase(`${route}\n${huella(text)}`);
 }
 
 /** Archivos distintos con el mismo hash. Los alias publicados del mismo archivo (mismo nombre,
  *  p. ej. `loader.min.mjs` y `core/loader.min.mjs`) no cuentan. */
 export function hashesRepetidos(files: Record<string, string>): string[] {
   const porHash = new Map<string, string[]>();
-  for (const [ruta, hash] of Object.entries(files)) porHash.set(hash, [...(porHash.get(hash) ?? []), ruta]);
+  for (const [route, hash] of Object.entries(files)) porHash.set(hash, [...(porHash.get(hash) ?? []), route]);
   return [...porHash]
-    .filter(([, rutas]) => new Set(rutas.map((r) => r.split('/').pop())).size > 1)
-    .map(([hash, rutas]) => `${hash}: ${rutas.join(', ')}`);
+    .filter(([, routes]) => new Set(routes.map((r) => r.split('/').pop())).size > 1)
+    .map(([hash, routes]) => `${hash}: ${routes.join(', ')}`);
 }
+
+
+// ── Alias @deprecated (migracion de idioma, 11-dic-2026): el nombre viejo sigue vivo dos olas.
+/**
+ * @deprecated Renombrado a `hashPorRoute` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export const hashPorRuta = hashPorRoute;

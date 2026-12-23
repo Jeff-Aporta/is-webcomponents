@@ -21,13 +21,13 @@
  * Con esto la app se puede consumir desde otra con `iswcLoader.cargarPlugin({ usuario, repo, sha, tipo })`:
  * el manifiesto y las paletas salen de `gh/<usuario>/<repo>@<sha>/dist/cdn/…`, sin rutas locales entre repos.
  */
-import { hashPorRuta } from '@jeff-aporta/iswc-base/build/hash.ts';
-import { AppConfigSchema, PaletaSchema, type AppConfig, type Paleta } from '../../src/js/consts/schemas.ts';
+import { hashPorRoute } from '@jeff-aporta/iswc-base/build/hash.ts';
+import { AppConfigSchema, PaletteSchema, type AppConfig, type Paleta } from '../../src/js/consts/schemas.ts';
 import { ISWC_LOADER_HREF } from '../../src/js/iswc.ts';
-import { mapaRutas, PREFIJO } from '../../src/js/kit-tags.ts';
+import { mapaRoutes, PREFIJO } from '../../src/js/kit-tags.ts';
 
 const RAIZ = new URL('../../', import.meta.url);
-const ruta = (rel: string) => new URL(rel, RAIZ);
+const route = (rel: string) => new URL(rel, RAIZ);
 
 /** El SHA de 40 hex con el que se construyó la app (el pin del kit). */
 function pinDelKit(): string {
@@ -38,7 +38,7 @@ function pinDelKit(): string {
 /** Los hashes de contenido del build (`?v=`), para sellar las rutas como hace el registrador. */
 async function hashes(): Promise<Record<string, string>> {
   try {
-    const crudo = JSON.parse(await Deno.readTextFile(ruta('dist/cdn/asset-hashes.json'))) as { files?: Record<string, string> };
+    const crudo = JSON.parse(await Deno.readTextFile(route('dist/cdn/asset-hashes.json'))) as { files?: Record<string, string> };
     return crudo.files ?? {};
   } catch {
     return {};
@@ -46,9 +46,9 @@ async function hashes(): Promise<Record<string, string>> {
 }
 
 /** El hash de contenido de un archivo publicado (el del kit: `hashPorRuta`); `null` si no está. */
-function hashDe(rel: string): string | null {
+function hashOf(rel: string): string | null {
   try {
-    return hashPorRuta(rel, Deno.readTextFileSync(ruta(`dist/cdn/${rel}`)));
+    return hashPorRoute(rel, Deno.readTextFileSync(route(`dist/cdn/${rel}`)));
   } catch {
     return null;
   }
@@ -60,7 +60,7 @@ function hashDe(rel: string): string | null {
  */
 function cierres(): Record<string, string[]> {
   try {
-    const crudo = JSON.parse(Deno.readTextFileSync(ruta('dist/cdn/deps.json'))) as { tags?: Record<string, string[]> };
+    const crudo = JSON.parse(Deno.readTextFileSync(route('dist/cdn/deps.json'))) as { tags?: Record<string, string[]> };
     const out: Record<string, string[]> = {};
     for (const [tag, cierre] of Object.entries(crudo.tags ?? {})) {
       out[tag] = (cierre ?? []).filter((r) => r.startsWith('_chunks/'));
@@ -73,7 +73,7 @@ function cierres(): Record<string, string[]> {
 
 /** La configuración de la app (ya horneada: trae la paleta con sus semillas). */
 async function config(): Promise<AppConfig> {
-  const crudo = JSON.parse(await Deno.readTextFile(ruta('app.config.json'))) as unknown;
+  const crudo = JSON.parse(await Deno.readTextFile(route('app.config.json'))) as unknown;
   const r = AppConfigSchema.safeParse(crudo);
   if (!r.success) throw new Error('app.config.json no cumple AppConfigSchema');
   return r.data;
@@ -83,10 +83,10 @@ async function config(): Promise<AppConfig> {
 async function paletas(): Promise<Paleta[]> {
   const salida: Paleta[] = [];
   try {
-    for (const nombre of Deno.readDirSync(ruta('apps/palettes'))) {
+    for (const nombre of Deno.readDirSync(route('apps/palettes'))) {
       if (!nombre.isFile || !nombre.name.endsWith('.json')) continue;
-      const crudo = JSON.parse(await Deno.readTextFile(ruta(`apps/palettes/${nombre.name}`))) as unknown;
-      const r = PaletaSchema.safeParse(crudo);
+      const crudo = JSON.parse(await Deno.readTextFile(route(`apps/palettes/${nombre.name}`))) as unknown;
+      const r = PaletteSchema.safeParse(crudo);
       if (!r.success) throw new Error(`apps/palettes/${nombre.name} no cumple PaletaSchema`);
       if (r.data.value !== nombre.name.slice(0, -5)) throw new Error(`la paleta ${nombre.name} declara value=${r.data.value}`);
       salida.push(r.data);
@@ -99,7 +99,7 @@ async function paletas(): Promise<Paleta[]> {
 }
 
 /** Publica el manifiesto y las paletas. */
-export async function publicarPlugin(): Promise<void> {
+export async function publishPlugin(): Promise<void> {
   const cfg = await config();
   const plugin = cfg.plugin;
   if (!plugin) {
@@ -111,17 +111,17 @@ export async function publicarPlugin(): Promise<void> {
   const sinSello = (url: string): string => url.split('?')[0]!;
 
   // Las paletas: una por archivo, en la ruta fija `palettes/<nombre>.json`.
-  await Deno.mkdir(ruta('dist/cdn/palettes/'), { recursive: true });
-  const declaradas: { nombre: string; ruta: string }[] = [];
+  await Deno.mkdir(route('dist/cdn/palettes/'), { recursive: true });
+  const declaradas: { nombre: string; route: string }[] = [];
   for (const p of await paletas()) {
-    await Deno.writeTextFile(ruta(`dist/cdn/palettes/${p.value}.json`), `${JSON.stringify(p, null, 2)}\n`);
-    declaradas.push({ nombre: p.value, ruta: `palettes/${p.value}.json` });
+    await Deno.writeTextFile(route(`dist/cdn/palettes/${p.value}.json`), `${JSON.stringify(p, null, 2)}\n`);
+    declaradas.push({ nombre: p.value, route: `palettes/${p.value}.json` });
   }
 
   // Los tags de la app: su ruta PUBLICADA (la del registrador, `…/<tag>.min.mjs`), sellada con el
   // `?v=` del build. OJO: la ruta del manifiesto es la que se pide por red, no la del código fuente.
   const tags: Record<string, string> = {};
-  for (const [tag, rel] of Object.entries(mapaRutas())) {
+  for (const [tag, rel] of Object.entries(mapaRoutes())) {
     const publicado = rel.replace(/\.js$/, '.min.mjs');
     tags[tag] = sello(publicado);
   }
@@ -136,15 +136,15 @@ export async function publicarPlugin(): Promise<void> {
   // El HASH de contenido de lo que se publica: el del build (`asset-hashes.json`) para lo que ya selló, y
   // el del kit para lo que se escribió después (los chunks y las paletas).
   const hashes: Record<string, string> = { ...v };
-  for (const rel of [...Object.values(tags).map(sinSello), ...chunks, ...declaradas.map((p) => p.ruta)]) {
+  for (const rel of [...Object.values(tags).map(sinSello), ...chunks, ...declaradas.map((p) => p.route)]) {
     if (hashes[rel]) continue;
-    const h = hashDe(rel);
+    const h = hashOf(rel);
     if (h) hashes[rel] = h;
   }
   // El hash sale del MISMO kit que el build (el pin): si no coinciden, el manifiesto mentiría.
-  const control = Object.keys(v).find((rel) => hashDe(rel) !== null);
-  if (control && hashDe(control) !== v[control]) {
-    throw new Error(`[plugin] el hash de ${control} (${hashDe(control)}) no coincide con el del build (${v[control]}): el algoritmo no es el del kit`);
+  const control = Object.keys(v).find((rel) => hashOf(rel) !== null);
+  if (control && hashOf(control) !== v[control]) {
+    throw new Error(`[plugin] el hash de ${control} (${hashOf(control)}) no coincide con el del build (${v[control]}): el algoritmo no es el del kit`);
   }
 
   const manifiesto = {
@@ -161,13 +161,13 @@ export async function publicarPlugin(): Promise<void> {
     hashes,
     ...(declaradas.length ? { paletas: declaradas } : {}),
   };
-  await Deno.writeTextFile(ruta('dist/cdn/plugin.json'), `${JSON.stringify(manifiesto, null, 2)}\n`);
+  await Deno.writeTextFile(route('dist/cdn/plugin.json'), `${JSON.stringify(manifiesto, null, 2)}\n`);
   console.log(`[plugin] ${manifiesto.repo} · ${Object.keys(tags).length} tags · ${chunks.length} chunks · ${declaradas.length} paletas · hash publicado`);
 }
 
 if (import.meta.main) {
   try {
-    await publicarPlugin();
+    await publishPlugin();
   } catch (e) {
     console.error(`[plugin] ERROR: ${e instanceof Error ? e.message : String(e)}`);
     Deno.exit(1);

@@ -11,17 +11,17 @@
 //
 // Las pruebas usan dobles: no necesitan navegador.
 import assert from 'node:assert/strict';
-import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
-import { ranurasDe, ranura } from '../../../src/core/ranuras.ts';
-import { reemitir } from '../../../src/core/reemitir.ts';
-import { animar, DURACION, KEYFRAMES } from '../../../src/core/animar.ts';
-import { anunciar, regionViva } from '../../../src/core/anunciar.ts';
-import { lista, plural } from '../../../src/core/intl.ts';
+import { coleccionTests } from '../../../src/vendor-distributions/shared/testing/tests.ts';
+import { ranurasOf, ranura } from '../../../src/core/dom/slots.ts';
+import { reemitir } from '../../../src/core/dom/re-emit.ts';
+import { animar, DURACION, KEYFRAMES } from '../../../src/core/data/animate.ts';
+import { anunciar, regionViva } from '../../../src/core/data/announce.ts';
+import { list, plural } from '../../../src/core/format/intl.ts';
 
-const { test, lista: listaPruebas } = coleccionPruebas({ categoria: 'how' });
+const { test, list: listTests } = coleccionTests({ categoria: 'how' });
 
 /** Un componente falso con su sombra y sus slots (conserva su clase: importan los estaticos). */
-function componenteFalso(clase: new () => object, slots: Record<string, unknown> = {}) {
+function componentFalse(clase: new () => object, slots: Record<string, unknown> = {}) {
   const raiz = {
     querySelector(sel: string) {
       const nombre = sel.match(/slot\[name="([^"]+)"\]/)?.[1] ?? (sel.includes(':not([name])') ? 'default' : null);
@@ -34,16 +34,16 @@ function componenteFalso(clase: new () => object, slots: Record<string, unknown>
 }
 
 test('f8b: ranuras — el componente declara sus slots reactivos', () => {
-  class ConRanuras { static ranuras = ['cuerpo', 'pie']; }
+  class WithRanuras { static ranuras = ['cuerpo', 'pie']; }
   class SinRanuras {}
-  assert.deepEqual(ranurasDe(componenteFalso(ConRanuras) as unknown as HTMLElement), ['cuerpo', 'pie']);
-  assert.deepEqual(ranurasDe(componenteFalso(SinRanuras) as unknown as HTMLElement), []);
+  assert.deepEqual(ranurasOf(componentFalse(WithRanuras) as unknown as HTMLElement), ['cuerpo', 'pie']);
+  assert.deepEqual(ranurasOf(componentFalse(SinRanuras) as unknown as HTMLElement), []);
 });
 
 test('f8b: ranuras — ranura() encuentra el slot pedido', () => {
   const slot = { nombre: 'cuerpo' };
-  class ConRanuras { static ranuras = ['cuerpo']; }
-  const c = componenteFalso(ConRanuras, { cuerpo: slot });
+  class WithRanuras { static ranuras = ['cuerpo']; }
+  const c = componentFalse(WithRanuras, { cuerpo: slot });
   const encontrado = ranura(c as unknown as HTMLElement, 'cuerpo');
   assert.equal(encontrado, slot);
   assert.equal(ranura(c as unknown as HTMLElement, 'otro'), null);
@@ -83,12 +83,12 @@ test('f8b: anunciar — sin documento no rompe', () => {
 });
 
 test('f8b: intl — lista y plural con Intl y con el respaldo', () => {
-  assert.equal(lista(['uno']), 'uno');
-  assert.ok(lista(['uno', 'dos', 'tres']).includes('tres'));
-  assert.equal(lista([]), '');
+  assert.equal(list(['uno']), 'uno');
+  assert.ok(list(['uno', 'dos', 'tres']).includes('tres'));
+  assert.equal(list([]), '');
   assert.equal(plural(1, ['un archivo', 'varios archivos']), 'un archivo');
   assert.equal(plural(3, ['un archivo', 'varios archivos']), 'varios archivos');
   assert.equal(plural(0, ['un archivo', 'varios archivos', 'ningun archivo']), 'ningun archivo');
 });
 
-export default listaPruebas();
+export default listTests();

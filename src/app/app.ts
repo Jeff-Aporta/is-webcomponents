@@ -1,11 +1,11 @@
 // @contexto INDICE.md · src/app/README.md
 import components from '@jeff-aporta/iswc-base/manifest.js';
-import { leerAppCfg } from '@jeff-aporta/iswc-base/core/app-init.js';
+import { readAppCfg } from '@jeff-aporta/iswc-base/core/app/app-init.js';
 import { DEFAULT_PALETTE, PALETTES } from '@jeff-aporta/iswc-base/styles/palette-build.js';
 import type { ComponentManifestItem } from '@jeff-aporta/iswc-base/manifest.schemas.js';
 import { hasControlledPreview, hasCachedPreview, loadPreview } from '@jeff-aporta/iswc-base/previews/registry.js';
 import { collectIsTags, GALLERY_CHROME_TAGS } from '@jeff-aporta/iswc-base/cdn/collect-iswc-tags.js';
-import { codificarEstado, leerEstado, readPanelsCompactPref, writePanelsCompactPref } from '@jeff-aporta/iswc-base/core/doc-demo-estado.js';
+import { encodeState, readState, readPanelsCompactPref, writePanelsCompactPref } from '@jeff-aporta/iswc-base/core/app/doc-demo-state.js';
 import type { GalleryState, ThemeName, PaletteName, CategoryMeta, CatalogItem, ThemeToggleElement, PaletteSelectorElement, PreviewLike, PreviewHostElement, SplitPanelElement, FrameElement, DrawerElement, LoaderLike } from './schemas.ts';
 
 /* ──────────────────────────── Tipos locales ───────────────────────────── */
@@ -93,7 +93,7 @@ const shellBrand = el<HTMLAnchorElement>('shellBrand');
 const themes = new Set<ThemeName>(['light', 'dark']);
 const palettes = new Set<PaletteName>(PALETTES.map((p) => p.value as PaletteName));
 
-const readStateParam = (): GalleryState | null => leerEstado<GalleryState>();
+const readStateParam = (): GalleryState | null => readState<GalleryState>();
 
 // --- home + catalog (home no está en manifest) ---
 const HOME = { tag: 'home', title: 'Home', page: 'home.json' };
@@ -247,7 +247,7 @@ for (const key of categoryOrder) {
 // --- initial state ---
 const stateFromUrl = readStateParam();
 const themeFromUrl = typeof stateFromUrl?.theme === 'string' ? stateFromUrl.theme : null;
-const appCfg = leerAppCfg();
+const appCfg = readAppCfg();
 const themeStored = appCfg.theme ?? null;
 let theme: ThemeName = themes.has(themeFromUrl as ThemeName)
   ? (themeFromUrl as ThemeName)
@@ -274,10 +274,10 @@ const panelsCompactBtn = document.getElementById('panelsCompactBtn') as HTMLElem
 let panelsCompactUser =
   stateFromUrl?.panelsCompact === true || readPanelsCompactPref();
 
-const encodeState = (obj: GalleryState): string => codificarEstado(obj);
+const encodeGalleryState = (obj: GalleryState): string => encodeState(obj);
 
 function controlledShellSrc(tag: string): string {
-  return `src/previews/_shell.html?tag=${encodeURIComponent(tag)}&s=${encodeState({ embed: true, theme, palette })}`;
+  return `src/previews/_shell.html?tag=${encodeURIComponent(tag)}&s=${encodeGalleryState({ embed: true, theme, palette })}`;
 }
 
 /**
@@ -418,7 +418,7 @@ function updateUrl(): void {
       history.replaceState(null, '', dest);
     }
   } else {
-    dest.search = '?s=' + encodeState(next);
+    dest.search = '?s=' + encodeGalleryState(next);
     // Alias canónico del mapa: #icons ↔ tag icons.
     if (component === ICONS) dest.hash = 'icons';
     else if (dest.hash === '#icons') dest.hash = '';

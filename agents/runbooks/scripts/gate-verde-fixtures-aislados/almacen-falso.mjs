@@ -46,19 +46,19 @@ if (!existsSync(repo)) {
   process.exit(2);
 }
 
-function testsDe(dir, acc = []) {
+function testsOf(dir, acc = []) {
   let entradas;
   try { entradas = readdirSync(dir, { withFileTypes: true }); } catch { return acc; }
   for (const e of entradas) {
     if (e.name === 'node_modules' || e.name.startsWith('.') || e.name === 'WT') continue;
     const p = join(dir, e.name);
-    if (e.isDirectory()) { testsDe(p, acc); continue; }
+    if (e.isDirectory()) { testsOf(p, acc); continue; }
     if (e.name.endsWith('.test.ts')) acc.push(p);
   }
   return acc;
 }
 
-for (const abs of testsDe(repo)) {
+for (const abs of testsOf(repo)) {
   const txt = readFileSync(abs, 'utf8');
   const rel = relative(repo, abs).replaceAll('\\', '/');
   const asigna = /globalThis\.localStorage\s*=/.test(txt);

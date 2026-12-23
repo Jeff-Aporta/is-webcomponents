@@ -28,35 +28,35 @@ export const jsonMin = (x: unknown): string => JSON.stringify(x);
 export const jsonPretty = (x: unknown): string => JSON.stringify(x, null, 2) + '\n';
 
 /** Escribe un JSON MINIFICADO (lo que va a `dist/`). */
-export const writeJson = async (ruta: string, x: unknown): Promise<void> => {
-  await writeFile(ruta, MINIFICAR_JSON ? jsonMin(x) : jsonPretty(x), 'utf8');
+export const writeJson = async (route: string, x: unknown): Promise<void> => {
+  await writeFile(route, MINIFICAR_JSON ? jsonMin(x) : jsonPretty(x), 'utf8');
 };
 
 /** Escribe un JSON LEGIBLE (lo que se edita a mano). */
-export const writeJsonPretty = async (ruta: string, x: unknown): Promise<void> => {
-  await writeFile(ruta, jsonPretty(x), 'utf8');
+export const writeJsonPretty = async (route: string, x: unknown): Promise<void> => {
+  await writeFile(route, jsonPretty(x), 'utf8');
 };
 
 /**
  * Minifica en el sitio un JSON ya escrito (byte a byte el mismo dato, sin espacios).
  * @returns los bytes ahorrados (0 si ya estaba minificado o si no era JSON válido).
  */
-export const minificarJson = async (ruta: string): Promise<number> => {
-  let texto: string;
+export const minificarJson = async (route: string): Promise<number> => {
+  let text: string;
   try {
-    texto = await readFile(ruta, 'utf8');
+    text = await readFile(route, 'utf8');
   } catch {
     return 0;
   }
   let salida: string;
   try {
-    salida = jsonMin(JSON.parse(texto));
+    salida = jsonMin(JSON.parse(text));
   } catch {
     return 0; // no es JSON (plantilla con comentarios, por ejemplo): se deja como está
   }
-  if (salida === texto) return 0;
-  await writeFile(ruta, salida, 'utf8');
-  return texto.length - salida.length;
+  if (salida === text) return 0;
+  await writeFile(route, salida, 'utf8');
+  return text.length - salida.length;
 };
 
 /** Nombres de archivo que se saltan al minificar una carpeta. */
@@ -66,7 +66,7 @@ const SALTAR = new Set(['node_modules']);
  * Minifica todos los `.json` de una carpeta (y sus subcarpetas).
  * @returns `{archivos, bytesAntes, bytesDespues}`.
  */
-export async function minificarCarpetaJson(raiz: string): Promise<{ archivos: number; bytesAntes: number; bytesDespues: number }> {
+export async function minificarFolderJson(raiz: string): Promise<{ archivos: number; bytesAntes: number; bytesDespues: number }> {
   if (!MINIFICAR_JSON) return { archivos: 0, bytesAntes: 0, bytesDespues: 0 };
   let archivos = 0;
   let bytesAntes = 0;
@@ -80,13 +80,13 @@ export async function minificarCarpetaJson(raiz: string): Promise<{ archivos: nu
     }
     for (const e of entradas) {
       if (SALTAR.has(e.name) || e.name.startsWith('.')) continue;
-      const ruta = join(dir, e.name);
+      const route = join(dir, e.name);
       if (e.isDirectory()) {
-        await andar(ruta);
+        await andar(route);
         continue;
       }
       if (!e.name.endsWith('.json')) continue;
-      const antes = await minificarJson(ruta);
+      const antes = await minificarJson(route);
       archivos++;
       bytesAntes += antes;
     }
@@ -94,3 +94,11 @@ export async function minificarCarpetaJson(raiz: string): Promise<{ archivos: nu
   await andar(raiz);
   return { archivos, bytesAntes, bytesDespues };
 }
+
+
+// ── Alias @deprecated (migracion de idioma, 11-dic-2026): el nombre viejo sigue vivo dos olas.
+/**
+ * @deprecated Renombrado a `minificarFolderJson` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export const minificarCarpetaJson = minificarFolderJson;

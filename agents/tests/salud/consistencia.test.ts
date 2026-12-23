@@ -6,12 +6,12 @@
 //   C4 si la reconfirmación pasa, no se reporta nada.
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import { join } from "node:path";
-import { abrirAlmacen } from "../../plugins/iswc-salud/fns/almacen.ts";
+import { openStore } from "../../plugins/iswc-salud/fns/almacen.ts";
 import { correrConsistencia } from "../../plugins/iswc-salud/fns/consistencia.ts";
 import type { TFallaConfirmada, TSuiteConsistencia } from "../../plugins/iswc-salud/schemas.ts";
-import { coleccionPruebas } from "../../../src/vendor-distributions/shared/testing/pruebas.ts";
+import { coleccionTests } from "../../../src/vendor-distributions/shared/testing/tests.ts";
 
-const { test, lista } = coleccionPruebas({ categoria: "how" });
+const { test, list } = coleccionTests({ categoria: "how" });
 
 const SUITE: TSuiteConsistencia = {
     app: "app-demo",
@@ -33,7 +33,7 @@ const SUITE: TSuiteConsistencia = {
 test("salud/consistencia: verde se omite en la vuelta siguiente; el rojo se reconfirma y se reporta", async () => {
     const dir = await Deno.makeTempDir({ prefix: "salud-consistencia-" });
     try {
-        const almacen = abrirAlmacen(join(dir, "logs.sqlite"));
+        const almacen = openStore(join(dir, "logs.sqlite"));
         let t = 1_000_000;
         const ahora = (): number => t;
         const dormir = async (ms: number): Promise<void> => {
@@ -51,7 +51,7 @@ test("salud/consistencia: verde se omite en la vuelta siguiente; el rojo se reco
         assertEquals(verde.corridos, 1, "C1 el caso se corre");
         assertEquals(verde.verdes, 1, "C1 el caso queda verde");
         assertEquals(verde.reportados, 0, "C1 no se reporta nada");
-        assertEquals(almacen.ultimoChequeo("app-demo", "consistencia", "cota-superada")?.estado, "verde", "C1 el resultado se registra");
+        assertEquals(almacen.lastChequeo("app-demo", "consistencia", "cota-superada")?.estado, "verde", "C1 el resultado se registra");
 
         const segunda = await correrConsistencia({
             definicion: SUITE,
@@ -111,4 +111,4 @@ test("salud/consistencia: verde se omite en la vuelta siguiente; el rojo se reco
     }
 });
 
-export default lista();
+export default list();

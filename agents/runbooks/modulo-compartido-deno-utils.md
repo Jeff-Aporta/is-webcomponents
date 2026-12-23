@@ -85,7 +85,7 @@ git -C <repo-publico> log --oneline -n 5 -- <modulo>/
    estricto; sin ellas, `tsc` da `TS2307` y el typecheck sube de la línea base).
 
 - **Verifica**: las tres URLs llevan el SHA nuevo y el guardián
-  `agents/tests/gobernanza/deno-utils-pin.test.ts` está en verde.
+  `agents/tests/governance/quality/deno-utils-pin.test.ts` está en verde.
 - **Si falla**: si algo sigue con el SHA viejo, se actualiza ese `import` (o esa declaración de tipos).
 
 ### Paso 4 - Que el código use el módulo (y que no quede copia)
@@ -97,7 +97,7 @@ git -C <repo-publico> log --oneline -n 5 -- <modulo>/
    `src/types/deno-utils.d.ts` (declaran la API, no su lógica).
 
 - **Verifica**: el código no importa ninguna copia propia y el guardián
-  `agents/tests/gobernanza/deno-utils-pin.test.ts` está en verde.
+  `agents/tests/governance/quality/deno-utils-pin.test.ts` está en verde.
 - **Si falla**: si algo sigue importando una copia, se actualiza ese import.
 
 ### Paso 5 - Los consumidores (Node no importa URLs `https`)

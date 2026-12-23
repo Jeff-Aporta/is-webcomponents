@@ -14,10 +14,10 @@
  */
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
-import type { EntradaCooldownLegacy, ResultadoMigracionCooldown, TSqliteDb } from "../schemas.ts";
+import type { EntradaCooldownLegacy, MigracionCooldownResult, TSqliteDb } from "../schemas.ts";
 
 /** Días que vive un registro en el SQLite de logs antes de purgarse. */
-export const DIAS_RETENCION = 30;
+export const DAYS_RETENCION = 30;
 
 /** El esquema del SQLite de logs (las dos tablas de contexto y las de soporte). */
 export const DDL_SALUD = `
@@ -86,7 +86,7 @@ export const TABLAS_SALUD: Record<string, string> = {
 
 /** `true` si el consumidor ha registrado el motor SQLite. */
 export function hayDriverSqlite(): boolean {
-    return typeof globalThis.__iswcAbrirSqlite === "function";
+    return typeof globalThis.iswc_open_Sqlite === "function";
 }
 
 /**
@@ -94,11 +94,11 @@ export function hayDriverSqlite(): boolean {
  * El motor lo pone el consumidor (`globalThis.__iswcAbrirSqlite`): este codigo no importa
  * `node:sqlite` a proposito (el typecheck de un consumidor con muchos modulos se rompe si lo hace).
  */
-export function abrirLogsSqlite(rutaSqlite: string): TSqliteDb {
-    const abrir = globalThis.__iswcAbrirSqlite;
-    if (!abrir) throw new Error("salud: el consumidor no ha registrado el motor SQLite (globalThis.__iswcAbrirSqlite)");
+export function openLogsSqlite(rutaSqlite: string): TSqliteDb {
+    const open = globalThis.iswc_open_Sqlite;
+    if (!open) throw new Error("salud: el consumidor no ha registrado el motor SQLite (globalThis.__iswcAbrirSqlite)");
     mkdirSync(dirname(rutaSqlite), { recursive: true });
-    const db = abrir(rutaSqlite);
+    const db = open(rutaSqlite);
     // Con varios procesos escribiendo a la vez (el gate en paralelo), SQLite devuelve SQLITE_BUSY al
     // que llega segundo: con `busy_timeout` espera a que el otro termine en vez de fallar.
     db.exec("PRAGMA busy_timeout = 15000");
@@ -107,7 +107,7 @@ export function abrirLogsSqlite(rutaSqlite: string): TSqliteDb {
 }
 
 /** Purga los registros con más de `dias` días; devuelve cuántos se fueron. */
-export function purgarLogsSqlite(db: TSqliteDb, dias = DIAS_RETENCION, ahora = Date.now()): number {
+export function purgarLogsSqlite(db: TSqliteDb, dias = DAYS_RETENCION, ahora = Date.now()): number {
     const limite = ahora - dias * 86_400_000;
     let total = 0;
     for (const [tabla, columna] of Object.entries(TABLAS_SALUD)) {
@@ -126,16 +126,16 @@ export function purgarLogsSqlite(db: TSqliteDb, dias = DIAS_RETENCION, ahora = D
  */
 export function migrarCooldownsJsonSqlite(
     db: TSqliteDb,
-    opciones: { rutaJson: string; app: string; contexto?: string; now?: () => number },
-): ResultadoMigracionCooldown {
-    const ahora = opciones.now ?? (() => Date.now());
-    const contexto = opciones.contexto ?? "e2e";
+    options: { routeJson: string; app: string; contexto?: string; now?: () => number },
+): MigracionCooldownResult {
+    const ahora = options.now ?? (() => Date.now());
+    const contexto = options.contexto ?? "e2e";
     const t = ahora();
-    const res: ResultadoMigracionCooldown = { importados: 0, omitidos: 0, rutas: [] };
-    if (!existsSync(opciones.rutaJson)) return res;
+    const res: MigracionCooldownResult = { importados: 0, omitidos: 0, routes: [] };
+    if (!existsSync(options.routeJson)) return res;
     let crudo: unknown;
     try {
-        crudo = JSON.parse(readFileSync(opciones.rutaJson, "utf8"));
+        crudo = JSON.parse(readFileSync(options.routeJson, "utf8"));
     } catch {
         return res;
     }
@@ -151,9 +151,9 @@ export function migrarCooldownsJsonSqlite(
             res.omitidos += 1;
             continue;
         }
-        insertar.run(opciones.app, contexto, clave, e.durationMs ?? 0, e.okAt ?? null, e.until, e.failAt ?? null, t);
+        insertar.run(options.app, contexto, clave, e.durationMs ?? 0, e.okAt ?? null, e.until, e.failAt ?? null, t);
         res.importados += 1;
-        res.rutas.push(clave);
+        res.routes.push(clave);
     }
     return res;
 }

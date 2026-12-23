@@ -5,5 +5,5 @@
  * W54: los tipos top-level viven aquí, no en el módulo (`slots-pg.ts`).
  */
 
-/** Slot info: name → initial HTML (captured at connect time). */
+/** Info del slot: name → initial HTML (capturado al conectar). */
 export type SlotInfo = { name: string; initialHtml: string };

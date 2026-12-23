@@ -10,7 +10,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { levantarServidor } from './server.ts';
 import { ENV } from './env.ts';
-import { descargarConfigE2E } from './vendor-e2e-config.ts';
+import { downloadConfigE2E } from './vendor-e2e-config.ts';
 import { type ServidorE2E } from './schemas.ts';
 
 const e2eDir = dirname(fileURLToPath(import.meta.url));
@@ -98,7 +98,7 @@ process.once('SIGTERM', () => { apagarSync(); process.exit(143); });
 
 // La config E2E estándar (título de pestaña) se refresca ANTES de correr:
 // vendor DL con timestamp — nunca vuelve a una versión más vieja que la local.
-await descargarConfigE2E();
+await downloadConfigE2E();
 
 // Runner estándar is-*: cola de 3 archivos a la vez + cooldown (src/vendor-distributions/shared/testing/deno-test.ts).
 const codigo: number | null = await denoTest(archivos, {

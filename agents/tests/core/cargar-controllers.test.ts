@@ -18,18 +18,18 @@
  * así que el cliente es el de verdad y el `list()` sale por la red.
  */
 import assert from 'node:assert/strict';
-import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
-import { cargarControllers, EVENTO_VERSION_CONTROLLERS } from '../../../src/core/cargar-controllers.ts';
+import { coleccionTests } from '../../../src/vendor-distributions/shared/testing/tests.ts';
+import { loadControllers, VERSION_CONTROLLERS_EVENT } from '../../../src/core/app/load-controllers.ts';
 import { servidor } from '../_shared/servidor-der.ts';
 
-const { test, lista } = coleccionPruebas({ categoria: 'what' });
+const { test, list } = coleccionTests({ categoria: 'what' });
 
 // ── S-CC1 ──────────────────────────────────────────────────────────────────────
 
 test('cargar-controllers: S-CC1 el manifiesto se lee y los módulos se importan por versión', async () => {
   const s = await servidor();
   try {
-    const control = await cargarControllers(s.base);
+    const control = await loadControllers(s.base);
     assert.equal(typeof control.version, 'string');
     assert.ok(control.version.length > 0, 'la versión es el sha256 del manifiesto');
     assert.ok(control.modulos['prueba'], 'el módulo del manifiesto está cargado');
@@ -46,13 +46,13 @@ test('cargar-controllers: S-CC1 el manifiesto se lee y los módulos se importan 
 test('cargar-controllers: S-CC2 el cliente listo lista de verdad (un list() real)', async () => {
   const s = await servidor();
   try {
-    const control = await cargarControllers(s.base);
+    const control = await loadControllers(s.base);
     const cliente = control.conectar('prueba', { token: 'abc' });
     const cosas = cliente.controllers['cosas'];
     assert.ok(cosas, 'el cliente tiene el controller de la entidad');
-    const lista = await cosas.list();
-    assert.ok(Array.isArray(lista), 'la lista es un arreglo');
-    const filas = lista as { nombre?: string }[];
+    const list = await cosas.list();
+    assert.ok(Array.isArray(list), 'la lista es un arreglo');
+    const filas = list as { nombre?: string }[];
     assert.equal(filas.length, 1);
     assert.equal(filas[0]?.nombre, 'limonada');
   } finally {
@@ -66,11 +66,11 @@ test('cargar-controllers: S-CC3 la versión se cachea: no se vuelve a importar',
   const s = await servidor();
   const llave = `iswc:controllers:${s.base}`;
   try {
-    const primero = await cargarControllers(s.base);
-    const archivosTrasPrimero = s.archivos;
-    const segundo = await cargarControllers(s.base);
+    const primero = await loadControllers(s.base);
+    const filesAfterFirst = s.archivos;
+    const segundo = await loadControllers(s.base);
     assert.equal(segundo.version, primero.version);
-    assert.equal(s.archivos, archivosTrasPrimero, 'los módulos con hash no se vuelven a pedir');
+    assert.equal(s.archivos, filesAfterFirst, 'los módulos con hash no se vuelven a pedir');
     const guardado = sessionStorage.getItem(llave);
     assert.ok(guardado, 'la versión queda en sessionStorage');
     assert.ok(guardado.includes(primero.version), 'la caché guarda la versión');
@@ -86,10 +86,10 @@ test('cargar-controllers: S-CC4 si la versión cambia en caliente, se avisa', as
   const s = await servidor();
   try {
     const eventos: string[] = [];
-    const alCambiar = (e: { version: string; anterior: string | null }) => eventos.push(`${e.anterior}->${e.version}`);
-    const control = await cargarControllers(s.base, { alCambiarVersion: alCambiar });
+    const alCambiar = (e: { version: string; previous: string | null }) => eventos.push(`${e.previous}->${e.version}`);
+    const control = await loadControllers(s.base, { alCambiarVersion: alCambiar });
     const antes = control.version;
-    globalThis.addEventListener(EVENTO_VERSION_CONTROLLERS, ((e: Event) => {
+    globalThis.addEventListener(VERSION_CONTROLLERS_EVENT, ((e: Event) => {
       const detalle = (e as CustomEvent<{ version: string }>).detail;
       eventos.push(`evento:${detalle.version}`);
     }) as EventListener);
@@ -108,7 +108,7 @@ test('cargar-controllers: S-CC4 si la versión cambia en caliente, se avisa', as
 test('cargar-controllers: S-CC5 sólo se cargan los módulos que se piden', async () => {
   const s = await servidor();
   try {
-    const control = await cargarControllers(s.base, { modulos: [] });
+    const control = await loadControllers(s.base, { modulos: [] });
     assert.deepEqual(Object.keys(control.modulos), [], 'no se carga ningún módulo');
     assert.throws(() => control.conectar('prueba'), /prueba/, 'conectar avisa de que el módulo no está');
   } finally {
@@ -120,9 +120,9 @@ test('cargar-controllers: S-CC5 sólo se cargan los módulos que se piden', asyn
 
 test('cargar-controllers: S-CC6 un API que no responde da un error claro', async () => {
   await assert.rejects(
-    () => cargarControllers('http://127.0.0.1:1/api'),
-    /cargarControllers|no se pudo conectar|Failed to fetch|error/i,
+    () => loadControllers('http://127.0.0.1:1/api'),
+    /loadControllers|no se pudo conectar|Failed to fetch|error/i,
   );
 });
 
-export default lista();
+export default list();

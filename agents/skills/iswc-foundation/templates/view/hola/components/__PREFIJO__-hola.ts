@@ -14,19 +14,19 @@
  *     `__PREFIJO__-hola-modal { abierto }`. (Cambiar `open` desde código no emite `iswc-hide`.)
  *   - `static deps`: los tags del kit que pinta se piden al loader al conectar (si aún no están).
  */
-import { define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
+import { define } from '@jeff-aporta/iswc-base/core/base/iswc-element.min.mjs';
 import css from 'iswc:css';
-import { Componente, html } from '../../../src/js/base/componente.js';
-import { type __CLASE__HolaProps } from '../../../src/js/consts/schemas.ts';
+import { Component, html } from '../../../src/js/base/component.js';
+import { type class_Hola_Props } from '../../../src/js/consts/schemas.ts';
 import { caracteristicas, guionInicio } from '../utils/bienvenida.js';
 import './__PREFIJO__-hola-mundo.js';
 
-class __CLASE__Hola extends Componente<__CLASE__HolaProps> {
+class class_Hola extends Component<class_Hola_Props> {
   static tag = '__PREFIJO__-hola';
   static css = css;
   static deps = ['iswc-button', 'iswc-icon', 'iswc-tag', 'iswc-card', 'iswc-dialog', 'iswc-callout', 'iswc-code'];
 
-  protected override inicial(): __CLASE__HolaProps {
+  protected override inicial(): class_Hola_Props {
     return { modal: false };
   }
 
@@ -37,8 +37,8 @@ class __CLASE__Hola extends Componente<__CLASE__HolaProps> {
     this.emit('__PREFIJO__-hola-modal', { abierto });
   }
 
-  protected override pintar(root: ShadowRoot, props: __CLASE__HolaProps): void {
-    const abrir = () => this.#cambiar(true);
+  protected override pintar(root: ShadowRoot, props: class_Hola_Props): void {
+    const open = () => this.#cambiar(true);
     const cerrar = () => this.#cambiar(false);
     root.append(html`
       <section class="hero" part="hero" aria-labelledby="titulo">
@@ -46,7 +46,7 @@ class __CLASE__Hola extends Componente<__CLASE__HolaProps> {
         <__PREFIJO__-hola-mundo id="titulo"></__PREFIJO__-hola-mundo>
         <p class="lede">App de web components sobre el kit iswc-base: vanilla, Deno y un estándar común para todas las apps.</p>
         <div class="acciones">
-          <iswc-button id="abrir-modal" color="brand" variant="filled" oniswc-click=${abrir}>
+          <iswc-button id="abrir-modal" color="brand" variant="filled" oniswc-click=${open}>
             Ver cómo está hecha
             <iswc-icon slot="end" icon="mdi:arrow-right"></iswc-icon>
           </iswc-button>
@@ -62,7 +62,7 @@ class __CLASE__Hola extends Componente<__CLASE__HolaProps> {
         ${caracteristicas().map((c) => html`
           <iswc-card variant="outlined">
             <strong slot="header"><iswc-icon icon=${c.icono}></iswc-icon> ${c.titulo}</strong>
-            <p>${c.texto}</p>
+            <p>${c.text}</p>
           </iswc-card>
         `)}
       </div>
@@ -78,7 +78,7 @@ class __CLASE__Hola extends Componente<__CLASE__HolaProps> {
   }
 
   /** Repintado parcial: si solo cambió `modal`, se toca `open` del diálogo y nada más. */
-  protected override parcial(props: __CLASE__HolaProps, previos: __CLASE__HolaProps): boolean {
+  protected override parcial(props: class_Hola_Props, previos: class_Hola_Props): boolean {
     if (props.modal === previos.modal) return false;
     const dialogo = this.shadow?.querySelector('#modal') as (HTMLElement & { open: boolean }) | null | undefined;
     if (!dialogo) return false;
@@ -87,4 +87,4 @@ class __CLASE__Hola extends Componente<__CLASE__HolaProps> {
   }
 }
 
-define(__CLASE__Hola);
+define(class_Hola);

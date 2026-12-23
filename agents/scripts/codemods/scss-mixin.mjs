@@ -55,12 +55,12 @@ const TABLA_REGEX = [
 ];
 
 /** El patron de un bloque de la tabla, con la sangria libre. */
-const patronDe = (lineas) => {
+const patronOf = (lineas) => {
   const partes = lineas.map((l) => l.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   return new RegExp('^(\\s*)' + partes.join('\\n\\1') + '$', 'gm');
 };
 
-const terminadorDe = (t) => (t.includes('\r\n') ? '\r\n' : /\r(?![\n])/.test(t) ? '\r' : '\n');
+const terminadorOf = (t) => (t.includes('\r\n') ? '\r\n' : /\r(?![\n])/.test(t) ? '\r' : '\n');
 
 
 
@@ -84,42 +84,42 @@ const DECLARACIONES = [
 ];
 
 /** Sustituye los bloques repetidos por su @include. Devuelve el texto nuevo y el numero. */
-export function sustituir(textoOriginal) {
-  let texto = textoOriginal.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
+export function replaceMixins(textOriginal) {
+  let text = textOriginal.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
   let n = 0;
   for (const fila of TABLA) {
-    const re = patronDe(fila.de);
-    texto = texto.replace(re, (m, sangria) => {
+    const re = patronOf(fila.de);
+    text = text.replace(re, (m, sangria) => {
       n++;
       return sangria + '@include ' + fila.include;
     });
   }
   for (const fila of TABLA_REGEX) {
-    texto = texto.replace(fila.re, (m, sangria, ...resto) => {
+    text = text.replace(fila.re, (m, sangria, ...resto) => {
       n++;
       return sangria + '@include ' + fila.include(m, sangria, ...resto);
     });
   }
   for (const fila of DECLARACIONES) {
     // Aqui no hay grupo de sangria: la declaracion ya esta en su sitio dentro de la linea.
-    texto = texto.replace(fila.re, (m, ...grupos) => {
+    text = text.replace(fila.re, (m, ...grupos) => {
       n++;
       return fila.include(m, ...grupos);
     });
   }
-  if (texto === textoOriginal) return { texto, n };
+  if (text === textOriginal) return { text, n };
   // El @include deja la linea en blanco de antes colgando: se quita.
-  texto = texto.replace(/\n[ \t]*\n(\s*@include )/g, '\n$1');
+  text = text.replace(/\n[ \t]*\n(\s*@include )/g, '\n$1');
   // El archivo que usa los mixins del kit tiene que cargarlo. El @use va DESPUES de
   // @charset (que tiene que ser lo primero) y antes de cualquier otra regla.
-  if (!/@use\s+'kit'/.test(texto)) {
-    const lineas = texto.split('\n');
+  if (!/@use\s+'kit'/.test(text)) {
+    const lineas = text.split('\n');
     let i = 0;
     if (lineas[0]?.trim().startsWith('@charset')) i = 1;
     lineas.splice(i, 0, "@use 'kit' as *;");
-    texto = lineas.join('\n');
+    text = lineas.join('\n');
   }
-  return { texto, n };
+  return { text, n };
 }
 
 function scssFiles(dir, out = []) {
@@ -136,22 +136,22 @@ function ejecutar() {
   const args = process.argv.slice(2);
   const valor = (k, def) => args.find((a) => a.startsWith('--' + k + '='))?.slice(k.length + 3) ?? def;
   const CHECK = args.includes('--check');
-  const CARPETA = valor('carpeta', 'src');
+  const Folder = valor('carpeta', 'src');
   let cambios = 0;
-  const porArchivo = [];
-  for (const abs of scssFiles(join(RAIZ, CARPETA))) {
+  const porFile = [];
+  for (const abs of scssFiles(join(RAIZ, Folder))) {
     const rel = relative(RAIZ, abs).replaceAll('\\', '/');
     if (rel === 'src/styles/palettes.scss' || rel.startsWith('src/styles/kit/')) continue;
     const antes = readFileSync(abs, 'utf8');
-    const { texto, n } = sustituir(antes);
+    const { text, n } = replaceMixins(antes);
     if (!n) continue;
-    if (!CHECK) writeFileSync(abs, texto.replaceAll('\n', terminadorDe(antes)), 'utf8');
+    if (!CHECK) writeFileSync(abs, text.replaceAll('\n', terminadorOf(antes)), 'utf8');
     cambios += n;
-    porArchivo.push({ rel, n });
+    porFile.push({ rel, n });
   }
-  porArchivo.sort((a, b) => b.n - a.n);
-  console.log('sustituciones: ' + cambios + ' en ' + porArchivo.length + ' archivos');
-  for (const p of porArchivo.slice(0, 15)) console.log('  ' + String(p.n).padStart(3) + '  ' + p.rel);
+  porFile.sort((a, b) => b.n - a.n);
+  console.log('sustituciones: ' + cambios + ' en ' + porFile.length + ' archivos');
+  for (const p of porFile.slice(0, 15)) console.log('  ' + String(p.n).padStart(3) + '  ' + p.rel);
 }
 
 if (import.meta.main) ejecutar();

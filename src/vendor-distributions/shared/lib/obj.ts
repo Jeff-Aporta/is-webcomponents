@@ -31,20 +31,20 @@ import {
   nullable as zNullable, object as zObject, optional as zOptional, safeParse, ZodArray, ZodCatch, ZodDefault, ZodExactOptional, ZodLazy,
   ZodNonOptional, ZodNullable, ZodObject, ZodOptional, ZodPipe, ZodPrefault, ZodPromise, ZodReadonly, ZodRecord, ZodSuccess, ZodUnion, type z,
 } from "zod";
-import { ZConsulta, type TAccionObj, type TCodigoObj, type TConsulta } from "../schemas.js";
+import { ZConsulta, type TAccionObj, type TCodeObj, type TConsulta } from "../schemas.js";
 
 // `.ts` explícito: así el módulo se importa tal cual por URL (Deno remoto no adivina extensiones).
 
 /** Error de `Obj`: `codigo` dice qué falló y `ruta` dónde (claves separadas por punto). */
 /** Campos declarados (sin parameter properties): el modulo se carga tambien con Node en modo strip-only. */
 export class ObjError extends Error {
-  readonly codigo: TCodigoObj;
-  readonly ruta: string;
-  constructor(codigo: TCodigoObj, mensaje: string, ruta = "") {
-    super(ruta ? `${mensaje} (en ${ruta})` : mensaje);
+  readonly codigo: TCodeObj;
+  readonly route: string;
+  constructor(codigo: TCodeObj, mensaje: string, route = "") {
+    super(route ? `${mensaje} (en ${route})` : mensaje);
     this.name = "ObjError";
     this.codigo = codigo;
-    this.ruta = ruta;
+    this.route = route;
   }
 }
 
@@ -54,7 +54,7 @@ const esPlano = (v: unknown): v is Record<string, unknown> => {
   return p === Object.prototype || p === null;
 };
 const SELECTOR = /^\[([^=\]]+)=([^\]]*)\]$/;
-const unir = (ruta: string, k: string): string => (ruta ? `${ruta}.${k}` : k);
+const unir = (route: string, k: string): string => (route ? `${route}.${k}` : k);
 
 /** Claves de `dato` que nombra la clave de consulta `k` (normal, `*` o `[campo=valor]`). */
 function claves(dato: unknown, k: string): string[] {
@@ -80,23 +80,23 @@ const copia = (v: unknown): Record<string, unknown> | unknown[] => (Array.isArra
 
 /* ── insert con schema (los `null` los resuelve el schema de la propiedad) ─────────────────────── */
 
-function envueltoDe(s: z.core.$ZodType): z.core.$ZodType | undefined {
+function envueltoOf(s: z.core.$ZodType): z.core.$ZodType | undefined {
   if (s instanceof ZodOptional || s instanceof ZodExactOptional || s instanceof ZodNullable || s instanceof ZodDefault || s instanceof ZodPrefault
     || s instanceof ZodNonOptional || s instanceof ZodSuccess || s instanceof ZodCatch || s instanceof ZodReadonly || s instanceof ZodLazy
     || s instanceof ZodPromise || s instanceof ZodArray) return s.unwrap();
   if (s instanceof ZodPipe) return s.def.in;
   return undefined;
 }
-function objetoInterno(schema: z.core.$ZodType | undefined): z.ZodObject | z.ZodRecord | undefined {
+function objetoInternal(schema: z.core.$ZodType | undefined): z.ZodObject | z.ZodRecord | undefined {
   let actual = schema;
   for (let i = 0; i < 10 && actual; i++) {
     if (actual instanceof ZodObject || actual instanceof ZodRecord) return actual;
-    actual = envueltoDe(actual);
+    actual = envueltoOf(actual);
   }
   return undefined;
 }
-function campoDe(schema: z.core.$ZodType | undefined, k: string): { campo?: z.core.$ZodType | undefined; libre: boolean } {
-  const o = objetoInterno(schema);
+function fieldOf(schema: z.core.$ZodType | undefined, k: string): { campo?: z.core.$ZodType | undefined; libre: boolean } {
+  const o = objetoInternal(schema);
   if (o instanceof ZodObject) {
     const declarado = (o.shape as Record<string, z.core.$ZodType>)[k];
     return declarado ? { campo: declarado, libre: false } : { campo: o.def.catchall, libre: true };
@@ -105,10 +105,10 @@ function campoDe(schema: z.core.$ZodType | undefined, k: string): { campo?: z.co
   return { libre: true };
 }
 /** Un `null` en la propiedad: borrarla, ponerle su valor «sin valor» o no tocarla. */
-function nullDe({ campo, libre }: { campo?: z.core.$ZodType | undefined; libre: boolean }): { borrar: true } | { valor: unknown } | { nada: true } {
+function nullOf({ campo, libre }: { campo?: z.core.$ZodType | undefined; libre: boolean }): { borrar: true } | { valor: unknown } | { nada: true } {
   if (libre || !campo) return { borrar: true };
-  const sinValor = safeParse(campo, undefined);
-  if (sinValor.success) return sinValor.data === undefined ? { borrar: true } : { valor: sinValor.data };
+  const sinValue = safeParse(campo, undefined);
+  if (sinValue.success) return sinValue.data === undefined ? { borrar: true } : { valor: sinValue.data };
   for (const vacio of [null, [], {}, ""]) {
     const r = safeParse(campo, vacio);
     if (r.success) return { valor: r.data };
@@ -132,9 +132,9 @@ export class Obj {
       if (v === undefined) continue;
       const destino = claves(out, k)[0] ?? (SELECTOR.test(k) || k === "*" ? undefined : k);
       if (destino === undefined) continue;
-      const campo = campoDe(schema, destino);
+      const campo = fieldOf(schema, destino);
       if (v === null) {
-        const r = nullDe(campo);
+        const r = nullOf(campo);
         if ("borrar" in r) {
           if (Array.isArray(out)) {
             out.splice(Number(destino), 1);
@@ -160,13 +160,13 @@ export class Obj {
    * acepta `null` («quitar»); un objeto anidado también se valida como fragmento. Cliente y
    * servidor validan así el mismo fragmento.
    */
-  static esquemaInsert(schema: z.ZodType): z.ZodType {
-    const o = objetoInterno(schema);
+  static schemaInsert(schema: z.ZodType): z.ZodType {
+    const o = objetoInternal(schema);
     if (!(o instanceof ZodObject)) return schema;
     const declarado = o.shape as Record<string, z.core.$ZodType>;
     const shape = Object.fromEntries(Object.entries(declarado).map(([k, campo]) => {
-      const interno = objetoInterno(campo);
-      return [k, zOptional(zNullable(interno instanceof ZodObject ? Obj.esquemaInsert(interno) : campo))];
+      const interno = objetoInternal(campo);
+      return [k, zOptional(zNullable(interno instanceof ZodObject ? Obj.schemaInsert(interno) : campo))];
     }));
     const fragmento = zObject(shape);
     return o.def.catchall ? fragmento.catchall(zNullable(o.def.catchall)) : fragmento.strict();
@@ -178,13 +178,13 @@ export class Obj {
    * minúsculas (p. ej. el stack iswc baja a minúsculas el contenido de las columnas JSON). Claves
    * que el schema no declara quedan tal cual.
    */
-  static restaurarClaves(v: unknown, schema: z.core.$ZodType): unknown {
-    if (schema instanceof ZodOptional || schema instanceof ZodNullable) return Obj.restaurarClaves(v, schema.unwrap());
-    if (schema instanceof ZodDefault || schema instanceof ZodCatch || schema instanceof ZodReadonly) return Obj.restaurarClaves(v, schema.def.innerType);
-    if (schema instanceof ZodArray) return Array.isArray(v) ? v.map((x) => Obj.restaurarClaves(x, schema.element)) : v;
+  static restaurarKeys(v: unknown, schema: z.core.$ZodType): unknown {
+    if (schema instanceof ZodOptional || schema instanceof ZodNullable) return Obj.restaurarKeys(v, schema.unwrap());
+    if (schema instanceof ZodDefault || schema instanceof ZodCatch || schema instanceof ZodReadonly) return Obj.restaurarKeys(v, schema.def.innerType);
+    if (schema instanceof ZodArray) return Array.isArray(v) ? v.map((x) => Obj.restaurarKeys(x, schema.element)) : v;
     if (schema instanceof ZodUnion) {
       for (const opcion of schema.options) {
-        const candidato = Obj.restaurarClaves(v, opcion);
+        const candidato = Obj.restaurarKeys(v, opcion);
         if (safeParse(opcion, candidato).success) return candidato;
       }
       return v;
@@ -196,7 +196,7 @@ export class Obj {
       for (const [k, valor] of Object.entries(v)) {
         const canonica = declaradas.find((d) => d.toLowerCase() === k.toLowerCase());
         const campo = canonica === undefined ? undefined : shape[canonica];
-        out[canonica ?? k] = campo ? Obj.restaurarClaves(valor, campo) : valor;
+        out[canonica ?? k] = campo ? Obj.restaurarKeys(valor, campo) : valor;
       }
       return out;
     }
@@ -246,7 +246,7 @@ export class Obj {
 
   /** Quita de `base` lo que marque la consulta (hojas truthy). */
   static delete<T>(base: T, query: TConsulta): T {
-    Obj.validarConsulta(query);
+    Obj.validateConsulta(query);
     if (!esPlano(query) || !(esPlano(base) || Array.isArray(base))) return base;
     let out = copia(base) as Record<string, unknown> | unknown[];
     const borrar: string[] = [];
@@ -272,7 +272,7 @@ export class Obj {
    * consultado con `*` o `[campo=valor]` sigue siendo arreglo (con los elementos elegidos).
    */
   static get(base: unknown, query: TConsulta): unknown {
-    Obj.validarConsulta(query);
+    Obj.validateConsulta(query);
     if (!esPlano(query)) return query ? base : undefined;
     if (!(esPlano(base) || Array.isArray(base))) return undefined;
     const out: Record<string, unknown> = {};
@@ -299,14 +299,14 @@ export class Obj {
    * con `*`): eso es un error de la consulta, no del dato.
    */
   static getValue(base: unknown, query: TConsulta): unknown {
-    Obj.validarConsulta(query);
-    const camino = Obj.caminoUnico(query);
+    Obj.validateConsulta(query);
+    const camino = Obj.caminoUnique(query);
     let actual: unknown = base;
-    let ruta = "";
+    let route = "";
     for (const k of camino) {
-      if (k === "*") throw new ObjError("varios", "getValue no admite «*» (marcaría varias hojas)", ruta);
+      if (k === "*") throw new ObjError("varios", "getValue no admite «*» (marcaría varias hojas)", route);
       const [c] = claves(actual, k);
-      ruta = unir(ruta, k);
+      route = unir(route, k);
       if (c === undefined) return null;
       actual = leer(actual, c);
     }
@@ -314,7 +314,7 @@ export class Obj {
   }
 
   /** Aplica las acciones en orden; cada una recibe el resultado de la anterior. */
-  static aplicar(base: unknown, acciones: readonly TAccionObj[] = []): unknown {
+  static apply(base: unknown, acciones: readonly TAccionObj[] = []): unknown {
     let v = base;
     acciones.forEach((a, i) => {
       try {
@@ -342,7 +342,7 @@ export class Obj {
           break;
         }
       } catch (e) {
-        if (e instanceof ObjError) throw new ObjError(e.codigo, `acción ${i} (${a.op}): ${e.message}`, e.ruta);
+        if (e instanceof ObjError) throw new ObjError(e.codigo, `acción ${i} (${a.op}): ${e.message}`, e.route);
         throw e;
       }
     });
@@ -356,7 +356,7 @@ export class Obj {
   }
 
   /** El único camino truthy de la consulta (el de `getValue`); lanza si hay cero o más de uno. */
-  static caminoUnico(query: TConsulta): string[] {
+  static caminoUnique(query: TConsulta): string[] {
     const hs = Obj.hojas(query);
     if (hs.length === 0) throw new ObjError("ninguno", "getValue: la consulta no marca ninguna hoja truthy");
     if (hs.length > 1) throw new ObjError("varios", `getValue: la consulta marca ${hs.length} hojas (${hs.map((h) => h.join(".")).join(", ")})`);
@@ -364,7 +364,7 @@ export class Obj {
   }
 
   /** Lanza `ObjError("consulta")` si `query` no es una consulta válida. */
-  static validarConsulta(query: unknown): asserts query is TConsulta {
+  static validateConsulta(query: unknown): asserts query is TConsulta {
     const r = ZConsulta.safeParse(query);
     if (!r.success) throw new ObjError("consulta", `consulta inválida: ${r.error.issues[0]?.message ?? ""}`);
   }

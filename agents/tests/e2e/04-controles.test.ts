@@ -10,17 +10,17 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from '@browserbasehq/stagehand';
-import { arrancar, abrirGaleria, esperarMs, evidencia, problemasDeConsola, crearTestE2E } from '../.audit/e2e/harness.ts';
+import { arrancar, openGallery, waitMs, evidencia, problemasOfConsole, createTestE2E } from '../.audit/e2e/harness.ts';
 import { faltanRequisitos } from '../.audit/e2e/env.ts';
 import { repoDir } from '../.audit/e2e/env.ts';
 import { type CtxE2E } from '../.audit/e2e/schemas.ts';
-import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
+import { coleccionTests } from '../../../src/vendor-distributions/shared/testing/tests.ts';
 
-const { test, lista, before, after } = coleccionPruebas({ categoria: 'what' });
+const { test, list, before, after } = coleccionTests({ categoria: 'what' });
 
 const DISPONIBLE = faltanRequisitos().length === 0;
 let ctx: CtxE2E | null = null;
-const testE2E = crearTestE2E(() => (ctx ? ctx.page : null));
+const testE2E = createTestE2E(() => (ctx ? ctx.page : null));
 
 before(async () => {
   if (!DISPONIBLE) return;
@@ -37,9 +37,9 @@ function pagina(): Page {
 }
 
 const previewsDir = join(repoDir, 'src', 'previews');
-type TagConControles = { tag: string; cat: string; nControles: number; nPaneles: number; };
+type TagWithControles = { tag: string; cat: string; nControles: number; nPaneles: number; };
 /** Documentación .md del componente (si existe) para verificar objetivos. */
-function mdDelComponente(tag: string, cat: string): string | null {
+function mdDelComponent(tag: string, cat: string): string | null {
   const base = tag.replace(/^iswc-/, '');
   const candidatos = [
     join(repoDir, 'src', 'components', cat, `${tag}.md`),
@@ -47,8 +47,8 @@ function mdDelComponente(tag: string, cat: string): string | null {
   ];
   for (const c of candidatos) {
     try {
-      const texto = readFileSync(c, 'utf8').toLowerCase();
-      if (texto.trim()) return texto;
+      const text = readFileSync(c, 'utf8').toLowerCase();
+      if (text.trim()) return text;
     } catch {
       /* siguiente candidato */
     }
@@ -56,8 +56,8 @@ function mdDelComponente(tag: string, cat: string): string | null {
   return null;
 }
 
-function listarTagsConControles(): TagConControles[] {
-  const out: TagConControles[] = [];
+function listTagsWithControles(): TagWithControles[] {
+  const out: TagWithControles[] = [];
   const walk = (dir: string): void => {
     for (const nombre of readdirSync(dir)) {
       const p = join(dir, nombre);
@@ -114,9 +114,9 @@ async function panelesVivos(page: Page): Promise<PanelVivo[]> {
 function nuevoValor(c: ControlVivo): { v: unknown; esperado: unknown } {
   switch (c.control) {
     case 'select': {
-      const opciones = c.options ?? [];
+      const options = c.options ?? [];
       const actual = String(c.value ?? '');
-      const op = opciones.find((o) => String(o.value) !== actual) ?? opciones[0];
+      const op = options.find((o) => String(o.value) !== actual) ?? options[0];
       return { v: op?.value ?? '', esperado: op?.value ?? '' };
     }
     case 'boolean':
@@ -147,7 +147,7 @@ function nuevoValor(c: ControlVivo): { v: unknown; esperado: unknown } {
  * verifica que el host reaccionó (prop/attr). Devuelve {ok, actual} o null si
  * no se pudo resolver el host. Toda la lógica vive DENTRO del evaluate.
  */
-async function manipularYVerificar(
+async function manipularYVerify(
   page: Page,
   panelIdx: number,
   c: ControlVivo,
@@ -215,20 +215,20 @@ async function manipularYVerificar(
     return { ok, actual };
   }, { idx: panelIdx, control: c.control, prop: c.prop, vRaw: v, esp: esperado })) as { ok: boolean; actual: unknown } | null;
 }
-type Fallo = { tag: string; control: string; detalle: string; };
+type Failure = { tag: string; control: string; detalle: string; };
 testE2E('controles data-driven: cada control del panel reacciona en el host', { timeout: 1200000 }, async (t) => {
   if (!DISPONIBLE) return t.skip('faltan variables E2E');
   const page = pagina();
-  const tags = listarTagsConControles();
+  const tags = listTagsWithControles();
   t.diagnostic(`tags con controles JSON: ${tags.map((x) => x.tag).join(', ') || '(ninguno aún)'}`);
   if (tags.length === 0) return t.skip('ningún preview declara controles todavía');
-  const fallos: Fallo[] = [];
+  const fallos: Failure[] = [];
   for (const { tag, cat, nPaneles } of tags) {
     const marcador = ctx!.consola.length;
     try {
-      await abrirGaleria(page, tag, { ms: 5000 });
+      await openGallery(page, tag, { ms: 5000 });
     } catch (e) {
-      const cons = problemasDeConsola(ctx!.consola.slice(marcador)).map((p) => p.texto.slice(0, 140)).join(' | ');
+      const cons = problemasOfConsole(ctx!.consola.slice(marcador)).map((p) => p.text.slice(0, 140)).join(' | ');
       fallos.push({
         tag,
         control: '(montaje)',
@@ -236,7 +236,7 @@ testE2E('controles data-driven: cada control del panel reacciona en el host', { 
       });
       continue;
     }
-    await esperarMs(1200);
+    await waitMs(1200);
     const paneles = await panelesVivos(page);
     if (paneles.length < nPaneles) {
       fallos.push({ tag, control: '(panel)', detalle: `se esperaban ${nPaneles} paneles, montados ${paneles.length}` });
@@ -246,7 +246,7 @@ testE2E('controles data-driven: cada control del panel reacciona en el host', { 
       for (const c of panel.spec) {
         const { v, esperado } = nuevoValor(c);
         propsEjercitados.add(c.prop.replace(/^(attr:|prop:)/, ''));
-        const res = await manipularYVerificar(page, panel.idx, c, v, esperado);
+        const res = await manipularYVerify(page, panel.idx, c, v, esperado);
         if (res === null) {
           fallos.push({ tag, control: `${c.control}:${c.prop}`, detalle: 'host no resuelto' });
           continue;
@@ -258,12 +258,12 @@ testE2E('controles data-driven: cada control del panel reacciona en el host', { 
             detalle: `esperado ${JSON.stringify(esperado)} · obtenido ${JSON.stringify(res.actual)}`,
           });
         }
-        await esperarMs(80);
+        await waitMs(80);
       }
     }
     // Objetivos documentados: si el componente tiene .md, cada prop controlada
     // debe estar documentada (verificación por testing de la documentación).
-    const md = mdDelComponente(tag, cat);
+    const md = mdDelComponent(tag, cat);
     if (md) {
       const sinDoc = [...propsEjercitados].filter((prop) => !md.includes(prop.toLowerCase()));
       if (sinDoc.length) {
@@ -272,9 +272,9 @@ testE2E('controles data-driven: cada control del panel reacciona en el host', { 
     } else {
       t.diagnostic(`sin .md para ${tag} (${cat}): se omite la verificación documental`);
     }
-    const problemas = problemasDeConsola(ctx!.consola.slice(marcador));
+    const problemas = problemasOfConsole(ctx!.consola.slice(marcador));
     if (problemas.length) {
-      fallos.push({ tag, control: '(consola)', detalle: problemas.map((p) => p.texto.slice(0, 140)).join(' | ') });
+      fallos.push({ tag, control: '(consola)', detalle: problemas.map((p) => p.text.slice(0, 140)).join(' | ') });
     }
     await evidencia(page, `04-${tag}`);
     t.diagnostic(`controles ${tag}: ${paneles.reduce((n, p) => n + p.spec.length, 0)} control(es) ejercitado(s)`);
@@ -283,4 +283,4 @@ testE2E('controles data-driven: cada control del panel reacciona en el host', { 
   assert.deepEqual(fallos, [], `CONTROLES CON FALLOS:\n${resumen}`);
 });
 
-export default lista();
+export default list();

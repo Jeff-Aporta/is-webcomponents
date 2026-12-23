@@ -41,14 +41,14 @@
       return {};
     }
   };
-  const esTema = (v: unknown): v is 'light' | 'dark' => v === 'light' || v === 'dark';
-  const texto = (v: unknown): string => (typeof v === 'string' ? v : '');
+  const esTheme = (v: unknown): v is 'light' | 'dark' => v === 'light' || v === 'dark';
+  const text = (v: unknown): string => (typeof v === 'string' ? v : '');
   const q = url();
   const cfg = json(leer('iswc:app-cfg') || leer('iswc-app-cfg'));
   const viejo = leer('iswc-theme');
-  const tema = esTema(q.theme) ? q.theme : esTema(cfg.theme) ? cfg.theme : esTema(viejo) ? viejo : raiz.dataset.theme === 'dark' ? 'dark' : 'light';
+  const tema = esTheme(q.theme) ? q.theme : esTheme(cfg.theme) ? cfg.theme : esTheme(viejo) ? viejo : raiz.dataset.theme === 'dark' ? 'dark' : 'light';
   raiz.dataset.theme = tema;
   raiz.classList.toggle('theme-dark', tema === 'dark');
   raiz.classList.toggle('theme-light', tema === 'light');
-  raiz.dataset.palette = texto(q.palette) || texto(cfg.palette) || leer('iswc-palette') || raiz.dataset.palette || 'delfin';
+  raiz.dataset.palette = text(q.palette) || text(cfg.palette) || leer('iswc-palette') || raiz.dataset.palette || 'delfin';
 })();

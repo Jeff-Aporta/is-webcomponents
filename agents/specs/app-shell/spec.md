@@ -6,7 +6,7 @@ aliases: [spec]
 
 # Spec — Armazón de aplicación (`app-shell`)
 
-> Plantilla: [[spec.template|../plantillas/spec.template.md]]. Diario: [[lessons|../lessons.md]].
+> Plantilla: [[spec.template|../templates/spec.template.md]]. Diario: [[lessons|../lessons.md]].
 
 ## Contexto
 

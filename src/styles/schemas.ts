@@ -88,7 +88,7 @@ export type ContrastFailure = z.infer<typeof ContrastFailureSchema>;
  */
 
 /** Paleta de un plugin, ya normalizada (semillas del kit + datos del selector). */
-const PaletaExternaSchema = z.object({
+const PaletteExternaSchema = z.object({
   value: z.string(),
   label: z.string(),
   family: z.string(),
@@ -105,7 +105,21 @@ const PaletaExternaSchema = z.object({
   /** Dueño (`usuario/repo`); lo pone el registro. */
   origenPlugin: z.string().optional(),
 });
-export type PaletaExterna = z.infer<typeof PaletaExternaSchema>;
+export type PaletteExterna = z.infer<typeof PaletteExternaSchema>;
 
 /** Estado compartido en `globalThis` (selector y loader son bundles distintos). */
-export type EstadoPaletas = { paletas: Map<string, PaletaExterna>; defecto: string; style: HTMLStyleElement | null; oyentes: Set<(values: string[]) => void>; };
+export type PalettesState = { paletas: Map<string, PaletteExterna>; defecto: string; style: HTMLStyleElement | null; oyentes: Set<(values: string[]) => void>; };
+
+
+// ── Alias @deprecated (migracion de idioma, 11-dic-2026): el nombre viejo sigue vivo dos olas.
+/**
+ * @deprecated Renombrado a `PaletteExterna` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export type PaletaExterna = PaletteExterna;
+
+/**
+ * @deprecated Renombrado a `PalettesState` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export type EstadoPaletas = PalettesState;

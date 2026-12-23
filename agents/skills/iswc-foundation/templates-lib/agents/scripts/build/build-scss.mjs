@@ -12,15 +12,15 @@ import * as sass from 'sass';
 const ROOT = join(import.meta.dirname, '..', '..', '..');
 const STAGING = join(ROOT, '.tmp-scss');
 
-const listar = (dir) => !existsSync(dir) ? [] : readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+const list = (dir) => !existsSync(dir) ? [] : readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
   const p = join(dir, e.name);
-  if (e.isDirectory()) return e.name.startsWith('.') || e.name === 'node_modules' || e.name === 'vendor' ? [] : listar(p);
+  if (e.isDirectory()) return e.name.startsWith('.') || e.name === 'node_modules' || e.name === 'vendor' ? [] : list(p);
   return e.name.endsWith('.scss') && !e.name.startsWith('_') ? [p] : [];
 });
 
 rmSync(STAGING, { recursive: true, force: true });
 let n = 0;
-for (const scss of [...listar(join(ROOT, 'src')), ...listar(join(ROOT, 'view'))]) {
+for (const scss of [...list(join(ROOT, 'src')), ...list(join(ROOT, 'view'))]) {
   const { css } = sass.compile(scss, {
     style: 'expanded',
     loadPaths: [dirname(scss), join(ROOT, 'src', 'styles'), join(ROOT, '.cache', 'iswc-base', 'scss'), join(ROOT, 'src'), join(ROOT, 'view')],

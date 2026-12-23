@@ -35,9 +35,9 @@ import { chromium } from 'playwright';
 import * as esbuildApi from 'esbuild';
 import { aliasKit } from '../../../src/cdn/build/alias.ts';
 import { cssVirtual } from '../../../src/cdn/build/css-virtual.ts';
-import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
+import { coleccionTests } from '../../../src/vendor-distributions/shared/testing/tests.ts';
 
-const { test, lista } = coleccionPruebas({ categoria: 'what' });
+const { test, list } = coleccionTests({ categoria: 'what' });
 
 // E2E con navegador real: 5 tags × carga de la galería + esperas al scroll-spy: ~40 s medidos (el default
 // del runner es 30 s). 180 s deja margen con la máquina cargada.
@@ -58,7 +58,7 @@ test('navegador/toc-render', { timeout: 180_000 }, async () => {
   ];
   
   
-  // ─── 1. Servidor estático efímero (réplica de agents/scripts/serve.mjs) ────────
+  // ─── 1. Servidor estático efímero (réplica de agents/scripts/dev/serve.mjs) ────────
   
   const TYPES = {
     '.html': 'text/html; charset=utf-8',
@@ -360,4 +360,4 @@ test('navegador/toc-render', { timeout: 180_000 }, async () => {
   }
 });
 
-export default lista();
+export default list();

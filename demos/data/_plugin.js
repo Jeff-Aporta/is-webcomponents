@@ -6,4 +6,4 @@
  * La implementacion es UNA (en `demos/_plugin.js`): aqui solo se re-exporta con el nombre que usan
  * estas demos.
  */
-export { cargarPlugin as cargarDatos } from '../_plugin.js';
+export { loadExternalPlugin as loadData } from '../_plugin.js';

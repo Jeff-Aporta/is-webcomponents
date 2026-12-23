@@ -17,18 +17,18 @@ import { z } from 'zod';
 export const SesionStagehandSchema = z.object({
   baseUrl: z.string(),
   cerrar: z.function({ input: [], output: z.promise(z.void()) }),
-  inspeccionarTag: z.function({ input: [z.string(), z.string()], output: z.promise(z.unknown() /* TODO: ref ReportePagina */) }),
-  inspeccionarSinBrowser: z.function({ input: [z.string(), z.string()], output: z.promise(z.unknown() /* TODO: ref ReportePagina */) }).optional(),
+  inspectTag: z.function({ input: [z.string(), z.string()], output: z.promise(z.unknown() /* TODO: ref ReportePagina */) }),
+  inspectSinBrowser: z.function({ input: [z.string(), z.string()], output: z.promise(z.unknown() /* TODO: ref ReportePagina */) }).optional(),
 });
 export type SesionStagehand = z.infer<typeof SesionStagehandSchema>;
 
-export const ReportePaginaSchema = z.object({
+export const ReportPageSchema = z.object({
   tag: z.string(),
   titulo: z.string(),
   url: z.string(),
   duracionMs: z.number(),
-  erroresConsola: z.array(z.string()),
-  warningsConsola: z.array(z.string()),
+  errorsConsole: z.array(z.string()),
+  warningsConsole: z.array(z.string()),
   tagsEncontrados: z.array(z.string()),
   demosRenderizados: z.number(),
   demosEsperados: z.number(),
@@ -36,4 +36,4 @@ export const ReportePaginaSchema = z.object({
   controlesConectados: z.number(),
   hallazgos: z.array(z.unknown() /* TODO: ref Hallazgo */),
 });
-export type ReportePagina = z.infer<typeof ReportePaginaSchema>;
+export type ReportPage = z.infer<typeof ReportPageSchema>;

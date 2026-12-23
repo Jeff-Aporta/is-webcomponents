@@ -20,12 +20,12 @@
 
 /** @param {{ owner: string, repo: string, sha: string, pages: string }} o @returns {Origen[]} */
 function origenes({ owner, repo, sha, pages }) {
-  const ruta = (set, n) => `dist/assets/icons/${set}/${n}.svg`;
+  const route = (set, n) => `dist/assets/icons/${set}/${n}.svg`;
   return [
-    { id: 'pages', nombre: 'GitHub Pages (web estática)', url: (s, n) => `${pages}${ruta(s, n)}` },
-    { id: 'jsdelivr', nombre: 'jsDelivr @SHA', url: (s, n) => `https://cdn.jsdelivr.net/gh/${owner}/${repo}@${sha}/${ruta(s, n)}` },
-    { id: 'githack', nombre: 'rawcdn.githack @SHA', url: (s, n) => `https://rawcdn.githack.com/${owner}/${repo}/${sha}/${ruta(s, n)}` },
-    { id: 'raw', nombre: 'raw.githubusercontent @SHA', url: (s, n) => `https://raw.githubusercontent.com/${owner}/${repo}/${sha}/${ruta(s, n)}` },
+    { id: 'pages', nombre: 'GitHub Pages (web estática)', url: (s, n) => `${pages}${route(s, n)}` },
+    { id: 'jsdelivr', nombre: 'jsDelivr @SHA', url: (s, n) => `https://cdn.jsdelivr.net/gh/${owner}/${repo}@${sha}/${route(s, n)}` },
+    { id: 'githack', nombre: 'rawcdn.githack @SHA', url: (s, n) => `https://rawcdn.githack.com/${owner}/${repo}/${sha}/${route(s, n)}` },
+    { id: 'raw', nombre: 'raw.githubusercontent @SHA', url: (s, n) => `https://raw.githubusercontent.com/${owner}/${repo}/${sha}/${route(s, n)}` },
     { id: 'api', nombre: 'API Iconify (SVG suelto)', url: (s, n) => `https://api.iconify.design/${s}/${n}.svg` },
     {
       id: 'api-lote', nombre: 'API Iconify (JSON en lote de 80)', url: (s, n) => `https://api.iconify.design/${s}.json?icons=${n}`,
@@ -47,7 +47,7 @@ const pct = (xs, p) => {
 };
 
 /** Corre `fn` sobre `items` con `n` en vuelo. */
-async function enVuelo(items, n, fn) {
+async function inVuelo(items, n, fn) {
   let i = 0;
   await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => {
     while (i < items.length) { const k = i++; await fn(items[k], k); }
@@ -66,7 +66,7 @@ async function pasada(origen, set, nombres, { concurrencia = 6, nonce = '', time
   const estados = {};
   let ok = 0, err = 0, bytes = 0;
   const t0 = performance.now();
-  await enVuelo(urls, concurrencia, async (u) => {
+  await inVuelo(urls, concurrencia, async (u) => {
     const url = nonce ? `${u}${u.includes('?') ? '&' : '?'}b=${nonce}` : u;
     const ini = performance.now();
     const ctl = new AbortController();
@@ -84,7 +84,7 @@ async function pasada(origen, set, nombres, { concurrencia = 6, nonce = '', time
       tiempos.push(performance.now() - ini);
     }
   });
-  return { total: Math.round(performance.now() - t0), ok, err, estados, p50: pct(tiempos, 50), p95: pct(tiempos, 95), bytes, peticiones: urls.length };
+  return { total: Math.round(performance.now() - t0), ok, err, estados, p50: pct(tiempos, 50), p95: pct(tiempos, 95), bytes, requests: urls.length };
 }
 
 /**
@@ -116,7 +116,7 @@ function tabla(filas) {
   const c = (p) => (p.err ? `${p.total} ms (${p.ok}/${p.ok + p.err} ok · ${Object.entries(p.estados).filter(([k]) => k !== '200').map(([k, v]) => `${k}×${v}`).join(' ')})` : `${p.total} ms`);
   const out = ['| Lote | Origen | Fría total | Fría p50/p95 | Tibia total | Tibia p50/p95 | Peticiones |', '| ---: | --- | ---: | ---: | ---: | ---: | ---: |'];
   for (const f of filas) {
-    out.push(`| ${f.lote} | ${f.nombre} | ${c(f.fria)} | ${f.fria.p50}/${f.fria.p95} | ${c(f.tibia)} | ${f.tibia.p50}/${f.tibia.p95} | ${f.fria.peticiones} |`);
+    out.push(`| ${f.lote} | ${f.nombre} | ${c(f.fria)} | ${f.fria.p50}/${f.fria.p95} | ${c(f.tibia)} | ${f.tibia.p50}/${f.tibia.p95} | ${f.fria.requests} |`);
   }
   return out.join('\n');
 }
@@ -136,7 +136,7 @@ if (import.meta.main) {
   const git = (args) => new TextDecoder().decode(new Deno.Command('git', { args, cwd: RAIZ }).outputSync().stdout).trim();
   const sha = arg('sha') ?? git(['rev-parse', 'origin/main']);
   const remoto = git(['remote', 'get-url', 'origin']).match(/github\.com[/:]([^/]+)\/([^/.]+)/);
-  // Por defecto, `REPO_GITHUB` de src/core/cdn-ref.ts (nombre real del repo en GitHub).
+  // Por defecto, `REPO_GITHUB` de src/core/app/cdn-ref.ts (nombre real del repo en GitHub).
   const [ownerDef, repoDef] = 'Jeff-Aporta/is-webcomponents'.split('/');
   const owner = remoto?.[1] ?? ownerDef;
   const repo = remoto?.[2] ?? repoDef;
@@ -151,19 +151,19 @@ if (import.meta.main) {
   const azar = () => ((semilla = (semilla * 1103515245 + 12345) % 2 ** 31) / 2 ** 31);
   const nombres = [...indice.icons].sort(() => azar() - 0.5);
 
-  const lista = origenes({ owner, repo, sha, pages }).filter((o) => !solo || solo.includes(o.id));
-  console.log(`[bench] ${owner}/${repo}@${sha.slice(0, 10)} · set ${set} · lotes ${lotes.join(',')} · ${concurrencia} en vuelo · ${lista.map((o) => o.id).join(', ')}`);
+  const list = origenes({ owner, repo, sha, pages }).filter((o) => !solo || solo.includes(o.id));
+  console.log(`[bench] ${owner}/${repo}@${sha.slice(0, 10)} · set ${set} · lotes ${lotes.join(',')} · ${concurrencia} en vuelo · ${list.map((o) => o.id).join(', ')}`);
   const filas = await correr({
-    origenes: lista, set, nombres, lotes, concurrencia,
+    origenes: list, set, nombres, lotes, concurrencia,
     alAvanzar: (f) =>
       console.log(`  ${String(f.lote).padStart(4)} ${f.origen.padEnd(9)} fría ${String(f.fria.total).padStart(6)} ms${f.fria.err ? ` (${f.fria.err} err)` : ''} · tibia ${String(f.tibia.total).padStart(6)} ms${f.tibia.err ? ` (${f.tibia.err} err)` : ''}`),
   });
 
-  const fecha = new Date().toISOString();
+  const date = new Date().toISOString();
   const dir = join(RAIZ, '.tmp', 'bench-iconos-cdn');
   mkdirSync(dir, { recursive: true });
-  const base = join(dir, `${fecha.slice(0, 19).replace(/[:T]/g, '-')}-c${concurrencia}`);
-  writeFileSync(`${base}.json`, JSON.stringify({ fecha, owner, repo, sha, set, semilla: arg('semilla') ?? 20261009, lotes, concurrencia, cliente: `deno ${Deno.version.deno} · ${Deno.build.os}`, filas }, null, 2));
-  writeFileSync(`${base}.md`, `# Bench íconos · ${fecha}\n\n${owner}/${repo}@${sha} · set \`${set}\` · ${concurrencia} en vuelo · Deno ${Deno.version.deno}\n\n${tabla(filas)}\n`);
+  const base = join(dir, `${date.slice(0, 19).replace(/[:T]/g, '-')}-c${concurrencia}`);
+  writeFileSync(`${base}.json`, JSON.stringify({ date, owner, repo, sha, set, semilla: arg('semilla') ?? 20261009, lotes, concurrencia, cliente: `deno ${Deno.version.deno} · ${Deno.build.os}`, filas }, null, 2));
+  writeFileSync(`${base}.md`, `# Bench íconos · ${date}\n\n${owner}/${repo}@${sha} · set \`${set}\` · ${concurrencia} en vuelo · Deno ${Deno.version.deno}\n\n${tabla(filas)}\n`);
   console.log(`\n${tabla(filas)}\n\n[bench] → ${base}.{json,md}`);
 }

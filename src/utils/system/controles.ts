@@ -8,9 +8,9 @@
 // monta los paneles por demo, escucha sus cambios y aplica el valor al host.
 
 import { iconForSelectOption } from './control-select-icons.js';
-import { DEFAULT_BUTTON_SHAPE, DEFAULT_MEDIA_SHAPE, DEFAULT_INTENT, DEFAULT_TONE } from '@jeff-aporta/iswc-base/core/attrs.js';
-import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.js';
-import type { ControlDef, BloqueConControles, PanelConSpec, PreviewDefinitionShallow, PreviewMountCtxShallow } from './schemas.ts';
+import { DEFAULT_BUTTON_SHAPE, DEFAULT_MEDIA_SHAPE, DEFAULT_INTENT, DEFAULT_TONE } from '@jeff-aporta/iswc-base/core/dom/attrs.js';
+import { requestTag } from '@jeff-aporta/iswc-base/core/app/request-tag.js';
+import type { ControlDef, BloqueWithControles, PanelWithSpec, PreviewDefinitionShallow, PreviewMountCtxShallow } from './schemas.ts';
 
 /** Tipos de control soportados por el panel. */
 
@@ -36,7 +36,7 @@ function esAttr(prop: string): boolean {
 }
 
 /** Nombre del atributo (si prop va con prefijo attr:). */
-function nombreAtributo(prop: string): string | null {
+function nameAtributo(prop: string): string | null {
   return esAttr(prop) ? prop.slice(5) : null;
 }
 
@@ -48,7 +48,7 @@ function opcionesDe(def: ControlDef): Array<{
   description?: string;
   placeholder?: boolean;
 }> {
-  const attr = nombreAtributo(def.prop) ?? def.prop.replace(/^prop:/, '');
+  const attr = nameAtributo(def.prop) ?? def.prop.replace(/^prop:/, '');
   return (def.options ?? []).map((o) => {
     const base = typeof o === 'string'
       ? { value: o, label: o }
@@ -78,8 +78,8 @@ function camelAttr(attr: string): string {
  * atributo -> getAttribute; prop existente -> propiedad; si no hay propiedad
  * en el host (componente solo-atributos) se lee el atributo reflejado.
  */
-function leerValor(el: Element, def: ControlDef): unknown {
-  const attr = nombreAtributo(def.prop);
+function readValue(el: Element, def: ControlDef): unknown {
+  const attr = nameAtributo(def.prop);
   if (attr) {
     const attrV = el.getAttribute(attr);
     // Atributos booleanos: el estado es presencia (no el string vacío).
@@ -111,7 +111,7 @@ function leerValor(el: Element, def: ControlDef): unknown {
  *  - content: / textContent -> textContent del host
  *  - sin prefijo   -> attr si el host no define la propiedad, si no prop
  */
-function aplicarValor(el: Element, def: ControlDef, valor: unknown): void {
+function applyValue(el: Element, def: ControlDef, valor: unknown): void {
   const propRaw = String(def.prop || '');
   if (
     propRaw === 'content:'
@@ -122,7 +122,7 @@ function aplicarValor(el: Element, def: ControlDef, valor: unknown): void {
     el.textContent = valor == null ? '' : String(valor);
     return;
   }
-  const attr = nombreAtributo(def.prop);
+  const attr = nameAtributo(def.prop);
   if (attr) {
     if (typeof valor === 'boolean') {
       if (valor) el.setAttribute(attr, '');
@@ -153,7 +153,7 @@ function aplicarValor(el: Element, def: ControlDef, valor: unknown): void {
 }
 
 /** Resuelve las opciones para el panel (select). */
-function opcionesSelect(def: ControlDef): Array<{
+function selectOptions(def: ControlDef): Array<{
   value: unknown;
   label: string;
   icon?: string;
@@ -165,8 +165,8 @@ function opcionesSelect(def: ControlDef): Array<{
 }
 
 /** Control inicial "default" resuelto (valor actual del CE o def.default). */
-function valorInicial(el: Element, def: ControlDef): unknown {
-  const actual = leerValor(el, def);
+function valueInitial(el: Element, def: ControlDef): unknown {
+  const actual = readValue(el, def);
   return actual ?? def.default ?? null;
 }
 
@@ -184,20 +184,20 @@ const DEFAULT_BY_ATTR: Record<string, string> = {
   checkmarks: 'end',
 };
 
-function opcionesValores(def: ControlDef): string[] {
+function valuesOptions(def: ControlDef): string[] {
   return (def.options ?? []).map((o) => String(typeof o === 'string' ? o : o.value));
 }
 
 /** Default canónico del control (JSON → getter CE → mapa kit). */
-function valorDefault(el: Element, def: ControlDef): unknown {
+function valueDefault(el: Element, def: ControlDef): unknown {
   if (def.default !== undefined && def.default !== null && def.default !== '') return def.default;
-  const attr = nombreAtributo(def.prop) ?? def.prop.replace(/^prop:/, '');
+  const attr = nameAtributo(def.prop) ?? def.prop.replace(/^prop:/, '');
   const host = el as unknown as Record<string, unknown>;
   const camel = camelAttr(attr);
   const propV = host[camel];
   if (propV !== undefined && propV !== null && propV !== '') return propV;
 
-  const vals = opcionesValores(def);
+  const vals = valuesOptions(def);
   const tag = el.localName;
   if (attr === 'shape') {
     const shapeDef = (tag === 'iswc-avatar' || tag === 'iswc-theme-img')
@@ -228,7 +228,7 @@ export async function montarControles(definition: PreviewDefinitionShallow, ctx:
   if (!main || typeof main.querySelector !== 'function') return;
   // `iswc-preview-controls` vive en la LIB iswc-ui (protocolo 17): el núcleo no importa plugins,
   // lo pide al loader (que sabe de qué repo sale).
-  await pedirTag('iswc-preview-controls');
+  await requestTag('iswc-preview-controls');
 
   let errores: string[] = [];
   for (const seccion of definition.sections ?? []) {
@@ -239,13 +239,13 @@ export async function montarControles(definition: PreviewDefinitionShallow, ctx:
     const demos = [...seccionEl.querySelectorAll<HTMLElement>('.demo-block')];
     let nDemo = 0;
     for (const bloque of seccion.blocks ?? []) {
-      const conControles = (bloque as Partial<BloqueConControles>);
-      const defs = Array.isArray(conControles.controls) ? conControles.controls as ControlDef[] : null;
+      const withControles = (bloque as Partial<BloqueWithControles>);
+      const defs = Array.isArray(withControles.controls) ? withControles.controls as ControlDef[] : null;
       if (!defs || defs.length === 0) continue;
       const contenedor = demos[nDemo] ?? seccionEl;
       nDemo++;
       try {
-        await montarPanel(contenedor, seccionEl, defs, conControles.target ?? '', conControles.group ?? '');
+        await montarPanel(contenedor, seccionEl, defs, withControles.target ?? '', withControles.group ?? '');
       } catch (e) {
         errores.push(`${definition.tag}#${seccion.id ?? ''}: ${e instanceof Error ? e.message : String(e)}`);
       }
@@ -269,24 +269,24 @@ async function montarPanel(contenedor: HTMLElement, _seccion: HTMLElement, defs:
   panel.setAttribute('label', 'Atributos');
   const spec = defs.map((def) => {
     const d = { ...def, group: def.group ?? grupo };
-    const defVal = valorDefault(host as HTMLElement, d);
+    const defVal = valueDefault(host as HTMLElement, d);
     return {
       ...d,
       // El panel espera opciones {value,label[,icon]} y el valor inicial resuelto.
-      options: d.control === 'select' ? opcionesSelect(d) : undefined,
+      options: d.control === 'select' ? selectOptions(d) : undefined,
       default: defVal ?? d.default,
-      value: valorInicial(host as HTMLElement, d) ?? defVal,
+      value: valueInitial(host as HTMLElement, d) ?? defVal,
     };
   });
   // Esperar define: asignar `spec` pre-upgrade crea data-prop que tapa el setter.
   if (!customElements.get('iswc-preview-controls')) {
     await customElements.whenDefined('iswc-preview-controls');
   }
-  (panel as unknown as PanelConSpec).spec = spec;
+  (panel as unknown as PanelWithSpec).spec = spec;
   const ancla = isDemo ?? contenedor;
   ancla.insertAdjacentElement('afterend', panel);
   panel.addEventListener('iswc-controls-change', ((e: Event) => {
     const detalle = (e as CustomEvent<{ def: ControlDef; valor: unknown }>).detail;
-    if (detalle?.def && host?.isConnected) aplicarValor(host, detalle.def, detalle.valor);
+    if (detalle?.def && host?.isConnected) applyValue(host, detalle.def, detalle.valor);
   }) as EventListener);
 }

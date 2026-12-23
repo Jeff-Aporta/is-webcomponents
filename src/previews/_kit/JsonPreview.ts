@@ -22,7 +22,7 @@ import { montarControles } from '@jeff-aporta/iswc-base/utils/system/controles.j
 import { loadFichaLikeDefinition } from './ficha-bridge.ts';
 import { montarAnatomia } from './anatomia.js';
 
-import type { PreviewDefinition, PreviewMountContext, DefinicionPreview, ModuloBehavior } from './schemas.ts';
+import type { PreviewDefinition, PreviewMountContext, DefinicionPreview, ModuleBehavior } from './schemas.ts';
 
 /** Forma mínima de la definición (iswc-preview/v1 o ficha via sub-objeto). */
 
@@ -33,9 +33,9 @@ import type { PreviewDefinition, PreviewMountContext, DefinicionPreview, ModuloB
 /** Vista del preview con su definición (la base la expone congelada). */
 
 export class JsonPreview extends IswcComponentPreview {
-  #behavior: ModuloBehavior | null = null;
+  #behavior: ModuleBehavior | null = null;
 
-  constructor(definition: DefinicionPreview, behavior: ModuloBehavior | null = null) {
+  constructor(definition: DefinicionPreview, behavior: ModuleBehavior | null = null) {
     // Si la definición viene en formato ficha (sub-objeto `ficha:` o
     // `$schema: iswc-ficha/v1` o `sections` objeto), el bridge la convierte
     // a PreviewDefinition y emite los warnings de secciones ausentes. Para

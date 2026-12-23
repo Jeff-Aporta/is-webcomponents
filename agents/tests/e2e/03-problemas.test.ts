@@ -7,16 +7,16 @@
 // reales en la galeria/componentes.
 import assert from 'node:assert/strict';
 import type { Page } from '@browserbasehq/stagehand';
-import { arrancar, abrirGaleria, arbolTexto, evidencia, problemasDeConsola, rastroCodeMirror, crearTestE2E } from '../.audit/e2e/harness.ts';
+import { arrancar, openGallery, arbolText, evidencia, problemasOfConsole, rastroCodeMirror, createTestE2E } from '../.audit/e2e/harness.ts';
 import { faltanRequisitos, ENV } from '../.audit/e2e/env.ts';
 import { type CtxE2E } from '../.audit/e2e/schemas.ts';
-import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
+import { coleccionTests } from '../../../src/vendor-distributions/shared/testing/tests.ts';
 
-const { test, lista, before, after } = coleccionPruebas({ categoria: 'what' });
+const { test, list, before, after } = coleccionTests({ categoria: 'what' });
 
 const DISPONIBLE = faltanRequisitos().length === 0;
 let ctx: CtxE2E | null = null;
-const testE2E = crearTestE2E(() => (ctx ? ctx.page : null));
+const testE2E = createTestE2E(() => (ctx ? ctx.page : null));
 
 before(async () => {
   if (!DISPONIBLE) return;
@@ -31,7 +31,7 @@ function pagina(): Page {
   assert.ok(ctx, 'contexto no disponible');
   return ctx.page;
 }
-type Hallazgo = { vista: string; tipo: string; texto: string; captura: string; };
+type Hallazgo = { vista: string; tipo: string; text: string; captura: string; };
 testE2E('barrido: ninguna vista del catalogo debe producir errores ni peligros', { timeout: 900000 }, async (t) => {
   if (!DISPONIBLE) return t.skip('faltan variables E2E');
   const page = pagina();
@@ -41,39 +41,39 @@ testE2E('barrido: ninguna vista del catalogo debe producir errores ni peligros',
     const nombre = tag ?? 'home';
     const marcador = ctx!.consola.length;
     try {
-      await abrirGaleria(page, tag, { ms: 4500 });
+      await openGallery(page, tag, { ms: 4500 });
     } catch (e) {
       hallazgos.push({
         vista: nombre,
         tipo: 'montaje',
-        texto: String(e instanceof Error ? e.message : e).slice(0, 300),
+        text: String(e instanceof Error ? e.message : e).slice(0, 300),
         captura: '',
       });
       continue;
     }
     await new Promise((r) => setTimeout(r, 1200));
-    const problemas = problemasDeConsola(ctx!.consola.slice(marcador));
+    const problemas = problemasOfConsole(ctx!.consola.slice(marcador));
     const rastro = await rastroCodeMirror(page);
-    const arbol = await arbolTexto(page);
-    const textoAlerta = /TypeError|ReferenceError|is not defined|Uncaught|Cannot read propert|Failed to fetch|Internal Server Error/i.exec(arbol);
+    const arbol = await arbolText(page);
+    const textAlerta = /TypeError|ReferenceError|is not defined|Uncaught|Cannot read propert|Failed to fetch|Internal Server Error/i.exec(arbol);
     const ev = await evidencia(page, `03-${nombre.replace(/^iswc-/, '')}`);
     t.diagnostic(`vista ${nombre}: ${problemas.length} error(es) de consola, rastro CM ${rastro.total}; captura ${ev.png}`);
     for (const p of problemas) {
-      hallazgos.push({ vista: nombre, tipo: p.tipo, texto: p.texto, captura: ev.png });
+      hallazgos.push({ vista: nombre, tipo: p.tipo, text: p.text, captura: ev.png });
     }
     if (rastro.total > 0) {
       hallazgos.push({
         vista: nombre,
         tipo: 'rastro-codemirror',
-        texto: JSON.stringify({ nodos: rastro.nodos, recursos: rastro.recursos, tags: rastro.tags }),
+        text: JSON.stringify({ nodos: rastro.nodos, resources: rastro.resources, tags: rastro.tags }),
         captura: ev.png,
       });
     }
-    if (textoAlerta && problemas.length === 0) {
-      hallazgos.push({ vista: nombre, tipo: 'texto-en-pantalla', texto: textoAlerta[0], captura: ev.png });
+    if (textAlerta && problemas.length === 0) {
+      hallazgos.push({ vista: nombre, tipo: 'texto-en-pantalla', text: textAlerta[0], captura: ev.png });
     }
   }
-  const resumen = hallazgos.map((h) => `[${h.vista}] ${h.tipo}: ${h.texto}${h.captura ? ` (${h.captura})` : ''}`).join('\n');
+  const resumen = hallazgos.map((h) => `[${h.vista}] ${h.tipo}: ${h.text}${h.captura ? ` (${h.captura})` : ''}`).join('\n');
   assert.deepEqual(
     hallazgos,
     [],
@@ -88,4 +88,4 @@ testE2E('sin rastro de CodeMirror tras el barrido (motor nativo)', { timeout: 60
   assert.equal(rastro.total, 0, `no debe quedar rastro de codemirror tras el barrido (${JSON.stringify(rastro)})`);
 });
 
-export default lista();
+export default list();

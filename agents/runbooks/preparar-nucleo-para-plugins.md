@@ -48,7 +48,7 @@ nuevo que se vaya.
    `static deps` (el loader lo trae al conectar) o por `iswcLoader.ensure(tag)` (perezoso). Nunca con `import`.
 2. **Los tags no cambian de nombre.** `iswc-bar-chart` sigue siendo `iswc-bar-chart`, aunque viva en un plugin.
 3. **Un plugin importa el núcleo y los plugins anteriores de la tabla**; el núcleo no importa a nadie.
-4. **El SHA de un plugin vive en un solo sitio**: el registro del kit (`agents/scripts/plugins.json`).
+4. **El SHA de un plugin vive en un solo sitio**: el registro del kit (`agents/scripts/quality/plugins.json`).
 5. **Nada en rojo**: cada paso se verifica antes del siguiente.
 
 ## To-do (los 6 pasos)
@@ -118,10 +118,10 @@ git rev-parse HEAD        # <- ese SHA (40 hex) es el pin; tiene que estar ya en
 ```
 
 **Trampa de la LIB**: una LIB importa el núcleo con la **ruta publicada**, no con la de fuente
-(`@jeff-aporta/iswc-base/core/iswc-element.min.mjs`). La de fuente (`core/iswc-element.js`) da 404 en jsDelivr porque
+(`@jeff-aporta/iswc-base/core/base/iswc-element.min.mjs`). La de fuente (`core/iswc-element.js`) da 404 en jsDelivr porque
 el núcleo publica `core/<x>.min.mjs`: sus componentes no cargan y no se ve hasta que se piden en el navegador.
 
-En `agents/scripts/plugins.json`, la entrada del plugin lleva `sha` (40 hex) y `tags` (los que trae):
+En `agents/scripts/quality/plugins.json`, la entrada del plugin lleva `sha` (40 hex) y `tags` (los que trae):
 
 ```jsonc
 { "app": "datos", "repo": "Jeff-Aporta/iswc-data-kit", "rama": "main", "prefijo": "iswdt-",
@@ -133,7 +133,7 @@ En `agents/scripts/plugins.json`, la entrada del plugin lleva `sha` (40 hex) y `
 - El **SHA de un plugin vive en un solo sitio**: el registro. No lo copies al HTML ni al código del núcleo.
 
 ```bash
-node agents/runbooks/scripts/preparar-nucleo-para-plugins/registro.mjs --base . [--plugin <carpeta>] [--repo <repo>]
+node agents/runbooks/scripts/preparar-nucleo-para-plugins/registry.mjs --base . [--plugin <carpeta>] [--repo <repo>]
 ```
 
 **Verificación**: `"ok": true` (código 0): todo plugin con `sha` declara tags, lo publicado en `dist/cdn/plugins.json`

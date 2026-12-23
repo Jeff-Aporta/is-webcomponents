@@ -6,24 +6,24 @@
  * La app solo conoce el shell de cada vista (SHELLS). Las vistas se cargan por el registrador
  * (`__PREFIJO__Loader.min.mjs`); aquí solo se monta su tag.
  */
-import { define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
+import { define } from '@jeff-aporta/iswc-base/core/base/iswc-element.min.mjs';
 import css from 'iswc:css';
-import { Componente, html } from '../../base/componente.js';
-import { type __CLASE__AppProps } from '../../consts/schemas.ts';
+import { Component, html } from '../../base/component.js';
+import { type class_App_Props } from '../../consts/schemas.ts';
 
 /** Vista → tag del shell de esa vista (cada vista tiene UN shell). */
 const SHELLS: Record<string, string> = { hola: '__PREFIJO__-hola' };
 
-class __CLASE__App extends Componente<__CLASE__AppProps> {
+class class_App extends Component<class_App_Props> {
   static tag = '__PREFIJO__-app';
   static css = css;
   static deps = ['iswc-theme-toggle'];
 
-  protected override inicial(): __CLASE__AppProps {
+  protected override inicial(): class_App_Props {
     return { vista: 'hola' };
   }
 
-  protected override pintar(root: ShadowRoot, props: __CLASE__AppProps): void {
+  protected override pintar(root: ShadowRoot, props: class_App_Props): void {
     const shell = document.createElement(SHELLS[props.vista] ?? SHELLS.hola!);
     root.append(html`
       <header class="barra" part="barra">
@@ -35,4 +35,4 @@ class __CLASE__App extends Componente<__CLASE__AppProps> {
   }
 }
 
-define(__CLASE__App);
+define(class_App);

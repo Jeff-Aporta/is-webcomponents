@@ -46,7 +46,7 @@ Humanos y agentes consumen el kit vía galería, CDN y markdown raw en GitHub. L
 
 | Caso | Resultado | Verificación |
 |---|---|---|
-| Carta/DO/DON'T/errores en specs | secciones consolidadas | `agents/tests/gobernanza/llm-contract.test.ts` *(requiere migrar el test a los specs consolidados)* |
-| Manifest ↔ disco | 0 huérfanos | `agents/tests/gobernanza/manifest-paths.test.ts` |
-| Robots | Allow / y sin `Sitemap:` colgado | `agents/tests/gobernanza/robots-sitemap.test.ts` |
-| Specs SDD | mapa + enlaces + guardianes citados | `agents/tests/gobernanza/specs-sdd.test.ts` |
+| Carta/DO/DON'T/errores en specs | secciones consolidadas | `agents/tests/governance/quality/llm-contract.test.ts` *(requiere migrar el test a los specs consolidados)* |
+| Manifest ↔ disco | 0 huérfanos | `agents/tests/governance/components/manifest-paths.test.ts` |
+| Robots | Allow / y sin `Sitemap:` colgado | `agents/tests/governance/quality/robots-sitemap.test.ts` |
+| Specs SDD | mapa + enlaces + guardianes citados | `agents/tests/governance/structure/specs-sdd.test.ts` |

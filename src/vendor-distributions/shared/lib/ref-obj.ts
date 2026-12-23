@@ -13,11 +13,11 @@
  * https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/vendor-distributions/shared/lib/ref-obj.ts
  * Skill: src/vendor-distributions/shared/lib/obj.md
  */
-import { ZRefObj, type TOpcionesResolver, type TRefObj } from "../schemas.ts";
+import { ZRefObj, type TOptionsResolve, type TRefObj } from "../schemas.ts";
 import { Obj, ObjError } from "./obj.ts";
 
 const esPlano = (v: unknown): v is Record<string, unknown> => Obj.esPlano(v);
-const unir = (ruta: string, k: string): string => (ruta ? `${ruta}.${k}` : k);
+const unir = (route: string, k: string): string => (route ? `${route}.${k}` : k);
 
 export class RefObj {
   /** `true` si `v` tiene forma de referencia (`path` + `query`). */
@@ -33,60 +33,60 @@ export class RefObj {
    * ignoran con un aviso; una referencia mal formada, un `path` que no carga o una consulta sin
    * resultado lanzan `ObjError` con la ruta.
    */
-  static async resolver(valor: unknown, opciones: TOpcionesResolver): Promise<unknown> {
-    const avisar = opciones.avisar ?? ((m: string) => console.warn(`[RefObj] ${m}`));
-    const tope = opciones.profundidad ?? 16;
+  static async resolve(valor: unknown, options: TOptionsResolve): Promise<unknown> {
+    const avisar = options.avisar ?? ((m: string) => console.warn(`[RefObj] ${m}`));
+    const tope = options.profundidad ?? 16;
     const cache = new Map<string, Promise<unknown>>();
-    const cargar = (url: string): Promise<unknown> => {
+    const load = (url: string): Promise<unknown> => {
       if (!cache.has(url)) {
-        cache.set(url, opciones.cargar(url).catch((e) => {
+        cache.set(url, options.load(url).catch((e) => {
           throw new ObjError("carga", `no se pudo leer ${url}: ${e instanceof Error ? e.message : String(e)}`);
         }));
       }
       return cache.get(url)!;
     };
-    const visitar = async (v: unknown, base: string, ruta: string, pila: readonly string[]): Promise<unknown> => {
-      if (Array.isArray(v)) return Promise.all(v.map((x, i) => visitar(x, base, unir(ruta, String(i)), pila)));
+    const visitar = async (v: unknown, base: string, route: string, pila: readonly string[]): Promise<unknown> => {
+      if (Array.isArray(v)) return Promise.all(v.map((x, i) => visitar(x, base, unir(route, String(i)), pila)));
       if (!esPlano(v)) return v;
       if (typeof v.path === "string" && "query" in v) {
         const r = ZRefObj.safeParse(v);
-        if (!r.success) throw new ObjError("ref", `referencia mal formada: ${r.error.issues.map((x) => `${x.path.join(".")} ${x.message}`).join("; ")}`, ruta);
+        if (!r.success) throw new ObjError("ref", `referencia mal formada: ${r.error.issues.map((x) => `${x.path.join(".")} ${x.message}`).join("; ")}`, route);
         const extra = Object.keys(v).filter((k) => k !== "path" && k !== "query" && k !== "actions");
-        if (extra.length) avisar(`${ruta || "(raíz)"}: claves ignoradas en la referencia: ${extra.join(", ")}`);
-        const url = resolverUrl(r.data.path, base);
+        if (extra.length) avisar(`${route || "(raíz)"}: claves ignoradas en la referencia: ${extra.join(", ")}`);
+        const url = resolveUrl(r.data.path, base);
         const id = `${url}#${JSON.stringify(r.data.query)}`;
-        if (pila.includes(id)) throw new ObjError("ciclo", `referencia circular: ${[...pila, id].join(" → ")}`, ruta);
-        if (pila.length >= tope) throw new ObjError("ciclo", `más de ${tope} referencias anidadas`, ruta);
-        const doc = await cargar(url);
+        if (pila.includes(id)) throw new ObjError("ciclo", `referencia circular: ${[...pila, id].join(" → ")}`, route);
+        if (pila.length >= tope) throw new ObjError("ciclo", `más de ${tope} referencias anidadas`, route);
+        const doc = await load(url);
         // La consulta de una referencia es SIEMPRE un getValue: el valor exacto, o error si no existe.
         let traido: unknown;
         try {
           traido = Obj.getValue(doc, r.data.query);
         } catch (e) {
-          if (e instanceof ObjError) throw new ObjError(e.codigo, `${r.data.path}: ${e.message}`, ruta);
+          if (e instanceof ObjError) throw new ObjError(e.codigo, `${r.data.path}: ${e.message}`, route);
           throw e;
         }
         if (traido === null) {
-          throw new ObjError("no-existe", `${r.data.path}: el valor no existe (${Obj.caminoUnico(r.data.query).join(".")}); defínalo en la fuente o ajuste path/query`, ruta);
+          throw new ObjError("no-existe", `${r.data.path}: el valor no existe (${Obj.caminoUnique(r.data.query).join(".")}); defínalo en la fuente o ajuste path/query`, route);
         }
-        const resuelto = await visitar(traido, url, ruta, [...pila, id]);
+        const resuelto = await visitar(traido, url, route, [...pila, id]);
         try {
-          return Obj.aplicar(resuelto, r.data.actions);
+          return Obj.apply(resuelto, r.data.actions);
         } catch (e) {
-          if (e instanceof ObjError) throw new ObjError(e.codigo, e.message, ruta);
+          if (e instanceof ObjError) throw new ObjError(e.codigo, e.message, route);
           throw e;
         }
       }
       const out: Record<string, unknown> = {};
-      for (const [k, x] of Object.entries(v)) out[k] = await visitar(x, base, unir(ruta, k), pila);
+      for (const [k, x] of Object.entries(v)) out[k] = await visitar(x, base, unir(route, k), pila);
       return out;
     };
-    return visitar(valor, opciones.base, "", []);
+    return visitar(valor, options.base, "", []);
   }
 }
 
 /** `path` relativo a `base` (URL o ruta de archivo, con `/` o `\`). */
-export function resolverUrl(path: string, base: string): string {
+export function resolveUrl(path: string, base: string): string {
   if (/^[a-z][a-z0-9+.-]*:/i.test(path) && !/^[a-z]:[\\/]/i.test(path)) return path;
   if (/^[a-z][a-z0-9+.-]*:\/\//i.test(base) || base.startsWith("file:")) return new URL(path, base).href;
   const sep = base.replace(/\\/g, "/");

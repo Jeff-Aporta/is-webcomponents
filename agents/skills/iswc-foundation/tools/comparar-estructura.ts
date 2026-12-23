@@ -72,7 +72,7 @@ const ESTRUCTURA_VIEWS = new Set(['demo']);
 const ESTRUCTURA_SRC_JS = new Set(['base', 'consts']);
 
 /** Ficheros de `agents/tests/` que son estructura (el resto, del dominio). */
-const ESTRUCTURA_TESTS_FICHEROS = new Set(['agents/tests/vistas/contrato-componentes.test.ts']);
+const ESTRUCTURA_TESTS_FILES = new Set(['agents/tests/vistas/component-contract.test.ts']);
 
 const dominioExtra = Flags(args.dominio ?? '');
 
@@ -99,7 +99,7 @@ function esDominio(rel: string): boolean {
   if (rel.startsWith('agents/tests/')) {
     const carpeta = rel.split('/')[2] ?? '';
     if (carpeta && !ESTRUCTURA_TESTS.has(carpeta)) return true;
-    if (carpeta === 'vistas' && !ESTRUCTURA_TESTS_FICHEROS.has(rel)) return true;
+    if (carpeta === 'vistas' && !ESTRUCTURA_TESTS_FILES.has(rel)) return true;
   }
   for (const d of DOMINIO_POR_DEFECTO) {
     if (d === 'view' || d === 'agents/tests') continue;
@@ -130,7 +130,7 @@ function esqueleto(raiz: string): string[] {
 }
 
 /** Carpetas que contienen los ficheros del esqueleto. */
-function carpetasDe(ficheros: string[]): string[] {
+function foldersOf(ficheros: string[]): string[] {
   const set = new Set<string>();
   for (const f of ficheros) {
     const partes = f.split('/');
@@ -141,56 +141,56 @@ function carpetasDe(ficheros: string[]): string[] {
 
 /** Tareas de `deno.json` (claves de `tasks`). */
 function tareas(raiz: string): string[] {
-  const ruta = join(raiz, 'deno.json');
-  if (!existsSync(ruta)) return [];
+  const route = join(raiz, 'deno.json');
+  if (!existsSync(route)) return [];
   try {
-    const cfg = JSON.parse(readFileSync(ruta, 'utf8')) as { tasks?: Record<string, string> };
+    const cfg = JSON.parse(readFileSync(route, 'utf8')) as { tasks?: Record<string, string> };
     return Object.keys(cfg.tasks ?? {}).sort();
   } catch {
     return [];
   }
 }
 
-const refFicheros = esqueleto(REFERENCIA);
-const candFicheros = esqueleto(CANDIDATO);
-const setRef = new Set(refFicheros);
-const setCand = new Set(candFicheros);
-const faltan = refFicheros.filter((f) => !setCand.has(f));
-const sobran = candFicheros.filter((f) => !setRef.has(f));
-const refCarpetas = carpetasDe(refFicheros);
-const candCarpetas = carpetasDe(candFicheros);
-const setRefC = new Set(refCarpetas);
-const setCandC = new Set(candCarpetas);
-const carpetasFaltan = refCarpetas.filter((c) => !setCandC.has(c));
-const carpetasSobran = candCarpetas.filter((c) => !setRefC.has(c));
-const refTareas = tareas(REFERENCIA);
-const candTareas = tareas(CANDIDATO);
-const setRefT = new Set(refTareas);
-const setCandT = new Set(candTareas);
-const tareasFaltan = refTareas.filter((t) => !setCandT.has(t));
-const tareasSobran = candTareas.filter((t) => !setRefT.has(t));
+const refFiles = esqueleto(REFERENCIA);
+const candFiles = esqueleto(CANDIDATO);
+const setRef = new Set(refFiles);
+const setCand = new Set(candFiles);
+const faltan = refFiles.filter((f) => !setCand.has(f));
+const sobran = candFiles.filter((f) => !setRef.has(f));
+const refFolders = foldersOf(refFiles);
+const candFolders = foldersOf(candFiles);
+const setRefC = new Set(refFolders);
+const setCandC = new Set(candFolders);
+const foldersFaltan = refFolders.filter((c) => !setCandC.has(c));
+const foldersSobran = candFolders.filter((c) => !setRefC.has(c));
+const refTasks = tareas(REFERENCIA);
+const candTasks = tareas(CANDIDATO);
+const setRefT = new Set(refTasks);
+const setCandT = new Set(candTasks);
+const tasksFaltan = refTasks.filter((t) => !setCandT.has(t));
+const tasksSobran = candTasks.filter((t) => !setRefT.has(t));
 
-const ok = !faltan.length && !sobran.length && !carpetasFaltan.length && !carpetasSobran.length && !tareasFaltan.length && !tareasSobran.length;
+const ok = !faltan.length && !sobran.length && !foldersFaltan.length && !foldersSobran.length && !tasksFaltan.length && !tasksSobran.length;
 const informe = {
   ok,
   referencia: REFERENCIA,
   candidato: CANDIDATO,
-  archivos: { referencia: refFicheros.length, candidato: candFicheros.length, faltan, sobran },
-  carpetas: { referencia: refCarpetas.length, candidato: candCarpetas.length, faltan: carpetasFaltan, sobran: carpetasSobran },
-  tareas: { referencia: refTareas.length, candidato: candTareas.length, faltan: tareasFaltan, sobran: tareasSobran },
+  archivos: { referencia: refFiles.length, candidato: candFiles.length, faltan, sobran },
+  folders: { referencia: refFolders.length, candidato: candFolders.length, faltan: foldersFaltan, sobran: foldersSobran },
+  tareas: { referencia: refTasks.length, candidato: candTasks.length, faltan: tasksFaltan, sobran: tasksSobran },
 };
 
 if (args.json) {
   console.log(JSON.stringify(informe, null, 2));
 } else {
   console.log(`comparar-estructura: ${CANDIDATO} vs ${REFERENCIA}`);
-  console.log(`  archivos  ref=${refFicheros.length} cand=${candFicheros.length} · carpetas ref=${refCarpetas.length} cand=${candCarpetas.length} · tareas ref=${refTareas.length} cand=${candTareas.length}`);
+  console.log(`  archivos  ref=${refFiles.length} cand=${candFiles.length} · carpetas ref=${refFolders.length} cand=${candFolders.length} · tareas ref=${refTasks.length} cand=${candTasks.length}`);
   if (faltan.length) console.log(`  FALTAN (${faltan.length}):\n${faltan.map((f) => `    - ${f}`).join('\n')}`);
   if (sobran.length) console.log(`  SOBRAN (${sobran.length}):\n${sobran.map((f) => `    + ${f}`).join('\n')}`);
-  if (carpetasFaltan.length) console.log(`  FALTAN carpetas (${carpetasFaltan.length}):\n${carpetasFaltan.map((f) => `    - ${f}/`).join('\n')}`);
-  if (carpetasSobran.length) console.log(`  SOBRAN carpetas (${carpetasSobran.length}):\n${carpetasSobran.map((f) => `    + ${f}/`).join('\n')}`);
-  if (tareasFaltan.length) console.log(`  FALTAN tareas (${tareasFaltan.length}):\n${tareasFaltan.map((t) => `    - ${t}`).join('\n')}`);
-  if (tareasSobran.length) console.log(`  SOBRAN tareas (${tareasSobran.length}):\n${tareasSobran.map((t) => `    + ${t}`).join('\n')}`);
+  if (foldersFaltan.length) console.log(`  FALTAN carpetas (${foldersFaltan.length}):\n${foldersFaltan.map((f) => `    - ${f}/`).join('\n')}`);
+  if (foldersSobran.length) console.log(`  SOBRAN carpetas (${foldersSobran.length}):\n${foldersSobran.map((f) => `    + ${f}/`).join('\n')}`);
+  if (tasksFaltan.length) console.log(`  FALTAN tareas (${tasksFaltan.length}):\n${tasksFaltan.map((t) => `    - ${t}`).join('\n')}`);
+  if (tasksSobran.length) console.log(`  SOBRAN tareas (${tasksSobran.length}):\n${tasksSobran.map((t) => `    + ${t}`).join('\n')}`);
   console.log(ok ? '  VERDE: la arquitectura coincide' : '  ROJO: la arquitectura NO coincide');
 }
 Deno.exit(ok ? 0 : 1);

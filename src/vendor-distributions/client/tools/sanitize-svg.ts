@@ -36,11 +36,11 @@ export function sanitizeSvgRoot(svgOuter: string): {
     }
     // Quitar width/height 100% (y el style viejo) — dejar solo fondo.
     const sinStyle = rootTag.replace(/\sstyle="[^"]*"/, '');
-    const conBg = sinStyle.replace(
+    const withBg = sinStyle.replace(
       /^<svg\b/,
       `<svg style="background:${bg}"`,
     );
-    svg = svgOuter.replace(rootTag, conBg);
+    svg = svgOuter.replace(rootTag, withBg);
   }
   return { svg, width, height };
 }

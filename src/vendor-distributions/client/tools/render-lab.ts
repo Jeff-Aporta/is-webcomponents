@@ -18,13 +18,13 @@ import { mkdir, readFile, readdir } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderDiagramBatch, writeDiagramOutputs } from './render-diagram.js';
-import type { Editable, LabJob, OpcionesEditables, OpcionesLab, RenderDiagramOptions, SyntheticDiagramJob } from '../../shared/schemas.ts';
+import type { Editable, LabJob, EditablesOptions, LabOptions, RenderDiagramOptions, SyntheticDiagramJob } from '../../shared/schemas.ts';
 
 /** Carpeta del lab a partir de `import.meta.url` de su `render.mjs`. */
 export const labDir = (metaUrl: string): string => dirname(fileURLToPath(metaUrl));
 
 /** Un job por editable `.json` de `dir` (ordenados), con las referencias resueltas contra el archivo. */
-export async function jobsDeEditables(dir: string, op: OpcionesEditables = {}): Promise<LabJob[]> {
+export async function jobsOfEditables(dir: string, op: EditablesOptions = {}): Promise<LabJob[]> {
   const only = new Set(op.only ?? []);
   const soporte = new Set(op.soporte ?? []);
   const files = (await readdir(dir)).filter((f) => f.endsWith('.json') && !soporte.has(f)).sort();
@@ -33,13 +33,13 @@ export async function jobsDeEditables(dir: string, op: OpcionesEditables = {}): 
     const spec = JSON.parse(await readFile(join(dir, f), 'utf8')) as Editable;
     const slug = spec.slug || f.replace(/\.json$/, '');
     if (only.size && !only.has(slug)) continue;
-    jobs.push({ id: slug, job: jobDeEditable(spec, join(dir, f), op) });
+    jobs.push({ id: slug, job: jobOfEditable(spec, join(dir, f), op) });
   }
   return jobs;
 }
 
 /** Job sintético de un editable (`tag`, `script` y `attrs` propios, o los defaults del lab). */
-export function jobDeEditable(spec: Editable, archivo: string, op: OpcionesEditables = {}): SyntheticDiagramJob {
+export function jobOfEditable(spec: Editable, archivo: string, op: EditablesOptions = {}): SyntheticDiagramJob {
   return {
     tag: spec.tag || op.tag || 'iswc-flowchart',
     scriptUrl: `dist/cdn/${spec.script || op.script || 'diagrams/flowchart.min.mjs'}`,
@@ -50,7 +50,7 @@ export function jobDeEditable(spec: Editable, archivo: string, op: OpcionesEdita
 }
 
 /** Renderiza el lote y escribe los SVG/PNG en `out`; devuelve cuántos fallaron. */
-export async function renderLab(lab: string, jobs: readonly LabJob[], op: OpcionesLab = {}): Promise<number> {
+export async function renderLab(lab: string, jobs: readonly LabJob[], op: LabOptions = {}): Promise<number> {
   if (!jobs.length) {
     console.error('sin payloads que coincidan');
     return 1;

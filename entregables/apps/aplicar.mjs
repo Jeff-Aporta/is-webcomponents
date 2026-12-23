@@ -16,7 +16,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const aqui = dirname(fileURLToPath(import.meta.url));
-const aplicar = process.argv.includes('--aplicar');
+const apply = process.argv.includes('--aplicar');
 
 /**
  * Dónde vive cada app. La ruta la pasa quien lo ejecuta (variable de entorno o `--repo=<app>=<ruta>`):
@@ -64,7 +64,7 @@ for (const [app, repo] of Object.entries(REPOS)) {
       continue;
     }
     cambios++;
-    if (aplicar) {
+    if (apply) {
       mkdirSync(dirname(destino), { recursive: true });
       writeFileSync(destino, nuevo);
       console.log(`  ✓ ${rel}`);
@@ -74,5 +74,5 @@ for (const [app, repo] of Object.entries(REPOS)) {
   }
 }
 
-console.log(`\n${cambios} fichero(s) a cambiar, ${iguales} ya estaban. ${aplicar ? 'APLICADO.' : 'Sin escribir (usa --aplicar).'}`);
-if (!aplicar && cambios > 0) console.log('Los cambios de HTML que hay que hacer a mano están en APLICAR.md.');
+console.log(`\n${cambios} fichero(s) a cambiar, ${iguales} ya estaban. ${apply ? 'APLICADO.' : 'Sin escribir (usa --aplicar).'}`);
+if (!apply && cambios > 0) console.log('Los cambios de HTML que hay que hacer a mano están en APLICAR.md.');

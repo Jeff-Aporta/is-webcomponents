@@ -135,4 +135,4 @@ Contrato: `src/cdn/loader.md` § «Forma declarativa».
 
 - `deno task test:all` en verde (build + check + pin + health + e2e).
 - Pruebas de caja negra: la SPA con jsdom (`tests/vistas/spa-rutas.test.ts`), el API con `deno test`
-  (`tests/retencion.test.ts` del CRM), y el contrato de componentes (`tests/vistas/contrato-componentes.test.ts`).
+  (`tests/retencion.test.ts` del CRM), y el contrato de componentes (`tests/vistas/component-contract.test.ts`).

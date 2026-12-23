@@ -13,10 +13,10 @@
  */
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
-import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
+import { coleccionTests } from '../../../src/vendor-distributions/shared/testing/tests.ts';
 import { servidor } from '../_shared/servidor-der.ts';
 
-const { test, lista } = coleccionPruebas({ categoria: 'what' });
+const { test, list } = coleccionTests({ categoria: 'what' });
 
 test('cargar-controllers: S-CC7 en el navegador, el list() real llega al API', async (t) => {
   const s = await servidor({ kit: true });
@@ -46,4 +46,4 @@ test('cargar-controllers: S-CC7 en el navegador, el list() real llega al API', a
   }
 });
 
-export default lista();
+export default list();

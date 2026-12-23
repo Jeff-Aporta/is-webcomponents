@@ -22,22 +22,22 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { type Hallazgo } from '../schemas.ts';
-import { type OpcionesRuntime } from './schemas.ts';
+import { type RuntimeOptions } from './schemas.ts';
 
 /**
  * Revisa el módulo del componente en busca de patrones problemáticos.
  * Devuelve hallazgos (severidad error si rompe funcionalidad).
  */
 
-export function auditarRuntimeComponente(rutaModulo: string | null, tag: string, opciones: OpcionesRuntime = {}): Hallazgo[] {
+export function auditRuntimeComponent(routeModule: string | null, tag: string, options: RuntimeOptions = {}): Hallazgo[] {
   const hallazgos: Hallazgo[] = [];
-  if (!rutaModulo || !existsSync(rutaModulo)) return hallazgos;
+  if (!routeModule || !existsSync(routeModule)) return hallazgos;
   // Módulos: no emiten customElements.define, no necesitan guard.
-  if (opciones.esModulo === true) return hallazgos;
+  if (options.esModule === true) return hallazgos;
 
   let src: string;
   try {
-    src = readFileSync(rutaModulo, 'utf8');
+    src = readFileSync(routeModule, 'utf8');
   } catch {
     return hallazgos;
   }
@@ -55,7 +55,7 @@ export function auditarRuntimeComponente(rutaModulo: string | null, tag: string,
         categoria: 'runtime',
         severidad: 'error',
         tag,
-        ruta: rutaModulo,
+        route: routeModule,
         mensaje: `${m[1]}.addEventListener('${m[2]}') sin removeEventListener simétrico. Demo del componente fuga listeners.`,
         sugerencia: 'Guardá el listener en un AbortController y abortá en disconnectedCallback, o agregá removeEventListener.',
       });
@@ -68,7 +68,7 @@ export function auditarRuntimeComponente(rutaModulo: string | null, tag: string,
       categoria: 'runtime',
       severidad: 'error',
       tag,
-      ruta: rutaModulo,
+      route: routeModule,
       mensaje: 'setInterval sin clearInterval. El demo fuga timers.',
     });
   }
@@ -81,7 +81,7 @@ export function auditarRuntimeComponente(rutaModulo: string | null, tag: string,
         categoria: 'runtime',
         severidad: 'error',
         tag,
-        ruta: rutaModulo,
+        route: routeModule,
         mensaje: `${obs} instanciado sin .disconnect() en el lifecycle. El demo acumula observers en cada remount.`,
       });
     }
@@ -106,7 +106,7 @@ export function auditarRuntimeComponente(rutaModulo: string | null, tag: string,
           categoria: 'runtime',
           severidad: 'error',
           tag,
-          ruta: rutaModulo,
+          route: routeModule,
           mensaje: 'observedAttributes declarado pero sin attributeChangedCallback: los cambios de atributo nunca se procesan. El playground del demo no será reactivo.',
         });
       }
@@ -116,7 +116,7 @@ export function auditarRuntimeComponente(rutaModulo: string | null, tag: string,
         categoria: 'runtime',
         severidad: 'error',
         tag,
-        ruta: rutaModulo,
+        route: routeModule,
         mensaje: 'attributeChangedCallback presente pero sin observedAttributes: nunca se invoca.',
       });
     }
@@ -126,7 +126,7 @@ export function auditarRuntimeComponente(rutaModulo: string | null, tag: string,
   // La fuente canonica es `.scss` (el `.css` que usa adoptCss lo regenera
   // `deno task build:scss` desde el `.scss`); adoptCss resuelve la URL del
   // `.css` hermano en runtime, pero la auditoria se hace sobre la fuente.
-  const hasScss = existsSync(rutaModulo.replace(/\.[jt]s$/, '.scss'));
+  const hasScss = existsSync(routeModule.replace(/\.[jt]s$/, '.scss'));
   const usesShadow = /attachShadow\s*\(/.test(src);
   // Molde IswcElement: `static css = css` (import `iswc:css`) cuenta como adopción.
   const adoptCssCall = (/(?<!export const )adoptCss\s*\(/.test(src)
@@ -136,7 +136,7 @@ export function auditarRuntimeComponente(rutaModulo: string | null, tag: string,
       categoria: 'runtime',
       severidad: 'warn',
       tag,
-      ruta: rutaModulo,
+      route: routeModule,
       mensaje: 'Componente con attachShadow y .scss hermano, pero sin adoptCss(). Los estilos nunca se inyectan en el shadow.',
     });
   }
@@ -145,7 +145,7 @@ export function auditarRuntimeComponente(rutaModulo: string | null, tag: string,
       categoria: 'runtime',
       severidad: 'error',
       tag,
-      ruta: rutaModulo,
+      route: routeModule,
       mensaje: 'adoptCss() invocado pero sin .scss hermano (los .css se regeneran desde .scss en build:scss).',
     });
   }
@@ -163,7 +163,7 @@ export function auditarRuntimeComponente(rutaModulo: string | null, tag: string,
       categoria: 'runtime',
       severidad: 'warn',
       tag,
-      ruta: rutaModulo,
+      route: routeModule,
       mensaje: 'customElements.define sin guard idempotente. Re-importar el módulo tira DOMException.',
     });
   }
@@ -175,10 +175,10 @@ export function auditarRuntimeComponente(rutaModulo: string | null, tag: string,
  * Versión "lite": busca referencias rotas a URLs externas en CSS
  * hermano. Útil para los demos servidos por CDN.
  */
-export function auditarCssHermano(rutaModulo: string | null, tag: string): Hallazgo[] {
+export function auditCssHermano(routeModule: string | null, tag: string): Hallazgo[] {
   const hallazgos: Hallazgo[] = [];
-  if (!rutaModulo) return hallazgos;
-  const cssPath = rutaModulo.replace(/\.[jt]s$/, '.css');
+  if (!routeModule) return hallazgos;
+  const cssPath = routeModule.replace(/\.[jt]s$/, '.css');
   if (!existsSync(cssPath)) return hallazgos;
   let css: string;
   try {
@@ -187,7 +187,7 @@ export function auditarCssHermano(rutaModulo: string | null, tag: string): Halla
     return hallazgos;
   }
   // Buscar imports relativos potencialmente rotos.
-  const dir = dirname(rutaModulo);
+  const dir = dirname(routeModule);
   for (const m of css.matchAll(/@import\s+(?:url\(\s*)?['"]([^'"]+)['"]/g)) {
     const ref = m[1];
     if (ref.startsWith('http') || ref.startsWith('//')) continue;
@@ -198,7 +198,7 @@ export function auditarCssHermano(rutaModulo: string | null, tag: string): Halla
         categoria: 'runtime',
         severidad: 'warn',
         tag,
-        ruta: cssPath,
+        route: cssPath,
         mensaje: `@import "${ref}" no resuelve a ningún archivo.`,
         detalle: { ref, absoluto },
       });

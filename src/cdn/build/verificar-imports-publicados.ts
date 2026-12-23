@@ -21,7 +21,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import process from 'node:process';
-import type { Informe, RutaRota } from './verificar-imports-publicados.schemas.ts';
+import type { Informe, RouteRota } from './verificar-imports-publicados.schemas.ts';
 
 const ALIAS = '@jeff-aporta/iswc-base/';
 /** URL del kit en jsDelivr: `<base>/dist/cdn/<ruta>`. */
@@ -30,7 +30,7 @@ const URL_CDN = /https:\/\/cdn\.jsdelivr\.net\/gh\/[^/]+\/[^/@]+@[^/]+\/dist\/cd
 const IMPORT_ALIAS = /(?:\bfrom\s*|\bimport\s*\(?\s*|\bimport\s*)(["'])(@jeff-aporta\/iswc-base\/[^"'\n]+)\1/g;
 
 /** Archivos que pueden llevar imports (los `.json` y `.css` no los tienen). */
-const CON_IMPORTS = /\.(mjs|js|ts|html)$/;
+const WITH_IMPORTS = /\.(mjs|js|ts|html)$/;
 
 function recorrer(dir: string, out: string[] = []): string[] {
   if (!existsSync(dir)) return out;
@@ -38,31 +38,31 @@ function recorrer(dir: string, out: string[] = []): string[] {
     if (e.name === 'node_modules' || e.name === '.git') continue;
     const p = join(dir, e.name);
     if (e.isDirectory()) recorrer(p, out);
-    else if (CON_IMPORTS.test(e.name)) out.push(p);
+    else if (WITH_IMPORTS.test(e.name)) out.push(p);
   }
   return out;
 }
 
 /** Rutas del kit que pide un archivo: URL absoluta del CDN o especificador con alias. */
-export function rutasDeUnArchivo(texto: string, baseAlias: string): string[] {
-  const rutas = new Set<string>();
-  for (const m of texto.matchAll(URL_CDN)) rutas.add(m[1]!);
-  for (const m of texto.matchAll(IMPORT_ALIAS)) {
+export function routesOfUnFile(text: string, baseAlias: string): string[] {
+  const routes = new Set<string>();
+  for (const m of text.matchAll(URL_CDN)) routes.add(m[1]!);
+  for (const m of text.matchAll(IMPORT_ALIAS)) {
     const resto = m[2]!.slice(ALIAS.length);
-    if (baseAlias && !resto.startsWith('http')) rutas.add(resto);
+    if (baseAlias && !resto.startsWith('http')) routes.add(resto);
     else if (resto.startsWith('http')) {
       const u = resto.match(/dist\/cdn\/([^"'\s)]+)/);
-      if (u?.[1]) rutas.add(u[1]);
+      if (u?.[1]) routes.add(u[1]);
     }
   }
-  return [...rutas];
+  return [...routes];
 }
 
 /** El alias del kit en el `deno.json` del consumidor (la base del CDN). */
-export function aliasEnDenoJson(ruta: string): string {
-  if (!existsSync(ruta)) return '';
+export function aliasInDenoJson(route: string): string {
+  if (!existsSync(route)) return '';
   try {
-    const cfg = JSON.parse(readFileSync(ruta, 'utf8')) as { imports?: Record<string, string> };
+    const cfg = JSON.parse(readFileSync(route, 'utf8')) as { imports?: Record<string, string> };
     return cfg.imports?.[ALIAS] ?? '';
   } catch {
     return '';
@@ -70,14 +70,14 @@ export function aliasEnDenoJson(ruta: string): string {
 }
 
 /** ¿Existe la ruta en el dist local del kit? */
-function existeLocal(kit: string, ruta: string): boolean {
-  return existsSync(join(kit, ruta.split('?')[0]!));
+function existeLocal(kit: string, route: string): boolean {
+  return existsSync(join(kit, route.split('?')[0]!));
 }
 
 /** ¿Existe la ruta en el CDN del kit? (HEAD; sin red → `null` = no se puede saber). */
-async function existeCdn(base: string, ruta: string): Promise<boolean | null> {
+async function existeCdn(base: string, route: string): Promise<boolean | null> {
   if (!base) return null;
-  const u = `${base.replace(/\/?$/, '/')}${ruta.split('?')[0]!}`;
+  const u = `${base.replace(/\/?$/, '/')}${route.split('?')[0]!}`;
   try {
     const r = await fetch(u, { method: 'HEAD', signal: AbortSignal.timeout(20000) });
     return r.status >= 200 && r.status < 400;
@@ -87,30 +87,30 @@ async function existeCdn(base: string, ruta: string): Promise<boolean | null> {
 }
 
 /** Revisa el dist de un consumidor y devuelve las rutas del kit que no existen en el pin. */
-export async function verificar(dist: string, opciones: { kit?: string; kitCdn?: string; baseAlias?: string } = {}): Promise<Informe> {
-  const baseAlias = opciones.baseAlias ?? '';
+export async function verify(dist: string, options: { kit?: string; kitCdn?: string; baseAlias?: string } = {}): Promise<Informe> {
+  const baseAlias = options.baseAlias ?? '';
   const usos = new Map<string, Set<string>>();
   for (const f of recorrer(resolve(dist))) {
-    const texto = readFileSync(f, 'utf8');
-    for (const ruta of rutasDeUnArchivo(texto, baseAlias)) {
-      if (!usos.has(ruta)) usos.set(ruta, new Set());
-      usos.get(ruta)!.add(relative(resolve(dist), f).replaceAll('\\', '/'));
+    const text = readFileSync(f, 'utf8');
+    for (const route of routesOfUnFile(text, baseAlias)) {
+      if (!usos.has(route)) usos.set(route, new Set());
+      usos.get(route)!.add(relative(resolve(dist), f).replaceAll('\\', '/'));
     }
   }
-  const rotas: RutaRota[] = [];
-  for (const [ruta, donde] of [...usos.entries()].sort()) {
+  const rotas: RouteRota[] = [];
+  for (const [route, donde] of [...usos.entries()].sort()) {
     let existe: boolean | null = null;
     let motivo = '';
-    if (opciones.kit) {
-      existe = existeLocal(opciones.kit, ruta);
-      motivo = existe ? '' : `no existe en ${opciones.kit}`;
+    if (options.kit) {
+      existe = existeLocal(options.kit, route);
+      motivo = existe ? '' : `no existe en ${options.kit}`;
     } else {
-      existe = await existeCdn(opciones.kitCdn ?? baseAlias, ruta);
+      existe = await existeCdn(options.kitCdn ?? baseAlias, route);
       motivo = existe === null ? 'sin red: no se pudo comprobar' : 'no existe en el CDN del kit';
     }
-    if (existe === false) rotas.push({ ruta, usos: [...donde].sort(), motivo });
+    if (existe === false) rotas.push({ route, usos: [...donde].sort(), motivo });
   }
-  return { rutas: usos.size, rotas, dist: resolve(dist) };
+  return { routes: usos.size, rotas, dist: resolve(dist) };
 }
 
 /** Un argumento con valor (`--nombre=valor`) o el flag suelto (`--nombre`, que vale ''). */
@@ -125,20 +125,40 @@ if ((import.meta as { main?: boolean }).main) {
   const dist = arg('dist') ?? 'dist/cdn';
   const kit = arg('kit');
   const denoJson = arg('deno') ?? 'deno.json';
-  const baseAlias = aliasEnDenoJson(resolve(denoJson));
+  const baseAlias = aliasInDenoJson(resolve(denoJson));
   const kitCdn = arg('kit-cdn') ?? baseAlias;
   if (!existsSync(resolve(dist))) {
     console.error(`verificar-imports-publicados: no existe ${dist} (¿build?): 2`);
     process.exit(2);
   }
-  const informe = await verificar(resolve(dist), { kit, kitCdn, baseAlias });
+  const informe = await verify(resolve(dist), { kit, kitCdn, baseAlias });
   if (arg('json') !== undefined) {
     console.log(JSON.stringify(informe, null, 2));
   } else {
-    console.log(`rutas del kit en ${informe.dist}: ${informe.rutas} · rotas: ${informe.rotas.length}`);
-    for (const r of informe.rotas) console.log(`  ROTA ${r.ruta} (${r.motivo})\n    ${r.usos.join('\n    ')}`);
+    console.log(`rutas del kit en ${informe.dist}: ${informe.routes} · rotas: ${informe.rotas.length}`);
+    for (const r of informe.rotas) console.log(`  ROTA ${r.route} (${r.motivo})\n    ${r.usos.join('\n    ')}`);
   }
   process.exit(informe.rotas.length ? 1 : 0);
 }
 
-export default verificar;
+export default verify;
+
+
+// ── Alias @deprecated (migracion de idioma, 11-dic-2026): el nombre viejo sigue vivo dos olas.
+/**
+ * @deprecated Renombrado a `routesOfUnFile` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export const rutasDeUnArchivo = routesOfUnFile;
+
+/**
+ * @deprecated Renombrado a `aliasInDenoJson` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export const aliasEnDenoJson = aliasInDenoJson;
+
+/**
+ * @deprecated Renombrado a `verify` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export const verificar = verify;

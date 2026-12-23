@@ -55,13 +55,13 @@ el acceso al CDN. Si algo lo usan mas de un componente y no es un componente, vi
   y que el loader lo pida (`iswcLoader.ensure(<tag>)`). Ejemplo: `core/url-corta.ts` pintando
   `<iswc-empty-state>`.
 - Lo que se exporta desde aqui es API publica: su forma no cambia sin avisar (ver las excepciones
-  de `agents/tests/gobernanza/sin-codigo-muerto.test.ts`).
+  de `agents/tests/governance/structure/no-dead-code.test.ts`).
 
 ## Guardianes
 
-- `agents/tests/gobernanza/molde-iswc-element.test.ts` — los moldes tienen la forma que espera el kit.
-- `agents/tests/gobernanza/reactivo.test.ts` — `@prop`/`@state`/`@watch` se usan como deben.
-- `agents/tests/gobernanza/sin-codigo-muerto.test.ts` — API publica y archivos sin importador.
+- `agents/tests/governance/components/iswc-element-template.test.ts` — los moldes tienen la forma que espera el kit.
+- `agents/tests/governance/components/reactive.test.ts` — `@prop`/`@state`/`@watch` se usan como deben.
+- `agents/tests/governance/structure/no-dead-code.test.ts` — API publica y archivos sin importador.
 - `agents/tests/core/url-corta.test.ts` — los enlaces cortos (`#u-<código>`): detección, consulta al server,
   redirección y estado.
 - `agents/tests/core/cargar-controllers.test.ts` — los controllers que sirve el API: manifiesto, módulos por

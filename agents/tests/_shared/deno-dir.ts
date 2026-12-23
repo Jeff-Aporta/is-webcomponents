@@ -46,7 +46,7 @@ function escribible(dir: string): boolean {
 }
 
 /** El `DENO_DIR` actual (el de la variable de entorno o el del usuario). */
-function denoDirActual(): string {
+function denoDirCurrent(): string {
   return process.env['DENO_DIR']?.trim() || join(homedir(), '.cache', 'deno');
 }
 
@@ -55,11 +55,11 @@ function denoDirActual(): string {
  * Si el actual sirve, se devuelve tal cual (no se toca nada).
  */
 export function denoDirEscribible(raiz: string): string | null {
-  const actual = denoDirActual();
+  const actual = denoDirCurrent();
   if (escribible(actual)) return actual;
   // Destino: dentro del proyecto (ignorado por git) o, si tampoco se puede, en el tmp.
-  const destinos = [join(raiz, '.tmp', 'deno-dir'), join(tmpdir(), 'deno-dir-iswc')];
-  for (const destino of destinos) {
+  const destinations = [join(raiz, '.tmp', 'deno-dir'), join(tmpdir(), 'deno-dir-iswc')];
+  for (const destino of destinations) {
     try {
       mkdirSync(destino, { recursive: true });
       if (existsSync(actual)) {

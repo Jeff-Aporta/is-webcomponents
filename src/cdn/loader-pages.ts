@@ -34,7 +34,7 @@ export function resolvePageModule(ctx: LoaderCtx, input: string): PageModuleSpec
     || trimmed.includes('/')
     || /\.(?:js|mjs|cjs|ts|tsx)(?:\?.*)?$/i.test(trimmed)
   ) {
-    return { href: trimmed, type: ctx.tipoDe(trimmed) };
+    return { href: trimmed, type: ctx.typeOf(trimmed) };
   }
 
   throw new Error(
@@ -58,11 +58,19 @@ async function resolvePageModuleUrl(ctx: LoaderCtx, spec: PageModuleSpec): Promi
 }
 
 /** `loadPageModules`: todos en paralelo; cada uno una vez (dedupe del núcleo). */
-export async function cargarModulos(ctx: LoaderCtx, hrefs: string[]): Promise<void> {
+export async function loadModules(ctx: LoaderCtx, hrefs: string[]): Promise<void> {
   const specs = hrefs.map((h) => resolvePageModule(ctx, h));
-  await ctx.cargarHashes();
+  await ctx.loadHashes();
   await Promise.all(specs.map(async (spec) => {
     const routed = ctx.routeHref(await resolvePageModuleUrl(ctx, spec));
     return spec.type === 'classic' ? ctx.loadClassicOnce(routed) : ctx.importOnce(routed);
   }));
 }
+
+
+// ── Alias @deprecated (migracion de idioma, 11-dic-2026): el nombre viejo sigue vivo dos olas.
+/**
+ * @deprecated Renombrado a `loadModules` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export const cargarModulos = loadModules;

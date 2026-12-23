@@ -2,7 +2,7 @@
 // agents/tests/navegador/home-coverage.test.ts
 //
 // Cobertura del home doc de la galería: navega al home servido por el dev
-// server real (`agents/scripts/serve.mjs`) con Playwright, captura los tags del catálogo renderizado en
+// server real (`agents/scripts/dev/serve.mjs`) con Playwright, captura los tags del catálogo renderizado en
 // `nav#shellNav` y los cruza con los `tag` declarados en `src/manifest.ts`.
 //
 // Por qué un test runtime y no solo `manifest-paths.test`:
@@ -18,7 +18,7 @@
 //     lista de faltantes, y exit 1).
 //   - Lee manifest desde disco (no re-evalúa TS). El regex acepta
 //     `tag: 'iswc-...'` en cualquier indentación.
-//   - Arranca su propio `agents/scripts/serve.mjs` en un puerto libre: no depende
+//   - Arranca su propio `agents/scripts/dev/serve.mjs` en un puerto libre: no depende
 //     de que `deno task dev` esté corriendo en :8391 ni choca con él.
 //
 // Conteo histórico (brief 2026-10-03-zod-migration): 133. La cifra real
@@ -31,10 +31,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
-import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
-import { cerrarChromium } from '../_shared/navegador.ts';
+import { coleccionTests } from '../../../src/vendor-distributions/shared/testing/tests.ts';
+import { closeChromium } from '../_shared/navegador.ts';
 
-const { test, lista } = coleccionPruebas({ categoria: 'what' });
+const { test, list } = coleccionTests({ categoria: 'what' });
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 
@@ -53,16 +53,16 @@ async function puertoLibre() {
   });
 }
 
-/** Arranca `agents/scripts/serve.mjs` (el dev server real) en un puerto libre.
+/** Arranca `agents/scripts/dev/serve.mjs` (el dev server real) en un puerto libre.
  *  `env` extra (p. ej. SERVE_ROOT). Devuelve { proc, port } o lanza con la
  *  salida del servidor para diagnosticar. */
 async function startDevServer(env = {}) {
   let salida = '';
-  for (let intento = 0; intento < 4; intento++) {
+  for (let attempt = 0; attempt < 4; attempt++) {
     const port = await puertoLibre();
     const proc = spawn(
       Deno.execPath(),
-      ['run', '-A', '--no-check', 'agents/scripts/serve.mjs', String(port)],
+      ['run', '-A', '--no-check', 'agents/scripts/dev/serve.mjs', String(port)],
       { cwd: REPO, env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'] },
     );
     const ready = await new Promise((resolve) => {
@@ -80,7 +80,7 @@ async function startDevServer(env = {}) {
     if (ready) return { proc, port };
     proc.kill();
   }
-  throw new Error(`agents/scripts/serve.mjs no arrancó tras 4 intentos:\n${salida.slice(-2000)}`);
+  throw new Error(`agents/scripts/dev/serve.mjs no arrancó tras 4 intentos:\n${salida.slice(-2000)}`);
 }
 
 
@@ -194,7 +194,7 @@ test('navegador/home-coverage', async () => {
     exitCode = 1;
   } finally {
     // `browser.close()` del Chrome/Edge del sistema a veces no resuelve: se cierra con plazo.
-    await cerrarChromium(browser);
+    await closeChromium(browser);
   }
 
   { const salida = exitCode; if (salida) throw new Error(`salida ${salida}`); return; }
@@ -203,4 +203,4 @@ test('navegador/home-coverage', async () => {
   }
 });
 
-export default lista();
+export default list();

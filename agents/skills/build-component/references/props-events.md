@@ -10,7 +10,7 @@ aliases: [props-events]
 Cómo declarar **propiedades reactivas** (con su atributo), **textos de
 interfaz** y **eventos custom** en un componente del kit, y cómo
 documentarlos en el `.md`. Todo sobre `IswcReactive`
-([`core/iswc-reactive.ts`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/core/iswc-reactive.ts)).
+([`core/iswc-reactive.ts`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/core/base/iswc-reactive.ts)).
 
 ## 1. Atributos vs propiedades
 
@@ -26,10 +26,10 @@ Las dos caras se declaran **una vez** con `@prop`: el decorador crea el par
 get/set, el atributo (kebab-case del nombre), la conversión de tipo, el
 reflejo y el repintado. **Nunca** un par get/set que lee y escribe el atributo
 a mano, ni el atributo repetido en `static observed` (los dos los vigila
-`agents/tests/gobernanza/reactivo.test.ts`).
+`agents/tests/governance/components/reactive.test.ts`).
 
 ```ts
-import { IswcReactive, prop, state, watch } from '@jeff-aporta/iswc-base/core/iswc-reactive.js';
+import { IswcReactive, prop, state, watch } from '@jeff-aporta/iswc-base/core/base/iswc-reactive.js';
 
 class IswcFoo extends IswcReactive {
   static override tag = 'iswc-foo';
@@ -120,7 +120,7 @@ Etiquetas, `aria-label`, mensajes y placeholders por defecto salen de
 ancestro —cruzando shadows—, del documento o del navegador; base `es`):
 
 ```ts
-import { registrarTerminos } from '@jeff-aporta/iswc-base/core/localize.js';
+import { registrarTerminos } from '@jeff-aporta/iswc-base/core/format/localize.js';
 
 registrarTerminos('es', { quitarFiltro: 'Quitar filtro', resultados: (n: number) => `${n} resultados` });
 
@@ -133,7 +133,7 @@ render() {
 - Los términos comunes (`cerrar`, `limpiar`, `cargando`, `campoObligatorio`,
   `buscar`, `sinResultados`…) ya están en `core/localize.ts`: no los
   repitas.
-- Cada término propio lleva su traducción en `src/core/i18n/en.ts` (lo
+- Cada término propio lleva su traducción en `src/core/format/i18n/en.ts` (lo
   verifica `tests/navegador/textos-f8.test.ts`).
 - Un atributo del consumidor (`label`, `placeholder`) sigue mandando sobre
   el texto por defecto.
@@ -144,7 +144,7 @@ render() {
 Convención del kit: `iswc-<nombre>` (kebab-case), `composed: true`,
 `bubbles: true` (salvo casos justificados). Se emiten con `this.emit` (o
 `emit` / `emitCancelable` de
-[`core/iswc-element.ts`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/core/iswc-element.ts)).
+[`core/iswc-element.ts`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/core/base/iswc-element.ts)).
 
 ### Declarar el tipo (obligatorio)
 
@@ -166,7 +166,7 @@ class IswcFoo extends IswcReactive {
 Si la base ya emite eventos, súmalos: `IswcFormControlEventos & { … }`
 (`iswc-invalid`), `ModalBaseEventos` (dialog, drawer). Todo `iswc-*` emitido
 debe estar declarado y todo lo declarado debe emitirse
-(`agents/tests/gobernanza/eventos.test.ts`).
+(`agents/tests/governance/structure/events.test.ts`).
 
 ### `composed: true` siempre (casi)
 
@@ -194,8 +194,8 @@ if (!emitCancelable(this, 'iswc-before-hide')) return;   // false = cancelado
 ### Documentación
 
 La tabla «Eventos» del `.md` y el campo `events` de la ficha `.json` **no se
-escriben a mano**: los genera la sonda `agents/scripts/sondas/eventos.ts` desde
-`declare static events` (`deno run -A --no-check agents/scripts/sondas/eventos.ts`;
+escriben a mano**: los genera la sonda `agents/scripts/sondas/events.ts` desde
+`declare static events` (`deno run -A --no-check agents/scripts/sondas/events.ts`;
 `--comprobar` solo informa lo desfasado).
 
 ## 6. Trampas

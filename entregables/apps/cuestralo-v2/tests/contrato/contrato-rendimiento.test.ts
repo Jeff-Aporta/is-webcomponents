@@ -13,16 +13,16 @@
  *
  * Sin red y sin navegador: se mira lo publicado (`dist/cdn/`).
  */
-import { hashPorRuta } from '@jeff-aporta/iswc-base/build/hash.ts';
-import { definirPruebas } from '../../src/vendor/iswc-base/tools/pruebas.ts';
-import { mapaRutas, PREFIJO } from '../../src/js/kit-tags.ts';
+import { hashPorRoute } from '@jeff-aporta/iswc-base/build/hash.ts';
+import { defineTests } from '../../src/vendor/iswc-base/tools/tests.ts';
+import { mapaRoutes, PREFIJO } from '../../src/js/kit-tags.ts';
 
 const raiz = new URL('../../', import.meta.url);
 const salida = new URL('dist/cdn/', raiz);
-const MARCA_INICIO = '<!-- iswc:precarga:inicio -->';
-const MARCA_FIN = '<!-- iswc:precarga:fin -->';
+const BRAND_INICIO = '<!-- iswc:precarga:inicio -->';
+const BRAND_FIN = '<!-- iswc:precarga:fin -->';
 
-const texto = (rel: string): string | null => {
+const text = (rel: string): string | null => {
   try {
     return Deno.readTextFileSync(new URL(rel, raiz));
   } catch {
@@ -40,7 +40,7 @@ const existe = (rel: string): boolean => {
 };
 
 const json = <T>(rel: string): T | null => {
-  const t = texto(rel);
+  const t = text(rel);
   if (t === null) return null;
   try {
     return JSON.parse(t) as T;
@@ -66,8 +66,8 @@ function htmls(): { rel: string; cuerpo: string }[] {
         continue;
       }
       if (!e.name.endsWith('.html')) continue;
-      const cuerpo = texto(rel);
-      if (cuerpo !== null && cuerpo.includes(MARCA_INICIO)) salida.push({ rel, cuerpo });
+      const cuerpo = text(rel);
+      if (cuerpo !== null && cuerpo.includes(BRAND_INICIO)) salida.push({ rel, cuerpo });
     }
   };
   recorrer('', false);
@@ -75,12 +75,12 @@ function htmls(): { rel: string; cuerpo: string }[] {
   return salida;
 }
 
-type Manifiesto = { schema?: string; app?: string; repo?: string; prefijo?: string; loader?: string; tags?: Record<string, string>; deps?: Record<string, string[]>; chunks?: string[]; hashes?: Record<string, string>; paletas?: { nombre: string; ruta: string }[]; };
+type Manifiesto = { schema?: string; app?: string; repo?: string; prefijo?: string; loader?: string; tags?: Record<string, string>; deps?: Record<string, string[]>; chunks?: string[]; hashes?: Record<string, string>; paletas?: { nombre: string; route: string }[]; };
 
 const manifiesto = (): Manifiesto | null => json<Manifiesto>('dist/cdn/plugin.json');
 const sinSello = (url: string): string => url.split('?')[0]!;
 
-export default definirPruebas([
+export default defineTests([
   {
     nombre: 'el manifiesto del plugin publica el cierre de cada tag, los chunks y los hashes',
     categoria: 'how',
@@ -94,8 +94,8 @@ export default definirPruebas([
       const tags = Object.keys(m.tags ?? {});
       expect('tags', tags.length > 0, 'el manifiesto no declara tags');
       const deps = m.deps ?? {};
-      const sinCierre = tags.filter((t) => !(t in deps));
-      expect('deps', sinCierre.length === 0, `sin cierre (deps): ${sinCierre.join(', ')}`);
+      const sinClose = tags.filter((t) => !(t in deps));
+      expect('deps', sinClose.length === 0, `sin cierre (deps): ${sinClose.join(', ')}`);
       expect('chunks', (m.chunks ?? []).length > 0, 'el manifiesto no declara la lista de chunks');
       const hashes = m.hashes ?? {};
       const sinHash: string[] = [];
@@ -104,7 +104,7 @@ export default definirPruebas([
         const href = m.tags![t]!;
         if (!hashes[sinSello(href)]) sinHash.push(sinSello(href));
       }
-      for (const p of m.paletas ?? []) if (!hashes[p.ruta]) sinHash.push(p.ruta);
+      for (const p of m.paletas ?? []) if (!hashes[p.route]) sinHash.push(p.route);
       expect('hashes', sinHash.length === 0, `sin hash de contenido: ${sinHash.join(', ')}`);
     },
   },
@@ -114,19 +114,19 @@ export default definirPruebas([
     async correr({ expect }) {
       const m = manifiesto();
       if (!m) return;
-      const rutas = new Set<string>();
-      for (const href of Object.values(m.tags ?? {})) rutas.add(sinSello(href));
-      for (const lista of Object.values(m.deps ?? {})) for (const r of lista) rutas.add(r);
-      for (const c of m.chunks ?? []) rutas.add(c);
-      for (const p of m.paletas ?? []) rutas.add(p.ruta);
-      const faltan = [...rutas].filter((r) => r && !existe(`dist/cdn/${r}`));
+      const routes = new Set<string>();
+      for (const href of Object.values(m.tags ?? {})) routes.add(sinSello(href));
+      for (const list of Object.values(m.deps ?? {})) for (const r of list) routes.add(r);
+      for (const c of m.chunks ?? []) routes.add(c);
+      for (const p of m.paletas ?? []) routes.add(p.route);
+      const faltan = [...routes].filter((r) => r && !existe(`dist/cdn/${r}`));
       expect('rutas', faltan.length === 0, `no publicadas: ${faltan.join(', ')}`);
       const hashes = m.hashes ?? {};
       const mentirosos: string[] = [];
       for (const [rel, hash] of Object.entries(hashes)) {
-        const cuerpo = texto(`dist/cdn/${rel}`);
+        const cuerpo = text(`dist/cdn/${rel}`);
         if (cuerpo === null) continue;
-        if (hashPorRuta(rel, cuerpo) !== hash) mentirosos.push(rel);
+        if (hashPorRoute(rel, cuerpo) !== hash) mentirosos.push(rel);
       }
       expect('hash', mentirosos.length === 0, `el hash no coincide con el archivo: ${mentirosos.join(', ')}`);
     },
@@ -140,7 +140,7 @@ export default definirPruebas([
       const paletas = m.paletas ?? [];
       expect('paletas', paletas.length > 0, 'el manifiesto no declara paletas');
       for (const p of paletas) {
-        expect(`paleta ${p.nombre}`, existe(`dist/cdn/${p.ruta}`), `no existe dist/cdn/${p.ruta}`);
+        expect(`paleta ${p.nombre}`, existe(`dist/cdn/${p.route}`), `no existe dist/cdn/${p.route}`);
       }
     },
   },
@@ -151,8 +151,8 @@ export default definirPruebas([
       const paginas = htmls();
       expect('html', paginas.length > 0, 'ningún HTML lleva el bloque de precarga');
       for (const { rel, cuerpo } of paginas) {
-        const ini = cuerpo.indexOf(MARCA_INICIO);
-        const fin = cuerpo.indexOf(MARCA_FIN);
+        const ini = cuerpo.indexOf(BRAND_INICIO);
+        const fin = cuerpo.indexOf(BRAND_FIN);
         if (ini < 0 || fin < ini) {
           expect(`${rel} bloque`, false, 'el bloque de precarga está incompleto');
           continue;
@@ -175,9 +175,9 @@ export default definirPruebas([
     async correr({ expect }) {
       const m = manifiesto();
       if (!m) return;
-      const delRegistro = Object.keys(mapaRutas()).sort();
+      const delRegistry = Object.keys(mapaRoutes()).sort();
       const delManifiesto = Object.keys(m.tags ?? {}).sort();
-      expect('tags', JSON.stringify(delRegistro) === JSON.stringify(delManifiesto), `registro ${delRegistro.length} · manifiesto ${delManifiesto.length}`);
+      expect('tags', JSON.stringify(delRegistry) === JSON.stringify(delManifiesto), `registro ${delRegistry.length} · manifiesto ${delManifiesto.length}`);
     },
   },
 ]);

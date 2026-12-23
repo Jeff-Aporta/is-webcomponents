@@ -120,7 +120,7 @@ src/utils/health/
 │   ├── catalog.ts        # enumera manifest + catalog + pages
 │   ├── validators/
 │   │   ├── json-schema.ts      # iswc-preview/v1 validator
-│   │   ├── json-contenido.ts   # complejidad / HTML inline / etc
+│   │   ├── json-content.ts   # complejidad / HTML inline / etc
 │   │   ├── consistency.ts      # JSON ↔ módulo
 │   │   └── runtime.ts          # listeners, observers, callbacks
 │   ├── auditor.ts        # orquestador (auditarComponente, auditarCatalogo)
@@ -131,7 +131,7 @@ src/utils/health/
 │   ├── stagehand.ts      # navegación con Stagehand/Playwright
 │   └── cargar.ts         # carga JSONs de disco con caché
 ├── audit/                # tests del motor
-│   └── motor.test.ts
+│   └── engine.test.ts
 ├── motor/cli.ts          # entry del CLI
 └── README.md             # este archivo
 ```
@@ -217,7 +217,7 @@ Las pruebas son funciones puras. Para agregar una:
 3. Si la prueba es JSON-only, agregala en `auditarComponente` dentro de
    `auditor.ts` después de los otros validadores.
 4. Si requiere browser, agregá un paso E2E en `engine/stagehand.ts`.
-5. Escribí un test en `audit/motor.test.ts`.
+5. Escribí un test en `audit/engine.test.ts`.
 6. Si agregás un nuevo campo al esquema, actualizá `RAIZ_PROPS` /
    `BLOQUE_PROPS` / `CONTROL_PROPS` en `json-schema.ts` y agregá un test
    que verifique que se acepta y que se rechaza lo desconocido.

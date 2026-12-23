@@ -16,7 +16,7 @@ Entry CDN liviano del kit. Carga solo lo pedido, con pin, mirrors y anti-redunda
 
 Skill de instalación: [`agents/skills/is-cdn-install/SKILL.md`](../../agents/skills/is-cdn-install/SKILL.md).
 
-Nombre: el kit es **`iswc-base`**; en las URLs va el nombre real del repo en GitHub (`REPO_GITHUB` de `src/core/cdn-ref.ts`). El loader reconoce un pin con cualquiera de los nombres del repo.
+Nombre: el kit es **`iswc-base`**; en las URLs va el nombre real del repo en GitHub (`REPO_GITHUB` de `src/core/app/cdn-ref.ts`). El loader reconoce un pin con cualquiera de los nombres del repo.
 
 ## Dos capas (F4, plan D7)
 
@@ -136,7 +136,7 @@ await L.loadPlugin({
 
 Si el plugin no registra lo que declara, `loadPlugin` falla con el nombre del tag que falta (no deja tags mudos).
 
-El registro del kit vive en `agents/scripts/plugins.json` (la misma lista que vigila `deno task shas`) y el build publica su parte
+El registro del kit vive en `agents/scripts/quality/plugins.json` (la misma lista que vigila `deno task shas`) y el build publica su parte
 pública en `dist/cdn/plugins.json`. **El SHA de cada plugin vive en un solo sitio**: el registro.
 
 ### Contrato que cada app expone (`iswc-plugin/v1`)
@@ -169,7 +169,7 @@ en `construirApp({ plugin: { …, registra: ['iswc-chart', …] } })` y el manif
 
 - el **build** acepta el tag (sin la lista, falla: un tag ajeno al prefijo no se publica a escondidas);
 - el **manifiesto** los declara en `registra` y el validador del cargador externo los acepta;
-- el **registro del kit** (`agents/scripts/plugins.json`) lista esos mismos tags: es lo que el enrutador usa para saber a qué
+- el **registro del kit** (`agents/scripts/quality/plugins.json`) lista esos mismos tags: es lo que el enrutador usa para saber a qué
   plugin pedir un tag (`loadPlugin` exige que el plugin registre lo que declara).
 
 **Alias por app en el import map** (para diseñar con imports en la app que consume): `construirApp({ importMap: { '@diagrams/':
@@ -296,7 +296,7 @@ conoce las 25 del kit).
 
 Este es el ÚNICO contrato de arranque y caché del kit: lo que cumple una app del kit tiene que cumplirlo un plugin
 externo que otra app carga con `cargarPlugin`. Lo vigila el guardián
-[`contrato-rendimiento.ts`](build/contrato-rendimiento.ts) (`agents/tests/gobernanza/contrato-rendimiento.test.ts`); cualquier app
+[`contrato-rendimiento.ts`](build/contrato-rendimiento.ts) (`agents/tests/governance/quality/performance-contract.test.ts`); cualquier app
 puede correrlo sobre su `dist/cdn/`.
 
 ### Las siete reglas
@@ -376,7 +376,7 @@ Todo lo que se pide una vez por `usuario/repo@sha` queda en la caché de la pág
 - El primer pintado no depende de JS (splash o `boot.js` IIFE); `?v=` no se escribe a mano (lo pone el build).
 - La paleta de marca de la app se publica como **paleta de plugin** (`src/palettes/<nombre>.json` + `plugin.paletas`): se
   cachea igual que el resto y llega al `<iswc-palette-selector>` del consumidor.
-- La app se registra en el kit (`agents/scripts/plugins.json`) para que `deno task shas` la vigile.
+- La app se registra en el kit (`agents/scripts/quality/plugins.json`) para que `deno task shas` la vigile.
 
 ## Bootstrap recomendado (apps)
 
@@ -465,7 +465,7 @@ Cada `loader.min.mjs` lleva `__IS_BUILD_SHA__` (HEAD al publicar). Si el
 
 **Regla del host de arranque.** El loader solo arranca contra jsDelivr@`shaDefault` cuando él
 mismo fue cargado desde `cdn.jsdelivr.net` o `raw.githack.com` (`esOrigenCdn(import.meta.url)` en
-`src/core/cdn-ref.ts`). Desde cualquier otro origen (GitHub Pages, `localhost`, `file:`, un vendor
+`src/core/app/cdn-ref.ts`). Desde cualquier otro origen (GitHub Pages, `localhost`, `file:`, un vendor
 copiado dentro de otra app) `L.host` es `null` y `preferSelf` manda: los componentes salen de la
 carpeta del propio loader (`dist/cdn/`), y la cadena jsDelivr → githack → Pages queda como
 fallback (con el mismo pin, para no consultar la API de GitHub). Motivo: la galería en Pages
@@ -554,7 +554,7 @@ Lo que ISS e ISW corren en `deno task docs:diagramas`: una carpeta de editables 
 deno run -A --no-check --sloppy-imports ISU/render-lote.ts --carpeta=<dir> --svg=<dir> --png=<dir> [--cache=<archivo>] [--kit=<dir>] [--forzar] [--solo=a,b]
 ```
 
-- **Huella** (`planificarLote`, puro): sha256 del JSON canónico de `{ version, pinKit, module, tag, script, attrs, payload }` con el payload YA RESUELTO (`RefObj.resolver` sobre las referencias `{ path, query, actions }` relativas al editable). Así un value de `../fuentes/codigo.json` que entra al diagrama cambia su huella; uno que no entra, no. `pinKit` = `<kit>/PIN` (o `dist/cdn/build-stamp.json`) salvo que el consumidor lo pase; `version` es la constante del módulo (sube cuando cambie el formato). Una referencia que no resuelve deja el diagrama en `error` con el motivo.
+- **Huella** (`planificarLote`, puro): sha256 del JSON canónico de `{ version, pinKit, module, tag, script, attrs, payload }` con el payload YA RESUELTO (`RefObj.resolver` sobre las referencias `{ path, query, actions }` relativas al editable). Así un value de `../fuentes/code.json` que entra al diagrama cambia su huella; uno que no entra, no. `pinKit` = `<kit>/PIN` (o `dist/cdn/build-stamp.json`) salvo que el consumidor lo pase; `version` es la constante del módulo (sube cuando cambie el formato). Una referencia que no resuelve deja el diagrama en `error` con el motivo.
 - **Decisión por diagrama**: `render` si la huella difiere, no está en caché, falta el SVG/PNG o `--forzar`; `skip` si todo coincide. `_*.json` (fuentes de solo soporte) y el caché no son diagramas.
 - **Caché** `diagramas-iswc.cache.json` (junto a los editables, o `--cache`): `{ version, diagramas: { [slug]: { huella, svg, png, fecha, ancho, alto } } }`, rutas relativas al caché. Se escribe atómico tras cada diagrama OK, así un lote interrumpido conserva lo logrado.
 - **Render** (`renderizarLote`): un proceso hijo por diagrama (`--one <slug>`, mismas opciones por env) con hasta 5 intentos (Chromium a veces no arranca en Windows, os error 6). Líneas `OK <slug>.svg (WxH)` / `SKIP <slug> (sin cambios)` / `reintento…` / `FAIL …` y resumen `lote · N renderizados · M sin cambios · K fallidos`; exit 1 si hay fallidos.
@@ -711,8 +711,8 @@ Evento canónico: `iswc-doc-demo-ready` / `.whenReady()`.
 Detalle: `src/components/layout/doc-demo.md` · guardián `tests/gallery-boot.test.ts`.
 ### Pines al día: `deno task shas`
 
-`agents/scripts/shas.ts` (tarea `deno task shas`) consulta con `gh api` el SHA de HEAD del kit y de cada app plugin registrada y lo
-compara con el pin que usan los consumidores, para que subirlos sea un comando. La lista vive en `agents/scripts/plugins.json`:
+`agents/scripts/build/shas.ts` (tarea `deno task shas`) consulta con `gh api` el SHA de HEAD del kit y de cada app plugin registrada y lo
+compara con el pin que usan los consumidores, para que subirlos sea un comando. La lista vive en `agents/scripts/quality/plugins.json`:
 `kit` (repo y rama), `plugins` (`app`, `repo`, `rama`, `prefijo`; `privado: true` si `gh` necesita acceso) y `consumidores`
 (`repo`, `archivo` donde está el pin, `pinea` = `kit` o el nombre de la app, y el `comando` que lo sube). Un plugin nuevo
 (`crm`, `peon`…) se registra añadiendo su fila; si el repo aún no existe, avisa y sigue.

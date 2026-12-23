@@ -11,8 +11,8 @@ qué convenciones no se rompen. La carta de invariantes está en
 [[constitution|../constitution.md]]; el diario de errores, en
 [[lessons|../lessons.md]].
 
-Guardián de layout: [`agents/tests/gobernanza/src-layout.test.ts`](../../tests/gobernanza/src-layout.test.ts).
-Guardián de nomenclatura: [`agents/tests/gobernanza/nomenclatura.test.ts`](../../tests/gobernanza/nomenclatura.test.ts).
+Guardián de layout: [`agents/tests/governance/components/src-layout.test.ts`](../../tests/gobernanza/src-layout.test.ts).
+Guardián de nomenclatura: [`agents/tests/governance/structure/naming.test.ts`](../../tests/gobernanza/naming.test.ts).
 
 ## R1 Qué es este repo
 
@@ -21,7 +21,7 @@ Custom Elements + Shadow DOM, sin frameworks, empaquetado con esbuild.
 
 - Demo publicada: <https://jeff-aporta.github.io/is-webcomponents/>
 - Nombre del kit: **`iswc-base`** en prosa, rutas, carpetas y nombres. El repo de GitHub sigue con su nombre
-  actual solo dentro de las URLs (y en `REPO_GITHUB` de `src/core/cdn-ref.ts`) hasta que se renombre.
+  actual solo dentro de las URLs (y en `REPO_GITHUB` de `src/core/app/cdn-ref.ts`) hasta que se renombre.
 - Repo: `Jeff-Aporta/is-webcomponents`
 - Se sirve por CDN jsDelivr con el SHA del commit en la URL (nunca `@main`).
 
@@ -76,11 +76,11 @@ src/types/deno-utils.d.ts                       # los tipos (el módulo es JS y 
   (`6d23b28c6b0793446ad641e262a9498e27037fce`). Un SHA inventado no se usa nunca.
 - **El consumo es por URL con pin** (`https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@<sha40>/…`): el
   specifier va escrito a mano en el `import` (no se puede calcular), y el guardián
-  `agents/tests/gobernanza/deno-utils-pin.test.ts` comprueba que el literal y el pin no se desincronicen.
+  `agents/tests/governance/quality/deno-utils-pin.test.ts` comprueba que el literal y el pin no se desincronicen.
 - **Los tipos** los declaramos nosotros (`src/types/deno-utils.d.ts`): declaran su API, no su lógica.
 - **Una sola implementación**: en el kit nadie reescribe el reintento ni la escritura atómica (guardián
-  `agents/tests/gobernanza/deno-utils-pin.test.ts`).
-- **El guardián de perfiles** (`agents/tests/gobernanza/vendor-perfiles.test.ts`, P2) ya no admite excepciones:
+  `agents/tests/governance/quality/deno-utils-pin.test.ts`).
+- **El guardián de perfiles** (`agents/tests/governance/quality/vendor-profiles.test.ts`, P2) ya no admite excepciones:
   ningún relativo sale de `vendor-distributions/` (el módulo se importa por URL).
 - **Los consumidores**: en Deno la URL se resuelve sola. Si la copia se corre en **Node** (no importa URLs
   `https`), el `vendor.ts` del kit **materializa** el módulo en la carpeta `vendor/` del consumidor
@@ -118,7 +118,7 @@ nombre de la prueba). El cooldown es obligatorio: no se salta con
 
 ## R3.1 El build termina en verde siempre
 
-> Guardián: [`agents/tests/gobernanza/staging-build.test.ts`](../../tests/gobernanza/staging-build.test.ts) (S-ST1…S-ST3).
+> Guardián: [`agents/tests/governance/cdn/staging-build.test.ts`](../../tests/gobernanza/staging-build.test.ts) (S-ST1…S-ST3).
 
 El build (`deno task build`) lee las hojas del staging de SCSS (`.tmp-scss/src/`), un
 artefacto **local** que `deno task build:scss` publica. El gate puede correr dos builds a
@@ -142,7 +142,7 @@ staging en el build siguiente.
 
 ### S-ST4 Las pruebas del gate corren con un `DENO_DIR` escribible
 
-> Guardián: [`agents/tests/gobernanza/deno-dir.test.ts`](../../tests/gobernanza/deno-dir.test.ts) (S-DD1…S-DD2).
+> Guardián: [`agents/tests/governance/quality/deno-dir.test.ts`](../../tests/gobernanza/deno-dir.test.ts) (S-DD1…S-DD2).
 
 El `localStorage` de Deno es una base SQLite en el `DENO_DIR`. Si esa carpeta no se puede
 escribir (en un VPS la cache del usuario puede ser de solo lectura), las pruebas que
@@ -153,7 +153,7 @@ sirve.
 
 ### S-ST5 La cache de npm del gate tambien es escribible
 
-> Guardián: [`agents/tests/gobernanza/npm-cache.test.ts`](../../tests/gobernanza/npm-cache.test.ts) (S-NP1…S-NP2).
+> Guardián: [`agents/tests/governance/quality/npm-cache.test.ts`](../../tests/gobernanza/npm-cache.test.ts) (S-NP1…S-NP2).
 
 La prueba del tarball (`npm pack` + `npm i`) escribe en la cache de npm. Si esa carpeta no se
 puede escribir, npm falla con «npm error code EACCES» y la prueba sale en rojo: es del
@@ -161,7 +161,7 @@ entorno, no del codigo. El runner deja una cache escribible antes de lanzar las 
 
 ### S-ST6 El build y el gate no se pisan
 
-> Guardián: [`agents/tests/gobernanza/cerrojo-build.test.ts`](../../tests/gobernanza/cerrojo-build.test.ts) (S-CER1…S-CER3).
+> Guardián: [`agents/tests/governance/quality/build-lock.test.ts`](../../tests/gobernanza/build-lock.test.ts) (S-CER1…S-CER3).
 
 `dist/cdn/` se borra y se rehace en cada build, y las pruebas del gate leen ese dist. Si dos
 gates del mismo repo corren a la vez (el del gestor y el de una sesion), el build del uno
@@ -201,12 +201,12 @@ espera; un cerrojo de un proceso que ya no existe no bloquea a nadie.
 - `data-theme="light|dark"` en `<html>`.
 - `data-palette="delfin|cardenal|turquesa|..."` (25 paletas, `src/styles/palettes.json`)
   y `data-panda` opcional en el nodo con `data-theme`. `palettes.scss` se GENERA
-  (`agents/scripts/gen-palettes.mjs`).
+  (`agents/scripts/build/gen-palettes.mjs`).
 - Tokens: `--iswc-bg`, `--iswc-text`, `--iswc-border`, `--iswc-color-brand-500`,
   etc. El prefijo `--iswc-*` es el canonico. **No uses `--pg-*`** (legacy).
 - API de tamano en componentes: `size="sm|md|lg"` o por CSS — **nunca mezcles
   `size=...` con `pgSize=...`**. Si encuentras `pgSize` es deuda, eliminalo.
-- Contrato AA: `agents/scripts/verify-theme-contract.cjs`.
+- Contrato AA: `agents/scripts/dev/verify-theme-contract.cjs`.
 
 ### R4.4 Iconos
 
@@ -243,28 +243,28 @@ Quien las vigila (en este repo):
 
 | Qué | Dónde |
 |---|---|
-| El detector | `agents/scripts/check-formato.mjs` (Node puro, sin dependencias) |
-| El codemod de la regla 1 | `agents/scripts/codemod-formato.mjs` |
-| El codemod de las reglas 2 y 3 | `agents/scripts/codemods/tipos-formato.mjs` |
-| La prueba que hace fallar la regla | `agents/tests/gobernanza/formato-codigo.test.ts` |
+| El detector | `agents/scripts/quality/check-format.mjs` (Node puro, sin dependencias) |
+| El codemod de la regla 1 | `agents/scripts/quality/codemod-format.mjs` |
+| El codemod de las reglas 2 y 3 | `agents/scripts/codemods/format-types.mjs` |
+| La prueba que hace fallar la regla | `agents/tests/governance/structure/code-format.test.ts` |
 
 ```bash
-node agents/scripts/check-formato.mjs --repo .            # informa (codigo 1 si hay violaciones)
-node agents/scripts/codemod-formato.mjs --repo . --aplicar # parte las lineas con dos sentencias
-node agents/scripts/codemods/tipos-formato.mjs --repo . --aplicar # un tipo por linea y `type`
+node agents/scripts/quality/check-format.mjs --repo .            # informa (codigo 1 si hay violaciones)
+node agents/scripts/quality/codemod-format.mjs --repo . --aplicar # parte las lineas con dos sentencias
+node agents/scripts/codemods/format-types.mjs --repo . --aplicar # un tipo por linea y `type`
 ```
 
-La prueba `formato-codigo.test.ts` llama a `analizarRepo(RAIZ)` y sale en ROJO
+La prueba `code-format.test.ts` llama a `analizarRepo(RAIZ)` y sale en ROJO
 si hay una sola violacion: la regla **falla sola** cuando alguien la rompe.
 
 Trampa del detector (ya resuelta aqui, pero conviene conocerla): el
-enmascarado de comentarios y cadenas tiene que respetar las **plantillas
+enmascarado de comentarios y cadenas tiene que respetar las **templates
 anidadas** (`` `… ${x(`…`)} …` ``) y la **division** (`size / 2`), o el
 detector ve codigo donde solo hay texto y da falsos positivos.
 
 Cobertura: el detector barre TODO el codigo del repo, incluidas las carpetas
 con punto inicial que tengan codigo versionado (`PUNTO_CON_CODIGO` en
-`agents/scripts/check-formato.mjs`; en este repo, `agents/tests/.audit/`, el
+`agents/scripts/quality/check-format.mjs`; en este repo, `agents/tests/.audit/`, el
 motor de auditoria: 25 ficheros). Las carpetas con punto SIN codigo
 (`.serena`, `.shots`, `.tmp-scss`, `.github`) se saltan.
 
@@ -284,10 +284,10 @@ componente nuevo usa la capa mas especifica que le aplique.
 
 | Capa | Ubicacion | Aplica a | Que te da |
 |---|---|---|---|
-| **1. Base de formulario** | `src/core/iswc-form-control.ts` (`IswcFormControl`) | form-controls (input, select, checkbox, ...) | `label`, `hint`, `error-text`, `disabled`, `readonly`, `required`, `aria-describedby`, `aria-invalid` |
+| **1. Base de formulario** | `src/core/base/iswc-form-control.ts` (`IswcFormControl`) | form-controls (input, select, checkbox, ...) | `label`, `hint`, `error-text`, `disabled`, `readonly`, `required`, `aria-describedby`, `aria-invalid` |
 | **2. Base de familia** | `src/components/layout/utils/modal-base.ts` (`ModalBase`) | `<iswc-dialog>`, `<iswc-drawer>` | open/close animado cancelable, focus trap, light-dismiss, slots label/footer, events `iswc-show`/`iswc-hide` |
-| **3. Base generica** | `src/core/iswc-reactive.ts` (`IswcReactive`) | todos los demas | initShadow, `#mounted`, upgradeProperties, hooks `onConnected`/`onDisconnected`/`onAttributeChanged` |
-| **4. Base minima** | `src/core/iswc-element.ts` (`IswcElement`) | cuando el componente no necesita reactividad | `defineElement`, `emit`, helpers de shadow |
+| **3. Base generica** | `src/core/base/iswc-reactive.ts` (`IswcReactive`) | todos los demas | initShadow, `#mounted`, upgradeProperties, hooks `onConnected`/`onDisconnected`/`onAttributeChanged` |
+| **4. Base minima** | `src/core/base/iswc-element.ts` (`IswcElement`) | cuando el componente no necesita reactividad | `defineElement`, `emit`, helpers de shadow |
 | **5. Helpers sueltos** | `src/components/helpers/ui.ts` (`adoptCss`), `src/core/` | cuando aplica | Una sola cosa, importada bajo demanda |
 
 ### Como decidir que usar
@@ -334,9 +334,9 @@ Si estas escribiendo uno de estos, para y reconsidera:
 El resaltado lo hace `<iswc-code>` con su **motor nativo** (`code-highlight`):
 no hay CodeMirror ni sus temas (`cm-s-*`).
 
-- La logica vive en `src/core/code.js` (`paint`, `watchDom`) para que
+- La logica vive en `src/core/format/code.js` (`paint`, `watchDom`) para que
   `<iswc-cdn-snippet>` (un componente) pueda importarla;
-  `agents/scripts/highlight-pre.js` solo arranca el pintado en la pagina.
+  `agents/scripts/dev/highlight-pre.js` solo arranca el pintado en la pagina.
 - Se monta `<iswc-code readonly compact>` por cada `<pre class="code">`.
 - El tema son las custom properties `--iswc-code-*`: el componente reacciona al
   evento `iswc-theme-change` y vuelve a pintar solo.
@@ -353,5 +353,5 @@ no hay CodeMirror ni sus temas (`cm-s-*`).
 - **NO** pintes solo al arrancar: sin `watchDom()` y sin `iswc-preview-ready` los
   previews que llegan despues quedan sin resaltar.
 
-Guardianes: `agents/tests/componentes/code-highlight.test.ts` y
+Guardianes: `agents/tests/components/coverage/code-highlight.test.ts` y
 `tests/componentes/code-theme-native.test.ts`.

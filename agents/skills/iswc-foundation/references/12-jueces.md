@@ -50,7 +50,7 @@ Un veredicto incierto nunca tumba el gate: el juez refina, no decide solo.
    salta con ese motivo (nunca verde por omisión). Umbrales calibrados (`UMBRAL_COINCIDE` 0,84; `MARGEN_PREFIERE` 0,02):
    `coincide` (umbral absoluto) y `prefiere` (contraste: la orientación deseada le gana a la contraria; la forma robusta
    para respuestas largas). Las orientaciones se escriben como textos PLAUSIBLES del asistente, nunca meta-descripciones.
-   Calibración: ISS `tests/unit/74-semantica-what.test.ts` y kit `meta/semantica.test.ts` (se salta con motivo sin modelo).
+   Calibración: ISS `tests/unit/74-semantica-what.test.ts` y kit `meta/semantics.test.ts` (se salta con motivo sin modelo).
 3. **JEV / LLM** (`jueces.ts`): red, llaves, cooldown de 24 h; refinan, no deciden solos.
 
 ### JEV (TypeSafe)
@@ -109,5 +109,5 @@ El adaptador prueba JEV primero y el LLM de respaldo. Sin ninguno, deja el aviso
 
 ## Guardianes
 
-- Kit `src/utils/health/meta/jueces.test.ts`: J1-J7 (sin llave, JEV OK, sin saldo con cooldown, `-1` reactiva, pila LLM con cooldown, capa y salto, Stagehand con cooldown); `meta/semantica.test.ts`: S1-S6 (calibración e5, salto con motivo sin modelo).
+- Kit `src/utils/health/meta/judges.test.ts`: J1-J7 (sin llave, JEV OK, sin saldo con cooldown, `-1` reactiva, pila LLM con cooldown, capa y salto, Stagehand con cooldown); `meta/semantics.test.ts`: S1-S6 (calibración e5, salto con motivo sin modelo).
 - ISS `tests/health/95-jueces-fuera-del-entregable-what.test.ts` e ISW `tests/plataforma/jueces-fuera-del-entregable.test.ts`: nada entregable importa o cita los jueces.

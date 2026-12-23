@@ -24,7 +24,7 @@ const RAIZ = process.cwd();
 const args = process.argv.slice(2);
 const valor = (k, def) => args.find((a) => a.startsWith('--' + k + '='))?.slice(k.length + 3) ?? def;
 const CHECK = args.includes('--check');
-const CARPETA = valor('carpeta', 'src');
+const Folder = valor('carpeta', 'src');
 
 function scssFiles(dir, out = []) {
   for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -37,9 +37,9 @@ function scssFiles(dir, out = []) {
 }
 
 /** ¿Se puede anidar esta hija dentro del padre? */
-export function anidable(selHija, selPadre) {
+export function anidable(selHija, selParent) {
   const h = selHija.trim();
-  const p = selPadre.trim();
+  const p = selParent.trim();
   if (!h) return false;
   // La trampa de S-K4: `&[attr]` dentro de `:host {}` no matchea el host.
   if ((p === ':host' || p.startsWith(':host(')) && /^&\[[^\]]+\]/.test(h)) return false;
@@ -58,7 +58,7 @@ export function anidable(selHija, selPadre) {
  *
  * Cada regla lleva su selector, su cuerpo (declaraciones), sus hijas y su rango.
  */
-export function reglasDe(lineas) {
+export function rulesOf(lineas) {
   const pila = [];
   const raices = [];
   let i = 0;
@@ -104,12 +104,12 @@ export function reglasDe(lineas) {
  * dentro y sin comentarios) y si todas las hijas del padre son movibles: si se queda alguna
  * fuera, el orden del CSS cambiaria.
  */
-export function anidar(texto) {
-  const term = texto.includes('\r\n') ? '\r\n' : /\r(?![\n])/.test(texto) ? '\r' : '\n';
-  let lineas = texto.replaceAll('\r\n', '\n').replaceAll('\r', '\n').split('\n');
+export function anidar(text) {
+  const term = text.includes('\r\n') ? '\r\n' : /\r(?![\n])/.test(text) ? '\r' : '\n';
+  let lineas = text.replaceAll('\r\n', '\n').replaceAll('\r', '\n').split('\n');
   let movidas = 0;
-  for (let vuelta = 0; vuelta < 30; vuelta++) {
-    const raices = reglasDe(lineas);
+  for (let turn = 0; turn < 30; turn++) {
+    const raices = rulesOf(lineas);
     let progreso = false;
     for (const padre of raices) {
       if (padre.atRule || !padre.hijas.length) continue;
@@ -145,29 +145,29 @@ export function anidar(texto) {
     }
     if (!progreso) break;
   }
-  return { texto: lineas.join(term), movidas };
+  return { text: lineas.join(term), movidas };
 }
 
 function ejecutar() {
-  const archivos = scssFiles(join(RAIZ, CARPETA));
+  const archivos = scssFiles(join(RAIZ, Folder));
   let movidas = 0;
   let tocados = 0;
-  const porArchivo = [];
+  const porFile = [];
   for (const abs of archivos) {
     const rel = relative(RAIZ, abs).replaceAll('\\', '/');
     const antes = readFileSync(abs, 'utf8');
-    const { texto, movidas: m } = anidar(antes);
+    const { text, movidas: m } = anidar(antes);
     if (!m) continue;
     const la = antes.split(/\r\n|\r|\n/).length;
-    const ld = texto.split(/\r\n|\r|\n/).length;
-    if (!CHECK) writeFileSync(abs, texto, 'utf8');
+    const ld = text.split(/\r\n|\r|\n/).length;
+    if (!CHECK) writeFileSync(abs, text, 'utf8');
     tocados++;
     movidas += m;
-    porArchivo.push({ rel, m, la, ld });
+    porFile.push({ rel, m, la, ld });
   }
-  porArchivo.sort((a, b) => (b.la - b.ld) - (a.la - a.ld));
+  porFile.sort((a, b) => (b.la - b.ld) - (a.la - a.ld));
   console.log('archivos: ' + tocados + ' | reglas anidadas: ' + movidas);
-  for (const p of porArchivo.slice(0, 12)) console.log('  ' + String(p.la - p.ld).padStart(5) + ' lineas  ' + String(p.m).padStart(4) + ' reglas  ' + p.rel);
+  for (const p of porFile.slice(0, 12)) console.log('  ' + String(p.la - p.ld).padStart(5) + ' lineas  ' + String(p.m).padStart(4) + ' reglas  ' + p.rel);
 }
 
 if (import.meta.main) ejecutar();

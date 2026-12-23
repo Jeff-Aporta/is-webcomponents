@@ -24,11 +24,11 @@ export * from "./fns/cooldown.ts";
 export * from "./fns/consistencia.ts";
 
 /** El nombre del plugin (el espacio de nombres que se sirve por URL). */
-export const NOMBRE_PLUGIN = "salud";
+export const NAME_PLUGIN = "salud";
 
 /** La definición del plugin de salud (JSON transversal): las trazas de los tests del ecosistema. */
 export const saludPlugin: PluginDef = {
-    name: NOMBRE_PLUGIN,
+    name: NAME_PLUGIN,
     entities: {
         corridas: {
             name: "@name.corrida",
@@ -113,7 +113,7 @@ export const saludPlugin: PluginDef = {
                     id: { type: "int", pk },
                     app: { type: "string", length: 120 },
                     caso: { type: "string", length: 160 },
-                    intento: { type: "int" },
+                    attempt: { type: "int" },
                     inicio: { type: "int" },
                     fin: { type: "int" },
                     estado: { type: "string", length: 12 },

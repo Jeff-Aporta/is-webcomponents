@@ -8,7 +8,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { e2eDir } from './env.ts';
-import { type ResultadoVendor } from './schemas.ts';
+import { type VendorResult } from './schemas.ts';
 
 const CDN_BASE = 'https://api.ejemplo.dev/cdn';
 const FILE = 'e2e-config.ts';
@@ -17,7 +17,7 @@ const FILE = 'e2e-config.ts';
  * Garantiza la config E2E más reciente antes de correr los tests.
  * `E2E_CONFIG_SKIP_DL=1` la salta (usa la copia local/commit).
  */
-export async function descargarConfigE2E(opts: { dir?: string; fuerza?: boolean } = {}): Promise<ResultadoVendor> {
+export async function downloadConfigE2E(opts: { dir?: string; fuerza?: boolean } = {}): Promise<VendorResult> {
   const salto = process.env.E2E_CONFIG_SKIP_DL?.toLowerCase();
   if (salto === '1' || salto === 'true') {
     console.log('[vendor:e2e] E2E_CONFIG_SKIP_DL=1 — se usa la config local');

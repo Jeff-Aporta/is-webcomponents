@@ -12,7 +12,7 @@ deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcompone
 # (dentro del kit: deno run -A agents/skills/iswc-foundation/tools/create-iswc-app.ts <carpeta> [opciones])
 ```
 
-Deno ejecuta la URL directamente: el agente no descarga ni clona nada. El script lee sus plantillas
+Deno ejecuta la URL directamente: el agente no descarga ni clona nada. El script lee sus templates
 relativas a su propia URL (`templates/manifest.json` lista los archivos) y vendoriza las tools del kit
 de la misma versión, así la app nace con vendor = pin.
 
@@ -63,9 +63,9 @@ deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcompone
 
 OJO: `--repo-lib` es el repo de la LIB NUEVA; `--repo` (que aquí no se usa) es el repo DEL KIT.
 
-## Mantener las plantillas (en el kit)
+## Mantener las templates (en el kit)
 
-Hay dos capas de plantillas: `templates/` (la app) y `templates-lib/` (la LIB, que sobrescribe a la anterior).
+Hay dos capas de templates: `templates/` (la app) y `templates-lib/` (la LIB, que sobrescribe a la anterior).
 Las marcas son `__APP__`, `__APP_ID__`, `__PREFIJO__`, `__CLASE__`, `__TITULO__`, `__SHA__`, `__REPO__`,
 `__REPO_LIB__`, `__PUERTO__`, `__APP_REPO__` (`usuario/repo` de la app, sale del host de Pages) y `__HOST__`
 (también en nombres de archivo). Tras cambiar una: `deno run -A agents/skills/iswc-foundation/tools/manifest.ts`

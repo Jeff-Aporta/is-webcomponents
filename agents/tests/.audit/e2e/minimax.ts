@@ -5,24 +5,24 @@
 // MiniMax acepta response_format pero lo ignora: la rigurosidad JSON se pide en
 // el system prompt y el texto se normaliza antes de parsear. Tipado estricto.
 
-import { type ResultadoGenerador, type OpcionesGenerador, type ParamsGenerador, type ParteContenido } from './schemas.ts';
+import { type GeneradorResult, type GeneradorOptions, type ParamsGenerador, type PartContent } from './schemas.ts';
 const MINIMAX_TIMEOUT_MS = 120_000;
 
-function esperarMs(ms: number): Promise<void> {
+function waitMs(ms: number): Promise<void> {
   return new Promise((r) => setTimeout(r, ms));
 }
 
 /** Resultado normalizado del generador (contrato de Stagehand v4). */
 
-function normalizarJson(texto: string): unknown {
-  let t = String(texto ?? '').trim();
+function normalizeJson(text: string): unknown {
+  let t = String(text ?? '').trim();
   const cercos = t.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/);
   if (cercos) t = cercos[1].trim();
   if (!/^[[{]/.test(t)) {
     const ini = t.indexOf('{') >= 0 && (t.indexOf('[') < 0 || t.indexOf('{') < t.indexOf('['))
       ? t.indexOf('{')
       : t.indexOf('[');
-    if (ini < 0) throw new Error('MiniMax no devolvio JSON: ' + texto.slice(0, 200));
+    if (ini < 0) throw new Error('MiniMax no devolvio JSON: ' + text.slice(0, 200));
     const pila: string[] = [];
     const abierta = t[ini];
     const cerrada = abierta === '{' ? '}' : ']';
@@ -38,7 +38,7 @@ function normalizarJson(texto: string): unknown {
         }
       }
     }
-    if (fin < 0) throw new Error('JSON incompleto de MiniMax: ' + texto.slice(0, 200));
+    if (fin < 0) throw new Error('JSON incompleto de MiniMax: ' + text.slice(0, 200));
     t = t.slice(ini, fin);
   }
   try {
@@ -49,10 +49,10 @@ function normalizarJson(texto: string): unknown {
 }
 
 /** Convierte un bloque de contenido Stagehand a partes tipo OpenAI (texto/imagen). */
-function aPartes(bloques: unknown): Array<{ type: string; text?: string; image_url?: { url: string } }> {
-  const lista = (Array.isArray(bloques) ? bloques : [bloques]) as ParteContenido[];
+function AParts(bloques: unknown): Array<{ type: string; text?: string; image_url?: { url: string } }> {
+  const list = (Array.isArray(bloques) ? bloques : [bloques]) as PartContent[];
   const partes: Array<{ type: string; text?: string; image_url?: { url: string } }> = [];
-  for (const b of lista) {
+  for (const b of list) {
     if (!b || typeof b !== 'object') continue;
     if (b.type === 'text') {
       partes.push({ type: 'text', text: b.text ?? '' });
@@ -74,7 +74,7 @@ function aPartes(bloques: unknown): Array<{ type: string; text?: string; image_u
   return partes;
 }
 
-function textoEsquema(esquema: unknown): string {
+function textSchema(esquema: unknown): string {
   try {
     return JSON.stringify(esquema, null, 0);
   } catch {
@@ -82,7 +82,7 @@ function textoEsquema(esquema: unknown): string {
   }
 }
 
-export function crearGeneradorMiniMax(opts: OpcionesGenerador) {
+export function createGeneradorMiniMax(opts: GeneradorOptions) {
   const clave = opts.apiKey;
   const modelo = opts.model;
   let base = (opts.baseUrl ?? 'https://api.minimax.io/v1').replace(/\/+$/, '');
@@ -90,21 +90,21 @@ export function crearGeneradorMiniMax(opts: OpcionesGenerador) {
   base = base.replace(/\/chat\/completions$/i, '');
   const endpoint = `${base}/chat/completions`;
 
-  return async function generarMiniMax(params: ParamsGenerador): Promise<ResultadoGenerador> {
+  return async function generarMiniMax(params: ParamsGenerador): Promise<GeneradorResult> {
     if (!clave) throw new Error('falta MINIMAX_API_KEY para el modelo de Stagehand');
-    const esquema = textoEsquema(params?.responseFormat?.schema);
-    const avisoJson =
+    const esquema = textSchema(params?.responseFormat?.schema);
+    const noticeJson =
       '\n\nDevuelve UN SOLO objeto JSON valido que cumpla EXACTAMENTE el esquema pedido: ' +
       'sin markdown, sin explicaciones, sin texto fuera del JSON, sin campos extra, ' +
       'con todas las claves requeridas presentes. Esquema:\n' +
       (esquema ? `\`\`\`json\n${esquema}\n\`\`\`` : '(sigue las instrucciones del sistema)');
     const mensajes: Array<{ role: string; content: string | unknown }> = [];
     if (params.systemPrompt) {
-      mensajes.push({ role: 'system', content: params.systemPrompt + avisoJson });
+      mensajes.push({ role: 'system', content: params.systemPrompt + noticeJson });
     }
     for (const m of params.messages ?? []) {
       const contenido = m.content;
-      const partes = Array.isArray(contenido) ? aPartes(contenido) : aPartes([contenido]);
+      const partes = Array.isArray(contenido) ? AParts(contenido) : AParts([contenido]);
       const textoUnico =
         partes.length === 1 && partes[0].type === 'text'
           ? partes[0].text ?? ''
@@ -124,8 +124,8 @@ export function crearGeneradorMiniMax(opts: OpcionesGenerador) {
       response_format: { type: 'json_object' },
     };
 
-    let ultimoError: Error | null = null;
-    for (let intento = 1; intento <= 3; intento++) {
+    let lastError: Error | null = null;
+    for (let attempt = 1; attempt <= 3; attempt++) {
       try {
         const res = await fetch(endpoint, {
           method: 'POST',
@@ -146,19 +146,19 @@ export function crearGeneradorMiniMax(opts: OpcionesGenerador) {
         if (!res.ok) {
           const msg =
             d?.base_resp?.status_msg || d?.error?.message || `HTTP ${res.status}`;
-          ultimoError = new Error(`MiniMax ${res.status}: ${msg}`);
+          lastError = new Error(`MiniMax ${res.status}: ${msg}`);
           if (res.status === 429 || res.status >= 500) {
-            await esperarMs(2000 * intento);
+            await waitMs(2000 * attempt);
             continue;
           }
-          throw ultimoError;
+          throw lastError;
         }
         const content = d?.choices?.[0]?.message?.content ?? '';
         if (!content) {
-          ultimoError = new Error('MiniMax respondio sin contenido');
-          throw ultimoError;
+          lastError = new Error('MiniMax respondio sin contenido');
+          throw lastError;
         }
-        const parsed = normalizarJson(content);
+        const parsed = normalizeJson(content);
         const uso = d?.usage ?? {};
         return {
           role: 'assistant',
@@ -174,9 +174,9 @@ export function crearGeneradorMiniMax(opts: OpcionesGenerador) {
       } catch (e) {
         const err = e instanceof Error ? e : new Error(String(e));
         if (/JSON|incompleto|inv[aá]lido|sin contenido/.test(err.message)) {
-          if (intento < 3) {
-            ultimoError = err;
-            await esperarMs(1500 * intento);
+          if (attempt < 3) {
+            lastError = err;
+            await waitMs(1500 * attempt);
             continue;
           }
           throw err;
@@ -184,6 +184,6 @@ export function crearGeneradorMiniMax(opts: OpcionesGenerador) {
         throw err;
       }
     }
-    throw ultimoError ?? new Error('MiniMax fallo tras reintentos');
+    throw lastError ?? new Error('MiniMax fallo tras reintentos');
   };
 }

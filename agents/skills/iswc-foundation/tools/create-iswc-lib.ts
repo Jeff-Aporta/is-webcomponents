@@ -16,7 +16,7 @@
  *                      (el SHA de su URL, o `origin/main` del checkout local: siempre publicado).
  *   --repo=<o/n>       repo DEL KIT (del que se copian las herramientas). Default Jeff-Aporta/is-webcomponents.
  *   --host=<url>       sitio donde se publica la LIB (`deno.json` → `iswc.host`; base de `<html data-icons>`).
- *   --kit-local=<r>    modo pruebas: usa el checkout local del kit como fuente (plantillas, vendor y URLs por
+ *   --kit-local=<r>    modo pruebas: usa el checkout local del kit como fuente (templates, vendor y URLs por
  *                      `file://`). Para probar una plantilla sin publicar (el pin local puede ir por delante).
  *
  * Qué es una LIB: un repo propio que publica COMPONENTES del kit como plugin (`dist/cdn/plugin.json`,
@@ -75,9 +75,9 @@ const REPO_KIT = args.repo ?? import.meta.url.match(/raw\.githubusercontent\.com
   ?? import.meta.url.match(/cdn\.jsdelivr\.net\/gh\/([^/]+\/[^@]+)@/)?.[1] ?? 'Jeff-Aporta/is-webcomponents';
 
 /** SHA del checkout local (modo pruebas): el commit que hay en el árbol (el vendor sale de ahí). */
-function shaDelCheckout(ruta: string): string | null {
+function shaDelCheckout(route: string): string | null {
   try {
-    const r = new Deno.Command('git', { args: ['-C', ruta, 'rev-parse', 'HEAD'] }).outputSync();
+    const r = new Deno.Command('git', { args: ['-C', route, 'rev-parse', 'HEAD'] }).outputSync();
     const sha = new TextDecoder().decode(r.stdout).trim();
     return /^[0-9a-f]{40}$/.test(sha) ? sha : null;
   } catch {
@@ -86,8 +86,8 @@ function shaDelCheckout(ruta: string): string | null {
 }
 
 async function shaPorDefecto(): Promise<string> {
-  const deUrl = import.meta.url.match(/@([0-9a-f]{40})\//)?.[1] ?? import.meta.url.match(/\/([0-9a-f]{40})\//)?.[1];
-  if (deUrl) return deUrl;
+  const ofUrl = import.meta.url.match(/@([0-9a-f]{40})\//)?.[1] ?? import.meta.url.match(/\/([0-9a-f]{40})\//)?.[1];
+  if (ofUrl) return ofUrl;
   if (kitLocal) {
     const sha = shaDelCheckout(kitLocal);
     if (sha) return sha;
@@ -95,8 +95,8 @@ async function shaPorDefecto(): Promise<string> {
   }
   if (remoto) {
     // Online desde `@main`: el último commit PUBLICADO de la rama, como lo resuelven vendor y pin-update (jsDelivr).
-    const { opciones, ultimoPublicado } = await import('../../../../src/vendor-distributions/shared/tools/pin-update.mjs');
-    const u = await ultimoPublicado(opciones({ repo: REPO_KIT, rama: 'main' }));
+    const { options, lastPublicado } = await import('../../../../src/vendor-distributions/shared/tools/pin-update.mjs');
+    const u = await lastPublicado(options({ repo: REPO_KIT, rama: 'main' }));
     if (u.sha) return u.sha;
     throw new Error(`create-iswc-lib: no pude resolver el último commit publicado de ${REPO_KIT}@main (¿sin red?); pasa --sha=<sha40>`);
   }
@@ -136,7 +136,7 @@ const MARCAS: Record<string, string> = {
   __APP__: nombre,
   __APP_ID__: appId,
   __PREFIJO__: prefijo,
-  __CLASE__: prefijo[0]!.toUpperCase() + prefijo.slice(1),
+  CLASS: prefijo[0]!.toUpperCase() + prefijo.slice(1),
   __TITULO__: args.titulo ?? nombre,
   __SHA__: sha,
   __REPO__: REPO_KIT,
@@ -150,7 +150,7 @@ if (!/^https?:\/\/\S+$/.test(host)) {
   Deno.exit(2);
 }
 MARCAS.__HOST__ = host.endsWith('/') ? host : `${host}/`;
-const marcar = (s: string) => s.replace(/__(APP_ID|APP|REPO_LIB|PREFIJO|CLASE|TITULO|SHA|REPO|PUERTO|HOST)__/g, (m) => MARCAS[m] ?? m);
+const mark = (s: string) => s.replace(/__(APP_ID|APP|REPO_LIB|PREFIJO|CLASE|TITULO|SHA|REPO|PUERTO|HOST)__/g, (m) => MARCAS[m] ?? m);
 
 /**
  * Ficheros de `templates/` (las de la APP) que NO aplican a una LIB: la vista de ejemplo, el componente
@@ -158,22 +158,22 @@ const marcar = (s: string) => s.replace(/__(APP_ID|APP|REPO_LIB|PREFIJO|CLASE|TI
  */
 const EXCLUIDOS_LIB = ['view/hola/', 'view/demo/components/', 'src/js/components/', 'agents/tests/e2e/', 'agents/tests/vistas/bienvenida.test.ts'];
 
-/** Capas de plantillas: la de la app (heredada) y la de la lib (sobrescribe). */
+/** Capas de templates: la de la app (heredada) y la de la lib (sobrescribe). */
 async function plantilla(rel: string): Promise<string> {
   return (await leer(new URL(`../${rel}/manifest.json`, AQUI))) as string;
 }
 
-/** Copia una capa de plantillas en la LIB (marca las rutas y el texto). */
-async function copiarCapa(capa: string, excluir: (rel: string) => boolean): Promise<number> {
-  const manifest = JSON.parse(await plantilla(capa)) as { archivos: string[] };
+/** Copia una capa de templates en la LIB (marca las rutas y el texto). */
+async function copiarCapa(layer: string, excluir: (rel: string) => boolean): Promise<number> {
+  const manifest = JSON.parse(await plantilla(layer)) as { archivos: string[] };
   let n = 0;
   for (const rel of manifest.archivos) {
     if (excluir(rel)) continue;
     // La cabecera `@vendor <ISO> <kit>@main …` es del kit (barrido de skills): la LIB nace sin ella (y sin ref @main).
-    const texto = (await leer(new URL(`../${capa}/${rel}`, AQUI))).replace(/^[ \t]*(?:\/\/|<!--|#)[ \t]*@vendor \d{4}-\d\d-\d\dT[^\n]*\r?\n/m, '');
-    const salida = join(destino, marcar(rel));
+    const text = (await leer(new URL(`../${layer}/${rel}`, AQUI))).replace(/^[ \t]*(?:\/\/|<!--|#)[ \t]*@vendor \d{4}-\d\d-\d\dT[^\n]*\r?\n/m, '');
+    const salida = join(destino, mark(rel));
     mkdirSync(dirname(salida), { recursive: true });
-    writeFileSync(salida, marcar(texto));
+    writeFileSync(salida, mark(text));
     n++;
   }
   return n;
@@ -188,13 +188,13 @@ const nLib = await copiarCapa('templates-lib', () => false);
 const mixinsApp = join(destino, 'src', 'styles', '_mixins.scss');
 if (existsSync(mixinsApp)) {
   const destinoMixins = join(destino, 'src', 'styles', '_app-mixins.scss');
-  const texto = await Deno.readTextFile(mixinsApp);
+  const text = await Deno.readTextFile(mixinsApp);
   await Deno.writeTextFile(
     destinoMixins,
     `// _app-mixins.scss — los mixins DE LA APP (no los del kit).\n` +
       `// Los componentes que vienen de iswc-base usan \`@use 'mixins'\`: ese nombre es el de los mixins del KIT\n` +
       `// (vendorizados en .cache/iswc-base/scss/mixins.scss). Los de la app se renombran para no taparlos.\n` +
-      texto.replace(/^\/\/ _mixins\.scss[^\n]*\n/m, ''),
+      text.replace(/^\/\/ _mixins\.scss[^\n]*\n/m, ''),
   );
   await Deno.remove(mixinsApp);
 }
@@ -226,17 +226,17 @@ function vendorLocal(kit: string, pin: string): void {
   const archivos: [string, string][] = [
     ['tools/schemas.ts', 'vendor-distributions/shared/schemas.ts'],
     ['tools/test-cooldown.ts', 'vendor-distributions/shared/testing/test-cooldown.ts'],
-    ['tools/pruebas.ts', 'vendor-distributions/shared/testing/pruebas.ts'],
+    ['tools/tests.ts', 'vendor-distributions/shared/testing/pruebas.ts'],
     ['tools/sync-entregable.ts', 'vendor-distributions/shared/tools/sync-entregable.ts'],
     ['tools/pin-update.mjs', 'vendor-distributions/shared/tools/pin-update.mjs'],
   ];
-  const aplanar = (dest: string, texto: string): string =>
-    dest.startsWith('tools/') ? texto.replace(/(['"])\.\.\/schemas\.(ts|js)\1/g, '$1./schemas.$2$1') : texto;
+  const aplanar = (dest: string, text: string): string =>
+    dest.startsWith('tools/') ? text.replace(/(['"])\.\.\/schemas\.(ts|js)\1/g, '$1./schemas.$2$1') : text;
   for (const [rel, enKit] of archivos) {
-    const texto = readFileSync(join(kit, 'src', enKit), 'utf8');
+    const text = readFileSync(join(kit, 'src', enKit), 'utf8');
     const destinoF = join(destino, 'src', 'vendor', 'iswc-base', rel);
     mkdirSync(dirname(destinoF), { recursive: true });
-    writeFileSync(destinoF, `// @vendor is-webcomponents@${pin} dist/cdn/${enKit}\n// No editar: se cambia en el kit y se descarga con \`deno task vendor:iswc\`.\n${aplanar(rel, texto)}`);
+    writeFileSync(destinoF, `// @vendor is-webcomponents@${pin} dist/cdn/${enKit}\n// No editar: se cambia en el kit y se descarga con \`deno task vendor:iswc\`.\n${aplanar(rel, text)}`);
   }
   // Grafo de módulos del kit al pin (`dist/cdn/deps.json`): desde F7 es un índice (`categorias`) y el cierre va
   // en `deps/<cat>.json`: se bajan las partes y se escribe el grafo unido (`{ sha, tags, core, v }`).
@@ -288,9 +288,9 @@ function vendorLocal(kit: string, pin: string): void {
   const parciales: [string, string][] = [
     ['src/styles/_kit.scss', '_kit.scss'],
     ['src/styles/kit/_familias.scss', 'kit/_familias.scss'],
-    ['src/styles/kit/_funciones.scss', 'kit/_funciones.scss'],
+    ['src/styles/kit/_functions.scss', 'kit/_functions.scss'],
     ['src/styles/kit/_mixins.scss', 'kit/_mixins.scss'],
-    ['src/core/diagram-kit.scss', 'diagram-kit.scss'],
+    ['src/core/app/diagram-kit.scss', 'diagram-kit.scss'],
   ];
   let nScss = 0;
   for (const [origen, destinoRel] of parciales) {
@@ -313,13 +313,13 @@ if (kitLocal) {
   const base = pathToFileURL(kitLocal).href.replace(/\/$/, ''); // file:///D:/... (también en Windows)
   const ficheros = ['deno.json', join('src', 'utils', 'build.ts'), join('assets', 'dl.js')];
   for (const rel of ficheros) {
-    const ruta = join(destino, rel);
-    if (!existsSync(ruta)) continue;
-    let texto = readFileSync(ruta, 'utf8');
-    texto = texto
+    const route = join(destino, rel);
+    if (!existsSync(route)) continue;
+    let text = readFileSync(route, 'utf8');
+    text = text
       .replaceAll(`https://cdn.jsdelivr.net/gh/${REPO_KIT}@${sha}/dist/cdn/`, `${base}/dist/cdn/`)
       .replaceAll(`https://raw.githubusercontent.com/${REPO_KIT}/${sha}/`, `${base}/`);
-    writeFileSync(ruta, texto);
+    writeFileSync(route, text);
   }
   // Las deps npm: sin red no se instalan; se reutiliza el `node_modules` del checkout del kit (si lo hay) y se
   // ajusta la versión de esbuild a la instalada (el binario nativo va con ella).
@@ -328,20 +328,20 @@ if (kitLocal) {
     const destinoNm = join(destino, 'node_modules');
     if (!existsSync(destinoNm)) symlinkSync(nmKit, destinoNm, 'dir');
     const pkgEsbuild = join(nmKit, 'esbuild', 'package.json');
-    const ruta = join(destino, 'deno.json');
-    let texto = readFileSync(ruta, 'utf8').replace(/"nodeModulesDir": "auto"/, '"nodeModulesDir": "manual"');
+    const route = join(destino, 'deno.json');
+    let text = readFileSync(route, 'utf8').replace(/"nodeModulesDir": "auto"/, '"nodeModulesDir": "manual"');
     if (existsSync(pkgEsbuild)) {
       const v = (JSON.parse(readFileSync(pkgEsbuild, 'utf8')) as { version?: string }).version;
-      if (v) texto = texto.replace(/"esbuild": "npm:esbuild@[^"]+"/, `"esbuild": "npm:esbuild@${v}"`);
+      if (v) text = text.replace(/"esbuild": "npm:esbuild@[^"]+"/, `"esbuild": "npm:esbuild@${v}"`);
       console.log(`[create-iswc-lib] node_modules del checkout (esbuild@${v ?? '?'})`);
     }
-    writeFileSync(ruta, texto);
+    writeFileSync(route, text);
   }
 }
 
 /**
  * Estándar `agents/`: la capa de agentes de la LIB vive bajo `agents/` (specs, runbooks, scripts, skills), como
- * en `iswc-ui`, `iswc-datos` e `iswc-medios`. Las plantillas traen `specs/` en la raíz (las comparten las apps);
+ * en `iswc-ui`, `iswc-datos` e `iswc-medios`. Las templates traen `specs/` en la raíz (las comparten las apps);
  * aquí se mueve a `agents/specs/` y se reescriben las referencias de ruta (md, scripts, manifiestos). Es
  * determinista: mismas entradas, mismo árbol. `deno task vendor:iswc` ya escribe en `agents/specs/iswc/kit/`.
  */
@@ -351,17 +351,17 @@ function aEstandarAgents(): number {
   let n = 0;
   const recorre = (dir: string): void => {
     for (const e of readdirSync(dir, { withFileTypes: true })) {
-      const ruta = join(dir, e.name);
+      const route = join(dir, e.name);
       if (e.isDirectory()) {
-        if (!SALTAR.has(e.name) && ruta !== join(destino, 'src', 'vendor')) recorre(ruta);
+        if (!SALTAR.has(e.name) && route !== join(destino, 'src', 'vendor')) recorre(route);
       } else if (TEXTO.test(e.name)) {
-        const antes = readFileSync(ruta, 'utf8');
+        const antes = readFileSync(route, 'utf8');
         const despues = antes
           .replace(/join\(ROOT, 'specs'/g, "join(ROOT, 'agents', 'specs'")
           .replace(/'ls-files', 'specs'/g, "'ls-files', 'agents/specs'")
           .replace(/(?<![\w./-])specs\//g, 'agents/specs/');
         if (despues !== antes) {
-          writeFileSync(ruta, despues);
+          writeFileSync(route, despues);
           n++;
         }
       }
@@ -386,7 +386,7 @@ console.log(`
 create-iswc-lib: ${nombre} creada en ${destino}
   prefijo   <${prefijo}-*>   ·   kit ${MARCAS.__REPO__}@${sha.slice(0, 12)}
   repo      ${REPO_LIB}   ·   published ${MARCAS.__HOST__}
-  plantillas: ${nApp} (app) + ${nLib} (lib)
+  templates: ${nApp} (app) + ${nLib} (lib)
 
 Siguiente:
   cd ${carpeta}

@@ -3,9 +3,9 @@
 // src/vendor-distributions/client/tools/download-iconify.ts (las apps corren su bundle online @main).
 // Baja a src/assets/iconify/<set>/<nombre>.svg los íconos del kit (sin mapa); las páginas del kit servidas en
 // su mismo origen los piden ahí (icon-loader) antes que a la API.
-import { descargarIconos } from '../../src/vendor-distributions/client/tools/download-iconify.ts';
+import { downloadIcons } from '../vendor-distributions/client/tools/download-iconify.ts';
 
-await descargarIconos({
+await downloadIcons({
   raiz: new URL('../..', import.meta.url),
   roots: ['src/components', 'src/core'],
   // Los iconos viven en `src/assets/` (regla R1: `assets/` siempre dentro de `src/`).

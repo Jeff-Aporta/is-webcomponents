@@ -18,8 +18,8 @@
  */
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { definirPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
-import { cerrarChromium, lanzarChromium } from '../_shared/navegador.ts';
+import { defineTests } from '../../../src/vendor-distributions/shared/testing/tests.ts';
+import { closeChromium, lanzarChromium } from '../_shared/navegador.ts';
 
 const RAIZ = join(import.meta.dirname ?? '.', '..', '..', '..');
 const DIST = join(RAIZ, 'dist', 'cdn');
@@ -76,18 +76,18 @@ async function tagsDelPlugin(): Promise<string[]> {
 }
 
 /** El loader de mentira del plugin: registra los tags del registro y cada uno es un módulo que los define. */
-function loaderDeMentira(tags: string[]): string {
-  const lista = JSON.stringify(tags);
-  return `const tags = ${lista};
+function loaderOfMentira(tags: string[]): string {
+  const list = JSON.stringify(tags);
+  return `const tags = ${list};
 const href = new URL('./stub.min.mjs', import.meta.url).href;
 globalThis.iswcLoader.registerApp(Object.fromEntries(tags.map((t) => [t, { href, type: 'module' }])), { installSheets: false });
 `;
 }
 
 /** El módulo de mentira: define un custom element por cada tag (con un shadow pintado). */
-function stubDeMentira(tags: string[]): string {
-  const lista = JSON.stringify(tags);
-  return `const tags = ${lista};
+function stubOfMentira(tags: string[]): string {
+  const list = JSON.stringify(tags);
+  return `const tags = ${list};
 for (const tag of tags) {
   if (customElements.get(tag)) continue;
   customElements.define(tag, class extends HTMLElement {
@@ -113,10 +113,10 @@ function servidor(tags: string[]): { base: string; cerrar: () => Promise<void> }
       });
     }
     if (url.pathname === '/plugin/iswdtLoader.min.mjs') {
-      return new Response(loaderDeMentira(tags), { headers: { 'Content-Type': MIME['.mjs'] } });
+      return new Response(loaderOfMentira(tags), { headers: { 'Content-Type': MIME['.mjs'] } });
     }
     if (url.pathname === '/plugin/stub.min.mjs') {
-      return new Response(stubDeMentira(tags), { headers: { 'Content-Type': MIME['.mjs'] } });
+      return new Response(stubOfMentira(tags), { headers: { 'Content-Type': MIME['.mjs'] } });
     }
     if (!url.pathname.startsWith('/kit/')) return new Response('no', { status: 404 });
     const rel = decodeURIComponent(url.pathname.slice('/kit/'.length));
@@ -132,7 +132,7 @@ function servidor(tags: string[]): { base: string; cerrar: () => Promise<void> }
   return { base: `http://127.0.0.1:${srv.addr.port}`, cerrar: () => srv.shutdown() };
 }
 
-export default definirPruebas([
+export default defineTests([
   {
     nombre: 'gateway: el catálogo enruta la vista de la app piloto y la carga (navegador real)',
     categoria: 'what',
@@ -156,7 +156,7 @@ export default definirPruebas([
             tags: string[];
             definido: boolean;
             pintado: number;
-            rutas: string[];
+            routes: string[];
             catalogo: number;
           };
         }).__resultado);
@@ -167,10 +167,10 @@ export default definirPruebas([
         expect('la vista pide el tag del shell', salida.tags.includes('iswdt-panel'));
         eq('el tag de la vista queda definido', salida.definido, true);
         expect('la vista se pinta', salida.pintado > 0);
-        expect('el mapa de rutas trae la ruta de la app', salida.rutas.includes('/panel'));
+        expect('el mapa de rutas trae la ruta de la app', salida.routes.includes('/panel'));
         eq(`errores de página: ${errores.join(' | ')}`, errores.length, 0);
       } finally {
-        await cerrarChromium(navegador);
+        await closeChromium(navegador);
         await srv.cerrar();
       }
     },

@@ -9,7 +9,7 @@
  * serie, para etiquetas encima de la marca.
  *
  * `chartSerieHex()` es el espejo en JS de esta receta para los guardianes de contraste
- * (agents/tests/gobernanza/chart-tokens.test.ts).
+ * (agents/tests/governance/components/chart-tokens.test.ts).
  */
 
 export const CHART_SERIES = 8;

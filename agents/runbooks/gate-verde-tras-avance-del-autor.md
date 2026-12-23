@@ -63,7 +63,7 @@ rojos que te dieron **ya no describe el estado real**.
 ```bash
 cd <repo>
 git log --oneline -8
-node agents/runbooks/scripts/gate-verde-tras-avance-del-autor/estado.mjs --repo=.
+node agents/runbooks/scripts/gate-verde-tras-avance-del-autor/state.mjs --repo=.
 ```
 
 **Qué dice**: `commits` (qué commiteó el autor), `rojos_actuales` (los del **último reporte**),
@@ -88,14 +88,14 @@ arreglados), `md_sin_indexar` (rojo de `indice-md` I1) y `md_con_ruta_local` (ro
 ### 3. Un md nuevo que nombra una carpeta local
 
 ```bash
-node agents/runbooks/scripts/gate-verde-tras-avance-del-autor/estado.mjs --repo=.   # → md_con_ruta_local
+node agents/runbooks/scripts/gate-verde-tras-avance-del-autor/state.mjs --repo=.   # → md_con_ruta_local
 ```
 
 En lo versionado se escribe **sin la carpeta real**: `<raiz-local>\transversales\iswc-full\base\is-webcomponents`,
 `%LOCALAPPDATA%\deno`, `<repo>/.tmp`.
 
 **Verificación**: `md_con_ruta_local: []` y `W-HERM-01` verde.
-**Si falla**: mira `agents/tests/gobernanza/_hermeticidad.mjs` (el regex `ABSOLUTA`) para ver qué formas
+**Si falla**: mira `agents/tests/governance/repo/_hermeticity.mjs` (el regex `ABSOLUTA`) para ver qué formas
 queda prohibidas (también `C:/<Users>` y `D:/<Dev>`).
 
 ### 4. Indexar los md nuevos
@@ -118,7 +118,7 @@ node -e "const fs=require('fs');const t=fs.readFileSync('INDICE.md','utf8');cons
 
 **Si falla**: el enlace que sale en la lista es un `.md` que ya no está en el árbol → el índice se
 volvió a generar mal → se mira el `git log` del autor para saber qué borró y se vuelve a correr
-`deno task indice` (si persiste, es un fallo real del generador: `agents/scripts/indice-md.mjs`).
+`deno task indice` (si persiste, es un fallo real del generador: `agents/scripts/quality/index-md.mjs`).
 
 ### 5. La caché de Deno: `npm/` no puede ser un enlace
 

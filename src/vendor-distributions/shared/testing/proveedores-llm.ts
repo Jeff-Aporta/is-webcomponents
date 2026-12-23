@@ -21,23 +21,23 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import process from 'node:process';
-import { ZArchivoProveedores, ZCacheProveedor, ZProveedorLlm } from '../schemas.ts';
-import { estadoLlave, marcarCooldown } from './test-cooldown.ts';
-import type { EleccionProveedor, OpcionesElegirProveedor, OpcionesSonda, ProveedorLlm, SondaLlm } from '../schemas.ts';
+import { ZFileProveedores, ZCacheProveedor, ZProveedorLlm } from '../schemas.ts';
+import { llaveState, markCooldown } from './test-cooldown.ts';
+import type { EleccionProveedor, ChooseProveedorOptions, ProbeOptions, ProveedorLlm, ProbeLlm } from '../schemas.ts';
 
 /** Vigencia por defecto de la cache del barrido. */
 export const CACHE_TTL_MS = 30 * 60_000;
-const SONDA_TIMEOUT_MS = 20_000;
+const PROBE_TIMEOUT_MS = 20_000;
 
 const str = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
 const esObjeto = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const campo = (o: unknown, k: string): unknown => (esObjeto(o) ? o[k] : undefined);
-const logConsola = (l: string): void => console.log(l);
+const logConsole = (l: string): void => console.log(l);
 
 // ── 1. Proveedores ──────────────────────────────────────────────────────────
 
 /** Valida una lista cruda de proveedores; los que no tienen `apiKey`/`model` se descartan (no revientan). */
-export function validarProveedores(crudos: unknown[]): ProveedorLlm[] {
+export function validateProveedores(crudos: unknown[]): ProveedorLlm[] {
   const out: ProveedorLlm[] = [];
   for (const c of crudos) {
     const r = ZProveedorLlm.safeParse(c);
@@ -50,18 +50,18 @@ export function validarProveedores(crudos: unknown[]): ProveedorLlm[] {
  * Lee `{ proveedores: [...] }` de un JSON fuera del repo (p. ej. `Personal/stagehand-keys.json`).
  * Ausente, ilegible o sin lista → `[]` (el que llama decide si eso es error).
  */
-export function leerProveedoresDeArchivo(ruta: string, o: { now?: number; log?: (l: string) => void } = {}): ProveedorLlm[] {
+export function readProveedoresOfFile(route: string, o: { now?: number; log?: (l: string) => void } = {}): ProveedorLlm[] {
   try {
-    if (!existsSync(ruta)) return [];
-    const doc = ZArchivoProveedores.safeParse(JSON.parse(readFileSync(ruta, 'utf8')));
+    if (!existsSync(route)) return [];
+    const doc = ZFileProveedores.safeParse(JSON.parse(readFileSync(route, 'utf8')));
     if (!doc.success) return [];
     // Las llaves en cooldown (fallaron por saldo/key/cuota hace < 24 h) no entran a la pila.
     const vigentes = doc.data.proveedores.filter((c) => {
-      const e = estadoLlave(c, o.now ?? Date.now());
-      if (!e.disponible) (o.log ?? logConsola)(`[llm] ${e.motivo}`);
+      const e = llaveState(c, o.now ?? Date.now());
+      if (!e.disponible) (o.log ?? logConsole)(`[llm] ${e.motivo}`);
       return e.disponible;
     });
-    return validarProveedores(vigentes);
+    return validateProveedores(vigentes);
   } catch {
     return [];
   }
@@ -70,12 +70,12 @@ export function leerProveedoresDeArchivo(ruta: string, o: { now?: number; log?: 
 // ── 2. Sonda y barrido ──────────────────────────────────────────────────────
 
 /** Mensaje de error del cuerpo OpenAI-compatible (`error.message`) o de MiniMax (`base_resp.status_msg`). */
-function mensajeDeError(cuerpo: unknown): string {
+function messageOfError(cuerpo: unknown): string {
   return str(campo(campo(cuerpo, 'error'), 'message')) || str(campo(campo(cuerpo, 'base_resp'), 'status_msg'));
 }
 
 /** Contenido de `choices[0].message.content`, o `''`. */
-export function contenidoDe(cuerpo: unknown): string {
+export function contentOf(cuerpo: unknown): string {
   const choices = campo(cuerpo, 'choices');
   const primero = Array.isArray(choices) ? choices[0] : undefined;
   return str(campo(campo(primero, 'message'), 'content'));
@@ -85,8 +85,8 @@ export function contenidoDe(cuerpo: unknown): string {
  * Interpreta una respuesta `chat/completions`: `ok` solo con 200 y contenido no vacío.
  * `definitivo` = el proveedor no sirve en esta corrida (saldo, key, cuota); `false` = fallo transitorio.
  */
-export function evaluarSondaLlm(status: number, cuerpo: unknown): { ok: boolean; causa: string; definitivo: boolean } {
-  const msg = mensajeDeError(cuerpo);
+export function evaluarProbeLlm(status: number, cuerpo: unknown): { ok: boolean; causa: string; definitivo: boolean } {
+  const msg = messageOfError(cuerpo);
   if (status === 401 || status === 403) return { ok: false, causa: `key rechazada (HTTP ${status})`, definitivo: true };
   if (status === 402) return { ok: false, causa: 'sin saldo (HTTP 402)', definitivo: true };
   if (status === 429) return { ok: false, causa: 'cuota agotada / rate limit (HTTP 429)', definitivo: true };
@@ -94,12 +94,12 @@ export function evaluarSondaLlm(status: number, cuerpo: unknown): { ok: boolean;
   if (status !== 200) return { ok: false, causa: `HTTP ${status}${msg ? `: ${msg}` : ''}`, definitivo: status < 500 };
   const baseCode = campo(campo(cuerpo, 'base_resp'), 'status_code');
   if (typeof baseCode === 'number' && baseCode !== 0) return { ok: false, causa: `proveedor: ${msg || baseCode}`, definitivo: true };
-  if (!contenidoDe(cuerpo)) return { ok: false, causa: 'respuesta sin contenido', definitivo: false };
+  if (!contentOf(cuerpo)) return { ok: false, causa: 'respuesta sin contenido', definitivo: false };
   return { ok: true, causa: 'ok', definitivo: false };
 }
 
 /** Sonda real: una completion de pocos tokens con timeout corto. Nunca lanza. */
-export async function sondearProveedor(p: ProveedorLlm, o: OpcionesSonda = {}): Promise<SondaLlm> {
+export async function sondearProveedor(p: ProveedorLlm, o: ProbeOptions = {}): Promise<ProbeLlm> {
   const f = o.fetchFn ?? fetch;
   const t0 = Date.now();
   try {
@@ -107,10 +107,10 @@ export async function sondearProveedor(p: ProveedorLlm, o: OpcionesSonda = {}): 
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${p.apiKey}` },
       body: JSON.stringify({ model: p.model, max_tokens: 8, messages: [{ role: 'user', content: 'Responde solo: ok' }], ...(p.extra ?? {}) }),
-      signal: AbortSignal.timeout(o.timeoutMs ?? SONDA_TIMEOUT_MS),
+      signal: AbortSignal.timeout(o.timeoutMs ?? PROBE_TIMEOUT_MS),
     });
     const cuerpo: unknown = await res.json().catch(() => ({}));
-    const r = evaluarSondaLlm(res.status, cuerpo);
+    const r = evaluarProbeLlm(res.status, cuerpo);
     return { nombre: p.nombre, ok: r.ok, causa: r.causa, ms: Date.now() - t0, ...(r.definitivo && !r.ok ? { definitivo: true } : {}) };
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
@@ -121,9 +121,9 @@ export async function sondearProveedor(p: ProveedorLlm, o: OpcionesSonda = {}): 
 /** Barrido en orden: el primer proveedor funcional y las sondas de todos los consultados. */
 export async function barrerProveedores(
   proveedores: ProveedorLlm[],
-  sondear: (p: ProveedorLlm) => Promise<SondaLlm> = (p) => sondearProveedor(p),
-): Promise<{ elegido: ProveedorLlm | null; sondas: SondaLlm[] }> {
-  const sondas: SondaLlm[] = [];
+  sondear: (p: ProveedorLlm) => Promise<ProbeLlm> = (p) => sondearProveedor(p),
+): Promise<{ elegido: ProveedorLlm | null; sondas: ProbeLlm[] }> {
+  const sondas: ProbeLlm[] = [];
   for (const p of proveedores) {
     const s = await sondear(p);
     sondas.push(s);
@@ -132,20 +132,20 @@ export async function barrerProveedores(
   return { elegido: null, sondas };
 }
 
-function leerCache(ruta: string): { nombre: string; ts: number } | null {
+function readCache(route: string): { nombre: string; ts: number } | null {
   try {
-    if (!existsSync(ruta)) return null;
-    const r = ZCacheProveedor.safeParse(JSON.parse(readFileSync(ruta, 'utf8')));
+    if (!existsSync(route)) return null;
+    const r = ZCacheProveedor.safeParse(JSON.parse(readFileSync(route, 'utf8')));
     return r.success ? r.data : null;
   } catch {
     return null;
   }
 }
 
-const informeSondas = (sondas: SondaLlm[]): string => sondas.map((s) => `  - ${s.nombre}: ${s.causa}`).join('\n');
+const informeProbes = (sondas: ProbeLlm[]): string => sondas.map((s) => `  - ${s.nombre}: ${s.causa}`).join('\n');
 
 /** Pila para el generador: `primero` y después el resto en su orden, sin los saltados por el barrido. */
-function ordenDesde(proveedores: ProveedorLlm[], primero: ProveedorLlm, sondas: SondaLlm[]): ProveedorLlm[] {
+function orderFrom(proveedores: ProveedorLlm[], primero: ProveedorLlm, sondas: ProbeLlm[]): ProveedorLlm[] {
   const saltados = new Set(sondas.filter((s) => !s.ok).map((s) => s.nombre));
   return [primero, ...proveedores.filter((p) => p.nombre !== primero.nombre && !saltados.has(p.nombre))];
 }
@@ -155,63 +155,63 @@ function ordenDesde(proveedores: ProveedorLlm[], primero: ProveedorLlm, sondas: 
  * lista y no venció; `E2E_LLM_BARRIDO=1` lo ignora) o el primero que pase el barrido. Sin ninguno
  * funcional lanza con las causas.
  */
-export async function elegirProveedor(o: OpcionesElegirProveedor): Promise<EleccionProveedor> {
-  const log = o.log ?? logConsola;
+export async function chooseProveedor(o: ChooseProveedorOptions): Promise<EleccionProveedor> {
+  const log = o.log ?? logConsole;
   const env = o.env ?? process.env;
   const now = o.now ?? Date.now;
   const forzado = o.forzado ?? (str(env.E2E_LLM_PROVEEDOR) || undefined);
-  const barridoNuevo = o.barridoNuevo ?? /^(1|true|si|sí)$/i.test(str(env.E2E_LLM_BARRIDO));
+  const barridoNew = o.barridoNew ?? /^(1|true|si|sí)$/i.test(str(env.E2E_LLM_BARRIDO));
   if (!o.proveedores.length) throw new Error('Stagehand: ningún proveedor LLM configurado (lista vacía)');
   if (forzado) {
     const p = o.proveedores.find((x) => x.nombre === forzado);
     if (!p) throw new Error(`Stagehand: E2E_LLM_PROVEEDOR=${forzado} no está en la lista (${o.proveedores.map((x) => x.nombre).join(', ')})`);
     log(`[llm] proveedor ${p.nombre} (${p.model}) — forzado`);
-    return { proveedor: p, origen: 'forzado', sondas: [], orden: ordenDesde(o.proveedores, p, []) };
+    return { proveedor: p, origen: 'forzado', sondas: [], orden: orderFrom(o.proveedores, p, []) };
   }
-  if (!barridoNuevo && o.rutaCache) {
-    const c = leerCache(o.rutaCache);
+  if (!barridoNew && o.routeCache) {
+    const c = readCache(o.routeCache);
     const p = c && now() - c.ts < (o.ttlMs ?? CACHE_TTL_MS) ? o.proveedores.find((x) => x.nombre === c.nombre) : undefined;
     if (p) {
       log(`[llm] proveedor ${p.nombre} (${p.model}) — del barrido previo`);
-      return { proveedor: p, origen: 'cache', sondas: [], orden: ordenDesde(o.proveedores, p, []) };
+      return { proveedor: p, origen: 'cache', sondas: [], orden: orderFrom(o.proveedores, p, []) };
     }
   }
   const { elegido, sondas } = await barrerProveedores(o.proveedores, o.sondear);
   for (const s of sondas) log(`[llm] sonda ${s.nombre}: ${s.ok ? 'OK' : `SALTADO — ${s.causa}`} (${s.ms} ms)`);
-  for (const s of sondas) if (!s.ok && s.definitivo) log(`[llm] ${marcarCooldown(o.rutaLlaves, s.nombre, s.causa, { now: now() })}`);
-  if (!elegido) throw new Error(`Stagehand: ningún proveedor LLM funcional:\n${informeSondas(sondas)}`);
-  if (o.rutaCache) {
+  for (const s of sondas) if (!s.ok && s.definitivo) log(`[llm] ${markCooldown(o.routeLlaves, s.nombre, s.causa, { now: now() })}`);
+  if (!elegido) throw new Error(`Stagehand: ningún proveedor LLM funcional:\n${informeProbes(sondas)}`);
+  if (o.routeCache) {
     try {
-      mkdirSync(dirname(o.rutaCache), { recursive: true });
-      writeFileSync(o.rutaCache, JSON.stringify({ nombre: elegido.nombre, ts: now() }));
+      mkdirSync(dirname(o.routeCache), { recursive: true });
+      writeFileSync(o.routeCache, JSON.stringify({ nombre: elegido.nombre, ts: now() }));
     } catch { /* la cache es opcional */ }
   }
   log(`[llm] proveedor elegido: ${elegido.nombre} (${elegido.model})`);
-  return { proveedor: elegido, origen: 'barrido', sondas, orden: ordenDesde(o.proveedores, elegido, sondas) };
+  return { proveedor: elegido, origen: 'barrido', sondas, orden: orderFrom(o.proveedores, elegido, sondas) };
 }
 
 /**
  * Como `elegirProveedor`, pero NUNCA lanza: sin proveedor funcional devuelve `{ proveedor: null, motivo }`
  * para que el consumidor siga en modo determinista (el LLM es una capa extra, no la base).
  */
-export async function elegirProveedorOpcional(o: OpcionesElegirProveedor): Promise<EleccionProveedor | { proveedor: null; motivo: string }> {
+export async function chooseProveedorOptional(o: ChooseProveedorOptions): Promise<EleccionProveedor | { proveedor: null; motivo: string }> {
   try {
-    return await elegirProveedor(o);
+    return await chooseProveedor(o);
   } catch (e) {
     return { proveedor: null, motivo: e instanceof Error ? e.message : String(e) };
   }
 }
 
 /** Quita cercos ```json``` y prosa alrededor y parsea el primer objeto/array balanceado. Lanza si no hay JSON. */
-export function normalizarJson(texto: string): unknown {
-  let t = texto.trim();
+export function normalizeJson(text: string): unknown {
+  let t = text.trim();
   const cercos = t.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/);
   if (cercos) t = cercos[1]!.trim();
   if (!/^[[{]/.test(t)) {
     const iObj = t.indexOf('{');
     const iArr = t.indexOf('[');
     const ini = iObj >= 0 && (iArr < 0 || iObj < iArr) ? iObj : iArr;
-    if (ini < 0) throw new Error(`el modelo no devolvió JSON: ${texto.slice(0, 200)}`);
+    if (ini < 0) throw new Error(`el modelo no devolvió JSON: ${text.slice(0, 200)}`);
     const abierta = t[ini];
     const cerrada = abierta === '{' ? '}' : ']';
     let nivel = 0;
@@ -221,7 +221,7 @@ export function normalizarJson(texto: string): unknown {
       if (c === abierta) nivel++;
       else if (c === cerrada && --nivel === 0) { fin = i + 1; break; }
     }
-    if (fin < 0) throw new Error(`JSON incompleto del modelo: ${texto.slice(0, 200)}`);
+    if (fin < 0) throw new Error(`JSON incompleto del modelo: ${text.slice(0, 200)}`);
     t = t.slice(ini, fin);
   }
   try {

@@ -25,16 +25,16 @@
 //   - esperarMs + reintentos absorben animaciones (default ~220ms open / ~180ms close)
 import assert from 'node:assert/strict';
 import type { Page } from '@browserbasehq/stagehand';
-import { arrancar, abrirGaleria, esperarMs, evidencia, crearTestE2E } from '../.audit/e2e/harness.ts';
+import { arrancar, openGallery, waitMs, evidencia, createTestE2E } from '../.audit/e2e/harness.ts';
 import { faltanRequisitos } from '../.audit/e2e/env.ts';
 import { type CtxE2E } from '../.audit/e2e/schemas.ts';
-import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
+import { coleccionTests } from '../../../src/vendor-distributions/shared/testing/tests.ts';
 
-const { test, lista, before, after } = coleccionPruebas({ categoria: 'what' });
+const { test, list, before, after } = coleccionTests({ categoria: 'what' });
 
 const DISPONIBLE = faltanRequisitos().length === 0;
 let ctx: CtxE2E | null = null;
-const testE2E = crearTestE2E(() => (ctx ? ctx.page : null));
+const testE2E = createTestE2E(() => (ctx ? ctx.page : null));
 
 before(async () => {
   if (!DISPONIBLE) return;
@@ -50,7 +50,7 @@ function pagina(): Page {
   return ctx.page;
 }
 
-async function abrirDialogPorId(page: Page, id: string): Promise<boolean> {
+async function openDialogPorId(page: Page, id: string): Promise<boolean> {
   // El botón "Abrir" del demo usa `onclick="document.getElementById('dlg').open = true"`
   // o está en una sección interactiva. Disparamos `show()` por API directa,
   // que es lo que hace cualquier consumidor real.
@@ -64,7 +64,7 @@ async function abrirDialogPorId(page: Page, id: string): Promise<boolean> {
   }, id)) as boolean;
 }
 
-async function esperarAbierto(page: Page, id: string, ms = 1500): Promise<boolean> {
+async function waitOpen(page: Page, id: string, ms = 1500): Promise<boolean> {
   const fin = Date.now() + ms;
   while (Date.now() < fin) {
     const abierto = await page.evaluate(
@@ -72,12 +72,12 @@ async function esperarAbierto(page: Page, id: string, ms = 1500): Promise<boolea
       id,
     );
     if (abierto) return true;
-    await esperarMs(50);
+    await waitMs(50);
   }
   return false;
 }
 
-async function esperarCerrado(page: Page, id: string, ms = 2000): Promise<boolean> {
+async function waitCerrado(page: Page, id: string, ms = 2000): Promise<boolean> {
   const fin = Date.now() + ms;
   while (Date.now() < fin) {
     const cerrado = await page.evaluate(
@@ -85,7 +85,7 @@ async function esperarCerrado(page: Page, id: string, ms = 2000): Promise<boolea
       id,
     );
     if (cerrado) return true;
-    await esperarMs(50);
+    await waitMs(50);
   }
   return false;
 }
@@ -99,7 +99,7 @@ testE2E(
   async (t) => {
     if (!DISPONIBLE) return t.skip('faltan variables E2E');
     const page = pagina();
-    await abrirGaleria(page, 'iswc-dialog', { ms: 4000 });
+    await openGallery(page, 'iswc-dialog', { ms: 4000 });
     const dlgs = await page.evaluate(() => {
       const all = [...document.querySelectorAll<HTMLElement>('#previewHost iswc-dialog')];
       return all
@@ -108,15 +108,15 @@ testE2E(
     });
     assert.ok(dlgs.length >= 1, `el docs debe montar al menos 1 iswc-dialog con id, hay ${dlgs.length}`);
     const target = dlgs.find((d) => d.open) ?? dlgs[0];
-    if (!target.open) await abrirDialogPorId(page, target.id);
-    assert.ok(await esperarAbierto(page, target.id), `dialog ${target.id} debe abrir`);
+    if (!target.open) await openDialogPorId(page, target.id);
+    assert.ok(await waitOpen(page, target.id), `dialog ${target.id} debe abrir`);
 
     // Tab 10 veces y verificar que document.activeElement siempre está
     // dentro del subtree del dialog (incluyendo shadow).
     let fueraDelDialog = 0;
     for (let i = 0; i < 10; i++) {
       await page.keyboard.press('Tab');
-      await esperarMs(40);
+      await waitMs(40);
       const dentro = await page.evaluate((dialogId: string) => {
         const host = document.getElementById(dialogId);
         if (!host) return false;
@@ -142,7 +142,7 @@ testE2E(
   async (t) => {
     if (!DISPONIBLE) return t.skip('faltan variables E2E');
     const page = pagina();
-    await abrirGaleria(page, 'iswc-dialog', { ms: 4000 });
+    await openGallery(page, 'iswc-dialog', { ms: 4000 });
     // Buscar el trigger (botón "Abrir") del primer dialog y focusearlo.
     const triggerInfo = (await page.evaluate(() => {
       const dlg = document.querySelector<HTMLElement>('#previewHost iswc-dialog[id]');
@@ -162,16 +162,16 @@ testE2E(
       const t = document.querySelector(`[data-test-trigger="1"]`) as HTMLElement;
       t?.focus();
     }, triggerInfo.triggerId);
-    await esperarMs(80);
+    await waitMs(80);
     const activeAntes = await page.evaluate(() => document.activeElement?.tagName ?? '');
     assert.match(activeAntes, /IS-BUTTON|BUTTON/, `trigger debe tener foco, activeElement=${activeAntes}`);
 
-    await abrirDialogPorId(page, triggerInfo.dialogId);
-    assert.ok(await esperarAbierto(page, triggerInfo.dialogId), 'dialog debe abrir');
+    await openDialogPorId(page, triggerInfo.dialogId);
+    assert.ok(await waitOpen(page, triggerInfo.dialogId), 'dialog debe abrir');
 
     await page.keyboard.press('Escape');
-    await esperarMs(400);
-    assert.ok(await esperarCerrado(page, triggerInfo.dialogId), 'Escape debe cerrar el dialog');
+    await waitMs(400);
+    assert.ok(await waitCerrado(page, triggerInfo.dialogId), 'Escape debe cerrar el dialog');
 
     const activeDespues = await page.evaluate(() => {
       const t = document.querySelector('[data-test-trigger="1"]') as HTMLElement | null;
@@ -191,16 +191,16 @@ testE2E(
   async (t) => {
     if (!DISPONIBLE) return t.skip('faltan variables E2E');
     const page = pagina();
-    await abrirGaleria(page, 'iswc-dialog', { ms: 4000 });
+    await openGallery(page, 'iswc-dialog', { ms: 4000 });
     const target = await page.evaluate(() => {
       const dlg = document.querySelector<HTMLElement>('#previewHost iswc-dialog[id]');
       if (!dlg) return null;
       return dlg.id;
     }) as string | null;
     assert.ok(target, 'debe haber un dialog con id');
-    await abrirDialogPorId(page, target);
-    await esperarAbierto(page, target);
-    await esperarMs(250); // settle de focus management
+    await openDialogPorId(page, target);
+    await waitOpen(page, target);
+    await waitMs(250); // settle de focus management
 
     const inside = await page.evaluate((dialogId: string) => {
       const host = document.getElementById(dialogId);
@@ -223,7 +223,7 @@ testE2E(
   async (t) => {
     if (!DISPONIBLE) return t.skip('faltan variables E2E');
     const page = pagina();
-    await abrirGaleria(page, 'iswc-dialog', { ms: 4000 });
+    await openGallery(page, 'iswc-dialog', { ms: 4000 });
     // Hay dos dialogs relevantes: uno sin light-dismiss (estándar) y uno CON.
     const dialogs = await page.evaluate(() => {
       const all = [...document.querySelectorAll<HTMLElement>('#previewHost iswc-dialog[id]')];
@@ -241,17 +241,17 @@ testE2E(
     await page.evaluate((id: string) => {
       (document.getElementById(id) as unknown as { show: () => void }).show();
     }, standard.id);
-    await esperarAbierto(page, standard.id);
+    await waitOpen(page, standard.id);
     await page.evaluate((id: string) => {
       const dlg = document.getElementById(id);
       const backdrop = dlg?.shadowRoot?.querySelector('.backdrop') as HTMLElement | null;
       // dispatch click sintético en el backdrop.
       backdrop?.click();
     }, standard.id);
-    await esperarMs(300);
-    const sigueAbierto = await page.evaluate((id: string) =>
+    await waitMs(300);
+    const sigueOpen = await page.evaluate((id: string) =>
       document.getElementById(id)?.hasAttribute('open') ?? false, standard.id);
-    assert.ok(sigueAbierto, `dialog sin light-dismiss NO debe cerrar con click en backdrop (id=${standard.id})`);
+    assert.ok(sigueOpen, `dialog sin light-dismiss NO debe cerrar con click en backdrop (id=${standard.id})`);
     await page.evaluate((id: string) => {
       (document.getElementById(id) as unknown as { hide: () => void }).hide();
     }, standard.id);
@@ -260,13 +260,13 @@ testE2E(
     await page.evaluate((id: string) => {
       (document.getElementById(id) as unknown as { show: () => void }).show();
     }, dismissable.id);
-    await esperarAbierto(page, dismissable.id);
+    await waitOpen(page, dismissable.id);
     await page.evaluate((id: string) => {
       const dlg = document.getElementById(id);
       const backdrop = dlg?.shadowRoot?.querySelector('.backdrop') as HTMLElement | null;
       backdrop?.click();
     }, dismissable.id);
-    assert.ok(await esperarCerrado(page, dismissable.id), 'dialog con light-dismiss DEBE cerrar con click en backdrop');
+    assert.ok(await waitCerrado(page, dismissable.id), 'dialog con light-dismiss DEBE cerrar con click en backdrop');
     await evidencia(page, '06d-dialog-light-dismiss');
   },
 );
@@ -280,7 +280,7 @@ testE2E(
   async (t) => {
     if (!DISPONIBLE) return t.skip('faltan variables E2E');
     const page = pagina();
-    await abrirGaleria(page, 'iswc-dialog', { ms: 4000 });
+    await openGallery(page, 'iswc-dialog', { ms: 4000 });
     // El dialog dlgPrevent ("¿Salir sin guardar?") usa preventDefault
     // en su listener de iswc-hide — el código del demo así lo implementa.
     const preventId = await page.evaluate(() => {
@@ -291,13 +291,13 @@ testE2E(
     await page.evaluate((id: string) => {
       (document.getElementById(id) as unknown as { show: () => void }).show();
     }, preventId);
-    await esperarAbierto(page, preventId);
+    await waitOpen(page, preventId);
     // Disparamos Escape → iswc-hide se emite, listener preventDefault → shake.
     await page.keyboard.press('Escape');
-    await esperarMs(500);
-    const sigueAbierto = await page.evaluate((id: string) =>
+    await waitMs(500);
+    const sigueOpen = await page.evaluate((id: string) =>
       document.getElementById(id)?.hasAttribute('open') ?? false, preventId);
-    assert.ok(sigueAbierto, 'preventDefault en iswc-hide debe impedir el cierre (cancelable)');
+    assert.ok(sigueOpen, 'preventDefault en iswc-hide debe impedir el cierre (cancelable)');
     // Forzamos el cierre con show=hide del consumidor (botón "Guardar y salir").
     const cerradoManual = await page.evaluate((id: string) => {
       const d = document.getElementById(id) as unknown as { hide: () => void };
@@ -318,7 +318,7 @@ testE2E(
   async (t) => {
     if (!DISPONIBLE) return t.skip('faltan variables E2E');
     const page = pagina();
-    await abrirGaleria(page, 'iswc-dialog', { ms: 4000 });
+    await openGallery(page, 'iswc-dialog', { ms: 4000 });
     const styleBasic = await page.evaluate(() => {
       const d = document.querySelector<HTMLElement>('#previewHost iswc-dialog[backdrop-variant="basic"]');
       if (!d) return null;
@@ -350,7 +350,7 @@ testE2E(
 testE2E('dialog: role="dialog" y aria-modal="true" siempre presentes', { timeout: 60000 }, async (t) => {
   if (!DISPONIBLE) return t.skip('faltan variables E2E');
   const page = pagina();
-  await abrirGaleria(page, 'iswc-dialog', { ms: 4000 });
+  await openGallery(page, 'iswc-dialog', { ms: 4000 });
   const result = await page.evaluate(() => {
     const dialogs = [...document.querySelectorAll<HTMLElement>('#previewHost iswc-dialog')];
     const issues: string[] = [];
@@ -379,7 +379,7 @@ testE2E(
   async (t) => {
     if (!DISPONIBLE) return t.skip('faltan variables E2E');
     const page = pagina();
-    await abrirGaleria(page, 'iswc-drawer', { ms: 4000 });
+    await openGallery(page, 'iswc-drawer', { ms: 4000 });
     const samples = (await page.evaluate(() => {
       const all = [...document.querySelectorAll<HTMLElement>('#previewHost iswc-drawer[id]')];
       return all.map((d) => {
@@ -419,7 +419,7 @@ testE2E(
   async (t) => {
     if (!DISPONIBLE) return t.skip('faltan variables E2E');
     const page = pagina();
-    await abrirGaleria(page, 'iswc-drawer', { ms: 4000 });
+    await openGallery(page, 'iswc-drawer', { ms: 4000 });
     // Buscar 2 drawers (uno start, uno end).
     const pair = await page.evaluate(() => {
       const all = [...document.querySelectorAll<HTMLElement>('#previewHost iswc-drawer[id]')];
@@ -438,7 +438,7 @@ testE2E(
     await page.evaluate((id: string) => {
       (document.getElementById(id) as unknown as { show: () => void }).show();
     }, pair.end);
-    await esperarMs(400);
+    await waitMs(400);
     const ambosAbiertos = await page.evaluate((ids: { start: string; end: string }) => {
       return (
         document.getElementById(ids.start)?.hasAttribute('open') &&
@@ -449,7 +449,7 @@ testE2E(
 
     // Escape cierra SOLO el top (el último abierto).
     await page.keyboard.press('Escape');
-    await esperarMs(400);
+    await waitMs(400);
     const despuesEscape = await page.evaluate((ids: { start: string; end: string }) => ({
       startOpen: document.getElementById(ids.start)?.hasAttribute('open') ?? false,
       endOpen: document.getElementById(ids.end)?.hasAttribute('open') ?? false,
@@ -461,7 +461,7 @@ testE2E(
 
     // Cierra el que quede abierto.
     await page.keyboard.press('Escape');
-    await esperarMs(400);
+    await waitMs(400);
     await evidencia(page, '06i-drawer-stacking');
   },
 );
@@ -475,7 +475,7 @@ testE2E(
   async (t) => {
     if (!DISPONIBLE) return t.skip('faltan variables E2E');
     const page = pagina();
-    await abrirGaleria(page, 'iswc-drawer', { ms: 4000 });
+    await openGallery(page, 'iswc-drawer', { ms: 4000 });
     // Encontrar drawer con un [data-drawer="close"] en su slot.
     const found = (await page.evaluate(() => {
       const drawers = [...document.querySelectorAll<HTMLElement>('#previewHost iswc-drawer[id]')];
@@ -493,15 +493,15 @@ testE2E(
     await page.evaluate((id: string) => {
       (document.getElementById(id) as unknown as { show: () => void }).show();
     }, found.id);
-    await esperarAbierto(page, found.id);
+    await waitOpen(page, found.id);
 
     await page.evaluate(() => {
       const c = document.querySelector('[data-test-closer="1"]') as HTMLElement | null;
       c?.click();
     });
-    assert.ok(await esperarCerrado(page, found.id), 'click en data-drawer="close" debe cerrar el drawer');
+    assert.ok(await waitCerrado(page, found.id), 'click en data-drawer="close" debe cerrar el drawer');
     await evidencia(page, '06j-drawer-data-close');
   },
 );
 
-export default lista();
+export default list();

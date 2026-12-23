@@ -14,17 +14,17 @@
 //   - iswc-tooltip: aria-describedby desde trigger → tooltip
 import assert from 'node:assert/strict';
 import type { Page } from '@browserbasehq/stagehand';
-import { arrancar, abrirGaleria, esperarMs, evidencia, crearTestE2E } from '../.audit/e2e/harness.ts';
+import { arrancar, openGallery, waitMs, evidencia, createTestE2E } from '../.audit/e2e/harness.ts';
 import { faltanRequisitos } from '../.audit/e2e/env.ts';
 import { type CtxE2E } from '../.audit/e2e/schemas.ts';
-import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
+import { coleccionTests } from '../../../src/vendor-distributions/shared/testing/tests.ts';
 
-const { test, lista, before, after } = coleccionPruebas({ categoria: 'what' });
+const { test, list, before, after } = coleccionTests({ categoria: 'what' });
 
 
 const DISPONIBLE = faltanRequisitos().length === 0;
 let ctx: CtxE2E | null = null;
-const testE2E = crearTestE2E(() => (ctx ? ctx.page : null));
+const testE2E = createTestE2E(() => (ctx ? ctx.page : null));
 
 before(async () => {
   if (!DISPONIBLE) return;
@@ -49,7 +49,7 @@ testE2E(
   async (t) => {
     if (!DISPONIBLE) return t.skip('faltan variables E2E');
     const page = pagina();
-    await abrirGaleria(page, 'iswc-window', { ms: 4000 });
+    await openGallery(page, 'iswc-window', { ms: 4000 });
     const trigger = await page.evaluate(() => {
       const w = document.querySelector<HTMLElement>('#previewHost iswc-window');
       const t = w?.shadowRoot?.querySelector<HTMLElement>('button, [role="button"]');
@@ -62,16 +62,16 @@ testE2E(
       t.diagnostic('window sin trigger accesible, skip');
       return;
     }
-    await esperarMs(100);
+    await waitMs(100);
     // Abrir con click.
     await page.evaluate(() => {
       const w = document.querySelector<HTMLElement>('#previewHost iswc-window');
       const trigger = w?.shadowRoot?.querySelector<HTMLElement>('button');
       (trigger as HTMLElement)?.click();
     });
-    await esperarMs(400);
+    await waitMs(400);
     await page.keyboard.press('Escape');
-    await esperarMs(400);
+    await waitMs(400);
     const restored = await page.evaluate(() => {
       const t = document.querySelector<HTMLElement>('[data-test-window-trigger="1"]');
       return t === document.activeElement || (t && t.contains(document.activeElement));
@@ -90,13 +90,13 @@ testE2E(
   async (t) => {
     if (!DISPONIBLE) return t.skip('faltan variables E2E');
     const page = pagina();
-    await abrirGaleria(page, 'iswc-confirm-modal', { ms: 4000 });
+    await openGallery(page, 'iswc-confirm-modal', { ms: 4000 });
     await page.evaluate(() => {
       const c = document.querySelector<HTMLElement>('#previewHost iswc-confirm-modal');
       const trigger = c?.shadowRoot?.querySelector<HTMLElement>('button, iswc-button[slot="trigger"]');
       (trigger as HTMLElement)?.click?.();
     });
-    await esperarMs(400);
+    await waitMs(400);
     const r = await page.evaluate(() => {
       const c = document.querySelector<HTMLElement>('#previewHost iswc-confirm-modal');
       const dialog = c?.shadowRoot?.querySelector<HTMLElement>('[role="alertdialog"], [role="dialog"]');
@@ -122,7 +122,7 @@ testE2E(
   async (t) => {
     if (!DISPONIBLE) return t.skip('faltan variables E2E');
     const page = pagina();
-    await abrirGaleria(page, 'iswc-dropdown', { ms: 4000 });
+    await openGallery(page, 'iswc-dropdown', { ms: 4000 });
     const before = await page.evaluate(() => {
       const d = document.querySelector<HTMLElement>('#previewHost iswc-dropdown');
       const trigger = d?.shadowRoot?.querySelector<HTMLElement>('[aria-haspopup], button[aria-expanded], iswc-button[slot="trigger"]');
@@ -145,7 +145,7 @@ testE2E(
       const trigger = d?.shadowRoot?.querySelector<HTMLElement>('button[aria-haspopup], iswc-button');
       (trigger as HTMLElement)?.click();
     });
-    await esperarMs(300);
+    await waitMs(300);
     const after = await page.evaluate(() => {
       const d = document.querySelector<HTMLElement>('#previewHost iswc-dropdown');
       const trigger = d?.shadowRoot?.querySelector<HTMLElement>('[aria-haspopup], [aria-expanded]');
@@ -165,7 +165,7 @@ testE2E(
   async (t) => {
     if (!DISPONIBLE) return t.skip('faltan variables E2E');
     const page = pagina();
-    await abrirGaleria(page, 'iswc-radio-group', { ms: 4000 });
+    await openGallery(page, 'iswc-radio-group', { ms: 4000 });
     const r = await page.evaluate(() => {
       const groups = [...document.querySelectorAll<HTMLElement>('#previewHost iswc-radio-group')];
       const issues: string[] = [];
@@ -195,7 +195,7 @@ testE2E(
   async (t) => {
     if (!DISPONIBLE) return t.skip('faltan variables E2E');
     const page = pagina();
-    await abrirGaleria(page, 'iswc-tooltip', { ms: 4000 });
+    await openGallery(page, 'iswc-tooltip', { ms: 4000 });
     // Buscar tooltip ya visible (el demo suele tenerlos en hover/focus).
     const r = await page.evaluate(() => {
       const tooltips = [...document.querySelectorAll<HTMLElement>('#previewHost iswc-tooltip')];
@@ -219,4 +219,4 @@ testE2E(
   },
 );
 
-export default lista();
+export default list();

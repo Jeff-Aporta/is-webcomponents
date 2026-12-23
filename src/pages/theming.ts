@@ -9,7 +9,7 @@
  *     los --iswc-* inline del <html> y deja el switch en off.
  *   - "Restaurar defaults" borra el LS y vuelve a DEFAULTS.
  */
-import { readIswc, removeIswc, writeIswc } from '@jeff-aporta/iswc-base/core/iswc-storage.js';
+import { readIswc, removeIswc, writeIswc } from '@jeff-aporta/iswc-base/core/data/iswc-storage.js';
 import type { PreviewMountContext, IswcComponentPreviewLike } from '@jeff-aporta/iswc-base/previews/_kit/schemas.ts';
 import type { Rgb, Oklab, Seed, OklchTriplet, PersistedData, TokenMap, BuildTokensResult, ColorPicker, TextEditor, CheckboxEl } from './schemas.ts';
 import { BRAND_DERIVE, applyBrandVars, contrastRatio, seedCss } from '@jeff-aporta/iswc-base/styles/palette-build.js';
@@ -139,11 +139,11 @@ export async function mount(ctx: PreviewMountContext, preview: IswcComponentPrev
   ];
 
   /** El texto (negro o blanco) con MAS contraste sobre el color dado. */
-  function textoSobreMarca(hex: string): string {
+  function textOnBrand(hex: string): string {
     const fondo = hexToRgb(hex);
-    const conNegro = contrastRatio([0, 0, 0], fondo);
-    const conBlanco = contrastRatio([255, 255, 255], fondo);
-    return conNegro >= conBlanco ? '#111111' : '#ffffff';
+    const withNegro = contrastRatio([0, 0, 0], fondo);
+    const withBlanco = contrastRatio([255, 255, 255], fondo);
+    return withNegro >= withBlanco ? '#111111' : '#ffffff';
   }
 
   function buildTokens(seed: Seed): BuildTokensResult {
@@ -154,8 +154,8 @@ export async function mount(ctx: PreviewMountContext, preview: IswcComponentPrev
       '--iswc-brand-s': hsb.s,
       '--iswc-brand-b': hsb.b,
       ...BRAND_DERIVE,
-      '--iswc-on-brand': textoSobreMarca(seed.brand),
-      '--iswc-on-brand-strong': textoSobreMarca(seed.brand),
+      '--iswc-on-brand': textOnBrand(seed.brand),
+      '--iswc-on-brand-strong': textOnBrand(seed.brand),
     };
 
     const tint = Math.min(b.c * 0.22, 0.016);

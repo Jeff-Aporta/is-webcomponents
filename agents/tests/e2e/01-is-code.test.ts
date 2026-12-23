@@ -9,22 +9,22 @@
 //   - el tema reacciona a data-theme/iswc-theme-change sin recargar nada de CM
 import assert from 'node:assert/strict';
 import type { Page } from '@browserbasehq/stagehand';
-import { arrancar, abrirGaleria, esperarMs, rastroCodeMirror, problemasDeConsola, evidencia, crearTestE2E } from '../.audit/e2e/harness.ts';
+import { arrancar, openGallery, waitMs, rastroCodeMirror, problemasOfConsole, evidencia, createTestE2E } from '../.audit/e2e/harness.ts';
 import { faltanRequisitos } from '../.audit/e2e/env.ts';
-import { type CtxE2E, type EditorIsCode, type ContadoresEventos, type FasesMarks, type RastroCodeMirror } from '../.audit/e2e/schemas.ts';
-import { cargarToon, textoDe } from '../../../src/utils/system/toons.ts';
-import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
+import { type CtxE2E, type EditorIsCode, type CountersEvents, type FasesMarks, type RastroCodeMirror } from '../.audit/e2e/schemas.ts';
+import { loadToon, textOf } from '../../../src/utils/system/toons.ts';
+import { coleccionTests } from '../../../src/vendor-distributions/shared/testing/tests.ts';
 
-const { test, lista, before, after } = coleccionPruebas({ categoria: 'what' });
+const { test, list, before, after } = coleccionTests({ categoria: 'what' });
 
 // Textos de test SIEMPRE desde los toons (src/utils/system/*.toon.json).
-const TOON_CODE = cargarToon('iswc-code');
-const TEXTO_ESCRITURA = textoDe(TOON_CODE, 'escribirEnEditor') || '// e2e nativo';
-const TITULO_TOOLTIP = textoDe(TOON_CODE, 'tooltipMarks') || 'add(a, b)';
+const TOON_CODE = loadToon('iswc-code');
+const TEXT_ESCRITURA = textOf(TOON_CODE, 'escribirEnEditor') || '// e2e nativo';
+const TITULO_TOOLTIP = textOf(TOON_CODE, 'tooltipMarks') || 'add(a, b)';
 
 const DISPONIBLE = faltanRequisitos().length === 0;
 let ctx: CtxE2E | null = null;
-const testE2E = crearTestE2E(() => (ctx ? ctx.page : null));
+const testE2E = createTestE2E(() => (ctx ? ctx.page : null));
 
 before(async () => {
   if (!DISPONIBLE) return;
@@ -41,15 +41,15 @@ function pagina(): Page {
 }
 type EstadoPintado = { total: number; conShadow: number; pintados: number; readonly: number; editables: number; inline: number; tokens: number; };
 type EstadoEscrituraAntes = { value: string; lineas: number; gutter: number; };
-type EstadoEscrituraDespues = { evs: ContadoresEventos; valueOk: boolean; lineas: number; gutter: number; activa: number; };
+type EstadoEscrituraDespues = { evs: CountersEvents; valueOk: boolean; lineas: number; gutter: number; activa: number; };
 testE2E('sin CodeMirror: sin nodos .CodeMirror, sin global y sin recursos cm-*', { timeout: 240000 }, async (t) => {
   if (!DISPONIBLE) return t.skip('faltan variables E2E');
   const page = pagina();
-  await abrirGaleria(page, 'iswc-code', { ms: 6000 });
+  await openGallery(page, 'iswc-code', { ms: 6000 });
   const r = await rastroCodeMirror(page);
   assert.equal(r.nodos, 0, 'no debe haber nodos .CodeMirror ni clases cm-s-*');
   assert.equal(r.global, 'undefined', 'no debe existir el global CodeMirror');
-  assert.deepEqual(r.recursos, [], `no deben cargarse recursos de codemirror (${r.recursos.join(',')})`);
+  assert.deepEqual(r.resources, [], `no deben cargarse recursos de codemirror (${r.resources.join(',')})`);
   assert.deepEqual(r.tags, [], `no deben existir tags link/script a codemirror (${r.tags.join(',')})`);
   await evidencia(page, '01a-sin-codemirror');
 });
@@ -57,7 +57,7 @@ testE2E('sin CodeMirror: sin nodos .CodeMirror, sin global y sin recursos cm-*',
 testE2E('read-only e inline pintan con el motor nativo (nada vacio)', { timeout: 180000 }, async (t) => {
   if (!DISPONIBLE) return t.skip('faltan variables E2E');
   const page = pagina();
-  await abrirGaleria(page, 'iswc-code', { ms: 6000 });
+  await openGallery(page, 'iswc-code', { ms: 6000 });
   const r = (await page.evaluate(() => {
     const hosts = [...document.querySelectorAll<EditorIsCode>('#previewHost iswc-code')];
     const conShadow = hosts.filter((h) => h.shadowRoot);
@@ -93,7 +93,7 @@ testE2E('read-only e inline pintan con el motor nativo (nada vacio)', { timeout:
 testE2E('escribir en el editor editable emite iswc-input/iswc-change/iswc-cursor y repinta', { timeout: 180000 }, async (t) => {
   if (!DISPONIBLE) return t.skip('faltan variables E2E');
   const page = pagina();
-  await abrirGaleria(page, 'iswc-code', { ms: 6000 });
+  await openGallery(page, 'iswc-code', { ms: 6000 });
   const antes = (await page.evaluate(() => {
     const h = [...document.querySelectorAll<EditorIsCode>('#previewHost iswc-code')].find((c) => (
       c.shadowRoot?.querySelector('textarea.ic-input')
@@ -114,33 +114,33 @@ testE2E('escribir en el editor editable emite iswc-input/iswc-change/iswc-cursor
     return antes;
   })) as EstadoEscrituraAntes | null;
   assert.ok(antes, 'debe existir un editor editable en el docs');
-  await esperarMs(600);
+  await waitMs(600);
   // El textarea vive en el shadow de <iswc-code> y el proxy de Stagehand no
   // expone page.keyboard: se inserta en el caret con setRangeText y se
   // dispara el evento `input` real (el mismo camino que pisa el teclado:
   // el handler nativo lee ta.value y repinta/emite).
-  await page.evaluate((texto: string) => {
+  await page.evaluate((text: string) => {
     const h = window.__edE2E;
     const ta = h?.shadowRoot.querySelector<HTMLTextAreaElement>('textarea.ic-input');
     if (!h || !ta) return;
     ta.focus();
     ta.setSelectionRange(ta.value.length, ta.value.length);
-    ta.setRangeText(texto, ta.selectionStart, ta.selectionEnd, 'end');
+    ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, 'end');
     ta.dispatchEvent(new Event('input', { bubbles: true }));
-  }, TEXTO_ESCRITURA);
-  await esperarMs(700);
-  const despues = (await page.evaluate((texto: string) => {
+  }, TEXT_ESCRITURA);
+  await waitMs(700);
+  const despues = (await page.evaluate((text: string) => {
     const h = window.__edE2E;
     if (!h) return null;
     const ta = h.shadowRoot.querySelector<HTMLTextAreaElement>('textarea.ic-input');
     return {
       evs: window.__evs ?? { input: 0, change: 0, cursor: 0 },
-      valueOk: !!ta && ta.value.includes(texto),
+      valueOk: !!ta && ta.value.includes(text),
       lineas: h.shadowRoot.querySelectorAll('.ic-line').length,
       gutter: h.shadowRoot.querySelectorAll('.ic-ln').length,
       activa: h.shadowRoot.querySelectorAll('.ic-line--active').length,
     };
-  }, TEXTO_ESCRITURA)) as EstadoEscrituraDespues | null;
+  }, TEXT_ESCRITURA)) as EstadoEscrituraDespues | null;
   assert.ok(despues, 'el editor debe seguir presente tras escribir');
   assert.ok(despues.valueOk, 'el valor del editor debe contener lo tecleado');
   assert.ok(despues.evs.input >= 1 && despues.evs.change >= 1, `iswc-input/iswc-change disparados (${JSON.stringify(despues.evs)})`);
@@ -151,11 +151,11 @@ testE2E('escribir en el editor editable emite iswc-input/iswc-change/iswc-cursor
   await evidencia(page, '01c-editor-escritura');
 });
 type EstadoMarks = { n: number; value: string; };
-type EstadoTip = { open: boolean; texto: string; phases: FasesMarks; };
+type EstadoTip = { open: boolean; text: string; phases: FasesMarks; };
 testE2E('marks nativas: spans con data-mark-id y tooltip por caret', { timeout: 180000 }, async (t) => {
   if (!DISPONIBLE) return t.skip('faltan variables E2E');
   const page = pagina();
-  await abrirGaleria(page, 'iswc-code', { ms: 6000 });
+  await openGallery(page, 'iswc-code', { ms: 6000 });
   const spans = (await page.evaluate(() => {
     const h = [...document.querySelectorAll<EditorIsCode>('#previewHost iswc-code')].find((c) => (
       c.shadowRoot?.querySelector('.ic-input') && c.shadowRoot.querySelector('span[data-mark-id]')
@@ -167,7 +167,7 @@ testE2E('marks nativas: spans con data-mark-id y tooltip por caret', { timeout: 
     return { n, value: h.value.slice(0, 60) };
   })) as EstadoMarks;
   assert.ok(spans.n >= 3, `el demo de marks debe pintar spans nativos (${spans.n})`);
-  await esperarMs(600);
+  await waitMs(600);
   const abierto = await page.evaluate(() => {
     const h = window.__edMarks;
     const ta = h?.shadowRoot.querySelector<HTMLTextAreaElement>('textarea.ic-input');
@@ -183,7 +183,7 @@ testE2E('marks nativas: spans con data-mark-id y tooltip por caret', { timeout: 
     return true;
   });
   assert.ok(abierto, 'debe poder situarse el caret en la mark');
-  await esperarMs(600);
+  await waitMs(600);
   const tip = (await page.evaluate(() => {
     const h = window.__edMarks;
     if (!h) return null;
@@ -191,13 +191,13 @@ testE2E('marks nativas: spans con data-mark-id y tooltip por caret', { timeout: 
     const t = sr.querySelector<HTMLElement & { open?: boolean }>('iswc-tooltip');
     return {
       open: t?.open ?? false,
-      texto: ((t?.textContent ?? '').trim()).slice(0, 50),
+      text: ((t?.textContent ?? '').trim()).slice(0, 50),
       phases: window.__phases ?? [],
     };
   })) as EstadoTip | null;
   assert.ok(tip, 'tooltip presente');
   assert.ok(tip.open, 'el tooltip debe abrirse con el caret dentro de la mark');
-  assert.ok(tip.texto.startsWith(TITULO_TOOLTIP), `el tooltip muestra el texto del toon "${TITULO_TOOLTIP}" (${tip.texto})`);
+  assert.ok(tip.text.startsWith(TITULO_TOOLTIP), `el tooltip muestra el texto del toon "${TITULO_TOOLTIP}" (${tip.text})`);
   assert.ok(tip.phases.includes('enter:tip-add'), `iswc-mark-activate enter:tip-add (${tip.phases.join(',')})`);
   await evidencia(page, '01d-marks-tooltip');
 });
@@ -205,7 +205,7 @@ testE2E('marks nativas: spans con data-mark-id y tooltip por caret', { timeout: 
 testE2E('tema reactivo: data-theme + iswc-theme-change repinta sin CodeMirror', { timeout: 180000 }, async (t) => {
   if (!DISPONIBLE) return t.skip('faltan variables E2E');
   const page = pagina();
-  await abrirGaleria(page, 'iswc-code', { ms: 5000 });
+  await openGallery(page, 'iswc-code', { ms: 5000 });
   const base = await page.evaluate(() => {
     const h = document.querySelector('#previewHost iswc-code');
     return h ? getComputedStyle(h).getPropertyValue('--iswc-code-bg').trim() : '';
@@ -214,7 +214,7 @@ testE2E('tema reactivo: data-theme + iswc-theme-change repinta sin CodeMirror', 
     document.documentElement.dataset.theme = 'light';
     document.dispatchEvent(new CustomEvent('iswc-theme-change', { detail: { theme: 'light' } }));
   });
-  await esperarMs(1500);
+  await waitMs(1500);
   const luz = await page.evaluate(() => {
     const h = document.querySelector('#previewHost iswc-code');
     return h ? getComputedStyle(h).getPropertyValue('--iswc-code-bg').trim() : '';
@@ -228,11 +228,11 @@ testE2E('tema reactivo: data-theme + iswc-theme-change repinta sin CodeMirror', 
 
 testE2E('sin errores de consola en la profundidad de iswc-code', { timeout: 30000 }, async (t) => {
   if (!DISPONIBLE) return t.skip('faltan variables E2E');
-  const problemas = problemasDeConsola(ctx!.consola);
-  const unicos = [...new Set(problemas.map((p) => p.texto))];
+  const problemas = problemasOfConsole(ctx!.consola);
+  const unicos = [...new Set(problemas.map((p) => p.text))];
   if (unicos.length) {
     t.diagnostic(`consola con avisos (ver 03-problemas): ${unicos.join(' | ')}`);
   }
 });
 
-export default lista();
+export default list();

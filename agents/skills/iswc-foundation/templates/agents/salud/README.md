@@ -43,7 +43,7 @@ Los dos comparten la misma infraestructura: cooldown, corrida, resultado, traza 
 
 ## Comandos de la CLI
 
-La CLI vive en el kit (`agents/scripts/salud.ts`) y se llama con la tarea `salud`:
+La CLI vive en el kit (`agents/scripts/quality/salud.ts`) y se llama con la tarea `salud`:
 
 ```bash
 deno task salud migrar --json <cooldown.json> --sqlite agents/salud/logs.sqlite --app <app>

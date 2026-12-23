@@ -24,9 +24,9 @@ export type Loader = { load(...tags: string[]): Promise<unknown>; catalog?: { ta
 
 export type Cajon = HTMLElement & { show?(): void; hide?(): void };
 
-export type EstadoGaleria = { component?: string; panelsCompact?: boolean };
+export type GalleryState = { component?: string; panelsCompact?: boolean };
 
-export type OpcionesGaleria = { /** URL de `[{ tag, file }]`. Puede estar en otro origen (el catálogo de otra app o de un plugin). */ manifest: string | URL; /** id de categoría → rótulo; el orden de las claves es el del nav. Las demás van después, por orden alfabético. */ categorias?: Record<string, string>; /** tag → id de categoría: la app agrupa sus fichas por sus propios grupos (por módulo de negocio). */ categoriasPorTag?: Record<string, string>; /** Prefijo de los tags que se listan (`iswd-`): sin él, se listan todos los del manifiesto. */ prefijo?: string; };
+export type GalleryOptions = { /** URL de `[{ tag, file }]`. Puede estar en otro origen (el catálogo de otra app o de un plugin). */ manifest: string | URL; /** id de categoría → rótulo; el orden de las claves es el del nav. Las demás van después, por orden alfabético. */ categorias?: Record<string, string>; /** tag → id de categoría: la app agrupa sus fichas por sus propios grupos (por módulo de negocio). */ categoriasPorTag?: Record<string, string>; /** Prefijo de los tags que se listan (`iswd-`): sin él, se listan todos los del manifiesto. */ prefijo?: string; };
 
 /**
  * demo-compartida.schemas.ts — contratos de la demo compartida (`demo-compartida.ts`).
@@ -39,7 +39,7 @@ export type OpcionesGaleria = { /** URL de `[{ tag, file }]`. Puede estar en otr
 export type LoaderLike = { load(...tags: string[]): Promise<unknown>; getAppComponents?(): Record<string, unknown>; };
 
 /** Opciones de `montarDemoCompartida`. */
-export type OpcionesDemoCompartida = OpcionesGaleria & { /** Precarga los tags del manifiesto mientras se monta la galería. Por defecto, sí. */ precargar?: boolean; };
+export type DemoCompartidaOptions = GalleryOptions & { /** Precarga los tags del manifiesto mientras se monta la galería. Por defecto, sí. */ precargar?: boolean; };
 
 /**
  * doc-demo-boot.ts — Zod schemas para los tipos extraídos de este módulo.

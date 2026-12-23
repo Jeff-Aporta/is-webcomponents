@@ -7,23 +7,23 @@
 //   W-CAT-02   el título dice «Hola mundo» y hay 4 tarjetas
 //   W-CAT-03   «Ver cómo está hecha» abre el modal y lo avisa; «Entendido» lo cierra y lo avisa
 //   W-ICO-04   los íconos de la bienvenida se piden a la carpeta local de la app, no a la API de Iconify
-import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
-import { abrir, enSombra, esperar } from '../../scripts/gate/e2e/harness.ts';
+import { defineTests } from '../../../src/vendor/iswc-base/tools/tests.ts';
+import { open, inSombra, wait } from '../../scripts/gate/e2e/harness.ts';
 
-let s: Awaited<ReturnType<typeof abrir>>;
+let s: Awaited<ReturnType<typeof open>>;
 const HOLA = ['__PREFIJO__-app', '__PREFIJO__-hola'];
-const modalAbierto = () => !!document.querySelector('__PREFIJO__-app')?.shadowRoot?.querySelector('__PREFIJO__-hola')?.shadowRoot?.querySelector('#modal[open]');
+const modalOpen = () => !!document.querySelector('__PREFIJO__-app')?.shadowRoot?.querySelector('__PREFIJO__-hola')?.shadowRoot?.querySelector('#modal[open]');
 
-export default definirPruebas([
+export default defineTests([
   {
     nombre: 'bienvenida W-PLAT-12 la app arranca lista y sin errores de consola',
     categoria: 'what',
     async correr({ expect }) {
       // Con el CDN en frío (primer pedido de un SHA recién publicado) el watchdog de 6 s puede marcar la
       // página como lista antes de montar el shell: se espera a que monte (afirmado abajo), no se asume.
-      await esperar(s.page, () => !!document.querySelector('__PREFIJO__-app')?.shadowRoot?.querySelector('.barra'), 30_000).catch(() => undefined);
+      await wait(s.page, () => !!document.querySelector('__PREFIJO__-app')?.shadowRoot?.querySelector('.barra'), 30_000).catch(() => undefined);
       expect('marcada como lista', await s.page.evaluate(() => document.documentElement.hasAttribute('data-app-ready'), undefined));
-      expect('shell montado', (await enSombra(s.page, ['__PREFIJO__-app', '.barra'])) === true);
+      expect('shell montado', (await inSombra(s.page, ['__PREFIJO__-app', '.barra'])) === true);
       expect('sin errores de consola', s.errores().length === 0, s.errores().join(' | '));
     },
   },
@@ -31,8 +31,8 @@ export default definirPruebas([
     nombre: 'bienvenida W-CAT-02 título «Hola mundo» y cuatro tarjetas',
     categoria: 'what',
     async correr({ eq }) {
-      await esperar(s.page, () => !!document.querySelector('__PREFIJO__-app')?.shadowRoot?.querySelector('__PREFIJO__-hola')?.shadowRoot?.querySelector('#titulo')?.shadowRoot?.querySelector('h1'));
-      eq('título', await enSombra(s.page, [...HOLA, '#titulo', 'h1'], 'text'), 'Hola mundo');
+      await wait(s.page, () => !!document.querySelector('__PREFIJO__-app')?.shadowRoot?.querySelector('__PREFIJO__-hola')?.shadowRoot?.querySelector('#titulo')?.shadowRoot?.querySelector('h1'));
+      eq('título', await inSombra(s.page, [...HOLA, '#titulo', 'h1'], 'text'), 'Hola mundo');
       eq('tarjetas', await s.page.evaluate(() => document.querySelector('__PREFIJO__-app')?.shadowRoot?.querySelector('__PREFIJO__-hola')?.shadowRoot?.querySelectorAll('.tarjetas iswc-card').length, undefined), 4);
     },
   },
@@ -45,13 +45,13 @@ export default definirPruebas([
         g.__modal = [];
         document.addEventListener('__PREFIJO__-hola-modal', (e) => g.__modal!.push((e as CustomEvent<{ abierto: boolean }>).detail.abierto));
       }, undefined);
-      expect('cerrado al empezar', !(await s.page.evaluate(modalAbierto, undefined)));
+      expect('cerrado al empezar', !(await s.page.evaluate(modalOpen, undefined)));
       // Un usuario pulsa el <button> interno del iswc-button (el host no dispara iswc-click).
-      await enSombra(s.page, [...HOLA, '#abrir-modal', 'button'], 'click');
-      await esperar(s.page, modalAbierto);
+      await inSombra(s.page, [...HOLA, '#abrir-modal', 'button'], 'click');
+      await wait(s.page, modalOpen);
       expect('abierto', true);
-      await enSombra(s.page, [...HOLA, '#cerrar-modal', 'button'], 'click');
-      await esperar(s.page, () => !document.querySelector('__PREFIJO__-app')?.shadowRoot?.querySelector('__PREFIJO__-hola')?.shadowRoot?.querySelector('#modal[open]'));
+      await inSombra(s.page, [...HOLA, '#cerrar-modal', 'button'], 'click');
+      await wait(s.page, () => !document.querySelector('__PREFIJO__-app')?.shadowRoot?.querySelector('__PREFIJO__-hola')?.shadowRoot?.querySelector('#modal[open]'));
       eq('avisó abrir y cerrar', await s.page.evaluate(() => (globalThis as { __modal?: boolean[] }).__modal, undefined), [true, false]);
     },
   },
@@ -63,7 +63,7 @@ export default definirPruebas([
       if (!resolvedor) saltar('el kit pineado aún no trae el resolvedor con data-icons: sube el pin');
       const base = await s.page.evaluate(() => document.documentElement.dataset.icons ?? '', undefined);
       expect('data-icons absoluto que termina en assets/iconify/', /^https?:\/\/.+\/assets\/iconify\/$/.test(base), base);
-      await esperar(s.page, () => {
+      await wait(s.page, () => {
         const hola = document.querySelector('__PREFIJO__-app')?.shadowRoot?.querySelector('__PREFIJO__-hola')?.shadowRoot;
         const iconos = [...(hola?.querySelectorAll('.tarjetas iswc-icon') ?? [])];
         return iconos.length === 4 && iconos.every((i) => !!i.shadowRoot?.querySelector('svg'));
@@ -73,6 +73,6 @@ export default definirPruebas([
     },
   },
 ], {
-  antes: async () => { s = await abrir('index.html'); },
+  antes: async () => { s = await open('index.html'); },
   despues: async () => { await s?.cerrar(); },
 });

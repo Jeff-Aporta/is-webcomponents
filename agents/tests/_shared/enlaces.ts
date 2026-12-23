@@ -19,16 +19,16 @@ import { dirname, join, resolve } from 'node:path';
 type Enlace = { /** El destino tal cual sale en el markdown. */ destino: string; /** `markdown` para `[](...)`, `wikilink` para `[[...]]`. */ forma: 'markdown' | 'wikilink'; /** El alias de un wikilink (`[[destino|alias]]`): a veces es la ruta que se ve. */ alias?: string; }
 
 /** Todos los enlaces de un markdown (los dos formatos), en orden de aparicion. */
-export function enlaces(texto: string): Enlace[] {
+export function enlaces(text: string): Enlace[] {
   const salida: Enlace[] = [];
-  for (const m of texto.matchAll(/\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)) {
+  for (const m of text.matchAll(/\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)) {
     const destino = m[1]!;
     if (/^(https?:|mailto:|#)/.test(destino)) continue;
     // Un destino entre comillas invertidas es una muestra de sintaxis, no un enlace.
     if (destino.startsWith('`') || destino.endsWith('`')) continue;
     salida.push({ destino, forma: 'markdown' });
   }
-  for (const m of texto.matchAll(/\[\[([^\]|]+)(?:\|([^\]]*))?\]\]/g)) {
+  for (const m of text.matchAll(/\[\[([^\]|]+)(?:\|([^\]]*))?\]\]/g)) {
     const destino = m[1]!.trim();
     if (!destino || /^(https?:|#)/.test(destino)) continue;
     const alias = m[2]?.trim();
@@ -74,14 +74,14 @@ export function normaliza(
   const partes = d.split('/');
   for (let i = 0; i < partes.length; i++) {
     const abs = resolve(raiz, partes.slice(i).join('/'));
-    if (!existeEn(abs)) continue;
+    if (!existeIn(abs)) continue;
     return relativa(abs, raiz);
   }
   return null;
 }
 
 /** ¿La ruta existe como fichero o como carpeta (con o sin `.md`)? */
-function existeEn(abs: string): boolean {
+function existeIn(abs: string): boolean {
   try {
     if (statSync(abs).isFile()) return true;
     if (statSync(abs).isDirectory()) return true;
@@ -101,22 +101,22 @@ function existeEn(abs: string): boolean {
  * `relativo` puede ser la ruta con o sin extension. Un wikilink corto (`[[playground]]`)
  * cuenta si el repo tiene un unico fichero con ese nombre.
  */
-export function enlazaA(texto: string, desde: string, raiz: string, relativo: string): boolean {
+export function enlazaA(text: string, desde: string, raiz: string, relativo: string): boolean {
   const objetivo = relativo.replace(/\.md$/, '');
-  const conExt = `${objetivo}.md`;
-  for (const e of enlaces(texto)) {
+  const withExt = `${objetivo}.md`;
+  for (const e of enlaces(text)) {
     // El alias de un wikilink puede ser la ruta que se ve (`[[constitution|agents/specs/constitution.md]]`):
     // se prueba como ruta antes que el destino.
-    for (const destino of destinosDe(e)) {
+    for (const destino of destinationsOf(e)) {
       const rel = normaliza(destino, desde, raiz, e.forma);
       if (rel !== null) {
-        if (rel === conExt || rel === objetivo) return true;
+        if (rel === withExt || rel === objetivo) return true;
         continue;
       }
       // Wikilink corto: el repo puede tener un solo fichero con ese nombre.
       if (e.forma === 'wikilink' && !destino.includes('/')) {
-        const candidatos = buscaPorNombre(raiz, destino);
-        if (candidatos.length === 1 && candidatos[0] === conExt) return true;
+        const candidatos = buscaPorName(raiz, destino);
+        if (candidatos.length === 1 && candidatos[0] === withExt) return true;
       }
     }
   }
@@ -124,13 +124,13 @@ export function enlazaA(texto: string, desde: string, raiz: string, relativo: st
 }
 
 /** Los destinos a probar de un enlace: el alias (si lleva ruta) y el destino. */
-export function destinosDe(e: Enlace): string[] {
+export function destinationsOf(e: Enlace): string[] {
   if (e.forma === 'wikilink' && e.alias && e.alias.includes('/')) return [e.alias, e.destino];
   return [e.destino];
 }
 
 /** Los .md del repo cuyo nombre (sin extension) es `nombre`. */
-function buscaPorNombre(raiz: string, nombre: string): string[] {
+function buscaPorName(raiz: string, nombre: string): string[] {
   const salida: string[] = [];
   // Carpetas que no son del repo: los worktrees, las caches y lo generado.
   const fuera = new Set(['node_modules', '.git', 'dist', 'WT', 'worktrees', '.tmp']);

@@ -35,12 +35,12 @@ import catalog from '../../../src/previews/catalog.ts';
 import {
   baseUrlResuelta,
 } from '../.audit/e2e/harness.ts';
-import { b64urlDe } from '../.audit/e2e/estados.ts';
-import { esperarMs } from '../.audit/e2e/harness.ts';
+import { b64urlOf } from '../.audit/e2e/states.ts';
+import { waitMs } from '../.audit/e2e/harness.ts';
 import type { Browser, Page } from 'playwright';
-import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
+import { coleccionTests } from '../../../src/vendor-distributions/shared/testing/tests.ts';
 
-const { test, lista, before, after } = coleccionPruebas({ categoria: 'what' });
+const { test, list, before, after } = coleccionTests({ categoria: 'what' });
 
 // Este test NO usa MiniMax: no requiere la key. Saltamos el gate global.
 const DISPONIBLE = true;
@@ -50,11 +50,11 @@ const BATCH_SIZE = 20;
 type EntradaCatalogo = { json: string; behavior?: string; category: string; };
 
 /** Solo tags con behavior (preview bundle): tienen demo renderizable. */
-function tagsConDemo(catalog: Record<string, EntradaCatalogo>): string[] {
+function tagsWithDemo(catalog: Record<string, EntradaCatalogo>): string[] {
   return Object.keys(catalog).filter((t) => !!catalog[t]?.behavior).sort();
 }
 
-type Resultado = { tag: string; categoria: string; ok: boolean; motivo?: string; /*Categorias del F0.3 con su detalle.*/ interaccion: { botones: number; responded: number; ok: boolean }; teclado: { tabOk: boolean; firstFocus: string }; aria: { hasRole: boolean; roles: string[] }; estados: { tested: boolean }; metricas: { texto: number; sections: number; interactivos: number }; errores: number; warnings: number; badHttp: number; pageErrors: number; rejections: number; };
+type Result = { tag: string; categoria: string; ok: boolean; motivo?: string; /*Categorias del F0.3 con su detalle.*/ interaccion: { buttons: number; responded: number; ok: boolean }; teclado: { tabOk: boolean; firstFocus: string }; aria: { hasRole: boolean; roles: string[] }; estados: { tested: boolean }; metricas: { text: number; sections: number; interactivos: number }; errores: number; warnings: number; badHttp: number; pageErrors: number; rejections: number; };
 
 let browser: Browser | null = null;
 let serverReady: Promise<string> | null = null;
@@ -90,15 +90,15 @@ async function liberarPage(page: Page): Promise<void> {
   await page.context().close().catch(() => {});
 }
 
-function estadoDe(tag: string): string {
-  return b64urlDe({ component: tag });
+function ofState(tag: string): string {
+  return b64urlOf({ component: tag });
 }
 
-async function abrirPreview(page: Page, base: string, tag: string): Promise<boolean> {
-  const url = `${base}?s=${estadoDe(tag)}`;
+async function openPreview(page: Page, base: string, tag: string): Promise<boolean> {
+  const url = `${base}?s=${ofState(tag)}`;
   await page.goto(url, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('html[data-kit-shell]', { timeout: 15000 }).catch(() => {});
-  await esperarMs(600);
+  await waitMs(600);
   const fin = Date.now() + 12000;
   while (Date.now() < fin) {
     const ok = await page.evaluate(() => {
@@ -106,7 +106,7 @@ async function abrirPreview(page: Page, base: string, tag: string): Promise<bool
       return !!(h && (h.textContent ?? '').trim().length > 60);
     });
     if (ok) return true;
-    await esperarMs(250);
+    await waitMs(250);
   }
   return false;
 }
@@ -163,7 +163,7 @@ async function clickInteractivo(page: Page, sel: { tag: string; id: string }): P
 }
 
 /** Primer Tab desde iswc-main enfoca algo dentro del preview? */
-async function tabOrdenOk(page: Page): Promise<{ ok: boolean; firstFocus: string }> {
+async function tabOrderOk(page: Page): Promise<{ ok: boolean; firstFocus: string }> {
   await page.evaluate(() => {
     const m = document.querySelector('iswc-main.main');
     if (m) (m as HTMLElement).focus();
@@ -201,13 +201,13 @@ async function ariaRoles(page: Page): Promise<{ hasRole: boolean; roles: string[
 }
 
 /** Categoriza un tag del catálogo. */
-function categoriaDe(tag: string, entry: EntradaCatalogo | undefined): string {
+function categoryOf(tag: string, entry: EntradaCatalogo | undefined): string {
   if (entry?.category) return entry.category;
   return 'pages';
 }
 
 /** Assertions ESPECÍFICAS por categoría: chequean comportamiento único del demo. */
-async function assertsPorCategoria(page: Page, categoria: string, tag: string): Promise<{ ok: boolean; motivos: string[] }> {
+async function assertsPorCategory(page: Page, categoria: string, tag: string): Promise<{ ok: boolean; motivos: string[] }> {
   const motivos: string[] = [];
   // Forms: validar que inputs cambian el modelo.
   if (categoria === 'forms') {
@@ -298,35 +298,35 @@ async function assertsPorCategoria(page: Page, categoria: string, tag: string): 
 
 test('UX/UI proposals: validaciones distribuidas sobre los demos del catálogo (tags con behavior)', { timeout: 3_600_000 }, async (t) => {
   if (!DISPONIBLE) return t.skip('faltan variables E2E');
-  const tags = tagsConDemo(catalog as Record<string, EntradaCatalogo>);
+  const tags = tagsWithDemo(catalog as Record<string, EntradaCatalogo>);
   const total = tags.length;
   const base = await ensureServer();
-  const resultados: Resultado[] = [];
+  const resultados: Result[] = [];
 
   let page = await nuevoPage();
-  let enLote = 0;
+  let inLote = 0;
 
   for (let i = 0; i < tags.length; i++) {
-    if (enLote >= BATCH_SIZE) {
+    if (inLote >= BATCH_SIZE) {
       await liberarPage(page);
       page = await nuevoPage();
-      enLote = 0;
+      inLote = 0;
     }
-    enLote++;
+    inLote++;
 
     const tag = tags[i];
     const entry = catalog[tag] as EntradaCatalogo | undefined;
-    const categoria = categoriaDe(tag, entry);
+    const categoria = categoryOf(tag, entry);
 
-    const r: Resultado = {
+    const r: Result = {
       tag,
       categoria,
       ok: false,
-      interaccion: { botones: 0, responded: 0, ok: true },
+      interaccion: { buttons: 0, responded: 0, ok: true },
       teclado: { tabOk: false, firstFocus: '' },
       aria: { hasRole: false, roles: [] },
       estados: { tested: false },
-      metricas: { texto: 0, sections: 0, interactivos: 0 },
+      metricas: { text: 0, sections: 0, interactivos: 0 },
       errores: 0,
       warnings: 0,
       badHttp: 0,
@@ -351,29 +351,29 @@ test('UX/UI proposals: validaciones distribuidas sobre los demos del catálogo (
     page.on('response', onResp);
 
     try {
-      const renderOk = await abrirPreview(page, base, tag);
+      const renderOk = await openPreview(page, base, tag);
       if (!renderOk) {
         r.motivo = 'render timeout';
       } else {
         // Categoria 1: INTERACCION — inventario + click cada boton.
         const interactivos = await inventarioInteractivo(page);
         r.metricas.interactivos = interactivos.length;
-        r.interaccion.botones = interactivos.length;
+        r.interaccion.buttons = interactivos.length;
         const aClicar = interactivos.slice(0, 12); // cap 12 clicks por demo (evita 100+ en forms).
         for (const sel of aClicar) {
           try {
             const before = await page.evaluate(() => (document.querySelector('iswc-main.main') as HTMLElement)?.innerHTML.length ?? 0);
             const ok = await clickInteractivo(page, sel);
             if (!ok) continue;
-            await esperarMs(150);
+            await waitMs(150);
             const after = await page.evaluate(() => (document.querySelector('iswc-main.main') as HTMLElement)?.innerHTML.length ?? 0);
             if (Math.abs(after - before) > 20) r.interaccion.responded++;
           } catch { /* click fallido */ }
         }
-        r.interaccion.ok = r.interaccion.botones === 0 || r.interaccion.responded >= Math.min(1, r.interaccion.botones);
+        r.interaccion.ok = r.interaccion.buttons === 0 || r.interaccion.responded >= Math.min(1, r.interaccion.buttons);
 
         // Categoria 2: TECLADO — Tab desde main.
-        const tab = await tabOrdenOk(page);
+        const tab = await tabOrderOk(page);
         r.teclado.tabOk = tab.ok;
         r.teclado.firstFocus = tab.firstFocus;
 
@@ -383,7 +383,7 @@ test('UX/UI proposals: validaciones distribuidas sobre los demos del catálogo (
         r.aria.roles = aria.roles;
 
         // Categoria 4: ESTADOS — checks especificos por categoria.
-        const cat = await assertsPorCategoria(page, categoria, tag);
+        const cat = await assertsPorCategory(page, categoria, tag);
         r.estados.tested = cat.ok;
 
         // Categoria 5 (especifica): diagramas SVG — texto de nodos centrado.
@@ -1023,14 +1023,14 @@ test('UX/UI proposals: validaciones distribuidas sobre los demos del catálogo (
         // Metricas de render.
         const m = await page.evaluate(() => {
           const host = document.getElementById('previewHost');
-          if (!host) return { texto: 0, sections: 0 };
+          if (!host) return { text: 0, sections: 0 };
           const main = host.querySelector('iswc-main.main');
           return {
-            texto: (main?.textContent ?? host.textContent ?? '').trim().length,
+            text: (main?.textContent ?? host.textContent ?? '').trim().length,
             sections: (main ?? host).querySelectorAll('section.section, [data-section]').length,
           };
         });
-        r.metricas.texto = m.texto;
+        r.metricas.text = m.text;
         r.metricas.sections = m.sections;
 
         // Errores acumulados.
@@ -1041,7 +1041,7 @@ test('UX/UI proposals: validaciones distribuidas sobre los demos del catálogo (
         r.rejections = await page.evaluate(() => (window as any).__rechazos?.length ?? 0);
         // Guardar detalle para diagnóstico.
         (r as any).badHttpUrls = badHttp.slice(0, 5);
-        (r as any).erroresText = consErrs.slice(0, 3);
+        (r as any).errorsText = consErrs.slice(0, 3);
         // Filtrar 404 que son del chrome (ver fuentes del codigo + icon cache + vendor).
         // Estos son ruido conocido del chrome de docs, no afectan al demo renderizado.
         const chromeRuido = (u: string) =>
@@ -1056,14 +1056,14 @@ test('UX/UI proposals: validaciones distribuidas sobre los demos del catálogo (
         // Errores de console.error "Failed to load resource" se descartan si
         // TODOS los 404 son chrome/vendor (los console.error son eco de los 404).
         const todos404SonChrome = badHttpFiltrado.length === 0;
-        const erroresFiltrados = consErrs.filter((t) => {
+        const errorsFiltrados = consErrs.filter((t) => {
           if (/Failed to load resource/.test(t) && todos404SonChrome) return false;
           return true;
         });
-        r.errores = erroresFiltrados.length;
+        r.errores = errorsFiltrados.length;
 
         // Veredicto: OK si no hay errores y (Tab OK o ARIA OK).
-        r.ok = r.metricas.texto > 60 && r.metricas.sections > 0
+        r.ok = r.metricas.text > 60 && r.metricas.sections > 0
           && r.errores === 0 && r.warnings === 0 && r.badHttp === 0
           && r.pageErrors === 0 && r.rejections === 0
           && (r.teclado.tabOk || r.aria.hasRole)
@@ -1079,7 +1079,7 @@ test('UX/UI proposals: validaciones distribuidas sobre los demos del catálogo (
 
     resultados.push(r);
     t.diagnostic(
-      `[${i + 1}/${total}] [${r.ok ? 'OK' : 'FAIL'}] ${tag} · ${r.categoria} · text=${r.metricas.texto} · sec=${r.metricas.sections} · tab=${r.teclado.tabOk ? 'y' : 'n'} · aria=${r.aria.hasRole ? 'y' : 'n'} · btn=${r.interaccion.responded}/${r.interaccion.botones}${r.motivo ? ' · ' + r.motivo : ''}`,
+      `[${i + 1}/${total}] [${r.ok ? 'OK' : 'FAIL'}] ${tag} · ${r.categoria} · text=${r.metricas.text} · sec=${r.metricas.sections} · tab=${r.teclado.tabOk ? 'y' : 'n'} · aria=${r.aria.hasRole ? 'y' : 'n'} · btn=${r.interaccion.responded}/${r.interaccion.buttons}${r.motivo ? ' · ' + r.motivo : ''}`,
     );
   }
 
@@ -1101,7 +1101,7 @@ test('UX/UI proposals: validaciones distribuidas sobre los demos del catálogo (
   if (failCount > 0) {
     console.log('Casos en rojo:');
     for (const r of resultados.filter((x) => !x.ok)) {
-      console.log(`  - ${r.tag} (${r.categoria}): ${r.motivo ?? 'sin motivo'} · err=${r.errores} warn=${r.warnings} http=${r.badHttp} pageErr=${r.pageErrors} rej=${r.rejections} · text=${r.metricas.texto}`);
+      console.log(`  - ${r.tag} (${r.categoria}): ${r.motivo ?? 'sin motivo'} · err=${r.errores} warn=${r.warnings} http=${r.badHttp} pageErr=${r.pageErrors} rej=${r.rejections} · text=${r.metricas.text}`);
     }
   }
   assert.equal(failCount, 0, `${failCount} demos no cumplen el gate UX/UI completo`);
@@ -1139,7 +1139,7 @@ test('g13 mega-menu: contrato ARIA/teclado/focus (proposals 1–25)', { timeout:
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOk = await abrirPreview(page, base, 'iswc-mega-menu');
+    const renderOk = await openPreview(page, base, 'iswc-mega-menu');
     assert.ok(renderOk, 'mega-menu preview no renderizo');
 
     // ──────────── Proposal 1: aria-expanded sincronizado al click ────────────
@@ -1178,7 +1178,7 @@ test('g13 mega-menu: contrato ARIA/teclado/focus (proposals 1–25)', { timeout:
 
     // ──────────── Proposal 3: Escape cierra y devuelve foco al trigger ────────────
     await page.keyboard.press('Escape');
-    await esperarMs(120);
+    await waitMs(120);
     const escapeOk = await page.evaluate(() => {
       const m = document.querySelector<HTMLElement>('iswc-main.main')?.querySelector<HTMLElement>('iswc-mega-menu');
       if (!m) return { ok: false, motivo: 'no mega-menu' };
@@ -1207,14 +1207,14 @@ test('g13 mega-menu: contrato ARIA/teclado/focus (proposals 1–25)', { timeout:
       const btn = (trigger as unknown as { shadowRoot?: ShadowRoot }).shadowRoot?.querySelector('button') || trigger;
       btn?.click();
     });
-    await esperarMs(120);
+    await waitMs(120);
     // Click en un punto neutral fuera del componente.
     await page.evaluate(() => {
       // Buscar un lugar fuera del primer mega-menu: el body directamente.
       const evt = new MouseEvent('mousedown', { bubbles: true, cancelable: true, view: window });
       document.body.dispatchEvent(evt);
     });
-    await esperarMs(120);
+    await waitMs(120);
     const outsideClose = await page.evaluate(() => {
       const m = document.querySelector<HTMLElement>('iswc-main.main')?.querySelector<HTMLElement>('iswc-mega-menu');
       const panel = m?.shadowRoot?.querySelector<HTMLDialogElement>('dialog.panel');
@@ -1231,7 +1231,7 @@ test('g13 mega-menu: contrato ARIA/teclado/focus (proposals 1–25)', { timeout:
       const btn = (trigger as unknown as { shadowRoot?: ShadowRoot }).shadowRoot?.querySelector('button') || trigger;
       btn?.click();
     });
-    await esperarMs(150);
+    await waitMs(150);
     const roles = await page.evaluate(() => {
       const m = document.querySelector<HTMLElement>('iswc-main.main')?.querySelector<HTMLElement>('iswc-mega-menu');
       const panel = m?.shadowRoot?.querySelector<HTMLElement>('dialog.panel');
@@ -1362,7 +1362,7 @@ test('g13 mega-menu: contrato ARIA/teclado/focus (proposals 1–25)', { timeout:
       const btn = (trigger as unknown as { shadowRoot?: ShadowRoot }).shadowRoot?.querySelector('button') || trigger;
       btn?.click();
     });
-    await esperarMs(100);
+    await waitMs(100);
     const reducedOk = await page.evaluate(() => {
       const m = document.querySelector<HTMLElement>('iswc-main.main')?.querySelector<HTMLElement>('iswc-mega-menu');
       const panel = m?.shadowRoot?.querySelector<HTMLElement>('dialog.panel');
@@ -1383,7 +1383,7 @@ test('g13 mega-menu: contrato ARIA/teclado/focus (proposals 1–25)', { timeout:
     // Restaurar motion y cerrar.
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.keyboard.press('Escape');
-    await esperarMs(100);
+    await waitMs(100);
   } finally {
     await liberarPage(page);
     activePage = null;
@@ -1399,7 +1399,7 @@ test('g13 navigation transversales: tab-group, tree, stepper, carousel, breadcru
     const page = await nuevoPage();
     activePage = page;
     try {
-      const renderOk = await abrirPreview(page, base, 'iswc-tab-group');
+      const renderOk = await openPreview(page, base, 'iswc-tab-group');
       assert.ok(renderOk, 'tab-group preview no renderizo');
       const ariaOk = await page.evaluate(() => {
         const main = document.querySelector<HTMLElement>('iswc-main.main');
@@ -1437,7 +1437,7 @@ test('g13 navigation transversales: tab-group, tree, stepper, carousel, breadcru
     const page = await nuevoPage();
     activePage = page;
     try {
-      const renderOk = await abrirPreview(page, base, 'iswc-tree');
+      const renderOk = await openPreview(page, base, 'iswc-tree');
       assert.ok(renderOk, 'tree preview no renderizo');
       const treeOk = await page.evaluate(() => {
         const main = document.querySelector<HTMLElement>('iswc-main.main');
@@ -1474,7 +1474,7 @@ test('g13 navigation transversales: tab-group, tree, stepper, carousel, breadcru
     const page = await nuevoPage();
     activePage = page;
     try {
-      const renderOk = await abrirPreview(page, base, 'iswc-stepper');
+      const renderOk = await openPreview(page, base, 'iswc-stepper');
       assert.ok(renderOk, 'stepper preview no renderizo');
       const stepOk = await page.evaluate(() => {
         const main = document.querySelector<HTMLElement>('iswc-main.main');
@@ -1505,7 +1505,7 @@ test('g13 navigation transversales: tab-group, tree, stepper, carousel, breadcru
     const page = await nuevoPage();
     activePage = page;
     try {
-      const renderOk = await abrirPreview(page, base, 'iswc-carousel');
+      const renderOk = await openPreview(page, base, 'iswc-carousel');
       assert.ok(renderOk, 'carousel preview no renderizo');
       const carOk = await page.evaluate(() => {
         const main = document.querySelector<HTMLElement>('iswc-main.main');
@@ -1533,7 +1533,7 @@ test('g13 navigation transversales: tab-group, tree, stepper, carousel, breadcru
     const page = await nuevoPage();
     activePage = page;
     try {
-      const renderOk = await abrirPreview(page, base, 'iswc-breadcrumb');
+      const renderOk = await openPreview(page, base, 'iswc-breadcrumb');
       assert.ok(renderOk, 'breadcrumb preview no renderizo');
       const bcOk = await page.evaluate(() => {
         const main = document.querySelector<HTMLElement>('iswc-main.main');
@@ -1562,7 +1562,7 @@ test('g13 navigation transversales: tab-group, tree, stepper, carousel, breadcru
     const page = await nuevoPage();
     activePage = page;
     try {
-      const renderOk = await abrirPreview(page, base, 'iswc-scroller');
+      const renderOk = await openPreview(page, base, 'iswc-scroller');
       assert.ok(renderOk, 'scroller preview no renderizo');
       const scOk = await page.evaluate(() => {
         const main = document.querySelector<HTMLElement>('iswc-main.main');
@@ -1617,7 +1617,7 @@ test('g11 layout ARIA: roles, aria-label/labelledby, aria-orientation (proposals
     const page = await nuevoPage();
     activePage = page;
     try {
-      const renderOk = await abrirPreview(page, base, 'iswc-grid-layout');
+      const renderOk = await openPreview(page, base, 'iswc-grid-layout');
       assert.ok(renderOk, 'grid-layout preview no renderizo');
 
       const ariaOk = await page.evaluate(() => {
@@ -1675,7 +1675,7 @@ test('g11 layout ARIA: roles, aria-label/labelledby, aria-orientation (proposals
     const page = await nuevoPage();
     activePage = page;
     try {
-      const renderOk = await abrirPreview(page, base, 'iswc-block-layout');
+      const renderOk = await openPreview(page, base, 'iswc-block-layout');
       assert.ok(renderOk, 'block-layout preview no renderizo');
 
       const ariaOk = await page.evaluate(() => {
@@ -1722,7 +1722,7 @@ test('g11 layout ARIA: roles, aria-label/labelledby, aria-orientation (proposals
     const page = await nuevoPage();
     activePage = page;
     try {
-      const renderOk = await abrirPreview(page, base, 'iswc-flex-layout');
+      const renderOk = await openPreview(page, base, 'iswc-flex-layout');
       assert.ok(renderOk, 'flex-layout preview no renderizo');
 
       const ariaOk = await page.evaluate(() => {
@@ -1773,7 +1773,7 @@ test('g11 flex-options: role=toolbar, aria-orientation, roving tabindex + teclad
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOk = await abrirPreview(page, base, 'iswc-flex-options');
+    const renderOk = await openPreview(page, base, 'iswc-flex-options');
     assert.ok(renderOk, 'flex-options preview no renderizo');
 
     // Inyectamos acciones programáticamente para que la toolbar tenga
@@ -1791,7 +1791,7 @@ test('g11 flex-options: role=toolbar, aria-orientation, roving tabindex + teclad
       (fo as unknown as { actions: unknown[] }).actions = actions;
       (fo as unknown as { label: string }).label = 'toolbar demo';
     });
-    await esperarMs(250);
+    await waitMs(250);
 
     // ──────────── Propuesta: role=toolbar + aria-orientation ────────────
     const toolbarAria = await page.evaluate(() => {
@@ -1825,7 +1825,7 @@ test('g11 flex-options: role=toolbar, aria-orientation, roving tabindex + teclad
       if (btns.length < 2) return { ok: false, motivo: `pocos botones (${btns.length})` };
       // 1) El primero debe tener tabindex=0 y los demás -1.
       const t0 = btns.map((b) => b.getAttribute('tabindex'));
-      const okInicial = t0[0] === '0' && t0.slice(1).every((t) => t === '-1');
+      const okInitial = t0[0] === '0' && t0.slice(1).every((t) => t === '-1');
 
       // 2) ArrowRight sobre el primer botón → foco al segundo, tabindex rotado.
       btns[0].focus();
@@ -1858,10 +1858,10 @@ test('g11 flex-options: role=toolbar, aria-orientation, roving tabindex + teclad
       const okArrowLeft = t4[last] === '0' && t4[0] === '-1';
 
       return {
-        ok: okInicial && okArrowRight && okEnd && okHome && okArrowLeft,
+        ok: okInitial && okArrowRight && okEnd && okHome && okArrowLeft,
         btnsCount: btns.length,
         t0, t1, t2, t3, t4,
-        okInicial, okArrowRight, okEnd, okHome, okArrowLeft,
+        okInitial, okArrowRight, okEnd, okHome, okArrowLeft,
       };
     });
     t.diagnostic(`[g11-fo-roving] ${JSON.stringify(roving)}`);
@@ -1878,7 +1878,7 @@ test('g11 float-card: role=region, aria-label, Escape cierra el panel', { timeou
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOk = await abrirPreview(page, base, 'iswc-float-card');
+    const renderOk = await openPreview(page, base, 'iswc-float-card');
     assert.ok(renderOk, 'float-card preview no renderizo');
 
     // 1) Inyectamos un float-card determinístico con label.
@@ -1943,7 +1943,7 @@ test('g11 prefers-reduced-motion: transition-duration → 0s bajo reduce', { tim
     const page = await nuevoPage();
     activePage = page;
     try {
-      const renderOk = await abrirPreview(page, base, tag);
+      const renderOk = await openPreview(page, base, tag);
       assert.ok(renderOk, `${tag} preview no renderizo`);
 
       // Bajo prefers-reduced-motion: reduce, los selectores :host y * del
@@ -2017,7 +2017,7 @@ test('g10 button: Enter activa, aria-busy, aria-live en loading', { timeout: 60_
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOk = await abrirPreview(page, base, 'iswc-button');
+    const renderOk = await openPreview(page, base, 'iswc-button');
     assert.ok(renderOk, 'button preview no renderizo');
 
     // 1) Enter activa el botón (proposal g10 #5).
@@ -2103,7 +2103,7 @@ test('g10 button-group: aria-pressed, roving tabindex, Arrow nav + Home/End', { 
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOk = await abrirPreview(page, base, 'iswc-button-group');
+    const renderOk = await openPreview(page, base, 'iswc-button-group');
     assert.ok(renderOk, 'button-group preview no renderizo');
 
     // 1) Construimos un grupo determinístico: select=single, 3 botones.
@@ -2123,7 +2123,7 @@ test('g10 button-group: aria-pressed, roving tabindex, Arrow nav + Home/End', { 
       });
       main?.appendChild(bg);
     });
-    await esperarMs(150);
+    await waitMs(150);
 
     // 2) aria-pressed correcto + roving tabindex inicial.
     const initial = await page.evaluate(() => {
@@ -2221,7 +2221,7 @@ test('g10 dropdown: aria-expanded, click-outside, Escape + focus restore, aria-c
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOk = await abrirPreview(page, base, 'iswc-dropdown');
+    const renderOk = await openPreview(page, base, 'iswc-dropdown');
     assert.ok(renderOk, 'dropdown preview no renderizo');
 
     // Localizamos el primer <iswc-dropdown> dentro del preview.
@@ -2346,7 +2346,7 @@ test('g10 confirm-delete: dialog role/aria-modal, focus trap, Escape, aria-inval
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOk = await abrirPreview(page, base, 'iswc-confirm-delete');
+    const renderOk = await openPreview(page, base, 'iswc-confirm-delete');
     assert.ok(renderOk, 'confirm-delete preview no renderizo');
 
     // 1) role=dialog + aria-modal del <iswc-dialog> interno (proposal #1).
@@ -2442,7 +2442,7 @@ test('g10 modal-verificacion: dialog ARIA, focus restoration, aria-live en resul
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOk = await abrirPreview(page, base, 'iswc-modal-verificacion');
+    const renderOk = await openPreview(page, base, 'iswc-modal-verificacion');
     assert.ok(renderOk, 'modal-verificacion preview no renderizo');
 
     // 1) Construimos un modal-verificacion determinístico con controller
@@ -2455,7 +2455,7 @@ test('g10 modal-verificacion: dialog ARIA, focus restoration, aria-live en resul
       mv.setAttribute('entity', 'factura');
       (mv as unknown as { controller: unknown }).controller = {
         entrie: 'factura',
-        actVerificar: async () => ({
+        actVerify: async () => ({
           mensajes: [
             { itdmensaje: 'info', mensaje: 'Información de prueba' },
             { itdmensaje: 'warning', mensaje: 'Advertencia de prueba' },
@@ -2465,7 +2465,7 @@ test('g10 modal-verificacion: dialog ARIA, focus restoration, aria-live en resul
       };
       main?.appendChild(mv);
     });
-    await esperarMs(150);
+    await waitMs(150);
 
     // 2) role=dialog + aria-modal del <iswc-dialog> interno.
     const dialogOk = await page.evaluate(async () => {
@@ -2570,7 +2570,7 @@ test('g04 data-grid: role=grid + aria-rowcount/colcount + aria-sort + aria-curre
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOk = await abrirPreview(page, base, 'iswc-data-grid');
+    const renderOk = await openPreview(page, base, 'iswc-data-grid');
     assert.ok(renderOk, 'data-grid preview no renderizo');
 
     const ariaOk = await page.evaluate(() => {
@@ -2669,7 +2669,7 @@ test('g04 ag-grid: role=grid + aria-rowcount/colcount/rowindex + aria-busy loadi
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOk = await abrirPreview(page, base, 'iswc-ag-grid');
+    const renderOk = await openPreview(page, base, 'iswc-ag-grid');
     assert.ok(renderOk, 'ag-grid preview no renderizo');
 
     const ariaOk = await page.evaluate(() => {
@@ -2735,7 +2735,7 @@ test('g04 kanban: role=list en lane + aria-grabbed durante drag + aria-label boa
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOk = await abrirPreview(page, base, 'iswc-kanban');
+    const renderOk = await openPreview(page, base, 'iswc-kanban');
     assert.ok(renderOk, 'kanban preview no renderizo');
 
     const ariaOk = await page.evaluate(() => {
@@ -2802,7 +2802,7 @@ test('g04 spreadsheet: role=grid + aria-label por celda + Arrow keys', { timeout
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOk = await abrirPreview(page, base, 'iswc-spreadsheet');
+    const renderOk = await openPreview(page, base, 'iswc-spreadsheet');
     assert.ok(renderOk, 'spreadsheet preview no renderizo');
 
     const ariaOk = await page.evaluate(() => {
@@ -2871,7 +2871,7 @@ test('g04 pivot-table: role=row/rowgroup + aria-rowcount/colcount + aria-label c
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOk = await abrirPreview(page, base, 'iswc-pivot-table');
+    const renderOk = await openPreview(page, base, 'iswc-pivot-table');
     assert.ok(renderOk, 'pivot-table preview no renderizo');
 
     const ariaOk = await page.evaluate(() => {
@@ -2915,7 +2915,7 @@ test('g04 transfer: aria-live announce + aria-label en listboxes', { timeout: 60
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOk = await abrirPreview(page, base, 'iswc-transfer');
+    const renderOk = await openPreview(page, base, 'iswc-transfer');
     assert.ok(renderOk, 'transfer preview no renderizo');
 
     const initialOk = await page.evaluate(() => {
@@ -2965,7 +2965,7 @@ test('g04 gauge: role=meter + aria-valuemin/max/now/text', { timeout: 60_000 }, 
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOk = await abrirPreview(page, base, 'iswc-gauge');
+    const renderOk = await openPreview(page, base, 'iswc-gauge');
     assert.ok(renderOk, 'gauge preview no renderizo');
 
     const ariaOk = await page.evaluate(async () => {
@@ -3070,7 +3070,7 @@ test('g06 diagrams: centrado vertical de textos en nodos (Cat 21)', { timeout: 1
     const page = await nuevoPage();
     activePage = page;
     try {
-      const renderOk = await abrirPreview(page, base, tag);
+      const renderOk = await openPreview(page, base, tag);
       if (!renderOk) {
         t.diagnostic(`[g06-vcenter-${tag}] render fallo`);
         continue;
@@ -3139,7 +3139,7 @@ test('g06 diagram-lightbox: ARIA + focus restoration (Cat 22)', { timeout: 60_00
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOk = await abrirPreview(page, base, 'iswc-diagram-lightbox');
+    const renderOk = await openPreview(page, base, 'iswc-diagram-lightbox');
     assert.ok(renderOk, 'diagram-lightbox preview no renderizo');
 
     const dialogOk = await page.evaluate(async () => {
@@ -3201,7 +3201,7 @@ test('g06 editor panel: roving tabindex + Arrow/Home/End nav (Cat 23)', { timeou
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOk = await abrirPreview(page, base, 'iswc-er-editor');
+    const renderOk = await openPreview(page, base, 'iswc-er-editor');
     assert.ok(renderOk, 'er-editor preview no renderizo');
 
     const locate = await page.evaluate(() => {
@@ -3282,7 +3282,7 @@ test('g07 toast: role/status|alert + aria-live polite|assertive segun color + Es
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOk = await abrirPreview(page, base, 'iswc-toast');
+    const renderOk = await openPreview(page, base, 'iswc-toast');
     assert.ok(renderOk, 'toast preview no renderizo');
 
     const ariaOk = await page.evaluate(async () => {
@@ -3336,7 +3336,7 @@ test('g07 tooltip: role=tooltip + aria-describedby + Escape cierra', { timeout: 
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOk = await abrirPreview(page, base, 'iswc-tooltip');
+    const renderOk = await openPreview(page, base, 'iswc-tooltip');
     assert.ok(renderOk, 'tooltip preview no renderizo');
 
     const ariaOk = await page.evaluate(async () => {
@@ -3379,7 +3379,7 @@ test('g07 popconfirm: role=dialog + aria-modal=false + focus al primer focusable
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOk = await abrirPreview(page, base, 'iswc-popconfirm');
+    const renderOk = await openPreview(page, base, 'iswc-popconfirm');
     assert.ok(renderOk, 'popconfirm preview no renderizo');
 
     const ok = await page.evaluate(async () => {
@@ -3414,7 +3414,7 @@ test('g07 progress-bar: role=progressbar + valuenow/min/max/text + aria-busy en 
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOk = await abrirPreview(page, base, 'iswc-progress-bar');
+    const renderOk = await openPreview(page, base, 'iswc-progress-bar');
     assert.ok(renderOk, 'progress-bar preview no renderizo');
 
     const ok = await page.evaluate(async () => {
@@ -3463,7 +3463,7 @@ test('g07 progress-ring: role=progressbar + valuenow/min/max + aria-busy en inde
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOk = await abrirPreview(page, base, 'iswc-progress-ring');
+    const renderOk = await openPreview(page, base, 'iswc-progress-ring');
     assert.ok(renderOk, 'progress-ring preview no renderizo');
 
     const ok = await page.evaluate(async () => {
@@ -3508,7 +3508,7 @@ test('g07 theme-toggle: role=switch + aria-checked + aria-label dinamico', { tim
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOk = await abrirPreview(page, base, 'iswc-theme-toggle');
+    const renderOk = await openPreview(page, base, 'iswc-theme-toggle');
     assert.ok(renderOk, 'theme-toggle preview no renderizo');
 
     const ok = await page.evaluate(async () => {
@@ -3552,7 +3552,7 @@ test('g07 tag/badge: aria-label automatico cuando slot vacio (solo icono)', { ti
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOkA = await abrirPreview(page, base, 'iswc-badge');
+    const renderOkA = await openPreview(page, base, 'iswc-badge');
     assert.ok(renderOkA, 'badge preview no renderizo');
 
     const okBadge = await page.evaluate(async () => {
@@ -3567,7 +3567,7 @@ test('g07 tag/badge: aria-label automatico cuando slot vacio (solo icono)', { ti
     t.diagnostic('[g07-badge] ' + JSON.stringify(okBadge));
     assert.ok(okBadge.ok, 'g07 badge aria-label auto falla (' + JSON.stringify(okBadge) + ')');
 
-    const renderOkB = await abrirPreview(page, base, 'iswc-tag');
+    const renderOkB = await openPreview(page, base, 'iswc-tag');
     assert.ok(renderOkB, 'tag preview no renderizo');
     const okTag = await page.evaluate(async () => {
       const main = document.querySelector<HTMLElement>('iswc-main.main');
@@ -3592,7 +3592,7 @@ test('g07 skeleton: role=status + aria-busy=true + aria-live=polite', { timeout:
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOk = await abrirPreview(page, base, 'iswc-skeleton');
+    const renderOk = await openPreview(page, base, 'iswc-skeleton');
     assert.ok(renderOk, 'skeleton preview no renderizo');
 
     const ok = await page.evaluate(async () => {
@@ -3620,7 +3620,7 @@ test('g07 cdn-snippet: aria-label y aria-labelledby intactos en secciones princi
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOk = await abrirPreview(page, base, 'iswc-cdn-snippet');
+    const renderOk = await openPreview(page, base, 'iswc-cdn-snippet');
     assert.ok(renderOk, 'cdn-snippet preview no renderizo');
 
     const ok = await page.evaluate(async () => {
@@ -3686,7 +3686,7 @@ test('g05 heatmap: aria-label dinámico + aria-busy + sr-status anuncia celda', 
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOk = await abrirPreview(page, base, 'iswc-heatmap');
+    const renderOk = await openPreview(page, base, 'iswc-heatmap');
     assert.ok(renderOk, 'heatmap preview no renderizo');
 
     // Cat 25.1 — aria-label dinámico + aria-busy inicial/final + sr-status.
@@ -3775,7 +3775,7 @@ test('g05 sparkline: aria-label dinámico con N/min/max/last/tendencia + aria-bu
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOk = await abrirPreview(page, base, 'iswc-sparkline');
+    const renderOk = await openPreview(page, base, 'iswc-sparkline');
     assert.ok(renderOk, 'sparkline preview no renderizo');
 
     // Cat 25.3 — aria-label dinámico + aria-busy + sr-status con tendencia.
@@ -3855,7 +3855,7 @@ test('g05 chart waterfall: aria-label container + aria-busy + sr-status + tabind
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOk = await abrirPreview(page, base, 'iswc-waterfall-chart');
+    const renderOk = await openPreview(page, base, 'iswc-waterfall-chart');
     assert.ok(renderOk, 'waterfall-chart preview no renderizo');
 
     // Cat 25.4 — aria-label descriptivo del container + aria-busy + sr-status.
@@ -3969,7 +3969,7 @@ test('g08 combobox: contrato ARIA + teclado (proposals 23-28)', { timeout: 60_00
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOk = await abrirPreview(page, base, 'iswc-combobox');
+    const renderOk = await openPreview(page, base, 'iswc-combobox');
     assert.ok(renderOk, 'combobox preview no renderizo');
 
     // Inyectamos un combobox determinístico con label/hint/required/disable
@@ -3992,7 +3992,7 @@ test('g08 combobox: contrato ARIA + teclado (proposals 23-28)', { timeout: 60_00
       });
       main?.appendChild(cb);
     });
-    await esperarMs(150);
+    await waitMs(150);
 
     // ──────────── Cat 23: input role=combobox + aria-haspopup=listbox + aria-controls=listbox ────────────
     const cat23 = await page.evaluate(() => {
@@ -4218,7 +4218,7 @@ test('g15 ecosystem: secciones con role=region + ariaLabel + lista accesible', {
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOk = await abrirPreview(page, base, 'ecosystem');
+    const renderOk = await openPreview(page, base, 'ecosystem');
     assert.ok(renderOk, 'ecosystem preview no renderizo');
 
     // Cat 29 — Cada sección lleva role=region + aria-label descriptivo.
@@ -4235,10 +4235,10 @@ test('g15 ecosystem: secciones con role=region + ariaLabel + lista accesible', {
       const esperado = ['intro', 'playground', 'shared'];
       const presentes = secciones.map((s) => s.id);
       const todos = esperado.every((id) => presentes.includes(id));
-      const todasConRol = secciones.every((s) => s.role === 'region');
-      const todasConLabel = secciones.every((s) => s.ariaLabel.length > 8);
+      const todasWithRol = secciones.every((s) => s.role === 'region');
+      const todasWithLabel = secciones.every((s) => s.ariaLabel.length > 8);
       return {
-        ok: todos && todasConRol && todasConLabel,
+        ok: todos && todasWithRol && todasWithLabel,
         secciones: detalle,
         presentes,
       };
@@ -4253,19 +4253,19 @@ test('g15 ecosystem: secciones con role=region + ariaLabel + lista accesible', {
       if (!main) return { ok: false, motivo: 'no main' };
       const filtro = main.querySelector<HTMLInputElement>('#ecoFilter');
       const contador = main.querySelector<HTMLElement>('#ecoCount');
-      const lista = main.querySelector<HTMLElement>('#ecoList');
-      if (!filtro || !contador || !lista) return { ok: false, motivo: 'faltan nodos' };
+      const list = main.querySelector<HTMLElement>('#ecoList');
+      if (!filtro || !contador || !list) return { ok: false, motivo: 'faltan nodos' };
       const described = filtro.getAttribute('aria-describedby');
       const live = contador.getAttribute('aria-live');
-      const busy = lista.getAttribute('aria-busy');
+      const busy = list.getAttribute('aria-busy');
       // El ecoCount debe tener texto accesible (o vacío si todavía no pintó).
-      const contadorText = (contador.textContent ?? '').trim();
+      const counterText = (contador.textContent ?? '').trim();
       return {
         ok: !!described
           && described === 'ecoCount'
           && live === 'polite'
           && busy === 'false',
-        described, live, busy, contadorText,
+        described, live, busy, counterText,
       };
     });
     t.diagnostic(`[g15-eco-a11y] ${JSON.stringify(accesibilidad)}`);
@@ -4282,7 +4282,7 @@ test('g15 theming: secciones con role=region + paneles dark/light accesibles', {
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOk = await abrirPreview(page, base, 'theming');
+    const renderOk = await openPreview(page, base, 'theming');
     assert.ok(renderOk, 'theming preview no renderizo');
 
     // Cat 31 — Secciones del taller con role=region + aria-label descriptivo.
@@ -4299,10 +4299,10 @@ test('g15 theming: secciones con role=region + paneles dark/light accesibles', {
       const esperado = ['taller', 'preview', 'exportar', 'reference'];
       const presentes = secciones.map((s) => s.id);
       const todos = esperado.every((id) => presentes.includes(id));
-      const todasConRol = secciones.every((s) => s.role === 'region');
-      const todasConLabel = secciones.every((s) => s.ariaLabel.length > 8);
+      const todasWithRol = secciones.every((s) => s.role === 'region');
+      const todasWithLabel = secciones.every((s) => s.ariaLabel.length > 8);
       return {
-        ok: todos && todasConRol && todasConLabel,
+        ok: todos && todasWithRol && todasWithLabel,
         secciones: detalle,
         presentes,
       };
@@ -4347,7 +4347,7 @@ test('g15 home: secciones conservan aria-labelledby/aria-label existentes', { ti
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOk = await abrirPreview(page, base, 'home');
+    const renderOk = await openPreview(page, base, 'home');
     assert.ok(renderOk, 'home preview no renderizo');
 
     // Cat 33 — home: secciones con nombre accesible (no se añade role=region
@@ -4370,14 +4370,14 @@ test('g15 home: secciones conservan aria-labelledby/aria-label existentes', { ti
       const todos = esperado.every((id) => presentes.includes(id));
       // Cada sección tiene al menos un nombre accesible vía aria-label o
       // aria-labelledby.
-      const todasConNombre = secciones.every((s) => !!s.getAttribute('aria-label') || !!s.getAttribute('aria-labelledby'));
+      const todasWithName = secciones.every((s) => !!s.getAttribute('aria-label') || !!s.getAttribute('aria-labelledby'));
       // Las que declaran aria-labelledby deben apuntar a un id existente.
       const labelledby = secciones
         .map((s) => s.getAttribute('aria-labelledby'))
         .filter((x): x is string => !!x);
       const labelsResueltos = labelledby.every((id) => !!document.getElementById(id));
       return {
-        ok: todos && todasConNombre && labelsResueltos,
+        ok: todos && todasWithName && labelsResueltos,
         secciones: detalle,
         labelsResueltos,
       };
@@ -4421,7 +4421,7 @@ test('g09 format-date: aria-label sincronizado al formato + locale (proposals 5/
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOk = await abrirPreview(page, base, 'iswc-format-date');
+    const renderOk = await openPreview(page, base, 'iswc-format-date');
     assert.ok(renderOk, 'format-date preview no renderizo');
 
     const ok = await page.evaluate(async () => {
@@ -4487,7 +4487,7 @@ test('g09 format-date: aria-live polite al cambiar live="polite" (proposal 6)', 
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOk = await abrirPreview(page, base, 'iswc-format-date');
+    const renderOk = await openPreview(page, base, 'iswc-format-date');
     assert.ok(renderOk, 'format-date preview no renderizo');
 
     const ok = await page.evaluate(async () => {
@@ -4553,7 +4553,7 @@ test('g09 relative-time: aria-label descriptivo (proposal 11) + aria-live cuando
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOk = await abrirPreview(page, base, 'iswc-relative-time');
+    const renderOk = await openPreview(page, base, 'iswc-relative-time');
     assert.ok(renderOk, 'relative-time preview no renderizo');
 
     const ok = await page.evaluate(async () => {
@@ -4613,7 +4613,7 @@ test('g09 relative-time: auto-refresh se detiene al disconnectedCallback (propos
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOk = await abrirPreview(page, base, 'iswc-relative-time');
+    const renderOk = await openPreview(page, base, 'iswc-relative-time');
     assert.ok(renderOk, 'relative-time preview no renderizo');
 
     // El contrato observable es: con sync activo, aria-live=polite se aplica.
@@ -4653,7 +4653,7 @@ test('g09 observer: role=region + aria-label condicional (proposal 12) + cleanup
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOk = await abrirPreview(page, base, 'iswc-observer');
+    const renderOk = await openPreview(page, base, 'iswc-observer');
     assert.ok(renderOk, 'observer preview no renderizo');
 
     const ok = await page.evaluate(async () => {
@@ -4749,7 +4749,7 @@ test('g09 mutation-observer y resize-observer: heredan role=region + aria-label'
     // aliases; pero podemos importar los aliases dinámicamente desde el
     // CDN del repo y verificar que aplican el mismo contrato ARIA que su
     // clase padre.
-    const renderOk = await abrirPreview(page, base, 'iswc-observer');
+    const renderOk = await openPreview(page, base, 'iswc-observer');
     assert.ok(renderOk, 'observer preview no renderizo');
 
     // Probamos que los alias de observer (mutation/resize/intersection)
@@ -4812,9 +4812,9 @@ test('g09 ui: helpers region() y dialog() aplican role + aria-* (proposal ui #15
     // iswc-ui no tiene preview bundle (solo es el módulo helpers/ui.ts). El
     // demo es la propia landing de ui; como alternativa lo inyectamos desde
     // el CDN de helpers y verificamos los helpers region()/dialog().
-    await page.goto(`${base}/?s=${estadoDe('iswc-popover')}`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${base}/?s=${ofState('iswc-popover')}`, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('html[data-kit-shell]', { timeout: 15000 }).catch(() => {});
-    await esperarMs(800);
+    await waitMs(800);
 
     const ok = await page.evaluate(async () => {
       // El bundle `ui.min.mjs` se carga por el gallery-app o el bundle all.
@@ -4869,7 +4869,7 @@ test('g09 floating: role=dialog + aria-modal cuando modal, focus trap + Escape c
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOk = await abrirPreview(page, base, 'iswc-floating');
+    const renderOk = await openPreview(page, base, 'iswc-floating');
     assert.ok(renderOk, 'floating preview no renderizo');
 
     const ok = await page.evaluate(async () => {
@@ -5085,7 +5085,7 @@ test('g03 code: role=region + aria-label + data-language + role=textbox editor (
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOk = await abrirPreview(page, base, 'iswc-code');
+    const renderOk = await openPreview(page, base, 'iswc-code');
     assert.ok(renderOk, 'code preview no renderizo');
 
     // ─── Cat 27.1: host role=region + aria-label + data-language ───
@@ -5223,7 +5223,7 @@ test('g02 charts: svg role=img + aria-busy + aria-label descriptivo en motor + 5
     const page = await nuevoPage();
     activePage = page;
     try {
-      const renderOk = await abrirPreview(page, base, tag);
+      const renderOk = await openPreview(page, base, tag);
       assert.ok(renderOk, `${tag} preview no renderizo`);
 
       const aria = await page.evaluate(async (tagName: string) => {
@@ -5262,7 +5262,7 @@ test('g02 charts: sr-status con aria-live polite se republica al cambiar dataset
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOk = await abrirPreview(page, base, 'iswc-chart');
+    const renderOk = await openPreview(page, base, 'iswc-chart');
     assert.ok(renderOk, 'iswc-chart preview no renderizo');
 
     // 1) Verificar presencia + atributos del sr-status tras el primer render.
@@ -5327,7 +5327,7 @@ test('g02 charts: marks con aria-label + tabindex=0 + tooltip role=status (Cat 2
   const page = await nuevoPage();
   activePage = page;
   try {
-    const renderOk = await abrirPreview(page, base, 'iswc-bar-chart');
+    const renderOk = await openPreview(page, base, 'iswc-bar-chart');
     assert.ok(renderOk, 'iswc-bar-chart preview no renderizo');
 
     // 1) Cada mark (<path.mark>) debe llevar aria-label + tabindex=0.
@@ -5398,4 +5398,4 @@ test('g02 charts: marks con aria-label + tabindex=0 + tooltip role=status (Cat 2
   }
 });
 
-export default lista();
+export default list();

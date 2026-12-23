@@ -27,11 +27,11 @@ if (!pin) {
  * en el kit]`; en el kit viven en `src/vendor-distributions/…` y publicadas en `dist/cdn/vendor-distributions/…`.
  * El build NO se copia: `src/utils/build.ts` ejecuta `construirApp` desde la URL del pin (`dist/cdn/build/`, F10).
  */
-export const ARCHIVOS = [
+export const Files = [
   ['tools/schemas.ts', 'vendor-distributions/shared/schemas.ts'],
   ['tools/test-cooldown.ts', 'vendor-distributions/shared/testing/test-cooldown.ts'],
   ['tools/salud-sqlite.ts', 'vendor-distributions/shared/testing/salud-sqlite.ts'],
-  ['tools/pruebas.ts', 'vendor-distributions/shared/testing/pruebas.ts'],
+  ['tools/tests.ts', 'vendor-distributions/shared/testing/pruebas.ts'],
   ['tools/sync-entregable.ts', 'vendor-distributions/shared/tools/sync-entregable.ts'],
   ['tools/pin-update.mjs', 'vendor-distributions/shared/tools/pin-update.mjs'],
   // Guardián de la demo compartida (W-DEMO-01..04): la demo de la app, con el armazón del kit.
@@ -50,20 +50,20 @@ const OPCIONALES = new Set([
   'tools/detectar-vendor-controllers.ts',
   'tools/detectar-vendor-controllers.schemas.ts',
 ]);
-const fuenteEnKit = (kit) => `src/${kit}`;
+const sourceInKit = (kit) => `src/${kit}`;
 /** `tools/*` queda plano junto a `schemas.ts`: el `../schemas.ts` de testing/ o tools/ del kit pasa a `./schemas.ts`. */
-const aplanar = (dest, texto) => (dest.startsWith('tools/') ? texto.replace(/(['"])\.\.\/schemas\.(ts|js)\1/g, '$1./schemas.$2$1') : texto);
+const aplanar = (dest, text) => (dest.startsWith('tools/') ? text.replace(/(['"])\.\.\/schemas\.(ts|js)\1/g, '$1./schemas.$2$1') : text);
 
-for (const [rel, kit] of ARCHIVOS) {
-  let texto;
+for (const [rel, kit] of Files) {
+  let text;
   // raw por SHA primero (inmutable y sin el limite de 50 MB de jsDelivr); jsDelivr de respaldo.
-  const urls = [`https://raw.githubusercontent.com/${REPO}/${pin}/${fuenteEnKit(kit)}`, `https://cdn.jsdelivr.net/gh/${REPO}@${pin}/dist/cdn/${kit}`];
+  const urls = [`https://raw.githubusercontent.com/${REPO}/${pin}/${sourceInKit(kit)}`, `https://cdn.jsdelivr.net/gh/${REPO}@${pin}/dist/cdn/${kit}`];
   for (const url of urls) {
     const r = await fetch(url);
-    if (r.ok) { texto = await r.text(); break; }
+    if (r.ok) { text = await r.text(); break; }
     await r.body?.cancel();
   }
-  if (texto === undefined) {
+  if (text === undefined) {
     if (OPCIONALES.has(rel)) {
       console.warn(`[vendor:iswc] ${rel} no está en ${pin.slice(0, 12)} (pin anterior): se sigue sin él`);
       continue;
@@ -71,10 +71,10 @@ for (const [rel, kit] of ARCHIVOS) {
     throw new Error(`vendor-iswc: ${rel} no responde en ${urls.join(' ni en ')}`);
   }
   // Una cabecera @vendor previa (copia de otra copia) se reemplaza, no se apila.
-  texto = aplanar(rel, texto.replace(/^\/\/ @vendor [^\n]*\n\/\/ No editar[^\n]*\n/, ''));
+  text = aplanar(rel, text.replace(/^\/\/ @vendor [^\n]*\n\/\/ No editar[^\n]*\n/, ''));
   const destino = join(ROOT, 'src', 'vendor', 'iswc-base', rel);
   mkdirSync(dirname(destino), { recursive: true });
-  writeFileSync(destino, `// @vendor is-webcomponents@${pin} dist/cdn/${kit}\n// No editar: se cambia en el kit y se descarga con \`deno task vendor:iswc\`.\n${texto}`);
+  writeFileSync(destino, `// @vendor is-webcomponents@${pin} dist/cdn/${kit}\n// No editar: se cambia en el kit y se descarga con \`deno task vendor:iswc\`.\n${text}`);
 }
 // Módulo compartido `deno-utils` (lo importa `tools/test-cooldown.ts`: sin él, `deno task test` no arranca).
 // Vive en el repo publico Jeff-Aporta/deno-utils, pineado por SHA; el kit lo trae vendorizado y se copia de allí
@@ -82,15 +82,15 @@ for (const [rel, kit] of ARCHIVOS) {
 for (const rel of ['ficheros/atomico.mjs', 'reintentos/reintentar.mjs', 'vendor.json']) {
   const destino = join(ROOT, 'vendor', 'deno-utils', rel);
   const urls = [`https://raw.githubusercontent.com/${REPO}/${pin}/vendor/deno-utils/${rel}`, `https://cdn.jsdelivr.net/gh/${REPO}@${pin}/vendor/deno-utils/${rel}`];
-  let texto;
+  let text;
   for (const url of urls) {
     const r = await fetch(url);
-    if (r.ok) { texto = await r.text(); break; }
+    if (r.ok) { text = await r.text(); break; }
     await r.body?.cancel();
   }
-  if (texto === undefined) throw new Error(`vendor-iswc: vendor/deno-utils/${rel} no responde en ${urls.join(' ni en ')}`);
+  if (text === undefined) throw new Error(`vendor-iswc: vendor/deno-utils/${rel} no responde en ${urls.join(' ni en ')}`);
   mkdirSync(dirname(destino), { recursive: true });
-  writeFileSync(destino, texto);
+  writeFileSync(destino, text);
 }
 // Grafo de módulos del kit al pin (`dist/cdn/deps.json`, F4): `construirApp` lee de aquí el cierre del kit y emite
 // los `<link rel="modulepreload">` sin red (si falta, lo baja del pin). `deno task pin --nuevo=…` también lo refresca (pin-update, salvo `--sin-deps`).
@@ -145,13 +145,13 @@ const fijar = (md) => md
   .replace(new RegExp(`(raw\.githubusercontent\.com/${REPO})/main/`, 'g'), `$1/${pin}/`)
   .replace(/\]\(\.\.\/((?!catalog\.md|reference\.md|SKILL\.md|PROMPT\.md)[a-z0-9-]+\/[^)]*)\)/g, `](https://raw.githubusercontent.com/${REPO}/${pin}/${baseSkills}/$1)`);
 for (const rel of SKILL_KIT) {
-  let texto;
+  let text;
   const r = await fetch(`https://raw.githubusercontent.com/${REPO}/${pin}/${baseSkills}/iswc-base/${rel}`);
   if (!r.ok) { console.warn(`[vendor:iswc] sin ${baseSkills}/iswc-base/${rel} en ${pin.slice(0, 12)} (${r.status})`); continue; }
-  texto = await r.text();
+  text = await r.text();
   const destino = join(ROOT, 'specs', 'iswc', 'kit', rel);
   mkdirSync(dirname(destino), { recursive: true });
-  writeFileSync(destino, `<!-- Copia de ${baseSkills}/iswc-base/${rel} del kit ${REPO}@${pin}. No editar: se refresca con \`deno task vendor:iswc\`. -->\n${fijar(texto)}`);
+  writeFileSync(destino, `<!-- Copia de ${baseSkills}/iswc-base/${rel} del kit ${REPO}@${pin}. No editar: se refresca con \`deno task vendor:iswc\`. -->\n${fijar(text)}`);
 }
 
-console.log(`[vendor:iswc] ${ARCHIVOS.length} archivos + deps.json <- is-webcomponents@${pin.slice(0, 12)}`);
+console.log(`[vendor:iswc] ${Files.length} archivos + deps.json <- is-webcomponents@${pin.slice(0, 12)}`);

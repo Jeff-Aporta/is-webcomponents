@@ -46,8 +46,8 @@ Casos especiales, declarados en el `.json`:
 - **Sin playground posible** (API imperativa, chrome de la galería): entrada en
   `SIN_PLAYGROUND`, con el motivo. Es la excepción, no un atajo.
 
-Lo verifica `agents/tests/.audit/motor/validators/cuatro-archivos.ts`, tanto en
-`agents/tests/gobernanza/contrato-cuatro-archivos.test.ts` como en `deno task audit`. Un tag
+Lo verifica `agents/tests/.audit/motor/validators/four-files.ts`, tanto en
+`agents/tests/governance/structure/four-files-contract.test.ts` como en `deno task audit`. Un tag
 registrado con `define(Clase)` y fuera de `src/manifest.ts` también falla.
 
 Estructura canónica del `.md` (mínimo):
@@ -85,7 +85,7 @@ El SCSS del kit vive en `src/styles/kit/`, y se carga desde cualquier componente
 ```
 
 `src/styles` es loadPath global del build, asi que el `@use` resuelve sin ruta. El modulo tiene
-tres parciales: `_funciones.scss` (las funciones), `_mixins.scss` (los mixins genericos) y
+tres parciales: `_functions.scss` (las funciones), `_mixins.scss` (los mixins genericos) y
 `_familias.scss` (las bases por familia). `_kit.scss` es la fachada: solo hace `@forward`.
 
 ### El contrato de los mixins
@@ -173,7 +173,7 @@ de foco (`foco-visible`) y el resto de patrones que se repiten. El resto es del 
 
 Cuando el bloque es **de este componente** (su geometria, sus tokens propios, sus estados
 propios). Cuando el bloque es **del kit** (un patron que ya tienen otros componentes), es un
-`@include`. El guardian `agents/tests/gobernanza/scss-simple.test.ts` avisa de los bloques de 4 o mas
+`@include`. El guardian `agents/tests/governance/quality/scss-simple.test.ts` avisa de los bloques de 4 o mas
 declaraciones repetidos entre archivos, y de los `.scss` que usan un patron del kit sin cargar
 el modulo.
 
@@ -265,8 +265,8 @@ Patrón mínimo:
 
 ```ts
 // src/components/actions/foo.ts
-import { define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
-import { IswcReactive, prop } from '@jeff-aporta/iswc-base/core/iswc-reactive.js';
+import { define } from '@jeff-aporta/iswc-base/core/base/iswc-element.js';
+import { IswcReactive, prop } from '@jeff-aporta/iswc-base/core/base/iswc-reactive.js';
 import type { FooEventos } from './schemas.ts';
 import css from 'iswc:css';
 
@@ -347,7 +347,7 @@ Convenciones:
   para reaccionar `(anterior, nuevo)` antes de pintar.
 - **Nunca** un par get/set que lee y escribe el atributo a mano, ni
   `static observed` con un atributo que ya es `@prop` (lo suma `IswcReactive`
-  a `observedAttributes`). Lo vigila `agents/tests/gobernanza/reactivo.test.ts`.
+  a `observedAttributes`). Lo vigila `agents/tests/governance/components/reactive.test.ts`.
 - Booleanos: presencia de atributo ⇒ `true`. **Nunca** `attr="false"`.
 - **DOM que depende del estado**: `render()` devuelve `` html`…` `` de
   `core/plantilla.ts` (`${x}` hijo, `a=${x}`, `?a=${x}`, `.p=${x}`,
@@ -358,12 +358,12 @@ Convenciones:
 - **Textos de interfaz** (etiquetas, `aria-label`, mensajes) por
   `this.t('clave', ...args)`. Registra tus términos en español al cargar el
   módulo con `registrarTerminos('es', { … })` (`core/localize.ts`) y su
-  traducción en `src/core/i18n/en.ts`. Nunca un `aria-label` literal.
+  traducción en `src/core/format/i18n/en.ts`. Nunca un `aria-label` literal.
 - **Eventos**: `this.emit('iswc-x', detail)` (bubbles + composed) y su tipo
   en `schemas.ts`:
   `export type FooEventos = { 'iswc-x': { value: string } };` enlazado con
   `declare static events: FooEventos;`. La tabla «Eventos» del `.md` y el
-  campo `events` del `.json` los genera `agents/scripts/sondas/eventos.ts`.
+  campo `events` del `.json` los genera `agents/scripts/sondas/events.ts`.
 - Refleja al host solo lo que el usuario ve (`disabled` ⇒
   `aria-disabled`, `loading` ⇒ `aria-busy`); **no** expongas detalles
   internos.
@@ -376,10 +376,10 @@ Patrón mínimo:
 
 ```ts
 // src/components/actions/foo.ts
-import { define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
-import { IswcReactive, prop, state } from '@jeff-aporta/iswc-base/core/iswc-reactive.js';
-import { html } from '@jeff-aporta/iswc-base/core/plantilla.js';
-import { registrarTerminos } from '@jeff-aporta/iswc-base/core/localize.js';
+import { define } from '@jeff-aporta/iswc-base/core/base/iswc-element.js';
+import { IswcReactive, prop, state } from '@jeff-aporta/iswc-base/core/base/iswc-reactive.js';
+import { html } from '@jeff-aporta/iswc-base/core/base/template.js';
+import { registrarTerminos } from '@jeff-aporta/iswc-base/core/format/localize.js';
 import type { FooEventos } from './schemas.ts';
 import css from 'iswc:css';
 
@@ -498,7 +498,7 @@ Convenciones (ver [[testing|agents/specs/testing.md]], S-T1 y S-T3):
   `import assert from 'node:assert/strict'`.
 - Si el test depende de un servidor, arráncalo con
   [`node:http`](https://nodejs.org/api/http.html) en `await using` o
-  `try/finally`. No asumas que `agents/scripts/serve.mjs` está corriendo.
+  `try/finally`. No asumas que `agents/scripts/dev/serve.mjs` está corriendo.
 - Exit code distinto de 0 en el primer fallo. Mensajes de `assert`
   útiles, incluyendo archivo + ruta + valor real.
 - **No** crees snapshots binarios (Playwright traces, etc.). `agents/tests/`
@@ -506,7 +506,7 @@ Convenciones (ver [[testing|agents/specs/testing.md]], S-T1 y S-T3):
 - Lo que necesita DOM real (repintado, `:state()`, foco, `FormData`) va en
   `agents/tests/navegador/`: una página de casos en `agents/tests/_shared/paginas/<x>.ts`
   (cada caso devuelve `true` o el motivo) que `correrCasos()` de
-  `agents/tests/_shared/pagina.ts` empaqueta y corre en Edge headless (modelo:
+  `agents/tests/_shared/page.ts` empaqueta y corre en Edge headless (modelo:
   `agents/tests/navegador/core-f8.test.ts`). Tras escribir una propiedad,
   `await el.actualizacionCompleta` antes de leer el shadow. Cada caso
   prepara su propio estado: nunca depender del caso anterior (el cooldown
@@ -573,7 +573,7 @@ Reglas de una página aparte en `demos/`:
   `../../dist/cdn/core/is-base.min.css?h=<pin>`. Las demos cargan el
   bundle ya construido.
 - **Cero** `npm install` / `vite` / bundler. Sirve con
-  `deno task dev` (puerto 8391) o `node agents/scripts/serve.mjs`.
+  `deno task dev` (puerto 8391) o `node agents/scripts/dev/serve.mjs`.
 - **Tokens `--iswc-*`** en el CSS del demo. Hex solo en `:host` como
   fallback final.
 - Estructura interna recomendada:
@@ -691,7 +691,7 @@ Hay dos formatos y cada uno tiene su guardián:
 | --- | --- | --- |
 | Frontmatter | `tag`, `tags`, `category`, `status`, `source`, `style`, `preview` | `name`, `description` |
 | H2 obligatorios | `Propósito`, `Cuándo usarlo`, `Cuándo no usarlo`, `Importación`, `Ejemplo mínimo`, `API` (o `Atributos`), `Comportamiento`, `Accesibilidad`, `Reglas para LLM` | `Anatomía`, `Atributos observados`, `Props`, `Eventos`, `Slots`, `Ejemplos` |
-| Guardián | `agents/tests/gobernanza/contrato-cuatro-archivos.test.ts` y `deno task audit` | `tests/vistas/contrato-componentes.test.ts` |
+| Guardián | `agents/tests/governance/structure/four-files-contract.test.ts` y `deno task audit` | `tests/vistas/component-contract.test.ts` |
 
 La ficha del kit se lee sin conocer la app, por eso dice cuándo usarlo y cómo importarlo.
 Lo que sigue describe el contenido común de ambas.
@@ -746,14 +746,14 @@ dejarla vacía.
 Dos sub-secciones:
 
 - **Eventos emitidos** — tabla `Evento | detail | cancelable` **generada**,
-  no escrita a mano: la escribe la sonda `agents/scripts/sondas/eventos.ts` desde el
+  no escrita a mano: la escribe la sonda `agents/scripts/sondas/events.ts` desde el
   tipo `XEventos` de `schemas.ts` enlazado con
   `declare static events` (incluye los de la base, p. ej. `iswc-invalid` de
   `IswcFormControlEventos`). Va entre los marcadores
-  `<!-- eventos: generado por agents/scripts/sondas/eventos.ts desde declare static events -->`
+  `<!-- eventos: generado por agents/scripts/sondas/events.ts desde declare static events -->`
   y `<!-- /eventos -->`; la misma sonda escribe el campo `events` de la
   ficha `.json`. Para cambiar un evento se cambia el tipo y se corre
-  `deno run -A --no-check agents/scripts/sondas/eventos.ts` (`--comprobar` solo
+  `deno run -A --no-check agents/scripts/sondas/events.ts` (`--comprobar` solo
   informa). Todos burbujean y son `composed` salvo excepción documentada
   en prosa.
 - **Eventos escuchados** — lista corta de eventos que el componente
@@ -825,10 +825,10 @@ Los enlaces a la skill del kit van con la ruta desde `skills/`:
 
 Antes de mergear cambios en la ficha de un componente:
 
-1. `agents/tests/gobernanza/contrato-cuatro-archivos.test.ts`: frontmatter, rutas y secciones.
-2. `agents/tests/gobernanza/eventos.test.ts`: la tabla «Eventos» y el `events` de la
+1. `agents/tests/governance/structure/four-files-contract.test.ts`: frontmatter, rutas y secciones.
+2. `agents/tests/governance/structure/events.test.ts`: la tabla «Eventos» y el `events` de la
    ficha coinciden con la sonda (E2) y lo emitido con lo declarado (E1).
-3. `agents/tests/gobernanza/preview-paths.test.ts` si la ficha cambia ejemplos que
+3. `agents/tests/governance/components/preview-paths.test.ts` si la ficha cambia ejemplos que
    referencian archivos del preview.
 4. `deno task audit`: incluye la misma regla por componente.
 
@@ -879,7 +879,7 @@ Antes de abrir PR con un componente nuevo, verifica:
       con `enum`, DOM por `render()` + `html` si depende del estado, textos
       por `t()` con sus términos en `core/i18n/en.ts`, eventos en el tipo
       `XEventos` + `declare static events` y la sonda
-      `agents/scripts/sondas/eventos.ts` corrida.
+      `agents/scripts/sondas/events.ts` corrida.
 - [ ] §6 CSS sin hex literales (solo en fallback de variables `--iswc-*`).
 - [ ] §7 a11y: `attachShadow({ delegatesFocus: true })`, reenvío de
       `aria-*`, atajos de teclado documentados.
@@ -891,9 +891,9 @@ Antes de abrir PR con un componente nuevo, verifica:
 - [ ] Ninguna estructura de UI del componente o de sus consumidores queda como HTML suelto
       fuera de un shadow (todo es componente).
 - [ ] §10 `.md` hermano con frontmatter, secciones y "Reglas para LLM".
-- [ ] `agents/tests/gobernanza/contrato-cuatro-archivos.test.ts`,
-      `agents/tests/gobernanza/reactivo.test.ts`, `agents/tests/gobernanza/eventos.test.ts`,
-      `agents/tests/gobernanza/a11y-patrones.test.ts` y `deno task test:all` pasan
+- [ ] `agents/tests/governance/structure/four-files-contract.test.ts`,
+      `agents/tests/governance/components/reactive.test.ts`, `agents/tests/governance/structure/events.test.ts`,
+      `agents/tests/governance/components/a11y-patterns.test.ts` y `deno task test:all` pasan
       en verde.
 
 ## Referencias
@@ -926,7 +926,7 @@ Antes de abrir PR con un componente nuevo, verifica:
 ## Los md que cubre esta skill
 
 Que documentos hay que leer cuando el encargo es de este dominio. La lista sale de
-`agents/scripts/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
+`agents/scripts/quality/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
 
 - **En este repo**: [agents/specs/componentes.md](../../agents/specs/componentes.md) · [agents/specs/testing.md](../../agents/specs/testing.md) · [agents/specs/iconos.md](../../agents/specs/iconos.md) · [agents/specs/typescript/spec.md](../../agents/specs/typescript/spec.md) · [agents/specs/repo/spec.md](../../agents/specs/repo/spec.md) · [agents/specs/lessons.md](../../agents/specs/lessons.md) · [src/components/README.md](../../src/components/README.md) · [agents/skills/build-component/references/accessibility.md](../../agents/skills/build-component/references/accessibility.md) · [agents/skills/build-component/references/anatomy-section.md](../../agents/skills/build-component/references/anatomy-section.md) · [agents/skills/build-component/references/code-blocks.md](../../agents/skills/build-component/references/code-blocks.md) · [agents/skills/build-component/references/css-tokens.md](../../agents/skills/build-component/references/css-tokens.md) · [agents/skills/build-component/references/custom-states.md](../../agents/skills/build-component/references/custom-states.md) · [agents/skills/build-component/references/lifecycle.md](../../agents/skills/build-component/references/lifecycle.md) · [agents/skills/build-component/references/parts-slots.md](../../agents/skills/build-component/references/parts-slots.md) · [agents/skills/build-component/references/props-events.md](../../agents/skills/build-component/references/props-events.md) · [agents/skills/build-component/references/states.md](../../agents/skills/build-component/references/states.md) · [agents/skills/build-component/references/visual-style.md](../../agents/skills/build-component/references/visual-style.md)
 - Cubre el COMO se construye un componente: la forma de la ficha, el molde reactivo y el gate.

@@ -10,7 +10,7 @@
  */
 
 import type { DocDemoBootOpts } from '@jeff-aporta/iswc-base/previews/doc-demo/schemas.ts';
-import { leerAppCfg } from "@jeff-aporta/iswc-base/core/app-init.js";
+import { readAppCfg } from "@jeff-aporta/iswc-base/core/app/app-init.js";
 import { DEFAULT_PALETTE, PALETTES as CATALOGO } from "@jeff-aporta/iswc-base/styles/palette-build.js";
 export function applyDocDemoBoot(opts: DocDemoBootOpts = {}): void {
   const defaultTheme = opts.defaultTheme || 'dark';
@@ -46,7 +46,7 @@ export function applyDocDemoBoot(opts: DocDemoBootOpts = {}): void {
 
   let theme = themeParam && THEMES[themeParam] ? themeParam : null;
   let palette = paletteParam && PALETTES[paletteParam] ? paletteParam : null;
-  const cfg = leerAppCfg();
+  const cfg = readAppCfg();
   if (!theme) theme = cfg.theme ?? (root.dataset.theme || defaultTheme);
   if (!palette) palette = cfg.palette && PALETTES[cfg.palette] ? cfg.palette : (root.dataset.palette || defaultPalette);
   root.dataset.theme = theme;

@@ -8,18 +8,18 @@
  * `<iswc-code>` del snippet «Ver código».
  */
 import { ZAnatomia, type Anatomia } from './schemas.ts';
-import type { DefinicionConAnatomia } from './anatomia.schemas.js';
+import type { DefinicionWithAnatomia } from './anatomia.schemas.js';
 
 
 const MAX_LINEAS = 400;
 const IGNORADOS = new Set(['style', 'link', 'script']);
-const ESPERA_MS = 500;
+const WAIT_MS = 500;
 
 /**
  * `scss` va relativo al `.json` que la declara (`kanban.scss` en un subcomponente). Sin `anatomy` es el `.scss` hermano;
  * `"anatomy": {}` dice que no tiene estilos propios y la galería no los pide.
  */
-export function resolverAnatomia(anatomia: Anatomia | undefined, json: string | URL): Anatomia {
+export function resolveAnatomia(anatomia: Anatomia | undefined, json: string | URL): Anatomia {
   if (anatomia && !anatomia.scss) return anatomia;
   const url = new URL(json);
   const hermano = (url.pathname.split('/').pop() ?? '').replace(/.json$/, '.scss');
@@ -27,11 +27,11 @@ export function resolverAnatomia(anatomia: Anatomia | undefined, json: string | 
 }
 
 /** Serializa un nodo con sangría; no entra en la sombra de los hijos: cada uno tiene su anatomía. */
-function lineasDe(nodo: Node, nivel: number, out: string[]): void {
+function lineasOf(nodo: Node, nivel: number, out: string[]): void {
   const sangria = '  '.repeat(nivel);
   if (nodo.nodeType === Node.TEXT_NODE) {
-    const texto = nodo.textContent?.trim();
-    if (texto) out.push(`${sangria}${texto.length > 80 ? `${texto.slice(0, 80)}…` : texto}`);
+    const text = nodo.textContent?.trim();
+    if (text) out.push(`${sangria}${text.length > 80 ? `${text.slice(0, 80)}…` : text}`);
     return;
   }
   if (nodo.nodeType !== Node.ELEMENT_NODE) return;
@@ -45,24 +45,24 @@ function lineasDe(nodo: Node, nivel: number, out: string[]): void {
     return;
   }
   out.push(`${sangria}<${tag}${attrs}>`);
-  for (const h of hijos) lineasDe(h, nivel + 1, out);
+  for (const h of hijos) lineasOf(h, nivel + 1, out);
   out.push(`${sangria}</${tag}>`);
 }
 
 /** HTML legible de la estructura que construye un componente. */
-export function estructuraDe(host: Element): string {
+export function estructuraOf(host: Element): string {
   const out: string[] = [];
-  for (const n of (host.shadowRoot ?? host).childNodes) lineasDe(n, 0, out);
+  for (const n of (host.shadowRoot ?? host).childNodes) lineasOf(n, 0, out);
   return out.length > MAX_LINEAS ? [...out.slice(0, MAX_LINEAS), `… ${out.length - MAX_LINEAS} líneas más`].join('\n') : out.join('\n');
 }
 
 /** Componentes que usa su estructura, sin repetir. */
-export function consumeDe(host: Element): string[] {
+export function consumeOf(host: Element): string[] {
   const raiz = host.shadowRoot ?? host;
   return [...new Set([...raiz.querySelectorAll('*')].map((e) => e.localName).filter((t) => t.includes('-')))].sort();
 }
 
-function bloqueCodigo(valor: string, lang: string): HTMLElement {
+function bloqueCode(valor: string, lang: string): HTMLElement {
   const code = document.createElement('iswc-code');
   code.className = 'code demo-code-pop__pre iswc-code-view';
   for (const a of ['readonly', 'compact', 'wrap']) code.setAttribute(a, '');
@@ -87,7 +87,7 @@ function pestana(grupo: HTMLElement, nombre: string, rotulo: string, contenido: 
 }
 
 /** El componente vivo del primer bloque demo que lo apunta; si no, el primero con ese tag. */
-function hostDe(def: DefinicionConAnatomia, main: ParentNode): Element | null {
+function hostOf(def: DefinicionWithAnatomia, main: ParentNode): Element | null {
   for (const s of def.sections ?? []) {
     for (const b of s.blocks ?? []) {
       const target = 'target' in b ? b.target : undefined;
@@ -98,7 +98,7 @@ function hostDe(def: DefinicionConAnatomia, main: ParentNode): Element | null {
   return main.querySelector(def.tag);
 }
 
-async function scssDe(anatomia: Anatomia | undefined): Promise<string> {
+async function scssOf(anatomia: Anatomia | undefined): Promise<string> {
   const r = ZAnatomia.safeParse(anatomia ?? {});
   if (!r.success || !r.data.scss) return '';
   try {
@@ -110,13 +110,13 @@ async function scssDe(anatomia: Anatomia | undefined): Promise<string> {
 }
 
 /** Agrega la sección al final del demo cuando el componente ya pintó. */
-export function montarAnatomia(def: DefinicionConAnatomia, main: HTMLElement): void {
+export function montarAnatomia(def: DefinicionWithAnatomia, main: HTMLElement): void {
   main.querySelector('#anatomia')?.remove();
   setTimeout(async () => {
-    const host = hostDe(def, main);
+    const host = hostOf(def, main);
     if (!host || !main.isConnected) return;
-    const consume = consumeDe(host);
-    const scss = await scssDe(def.anatomy);
+    const consume = consumeOf(host);
+    const scss = await scssOf(def.anatomy);
     if (!main.isConnected || main.querySelector('#anatomia')) return;
     const seccion = document.createElement('iswc-demo-section');
     seccion.className = 'section';
@@ -130,13 +130,33 @@ export function montarAnatomia(def: DefinicionConAnatomia, main: HTMLElement): v
     lede.textContent = 'La estructura que construye, lo que consume y sus estilos.';
     const grupo = document.createElement('iswc-tab-group');
     grupo.setAttribute('active', 'estructura');
-    pestana(grupo, 'estructura', 'Estructura', bloqueCodigo(estructuraDe(host) || 'Sin estructura propia: pinta sus hijos.', 'html'));
-    const lista = document.createElement('div');
-    if (consume.length) lista.append(bloqueCodigo(consume.map((t) => `<${t}>`).join('\n'), 'html'));
-    else lista.textContent = 'No consume otros componentes.';
-    pestana(grupo, 'consume', `Consume (${consume.length})`, lista);
-    if (scss) pestana(grupo, 'scss', 'SCSS', bloqueCodigo(scss, 'css'));
+    pestana(grupo, 'estructura', 'Estructura', bloqueCode(estructuraOf(host) || 'Sin estructura propia: pinta sus hijos.', 'html'));
+    const list = document.createElement('div');
+    if (consume.length) list.append(bloqueCode(consume.map((t) => `<${t}>`).join('\n'), 'html'));
+    else list.textContent = 'No consume otros componentes.';
+    pestana(grupo, 'consume', `Consume (${consume.length})`, list);
+    if (scss) pestana(grupo, 'scss', 'SCSS', bloqueCode(scss, 'css'));
     seccion.append(titulo, lede, grupo);
     main.append(seccion);
-  }, ESPERA_MS);
+  }, WAIT_MS);
 }
+
+
+// ── Alias @deprecated (migracion de idioma, 11-dic-2026): el nombre viejo sigue vivo dos olas.
+/**
+ * @deprecated Renombrado a `resolveAnatomia` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export const resolverAnatomia = resolveAnatomia;
+
+/**
+ * @deprecated Renombrado a `estructuraOf` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export const estructuraDe = estructuraOf;
+
+/**
+ * @deprecated Renombrado a `consumeOf` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export const consumeDe = consumeOf;

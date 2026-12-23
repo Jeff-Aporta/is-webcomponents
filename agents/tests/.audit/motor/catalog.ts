@@ -18,7 +18,7 @@
 
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative, basename, dirname } from 'node:path';
-import { type EntradaCatalogo, type OpcionesEnumerador, type ManifestItemCrudo, type CatalogItemCrudo } from './schemas.ts';
+import { type EntradaCatalogo, type EnumeradorOptions, type ManifestItemCrudo, type CatalogItemCrudo } from './schemas.ts';
 
 /** Entrada enumerada de un componente del catálogo. */
 
@@ -29,15 +29,15 @@ import { type EntradaCatalogo, type OpcionesEnumerador, type ManifestItemCrudo, 
  * @param opciones flags del enumerador.
  * @returns lista estable y ordenada de entradas.
  */
-export function enumerarCatalogo(raiz: string, opciones: OpcionesEnumerador = {}): EntradaCatalogo[] {
-  const incluirPaginas = opciones.incluirPaginas !== false;
+export function enumerarCatalogo(raiz: string, options: EnumeradorOptions = {}): EntradaCatalogo[] {
+  const incluirPages = options.incluirPages !== false;
   const entradas: EntradaCatalogo[] = [];
   const seen = new Set<string>();
 
   // 1. Manifest (single source of verdad del build).
   const manifestPath = join(raiz, 'src', 'manifest.ts');
   if (existsSync(manifestPath)) {
-    const items = leerManifest(manifestPath, raiz);
+    const items = readManifest(manifestPath, raiz);
     for (const it of items) {
       seen.add(it.tag);
       entradas.push(it);
@@ -47,7 +47,7 @@ export function enumerarCatalogo(raiz: string, opciones: OpcionesEnumerador = {}
   // 2. Catalog (single source de la galería: incluye pages y puede diferir).
   const catalogPath = join(raiz, 'src', 'previews', 'catalog.ts');
   if (existsSync(catalogPath)) {
-    const items = leerCatalog(catalogPath, raiz);
+    const items = readCatalog(catalogPath, raiz);
     for (const it of items) {
       if (seen.has(it.tag)) continue;
       seen.add(it.tag);
@@ -64,21 +64,21 @@ export function enumerarCatalogo(raiz: string, opciones: OpcionesEnumerador = {}
       tag,
       titulo: tag,
       categoria: '',
-      rutaJsonAbsoluta: jsonPath,
-      rutaModuloAbsoluta: null,
-      rutaJsonRelativa: relative(raiz, jsonPath).replaceAll('\\', '/'),
-      rutaModuloRelativa: null,
+      routeJsonAbsoluta: jsonPath,
+      routeModuleAbsoluta: null,
+      routeJsonRelativa: relative(raiz, jsonPath).replaceAll('\\', '/'),
+      routeModuleRelativa: null,
       tieneJson: true,
-      tieneModulo: false,
-      esPagina: true,
+      tieneModule: false,
+      esPage: true,
       tieneBehavior: false,
-      esModulo: false,
+      esModule: false,
     });
     seen.add(tag);
   }
 
-  if (!incluirPaginas) {
-    return entradas.filter((e) => !e.esPagina);
+  if (!incluirPages) {
+    return entradas.filter((e) => !e.esPage);
   }
   return entradas;
 }
@@ -100,7 +100,7 @@ export function enumerarCatalogo(raiz: string, opciones: OpcionesEnumerador = {}
  * No tolera: spread operators, computed keys, string templates con
  * interpolación. El manifest actual no usa nada de eso.
  */
-function leerManifest(archivo: string, raiz: string): EntradaCatalogo[] {
+function readManifest(archivo: string, raiz: string): EntradaCatalogo[] {
   let src: string;
   try {
     src = readFileSync(archivo, 'utf8');
@@ -120,9 +120,9 @@ function leerManifest(archivo: string, raiz: string): EntradaCatalogo[] {
     const literal = m[0];
     const obj: ManifestItemCrudo = {};
     // Capturar campo: valor (string|boolean).
-    const camposRe = /(\w+)\s*:\s*(?:'((?:\\'|[^'])*)'|"((?:\\"|[^"])*)"|(true|false))/g;
+    const fieldsRe = /(\w+)\s*:\s*(?:'((?:\\'|[^'])*)'|"((?:\\"|[^"])*)"|(true|false))/g;
     let cm: RegExpExecArray | null;
-    while ((cm = camposRe.exec(literal))) {
+    while ((cm = fieldsRe.exec(literal))) {
       const key = cm[1];
       if (cm[2] !== undefined) obj[key as keyof ManifestItemCrudo] = cm[2] as never;
       else if (cm[3] !== undefined) obj[key as keyof ManifestItemCrudo] = cm[3] as never;
@@ -137,8 +137,8 @@ function aEntrada(it: ManifestItemCrudo, raiz: string): EntradaCatalogo {
   const tag = String(it.tag ?? '').trim();
   const categoria = String(it.category ?? '').trim();
   const titulo = String(it.title ?? tag).trim();
-  const scriptRel = it.script ? normalizarRuta(it.script, raiz) : null;
-  const pageRel = it.page ? normalizarRuta(it.page, raiz) : null;
+  const scriptRel = it.script ? normalizeRoute(it.script, raiz) : null;
+  const pageRel = it.page ? normalizeRoute(it.page, raiz) : null;
   // Para el módulo, preferir la extensión que realmente exista (.ts o .js).
   let scriptReal: string | null = null;
   if (scriptRel) {
@@ -152,26 +152,26 @@ function aEntrada(it: ManifestItemCrudo, raiz: string): EntradaCatalogo {
     tag,
     titulo,
     categoria,
-    rutaJsonAbsoluta: pageRel ? join(raiz, pageRel) : null,
-    rutaModuloAbsoluta: scriptReal ? join(raiz, scriptReal) : null,
-    rutaJsonRelativa: pageRel ? pageRel.replaceAll('\\', '/') : null,
-    rutaModuloRelativa: scriptReal ? scriptReal.replaceAll('\\', '/') : null,
+    routeJsonAbsoluta: pageRel ? join(raiz, pageRel) : null,
+    routeModuleAbsoluta: scriptReal ? join(raiz, scriptReal) : null,
+    routeJsonRelativa: pageRel ? pageRel.replaceAll('\\', '/') : null,
+    routeModuleRelativa: scriptReal ? scriptReal.replaceAll('\\', '/') : null,
     tieneJson: pageRel ? existsSync(join(raiz, pageRel)) : false,
-    tieneModulo: scriptReal ? existsSync(join(raiz, scriptReal)) : false,
-    esPagina: false,
+    tieneModule: scriptReal ? existsSync(join(raiz, scriptReal)) : false,
+    esPage: false,
     tieneBehavior: false,
-    esModulo: it.module === true,
+    esModule: it.module === true,
     origen: it.origin,
   };
 }
 
-function normalizarRuta(ruta: string, raiz: string): string {
+function normalizeRoute(route: string, raiz: string): string {
   // Las rutas del manifest son relativas a <raiz>/src/previews/<cat>/.
   // Las "page" viven en src/components/<cat>/. Subimos un nivel.
-  if (ruta.startsWith('components/')) {
-    return join('src', ruta).replaceAll('\\', '/');
+  if (route.startsWith('components/')) {
+    return join('src', route).replaceAll('\\', '/');
   }
-  return ruta.replaceAll('\\', '/');
+  return route.replaceAll('\\', '/');
 }
 
 function existeTsOJs(abs: string): boolean {
@@ -185,7 +185,7 @@ function existeTsOJs(abs: string): boolean {
 // Lectura del catalog.ts (mapa tag → { json, behavior, category }).
 // ─────────────────────────────────────────────────────────────────────────────
 
-function leerCatalog(archivo: string, raiz: string): EntradaCatalogo[] {
+function readCatalog(archivo: string, raiz: string): EntradaCatalogo[] {
   let src: string;
   try {
     src = readFileSync(archivo, 'utf8');
@@ -202,30 +202,30 @@ function leerCatalog(archivo: string, raiz: string): EntradaCatalogo[] {
     const tag = m[1];
     const body = m[2];
     const obj: CatalogItemCrudo = {};
-    const camposRe = /['"]?(\w+)['"]?\s*:\s*['"]([^'"]+)['"]/g;
+    const fieldsRe = /['"]?(\w+)['"]?\s*:\s*['"]([^'"]+)['"]/g;
     let cm: RegExpExecArray | null;
-    camposRe.lastIndex = 0;
-    while ((cm = camposRe.exec(body))) {
+    fieldsRe.lastIndex = 0;
+    while ((cm = fieldsRe.exec(body))) {
       obj[cm[1] as keyof CatalogItemCrudo] = cm[2] as never;
     }
     // json es relativo a src/previews/ (registry.ts lo resuelve así).
     // `jsonAbs` es la ruta absoluta lista para leer con existsSync.
-    const jsonRel = obj.json ? resolverRelativaCatalog(obj.json, raiz) : null;
-    const behaviorRel = obj.behavior ? resolverRelativaCatalog(obj.behavior, raiz) : null;
+    const jsonRel = obj.json ? resolveRelativaCatalog(obj.json, raiz) : null;
+    const behaviorRel = obj.behavior ? resolveRelativaCatalog(obj.behavior, raiz) : null;
     const jsonAbs = jsonRel && existsSync(jsonRel) ? jsonRel : null;
     entradas.push({
       tag,
       titulo: tag,
       categoria: obj.category ?? '',
-      rutaJsonAbsoluta: jsonAbs,
-      rutaModuloAbsoluta: behaviorRel ? join(raiz, behaviorRel) : null,
-      rutaJsonRelativa: jsonRel ? jsonRel.replaceAll('\\', '/') : null,
-      rutaModuloRelativa: behaviorRel ? behaviorRel.replaceAll('\\', '/') : null,
+      routeJsonAbsoluta: jsonAbs,
+      routeModuleAbsoluta: behaviorRel ? join(raiz, behaviorRel) : null,
+      routeJsonRelativa: jsonRel ? jsonRel.replaceAll('\\', '/') : null,
+      routeModuleRelativa: behaviorRel ? behaviorRel.replaceAll('\\', '/') : null,
       tieneJson: jsonAbs ? true : false,
-      tieneModulo: behaviorRel ? existeTsOJs(join(raiz, behaviorRel)) : false,
-      esPagina: tag === 'home' || tag === 'theming' || tag === 'ecosystem' || tag === 'phase7',
+      tieneModule: behaviorRel ? existeTsOJs(join(raiz, behaviorRel)) : false,
+      esPage: tag === 'home' || tag === 'theming' || tag === 'ecosystem' || tag === 'phase7',
       tieneBehavior: Boolean(behaviorRel),
-      esModulo: false,
+      esModule: false,
     });
   }
   return entradas;
@@ -236,7 +236,7 @@ function leerCatalog(archivo: string, raiz: string): EntradaCatalogo[] {
  * resuelven desde src/previews/. Se devuelven como absolutas si la raíz
  * del proyecto viene en el argumento.
  */
-function resolverRelativaCatalog(rel: string, raiz: string): string {
+function resolveRelativaCatalog(rel: string, raiz: string): string {
   let relPath: string;
   if (rel.startsWith('../')) {
     relPath = join('src', rel.slice(3)).replaceAll('\\', '/');
@@ -253,7 +253,7 @@ function resolverRelativaCatalog(rel: string, raiz: string): string {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /** Filtra el catálogo por tag(s), categoría(s) y/o predicado custom. */
-export function filtrarCatalogo(
+export function filterCatalogo(
   entradas: EntradaCatalogo[],
   filtros: { solo?: string[]; categorias?: string[]; limite?: number },
 ): EntradaCatalogo[] {
@@ -278,32 +278,32 @@ export function filtrarCatalogo(
  */
 export function resumirCatalogo(entradas: EntradaCatalogo[]): {
   total: number;
-  porCategoria: Record<string, number>;
-  conJson: number;
-  conModulo: number;
-  conBehavior: number;
+  porCategory: Record<string, number>;
+  withJson: number;
+  withModule: number;
+  withBehavior: number;
   paginas: number;
 } {
-  const porCategoria: Record<string, number> = {};
-  let conJson = 0;
-  let conModulo = 0;
-  let conBehavior = 0;
+  const porCategory: Record<string, number> = {};
+  let withJson = 0;
+  let withModule = 0;
+  let withBehavior = 0;
   let paginas = 0;
   for (const e of entradas) {
-    porCategoria[e.categoria] = (porCategoria[e.categoria] ?? 0) + 1;
-    if (e.tieneJson) conJson++;
-    if (e.tieneModulo) conModulo++;
-    if (e.tieneBehavior) conBehavior++;
-    if (e.esPagina) paginas++;
+    porCategory[e.categoria] = (porCategory[e.categoria] ?? 0) + 1;
+    if (e.tieneJson) withJson++;
+    if (e.tieneModule) withModule++;
+    if (e.tieneBehavior) withBehavior++;
+    if (e.esPage) paginas++;
   }
-  return { total: entradas.length, porCategoria, conJson, conModulo, conBehavior, paginas };
+  return { total: entradas.length, porCategory, withJson, withModule, withBehavior, paginas };
 }
 
 /**
  * Walk recursivo de una carpeta (debug / smoke). Útil cuando un componente
  * aparece en disco pero no en el manifest ni en el catalog (huérfano).
  */
-export function walkComponentes(raiz: string): string[] {
+export function walkComponents(raiz: string): string[] {
   const out: string[] = [];
   const compRoot = join(raiz, 'src', 'components');
   if (!existsSync(compRoot)) return out;

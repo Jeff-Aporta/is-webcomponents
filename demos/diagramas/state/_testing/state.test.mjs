@@ -53,7 +53,7 @@ test('spec mínimo produce layout con width/height > 0', () => {
   assert.ok(layout.height > 0);
   assert.equal(layout.nodes.length, 4);
   assert.equal(layout.edges.length, 4);
-  // self-transition: should produce visible loop
+  // autotransición: debe producir un bucle visible
   const self = layout.edges.find((e) => e.from === e.to);
   assert.ok(self, 'self-transition existe');
 });

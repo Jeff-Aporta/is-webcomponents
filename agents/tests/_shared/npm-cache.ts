@@ -25,7 +25,7 @@ function escribible(dir: string): boolean {
   }
 }
 /** La caché de npm actual (la variable de entorno o la del usuario). */
-function npmCacheActual(): string {
+function npmCacheCurrent(): string {
   return process.env['npm_config_cache']?.trim() || join(homedir(), '.npm');
 }
 
@@ -34,10 +34,10 @@ function npmCacheActual(): string {
  * Si la actual sirve, se devuelve tal cual (no se toca nada).
  */
 export function npmCacheEscribible(raiz: string): string | null {
-  const actual = npmCacheActual();
+  const actual = npmCacheCurrent();
   if (escribible(actual)) return actual;
-  const destinos = [join(raiz, '.tmp', 'npm-cache'), join(tmpdir(), 'npm-cache-iswc')];
-  for (const destino of destinos) {
+  const destinations = [join(raiz, '.tmp', 'npm-cache'), join(tmpdir(), 'npm-cache-iswc')];
+  for (const destino of destinations) {
     try {
       mkdirSync(destino, { recursive: true });
       if (escribible(destino)) return destino;

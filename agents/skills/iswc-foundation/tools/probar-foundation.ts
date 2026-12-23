@@ -7,7 +7,7 @@
  *
  * 1. `templates/manifest.json` al día con `templates/` (exit 1 si no).
  * 2. Crea la app en un directorio temporal (tools del checkout local), `deno install`, `deno task test:all`
- *    con TEST_COOLDOWN=0. Verde = las plantillas cumplen el estándar que documentan.
+ *    con TEST_COOLDOWN=0. Verde = las templates cumplen el estándar que documentan.
  * Por defecto pinea al `PIN` del kit; `--repo`/`--sha` permiten probar contra otro repo/SHA publicado.
  * Corre dentro del cooldown estándar (id `agents/skills/iswc-foundation/tools/probar-foundation.ts::*`): un verde se salta
  * duración × 1440; `--sin-cooldown` o `TEST_COOLDOWN=0` lo fuerzan.
@@ -19,9 +19,9 @@ import { formatMs, testCooldownFromEnv, testId } from '../../../../src/vendor-di
 const AQUI = fileURLToPath(new URL('./', import.meta.url));
 const COOLDOWN = testCooldownFromEnv();
 const ID = testId('agents/skills/iswc-foundation/tools/probar-foundation.ts', '*');
-const enCooldown = COOLDOWN.check(ID);
-if (enCooldown.skip) {
-  console.log(`[cooldown] ~ probar-foundation (faltan ${formatMs(enCooldown.remainingMs)}); --sin-cooldown para forzar`);
+const inCooldown = COOLDOWN.check(ID);
+if (inCooldown.skip) {
+  console.log(`[cooldown] ~ probar-foundation (faltan ${formatMs(inCooldown.remainingMs)}); --sin-cooldown para forzar`);
   Deno.exit(0);
 }
 const INICIO = Date.now();
@@ -51,15 +51,15 @@ async function correr(cmd: string[], cwd: string, env: Record<string, string> = 
  * `assets/dl.js` importa la herramienta de íconos por URL al SHA del pin. Si ese SHA publicado aún no la
  * trae (cambio local sin push), la prueba usa la del checkout: se valida la plantilla, no la red.
  */
-async function herramientaDeIconosLocal(app: string): Promise<number> {
+async function herramientaOfIconsLocal(app: string): Promise<number> {
   const dl = join(app, 'assets', 'dl.js');
-  const texto = await Deno.readTextFile(dl);
-  const url = texto.match(/from '([^']+)'/)?.[1];
+  const text = await Deno.readTextFile(dl);
+  const url = text.match(/from '([^']+)'/)?.[1];
   if (!url) return 1;
   const ok = await fetch(url, { method: 'HEAD' }).then((r) => r.ok).catch(() => false);
   if (ok) return 0;
   const local = pathToFileURL(join(AQUI, '..', '..', '..', 'src', 'vendor-distributions', 'client', 'tools', 'download-iconify.ts')).href;
-  await Deno.writeTextFile(dl, texto.replace(url, local));
+  await Deno.writeTextFile(dl, text.replace(url, local));
   console.log(`[probar-foundation] la herramienta online no responde → assets/dl.js usa ${local}`);
   return 0;
 }
@@ -71,7 +71,7 @@ if (await correr([Deno.execPath(), 'run', '-A', join(AQUI, 'manifest.ts'), '--ch
 const tmp = await Deno.makeTempDir({ prefix: 'iswc-foundation-' });
 const app = join(tmp, 'app-prueba');
 let code = await correr([Deno.execPath(), 'run', '-A', join(AQUI, 'create-iswc-app.ts'), app, '--prefijo=prueba', '--titulo=App de prueba', ...pasar], AQUI);
-if (!code) code = await herramientaDeIconosLocal(app);
+if (!code) code = await herramientaOfIconsLocal(app);
 if (!code) code = await correr([Deno.execPath(), 'install'], app);
 if (!code) code = await correr([Deno.execPath(), 'task', 'test:all'], app, { TEST_COOLDOWN: '0' });
 console.log(`\n[probar-foundation] ${code ? `ROJO (rc=${code})` : 'VERDE'} · app en ${app}`);

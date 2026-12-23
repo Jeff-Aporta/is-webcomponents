@@ -6,7 +6,7 @@
  */
 import { readFile, writeFile, readdir } from 'node:fs/promises';
 import { join, posix } from 'node:path';
-import { hashBase, hashPorRuta } from './hash.js';
+import { hashBase, hashPorRoute } from './hash.js';
 import { lookupHash, withAssetHash } from './asset-url.js';
 import { ASSET_HASH_PARAM, ASSET_HASH_PARAM_LEGADO } from './asset-url.js';
 
@@ -26,10 +26,10 @@ export function resolveRel(fromFile: string, spec: string): string {
  * imports): no se sella. Así la URL de un chunk es UNA y la misma para sus importadores y para el
  * `<link rel="modulepreload">` que el loader saca de `deps.json` (F4), sin depender de ningún mapa.
  */
-export const esChunk = (ruta: string): boolean => /(?:^|\/)_chunks\//.test(ruta);
+export const esChunk = (route: string): boolean => /(?:^|\/)_chunks\//.test(route);
 
 /** Un módulo ES (`.mjs`): con `sellarMjs: false` ni se sella por dentro ni se sella su URL (plan F7, tarea 0.2). */
-const esMjs = (ruta: string): boolean => /\.mjs$/i.test(ruta);
+const esMjs = (route: string): boolean => /\.mjs$/i.test(route);
 
 function depsOf(from: string, text: string, known: Set<string>, sellarMjs = true): string[] {
   if (!sellarMjs && esMjs(from)) return [];
@@ -93,7 +93,7 @@ export function stampHashTexts(input: Record<string, string>, opts: { sellarMjs?
     for (const key of ready) {
       const text = stampText(key, texts[key], hashes, known, sellarMjs);
       texts[key] = text;
-      hashes.set(key, hashPorRuta(key, text));
+      hashes.set(key, hashPorRoute(key, text));
       pending.delete(key);
     }
   }
@@ -146,7 +146,7 @@ export async function stampDirectory(dir: string, skip?: (rel: string) => boolea
 }
 
 /** `mjsReferenciados` de un árbol en disco (rutas relativas a `dir`). */
-export async function mjsReferenciadosEn(dir: string): Promise<Set<string>> {
+export async function mjsReferenciadosIn(dir: string): Promise<Set<string>> {
   const input: Record<string, string> = {};
   await walkFiles(dir, '', input);
   return mjsReferenciados(input);
@@ -154,7 +154,7 @@ export async function mjsReferenciadosEn(dir: string): Promise<Set<string>> {
 
 /** Hash de un archivo suelto; `clave` es su ruta publicada (como en `stampHashTexts`). */
 export async function hashFile(abs: string, clave: string): Promise<string> {
-  return hashPorRuta(clave, await readFile(abs, 'utf8'));
+  return hashPorRoute(clave, await readFile(abs, 'utf8'));
 }
 
 /** `url` sin los parámetros de sello (`v`, y el legado `h`); el resto de la query y el fragmento quedan. */
@@ -172,10 +172,10 @@ export function sinSelloUrl(url: string): string {
 }
 
 /** ¿`url` apunta (ruta exacta o por sufijo, como `lookupHash`) a uno de `rutas`? */
-function apuntaA(url: string, rutas: ReadonlySet<string>): boolean {
+function apuntaA(url: string, routes: ReadonlySet<string>): boolean {
   const path = url.split(/[?#]/)[0].replace(/\\/g, '/').replace(/^\.\//, '');
-  if (rutas.has(path)) return true;
-  for (const r of rutas) if (path.endsWith('/' + r)) return true;
+  if (routes.has(path)) return true;
+  for (const r of routes) if (path.endsWith('/' + r)) return true;
   return false;
 }
 
@@ -226,3 +226,11 @@ export function hashesJson(files: Record<string, string>): string {
   // Minificado: este JSON viaja al navegador (lo pide el loader y la galería).
   return JSON.stringify({ v: 1, files: ordered });
 }
+
+
+// ── Alias @deprecated (migracion de idioma, 11-dic-2026): el nombre viejo sigue vivo dos olas.
+/**
+ * @deprecated Renombrado a `mjsReferenciadosIn` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export const mjsReferenciadosEn = mjsReferenciadosIn;

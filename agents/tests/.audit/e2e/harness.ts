@@ -5,18 +5,18 @@
 // sin login ni ISS — el "estado" es el tag del componente (deep link ?s=).
 // TODO el codigo esta fuertemente tipado (tsc strict).
 import { localBrowser, Stagehand } from '@browserbasehq/stagehand';
-import { rutaEdge } from '../../_shared/navegador.ts';
+import { routeEdge } from '../../_shared/navegador.ts';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { ENV, faltanRequisitos } from './env.ts';
-import { crearGeneradorMiniMax } from './minimax.ts';
-import { estadoDe } from './estados.ts';
+import { createGeneradorMiniMax } from './minimax.ts';
+import { ofState } from './states.ts';
 import { levantarServidor } from './server.ts';
 import { titulo } from './e2e-config.ts';
 import type { Page, Locator, StagehandCreateOptions } from '@browserbasehq/stagehand';
 import type { TestContext } from 'node:test';
-import { type ServidorE2E, type CtxE2E, type RegistroConsola, type RastroCodeMirror, type OpcionesEspera, type BotonVisible } from './schemas.ts';
+import { type ServidorE2E, type CtxE2E, type RegistryConsole, type RastroCodeMirror, type WaitOptions, type ButtonVisible } from './schemas.ts';
 
 /**
  * Wrapper de `node:test` que aplica la NORMA de título de pestaña a cada test:
@@ -26,23 +26,23 @@ import { type ServidorE2E, type CtxE2E, type RegistroConsola, type RastroCodeMir
  * Cada suite lo crea con `crearTestE2E(() => ctx?.page ?? null)` y reemplaza
  * `test(` por `testE2E(`. Así todos los e2e informan el paso y su estado en vivo.
  */
-export function crearTestE2E(obtenerPagina: () => Page | null) {
+export function createTestE2E(getPage: () => Page | null) {
   return (
     nombre: string,
-    opciones: { timeout?: number } | ((t: TestContext) => void | Promise<void>),
+    options: { timeout?: number } | ((t: TestContext) => void | Promise<void>),
     fn?: (t: TestContext) => void | Promise<void>,
   ): void => {
     let cuerpo: (t: TestContext) => void | Promise<void>;
     let opts: { timeout?: number };
-    if (typeof opciones === 'function') {
-      cuerpo = opciones;
+    if (typeof options === 'function') {
+      cuerpo = options;
       opts = {};
     } else {
-      opts = opciones ?? {};
+      opts = options ?? {};
       cuerpo = fn as (t: TestContext) => void | Promise<void>;
     }
     test(nombre, { timeout: opts.timeout }, async (t: TestContext) => {
-      const p = obtenerPagina() as unknown as { evaluate?: (fn: (t: string) => void, arg: string) => Promise<unknown> } | null;
+      const p = getPage() as unknown as { evaluate?: (fn: (t: string) => void, arg: string) => Promise<unknown> } | null;
       await titulo(p, 'run', nombre);
       try {
         await cuerpo(t);
@@ -94,13 +94,13 @@ export async function asegurarServidor(): Promise<string> {
       const sv = await levantarServidor({ puerto: ENV.puerto, host: ENV.host });
       servidor = sv;
       baseResuelta = sv.url;
-      const cerrarUnaVez = (codigo: number): void => {
+      const closeUnaVez = (codigo: number): void => {
         apagarServidorSync();
         process.exit(codigo);
       };
       process.once('exit', () => apagarServidorSync());
-      process.once('SIGINT', () => cerrarUnaVez(130));
-      process.once('SIGTERM', () => cerrarUnaVez(143));
+      process.once('SIGINT', () => closeUnaVez(130));
+      process.once('SIGTERM', () => closeUnaVez(143));
       console.log(`[e2e] servidor local levantado en ${sv.url} (E2E_PORT=${ENV.puerto || 'libre'})`);
       return sv.url;
     } catch (e) {
@@ -132,25 +132,25 @@ export async function apagarServidor(): Promise<void> {
 
 // -- utilidades --------------------------------------------------------------
 
-export function b64urlDe(objeto: unknown): string {
+export function b64urlOf(objeto: unknown): string {
   const json = JSON.stringify(objeto);
   return Buffer.from(json, 'utf8').toString('base64url');
 }
 
 /** URL de la galeria para un tag del catalogo (null = home). */
-export function urlDeTag(tag: string | null): string {
-  return tag ? `${baseResuelta}?s=${estadoDe(tag)}` : baseResuelta;
+export function urlOfTag(tag: string | null): string {
+  return tag ? `${baseResuelta}?s=${ofState(tag)}` : baseResuelta;
 }
 
-export async function esperarMs(ms: number): Promise<void> {
+export async function waitMs(ms: number): Promise<void> {
   await new Promise((r) => setTimeout(r, ms));
 }
 
 /** Espera a que un selector exista y sea visible. Devuelve false al agotar. */
-export async function esperarVisible(
+export async function waitVisible(
   page: Page,
   selector: string,
-  { ms = ENV.esperaMs }: OpcionesEspera = {},
+  { ms = ENV.esperaMs }: WaitOptions = {},
 ): Promise<boolean> {
   const fin = Date.now() + ms;
   while (Date.now() < fin) {
@@ -162,17 +162,17 @@ export async function esperarVisible(
     } catch {
       /* reintentar */
     }
-    await esperarMs(250);
+    await waitMs(250);
   }
   return false;
 }
 
 /** Espera a que un selector contenga cierto texto (pierce de shadow incluido). */
-export async function esperarTexto(
+export async function waitText(
   page: Page,
   selector: string,
   fragmento: string,
-  { ms = ENV.esperaMs }: OpcionesEspera = {},
+  { ms = ENV.esperaMs }: WaitOptions = {},
 ): Promise<boolean> {
   const fin = Date.now() + ms;
   let ultimo = '';
@@ -183,13 +183,13 @@ export async function esperarTexto(
     } catch {
       /* reintentar */
     }
-    await esperarMs(250);
+    await waitMs(250);
   }
   return false;
 }
 
 /** Texto visible de un selector ('' si no existe). */
-export async function texto(page: Page, selector: string): Promise<string> {
+export async function text(page: Page, selector: string): Promise<string> {
   try {
     const n = await page.locator(selector).count();
     if (!n) return '';
@@ -213,7 +213,7 @@ async function clicSeguro(locator: Locator): Promise<boolean> {
       return true;
     } catch (e) {
       ultimo = e;
-      await esperarMs(1200 * i);
+      await waitMs(1200 * i);
     }
   }
   throw ultimo instanceof Error ? ultimo : new Error(String(ultimo));
@@ -225,10 +225,10 @@ function selectorAtributo(fragmento: string): string {
 }
 
 /** Botones/pestanas (con su texto visible); penetra shadow roots. */
-export async function botones(page: Page, contenedor: string | null = null): Promise<BotonVisible[]> {
+export async function buttons(page: Page, contenedor: string | null = null): Promise<ButtonVisible[]> {
   const sel = contenedor ? `${contenedor} ${CLICABLES}` : CLICABLES;
   const total = await page.locator(sel).count().catch(() => 0);
-  const out: BotonVisible[] = [];
+  const out: ButtonVisible[] = [];
   for (let i = 0; i < total; i++) {
     const l = page.locator(sel).nth(i);
     let t = '';
@@ -237,12 +237,12 @@ export async function botones(page: Page, contenedor: string | null = null): Pro
     } catch {
       /* siguiente */
     }
-    out.push({ i, texto: t });
+    out.push({ i, text: t });
   }
   return out;
 }
 
-export async function hayBotonConTexto(
+export async function hayButtonWithText(
   page: Page,
   etiqueta: string,
   { exacto = false, contenedor = null }: { exacto?: boolean; contenedor?: string | null } = {},
@@ -259,7 +259,7 @@ export async function hayBotonConTexto(
 }
 
 /** Busca entre los elementos clicables el primero cuyo texto coincida y hace clic. */
-export async function clicBotonConTexto(
+export async function clicButtonWithText(
   page: Page,
   contenedor: string | null,
   etiqueta: string,
@@ -296,12 +296,12 @@ export async function clicTagNav(page: Page, tag: string): Promise<boolean> {
 // -- consola y rastro --------------------------------------------------------
 
 /** Registra la consola del navegador (evento `console` de Stagehand, CDP). */
-export async function vigilarConsola(page: Page): Promise<RegistroConsola[]> {
-  const eventos: RegistroConsola[] = [];
+export async function vigilarConsole(page: Page): Promise<RegistryConsole[]> {
+  const eventos: RegistryConsole[] = [];
   await page.on('console', (ev: unknown) => {
     eventos.push({
       tipo: String((ev as { params?: { type?: unknown } })?.params?.type ?? 'log'),
-      texto: resumirConsola(ev),
+      text: resumirConsola(ev),
     });
   });
   return eventos;
@@ -322,7 +322,7 @@ function resumirConsola(ev: unknown): string {
 }
 
 /** Errores de consola (type error) de los registros capturados. */
-export function problemasDeConsola(eventos: RegistroConsola[]): RegistroConsola[] {
+export function problemasOfConsole(eventos: RegistryConsole[]): RegistryConsole[] {
   return eventos.filter((ev) => ev.tipo === 'error');
 }
 
@@ -336,7 +336,7 @@ export function problemasDeConsola(eventos: RegistroConsola[]): RegistroConsola[
 export async function rastroCodeMirror(page: Page): Promise<RastroCodeMirror> {
   return (await page.evaluate(() => {
     const esCM = (u: unknown): boolean => /codemirror|runmode|material-darker\.min\.css|mdn-like/.test(String(u ?? ''));
-    const recursos: string[] = performance.getEntriesByType('resource')
+    const resources: string[] = performance.getEntriesByType('resource')
       .map((e) => e.name)
       .filter(esCM);
     const tags: string[] = [...document.querySelectorAll('script[src], link[rel="stylesheet"]')]
@@ -345,11 +345,11 @@ export async function rastroCodeMirror(page: Page): Promise<RastroCodeMirror> {
     const nodos = [...document.querySelectorAll('*')]
       .filter((el) => /(^|\s)(CodeMirror|cm-s-|cm-editor)(\s|$)/.test(String((el as HTMLElement).className))).length;
     const cmGlobal = typeof (globalThis as unknown as Record<string, unknown>).CodeMirror;
-    return { nodos, global: cmGlobal, recursos, tags, total: nodos + recursos.length + tags.length };
+    return { nodos, global: cmGlobal, resources, tags, total: nodos + resources.length + tags.length };
   })) as RastroCodeMirror;
 }
 
-export function guardarArtefacto(nombre: string, bytes: Uint8Array): string {
+export function saveArtefacto(nombre: string, bytes: Uint8Array): string {
   mkdirSync(ENV.artefactos, { recursive: true });
   const p = path.join(ENV.artefactos, nombre);
   writeFileSync(p, bytes);
@@ -357,7 +357,7 @@ export function guardarArtefacto(nombre: string, bytes: Uint8Array): string {
 }
 
 /** Texto plano del arbol de accesibilidad (penetra todos los shadow roots). */
-export async function arbolTexto(page: Page): Promise<string> {
+export async function arbolText(page: Page): Promise<string> {
   const s = await (page as unknown as { snapshot?: (o?: object) => Promise<{ formattedTree?: string } | null> })
     .snapshot?.({ includeIframes: true }).catch(() => null);
   return (s?.formattedTree ?? '').normalize('NFC');
@@ -367,10 +367,10 @@ export async function arbolTexto(page: Page): Promise<string> {
 export async function evidencia(page: Page, nombre: string): Promise<{ png: string; arbol: string }> {
   const bytes = await (page as unknown as { screenshot?: (o?: object) => Promise<Uint8Array> })
     .screenshot?.().catch(() => new Uint8Array()) ?? new Uint8Array();
-  const ruta = guardarArtefacto(`${nombre}.png`, bytes);
-  const arbol = await arbolTexto(page);
-  guardarArtefacto(`${nombre}.arbol.txt`, Buffer.from(arbol, 'utf8'));
-  return { png: ruta, arbol };
+  const route = saveArtefacto(`${nombre}.png`, bytes);
+  const arbol = await arbolText(page);
+  saveArtefacto(`${nombre}.arbol.txt`, Buffer.from(arbol, 'utf8'));
+  return { png: route, arbol };
 }
 
 // -- galeria: contenido ------------------------------------------------------
@@ -381,7 +381,7 @@ export async function evidencia(page: Page, nombre: string): Promise<{ png: stri
  * (iswc-split-panel.page > iswc-main.main > section.section ...). El home monta
  * su propia pagina (idem). Un host vacio o con solo el placeholder = no listo.
  */
-export async function contenidoCargado(page: Page): Promise<boolean> {
+export async function contentCargado(page: Page): Promise<boolean> {
   try {
     const r = await page.evaluate(() => {
       const host = document.getElementById('previewHost');
@@ -397,8 +397,8 @@ export async function contenidoCargado(page: Page): Promise<boolean> {
       // PreviewDefinition del repo tienen >=1 sección (mínimo observado = 1).
       const secciones = main.querySelectorAll('section.section, [data-section]').length;
       // El texto se mide SOLO en el main (contenido), no en el host entero.
-      const texto = (main.textContent ?? '').trim().length;
-      return secciones > 0 && texto > 60;
+      const text = (main.textContent ?? '').trim().length;
+      return secciones > 0 && text > 60;
     });
     return !!r;
   } catch {
@@ -407,11 +407,11 @@ export async function contenidoCargado(page: Page): Promise<boolean> {
 }
 
 /** Espera a que el preview del tag este montado (o el home si tag es null). */
-export async function esperarContenido(page: Page, { ms = ENV.esperaMs }: OpcionesEspera = {}): Promise<boolean> {
+export async function waitContent(page: Page, { ms = ENV.esperaMs }: WaitOptions = {}): Promise<boolean> {
   const fin = Date.now() + ms;
   while (Date.now() < fin) {
-    if (await contenidoCargado(page)) return true;
-    await esperarMs(300);
+    if (await contentCargado(page)) return true;
+    await waitMs(300);
   }
   return false;
 }
@@ -429,11 +429,11 @@ export async function arrancar({ etiqueta = 'e2e' }: { etiqueta?: string } = {})
   // temprano si el puerto indicado está ocupado.
   await asegurarServidor();
   const browser = await localBrowser.launch({
-    executablePath: rutaEdge() ?? undefined,
+    executablePath: routeEdge() ?? undefined,
     headless: ENV.headless,
     args: ['--disable-blink-features=AutomationControlled'],
   });
-  const generar = crearGeneradorMiniMax({
+  const generar = createGeneradorMiniMax({
     apiKey: ENV.minimaxKey,
     model: ENV.minimaxModelo,
     baseUrl: ENV.minimaxUrl,
@@ -447,7 +447,7 @@ export async function arrancar({ etiqueta = 'e2e' }: { etiqueta?: string } = {})
     domSettleTimeoutMs: 600,
   });
   const [page] = await browser.context.pages();
-  const consola = await vigilarConsola(page);
+  const consola = await vigilarConsole(page);
 
   const cerrar = async (): Promise<void> => {
     try {
@@ -471,18 +471,18 @@ export async function arrancar({ etiqueta = 'e2e' }: { etiqueta?: string } = {})
  * Abre la galeria en el docs de un tag (o el home si tag es null) y espera a
  * que el contenido del preview este montado.
  */
-export async function abrirGaleria(
+export async function openGallery(
   page: Page,
   tag: string | null,
-  { ms = ENV.asentarseMs, espera = 30000 }: { ms?: number; espera?: number } = {},
+  { ms = ENV.asentarseMs, wait = 30000 }: { ms?: number; wait?: number } = {},
 ): Promise<boolean> {
-  await page.goto(urlDeTag(tag), { waitUntil: 'domcontentloaded' });
-  const listo = await esperarVisible(page, 'html[data-kit-shell]', { ms: espera });
+  await page.goto(urlOfTag(tag), { waitUntil: 'domcontentloaded' });
+  const listo = await waitVisible(page, 'html[data-kit-shell]', { ms: wait });
   if (!listo) throw new Error('La galeria no llego a data-kit-shell');
-  await esperarMs(ms);
-  const conContenido = await esperarContenido(page, { ms: espera });
-  if (!conContenido) throw new Error(`El preview de ${tag ?? 'home'} no monto contenido`);
-  return conContenido;
+  await waitMs(ms);
+  const withContent = await waitContent(page, { ms: wait });
+  if (!withContent) throw new Error(`El preview de ${tag ?? 'home'} no monto contenido`);
+  return withContent;
 }
 
 /** Tipos utilitarios re-exportados para los tests (evaluate con editor iswc-code). */

@@ -12,17 +12,17 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
-import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
-import { cerrarChromium } from '../_shared/navegador.ts';
-import { construirClasico } from '../../scripts/build-classic.mjs';
+import { coleccionTests } from '../../../src/vendor-distributions/shared/testing/tests.ts';
+import { closeChromium } from '../_shared/navegador.ts';
+import { buildClasico } from '../../scripts/build/build-classic.mjs';
 
-const { test, lista } = coleccionPruebas({ categoria: 'what' });
+const { test, list } = coleccionTests({ categoria: 'what' });
 
 test('navegador/classic-artifact: <script src> sin módulos define iswc-md-render', { timeout: 120_000 }, async () => {
   const dir = await mkdtemp(join(tmpdir(), 'iswc-classic-'));
   const browser = await chromium.launch({ headless: true, channel: 'msedge' });
   try {
-    const [archivo] = await construirClasico({ tags: ['iswc-md-render'], outdir: dir });
+    const [archivo] = await buildClasico({ tags: ['iswc-md-render'], outdir: dir });
     assert.ok(archivo.replaceAll('\\', '/').endsWith('/helpers/md-render.classic.js'), archivo);
     const codigo = await readFile(archivo, 'utf8');
     assert.doesNotMatch(codigo, /^\s*(import|export)\s/m, 'un script clásico no lleva import/export de nivel superior');
@@ -53,7 +53,7 @@ test('navegador/classic-artifact: <script src> sin módulos define iswc-md-rende
     assert.equal(estado.shadow, true, 'el bloque monta su shadow');
     assert.ok(estado.ancho > 0, 'el bloque se pinta');
   } finally {
-    await cerrarChromium(browser);
+    await closeChromium(browser);
     await rm(dir, { recursive: true, force: true });
   }
 });
@@ -65,7 +65,7 @@ test('navegador/classic-artifact: L.load(…/md-render.classic.js) lo carga como
   const dist = join(import.meta.dirname ?? '.', '..', '..', '..', 'dist', 'cdn');
   const browser = await chromium.launch({ headless: true, channel: 'msedge' });
   try {
-    const [archivo] = await construirClasico({ tags: ['iswc-md-render'], outdir: dir });
+    const [archivo] = await buildClasico({ tags: ['iswc-md-render'], outdir: dir });
     const codigo = await readFile(archivo, 'utf8');
     const page = await browser.newPage();
     const errores: string[] = [];
@@ -76,10 +76,10 @@ test('navegador/classic-artifact: L.load(…/md-render.classic.js) lo carga como
       if (url.pathname === '/x/md-render.classic.js') return r.fulfill({ contentType: 'text/javascript', body: codigo });
       if (url.pathname === '/') return r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>clásico por loader</title><iswc-md-render id="b">Hola</iswc-md-render>' });
       if (url.pathname.startsWith('/dist/cdn/')) {
-        const ruta = join(dist, ...url.pathname.slice('/dist/cdn/'.length).split('/'));
+        const route = join(dist, ...url.pathname.slice('/dist/cdn/'.length).split('/'));
         try {
-          const cuerpo = await readFile(ruta);
-          return r.fulfill({ body: cuerpo, contentType: ruta.endsWith('.css') ? 'text/css' : ruta.endsWith('.json') ? 'application/json' : 'text/javascript' });
+          const cuerpo = await readFile(route);
+          return r.fulfill({ body: cuerpo, contentType: route.endsWith('.css') ? 'text/css' : route.endsWith('.json') ? 'application/json' : 'text/javascript' });
         } catch { /* 404 */ }
       }
       return r.fulfill({ status: 404, body: '' });
@@ -97,9 +97,9 @@ test('navegador/classic-artifact: L.load(…/md-render.classic.js) lo carga como
     assert.equal(estado.tipo, '', 'sin type="module"');
     assert.equal(estado.definido, true, 'iswc-md-render definido por el script clásico');
   } finally {
-    await cerrarChromium(browser);
+    await closeChromium(browser);
     await rm(dir, { recursive: true, force: true });
   }
 });
 
-export default lista();
+export default list();

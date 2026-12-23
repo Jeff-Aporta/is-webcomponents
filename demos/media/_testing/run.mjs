@@ -1,6 +1,6 @@
 // @contexto INDICE.md · demos/README.md
 // run.mjs: runner de los tests exhaustivos de los demos de la categoría
-// `media`. Levanta el servidor de demos (agents/scripts/serve-demos.mjs) en puerto
+// `media`. Levanta el servidor de demos (agents/scripts/dev/serve-demos.mjs) en puerto
 // libre, corre las suites de cada demo (Playwright + Stagehand) y baja el
 // servidor al terminar.
 //
@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
-// here = demos/media/_testing
+// aquí = demos/media/_testing
 // parent of here = demos/media (donde viven <Avatar>/<Barcode>/etc.)
 const mediaRoot = join(here, '..');
 const repoRoot = join(here, '..', '..', '..');
@@ -52,7 +52,7 @@ let serverProc = null;
 if (!useExternal) {
   serverProc = spawn(
     process.execPath,
-    ['agents/scripts/serve-demos.mjs', String(PORT)],
+    ['agents/scripts/dev/serve-demos.mjs', String(PORT)],
     { cwd: repoRoot, stdio: ['ignore', 'inherit', 'pipe'] },
   );
   serverProc.once('error', (err) => {

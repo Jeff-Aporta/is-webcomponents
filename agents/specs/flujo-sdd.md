@@ -20,7 +20,7 @@ Antes de tocar código. Salida: `specs/<dominio>/spec.md` con contexto, requerim
 - **Dominio nuevo** → carpeta `specs/<dominio>/spec.md` + fila en [[transversales/iswc-full/base/is-webcomponents/agents/specs/README|README.md]].
 - **Sesión fechada** → `docs/superpowers/specs/AAAA-MM-DD-<tema>.md`. Al cerrar, fusionar al spec del dominio o ADR.
 
-Plantilla: [[spec.template|plantillas/spec.template.md]].
+Plantilla: [[spec.template|templates/spec.template.md]].
 
 **Stop:** en esta etapa no se escribe código de producto.
 
@@ -40,7 +40,7 @@ dominio). Para idear qué probar: `/deep-test-proposals`.
 
 Con el spec: `tasks.md` en `docs/superpowers/plans/` (o junto al spec si es micro-cambio). Cada tarea tiene un comando que falla o pasa.
 
-Plantilla: [[tasks.template|plantillas/tasks.template.md]].
+Plantilla: [[tasks.template|templates/tasks.template.md]].
 
 ## 3. Ejecución
 

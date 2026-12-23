@@ -34,42 +34,42 @@
  * Skill: agents/skills/iswc-foundation/references/11-stagehand.md
  * Doc: https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/11-stagehand.md
  */
-import { contenidoDe, elegirProveedor, evaluarSondaLlm, normalizarJson } from '../../shared/testing/proveedores-llm.ts';
-import { marcarCooldown } from '../../shared/testing/test-cooldown.ts';
+import { contentOf, chooseProveedor, evaluarProbeLlm, normalizeJson } from '../../shared/testing/proveedores-llm.ts';
+import { markCooldown } from '../../shared/testing/test-cooldown.ts';
 import { reintentar } from "https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@6d23b28c6b0793446ad641e262a9498e27037fce/reintentos/reintentar.mjs";
 import type {
   BloqueStagehand,
-  ContextoDestino,
-  ContextoStagehand,
+  DestinationContext,
+  StagehandContext,
   ControlGenerador,
-  EstadoGenerador,
-  MensajeOpenAi,
-  OpcionesGenerador,
-  OpcionesPrepararStagehand,
-  OpcionesResolverDestino,
+  GeneradorState,
+  MessageOpenAi,
+  GeneradorOptions,
+  PrepareStagehandOptions,
+  ResolveDestinationOptions,
   ParamsGenerate,
-  ParteOpenAi,
+  PartOpenAi,
   ProveedorLlm,
-  RespuestaGenerate,
-  SondaDestino,
+  ResponseGenerate,
+  ProbeDestination,
 } from '../../shared/schemas.ts';
 
-const GENERAR_TIMEOUT_MS = 120_000;
+const GENERATE_TIMEOUT_MS = 120_000;
 const REPOSO_MS = 5 * 60_000;
 
 const str = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
 const esObjeto = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const campo = (o: unknown, k: string): unknown => (esObjeto(o) ? o[k] : undefined);
-const logConsola = (l: string): void => console.log(l);
+const logConsole = (l: string): void => console.log(l);
 
 // ── 3. Generador (Stagehand `model.generate`) ───────────────────────────────
 
 /** Bloques de Stagehand → partes OpenAI (texto / imagen); `tool_use` y desconocidos se serializan como texto. */
-export function aPartesOpenAi(bloques: string | BloqueStagehand | BloqueStagehand[]): ParteOpenAi[] {
+export function APartsOpenAi(bloques: string | BloqueStagehand | BloqueStagehand[]): PartOpenAi[] {
   if (typeof bloques === 'string') return [{ type: 'text', text: bloques }];
-  const lista = Array.isArray(bloques) ? bloques : [bloques];
-  const partes: ParteOpenAi[] = [];
-  for (const b of lista) {
+  const list = Array.isArray(bloques) ? bloques : [bloques];
+  const partes: PartOpenAi[] = [];
+  for (const b of list) {
     if (!esObjeto(b)) continue;
     if (b.type === 'text') partes.push({ type: 'text', text: b.text ?? '' });
     else if (b.type === 'image') partes.push({ type: 'image_url', image_url: { url: `data:${b.mimeType ?? 'image/png'};base64,${b.data ?? ''}` } });
@@ -80,15 +80,15 @@ export function aPartesOpenAi(bloques: string | BloqueStagehand | BloqueStagehan
 }
 
 /** Mensajes OpenAI-compatible a partir de los parámetros de Stagehand: el esquema se pide en el system prompt. */
-export function mensajesDe(params: ParamsGenerate): MensajeOpenAi[] {
+export function messagesOf(params: ParamsGenerate): MessageOpenAi[] {
   let esquema = '';
   try { esquema = params.responseFormat?.schema ? JSON.stringify(params.responseFormat.schema) : ''; } catch { esquema = ''; }
-  const avisoJson = '\n\nDevuelve UN SOLO objeto JSON válido que cumpla EXACTAMENTE el esquema pedido: sin markdown, sin explicaciones, ' +
+  const noticeJson = '\n\nDevuelve UN SOLO objeto JSON válido que cumpla EXACTAMENTE el esquema pedido: sin markdown, sin explicaciones, ' +
     'sin texto fuera del JSON, sin campos extra, con todas las claves requeridas presentes. Esquema:\n' +
     (esquema ? `\`\`\`json\n${esquema}\n\`\`\`` : '(sigue las instrucciones del sistema)');
-  const out: MensajeOpenAi[] = [{ role: 'system', content: (params.systemPrompt ?? 'Eres el modelo de un agente de pruebas de UI.') + avisoJson }];
+  const out: MessageOpenAi[] = [{ role: 'system', content: (params.systemPrompt ?? 'Eres el modelo de un agente de pruebas de UI.') + noticeJson }];
   for (const m of params.messages ?? []) {
-    const partes = aPartesOpenAi(m.content);
+    const partes = APartsOpenAi(m.content);
     const contenido = partes.length === 1 && partes[0]!.type === 'text' ? partes[0]!.text : partes;
     out.push({ role: m.role === 'assistant' ? 'assistant' : 'user', content: contenido });
   }
@@ -101,7 +101,7 @@ class FalloProveedor extends Error {
 }
 
 /** Una petición a un proveedor; lanza `FalloProveedor` (definitivo o no) o `Error` de JSON. */
-async function generarCon(p: ProveedorLlm, params: ParamsGenerate, o: OpcionesGenerador): Promise<RespuestaGenerate> {
+async function generateWith(p: ProveedorLlm, params: ParamsGenerate, o: GeneradorOptions): Promise<ResponseGenerate> {
   const f = o.fetchFn ?? fetch;
   let res: Response;
   try {
@@ -112,11 +112,11 @@ async function generarCon(p: ProveedorLlm, params: ParamsGenerate, o: OpcionesGe
         model: p.model,
         temperature: params.temperature ?? 0.1,
         max_completion_tokens: o.maxTokens ?? 4096,
-        messages: mensajesDe(params),
+        messages: messagesOf(params),
         response_format: { type: 'json_object' },
         ...(p.extra ?? {}),
       }),
-      signal: AbortSignal.timeout(o.timeoutMs ?? GENERAR_TIMEOUT_MS),
+      signal: AbortSignal.timeout(o.timeoutMs ?? GENERATE_TIMEOUT_MS),
     });
   } catch (e) {
     throw new FalloProveedor(`sin respuesta (${(e instanceof Error ? e.message : String(e)).slice(0, 80)})`, false);
@@ -124,16 +124,16 @@ async function generarCon(p: ProveedorLlm, params: ParamsGenerate, o: OpcionesGe
   const raw = await res.text();
   let cuerpo: unknown = {};
   try { cuerpo = JSON.parse(raw); } catch { cuerpo = {}; }
-  const ev = evaluarSondaLlm(res.status, cuerpo);
+  const ev = evaluarProbeLlm(res.status, cuerpo);
   if (!ev.ok) throw new FalloProveedor(ev.causa, ev.definitivo);
-  const content = contenidoDe(cuerpo);
+  const content = contentOf(cuerpo);
   const uso = campo(cuerpo, 'usage');
   const n = (k: string): number => { const v = campo(uso, k); return typeof v === 'number' ? v : 0; };
   return {
     role: 'assistant',
     content: { type: 'text', text: content },
     outputFormat: 'json_schema',
-    structuredContent: normalizarJson(content),
+    structuredContent: normalizeJson(content),
     usage: { inputTokens: n('prompt_tokens'), outputTokens: n('completion_tokens'), totalTokens: n('total_tokens') },
   };
 }
@@ -149,11 +149,11 @@ async function generarCon(p: ProveedorLlm, params: ParamsGenerate, o: OpcionesGe
  * COMPARTIDO `deno-utils` (`reintentar`, pin por SHA en `src/vendor-distributions/shared/deno-utils.json`): una sola
  * implementación en todo el ecosistema. Un fallo DEFINITIVO (saldo, key, cuota) no se reintenta.
  */
-export function crearGenerador(proveedores: ProveedorLlm[], o: OpcionesGenerador = {}): ControlGenerador {
+export function createGenerador(proveedores: ProveedorLlm[], o: GeneradorOptions = {}): ControlGenerador {
   if (!proveedores.length) throw new Error('crearGenerador: lista de proveedores vacía');
-  const log = o.log ?? logConsola;
+  const log = o.log ?? logConsole;
   const now = o.now ?? Date.now;
-  const esperar = o.esperar ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+  const wait = o.wait ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   const reintentos = Math.max(1, o.reintentos ?? 3);
   const reposo = o.reposoMs ?? REPOSO_MS;
   const caidos = new Map<string, { causa: string; ts: number }>();
@@ -175,7 +175,7 @@ export function crearGenerador(proveedores: ProveedorLlm[], o: OpcionesGenerador
     log(`[llm] ${p.nombre} caído: ${causa} → siguiente proveedor`);
   };
 
-  const generate = async (params: ParamsGenerate): Promise<RespuestaGenerate> => {
+  const generate = async (params: ParamsGenerate): Promise<ResponseGenerate> => {
     const causas: string[] = [];
     for (const p of disponibles()) {
       indice = proveedores.indexOf(p);
@@ -187,20 +187,20 @@ export function crearGenerador(proveedores: ProveedorLlm[], o: OpcionesGenerador
       // siguiente proveedor; uno transitorio (429/5xx o JSON no parseable) se reintenta y, si agota los
       // intentos, el proveedor cae y se pasa al siguiente sin tumbar la llamada.
       try {
-        const r = await reintentar(async (): Promise<RespuestaGenerate | null> => {
+        const r = await reintentar(async (): Promise<ResponseGenerate | null> => {
           try {
-            return await generarCon(p, params, o);
+            return await generateWith(p, params, o);
           } catch (e) {
             if (e instanceof FalloProveedor && e.definitivo) { ultima = e.causa; definitiva = true; return null; }
             ultima = e instanceof Error ? e.message : String(e);
             throw e;
           }
-        }, { intentos: reintentos, esperaInicial: 1500, factor: 2, espera: (ms: number) => esperar(ms) });
+        }, { intentos: reintentos, waitInitial: 1500, factor: 2, wait: (ms: number) => wait(ms) });
         if (r) return r;
       } catch {
         // Se agotaron los intentos: `ultima` ya guarda la causa del último fallo.
       }
-      if (definitiva) log(`[llm] ${marcarCooldown(o.rutaLlaves, p.nombre, ultima, { now: now() })}`);
+      if (definitiva) log(`[llm] ${markCooldown(o.routeLlaves, p.nombre, ultima, { now: now() })}`);
       caer(p, ultima);
       causas.push(`${p.nombre}: ${ultima}`);
     }
@@ -208,7 +208,7 @@ export function crearGenerador(proveedores: ProveedorLlm[], o: OpcionesGenerador
     throw new Error(`Stagehand: ningún proveedor LLM funcional durante la corrida:\n${causas.map((c) => `  - ${c}`).join('\n')}`);
   };
 
-  const estado = (): EstadoGenerador => ({
+  const estado = (): GeneradorState => ({
     actual: disponibles()[0] ?? null,
     caidos: [...caidos].map(([nombre, c]) => ({ nombre, causa: c.causa, ts: c.ts })),
   });
@@ -218,7 +218,7 @@ export function crearGenerador(proveedores: ProveedorLlm[], o: OpcionesGenerador
 // ── 4. Destino de pruebas por protocolo ─────────────────────────────────────
 
 /** Normaliza un id de destino del entorno contra los ids válidos; vacío o desconocido → `porDefecto`. */
-export function destinoPreferido<Id extends string>(valor: string | undefined, ids: readonly Id[], porDefecto: Id, alias: Record<string, Id> = {}): Id {
+export function destinationPreferido<Id extends string>(valor: string | undefined, ids: readonly Id[], porDefecto: Id, alias: Record<string, Id> = {}): Id {
   const v = str(valor).toLowerCase();
   const porAlias = alias[v];
   if (porAlias !== undefined) return porAlias;
@@ -229,16 +229,16 @@ export function destinoPreferido<Id extends string>(valor: string | undefined, i
  * Decide el destino: el preferido (o el primero) si su sonda pasa; si no, el siguiente de la lista,
  * con motivo; sin ninguno funcional lanza con las causas. Una sonda que lanza cuenta como fallida.
  */
-export async function resolverDestino<Id extends string>(o: OpcionesResolverDestino<Id>): Promise<ContextoDestino<Id>> {
-  const log = o.log ?? logConsola;
-  if (!o.destinos.length) throw new Error('[destino] lista de destinos vacía');
-  const orden = o.preferido ? [...o.destinos.filter((d) => d.id === o.preferido), ...o.destinos.filter((d) => d.id !== o.preferido)] : o.destinos;
-  if (o.preferido && orden[0]?.id !== o.preferido) throw new Error(`[destino] preferido ${o.preferido} no está en la lista (${o.destinos.map((d) => d.id).join(', ')})`);
-  const sondas: SondaDestino<Id>[] = [];
+export async function resolveDestination<Id extends string>(o: ResolveDestinationOptions<Id>): Promise<DestinationContext<Id>> {
+  const log = o.log ?? logConsole;
+  if (!o.destinations.length) throw new Error('[destino] lista de destinos vacía');
+  const orden = o.preferido ? [...o.destinations.filter((d) => d.id === o.preferido), ...o.destinations.filter((d) => d.id !== o.preferido)] : o.destinations;
+  if (o.preferido && orden[0]?.id !== o.preferido) throw new Error(`[destino] preferido ${o.preferido} no está en la lista (${o.destinations.map((d) => d.id).join(', ')})`);
+  const sondas: ProbeDestination<Id>[] = [];
   for (const d of orden) {
     const t0 = Date.now();
     const r = await d.sondear().catch((e) => ({ ok: false, causa: `sonda lanzó: ${e instanceof Error ? e.message : String(e)}` }));
-    const s: SondaDestino<Id> = { destino: d.id, ok: r.ok, causa: r.causa, ms: Date.now() - t0 };
+    const s: ProbeDestination<Id> = { destino: d.id, ok: r.ok, causa: r.causa, ms: Date.now() - t0 };
     sondas.push(s);
     log(`[destino] ${s.destino}: ${s.ok ? 'OK' : `FALLA — ${s.causa}`} (${s.ms} ms)`);
     if (s.ok) {
@@ -258,11 +258,11 @@ export async function resolverDestino<Id extends string>(o: OpcionesResolverDest
  *   const destino = unaVezPorProceso(() => resolverDestino({ destinos }));
  *   const ctx = await destino.obtener();
  */
-export function unaVezPorProceso<T>(crear: () => Promise<T>): { obtener(): Promise<T>; olvidar(): void } {
+export function unaVezPorProceso<T>(create: () => Promise<T>): { obtener(): Promise<T>; olvidar(): void } {
   let memo: Promise<T> | null = null;
   return {
     obtener() {
-      if (!memo) memo = crear();
+      if (!memo) memo = create();
       return memo;
     },
     olvidar() {
@@ -279,10 +279,10 @@ export function unaVezPorProceso<T>(crear: () => Promise<T>): { obtener(): Promi
  * rojo con el informe, nunca en verde sin probar. Envolver con `unaVezPorProceso` para decidir una
  * sola vez por proceso (cada archivo de pruebas corre en el suyo con `correrPruebas({ aislar })`).
  */
-export async function prepararStagehand<Id extends string>(o: OpcionesPrepararStagehand<Id>): Promise<ContextoStagehand<Id>> {
-  const log = o.log ?? logConsola;
-  const eleccion = await elegirProveedor({ ...o.eleccion, proveedores: o.proveedores, rutaCache: o.rutaCache, log });
-  const control = crearGenerador(eleccion.orden, { ...o.generador, log });
-  const contexto = await resolverDestino({ destinos: o.destinos, preferido: o.preferido, log });
+export async function prepareStagehand<Id extends string>(o: PrepareStagehandOptions<Id>): Promise<StagehandContext<Id>> {
+  const log = o.log ?? logConsole;
+  const eleccion = await chooseProveedor({ ...o.eleccion, proveedores: o.proveedores, routeCache: o.routeCache, log });
+  const control = createGenerador(eleccion.orden, { ...o.generador, log });
+  const contexto = await resolveDestination({ destinations: o.destinations, preferido: o.preferido, log });
   return { eleccion, control, generate: control.generate, contexto };
 }

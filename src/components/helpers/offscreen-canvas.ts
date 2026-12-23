@@ -1,14 +1,14 @@
 // @contexto INDICE.md · src/components/helpers/offscreen-canvas.md
-import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
+import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/base/iswc-element.js';
 import css from 'iswc:css';
-import type { OffscreenCanvasEventos } from './schemas.ts';
+import type { OffscreenCanvasEvents } from './schemas.ts';
 
 /**
  * <iswc-offscreen-canvas> — transferControlToOffscreen; worker-src opcional.
  * Si no hay OffscreenCanvas, getContext('2d') en el hilo principal.
  *
  * Atributos: width, height, worker-src
- * Props: canvas, offscreen (OffscreenCanvas | HTMLCanvasElement)
+ * Propiedades: canvas, offscreen (OffscreenCanvas | HTMLCanvasElement)
  * Eventos: iswc-ready { offscreen, fallback }
  */
 (() => {
@@ -17,7 +17,7 @@ import type { OffscreenCanvasEventos } from './schemas.ts';
 
   class IswcOffscreenCanvas extends IswcElement {
     static override tag = 'iswc-offscreen-canvas';
-    declare static events: OffscreenCanvasEventos;
+    declare static events: OffscreenCanvasEvents;
     static override css = css;
     static override observed = ['width', 'height', 'worker-src'];
 

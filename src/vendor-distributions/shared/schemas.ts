@@ -91,13 +91,13 @@ export const ZRefObj = z.object({
 export type TRefObj = z.infer<typeof ZRefObj>;
 
 /** Cómo leer un `path` (fetch en el navegador, fs en Node/Deno). */
-export type TCargarJson = (url: string) => Promise<unknown>;
+export type TLoadJson = (url: string) => Promise<unknown>;
 
 /** Opciones de `RefObj.resolver`. */
-export type TOpcionesResolver = { /** Lector del JSON de cada `path` (ya resuelto contra `base`). */ cargar: TCargarJson; /** URL o ruta del documento que contiene las referencias (base de los `path` relativos). */ base: string; /** Avisos no fatales (claves extra, consultas sin resultado en `get`). Por defecto, console.warn. */ avisar?: (mensaje: string) => void; /** Tope de anidamiento de referencias (contra ciclos). Por defecto 16. */ profundidad?: number; }
+export type TOptionsResolve = { /** Lector del JSON de cada `path` (ya resuelto contra `base`). */ load: TLoadJson; /** URL o ruta del documento que contiene las referencias (base de los `path` relativos). */ base: string; /** Avisos no fatales (claves extra, consultas sin resultado en `get`). Por defecto, console.warn. */ avisar?: (mensaje: string) => void; /** Tope de anidamiento de referencias (contra ciclos). Por defecto 16. */ profundidad?: number; }
 
 /** Códigos de error: virtuales de `Obj` (consulta, varios, ninguno) y físicos de `RefObj` (no-existe, ref, ciclo, carga). */
-export type TCodigoObj = "consulta" | "no-existe" | "varios" | "ninguno" | "ref" | "ciclo" | "carga";
+export type TCodeObj = "consulta" | "no-existe" | "varios" | "ninguno" | "ref" | "ciclo" | "carga";
 // ===== @fin obj =====
 
 // ===== @seccion test-cooldown [requiere: salud-sqlite] =====
@@ -119,7 +119,7 @@ export type TestCooldownRun<T> = | { skipped: true; until: number; remainingMs: 
 export type TestCooldown = { /** ¿Se salta `id`? Con `until` y lo que falta si sí. */ check(id: string): TestCooldownCheck; /** Registra una corrida: el verde fija el cooldown proporcional (`× factorCooldown`, default 1); el rojo guarda `until: -1`. */ record(id: string, durationMs: number, ok: boolean, factorCooldown?: number): void; /** Corre `fn` si no está en cooldown; mide, registra y relanza si falla. */ run<T>(id: string, fn: () => T | Promise<T>): Promise<TestCooldownRun<T>>; /** Copia de la memoria. */ entries(): Record<string, TestCooldownEntry>; }
 
 /** Opciones de `runQueue` (cola estándar de N trabajadores). */
-export type OpcionesCola = { /** Trabajadores a la vez; default `testConcurrency()` (env `TEST_CONCURRENCY` o 3). */ concurrency?: number; }
+export type ColaOptions = { /** Trabajadores a la vez; default `testConcurrency()` (env `TEST_CONCURRENCY` o 3). */ concurrency?: number; }
 
 // ── Cooldown de LLAVES de los jueces (LLM y JEV): mismo sistema, misma convención -1 ──
 
@@ -136,35 +136,35 @@ export const ZEntradaLlave = z.object({ nombre: z.string().min(1).optional(), mo
 export type TEntradaLlave = z.infer<typeof ZEntradaLlave>;
 
 /** Estado de una llave para el que la va a usar. */
-export type EstadoLlave = { disponible: boolean; /** Motivo legible cuando no está disponible (hasta cuándo y cómo reactivarla). */ motivo: string; }
+export type LlaveState = { disponible: boolean; /** Motivo legible cuando no está disponible (hasta cuándo y cómo reactivarla). */ motivo: string; }
 // ===== @fin test-cooldown =====
 
 // ===== @seccion salud-sqlite [requiere: nada] =====
 /** Resultado de migrar los cooldowns del JSON legacy al SQLite de logs. */
-export type ResultadoMigracionCooldown = { /** Cuántos cooldowns vigentes se importaron. */ importados: number; /** Cuántos se omitieron (vencidos o inválidos). */ omitidos: number; /** Las claves importadas. */ rutas: string[]; }
+export type MigracionCooldownResult = { /** Cuántos cooldowns vigentes se importaron. */ importados: number; /** Cuántos se omitieron (vencidos o inválidos). */ omitidos: number; /** Las claves importadas. */ routes: string[]; }
 
 /** La entrada del cooldown legacy (JSON): lo que hace falta para migrarla. */
 export type EntradaCooldownLegacy = { durationMs?: number; okAt?: number | null; until: number; cooldownMin?: number; failAt?: number | null; }
 
 /** Los valores que una sentencia SQLite puede leer o escribir. */
-export type TSqliteValor = null | number | bigint | string | Uint8Array;
+export type TSqliteValue = null | number | bigint | string | Uint8Array;
 
 /** Una sentencia preparada (la parte que usa el kit). */
-export type TSqliteSentencia = { all(...params: TSqliteValor[]): Record<string, TSqliteValor>[]; get(...params: TSqliteValor[]): Record<string, TSqliteValor> | undefined; run(...params: TSqliteValor[]): { changes: number | bigint; lastInsertRowid: number | bigint }; }
+export type TSqliteSentencia = { all(...params: TSqliteValue[]): Record<string, TSqliteValue>[]; get(...params: TSqliteValue[]): Record<string, TSqliteValue> | undefined; run(...params: TSqliteValue[]): { changes: number | bigint; lastInsertRowid: number | bigint }; }
 
 /** La base de datos SQLite (la parte que usa el kit). */
 export type TSqliteDb = { exec(sql: string): void; prepare(sql: string): TSqliteSentencia; close(): void; }
 
 /** Como se abre la base SQLite (la pone el consumidor: Node 22.5+ o Deno 2.2+). */
-export type TAbrirSqlite = (rutaSqlite: string) => TSqliteDb;
+export type TOpenSqlite = (rutaSqlite: string) => TSqliteDb;
 
 declare global {
   /**
-   * El motor SQLite del consumidor. Lo registra el guion de arranque (`prueba-hijo.ts`) ANTES de
+   * El motor SQLite del consumidor. Lo registra el guion de arranque (`child-test.ts`) ANTES de
    * importar el runner: el codigo compartido NO importa `node:sqlite` (para que el typecheck de
    * un consumidor con muchos modulos no se rompa) y usa este global.
    */
-  var __iswcAbrirSqlite: TAbrirSqlite | undefined;
+  var iswc_open_Sqlite: TOpenSqlite | undefined;
 }
 // ===== @fin salud-sqlite =====
 
@@ -185,42 +185,42 @@ export type DenoTestOptions = { /** Flags de `deno test` (p. ej. `-A`, `--no-che
  */
 
 /** `what` = contrato observable (caja negra); `how` = detalle de implementación. */
-export type CategoriaPrueba = 'what' | 'how';
+export type CategoryTest = 'what' | 'how';
 
 /**
  * `error` = una falla pone la batería en rojo. `aviso` = una falla se reporta
  * como advertencia y NUNCA pone rojo (p. ej. prod va desfasado hasta el swap).
  */
-export type NivelPrueba = 'error' | 'aviso';
+export type LevelTest = 'error' | 'aviso';
 
 /** Herramientas que recibe cada prueba. */
-export type CtxPrueba = { /** Registra una comprobación; la prueba falla al final si alguna fue falsa. */ expect(etiqueta: string, ok: unknown, detalle?: string): void; /** `expect` por igualdad JSON. */ eq(etiqueta: string, actual: unknown, esperado: unknown): void; /** Anota un aviso visible en el reporte, sin fallar. */ aviso(mensaje: string): void; /** Línea de diagnóstico (sale en el reporte). */ diag(mensaje: string): void; /** Termina la prueba como SALTADA con su motivo (p. ej. falta un requisito del entorno). */ saltar(motivo: string): never; /** Se aborta al vencer el `timeoutMs`. */ signal: AbortSignal; }
+export type CtxTest = { /** Registra una comprobación; la prueba falla al final si alguna fue falsa. */ expect(etiqueta: string, ok: unknown, detalle?: string): void; /** `expect` por igualdad JSON. */ eq(etiqueta: string, actual: unknown, esperado: unknown): void; /** Anota un aviso visible en el reporte, sin fallar. */ aviso(mensaje: string): void; /** Línea de diagnóstico (sale en el reporte). */ diag(mensaje: string): void; /** Termina la prueba como SALTADA con su motivo (p. ej. falta un requisito del entorno). */ saltar(motivo: string): never; /** Se aborta al vencer el `timeoutMs`. */ signal: AbortSignal; }
 
-export type OpcionesPrueba = { categoria?: CategoriaPrueba; /** Default 30 s. */ timeoutMs?: number; /** Default `error`. */ nivel?: NivelPrueba; /** Si trae texto, la prueba se salta con ese motivo. */ saltar?: string; /** Estira la ventana de cooldown del verde (default 1). Con 3: 1 min verde = 72 h en vez de 24 h (p. ej. pruebas que gastan tokens de OpenAI). */ factorCooldown?: number; }
+export type TestOptions = { categoria?: CategoryTest; /** Default 30 s. */ timeoutMs?: number; /** Default `error`. */ nivel?: LevelTest; /** Si trae texto, la prueba se salta con ese motivo. */ saltar?: string; /** Estira la ventana de cooldown del verde (default 1). Con 3: 1 min verde = 72 h en vez de 24 h (p. ej. pruebas que gastan tokens de OpenAI). */ factorCooldown?: number; }
 
-export type Prueba = OpcionesPrueba & { /** Id único de la prueba en TODA la corrida (también es su llave de cooldown). */ nombre: string; correr(ctx: CtxPrueba): unknown; }
+export type Test = TestOptions & { /** Id único de la prueba en TODA la corrida (también es su llave de cooldown). */ nombre: string; correr(ctx: CtxTest): unknown; }
 
 /** Preparación y limpieza de un archivo (p. ej. abrir y cerrar un navegador). */
-export type HooksPruebas = { /** Antes de la primera prueba del archivo que de verdad corre (no si todas están en cooldown). */ antes?: () => void | Promise<void>; /** Después de la última, si `antes` corrió. */ despues?: () => void | Promise<void>; }
+export type HooksTests = { /** Antes de la primera prueba del archivo que de verdad corre (no si todas están en cooldown). */ antes?: () => void | Promise<void>; /** Después de la última, si `antes` corrió. */ despues?: () => void | Promise<void>; }
 
 /** Lista de pruebas de un archivo, con sus hooks opcionales. */
-export type ListaPruebas = Prueba[] & { hooks?: HooksPruebas };
+export type ListTests = Test[] & { hooks?: HooksTests };
 
-export type ResultadoPrueba = { archivo: string; nombre: string; ok: boolean; nivel: NivelPrueba; categoria: CategoriaPrueba | null; durationMs: number; saltada?: string; cooldown?: string; error?: string; avisos: string[]; diag: string[]; }
+export type TestResult = { archivo: string; nombre: string; ok: boolean; nivel: LevelTest; categoria: CategoryTest | null; durationMs: number; saltada?: string; cooldown?: string; error?: string; notices: string[]; diag: string[]; }
 
-export type ReportePruebas = { kind: 'iswc.pruebas'; version: 2; resumen: { total: number; ok: number; rojos: number; avisos: number; saltadas: number; cooldown: number; durationMs: number }; resultados: ResultadoPrueba[]; }
+export type ReportTests = { kind: 'iswc.pruebas'; version: 2; resumen: { total: number; ok: number; rojos: number; notices: number; saltadas: number; cooldown: number; durationMs: number }; resultados: TestResult[]; }
 
-export type OpcionesCorrida = { /** Archivos `*.test.ts` (rutas absolutas), en el orden en que corren. */ archivos: string[]; /** Raíz del proyecto (rutas del reporte relativas a ella). */ raiz: string; /** Solo pruebas cuyo nombre contenga alguno de estos textos (sin distinguir mayúsculas). */ solo?: string[]; categoria?: CategoriaPrueba; /** Desactiva el cooldown (corre todo y no registra). */ sinCooldown?: boolean; /** Ruta de la base de cooldown (SQLite de logs; un `.json` usa la memoria legacy). Default `.tmp/test-cooldown.sqlite`. */ cooldownDb?: string; /* Reintentos de una prueba roja antes de darla por roja (default 1; `TEST_REINTENTOS` lo cambia). Si pasa al reintentar queda verde con el aviso `intermitente`: una prueba de red o de LLM inestable no tumba el gate, pero queda a la vista. Un fallo real falla las dos veces. */ reintentos?: number; /** Importador inyectable (tests del runner y adaptadores). Default `import(url)`. */ importar?: (url: string) => Promise<unknown>; log?: (linea: string) => void; /* Corre cada archivo en su propio proceso (uno tras otro): los archivos que instalan globales (DOM, localStorage, fetch) no se pisan. La carga, los ids únicos y el cooldown se validan igual en el proceso padre. `comando` es el runtime con sus flags, p. ej. `[Deno.execPath(), 'run', '-A', '--no-check']` o `[process.execPath, '--import', 'tsx']`; el hijo es el mismo `pruebas.ts` con `--hijo <json>`. */ aislar?: { comando: string[] }; /** Cuántos archivos aislados corren A LA VEZ (default 1 = uno tras otro). Cada archivo va en su proceso, así que los globales no se pisan: el paralelismo solo acelera el gate. El orden del reporte se conserva. */ concurrencia?: number; }
+export type CorridaOptions = { /** Archivos `*.test.ts` (rutas absolutas), en el orden en que corren. */ archivos: string[]; /** Raíz del proyecto (rutas del reporte relativas a ella). */ raiz: string; /** Solo pruebas cuyo nombre contenga alguno de estos textos (sin distinguir mayúsculas). */ solo?: string[]; categoria?: CategoryTest; /** Desactiva el cooldown (corre todo y no registra). */ sinCooldown?: boolean; /** Ruta de la base de cooldown (SQLite de logs; un `.json` usa la memoria legacy). Default `.tmp/test-cooldown.sqlite`. */ cooldownDb?: string; /* Reintentos de una prueba roja antes de darla por roja (default 1; `TEST_REINTENTOS` lo cambia). Si pasa al reintentar queda verde con el aviso `intermitente`: una prueba de red o de LLM inestable no tumba el gate, pero queda a la vista. Un fallo real falla las dos veces. */ reintentos?: number; /** Importador inyectable (tests del runner y adaptadores). Default `import(url)`. */ importar?: (url: string) => Promise<unknown>; log?: (linea: string) => void; /* Corre cada archivo en su propio proceso (uno tras otro): los archivos que instalan globales (DOM, localStorage, fetch) no se pisan. La carga, los ids únicos y el cooldown se validan igual en el proceso padre. `comando` es el runtime con sus flags, p. ej. `[Deno.execPath(), 'run', '-A', '--no-check']` o `[process.execPath, '--import', 'tsx']`; el hijo es el mismo `pruebas.ts` con `--hijo <json>`. */ aislar?: { comando: string[] }; /** Cuántos archivos aislados corren A LA VEZ (default 1 = uno tras otro). Cada archivo va en su proceso, así que los globales no se pisan: el paralelismo solo acelera el gate. El orden del reporte se conserva. */ concurrencia?: number; }
 
-export type OpcionesCarpeta = Omit<OpcionesCorrida, 'archivos'> & { /** Carpeta a recorrer (recursiva). Se toman SOLO los `*.test.ts`. */ carpeta: string; /** Nombres de subcarpetas que no se recorren (p. ej. `e2e` en la batería de salud). */ excluir?: string[]; }
+export type FolderOptions = Omit<CorridaOptions, 'archivos'> & { /** Carpeta a recorrer (recursiva). Se toman SOLO los `*.test.ts`. */ carpeta: string; /** Nombres de subcarpetas que no se recorren (p. ej. `e2e` en la batería de salud). */ excluir?: string[]; }
 
 /** `t` que recibe una prueba registrada con `coleccionPruebas().test(...)`. */
-export type TPrueba = { readonly name: string; readonly signal: AbortSignal; /** Termina la prueba como saltada (lanza: no sigue el cuerpo). */ skip(motivo?: string): never; diagnostic(linea: string): void; /** Limpieza al final de esta prueba (pase o falle). */ after(fn: () => void | Promise<void>): void; }
-export type CuerpoT = (t: TPrueba) => unknown;
-export type OpcionesT = { timeout?: number; skip?: boolean | string };
+export type TTest = { readonly name: string; readonly signal: AbortSignal; /** Termina la prueba como saltada (lanza: no sigue el cuerpo). */ skip(motivo?: string): never; diagnostic(linea: string): void; /** Limpieza al final de esta prueba (pase o falle). */ after(fn: () => void | Promise<void>): void; }
+export type BodyT = (t: TTest) => unknown;
+export type TOptions = { timeout?: number; skip?: boolean | string };
 
 /** Lo que el padre le pasa al hijo (`pruebas.ts --hijo <json>`: un archivo, sin funciones). */
-export type OpcionesHijo = Omit<OpcionesCorrida, 'archivos' | 'aislar' | 'importar' | 'log'> & { archivo: string };
+export type ChildOptions = Omit<CorridaOptions, 'archivos' | 'aislar' | 'importar' | 'log'> & { archivo: string };
 // ===== @fin pruebas =====
 
 // ===== @seccion proveedores-llm =====
@@ -245,23 +245,23 @@ export const ZProveedorLlm = z.object({
 export type ProveedorLlm = z.output<typeof ZProveedorLlm>;
 
 /** Archivo de keys fuera del repo: `{ "proveedores": [ { nombre, apiKey, model, baseUrl }, … ] }` en orden de prioridad. */
-export const ZArchivoProveedores = z.object({ proveedores: z.array(z.unknown()).default([]) });
+export const ZFileProveedores = z.object({ proveedores: z.array(z.unknown()).default([]) });
 
 /** Resultado de sondear un proveedor (o de intentar generar con él). */
-export type SondaLlm = { nombre: string; ok: boolean; causa: string; ms: number; /** Falló por saldo, key o cuota: la llave entra en cooldown de 24 h (`test-cooldown.ts`). */ definitivo?: boolean; }
+export type ProbeLlm = { nombre: string; ok: boolean; causa: string; ms: number; /** Falló por saldo, key o cuota: la llave entra en cooldown de 24 h (`test-cooldown.ts`). */ definitivo?: boolean; }
 
 /** Cache del proveedor elegido por el barrido. */
 export const ZCacheProveedor = z.object({ nombre: z.string().min(1), ts: z.number() });
 export type CacheProveedor = z.infer<typeof ZCacheProveedor>;
 
-export type OpcionesSonda = { /** Default 20 s. */ timeoutMs?: number; /** `fetch` inyectable (tests). */ fetchFn?: typeof fetch; }
+export type ProbeOptions = { /** Default 20 s. */ timeoutMs?: number; /** `fetch` inyectable (tests). */ fetchFn?: typeof fetch; }
 
-export type OpcionesElegirProveedor = { /** Proveedores en orden de prioridad (ya validados, p. ej. con `leerProveedoresDeArchivo`). */ proveedores: ProveedorLlm[]; /** JSON con el elegido del último barrido; sin ruta no se cachea. */ rutaCache?: string; /** Vigencia de la cache. Default 30 min. */ ttlMs?: number; /** Fuerza un proveedor por nombre (sin barrido). Default: env `E2E_LLM_PROVEEDOR`. */ forzado?: string; /** Ignora la cache y barre de nuevo. Default: env `E2E_LLM_BARRIDO=1`. */ barridoNuevo?: boolean; /** Entorno a leer. Default `process.env`. */ env?: Record<string, string | undefined>; /** Sonda inyectable (tests). Default: una completion mínima real. */ sondear?: (p: ProveedorLlm) => Promise<SondaLlm>; /** Reloj inyectable (tests). */ now?: () => number; log?: (linea: string) => void; /** Archivo de llaves: un fallo definitivo de la sonda pone esa llave en cooldown de 24 h. */ rutaLlaves?: string; }
+export type ChooseProveedorOptions = { /** Proveedores en orden de prioridad (ya validados, p. ej. con `leerProveedoresDeArchivo`). */ proveedores: ProveedorLlm[]; /** JSON con el elegido del último barrido; sin ruta no se cachea. */ routeCache?: string; /** Vigencia de la cache. Default 30 min. */ ttlMs?: number; /** Fuerza un proveedor por nombre (sin barrido). Default: env `E2E_LLM_PROVEEDOR`. */ forzado?: string; /** Ignora la cache y barre de nuevo. Default: env `E2E_LLM_BARRIDO=1`. */ barridoNew?: boolean; /** Entorno a leer. Default `process.env`. */ env?: Record<string, string | undefined>; /** Sonda inyectable (tests). Default: una completion mínima real. */ sondear?: (p: ProveedorLlm) => Promise<ProbeLlm>; /** Reloj inyectable (tests). */ now?: () => number; log?: (linea: string) => void; /** Archivo de llaves: un fallo definitivo de la sonda pone esa llave en cooldown de 24 h. */ routeLlaves?: string; }
 
 /** Cómo se decidió el proveedor de la corrida. */
 export type OrigenEleccion = 'forzado' | 'cache' | 'barrido';
 
-export type EleccionProveedor = { proveedor: ProveedorLlm; origen: OrigenEleccion; /** Sondas del barrido (vacío si vino de cache o forzado). */ sondas: SondaLlm[]; /** Pila para el generador: el elegido primero y después los demás no descartados, en su orden. */ orden: ProveedorLlm[]; }
+export type EleccionProveedor = { proveedor: ProveedorLlm; origen: OrigenEleccion; /** Sondas del barrido (vacío si vino de cache o forzado). */ sondas: ProbeLlm[]; /** Pila para el generador: el elegido primero y después los demás no descartados, en su orden. */ orden: ProveedorLlm[]; }
 // ===== @fin proveedores-llm =====
 
 // ===== @seccion jueces [requiere: proveedores-llm, test-cooldown] =====
@@ -290,7 +290,7 @@ export const ZPreguntaJev = z.discriminatedUnion('type', [
 export type PreguntaJev = z.infer<typeof ZPreguntaJev>;
 
 /** Respuesta de una pregunta (campos según el tipo). */
-export const ZRespuestaJev = z.object({
+export const ZResponseJev = z.object({
   type: z.enum(['noul', 'choice', 'score']),
   noul: z.number().optional(),
   choice: z.string().optional(),
@@ -298,9 +298,9 @@ export const ZRespuestaJev = z.object({
   confidence: z.number().optional(),
   probabilities: z.record(z.string(), z.number()).optional(),
 }).passthrough();
-export type RespuestaJev = z.infer<typeof ZRespuestaJev>;
+export type ResponseJev = z.infer<typeof ZResponseJev>;
 
-export const ZCuerpoJev = z.object({ model: z.string().optional(), answers: z.record(z.string(), ZRespuestaJev) }).passthrough();
+export const ZBodyJev = z.object({ model: z.string().optional(), answers: z.record(z.string(), ZResponseJev) }).passthrough();
 
 /**
  * Veredicto de un juez opcional: o evaluó (con sus respuestas) o NO evaluó y dice por qué (sin llave,
@@ -308,10 +308,10 @@ export const ZCuerpoJev = z.object({ model: z.string().optional(), answers: z.re
  */
 export type VeredictoJuez<T> = { evaluado: true; respuestas: T; juez: string } | { evaluado: false; motivo: string };
 
-export type OpcionesJuez = { /** Archivo de llaves (fuera del repo). */ rutaLlaves: string; /** `fetch` inyectable (pruebas). */ fetchFn?: typeof fetch; /** Default 60 s. */ timeoutMs?: number; now?: () => number; }
+export type JuezOptions = { /** Archivo de llaves (fuera del repo). */ routeLlaves: string; /** `fetch` inyectable (pruebas). */ fetchFn?: typeof fetch; /** Default 60 s. */ timeoutMs?: number; now?: () => number; }
 
 /** Lo mínimo del contexto de una prueba que la capa opcional necesita (`definirPruebas` o `node:test`). */
-export type ContextoCapa = { aviso?: (mensaje: string) => void; saltar?: (motivo: string) => never; skip?: (motivo?: string) => void; }
+export type LayerContext = { aviso?: (mensaje: string) => void; saltar?: (motivo: string) => never; skip?: (motivo?: string) => void; }
 // ===== @fin jueces =====
 
 // ===== @seccion semantica =====
@@ -325,16 +325,16 @@ export type ContextoCapa = { aviso?: (mensaje: string) => void; saltar?: (motivo
 export type UbicacionModelo = { /** Carpeta padre que se le da a `env.localModelPath`. */ localModelPath: string; /** Id del modelo dentro de esa carpeta (hash del snapshot o nombre de la carpeta). */ id: string; }
 
 /** Lo mínimo del pipeline `feature-extraction` que usa `semantica.ts` (sin tipar la lib entera). */
-export type ExtractorSemantico = (texto: string, opciones: { pooling: 'mean'; normalize: boolean }) => Promise<{ data: ArrayLike<number> }>;
+export type ExtractorSemantico = (text: string, options: { pooling: 'mean'; normalize: boolean }) => Promise<{ data: ArrayLike<number> }>;
 
 /** Resultado de `coincide`: umbral absoluto. */
-export type ResultadoCoincide = { ok: boolean; sim: number; umbral: number; }
+export type CoincideResult = { ok: boolean; sim: number; umbral: number; }
 
 /** Resultado de `prefiere`: contraste entre la orientación deseada y la contraria. */
-export type ResultadoPrefiere = { ok: boolean; simDeseado: number; simContrario: number; margen: number; }
+export type PrefiereResult = { ok: boolean; simDeseado: number; simContrario: number; margen: number; }
 
 /** Resultado de `masCercana`: clasificación por cercanía. */
-export type ResultadoMasCercana = { clave: string; sim: number; todas: Record<string, number>; }
+export type MasCercanaResult = { clave: string; sim: number; todas: Record<string, number>; }
 // ===== @fin semantica =====
 
 // ===== @seccion sync-entregable =====
@@ -362,7 +362,7 @@ export type ConfigSync = { /** Raíz del mirror (`_experimental/<app>`). */ orig
 
 export type CtxSync = { modo: ModoSync; config: ConfigSync; log: (linea: string) => void; }
 
-export type CambioSync = { /** Relativo al destino. */ ruta: string; tipo: 'crear' | 'actualizar' | 'borrar'; }
+export type CambioSync = { /** Relativo al destino. */ route: string; tipo: 'crear' | 'actualizar' | 'borrar'; }
 
 export type ResumenEntrada = { desde: string; hacia: string; accion: AccionSync; cambios: CambioSync[]; iguales: number; }
 
@@ -390,7 +390,7 @@ export const ZPerfilVendor = z.enum(["server", "client"]);
 export type TPerfilVendor = z.infer<typeof ZPerfilVendor>;
 
 /** Un ALTA: archivo (o carpeta) del repo que el consumidor aún no tiene. Una vez bajado, se mantiene por su cabecera. */
-export const ZArchivoVendor = z.object({
+export const ZFileVendor = z.object({
   /** Ruta en el repo (p. ej. `dist/cdn/vendor-distributions/shared/lib/obj.ts` o `agents/skills/iswc-foundation`). */
   desde: z.string().min(1),
   /** Ruta en el consumidor, relativa a `raiz` (p. ej. `src/sources/000 Base/ISU/obj.ts` o `agents/skills/iswc-foundation`). */
@@ -400,7 +400,7 @@ export const ZArchivoVendor = z.object({
   /** `true`: `desde` es una carpeta; se trae el árbol completo bajo `hacia` (listado del checkout local o de jsDelivr). */
   carpeta: z.boolean().optional(),
 });
-export type TArchivoVendor = z.infer<typeof ZArchivoVendor>;
+export type TFileVendor = z.infer<typeof ZFileVendor>;
 
 /**
  * Protocolo de pines que la CLI de `vendor.ts` corre ANTES de barrer (`pin-update.mjs --nuevo=ultimo`):
@@ -415,7 +415,7 @@ export const ZPinVendor = z.object({
   /** Carpetas que no se barren. Default: `node_modules, vendor, dist, .tmp-scss, .git`. */
   saltar: z.array(z.string().min(1)).optional(),
   /** Archivo que debe existir en el pin para darlo por publicado. Default `dist/cdn/core/loader.min.mjs`. */
-  verificar: z.string().min(1).optional(),
+  verify: z.string().min(1).optional(),
   /** Pin a usar como fuente web cuando el consumidor no cita ningún `<repo>@<sha40>` (p. ej. un server sin front). */
   sha: z.string().regex(/^[0-9a-f]{40}$/).optional(),
 });
@@ -444,24 +444,24 @@ export const ZConfigVendor = z.object({
   /** Protocolo de pines y pin de respaldo (ver `ZPinVendor`). */
   pin: ZPinVendor.optional(),
   /** Altas: lo que aún no existe en el consumidor. Vacío = solo barrido. */
-  archivos: z.array(ZArchivoVendor).default([]),
+  archivos: z.array(ZFileVendor).default([]),
 });
 export type TConfigVendor = z.infer<typeof ZConfigVendor>;
 
 /** Lo que dice una cabecera `@vendor <ISO> <repo>@<sha|local> <desde>` (la forma corta solo trae la fecha). */
-export type TCabeceraVendor = { fecha: string; repo: string | null; sha: string | null; desde: string | null; }
+export type THeaderVendor = { date: string; repo: string | null; sha: string | null; desde: string | null; }
 
 /** `fetch` inyectable (pruebas). */
 export type FetchFn = typeof fetch;
 
 /** Opciones de `vendorizar`. */
-export type OpcionesVendorizar = { raiz?: string; fetchFn?: FetchFn; log?: (linea: string) => void; }
+export type VendorizarOptions = { raiz?: string; fetchFn?: FetchFn; log?: (linea: string) => void; }
 
 /** Un trabajo del barrido o un alta: de dónde viene y a dónde va. */
-export type TrabajoVendor = { desde: string; hacia: string; destino: string; doc?: string; /** Cabecera de la copia actual (null si es un alta sin archivo). */ previa: (TCabeceraVendor & { doc: string | null }) | null; alta: boolean; }
+export type TrabajoVendor = { desde: string; hacia: string; destino: string; doc?: string; /** Cabecera de la copia actual (null si es un alta sin archivo). */ previa: (THeaderVendor & { doc: string | null }) | null; alta: boolean; }
 
 /** Resultado por archivo. */
-export type TResultadoVendor = { desde: string; hacia: string; /** `actualizado` (se escribió), `al-dia` (la copia ya era la más reciente) o `error`. */ estado: "actualizado" | "al-dia" | "error"; /** Fuente ganadora y su fecha. */ fuente?: "local" | "remoto"; fecha?: string; sha?: string | null; /** Fecha de la copia que ya había. */ previa?: string | null; error?: string; /** Se actualizó, pero con algo que decir (p. ej. copiado de local porque aún no está publicado). */ aviso?: string; /** Imports relativos del archivo que no existen en el consumidor (no se vendorizaron). */ faltan?: string[]; /** El perfil del consumidor no admite el archivo (otro perfil, ruta sin perfil o dependencia de navegador en server): no se bajó. */ bloqueado?: string; /** Solo `schemas.ts`: secciones que quedaron tras podar (`comun` + módulos de la carpeta + `requiere`). */ secciones?: string[]; }
+export type TResultVendor = { desde: string; hacia: string; /** `actualizado` (se escribió), `al-dia` (la copia ya era la más reciente) o `error`. */ estado: "actualizado" | "al-dia" | "error"; /** Fuente ganadora y su fecha. */ fuente?: "local" | "remoto"; date?: string; sha?: string | null; /** Fecha de la copia que ya había. */ previa?: string | null; error?: string; /** Se actualizó, pero con algo que decir (p. ej. copiado de local porque aún no está publicado). */ aviso?: string; /** Imports relativos del archivo que no existen en el consumidor (no se vendorizaron). */ faltan?: string[]; /** El perfil del consumidor no admite el archivo (otro perfil, ruta sin perfil o dependencia de navegador en server): no se bajó. */ bloqueado?: string; /** Solo `schemas.ts`: secciones que quedaron tras podar (`comun` + módulos de la carpeta + `requiere`). */ secciones?: string[]; }
 // ===== @fin vendor =====
 
 // ===== @seccion stagehand [requiere: proveedores-llm] =====
@@ -475,41 +475,41 @@ export type TResultadoVendor = { desde: string; hacia: string; /** `actualizado`
 /** Bloque de contenido que Stagehand pasa en `messages[].content`. */
 export type BloqueStagehand = { type: string; text?: string; mimeType?: string; data?: string; content?: BloqueStagehand[]; input?: unknown; }
 
-export type MensajeStagehand = { role: string; content: string | BloqueStagehand | BloqueStagehand[]; }
+export type MessageStagehand = { role: string; content: string | BloqueStagehand | BloqueStagehand[]; }
 
 /** Parámetros con los que Stagehand llama a `model.generate`. */
-export type ParamsGenerate = { systemPrompt?: string; messages?: MensajeStagehand[]; responseFormat?: { schema?: unknown }; temperature?: number; }
+export type ParamsGenerate = { systemPrompt?: string; messages?: MessageStagehand[]; responseFormat?: { schema?: unknown }; temperature?: number; }
 
 /** Respuesta que Stagehand espera de `model.generate` (salida estructurada). */
-export type RespuestaGenerate = { role: 'assistant'; content: { type: 'text'; text: string }; outputFormat: 'json_schema'; structuredContent: unknown; usage: { inputTokens: number; outputTokens: number; totalTokens: number }; }
+export type ResponseGenerate = { role: 'assistant'; content: { type: 'text'; text: string }; outputFormat: 'json_schema'; structuredContent: unknown; usage: { inputTokens: number; outputTokens: number; totalTokens: number }; }
 
-export type GeneradorStagehand = (params: ParamsGenerate) => Promise<RespuestaGenerate>;
+export type GeneradorStagehand = (params: ParamsGenerate) => Promise<ResponseGenerate>;
 
 /** Mensaje de chat OpenAI-compatible que arma el generador. */
-export type MensajeOpenAi = { role: 'system' | 'user' | 'assistant'; content: string | ParteOpenAi[]; }
+export type MessageOpenAi = { role: 'system' | 'user' | 'assistant'; content: string | PartOpenAi[]; }
 
-export type ParteOpenAi = { type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } };
+export type PartOpenAi = { type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } };
 
-export type OpcionesGenerador = { /** Timeout por petición. Default 120 s. */ timeoutMs?: number; /** Intentos por proveedor ante 429/5xx o JSON no parseable antes de pasar al siguiente. Default 3. */ reintentos?: number; /** Tokens de salida. Default 4096. */ maxTokens?: number; /** Tiempo que un proveedor caído queda fuera del round-robin. Default 5 min. */ reposoMs?: number; /** `fetch` inyectable (tests). */ fetchFn?: typeof fetch; /** Espera inyectable (tests): default `setTimeout`. */ esperar?: (ms: number) => Promise<void>; now?: () => number; log?: (linea: string) => void; /** Archivo de llaves: un fallo definitivo durante la corrida pone esa llave en cooldown de 24 h. */ rutaLlaves?: string; }
+export type GeneradorOptions = { /** Timeout por petición. Default 120 s. */ timeoutMs?: number; /** Intentos por proveedor ante 429/5xx o JSON no parseable antes de pasar al siguiente. Default 3. */ reintentos?: number; /** Tokens de salida. Default 4096. */ maxTokens?: number; /** Tiempo que un proveedor caído queda fuera del round-robin. Default 5 min. */ reposoMs?: number; /** `fetch` inyectable (tests). */ fetchFn?: typeof fetch; /** Espera inyectable (tests): default `setTimeout`. */ wait?: (ms: number) => Promise<void>; now?: () => number; log?: (linea: string) => void; /** Archivo de llaves: un fallo definitivo durante la corrida pone esa llave en cooldown de 24 h. */ routeLlaves?: string; }
 
 /** Estado observable del generador (round-robin con fallback). */
-export type EstadoGenerador = { /** Proveedor con el que se intenta la próxima petición. */ actual: ProveedorLlm | null; /** Proveedores caídos durante la corrida, con su causa y cuándo. */ caidos: { nombre: string; causa: string; ts: number }[]; }
+export type GeneradorState = { /** Proveedor con el que se intenta la próxima petición. */ actual: ProveedorLlm | null; /** Proveedores caídos durante la corrida, con su causa y cuándo. */ caidos: { nombre: string; causa: string; ts: number }[]; }
 
-export type ControlGenerador = { /** Lo que se pasa a `Stagehand.create({ model: { generate } })`. */ generate: GeneradorStagehand; estado(): EstadoGenerador; }
+export type ControlGenerador = { /** Lo que se pasa a `Stagehand.create({ model: { generate } })`. */ generate: GeneradorStagehand; estado(): GeneradorState; }
 
 /** Un destino de pruebas (`local`, `staging`, `production`…) con su sonda. */
-export type DestinoPruebas<Id extends string = string> = { id: Id; /** Sonda del contrato del destino: `ok` si se puede probar contra él; `causa` explica el no. */ sondear: () => Promise<{ ok: boolean; causa: string }>; }
+export type DestinationTests<Id extends string = string> = { id: Id; /** Sonda del contrato del destino: `ok` si se puede probar contra él; `causa` explica el no. */ sondear: () => Promise<{ ok: boolean; causa: string }>; }
 
-export type SondaDestino<Id extends string = string> = { destino: Id; ok: boolean; causa: string; ms: number; }
+export type ProbeDestination<Id extends string = string> = { destino: Id; ok: boolean; causa: string; ms: number; }
 
-export type OpcionesResolverDestino<Id extends string = string> = { /** Destinos en orden de preferencia. */ destinos: DestinoPruebas<Id>[]; /** Id preferido (p. ej. de `E2E_DESTINO`); va primero y el resto conserva su orden. */ preferido?: Id; log?: (linea: string) => void; }
+export type ResolveDestinationOptions<Id extends string = string> = { /** Destinos en orden de preferencia. */ destinations: DestinationTests<Id>[]; /** Id preferido (p. ej. de `E2E_DESTINO`); va primero y el resto conserva su orden. */ preferido?: Id; log?: (linea: string) => void; }
 
-export type ContextoDestino<Id extends string = string> = { destino: Id; motivo: string; sondas: SondaDestino<Id>[]; }
+export type DestinationContext<Id extends string = string> = { destino: Id; motivo: string; sondas: ProbeDestination<Id>[]; }
 
-export type OpcionesPrepararStagehand<Id extends string = string> = { proveedores: ProveedorLlm[]; destinos: DestinoPruebas<Id>[]; preferido?: Id; rutaCache?: string; eleccion?: Omit<OpcionesElegirProveedor, 'proveedores' | 'rutaCache'>; generador?: OpcionesGenerador; log?: (linea: string) => void; }
+export type PrepareStagehandOptions<Id extends string = string> = { proveedores: ProveedorLlm[]; destinations: DestinationTests<Id>[]; preferido?: Id; routeCache?: string; eleccion?: Omit<ChooseProveedorOptions, 'proveedores' | 'rutaCache'>; generador?: GeneradorOptions; log?: (linea: string) => void; }
 
 /** Lo que un `antes` de `definirPruebas` necesita para abrir Stagehand contra el destino correcto. */
-export type ContextoStagehand<Id extends string = string> = { eleccion: EleccionProveedor; control: ControlGenerador; /** Atajo: `control.generate`. */ generate: GeneradorStagehand; contexto: ContextoDestino<Id>; }
+export type StagehandContext<Id extends string = string> = { eleccion: EleccionProveedor; control: ControlGenerador; /** Atajo: `control.generate`. */ generate: GeneradorStagehand; contexto: DestinationContext<Id>; }
 // ===== @fin stagehand =====
 
 // ===== @seccion download-iconify =====
@@ -525,7 +525,7 @@ export const IconIdSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*:[a-z0-9]
 export type IconId = z.infer<typeof IconIdSchema>;
 
 /** Opciones de `descargarIconos`. Los valores por defecto viven en `DEFAULTS` de la herramienta (corre sin dependencias). */
-export const OpcionesDescargaSchema = z.object({
+export const DescargaSchemaOptions = z.object({
   /** Raíz de la app (carpeta o URL `file:`). */
   raiz: z.union([z.string(), z.instanceof(URL)]),
   /** Archivos o carpetas a barrer, relativos a la raíz. */
@@ -549,7 +549,7 @@ export const OpcionesDescargaSchema = z.object({
   /** Silencio en consola. */
   silencioso: z.boolean().optional(),
 });
-export type OpcionesDescarga = z.infer<typeof OpcionesDescargaSchema> & { fetch?: typeof fetch };
+export type DescargaOptions = z.infer<typeof DescargaSchemaOptions> & { fetch?: typeof fetch };
 
 export const ResumenDescargaSchema = z.object({
   archivos: z.number(),
@@ -558,7 +558,7 @@ export const ResumenDescargaSchema = z.object({
   existentes: z.number(),
   inexistentes: z.array(IconIdSchema),
   podados: z.array(IconIdSchema),
-  avisos: z.array(z.string()),
+  notices: z.array(z.string()),
   /** Carpeta de los SVG, relativa a la raíz (`assets/iconify`). */
   carpeta: z.string(),
 });
@@ -630,7 +630,7 @@ export const EditableSchema = z.object({
 export type Editable = z.infer<typeof EditableSchema>;
 
 /** Opciones de `jobsDeEditables`. */
-export const OpcionesEditablesSchema = z.object({
+export const EditablesSchemaOptions = z.object({
   /** Slugs a renderizar (vacío = todos). */
   only: z.array(z.string()).optional(),
   /** Archivos de solo soporte (incrustados por otros): no se dibujan. */
@@ -640,10 +640,10 @@ export const OpcionesEditablesSchema = z.object({
   script: z.string().optional(),
   attrs: z.record(z.string(), z.string()).optional(),
 });
-export type OpcionesEditables = z.infer<typeof OpcionesEditablesSchema>;
+export type EditablesOptions = z.infer<typeof EditablesSchemaOptions>;
 
 /** Opciones de `renderLab`: las de `renderDiagramBatch` menos el chromium y la raíz, que el lab resuelve solo. */
-export type OpcionesLab = Partial<Omit<RenderDiagramOptions, 'chromium' | 'serveRoot'>> & { /** Carpeta de salida (por defecto `<lab>/out`). */ outDir?: string; /** Raíz servida (por defecto la del kit: dos niveles arriba del lab). */ serveRoot?: string; chromium?: RenderDiagramOptions['chromium']; };
+export type LabOptions = Partial<Omit<RenderDiagramOptions, 'chromium' | 'serveRoot'>> & { /** Carpeta de salida (por defecto `<lab>/out`). */ outDir?: string; /** Raíz servida (por defecto la del kit: dos niveles arriba del lab). */ serveRoot?: string; chromium?: RenderDiagramOptions['chromium']; };
 // ===== @fin render-lab =====
 
 // ===== @seccion render-lote [requiere: render-diagram] =====
@@ -673,7 +673,7 @@ export const EditableLoteSchema = z.object({
 export type EditableLote = z.infer<typeof EditableLoteSchema>;
 
 /** Opciones serializables del lote (las que viajan al proceso hijo). */
-export const OpcionesLoteDatosSchema = z.object({
+export const LoteDataSchemaOptions = z.object({
   /** Carpeta de editables `<slug>.json`. */
   carpeta: z.string().min(1),
   /** Carpeta de salida de los SVG. */
@@ -703,17 +703,17 @@ export const OpcionesLoteDatosSchema = z.object({
   /** También PNG. Default true. */
   png: z.boolean().optional(),
 });
-export type OpcionesLoteDatos = z.infer<typeof OpcionesLoteDatosSchema>;
+export type OptionsLoteData = z.infer<typeof LoteDataSchemaOptions>;
 
 /** Opciones de `planificarLote` / `renderizarLote` (las serializables más las del proceso). */
-export type OpcionesLote = OpcionesLoteDatos & { /** Salida de líneas (`OK …`, `SKIP …`, resumen). Default `console.log`. */ log?: (linea: string) => void; /** Chromium ya cargado (solo en el hijo / caja negra); si falta, `createRequire(<kit>)('playwright')`. */ chromium?: RenderDiagramOptions['chromium']; };
+export type LoteOptions = OptionsLoteData & { /** Salida de líneas (`OK …`, `SKIP …`, resumen). Default `console.log`. */ log?: (linea: string) => void; /** Chromium ya cargado (solo en el hijo / caja negra); si falta, `createRequire(<kit>)('playwright')`. */ chromium?: RenderDiagramOptions['chromium']; };
 
 /** Entrada del caché por diagrama. Rutas de svg/png relativas al archivo de caché (posix). */
 export const EntradaCacheSchema = z.object({
   huella: z.string().length(64),
   svg: z.string(),
   png: z.string().nullable(),
-  fecha: z.string(),
+  date: z.string(),
   ancho: z.number().nullable(),
   alto: z.number().nullable(),
 });
@@ -731,7 +731,7 @@ export type DiagramaPlan = { slug: string; /** Editable de origen (absoluto). */
 
 export type PlanLote = { carpeta: string; cache: string; pinKit: string; diagramas: DiagramaPlan[]; };
 
-export type ResultadoLote = { renderizados: string[]; sinCambios: string[]; fallidos: { slug: string; motivo: string }[]; cache: string; };
+export type LoteResult = { renderizados: string[]; sinCambios: string[]; fallidos: { slug: string; motivo: string }[]; cache: string; };
 // ===== @fin render-lote =====
 
 // ===== @seccion render-shell =====
@@ -747,8 +747,8 @@ export type RenderShellMeta = { /** Título de la pestaña y og:title. */ titulo
  */
 
 /** Qué mira el guardián de la demo compartida. */
-export type OpcionesVerificarDemo = { /** Raíz de la app. */ raiz: string; /** HTML de la demo (por defecto `view/demo/index.html`). */ html?: string; /** Catálogo de la demo (por defecto `view/demo/manifest.json`). */ manifest?: string; /** Módulo con el registro de tags (por defecto `src/js/kit-tags.ts`). */ registro?: string; }
+export type VerifyDemoOptions = { /** Raíz de la app. */ raiz: string; /** HTML de la demo (por defecto `view/demo/index.html`). */ html?: string; /** Catálogo de la demo (por defecto `view/demo/manifest.json`). */ manifest?: string; /** Módulo con el registro de tags (por defecto `src/js/kit-tags.ts`). */ registro?: string; }
 
 /** Lo que devuelve el guardián: fallas (rojo), avisos (informativos) y los tags sin demo. */
-export type ResultadoVerificarDemo = { ok: boolean; fallas: string[]; avisos: string[]; /** Tags registrados que no están en el catálogo (detalle de W-DEMO-03). */ faltantes: string[]; }
+export type VerifyDemoResult = { ok: boolean; fallas: string[]; notices: string[]; /** Tags registrados que no están en el catálogo (detalle de W-DEMO-03). */ faltantes: string[]; }
 // ===== @fin demo-compartida =====

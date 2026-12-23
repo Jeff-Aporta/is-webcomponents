@@ -16,18 +16,18 @@ export const DepsJsonSchema = z.object({
 export type DepsJson = z.infer<typeof DepsJsonSchema>;
 
 /** Índice publicado en `dist/cdn/deps.json` (F7): SHA base del build y tag → categoría (`deps/<cat>.json`). */
-export const DepsIndiceSchema = z.object({ sha: z.string(), categorias: z.record(z.string(), z.string()) });
-export type DepsIndice = z.infer<typeof DepsIndiceSchema>;
+export const DepsIndexSchema = z.object({ sha: z.string(), categorias: z.record(z.string(), z.string()) });
+export type DepsIndex = z.infer<typeof DepsIndexSchema>;
 
 /** `deps.json` partido: el índice y una parte por categoría (más `core`), cada una con la forma de `DepsJson`. */
-export const DepsPartidoSchema = z.object({ indice: DepsIndiceSchema, partes: z.record(z.string(), DepsJsonSchema) });
+export const DepsPartidoSchema = z.object({ indice: DepsIndexSchema, partes: z.record(z.string(), DepsJsonSchema) });
 export type DepsPartido = z.infer<typeof DepsPartidoSchema>;
 
 /** `dist/cdn/exports.json`: subruta npm → archivo publicado (`./actions/button` → `./dist/cdn/actions/button.min.mjs`). */
 export const ExportsJsonSchema = z.record(z.string(), z.string());
 export type ExportsJson = z.infer<typeof ExportsJsonSchema>;
 
-export const GrafoOptionsSchema = z.object({
+export const GraphOptionsSchema = z.object({
   metafile: z.custom<Metafile>(),
   /** Carpeta de salida absoluta del build (`dist/cdn`). */
   outdir: z.string(),
@@ -39,4 +39,4 @@ export const GrafoOptionsSchema = z.object({
   /** Nombre del módulo del core (`loader`) → ruta publicada (`core/loader.min.mjs`). */
   core: z.record(z.string(), z.string()),
 });
-export type GrafoOptions = z.infer<typeof GrafoOptionsSchema>;
+export type GraphOptions = z.infer<typeof GraphOptionsSchema>;

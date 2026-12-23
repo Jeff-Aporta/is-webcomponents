@@ -19,28 +19,28 @@ import { z } from 'zod';
  */
 
 /** `<__PREFIJO__-app>`: el shell. Recibe la vista activa. */
-export const __CLASE__AppPropsSchema = z.object({
+export const class_App_Props_Schema = z.object({
   vista: z.string().default('hola'),
 });
-export type __CLASE__AppProps = z.infer<typeof __CLASE__AppPropsSchema>;
+export type class_App_Props = z.infer<typeof class_App_Props_Schema>;
 
 /** `<__PREFIJO__-hola>`: pantalla de bienvenida. `modal` abre/cierra el modal. */
-export const __CLASE__HolaPropsSchema = z.object({
+export const class_Hola_Props_Schema = z.object({
   modal: z.boolean().default(false),
 });
-export type __CLASE__HolaProps = z.infer<typeof __CLASE__HolaPropsSchema>;
+export type class_Hola_Props = z.infer<typeof class_Hola_Props_Schema>;
 
 /** Tarjeta de la portada (dominio de la vista `hola`). */
-export const CaracteristicaSchema = z.object({ icono: z.string(), titulo: z.string().min(1), texto: z.string().min(1) });
+export const CaracteristicaSchema = z.object({ icono: z.string(), titulo: z.string().min(1), text: z.string().min(1) });
 export type Caracteristica = z.infer<typeof CaracteristicaSchema>;
 
 /** Comando para empezar, con su propósito. */
 export const PasoInicioSchema = z.object({ comando: z.string().min(1), para: z.string().min(1) });
 export type PasoInicio = z.infer<typeof PasoInicioSchema>;
 
-/** Base (`componente.ts`): atributos e hijos del helper `el()`. */
+/** Base (`component.ts`): atributos e hijos del helper `el()`. */
 export type Atributos = Record<string, unknown>;
-export type Hijos = Array<Node | string | null | undefined> | Node | string | null | undefined;
+export type Children = Array<Node | string | null | undefined> | Node | string | null | undefined;
 
 // @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/templates/src/js/consts/schemas.ts
 
@@ -103,8 +103,8 @@ export const ManifestDemoSchema = z.array(z.object({ tag: z.string(), file: z.st
 export type ManifestDemo = z.infer<typeof ManifestDemoSchema>;
 
 /** Lo que la galería usa del loader del kit. */
-export type LoaderGaleria = { load: (...t: string[]) => Promise<unknown>; selfBase: string };
-export type ConProps = HTMLElement & { props?: Record<string, unknown> };
+export type LoaderGallery = { load: (...t: string[]) => Promise<unknown>; selfBase: string };
+export type WithProps = HTMLElement & { props?: Record<string, unknown> };
 
 // @vendor 2026-10-14T16:13:19.844Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-foundation/templates/src/js/consts/schemas.ts
 

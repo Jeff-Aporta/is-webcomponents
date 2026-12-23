@@ -8,14 +8,14 @@ const comp = join(root, 'src', 'components');
 const gh = 'https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components';
 
 /**
- * Plugins del ecosistema (`agents/scripts/plugins.json`): los componentes que viven en otra LIB (no en el kit).
+ * Plugins del ecosistema (`agents/scripts/quality/plugins.json`): los componentes que viven en otra LIB (no en el kit).
  * El REGISTRO dice qué tags publica cada plugin y de qué repo sale cada uno.
  */
 function pluginsDelEcosistema() {
-  const ruta = join(root, 'agents', 'scripts', 'plugins.json');
-  if (!existsSync(ruta)) return [];
+  const route = join(root, 'agents', 'scripts', 'quality', 'plugins.json');
+  if (!existsSync(route)) return [];
   try {
-    const cfg = JSON.parse(readFileSync(ruta, 'utf8'));
+    const cfg = JSON.parse(readFileSync(route, 'utf8'));
     return (cfg.plugins ?? [])
       .filter((p) => p && typeof p.repo === 'string' && Array.isArray(p.tags) && p.tags.length)
       .map((p) => ({ app: String(p.app ?? p.repo), repo: String(p.repo), docs: p.docs ? String(p.docs) : '', tags: p.tags.map(String) }));
@@ -175,13 +175,13 @@ for (const file of walk(comp)) {
   const tagRaw = (md.match(/^tag:\s*(\S+)/m) || [])[1];
   const tag = tagRaw && tagRaw !== '—' && tagRaw !== '-' ? tagRaw : null;
   const tags = [...md.matchAll(/^ {2}- (iswc-[\w-]+)/gm)].map((m) => m[1]);
-  const lista = tags.length ? tags : (tag?.startsWith('iswc-') ? [tag] : []);
+  const list = tags.length ? tags : (tag?.startsWith('iswc-') ? [tag] : []);
   const resumen = resumenDe(md, rel);
   const status = (md.match(/^status:\s*(\S+)/m) || [])[1] || 'public';
-  for (const t of lista) {
+  for (const t of list) {
     if (!porTag.has(t)) porTag.set(t, { rel, folder, resumen, status });
   }
-  if (!lista.length) porTag.set(rel, { rel, folder, resumen, status });
+  if (!list.length) porTag.set(rel, { rel, folder, resumen, status });
 }
 
 const manifest = readFileSync(join(root, 'src', 'manifest.ts'), 'utf8');
@@ -201,17 +201,17 @@ for (const item of orden) {
 
 // Los componentes de un PLUGIN (otra LIB) no tienen su .md en el kit: su fila, con la URL a la ficha de su
 // repo, se CONSERVA (es a mano: el kit no sabe el nombre del fichero dentro del plugin).
-const pluginsRegistro = pluginsDelEcosistema();
+const pluginsRegistry = pluginsDelEcosistema();
 const skillPrevio = readFileSync(join(root, 'agents', 'skills', 'iswc-base', 'SKILL.md'), 'utf8');
 const bloquePrevio = skillPrevio.match(/<!-- catalogo:inicio -->([\s\S]*)<!-- catalogo:fin -->/)?.[1] ?? '';
-const filaPrevia = new Map([...bloquePrevio.matchAll(/^\| \`<([\w-]+)>\` \| .*$/gm)].map((m) => [m[1], m[0]]));
+const rowPrevia = new Map([...bloquePrevio.matchAll(/^\| \`<([\w-]+)>\` \| .*$/gm)].map((m) => [m[1], m[0]]));
 
 const lineas = ['', 'Cada `.min.js` enlaza la guía de su fila y esta skill.', ''];
 for (const [category, items] of grupos) {
   lineas.push(`### ${category}`, '', '| Tag | Resumen | Guía |', '| --- | --- | --- |');
   for (const item of items) {
     if (tagsDePlugin.has(item.tag)) {
-      const previa = filaPrevia.get(item.tag);
+      const previa = rowPrevia.get(item.tag);
       if (previa) {
         lineas.push(previa);
         continue;
@@ -314,7 +314,7 @@ const API_MODULES = [
   },
   {
     id: 'sync-pins',
-    cdn: 'agents/scripts/sync-pins.mjs (repo)',
+    cdn: 'agents/scripts/build/sync-pins.mjs (repo)',
     guia: 'https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/scripts/sync-pins.mjs',
     resumen: 'Tras commit del kit: propaga SHA a kit-pin / ISS / PIN (deno task sync:pins).',
   },
@@ -414,7 +414,7 @@ for (const [category, items] of grupos) {
   catOut.push('');
 }
 // Plugins del ecosistema: los componentes que viven en OTRA LIB (no en el kit). El REGISTRO
-// (agents/scripts/plugins.json) dice qué tags publica cada plugin; su .md, en el repo del plugin.
+// (agents/scripts/quality/plugins.json) dice qué tags publica cada plugin; su .md, en el repo del plugin.
 const plugins = pluginsDelEcosistema();
 if (plugins.length) {
   catOut.push('## Plugins del ecosistema', '');

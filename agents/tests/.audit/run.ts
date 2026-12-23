@@ -28,42 +28,42 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import process from 'node:process';
-import { codigoSalida, correrCarpeta, opcionesDeArgv, resumirReporte } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
+import { codeSalida, correrFolder, ofArgvOptions, resumirReport } from '../../../src/vendor-distributions/shared/testing/tests.ts';
 import { denoDirEscribible } from '../_shared/deno-dir.ts';
 import { npmCacheEscribible } from '../_shared/npm-cache.ts';
-import { soltarCerrojo, tomarCerrojo } from '../../scripts/lock.mjs';
+import { soltarCerrojo, tomarCerrojo } from '../../scripts/build/lock.mjs';
 
 const raiz = join(import.meta.dirname ?? '.', '..', '..', '..');
 // Un archivo de pruebas puede reemplazar console.log al importarse: el resumen sale por la copia original.
-const escribir = console.log.bind(console);
+const write = console.log.bind(console);
 // Las pruebas heredan el entorno: si el `DENO_DIR` no se puede escribir, se prepara uno
 // escribible (dentro de `.tmp/`) antes de lanzarlas.
 const denoDir = denoDirEscribible(raiz);
 if (denoDir && denoDir !== process.env['DENO_DIR']) {
   process.env['DENO_DIR'] = denoDir;
-  escribir(`  · DENO_DIR escribible para las pruebas: ${denoDir}`);
+  write(`  · DENO_DIR escribible para las pruebas: ${denoDir}`);
 }
 const npmCache = npmCacheEscribible(raiz);
 if (npmCache && npmCache !== process.env['npm_config_cache']) {
   process.env['npm_config_cache'] = npmCache;
-  escribir(`  · caché de npm escribible para las pruebas: ${npmCache}`);
+  write(`  · caché de npm escribible para las pruebas: ${npmCache}`);
 }
 // Cerrojo del repo: espera a que termine el build que este corriendo (si hay uno) y lo
 // retiene mientras se leen las hojas de `dist/cdn/`.
-const cerrojo = await tomarCerrojo({ ruta: join(raiz, '.tmp', 'build.lock'), nombre: 'gate' });
+const cerrojo = await tomarCerrojo({ route: join(raiz, '.tmp', 'build.lock'), nombre: 'gate' });
 if (!cerrojo.ok) {
-  escribir(`  · ${cerrojo.motivo}`);
+  write(`  · ${cerrojo.motivo}`);
   process.exit(1);
 }
-process.on('exit', () => soltarCerrojo({ ruta: join(raiz, '.tmp', 'build.lock'), pid: cerrojo.pid }));
+process.on('exit', () => soltarCerrojo({ route: join(raiz, '.tmp', 'build.lock'), pid: cerrojo.pid }));
 // La entrada de cada proceso hijo: el envoltorio que registra el motor SQLite del kit
-// (`agents/scripts/prueba-hijo.ts`). El codigo compartido no importa `node:sqlite`.
-process.env['ISWC_TEST_ENTRY'] = join(raiz, 'agents', 'scripts', 'prueba-hijo.ts');
-const reporte = await correrCarpeta({
+// (`agents/scripts/quality/child-test.ts`). El codigo compartido no importa `node:sqlite`.
+process.env['ISWC_TEST_ENTRY'] = join(raiz, 'agents', 'scripts', 'quality', 'child-test.ts');
+const reporte = await correrFolder({
   carpeta: join(raiz, 'agents', 'tests'),
   excluir: ['e2e', '_shared'],
   raiz,
-  log: escribir,
+  log: write,
   // `--no-lock`: una prueba puede importar un módulo REMOTO (el núcleo real de DER que sirve el API
   // de prueba); con el lock abierto, cada corrida dejaría su entrada (y sus puertos) en `deno.lock`.
   aislar: { comando: [Deno.execPath(), 'run', '-A', '--no-check', '--no-lock'] },
@@ -71,7 +71,7 @@ const reporte = await correrCarpeta({
   // que aísla los globales). `ISWC_TEST_CONCURRENCIA` (o 3) dice cuántos a la vez: el gate del kit
   // tarda así menos de la mitad que con los archivos de uno en uno.
   concurrencia: Number(process.env['ISWC_TEST_CONCURRENCIA'] ?? 3),
-  ...opcionesDeArgv(),
+  ...ofArgvOptions(),
 });
 // El navegador del repo es Edge headless (`channel: 'msedge'`). En una maquina sin Edge (un VPS
 // Linux sin permisos para instalarlo) las pruebas de navegador no pueden arrancar: eso es del
@@ -91,9 +91,9 @@ if (saltadasPorEntorno) {
   reporte.resumen.ok += saltadasPorEntorno;
   reporte.resumen.rojos -= saltadasPorEntorno;
   reporte.resumen.saltadas += saltadasPorEntorno;
-  escribir(`  ⚠ ${saltadasPorEntorno} prueba(s) de navegador saltadas: ${MOTIVO_EDGE}`);
+  write(`  ⚠ ${saltadasPorEntorno} prueba(s) de navegador saltadas: ${MOTIVO_EDGE}`);
 }
 mkdirSync(join(raiz, '.tmp'), { recursive: true });
 writeFileSync(join(raiz, '.tmp', 'tests-reporte.json'), JSON.stringify(reporte, null, 1));
-escribir(resumirReporte(reporte));
-process.exit(codigoSalida(reporte));
+write(resumirReport(reporte));
+process.exit(codeSalida(reporte));

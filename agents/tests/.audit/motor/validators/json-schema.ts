@@ -32,7 +32,7 @@ const KIND_BLOQUE = new Set([
 const SECCION_AS = new Set(['section', 'aside']);
 
 /** Controles válidos según controls.schema.json. */
-const CONTROL_TIPOS = new Set([
+const CONTROL_TYPES = new Set([
   'text', 'color', 'number', 'select', 'boolean', 'range', 'json',
 ]);
 
@@ -67,7 +67,7 @@ const RAIZ_PROPS = new Set([
   'ficha', // sub-objeto con sections+exclude generado por ficha-bridge
   'examples', // Phase W21: array tipado de ExampleSpec para <iswc-examples-carousel>
   'loads',   // Phase W56: tags `iswc-*` que el loader debe precargar para el demo
-  'events',  // F8 HOW-6: eventos generados desde `declare static events` (agents/scripts/sondas/eventos.ts)
+  'events',  // F8 HOW-6: eventos generados desde `declare static events` (agents/scripts/sondas/events.ts)
 ]);
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -82,8 +82,8 @@ export function pareceIsPreviewV1(def: unknown): def is { tag: string; sections:
 }
 
 /** @returns nombre legible del campo (útil para mensajes). */
-function nombreCampo(ruta: (string | number)[]): string {
-  return ruta
+function nameField(route: (string | number)[]): string {
+  return route
     .map((p, i) => (typeof p === 'number' ? `[${p}]` : i === 0 ? p : `.${p}`))
     .join('');
 }
@@ -93,7 +93,7 @@ function nombreCampo(ruta: (string | number)[]): string {
  * @param def definición a validar
  * @returns hallazgos (vacío si cumple).
  */
-export function validarEsquema(def: unknown): Hallazgo[] {
+export function validateSchema(def: unknown): Hallazgo[] {
   const hallazgos: Hallazgo[] = [];
   if (!def || typeof def !== 'object') {
     hallazgos.push({
@@ -105,14 +105,14 @@ export function validarEsquema(def: unknown): Hallazgo[] {
     return hallazgos;
   }
   const o = def as Record<string, unknown>;
-  const ruta = (def as { tag?: unknown }).tag ?? '<sin-tag>';
+  const route = (def as { tag?: unknown }).tag ?? '<sin-tag>';
 
   // 1. $schema
   if (!o.$schema) {
     hallazgos.push({
       categoria: 'json-schema',
       severidad: 'warn',
-      tag: String(ruta),
+      tag: String(route),
       mensaje: 'Falta `$schema: "iswc-preview/v1"` en la raíz del JSON.',
       sugerencia: 'Agregá `"$schema": "iswc-preview/v1"` al inicio del archivo.',
     });
@@ -120,7 +120,7 @@ export function validarEsquema(def: unknown): Hallazgo[] {
     hallazgos.push({
       categoria: 'json-schema',
       severidad: 'error',
-      tag: String(ruta),
+      tag: String(route),
       mensaje: `$schema desconocido: "${o.$schema}". El motor solo audita iswc-preview/v1.`,
     });
   }
@@ -130,7 +130,7 @@ export function validarEsquema(def: unknown): Hallazgo[] {
     hallazgos.push({
       categoria: 'json-schema',
       severidad: 'fatal',
-      tag: String(ruta),
+      tag: String(route),
       mensaje: 'Falta `tag` en la raíz (string obligatorio).',
     });
   }
@@ -140,7 +140,7 @@ export function validarEsquema(def: unknown): Hallazgo[] {
     hallazgos.push({
       categoria: 'json-schema',
       severidad: 'fatal',
-      tag: String(ruta),
+      tag: String(route),
       mensaje: 'Falta `sections[]` en la raíz (array obligatorio).',
     });
     return hallazgos;
@@ -152,7 +152,7 @@ export function validarEsquema(def: unknown): Hallazgo[] {
       hallazgos.push({
         categoria: 'json-schema',
         severidad: 'warn',
-        tag: String(ruta),
+        tag: String(route),
         mensaje: `Campo raíz no documentado: "${k}".`,
         detalle: { clave: k },
         sugerencia: 'Si es un campo válido de iswc-preview/v1, agregalo a RAIZ_PROPS en motor/validators/json-schema.ts.',
@@ -162,15 +162,15 @@ export function validarEsquema(def: unknown): Hallazgo[] {
 
   // 5. Validar cada sección.
   o.sections.forEach((sec, i) => {
-    hallazgos.push(...validarSeccion(sec, i, String(ruta)));
+    hallazgos.push(...validateSeccion(sec, i, String(route)));
   });
 
   return hallazgos;
 }
 
-function validarSeccion(sec: unknown, idx: number, tag: string): Hallazgo[] {
+function validateSeccion(sec: unknown, idx: number, tag: string): Hallazgo[] {
   const hallazgos: Hallazgo[] = [];
-  const ruta = (n: string | number) => `sections[${idx}]${typeof n === 'number' ? `[${n}]` : n ? `.${n}` : ''}`;
+  const route = (n: string | number) => `sections[${idx}]${typeof n === 'number' ? `[${n}]` : n ? `.${n}` : ''}`;
   if (!sec || typeof sec !== 'object') {
     hallazgos.push({
       categoria: 'json-schema', severidad: 'error', tag,
@@ -183,25 +183,25 @@ function validarSeccion(sec: unknown, idx: number, tag: string): Hallazgo[] {
   if (typeof s.id !== 'string' || !s.id) {
     hallazgos.push({
       categoria: 'json-schema', severidad: 'error', tag,
-      mensaje: `${ruta('id')}: falta o no es string (obligatorio para el TOC).`,
+      mensaje: `${route('id')}: falta o no es string (obligatorio para el TOC).`,
     });
   }
   if (typeof s.title !== 'string') {
     hallazgos.push({
       categoria: 'json-schema', severidad: 'error', tag,
-      mensaje: `${ruta('title')}: falta o no es string.`,
+      mensaje: `${route('title')}: falta o no es string.`,
     });
   }
   if (s.as !== undefined && (typeof s.as !== 'string' || !SECCION_AS.has(s.as))) {
     hallazgos.push({
       categoria: 'json-schema', severidad: 'warn', tag,
-      mensaje: `${ruta('as')}: "${s.as}" no es contenedor válido (${[...SECCION_AS].join('|')}).`,
+      mensaje: `${route('as')}: "${s.as}" no es contenedor válido (${[...SECCION_AS].join('|')}).`,
     });
   }
   if (!Array.isArray(s.blocks)) {
     hallazgos.push({
       categoria: 'json-schema', severidad: 'fatal', tag,
-      mensaje: `${ruta('blocks')}: falta o no es array (obligatorio).`,
+      mensaje: `${route('blocks')}: falta o no es array (obligatorio).`,
     });
     return hallazgos;
   }
@@ -210,20 +210,20 @@ function validarSeccion(sec: unknown, idx: number, tag: string): Hallazgo[] {
     if (!SECCION_PROPS.has(k)) {
       hallazgos.push({
         categoria: 'json-schema', severidad: 'warn', tag,
-        mensaje: `${ruta(k)}: campo de sección no documentado.`,
+        mensaje: `${route(k)}: campo de sección no documentado.`,
         detalle: { clave: k },
       });
     }
   }
 
   s.blocks.forEach((bloque, bi) => {
-    hallazgos.push(...validarBloque(bloque, idx, bi, tag));
+    hallazgos.push(...validateBloque(bloque, idx, bi, tag));
   });
 
   return hallazgos;
 }
 
-function validarBloque(bloque: unknown, secIdx: number, bIdx: number, tag: string): Hallazgo[] {
+function validateBloque(bloque: unknown, secIdx: number, bIdx: number, tag: string): Hallazgo[] {
   const hallazgos: Hallazgo[] = [];
   const base = `sections[${secIdx}].blocks[${bIdx}]`;
   if (!bloque || typeof bloque !== 'object') {
@@ -256,11 +256,11 @@ function validarBloque(bloque: unknown, secIdx: number, bIdx: number, tag: strin
   switch (b.kind) {
     case 'demo': {
       // W43 refactor: `html` puede ser string o array de strings.
-      const htmlVacio =
+      const htmlEmpty =
         b.html == null
         || (typeof b.html === 'string' && !b.html.trim())
         || (Array.isArray(b.html) && b.html.length === 0);
-      if (htmlVacio) {
+      if (htmlEmpty) {
         hallazgos.push({
           categoria: 'json-schema', severidad: 'error', tag,
           mensaje: `${base}.html: bloque demo sin html.`,
@@ -275,11 +275,11 @@ function validarBloque(bloque: unknown, secIdx: number, bIdx: number, tag: strin
     }
     case 'code': {
       // W43 refactor: `code` puede ser string o array de strings.
-      const codeVacio =
+      const codeEmpty =
         b.code == null
         || (typeof b.code === 'string' && !b.code)
         || (Array.isArray(b.code) && b.code.length === 0);
-      if (codeVacio) {
+      if (codeEmpty) {
         hallazgos.push({
           categoria: 'json-schema', severidad: 'error', tag,
           mensaje: `${base}.code: bloque code sin texto.`,
@@ -321,7 +321,7 @@ function validarBloque(bloque: unknown, secIdx: number, bIdx: number, tag: strin
   // Controles: validar cada uno si está presente.
   if (Array.isArray(b.controls)) {
     (b.controls as unknown[]).forEach((ctrl, ci) => {
-      hallazgos.push(...validarControl(ctrl, `${base}.controls[${ci}]`, tag));
+      hallazgos.push(...validateControl(ctrl, `${base}.controls[${ci}]`, tag));
     });
   } else if (b.controls !== undefined) {
     hallazgos.push({
@@ -333,46 +333,46 @@ function validarBloque(bloque: unknown, secIdx: number, bIdx: number, tag: strin
   return hallazgos;
 }
 
-function validarControl(ctrl: unknown, ruta: string, tag: string): Hallazgo[] {
+function validateControl(ctrl: unknown, route: string, tag: string): Hallazgo[] {
   const hallazgos: Hallazgo[] = [];
   if (!ctrl || typeof ctrl !== 'object') {
     hallazgos.push({
       categoria: 'json-schema', severidad: 'error', tag,
-      mensaje: `${ruta}: control inválido.`,
+      mensaje: `${route}: control inválido.`,
     });
     return hallazgos;
   }
   const c = ctrl as Record<string, unknown>;
-  if (typeof c.control !== 'string' || !CONTROL_TIPOS.has(c.control)) {
+  if (typeof c.control !== 'string' || !CONTROL_TYPES.has(c.control)) {
     hallazgos.push({
       categoria: 'json-schema', severidad: 'error', tag,
-      mensaje: `${ruta}.control: "${c.control}" no es tipo válido (${[...CONTROL_TIPOS].join('|')}).`,
+      mensaje: `${route}.control: "${c.control}" no es tipo válido (${[...CONTROL_TYPES].join('|')}).`,
     });
   }
   if (typeof c.prop !== 'string' || !c.prop) {
     hallazgos.push({
       categoria: 'json-schema', severidad: 'error', tag,
-      mensaje: `${ruta}.prop: falta o vacío.`,
+      mensaje: `${route}.prop: falta o vacío.`,
     });
   }
   if (typeof c.label !== 'string' || !c.label) {
     hallazgos.push({
       categoria: 'json-schema', severidad: 'error', tag,
-      mensaje: `${ruta}.label: falta o vacío.`,
+      mensaje: `${route}.label: falta o vacío.`,
     });
   }
   // options: solo para select
   if (c.control === 'select' && !Array.isArray(c.options)) {
     hallazgos.push({
       categoria: 'json-schema', severidad: 'error', tag,
-      mensaje: `${ruta}.options: control=select requiere array de opciones.`,
+      mensaje: `${route}.options: control=select requiere array de opciones.`,
     });
   }
   for (const k of Object.keys(c)) {
     if (!CONTROL_PROPS.has(k)) {
       hallazgos.push({
         categoria: 'json-schema', severidad: 'warn', tag,
-        mensaje: `${ruta}.${k}: propiedad de control no documentada.`,
+        mensaje: `${route}.${k}: propiedad de control no documentada.`,
         detalle: { clave: k },
       });
     }
@@ -384,9 +384,9 @@ function validarControl(ctrl: unknown, ruta: string, tag: string): Hallazgo[] {
  * Helper: lista los nombres de campos desconocidos en una raíz.
  * Útil para que otras pruebas detecten extensiones no soportadas.
  */
-export function camposDesconocidos(def: Record<string, unknown>): string[] {
+export function fieldsDesconocidos(def: Record<string, unknown>): string[] {
   return Object.keys(def).filter((k) => !RAIZ_PROPS.has(k));
 }
 
 /** Helper usado en mensajes: nombre legible del campo (compat). */
-export { nombreCampo };
+export { nameField };

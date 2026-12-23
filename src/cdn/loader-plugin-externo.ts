@@ -31,17 +31,17 @@
  * Sin ciclo con el núcleo: recibe `loadPlugin` y `routeHref` por argumento. Contrato en src/cdn/loader.md.
  */
 import { z } from 'zod';
-import { fijarPaletaDefecto, PALETAS_KIT, registrarPaletas } from '@jeff-aporta/iswc-base/styles/palette-registry.js';
-import type { PaletaExterna } from '@jeff-aporta/iswc-base/styles/schemas.ts';
-import { ManifiestoExternoSchema, PaletaPluginSchema, PeticionExternaSchema, type DeclarativosResultado, type EntradaCache, type EntradaDeclarativa, type ManifiestoExterno, type PaletaPlugin, type PeticionExterna, type PluginExternoDeps, type PluginExternoInfo, type PluginInfo } from './schemas.ts';
+import { fijarPaletteDefecto, PALETTES_KIT, registerPalettes } from '@jeff-aporta/iswc-base/styles/palette-registry.js';
+import type { PaletteExterna } from '@jeff-aporta/iswc-base/styles/schemas.ts';
+import { ManifiestoExternoSchema, PalettePluginSchema, RequestExternaSchema, type DeclarativeResult, type EntradaCache, type EntradaDeclarativa, type ManifiestoExterno, type PalettePlugin, type RequestExterna, type PluginExternoDeps, type PluginExternoInfo, type PluginInfo } from './schemas.ts';
 import { esUrlInmutable } from './build/asset-url.js';
 
-const RUTA_FIJA = 'dist/cdn/';
-const KIT = PALETAS_KIT;
+const ROUTE_FIJA = 'dist/cdn/';
+const KIT = PALETTES_KIT;
 /** Caché por `usuario/repo@sha` (en minúsculas: GitHub no distingue). */
 const cache = new Map<string, EntradaCache>();
 
-const conBarra = (u: string): string => (u.endsWith('/') ? u : `${u}/`);
+const withBar = (u: string): string => (u.endsWith('/') ? u : `${u}/`);
 
 /** Resumen legible de los problemas de Zod: `ruta: mensaje; …`. */
 function problemas(e: z.ZodError): string {
@@ -55,19 +55,19 @@ function parsear<T extends z.ZodType>(esquema: T, valor: unknown, contexto: stri
 }
 
 /** Valida la petición; lanza `TypeError` con el campo que falla. */
-export function validarPeticion(entrada: unknown): PeticionExterna {
+export function validateRequest(entrada: unknown): RequestExterna {
   if (!entrada || typeof entrada !== 'object' || Array.isArray(entrada)) throw new TypeError('cargarPlugin: falta { usuario, repo, sha }');
-  const p = parsear(PeticionExternaSchema, entrada, 'cargarPlugin');
+  const p = parsear(RequestExternaSchema, entrada, 'cargarPlugin');
   return { ...p, sha: p.sha.toLowerCase() };
 }
 
 /** Raíces candidatas de `dist/cdn/` (con barra final), en orden de fallback. Con `host` solo esa. */
-export function raicesExternas(p: Pick<PeticionExterna, 'usuario' | 'repo' | 'sha' | 'host' | 'ruta'>): string[] {
-  if (p.host) return [conBarra(p.host)];
-  const ruta = conBarra((p.ruta ?? RUTA_FIJA).replace(/^\/+/, ''));
+export function raicesExternas(p: Pick<RequestExterna, 'usuario' | 'repo' | 'sha' | 'host' | 'route'>): string[] {
+  if (p.host) return [withBar(p.host)];
+  const route = withBar((p.route ?? ROUTE_FIJA).replace(/^\/+/, ''));
   return [
-    `https://cdn.jsdelivr.net/gh/${p.usuario}/${p.repo}@${p.sha}/${ruta}`,
-    `https://raw.githack.com/${p.usuario}/${p.repo}/${p.sha}/${ruta}`,
+    `https://cdn.jsdelivr.net/gh/${p.usuario}/${p.repo}@${p.sha}/${route}`,
+    `https://raw.githack.com/${p.usuario}/${p.repo}/${p.sha}/${route}`,
   ];
 }
 
@@ -80,38 +80,38 @@ const defectoFetch = async (url: string): Promise<unknown> => {
 };
 
 /** URL absoluta de una ruta del manifiesto (relativa a la raíz publicada del plugin). */
-const urlDe = (raiz: string, ruta: string): string => new URL(ruta, raiz).href;
+const urlOf = (raiz: string, route: string): string => new URL(route, raiz).href;
 
 /**
  * Precarga del cierre del plugin: sus entradas, chunks y herramientas salen en paralelo con la importación de su
  * loader, no después. Sin esto, la cascada es manifiesto → loader → entrada → chunk (cuatro niveles de red); con esto,
  * el chunk ya está en vuelo cuando llega la entrada. Es el contrato de rendimiento (src/cdn/loader.md).
  */
-function precargarCierre(m: ManifiestoExterno, raiz: string, deps: PluginExternoDeps): void {
+function precargarClose(m: ManifiestoExterno, raiz: string, deps: PluginExternoDeps): void {
   const precargar = deps.precargar;
   if (!precargar) return;
-  const rutas = new Set<string>(m.chunks ?? []);
-  for (const lista of Object.values(m.deps ?? {})) for (const r of lista) rutas.add(r);
-  for (const h of m.herramientas ?? []) rutas.add(h.ruta);
+  const routes = new Set<string>(m.chunks ?? []);
+  for (const list of Object.values(m.deps ?? {})) for (const r of list) routes.add(r);
+  for (const h of m.herramientas ?? []) routes.add(h.route);
   // Las entradas de los tags: el módulo que se importará al pedir el tag (su href lleva el `?v=` del manifiesto).
   for (const t of Object.values(m.tags)) {
     const href = typeof t === 'string' ? t : t.href;
-    if (href) rutas.add(href);
+    if (href) routes.add(href);
   }
-  for (const r of [...rutas].sort()) precargar(urlDe(raiz, r));
+  for (const r of [...routes].sort()) precargar(urlOf(raiz, r));
 }
 
 /** Cierre del plugin en URLs absolutas, para `configure({ deps })`: el loader precarga entrada + chunks de una vez. */
-function cierreAbsoluto(m: ManifiestoExterno, raiz: string): Record<string, string[]> {
+function closeAbsoluto(m: ManifiestoExterno, raiz: string): Record<string, string[]> {
   const out: Record<string, string[]> = {};
-  for (const [tag, lista] of Object.entries(m.deps ?? {})) out[tag] = lista.map((r) => urlDe(raiz, r));
+  for (const [tag, list] of Object.entries(m.deps ?? {})) out[tag] = list.map((r) => urlOf(raiz, r));
   return out;
 }
 
-async function bajarManifiesto(p: PeticionExterna, d: PluginExternoDeps): Promise<{ manifiesto: ManifiestoExterno; raiz: string }> {
+async function bajarManifiesto(p: RequestExterna, d: PluginExternoDeps): Promise<{ manifiesto: ManifiestoExterno; raiz: string }> {
   const quien = `${p.usuario}/${p.repo}@${p.sha.slice(0, 8)}`;
   const pedir = d.fetchJson ?? defectoFetch;
-  const ruta = conBarra((p.ruta ?? RUTA_FIJA).replace(/^\/+/, ''));
+  const route = withBar((p.route ?? ROUTE_FIJA).replace(/^\/+/, ''));
   let ultimo = '';
   for (const raiz of raicesExternas(p)) {
     let crudo: unknown;
@@ -127,12 +127,12 @@ async function bajarManifiesto(p: PeticionExterna, d: PluginExternoDeps): Promis
     }
     return { manifiesto, raiz };
   }
-  throw new Error(`cargarPlugin(${quien}): no se pudo bajar ${ruta}plugin.json (${ultimo || 'sin respuesta'}); comprueba usuario, repo, SHA y que el repo sea público`);
+  throw new Error(`cargarPlugin(${quien}): no se pudo bajar ${route}plugin.json (${ultimo || 'sin respuesta'}); comprueba usuario, repo, SHA y que el repo sea público`);
 }
 
 /** Paleta cruda → paleta del registro (`value` por defecto = el nombre del manifiesto). */
-function normalizarPaleta(nombre: string, crudo: unknown, grupo: string, quien: string): PaletaExterna {
-  const p: PaletaPlugin = parsear(PaletaPluginSchema, crudo, `cargarPlugin(${quien}): palettes/${nombre}.json no cumple`);
+function normalizePalette(nombre: string, crudo: unknown, grupo: string, quien: string): PaletteExterna {
+  const p: PalettePlugin = parsear(PalettePluginSchema, crudo, `cargarPlugin(${quien}): palettes/${nombre}.json no cumple`);
   if (p.value !== undefined && p.value !== nombre) throw new Error(`cargarPlugin(${quien}): palettes/${nombre}.json declara value "${p.value}"; debe coincidir con el nombre del manifiesto`);
   return {
     value: nombre, label: p.label ?? nombre, family: p.family ?? grupo, origin: p.origin ?? '', mood: p.mood ?? '',
@@ -143,7 +143,7 @@ function normalizarPaleta(nombre: string, crudo: unknown, grupo: string, quien: 
   };
 }
 
-function info(p: PeticionExterna, e: { manifiesto: ManifiestoExterno; raiz: string }, parte: { componentes: PluginInfo | null | undefined; paletas: string[] | undefined; herramientas: Record<string, unknown> | undefined }): PluginExternoInfo {
+function info(p: RequestExterna, e: { manifiesto: ManifiestoExterno; raiz: string }, parte: { componentes: PluginInfo | null | undefined; paletas: string[] | undefined; herramientas: Record<string, unknown> | undefined }): PluginExternoInfo {
   return {
     usuario: p.usuario, repo: p.repo, sha: p.sha, nombre: e.manifiesto.app, version: e.manifiesto.version ?? null, prefijo: e.manifiesto.prefijo, raiz: e.raiz,
     cargado: { componentes: !!parte.componentes, paletas: !!parte.paletas, herramientas: !!parte.herramientas },
@@ -155,8 +155,8 @@ function info(p: PeticionExterna, e: { manifiesto: ManifiestoExterno; raiz: stri
  * `cargarPlugin`: lo que llama el núcleo. `deps.loadPlugin` importa el loader de componentes; `fetchJson` e `importar`
  * solo se inyectan en pruebas.
  */
-export async function cargarPluginExterno(entrada: unknown, deps: PluginExternoDeps): Promise<PluginExternoInfo> {
-  const p = validarPeticion(entrada);
+export async function loadPluginExterno(entrada: unknown, deps: PluginExternoDeps): Promise<PluginExternoInfo> {
+  const p = validateRequest(entrada);
   const clave = `${p.usuario}/${p.repo}@${p.sha}`.toLowerCase();
   const quien = `${p.usuario}/${p.repo}@${p.sha.slice(0, 8)}`;
   let ent = cache.get(clave);
@@ -182,8 +182,8 @@ export async function cargarPluginExterno(entrada: unknown, deps: PluginExternoD
         ent.componentes = (async () => {
           // El cierre se precarga y se pasa al loader ANTES de importar el loader de la app: los chunks salen en
           // paralelo con él (sin cascada) y `load(tag)` los precarga junto a la entrada, de una vez.
-          precargarCierre(manifiesto, raiz, deps);
-          const cierre = cierreAbsoluto(manifiesto, raiz);
+          precargarClose(manifiesto, raiz, deps);
+          const cierre = closeAbsoluto(manifiesto, raiz);
           if (deps.configure && Object.keys(cierre).length) deps.configure({ deps: cierre });
           return await deps.loadPlugin({ app: manifiesto.app, repo: `${p.usuario}/${p.repo}`, sha: p.sha, prefijo: manifiesto.prefijo, ...(p.host ? { host: p.host } : {}) });
         })();
@@ -192,28 +192,28 @@ export async function cargarPluginExterno(entrada: unknown, deps: PluginExternoD
     }
   }
   if (quiere('paletas') && !ent.paletas) {
-    const lista = manifiesto.paletas ?? [];
-    if (!lista.length && p.tipo === 'paletas') throw new Error(`cargarPlugin(${quien}): el plugin no publica paletas (plugin.json sin "paletas")`);
+    const list = manifiesto.paletas ?? [];
+    if (!list.length && p.tipo === 'paletas') throw new Error(`cargarPlugin(${quien}): el plugin no publica paletas (plugin.json sin "paletas")`);
     ent.paletas = (async () => {
       const grupo = manifiesto.titulo ?? manifiesto.app;
       // Las paletas se piden EN PARALELO (una cascada de N fetch secuenciales es N niveles de red).
-      const crudos = await Promise.all(lista.map(async (d) => {
-        const url = urlDe(raiz, d.ruta);
+      const crudos = await Promise.all(list.map(async (d) => {
+        const url = urlOf(raiz, d.route);
         deps.precargar?.(url, 'fetch');
-        try { return { d, crudo: await pedir(url) }; } catch (e) { throw new Error(`cargarPlugin(${quien}): no se pudo bajar ${d.ruta}: ${e instanceof Error ? e.message : String(e)}`); }
+        try { return { d, crudo: await pedir(url) }; } catch (e) { throw new Error(`cargarPlugin(${quien}): no se pudo bajar ${d.route}: ${e instanceof Error ? e.message : String(e)}`); }
       }));
-      const cargadas: PaletaExterna[] = crudos.map(({ d, crudo }) => normalizarPaleta(d.nombre, crudo, grupo, quien));
-      return registrarPaletas(`${p.usuario}/${p.repo}`.toLowerCase(), cargadas, KIT);
+      const cargadas: PaletteExterna[] = crudos.map(({ d, crudo }) => normalizePalette(d.nombre, crudo, grupo, quien));
+      return registerPalettes(`${p.usuario}/${p.repo}`.toLowerCase(), cargadas, KIT);
     })();
     ent.paletas.catch(falla('paletas'));
   }
   if (quiere('herramientas') && !ent.herramientas) {
-    const lista = manifiesto.herramientas ?? [];
-    if (!lista.length && p.tipo === 'herramientas') throw new Error(`cargarPlugin(${quien}): el plugin no publica herramientas (plugin.json sin "herramientas")`);
+    const list = manifiesto.herramientas ?? [];
+    if (!list.length && p.tipo === 'herramientas') throw new Error(`cargarPlugin(${quien}): el plugin no publica herramientas (plugin.json sin "herramientas")`);
     ent.herramientas = (async () => {
-      const modulos = await Promise.all(lista.map(async (d) => {
-        const url = urlDe(raiz, d.ruta);
-        try { return { d, mod: await importar(url) }; } catch (e) { throw new Error(`cargarPlugin(${quien}): no se pudo importar la herramienta ${d.nombre} (${d.ruta}): ${e instanceof Error ? e.message : String(e)}`); }
+      const modulos = await Promise.all(list.map(async (d) => {
+        const url = urlOf(raiz, d.route);
+        try { return { d, mod: await importar(url) }; } catch (e) { throw new Error(`cargarPlugin(${quien}): no se pudo importar la herramienta ${d.nombre} (${d.route}): ${e instanceof Error ? e.message : String(e)}`); }
       }));
       const out: Record<string, unknown> = {};
       for (const { d, mod } of modulos) out[d.nombre] = mod;
@@ -227,9 +227,9 @@ export async function cargarPluginExterno(entrada: unknown, deps: PluginExternoD
     if (faltan.length) throw new Error(`cargarPlugin(${quien}): el plugin no trae ${faltan.join(', ')}`);
     await deps.loadPlugin({ app: manifiesto.app, repo: `${p.usuario}/${p.repo}`, sha: p.sha, prefijo: manifiesto.prefijo, tags: p.tags, ...(p.host ? { host: p.host } : {}) });
   }
-  if (p.paletaDefecto !== undefined) {
-    if (!paletas?.includes(p.paletaDefecto) && !KIT.has(p.paletaDefecto)) throw new Error(`cargarPlugin(${quien}): paletaDefecto ${p.paletaDefecto} no es del kit ni de este plugin`);
-    fijarPaletaDefecto(p.paletaDefecto);
+  if (p.paletteDefecto !== undefined) {
+    if (!paletas?.includes(p.paletteDefecto) && !KIT.has(p.paletteDefecto)) throw new Error(`cargarPlugin(${quien}): paletaDefecto ${p.paletteDefecto} no es del kit ni de este plugin`);
+    fijarPaletteDefecto(p.paletteDefecto);
   }
   return info(p, base, { componentes, paletas, herramientas });
 }
@@ -249,16 +249,16 @@ export const SELECTOR_DECLARATIVO = '[data-iswc-plugin]';
  * Un `<script>` trae el JSON en su texto; cualquier otro elemento, en el valor del atributo `data-iswc-plugin`.
  * Un bloque ilegible no se descarta: sale con su error.
  */
-export function leerDeclarativos(raiz?: ParentNode): EntradaDeclarativa[] {
+export function readDeclarative(raiz?: ParentNode): EntradaDeclarativa[] {
   const base = raiz ?? (typeof document !== 'undefined' ? document : null);
   if (!base) return [];
   const salida: EntradaDeclarativa[] = [];
   for (const el of base.querySelectorAll<HTMLElement>(SELECTOR_DECLARATIVO)) {
-    const texto = el.tagName === 'SCRIPT' ? (el.textContent ?? '') : (el.getAttribute('data-iswc-plugin') ?? '');
-    if (!texto.trim()) continue;
+    const text = el.tagName === 'SCRIPT' ? (el.textContent ?? '') : (el.getAttribute('data-iswc-plugin') ?? '');
+    if (!text.trim()) continue;
     let crudo: unknown;
     try {
-      crudo = JSON.parse(texto);
+      crudo = JSON.parse(text);
     } catch (e) {
       const porque = e instanceof Error ? e.message : String(e);
       salida.push({ entrada: null, error: new Error(`cargarPlugin declarativo: ${SELECTOR_DECLARATIVO} no es JSON válido (${porque})`) });
@@ -274,19 +274,45 @@ export function leerDeclarativos(raiz?: ParentNode): EntradaDeclarativa[] {
  * Carga los plugins declarados en el HTML. Una entrada que falla (SHA malo, repo caído) NO tumba la página: queda en
  * `errores` con su mensaje y las demás siguen. Reutiliza la caché por SHA de `cargarPluginExterno`.
  */
-export async function cargarDeclarativos(deps: PluginExternoDeps, raiz?: ParentNode): Promise<DeclarativosResultado> {
+export async function loadDeclarative(deps: PluginExternoDeps, raiz?: ParentNode): Promise<DeclarativeResult> {
   const cargados: PluginExternoInfo[] = [];
   const errores: { entrada: unknown; error: Error }[] = [];
-  for (const { entrada, error } of leerDeclarativos(raiz)) {
+  for (const { entrada, error } of readDeclarative(raiz)) {
     if (error) {
       errores.push({ entrada, error });
       continue;
     }
     try {
-      cargados.push(await cargarPluginExterno(entrada, deps));
+      cargados.push(await loadPluginExterno(entrada, deps));
     } catch (e) {
       errores.push({ entrada, error: e instanceof Error ? e : new Error(String(e)) });
     }
   }
   return { cargados, errores };
 }
+
+
+// ── Alias @deprecated (migracion de idioma, 11-dic-2026): el nombre viejo sigue vivo dos olas.
+/**
+ * @deprecated Renombrado a `validateRequest` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export const validarPeticion = validateRequest;
+
+/**
+ * @deprecated Renombrado a `loadPluginExterno` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export const cargarPluginExterno = loadPluginExterno;
+
+/**
+ * @deprecated Renombrado a `readDeclarative` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export const leerDeclarativos = readDeclarative;
+
+/**
+ * @deprecated Renombrado a `loadDeclarative` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export const cargarDeclarativos = loadDeclarative;

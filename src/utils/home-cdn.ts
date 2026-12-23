@@ -6,7 +6,7 @@
 // Sin literales `</script>` en este archivo: se construye con fromCharCode
 // para evitar que el lexer HTML cierre el `<script>` de este módulo.
 
-import { paint } from '@jeff-aporta/iswc-base/core/code.js';
+import { paint } from '@jeff-aporta/iswc-base/core/format/code.js';
 
 const LOADER =
   'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/dist/cdn/core/loader.min.mjs';

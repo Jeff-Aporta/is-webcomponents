@@ -21,13 +21,13 @@ si un caso no está aquí, se resuelve como el más parecido y se agrega la regl
 Spec del kit: `agents/specs/diagramas/spec.md` (WHAT). Ejemplos: `agents/tests/fixtures/` de iswc-data-kit (flujos y secuencias).
 Generador de referencia: el bundle online `rutas-ricas` (ver § «Scripts online»): compone las rutas
 ilustradas a partir de los editables de un proyecto. Los estilos de riel se ven en la demo
-`demos/diagramas/estilos-de-riel/` del kit (el mismo recorrido, cuatro estilos).
+`demos/diagramas/rail-styles/` del kit (el mismo recorrido, cuatro estilos).
 
 ## 1. Fuentes de verdad, nunca copias
 
 - Cada pieza **cita** su fuente con una referencia `{ path, query, actions }` (lib `Obj` del kit):
-  clases y pares controller→POJO desde `fuentes/codigo.json` (generado del código), tablas desde
-  `der.json`, componentes desde `componentes.json`.
+  clases y pares controller→POJO desde `fuentes/code.json` (generado del código), tablas desde
+  `der.json`, componentes desde `components.json`.
 - `query` siempre resuelve un valor; si da `null` el diagrama falla (error visible). Nunca se
   rellena a mano lo que dice el código.
 - Lo que el código sabe se extrae del código (`codigo-a-fuentes.mjs`): `nTbl`, `klass`,
@@ -37,7 +37,7 @@ ilustradas a partir de los editables de un proyecto. Los estilos de riel se ven 
 
 Cada tipo de pieza tiene su columna; ningún tipo se mezcla con otro. De izquierda a derecha:
 
-1. **Clientes**: los controllers de cliente o iniciadores del proceso (`TXxxClient`, de `codigo.json`
+1. **Clientes**: los controllers de cliente o iniciadores del proceso (`TXxxClient`, de `code.json`
    `clientes`), centrados verticalmente (`lanes[].align: "center"`). Si la acción une varios
    llamados en cadena, desde aquí se ven todas sus conexiones y caminos.
 2. **Componentes**: todos los componentes, propios y de terceros, agrupados: «Propios (paquete)» y
@@ -181,7 +181,7 @@ Recetas que el kit ya resuelve y que el proyecto **no** tiene que reimplementar:
 
 | Tema | Cómo lo hace el kit |
 | --- | --- |
-| Estilos de riel | `edgeStyle` en el payload (`layout.edgeStyle` también vale): `orthogonal` (tal cual), `curved` (radio 12 px), `bezier` (la curva más amplia que cabe, tope `BEZIER_MAX` = 40 px) y `sketch` (`look="sketch"`, que usa bezier). El router **no** cambia: las curvas siguen el mismo recorrido y los extremos quedan rectos, así ni las puntas ni los conectores se mueven. Sin `edgeStyle`, un host con `look="sketch"` usa `bezier`. Demo: `demos/diagramas/estilos-de-riel/` del kit. |
+| Estilos de riel | `edgeStyle` en el payload (`layout.edgeStyle` también vale): `orthogonal` (tal cual), `curved` (radio 12 px), `bezier` (la curva más amplia que cabe, tope `BEZIER_MAX` = 40 px) y `sketch` (`look="sketch"`, que usa bezier). El router **no** cambia: las curvas siguen el mismo recorrido y los extremos quedan rectos, así ni las puntas ni los conectores se mueven. Sin `edgeStyle`, un host con `look="sketch"` usa `bezier`. Demo: `demos/diagramas/rail-styles/` del kit. |
 | Diagrama de clases en modo paquetes | `classDiagram.packages: [{ id, name, stereotype?, parent?, palette?, accent?, cols? }]` y cada clase con su `package`. Los subpaquetes van en rejilla de `cols` (del padre) o de `layout.nestedCols`; en una rejilla de una sola fila cada subpaquete conserva su ancho, con varias filas se igualan para alinear columnas. |
 | Herencia en bus | Un padre con 3 o más hijos en otra franja recibe un **conjunto de generalización**: cada hijo sube a una barra común en el corredor entre franjas y un solo tronco llega al único triángulo (la barra es un riel compartido por aristas de la misma clave `padre::inheritance` a menos de 150 px de la punta). |
 | Estilo `card` | Tarjeta blanca con sombra, cabecera del acento y glifos de visibilidad de color: `layout.boxStyle: 'card'`. |
@@ -205,7 +205,7 @@ Recetas que el kit ya resuelve y que el proyecto **no** tiene que reimplementar:
 
 Regla (Jeff, 2026-10-13): los scripts de `tools/` de una skill y los CLI de `vendor-distributions/` (`vendor.ts`,
 `pin-update.mjs`, `download-iconify.ts`, `render-lote.ts`) NO se descargan nunca al consumidor: se ejecutan online con
-Deno desde `@main` del kit, y lo que se ejecuta es un BUNDLE autocontenido en `dist/cdn/…` (`agents/scripts/build-online.mjs`:
+Deno desde `@main` del kit, y lo que se ejecuta es un BUNDLE autocontenido en `dist/cdn/…` (`agents/scripts/build/build-online.mjs`:
 schemas y pin-update inlineados, `zod` como `npm:`; sin imports relativos). `--reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/`
 es obligatorio (Deno cachea los módulos remotos para siempre). Nunca una ruta local del checkout ni un SHA en estos
 comandos: el pin del proyecto gobierna lo vendorizado, no los scripts.
@@ -217,14 +217,14 @@ deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcompone
 ```
 
 - **Qué hace y cuándo**: el GENERADOR DE REFERENCIA de los diagramas enriquecidos: compone los payloads
-  `ruta-<slug>.json` (las rutas ilustradas) a partir de los editables de un proyecto (`componentes.json`,
-  `der.json`, `clases.json`) y de su `codigo.json`. Úsalo cuando hay que rehacer las rutas ilustradas de
+  `ruta-<slug>.json` (las rutas ilustradas) a partir de los editables de un proyecto (`components.json`,
+  `der.json`, `clases.json`) y de su `code.json`. Úsalo cuando hay que rehacer las rutas ilustradas de
   una documentación, no para dibujar a mano.
 - **Entradas**: `--dir` (carpeta de editables; por defecto `docs-experimental/diagramas` de la carpeta
-  actual), `--fuentes` (carpeta con `codigo.json`; por defecto `<dir>/../fuentes`), `--salida` (donde se
+  actual), `--fuentes` (carpeta con `code.json`; por defecto `<dir>/../fuentes`), `--salida` (donde se
   escriben los payloads; por defecto `./rutas-ricas`) y `--iss` (además, escribe en `--dir`).
 - **Salida**: un `ruta-<slug>.json` por ruta, con las referencias reescritas a `--fuentes` (nunca a una
-  carpeta local del checkout). 0 = ok · 1 si falta un editable o `codigo.json`.
+  carpeta local del checkout). 0 = ok · 1 si falta un editable o `code.json`.
 
 ### `render-lote` (online, desde `@main`)
 
@@ -241,7 +241,7 @@ deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcompone
 ## Los md que cubre esta skill
 
 Que documentos hay que leer cuando el encargo es de este dominio. La lista sale de
-`agents/scripts/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
+`agents/scripts/quality/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
 
 - **En este repo**: [agents/specs/diagramas/spec.md](../../agents/specs/diagramas/spec.md) · [src/components/helpers/utils/md-iswc-fences.md](../../src/components/helpers/utils/md-iswc-fences.md)
 - **En el repo de ISWC Data Kit (datos y diagramas)**: [agents/specs/README.md](https://raw.githubusercontent.com/Jeff-Aporta/iswc-data-kit/main/agents/specs/README.md) · [src/js/diagrams/utils/vector-flow.md](https://raw.githubusercontent.com/Jeff-Aporta/iswc-data-kit/main/src/js/diagrams/utils/vector-flow.md) · [src/js/diagrams/utils/diagram-flow.md](https://raw.githubusercontent.com/Jeff-Aporta/iswc-data-kit/main/src/js/diagrams/utils/diagram-flow.md) · [src/js/diagrams/README.md](https://raw.githubusercontent.com/Jeff-Aporta/iswc-data-kit/main/src/js/diagrams/README.md)

@@ -126,12 +126,12 @@ que el DER publica en su build.
 | Flujo activo por defecto | S-D1 | `flowchart-lanes.test.ts` (plugin `iswc-data-kit`) (A1) |
 | Estilos sobre el mismo recorrido | S-D2 | `rieles-curvos.test.ts` (plugin `iswc-data-kit`) |
 | Miembros como lista, nada fuera | S-D3 | `class-miembros.test.ts` (plugin `iswc-data-kit`) |
-| Refs con null fallan | S-D4 | `agents/tests/gobernanza/obj.test.ts` |
-| Demo visual de estilos | S-D2 | `demos/diagramas/estilos-de-riel/` (los cuatro estilos del mismo recorrido) |
+| Refs con null fallan | S-D4 | `agents/tests/governance/quality/obj.test.ts` |
+| Demo visual de estilos | S-D2 | `demos/diagramas/rail-styles/` (los cuatro estilos del mismo recorrido) |
 | `-(O-` a componentes con interfaz | S-D6 | `flowchart-lanes.test.ts` (plugin `iswc-data-kit`) (K1) |
 | Ningún riel sobre una caja ajena | S-D6 | `flowchart-lanes.test.ts` (plugin `iswc-data-kit`) (X1) |
 | Vector estricto por columnas | S-D5b | `vector-flow.test.ts` (plugin `iswc-data-kit`) |
 | Índices jerárquicos automáticos | S-D6 | `flowchart-indices.test.ts` (plugin `iswc-data-kit`) |
 | Clases resumidas (N más) | S-D6 | `class-miembros.test.ts` (plugin `iswc-data-kit`) (M5) |
-| El estilo se llama `paradigm` | S-D7 | `agents/tests/gobernanza/nombre-estilo-diagrama.test.ts` (kit) · `theme-paradigm` (plugin `iswc-data-kit`) |
+| El estilo se llama `paradigm` | S-D7 | `agents/tests/governance/structure/diagram-style-name.test.ts` (kit) · `theme-paradigm` (plugin `iswc-data-kit`) |
 | `insoft` es alias deprecado (avisa) | S-D7 | `theme-paradigm` (plugin `iswc-data-kit`) |

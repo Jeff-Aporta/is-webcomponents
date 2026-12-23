@@ -101,7 +101,7 @@ Si no hay tag exacto, usar el más cercano. Si no hay ninguno, se **crea un comp
 
 **Todo es componente.** Toda estructura de UI, por pequeña que sea (figura con pie, fila de
 metadatos, paginador, fila de acciones, caja vacía), es un web component. No se arma HTML suelto
-in renders (`renderers` de `iswc-md-render`, plantillas, `innerHTML`), vistas, `index.html` ni
+in renders (`renderers` de `iswc-md-render`, templates, `innerHTML`), vistas, `index.html` ni
 visores; solo el markup interno mínimo dentro del shadow de un componente. Cada componente, de
 cualquier app, tiene su demo con playground en la galería de esa app (y en la del kit si es `iswc-*`).
 
@@ -125,11 +125,11 @@ periódicamente y subirlos al kit.
 agentes, UTF-8 sin BOM) y `.json` (`iswc-preview/v1`, demos). Un subcomponente definido en el `.ts` del
 padre lleva su propio `.md` y `.json`, y su `.json` declara de dónde salen los estilos:
 `"anatomy": { "scss": "padre.scss" }`; una página o utilidad sin estilos propios declara
-`"anatomy": {}`. **Es parte de la auditoría**: `agents/tests/gobernanza/contrato-cuatro-archivos.test.ts` y
+`"anatomy": {}`. **Es parte de la auditoría**: `agents/tests/governance/structure/four-files-contract.test.ts` y
 `deno task audit` validan cada tag de `src/manifest.ts` con la misma regla
-(`agents/tests/.audit/motor/validators/cuatro-archivos.ts`): los cuatro archivos, frontmatter con rutas reales,
+(`agents/tests/.audit/motor/validators/four-files.ts`): los cuatro archivos, frontmatter con rutas reales,
 secciones de la ficha y demo con `controls`. Un tag registrado fuera del manifest también falla. En las
-apps lo hace `tests/vistas/contrato-componentes.test.ts`. Los contratos por carpeta añaden lo suyo:
+apps lo hace `tests/vistas/component-contract.test.ts`. Los contratos por carpeta añaden lo suyo:
 `contrato-controles`, `contrato-anatomia` y `contrato-estructura`.
 
 **Todo control interactivo cumple lo mismo:**
@@ -362,7 +362,7 @@ Detalle operativo: [`tools/runtime.md`](tools/runtime.md).
 | `ai/aplanado` | `lib/ai/aplanado.min.mjs` | Reducción de vectores: aplanar, abrirCorpus, empacar; ajustar (PCA/LDA) en aplanado-ajuste para el build. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/ai/ai.md) |
 | `url-corta` | `core/url-corta.min.mjs` | initUrlCorta, detectarUrlCorta, resolverUrlCorta: al abrir la app con un enlace corto (#u-<codigo>), pregunta al server de la app y lleva al destino; si no sirve, muestra el estado con <iswc-empty-state>. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/specs/urls-cortas/spec.md) |
 | `cargar-controllers` | `core/cargar-controllers.min.mjs` | cargarControllers(api, opciones): carga los controllers de cliente que sirve el API (GET {api}/public-controllers), los cachea por version y avisa cuando la version cambia en caliente. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/specs/public-controllers/spec.md) |
-| `sync-pins` | `agents/scripts/sync-pins.mjs (repo)` | Tras commit del kit: propaga SHA a kit-pin / ISS / PIN (deno task sync:pins). | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/scripts/sync-pins.mjs) |
+| `sync-pins` | `agents/scripts/build/sync-pins.mjs (repo)` | Tras commit del kit: propaga SHA a kit-pin / ISS / PIN (deno task sync:pins). | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/scripts/sync-pins.mjs) |
 
 <!-- apis:fin -->
 
@@ -581,7 +581,7 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | `<iswc-dropzone>` | Para adjuntar varios archivos con retroalimentación visual: soportes de una | [forms/dropzone.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/dropzone.md) |
 | `<iswc-full-calendar>` | Mostrar y navegar una agenda: reservas, vencimientos, programación de tareas. | [forms/full-calendar.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/full-calendar.md) |
 | `<iswc-signature>` | Capturar una firma o un trazo libre para adjuntarlo a un documento | [forms/signature.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/signature.md) |
-| `<iswc-rte>` | Capturar contenido con formato (notas, descripciones, plantillas de correo) | [forms/rte.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/rte.md) |
+| `<iswc-rte>` | Capturar contenido con formato (notas, descripciones, templates de correo) | [forms/rte.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/rte.md) |
 | `<iswc-doc-editor>` | Cuando el usuario necesita redactar contenido estructurado y libre — | [forms/doc-editor.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/doc-editor.md) |
 | `<iswc-discount-control>` | Los descuentos y las promociones que aplican a un importe: los lista, deja aplicar uno y calcula el importe del descuento y el. | [discount-control.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/discount-control.md) |
 | `<iswc-modifier-picker>` | Los extras (los modificadores) de un producto: los lista con su precio, deja elegir entre un mínimo y un máximo, admite una nota. | [modifier-picker.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/modifier-picker.md) |
@@ -784,7 +784,7 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 ## Los md que cubre esta skill
 
 Que documentos hay que leer cuando el encargo es de este dominio. La lista sale de
-`agents/scripts/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
+`agents/scripts/quality/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
 
 - **En este repo**: [src/components/README.md](../../src/components/README.md) · [src/core/README.md](../../src/core/README.md) · [src/cdn/README.md](../../src/cdn/README.md) · [src/cdn/loader.md](../../src/cdn/loader.md) · [src/cdn/build/README.md](../../src/cdn/build/README.md) · [src/styles/README.md](../../src/styles/README.md) · [src/utils/README.md](../../src/utils/README.md) · [src/app/README.md](../../src/app/README.md) · [src/pages/README.md](../../src/pages/README.md) · [src/previews/README.md](../../src/previews/README.md) · [src/ai/README.md](../../src/ai/README.md) · [agents/skills/iswc-base/catalog.md](../../agents/skills/iswc-base/catalog.md) · [agents/skills/iswc-base/inventario.md](../../agents/skills/iswc-base/inventario.md) · [agents/skills/iswc-base/reference.md](../../agents/skills/iswc-base/reference.md) · [agents/skills/iswc-base/tools/build.md](../../agents/skills/iswc-base/tools/build.md) · [agents/skills/iswc-base/tools/local.md](../../agents/skills/iswc-base/tools/local.md) · [agents/skills/iswc-base/tools/migrate.md](../../agents/skills/iswc-base/tools/migrate.md) · [agents/skills/iswc-base/tools/runtime.md](../../agents/skills/iswc-base/tools/runtime.md) · [agents/specs/componentes.md](../../agents/specs/componentes.md) · [agents/specs/documentacion.md](../../agents/specs/documentacion.md) · [agents/specs/iconos.md](../../agents/specs/iconos.md) · [agents/specs/repo/spec.md](../../agents/specs/repo/spec.md)
 - **Las fichas de cada componente** (`src/components/<categoria>/<tag>.md`): las lista una a una el [catalogo](../../agents/skills/iswc-base/catalog.md).

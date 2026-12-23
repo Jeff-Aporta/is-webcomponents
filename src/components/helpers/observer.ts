@@ -1,6 +1,6 @@
 // @contexto INDICE.md · src/components/helpers/observer.md
-import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
-import type { ObserverType, ObserverEventos } from './schemas.ts';
+import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/base/iswc-element.js';
+import type { ObserverType, ObserverEvents } from './schemas.ts';
 import css from 'iswc:css';
 
 /**
@@ -49,7 +49,7 @@ import css from 'iswc:css';
  *
  * Slots: default — los elementos a observar (en intersection/resize) o el
  *        subárbol a vigilar (en mutation).
- * Parts: ninguno. display:contents en el host.
+ * CSS parts: ninguno. display:contents en el host.
  */
 
 const TEMPLATE = document.createElement('template');
@@ -69,7 +69,7 @@ const OBSERVED = [
 
 class ObserverElement extends IswcElement {
   static override tag = 'iswc-observer';
-  declare static events: ObserverEventos;
+  declare static events: ObserverEvents;
   static override css = css;
   static override observed = OBSERVED;
 

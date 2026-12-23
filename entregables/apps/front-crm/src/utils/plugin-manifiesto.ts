@@ -22,15 +22,15 @@
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { hashPorRuta } from '@jeff-aporta/iswc-base/build/hash.ts';
+import { hashPorRoute } from '@jeff-aporta/iswc-base/build/hash.ts';
 import { APP_TAGS, PREFIJO, VIEW_TAGS } from '../js/kit-tags.ts';
-import { PLUGIN_RUTA, PLUGIN_VERSION } from '../js/consts/plugin.ts';
+import { PLUGIN_ROUTE, PLUGIN_VERSION } from '../js/consts/plugin.ts';
 
 /** Vista -> tags de la vista; `app` agrupa los transversales (`crm-app`, `crm-acceso`, ...). */
-export type VistasPlugin = Record<string, string[]>;
+export type ViewsPlugin = Record<string, string[]>;
 
 /** Las vistas del manifiesto, derivadas del registro unico de tags (`kit-tags.ts`). */
-export function vistasDelPlugin(): VistasPlugin {
+export function viewsDelPlugin(): ViewsPlugin {
   return {
     app: [...APP_TAGS],
     ...Object.fromEntries(Object.entries(VIEW_TAGS).map(([vista, tags]) => [vista, [...tags]])),
@@ -39,17 +39,17 @@ export function vistasDelPlugin(): VistasPlugin {
 
 /** Los hashes de contenido que el build ya calculo (`asset-hashes.json`): la fuente de verdad del `?v=`. */
 function hashesDelBuild(salida: string): Record<string, string> {
-  const ruta = join(salida, 'asset-hashes.json');
-  if (!existsSync(ruta)) return {};
-  const crudo = JSON.parse(readFileSync(ruta, 'utf8')) as { files?: Record<string, string> };
+  const route = join(salida, 'asset-hashes.json');
+  if (!existsSync(route)) return {};
+  const crudo = JSON.parse(readFileSync(route, 'utf8')) as { files?: Record<string, string> };
   return crudo.files ?? {};
 }
 
 /** El cierre de cada tag (sus chunks), del grafo que dejo el build (`deps.json`). */
 function cierresPorTag(salida: string): Record<string, string[]> {
-  const ruta = join(salida, 'deps.json');
-  if (!existsSync(ruta)) return {};
-  const crudo = JSON.parse(readFileSync(ruta, 'utf8')) as { tags?: Record<string, string[]> };
+  const route = join(salida, 'deps.json');
+  if (!existsSync(route)) return {};
+  const crudo = JSON.parse(readFileSync(route, 'utf8')) as { tags?: Record<string, string[]> };
   const out: Record<string, string[]> = {};
   for (const [tag, cierre] of Object.entries(crudo.tags ?? {})) {
     out[tag] = (cierre ?? []).filter((r) => r.startsWith('_chunks/'));
@@ -58,10 +58,10 @@ function cierresPorTag(salida: string): Record<string, string[]> {
 }
 
 /** El hash de contenido de un archivo publicado (el del kit: `hashPorRuta`); `null` si no esta. */
-function hashDe(salida: string, rel: string): string | null {
+function hashOf(salida: string, rel: string): string | null {
   const abs = join(salida, rel);
   if (!existsSync(abs)) return null;
-  return hashPorRuta(rel, readFileSync(abs, 'utf8'));
+  return hashPorRoute(rel, readFileSync(abs, 'utf8'));
 }
 
 /**
@@ -73,18 +73,18 @@ function hashDe(salida: string, rel: string): string | null {
  */
 export function completarManifiesto(raiz: string, salida = 'dist/cdn'): void {
   const dir = join(raiz, salida);
-  const ruta = join(dir, 'plugin.json');
-  const previo = JSON.parse(readFileSync(ruta, 'utf8')) as Record<string, unknown> & {
+  const route = join(dir, 'plugin.json');
+  const previo = JSON.parse(readFileSync(route, 'utf8')) as Record<string, unknown> & {
     tags?: Record<string, string>;
     deps?: Record<string, string[]>;
     chunks?: string[];
     hashes?: Record<string, string>;
   };
   const tags = previo.tags ?? {};
-  const vistas = vistasDelPlugin();
+  const vistas = viewsDelPlugin();
   const faltan: string[] = [];
-  for (const [vista, lista] of Object.entries(vistas)) {
-    for (const tag of lista) {
+  for (const [vista, list] of Object.entries(vistas)) {
+    for (const tag of list) {
       if (!tag.startsWith(`${PREFIJO}-`)) throw new Error(`plugin-manifiesto: ${tag} de la vista ${vista} no lleva el prefijo ${PREFIJO}-`);
       if (!(tag in tags)) faltan.push(`${vista}: ${tag}`);
     }
@@ -101,22 +101,22 @@ export function completarManifiesto(raiz: string, salida = 'dist/cdn'): void {
   // y las paletas, que el build no sello porque se escriben despues).
   const delBuild = hashesDelBuild(dir);
   const hashes: Record<string, string> = { ...delBuild };
-  const paletas = Array.isArray(previo.paletas) ? (previo.paletas as { ruta: string }[]) : [];
-  for (const rel of [...Object.values(tags).map((t) => t.split('?')[0]!), ...chunks, ...paletas.map((p) => p.ruta)]) {
+  const paletas = Array.isArray(previo.paletas) ? (previo.paletas as { route: string }[]) : [];
+  for (const rel of [...Object.values(tags).map((t) => t.split('?')[0]!), ...chunks, ...paletas.map((p) => p.route)]) {
     if (hashes[rel]) continue;
-    const h = hashDe(dir, rel);
+    const h = hashOf(dir, rel);
     if (h) hashes[rel] = h;
   }
   // El hash sale del MISMO kit que el build (el pin): si no coinciden, el manifiesto mentiria.
-  const control = Object.keys(delBuild).find((rel) => hashDe(dir, rel) !== null);
-  if (control && hashDe(dir, control) !== delBuild[control]) {
+  const control = Object.keys(delBuild).find((rel) => hashOf(dir, rel) !== null);
+  if (control && hashOf(dir, control) !== delBuild[control]) {
     throw new Error(`plugin-manifiesto: el hash de ${control} no coincide con el del build: el algoritmo no es el del kit`);
   }
 
-  writeFileSync(ruta, JSON.stringify({
+  writeFileSync(route, JSON.stringify({
     ...previo,
     version: PLUGIN_VERSION,
-    ruta: PLUGIN_RUTA,
+    route: PLUGIN_ROUTE,
     vistas,
     deps,
     chunks,

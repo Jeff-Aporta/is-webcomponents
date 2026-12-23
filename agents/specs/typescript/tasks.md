@@ -101,7 +101,7 @@ para este proyecto.
 
 ## Otros pendientes
 
-- [ ] `agents/scripts/build.mjs` y `agents/scripts/serve.mjs` siguen en `.mjs`: los edita otro
+- [ ] `agents/scripts/build/build.mjs` y `agents/scripts/dev/serve.mjs` siguen en `.mjs`: los edita otro
       agente. Convertirlos es un `mv` más tres referencias.
 - [ ] `build.mjs` lleva un cambio de una línea (`src/cdn/loader.js` →
       `loader.ts`) hecho desde fuera; si una edición suya lo pisa, es esa línea.

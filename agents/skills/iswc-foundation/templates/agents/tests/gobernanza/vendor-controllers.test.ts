@@ -13,27 +13,27 @@
 //
 // La misma comprobación, en línea de comandos:
 //   deno run -A src/vendor/iswc-base/tools/detectar-vendor-controllers.ts --front .
-import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
+import { defineTests } from '../../../src/vendor/iswc-base/tools/tests.ts';
 
 const RAIZ = Deno.cwd();
 
 /** El detector vendorizado en la app, o `null` si el pin de la app es anterior a la herramienta. */
 async function detectorVendorizado() {
-  const ruta = ['..', '..', '..', 'src', 'vendor', 'iswc-base', 'tools', 'detectar-vendor-controllers.ts'].join('/');
+  const route = ['..', '..', '..', 'src', 'vendor', 'iswc-base', 'tools', 'detectar-vendor-controllers.ts'].join('/');
   try {
-    await Deno.stat(new URL(ruta, import.meta.url));
+    await Deno.stat(new URL(route, import.meta.url));
   } catch {
     return null;
   }
   try {
-    const mod: { detectarVendor: (front: string, contrato: string | null) => Promise<{ tipo: string; archivo: string; detalle: string }[]> } = await import(ruta);
-    return mod.detectarVendor;
+    const mod: { detectVendor: (front: string, contrato: string | null) => Promise<{ tipo: string; archivo: string; detalle: string }[]> } = await import(route);
+    return mod.detectVendor;
   } catch {
     return null;
   }
 }
 
-export default definirPruebas([
+export default defineTests([
   {
     nombre: 'vendor: el front no vendoriza controllers de DER ni los importa directamente',
     categoria: 'what',

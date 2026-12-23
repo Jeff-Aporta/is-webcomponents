@@ -10,9 +10,9 @@ Todo el fuente del kit es TypeScript en modo estricto. Esta spec fija las
 decisiones que se repiten en cada fichero, para que no haya que volver a
 tomarlas componente a componente.
 
-Guardianes: [`agents/tests/gobernanza/src-layout.test.ts`](../../tests/gobernanza/src-layout.test.ts) ·
-[`agents/tests/componentes/attr-enums.test.ts`](../../tests/componentes/attr-enums.test.ts) ·
-[`agents/tests/gobernanza/helpers-homogeneity.test.ts`](../../tests/gobernanza/helpers-homogeneity.test.ts)
+Guardianes: [`agents/tests/governance/components/src-layout.test.ts`](../../tests/gobernanza/src-layout.test.ts) ·
+[`agents/tests/components/attributes/attr-enums.test.ts`](../../tests/componentes/attr-enums.test.ts) ·
+[`agents/tests/governance/components/helpers-homogeneity.test.ts`](../../tests/gobernanza/helpers-homogeneity.test.ts)
 
 ## Contexto
 
@@ -25,7 +25,7 @@ TypeScript directo (`--no-check` en las tareas; el typecheck estricto es
 ## S-TS1 Extensión en disco
 
 - `src/`, `agents/tests/` y `agents/scripts/` son **`.ts`**. No quedan `.js` ni `.mjs`
-  salvo `agents/scripts/build.mjs` y `agents/scripts/serve.mjs`.
+  salvo `agents/scripts/build/build.mjs` y `agents/scripts/dev/serve.mjs`.
 - `dist/cdn/` publica **solo `.js` minificado**, uno por componente. El `.ts`
   nunca se publica; lo único que viaja como fuente es `core/`.
 
@@ -35,7 +35,7 @@ Los especificadores llevan **`.js`, siempre**, aunque en disco el fichero sea
 `.ts`:
 
 ```ts
-import { adoptCss } from '@jeff-aporta/iswc-base/core/iswc-element.js';   // el fichero es src/core/iswc-element.ts
+import { adoptCss } from '@jeff-aporta/iswc-base/core/base/iswc-element.js';   // el fichero es src/core/base/iswc-element.ts
 ```
 
 Es lo que exige `allowImportingTsExtensions: false`, y es la convención de
@@ -45,7 +45,7 @@ edita. La traducción `.js` → `.ts` ocurre en **tres sitios y solo tres**:
 | Entorno | Quién traduce |
 |---|---|
 | Deno (tests, selfchecks, scripts) | `unstable: ["sloppy-imports"]` en `deno.json` |
-| Navegador en desarrollo | `agents/scripts/serve.mjs` (transpila al vuelo) |
+| Navegador en desarrollo | `agents/scripts/dev/serve.mjs` (transpila al vuelo) |
 | Build | esbuild |
 
 Esto vale también para los datos que se importan en runtime —
@@ -55,7 +55,7 @@ apuntan a artefactos publicados y por tanto son `.js` de verdad.
 ## S-TS2b Alias `@jeff-aporta/iswc-base/<ruta>` entre carpetas
 
 **WHAT.** En `src/**` todo import que sale de la carpeta del archivo hacia otra carpeta del kit va por el alias, con
-la ruta desde `src/` y la extensión `.js` de S-TS2: `'@jeff-aporta/iswc-base/core/iswc-element.js'`, nunca
+la ruta desde `src/` y la extensión `.js` de S-TS2: `'@jeff-aporta/iswc-base/core/base/iswc-element.js'`, nunca
 `'../../core/iswc-element.js'`. Los imports de la misma carpeta o de sus subcarpetas siguen relativos (`./x.js`,
 `./schemas.ts`, `./utils/x.js`).
 
@@ -63,9 +63,9 @@ la ruta desde `src/` y la extensión `.js` de S-TS2: `'@jeff-aporta/iswc-base/co
 `src/` (p. ej. `../../dist/cdn/core/loader.min.mjs`) no lo cubre el alias.
 
 **HOW.** `deno.json` (`"@jeff-aporta/iswc-base/": "./src/"`), `tsconfig.json` (`paths`), el plugin esbuild `aliasKit()`
-(`src/cdn/build/alias.ts`, incluido en `bundleMinJs`) y la reescritura de `agents/scripts/serve.mjs`. El `dist/cdn/` publicado
+(`src/cdn/build/alias.ts`, incluido en `bundleMinJs`) y la reescritura de `agents/scripts/dev/serve.mjs`. El `dist/cdn/` publicado
 va con rutas relativas (agents/specs/cdn.md §Alias). Migración mecánica: `deno run -A agents/scripts/codemods/alias-imports.mjs
-[--dry-run]`. Guardián: `agents/tests/gobernanza/alias-imports.test.ts`.
+[--dry-run]`. Guardián: `agents/tests/governance/cdn/alias-imports.test.ts`.
 
 ## S-TS3 `strict: true`, sin excepciones
 
@@ -198,11 +198,11 @@ vendoriza no apunta a un archivo inexistente.
 `src/vendor-distributions/shared/lib/zod.ts` (entrada CDN `dist/cdn/lib/zod.min.mjs`) y `base/zod.ts` de
 la plantilla de apps—. Una excepción cuyo archivo ya no existe es un error.
 
-**HOW débil.** El guardián lee los fuentes sin comentarios ni plantillas de texto y busca las formas
-prohibidas; al publicar, `agents/scripts/build.mjs` reescribe en los `.ts` de `dist/cdn/core/` la ruta
+**HOW débil.** El guardián lee los fuentes sin comentarios ni templates de texto y busca las formas
+prohibidas; al publicar, `agents/scripts/build/build.mjs` reescribe en los `.ts` de `dist/cdn/core/` la ruta
 `../cdn/build/` a `../build/` (el layout publicado).
 
-Guardián: [`agents/tests/gobernanza/no-reexports.test.ts`](../../tests/gobernanza/no-reexports.test.ts) (X1-X7).
+Guardián: [`agents/tests/governance/structure/no-reexports.test.ts`](../../tests/gobernanza/no-reexports.test.ts) (X1-X7).
 
 ### Lluvia de casos (2026-10-13)
 
@@ -211,8 +211,8 @@ Guardián: [`agents/tests/gobernanza/no-reexports.test.ts`](../../tests/gobernan
 | Cada forma prohibida (`export *`, `export * as`, `export {…} from`, `export type {…} from`, multilínea) se reporta | Implementado | X4 (casos en JSON) |
 | Re-export de un import con alias, de un tipo, de un namespace, `export default` de un import | Implementado | X4 |
 | Alias `export const b = a` (con y sin tipo anotado) | Implementado | X4 |
-| Formas legítimas no se reportan: declaración local, valor derivado (`z.object`), expresión, ejemplos en comentarios y plantillas | Implementado | X4 |
-| La regla cubre `skills/` y `agents/scripts/`, no solo `src/` | Implementado | X5 (encontró `agents/scripts/highlight-pre.js`, corregido) |
+| Formas legítimas no se reportan: declaración local, valor derivado (`z.object`), expresión, ejemplos en comentarios y templates | Implementado | X4 |
+| La regla cubre `skills/` y `agents/scripts/`, no solo `src/` | Implementado | X5 (encontró `agents/scripts/dev/highlight-pre.js`, corregido) |
 | La excepción declarada existe y publica su entrada CDN | Implementado | X6 |
 | `dist/cdn/` sin imports relativos rotos | Implementado | X7 (encontró `dist/cdn/core/iswc-element.ts → ../cdn/build/`, corregido en el build) |
 | Ninguna página o demo cita un barril retirado (`core/index.min.js`) | Descartado | lo cubre X7 para módulos; las páginas se regeneran en el build y el gate e2e las abre |
@@ -222,4 +222,4 @@ Guardián: [`agents/tests/gobernanza/no-reexports.test.ts`](../../tests/gobernan
 ## Fuera de alcance
 
 - El pipeline de `dist/cdn/` (ver [[transversales/iswc-full/base/is-webcomponents/agents/specs/cdn|cdn/spec.md]]).
-- Migrar `agents/scripts/build.mjs` y `agents/scripts/serve.mjs`.
+- Migrar `agents/scripts/build/build.mjs` y `agents/scripts/dev/serve.mjs`.

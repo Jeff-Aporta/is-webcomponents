@@ -46,10 +46,10 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import process from "node:process";
 
-import { escribirAtomico } from "https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@6d23b28c6b0793446ad641e262a9498e27037fce/ficheros/atomico.mjs";
-import { abrirLogsSqlite, hayDriverSqlite, migrarCooldownsJsonSqlite } from "./salud-sqlite.ts";
+import { writeAtomico } from "https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@6d23b28c6b0793446ad641e262a9498e27037fce/ficheros/atomico.mjs";
+import { openLogsSqlite, hayDriverSqlite, migrarCooldownsJsonSqlite } from "./salud-sqlite.ts";
 import { ZEntradaLlave } from "../schemas.ts";
-import type { EstadoLlave, OpcionesCola, TEntradaLlave, TestCooldown, TestCooldownCheck, TestCooldownEntry, TestCooldownOptions, TestCooldownRun } from "../schemas.ts";
+import type { LlaveState, ColaOptions, TEntradaLlave, TestCooldown, TestCooldownCheck, TestCooldownEntry, TestCooldownOptions, TestCooldownRun } from "../schemas.ts";
 
 /** Factor estándar: 1440 min (24 h, un día) de cooldown por cada minuto de ejecución. */
 export const COOLDOWN_FACTOR = 1440;
@@ -95,7 +95,7 @@ export function createTestCooldown(opts: TestCooldownOptions): TestCooldown {
     const grabar = (id: string, entrada: TestCooldownEntry): void => {
         const fresco = leer();
         fresco[id] = entrada;
-        escribirAtomico(opts.dbPath, JSON.stringify(fresco, null, 2) + "\n");
+        writeAtomico(opts.dbPath, JSON.stringify(fresco, null, 2) + "\n");
         if (db) db[id] = entrada;
     };
 
@@ -143,7 +143,7 @@ export function createTestCooldownSqlite(opts: TestCooldownOptions & { app?: str
     const factor = opts.factor ?? COOLDOWN_FACTOR;
     const now = opts.now ?? Date.now;
     const app = opts.app ?? (process.env.TEST_COOLDOWN_APP ?? basename(process.cwd()));
-    const db = abrirLogsSqlite(opts.dbPath);
+    const db = openLogsSqlite(opts.dbPath);
     const leer = (id: string): TestCooldownEntry | null => {
         const fila = db.prepare("SELECT duracion_ms, ok_at, until, fail_at FROM salud_cooldowns WHERE app = ? AND contexto = ? AND clave = ?").get(app, "e2e", id);
         if (!fila) return null;
@@ -240,9 +240,9 @@ export function testCooldownFromEnv(opts: Partial<TestCooldownOptions> = {}): Te
     const cd = createTestCooldownSqlite({ ...base, dbPath, app });
     const legacy = join(process.cwd(), ".tmp", "test-cooldown.json");
     if (existsSync(legacy)) {
-        const db = abrirLogsSqlite(dbPath);
+        const db = openLogsSqlite(dbPath);
         const ya = Number(db.prepare("SELECT COUNT(*) AS n FROM salud_cooldowns WHERE app = ? AND contexto = ?").get(app, "e2e")?.n ?? 0);
-        if (ya === 0) migrarCooldownsJsonSqlite(db, { rutaJson: legacy, app });
+        if (ya === 0) migrarCooldownsJsonSqlite(db, { routeJson: legacy, app });
         db.close();
     }
     return cd;
@@ -274,7 +274,7 @@ export function testConcurrency(value: string | number | null | undefined = proc
 export async function runQueue<T, R>(
     items: readonly T[],
     worker: (item: T, index: number) => Promise<R>,
-    opts: OpcionesCola = {},
+    opts: ColaOptions = {},
 ): Promise<R[]> {
     const out = new Array<R>(items.length);
     let siguiente = 0;
@@ -294,16 +294,16 @@ export async function runQueue<T, R>(
 export const COOLDOWN_LLAVE_MS = 24 * 60 * 60_000;
 
 /** Cooldowns de este proceso (respaldo si el archivo no se puede escribir). */
-const enMemoria = new Map<string, number>();
+const inMemoria = new Map<string, number>();
 
 const esObjeto = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
-const nombreDe = (e: TEntradaLlave): string => e.nombre ?? e.model ?? '';
+const nameOf = (e: TEntradaLlave): string => e.nombre ?? e.model ?? '';
 
 /** Estado de una entrada cruda del archivo: disponible, o en cooldown con el motivo y cómo reactivarla. */
-export function estadoLlave(entrada: unknown, now: number = Date.now()): EstadoLlave {
+export function llaveState(entrada: unknown, now: number = Date.now()): LlaveState {
   const r = ZEntradaLlave.safeParse(entrada);
-  const nombre = r.success ? nombreDe(r.data) : '';
-  const memoria = enMemoria.get(nombre);
+  const nombre = r.success ? nameOf(r.data) : '';
+  const memoria = inMemoria.get(nombre);
   const hasta = r.success && typeof r.data.cooldownHasta === 'string' ? Date.parse(r.data.cooldownHasta) : memoria ?? NaN;
   if (Number.isFinite(hasta) && hasta > now) {
     return { disponible: false, motivo: `${nombre || 'llave'} en cooldown hasta ${new Date(hasta).toISOString()} (para reintentar ya: cooldownHasta: -1 en el archivo de llaves)` };
@@ -315,28 +315,28 @@ export function estadoLlave(entrada: unknown, now: number = Date.now()): EstadoL
  * Pone en cooldown (24 h por defecto) la entrada `nombre` del archivo `ruta` (en `proveedores[]` o en
  * cualquier objeto de primer nivel con ese `nombre`). Nunca lanza; devuelve el motivo para el aviso.
  */
-export function marcarCooldown(ruta: string | undefined, nombre: string, causa: string, o: { now?: number; ms?: number } = {}): string {
+export function markCooldown(route: string | undefined, nombre: string, causa: string, o: { now?: number; ms?: number } = {}): string {
   const now = o.now ?? Date.now();
   const hasta = now + (o.ms ?? COOLDOWN_LLAVE_MS);
-  enMemoria.set(nombre, hasta);
+  inMemoria.set(nombre, hasta);
   const iso = new Date(hasta).toISOString();
   const motivo = `${nombre}: ${causa} → cooldown hasta ${iso} (para reintentar ya: cooldownHasta: -1)`;
-  if (!ruta || !existsSync(ruta)) return `${motivo} [solo en memoria: sin archivo de llaves]`;
+  if (!route || !existsSync(route)) return `${motivo} [solo en memoria: sin archivo de llaves]`;
   try {
-    const doc: unknown = JSON.parse(readFileSync(ruta, 'utf8'));
+    const doc: unknown = JSON.parse(readFileSync(route, 'utf8'));
     if (!esObjeto(doc)) return `${motivo} [solo en memoria: archivo sin objeto raíz]`;
     let tocada = false;
-    const marcar = (e: unknown): void => {
+    const mark = (e: unknown): void => {
       if (esObjeto(e) && (e.nombre === nombre || (!e.nombre && e.model === nombre))) { e.cooldownHasta = iso; tocada = true; }
     };
-    if (Array.isArray(doc.proveedores)) doc.proveedores.forEach(marcar);
+    if (Array.isArray(doc.proveedores)) doc.proveedores.forEach(mark);
     // Entradas de primer nivel: por su `nombre` o por su clave (`jev: { ... }` sin nombre).
     for (const [k, v] of Object.entries(doc)) {
       if (Array.isArray(v)) continue;
-      if (k === nombre && esObjeto(v) && !v.nombre) { v.cooldownHasta = iso; tocada = true; } else marcar(v);
+      if (k === nombre && esObjeto(v) && !v.nombre) { v.cooldownHasta = iso; tocada = true; } else mark(v);
     }
     if (!tocada) return `${motivo} [solo en memoria: ${nombre} no está en el archivo]`;
-    writeFileSync(ruta, `${JSON.stringify(doc, null, 2)}\n`);
+    writeFileSync(route, `${JSON.stringify(doc, null, 2)}\n`);
     return motivo;
   } catch (e) {
     return `${motivo} [solo en memoria: ${e instanceof Error ? e.message : String(e)}]`;
@@ -344,6 +344,6 @@ export function marcarCooldown(ruta: string | undefined, nombre: string, causa: 
 }
 
 /** Olvida los cooldowns en memoria (pruebas). */
-export function olvidarCooldownsEnMemoria(): void {
-  enMemoria.clear();
+export function olvidarCooldownsInMemoria(): void {
+  inMemoria.clear();
 }

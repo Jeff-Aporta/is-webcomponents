@@ -9,7 +9,7 @@
  * Sin archivos e2e todavía: verde con total 0 (la app recién creada no trae pruebas).
  */
 import { join } from 'node:path';
-import { archivosDePrueba, codigoSalida, correrPruebas, opcionesDeArgv, resumirReporte } from '../../../../src/vendor/iswc-base/tools/pruebas.ts';
+import { filesOfTest, codeSalida, correrTests, ofArgvOptions, resumirReport } from '../../../../src/vendor/iswc-base/tools/tests.ts';
 import { asegurarServidor } from '../../../../src/vendor/iswc-base/tools/servidor-e2e.ts';
 
 /**
@@ -25,15 +25,15 @@ for (const clave of ['NO_PROXY', 'no_proxy']) {
 
 const raiz = Deno.cwd();
 const filtro = (Deno.env.get('E2E_FILES') ?? '').split(',').map((s) => s.trim()).filter(Boolean);
-const archivos = archivosDePrueba(join(raiz, 'agents', 'tests', 'e2e')).filter((f) => !filtro.length || filtro.some((s) => f.includes(s)));
+const archivos = filesOfTest(join(raiz, 'agents', 'tests', 'e2e')).filter((f) => !filtro.length || filtro.some((s) => f.includes(s)));
 
 const servidor = await asegurarServidor(raiz);
 Deno.env.set('E2E_BASE_URL', servidor.base);
 let codigo = 1;
 try {
-  const reporte = await correrPruebas({ archivos, raiz, aislar: { comando: [Deno.execPath(), 'run', '-A', '--no-check'] }, ...opcionesDeArgv() });
-  console.log(resumirReporte(reporte));
-  codigo = codigoSalida(reporte);
+  const reporte = await correrTests({ archivos, raiz, aislar: { comando: [Deno.execPath(), 'run', '-A', '--no-check'] }, ...ofArgvOptions() });
+  console.log(resumirReport(reporte));
+  codigo = codeSalida(reporte);
 } finally {
   await servidor.apagar();
 }

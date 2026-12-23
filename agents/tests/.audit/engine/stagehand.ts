@@ -25,9 +25,9 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { type Hallazgo, type EntradaCatalogo } from '../motor/schemas.ts';
-import { type SesionStagehand, type ReportePagina } from './schemas.ts';
-import { leerDefinicion } from './cargar.js';
-import { rutaEdge } from '../../_shared/navegador.ts';
+import { type SesionStagehand, type ReportPage } from './schemas.ts';
+import { readDefinicion } from './cargar.js';
+import { routeEdge } from '../../_shared/navegador.ts';
 
 /** Estado del browser que supervisa el motor. */
 
@@ -55,7 +55,7 @@ export function urlPreview(baseUrl: string, tag: string, opts: { theme?: string;
  * @param raiz raíz del proyecto (para resolver el binario de Stagehand).
  * @param opts.verbose imprime cada paso.
  */
-export async function crearSesion(baseUrl: string, raiz: string, opts: { verbose?: boolean } = {}): Promise<SesionStagehand | null> {
+export async function createSesion(baseUrl: string, raiz: string, opts: { verbose?: boolean } = {}): Promise<SesionStagehand | null> {
   const stagehandPkg = join(raiz, 'node_modules', '@browserbasehq', 'stagehand');
   if (!existsSync(stagehandPkg)) {
     if (opts.verbose) console.warn('[stagehand] @browserbasehq/stagehand no está instalado; E2E omitido.');
@@ -73,7 +73,7 @@ export async function crearSesion(baseUrl: string, raiz: string, opts: { verbose
 
   // Configuración local (sin Browserbase API). Stagehand busca el navegador en CHROME_PATH: Edge del sistema
   // (regla del repo: nunca el Chrome del usuario).
-  const edge = rutaEdge();
+  const edge = routeEdge();
   if (edge) process.env.CHROME_PATH = edge;
   const stagehand = new StagehandCtor({
     env: 'LOCAL',
@@ -98,20 +98,20 @@ export async function crearSesion(baseUrl: string, raiz: string, opts: { verbose
     async cerrar() {
       try { await stagehand.close(); } catch { /* ignore */ }
     },
-    async inspeccionarTag(tag: string, titulo: string): Promise<ReportePagina> {
+    async inspectTag(tag: string, titulo: string): Promise<ReportPage> {
       const url = urlPreview(baseUrl, tag);
       const inicio = Date.now();
-      const erroresConsola: string[] = [];
-      const warningsConsola: string[] = [];
+      const errorsConsole: string[] = [];
+      const warningsConsole: string[] = [];
       const hallazgos: Hallazgo[] = [];
 
       page.on('console', (msg: any) => {
         const tipo = msg.type?.();
-        if (tipo === 'error') erroresConsola.push(msg.text?.() ?? '');
-        if (tipo === 'warning') warningsConsola.push(msg.text?.() ?? '');
+        if (tipo === 'error') errorsConsole.push(msg.text?.() ?? '');
+        if (tipo === 'warning') warningsConsole.push(msg.text?.() ?? '');
       });
       page.on('pageerror', (err: any) => {
-        erroresConsola.push(`pageerror: ${err?.message ?? String(err)}`);
+        errorsConsole.push(`pageerror: ${err?.message ?? String(err)}`);
       });
 
       try {
@@ -135,7 +135,7 @@ export async function crearSesion(baseUrl: string, raiz: string, opts: { verbose
         return {
           tag, titulo, url,
           duracionMs: Date.now() - inicio,
-          erroresConsola, warningsConsola,
+          errorsConsole, warningsConsole,
           tagsEncontrados: [], demosRenderizados: 0, demosEsperados: 0,
           controlesEsperados: 0, controlesConectados: 0, hallazgos,
         };
@@ -182,20 +182,20 @@ export async function crearSesion(baseUrl: string, raiz: string, opts: { verbose
           detalle: { panels: metricas.panels, esperados: controlesEsperados },
         });
       }
-      if (erroresConsola.length > 0) {
+      if (errorsConsole.length > 0) {
         hallazgos.push({
           categoria: 'runtime',
           severidad: 'error',
           tag,
-          mensaje: `${erroresConsola.length} errores de consola durante la inspección del preview.`,
-          detalle: { errores: erroresConsola.slice(0, 5) },
+          mensaje: `${errorsConsole.length} errores de consola durante la inspección del preview.`,
+          detalle: { errores: errorsConsole.slice(0, 5) },
         });
       }
 
       return {
         tag, titulo, url,
         duracionMs: Date.now() - inicio,
-        erroresConsola, warningsConsola,
+        errorsConsole, warningsConsole,
         tagsEncontrados: metricas.tags,
         demosRenderizados: metricas.demos,
         demosEsperados,
@@ -212,7 +212,7 @@ export async function crearSesion(baseUrl: string, raiz: string, opts: { verbose
 // ─────────────────────────────────────────────────────────────────────────────
 
 function contarDemosEsperados(tag: string, raiz: string): number {
-  const def = leerDefinicion(tag, raiz);
+  const def = readDefinicion(tag, raiz);
   if (!def) return 0;
   let n = 0;
   for (const sec of (def.sections ?? []) as Array<{ blocks?: any[] }>) {
@@ -224,7 +224,7 @@ function contarDemosEsperados(tag: string, raiz: string): number {
 }
 
 function contarControlesEsperados(tag: string, raiz: string): number {
-  const def = leerDefinicion(tag, raiz);
+  const def = readDefinicion(tag, raiz);
   if (!def) return 0;
   let n = 0;
   for (const sec of (def.sections ?? []) as Array<{ blocks?: any[] }>) {
@@ -240,11 +240,11 @@ function contarControlesEsperados(tag: string, raiz: string): number {
  * del preview, devuelve métricas estáticas (no captura consola).
  * Útil para CI rápidas.
  */
-export async function inspeccionarSinBrowser(
+export async function inspectSinBrowser(
   baseUrl: string,
   entradas: EntradaCatalogo[],
-): Promise<ReportePagina[]> {
-  const reportes: ReportePagina[] = [];
+): Promise<ReportPage[]> {
+  const reports: ReportPage[] = [];
   for (const e of entradas) {
     const url = urlPreview(baseUrl, e.tag);
     const inicio = Date.now();
@@ -278,10 +278,10 @@ export async function inspeccionarSinBrowser(
           mensaje: `Render estático: ${demos} <iswc-demo> vs ${demosEsperados} declarados en JSON.`,
         });
       }
-      reportes.push({
+      reports.push({
         tag: e.tag, titulo: e.titulo, url,
         duracionMs: Date.now() - inicio,
-        erroresConsola: [], warningsConsola: [],
+        errorsConsole: [], warningsConsole: [],
         tagsEncontrados: [],
         demosRenderizados: demos, demosEsperados,
         controlesEsperados, controlesConectados: panels,
@@ -293,14 +293,14 @@ export async function inspeccionarSinBrowser(
         mensaje: `Fetch del preview falló: ${err?.message ?? String(err)}`,
         detalle: { url },
       });
-      reportes.push({
+      reports.push({
         tag: e.tag, titulo: e.titulo, url,
         duracionMs: Date.now() - inicio,
-        erroresConsola: [], warningsConsola: [],
+        errorsConsole: [], warningsConsole: [],
         tagsEncontrados: [], demosRenderizados: 0, demosEsperados: 0,
         controlesEsperados: 0, controlesConectados: 0, hallazgos,
       });
     }
   }
-  return reportes;
+  return reports;
 }

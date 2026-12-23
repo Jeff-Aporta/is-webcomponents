@@ -1,5 +1,5 @@
 // @contexto INDICE.md · src/components/helpers/resize-observer.md
-import { define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
+import { define } from '@jeff-aporta/iswc-base/core/base/iswc-element.js';
 import { createObserverElement } from './observer.js';
 
 /**

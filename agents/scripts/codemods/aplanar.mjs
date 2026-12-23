@@ -45,16 +45,16 @@ const leer = (rel) => readFileSync(abs(rel), 'utf8');
 const git = (...a) => execFileSync('git', a, { cwd: raiz, encoding: 'utf8', maxBuffer: 1 << 28 });
 
 /** `src/<clave>.<ext>` que existe, o ''. */
-function fuenteDe(clave) {
+function sourceOf(clave) {
   for (const e of EXTS) if (hay(`src/${clave}${e}`)) return `src/${clave}${e}`;
   return '';
 }
 
 /** Schemas de un módulo: el primero que exista entre los estilos del repo. */
-function schemasDe(ruta) {
-  const dir = posix.dirname(ruta);
-  const nombre = posix.basename(ruta).replace(/\.(ts|mjs|js)$/, '');
-  const cat = ruta.match(/^src\/components\/[^/]+/)?.[0];
+function schemasOf(route) {
+  const dir = posix.dirname(route);
+  const nombre = posix.basename(route).replace(/\.(ts|mjs|js)$/, '');
+  const cat = route.match(/^src\/components\/[^/]+/)?.[0];
   const candidatos = [`${dir}/schemas/${nombre}.schemas.ts`, `${dir}/${nombre}.schemas.ts`];
   if (cat) candidatos.push(`${cat}/schemas/${nombre}.schemas.ts`);
   const propio = candidatos.find(hay);
@@ -62,22 +62,22 @@ function schemasDe(ruta) {
   // Convencion nueva: los tipos de la carpeta viven en UN `schemas.ts` al lado de los modulos.
   // Solo cuenta si el modulo lo importa (si no, es de otro modulo de la misma carpeta).
   const compartidos = [`${dir}/schemas.ts`, ...(cat ? [`${cat}/schemas.ts`] : [])];
-  const src = leer(ruta);
+  const src = leer(route);
   return compartidos.find((c) => hay(c) && new RegExp(`from\\s*['\"][^'\"]*schemas\\.ts['\"]`).test(src)) ?? '';
 }
 
 /** Dónde van los schemas del destino, imitando el estilo de los del primero. */
-function schemasDestino(schemasOrigen, origen, destino) {
+function schemasDestination(schemasOrigen, origen, destino) {
   const dirO = posix.dirname(origen);
-  const nombreD = posix.basename(destino).replace(/\.(ts|mjs|js)$/, '');
+  const nameD = posix.basename(destino).replace(/\.(ts|mjs|js)$/, '');
   const dirD = posix.dirname(destino);
   const catD = destino.match(/^src\/components\/[^/]+/)?.[0];
   // En src/components los schemas de los utils viven en `<cat>/schemas/` (no en `utils/schemas/`).
-  if (schemasOrigen === `${dirO}/schemas/${posix.basename(schemasOrigen)}`) return catD ? `${catD}/schemas/${nombreD}.schemas.ts` : `${dirD}/schemas/${nombreD}.schemas.ts`;
+  if (schemasOrigen === `${dirO}/schemas/${posix.basename(schemasOrigen)}`) return catD ? `${catD}/schemas/${nameD}.schemas.ts` : `${dirD}/schemas/${nameD}.schemas.ts`;
   // Convencion nueva: el `schemas.ts` de la carpeta se queda donde esta si el destino es de la misma carpeta.
   if (schemasOrigen === `${dirO}/schemas.ts`) return dirD === dirO ? schemasOrigen : `${dirD}/schemas.ts`;
-  if (schemasOrigen.startsWith(`${dirO}/`) && !schemasOrigen.includes('/schemas/')) return `${dirD}/${nombreD}.schemas.ts`;
-  return catD ? `${catD}/schemas/${nombreD}.schemas.ts` : `${dirD}/schemas/${nombreD}.schemas.ts`;
+  if (schemasOrigen.startsWith(`${dirO}/`) && !schemasOrigen.includes('/schemas/')) return `${dirD}/${nameD}.schemas.ts`;
+  return catD ? `${catD}/schemas/${nameD}.schemas.ts` : `${dirD}/schemas/${nameD}.schemas.ts`;
 }
 
 // ── 1. Plan: grupos destino → partes (código y schemas) ──
@@ -90,9 +90,9 @@ const agregar = (destino, origen) => {
 const explicitos = new Set();
 for (const [clave, valor] of Object.entries(mapa)) {
   if (clave.startsWith('//')) continue;
-  const origen = fuenteDe(clave);
+  const origen = sourceOf(clave);
   if (!origen) {
-    if (fuenteDe(valor)) aplicadas.push(clave);
+    if (sourceOf(valor)) aplicadas.push(clave);
     else throw new Error(`aplanar: no existe src/${clave}.{ts,mjs,js} ni su destino src/${valor}`);
     continue;
   }
@@ -104,9 +104,9 @@ for (const [clave, valor] of Object.entries(mapa)) {
 for (const [destino, partes] of [...grupos]) {
   if (destino.endsWith('.schemas.ts')) continue;
   for (const p of partes) {
-    const s = schemasDe(p);
+    const s = schemasOf(p);
     if (!s || explicitos.has(s)) continue;
-    agregar(schemasDestino(schemasDe(partes[0]) || s, partes[0], destino), s);
+    agregar(schemasDestination(schemasOf(partes[0]) || s, partes[0], destino), s);
   }
 }
 // Un grupo que solo se contiene a sí mismo ya está aplicado (idempotencia).
@@ -126,7 +126,7 @@ function probar(rel) {
   for (const c of [n, n.replace(/\.m?js$/, '.ts'), `${n}.ts`, n.replace(/\.js$/, '.mjs')]) if (hay(c) || movidas.has(c) || grupos.has(c)) return c;
   return '';
 }
-function resolver(desde, esp) {
+function resolve(desde, esp) {
   const s = esp.replace(/[?#].*$/, '');
   if (s.startsWith(ALIAS)) return probar(`src/${s.slice(ALIAS.length)}`);
   if (s.startsWith('./') || s.startsWith('../')) return probar(posix.join(posix.dirname(desde), s));
@@ -145,7 +145,7 @@ function especificador(archivo, original, destino) {
   return `${rel}${ext}${query}`;
 }
 
-const fuenteTs = (ruta, texto) => ts.createSourceFile(ruta, texto, ts.ScriptTarget.Latest, true, /\.m?ts$/.test(ruta) ? ts.ScriptKind.TS : ts.ScriptKind.JS);
+const sourceTs = (route, text) => ts.createSourceFile(route, text, ts.ScriptTarget.Latest, true, /\.m?ts$/.test(route) ? ts.ScriptKind.TS : ts.ScriptKind.JS);
 
 /** Literales que son especificadores de módulo: import/export from, import(), import('…') de tipos, JSDoc. */
 function especificadores(fuente) {
@@ -160,11 +160,11 @@ function especificadores(fuente) {
 }
 
 /** Reescribe los especificadores de `texto` (escrito para `viejo`) como si viviera en `nuevo`. */
-function reescribirEspecificadores(viejo, nuevo, texto) {
-  const fuente = fuenteTs(viejo, texto);
+function reescribirEspecificadores(viejo, nuevo, text) {
+  const fuente = sourceTs(viejo, text);
   const cambios = [];
   for (const lit of especificadores(fuente)) {
-    const objetivo = resolver(viejo, lit.text);
+    const objetivo = resolve(viejo, lit.text);
     if (!objetivo) continue;
     const final = movidas.get(objetivo) ?? objetivo;
     if (final === objetivo && viejo === nuevo) continue;
@@ -172,24 +172,24 @@ function reescribirEspecificadores(viejo, nuevo, texto) {
     if (nuevoEsp !== lit.text) cambios.push([lit.getStart(fuente) + 1, lit.getEnd() - 1, nuevoEsp]);
   }
   // JSDoc: import('x').Y en comentarios
-  for (const m of texto.matchAll(/import\(\s*(['"])([^'"]+)\1\s*\)/g)) {
+  for (const m of text.matchAll(/import\(\s*(['"])([^'"]+)\1\s*\)/g)) {
     const ini = m.index + m[0].indexOf(m[2]);
     if (cambios.some(([a]) => a === ini)) continue;
-    const objetivo = resolver(viejo, m[2]);
+    const objetivo = resolve(viejo, m[2]);
     if (!objetivo) continue;
     const final = movidas.get(objetivo) ?? objetivo;
     if (final === objetivo && viejo === nuevo) continue;
     cambios.push([ini, ini + m[2].length, especificador(nuevo, m[2], final)]);
   }
   cambios.sort((a, b) => b[0] - a[0]);
-  let salida = texto;
+  let salida = text;
   for (const [a, b, s] of cambios) salida = salida.slice(0, a) + s + salida.slice(b);
   return salida;
 }
 
 /** Une los `import { … } from 'x'` repetidos (mismo módulo y mismo `type`) que deja la reescritura. */
-function unirImportsDuplicados(ruta, texto) {
-  const fuente = fuenteTs(ruta, texto);
+function joinImportsDuplicados(route, text) {
+  const fuente = sourceTs(route, text);
   const grupo = new Map();
   for (const st of fuente.statements) {
     const c = ts.isImportDeclaration(st) ? st.importClause : null;
@@ -208,13 +208,13 @@ function unirImportsDuplicados(ruta, texto) {
     cambios.push([primero.getStart(fuente), primero.getEnd(), `import ${primero.importClause.isTypeOnly ? 'type ' : ''}{ ${nombres.join(', ')} } from ${q};`]);
     for (const st of resto) {
       let fin = st.getEnd();
-      if (texto[fin] === '\r') fin++;
-      if (texto[fin] === '\n') fin++;
+      if (text[fin] === '\r') fin++;
+      if (text[fin] === '\n') fin++;
       cambios.push([st.getStart(fuente), fin, '']);
     }
   }
   cambios.sort((a, b) => b[0] - a[0]);
-  let salida = texto;
+  let salida = text;
   for (const [a, b, s] of cambios) salida = salida.slice(0, a) + s + salida.slice(b);
   return salida;
 }
@@ -233,44 +233,44 @@ function declarados(st) {
 }
 
 /** Cabecera (comentarios antes de la primera sentencia), imports y cuerpo de una parte. */
-function partir(ruta, texto) {
-  const fuente = fuenteTs(ruta, texto);
+function partir(route, text) {
+  const fuente = sourceTs(route, text);
   const sts = fuente.statements;
   const primera = sts[0];
-  const inicioPrimera = primera ? primera.getStart(fuente) : texto.length;
-  let cabecera = texto.slice(0, inicioPrimera);
+  const inicioFirst = primera ? primera.getStart(fuente) : text.length;
+  let cabecera = text.slice(0, inicioFirst);
   // La cabecera llega hasta antes de los comentarios pegados a la primera sentencia (JSDoc de una función).
-  const jsdocPrimera = primera && !ts.isImportDeclaration(primera) ? (ts.getJSDocCommentsAndTags(primera)[0] ?? null) : null;
-  if (jsdocPrimera && jsdocPrimera.pos >= 0 && jsdocPrimera.getStart(fuente) < inicioPrimera) cabecera = texto.slice(0, jsdocPrimera.getStart(fuente));
+  const jsdocFirst = primera && !ts.isImportDeclaration(primera) ? (ts.getJSDocCommentsAndTags(primera)[0] ?? null) : null;
+  if (jsdocFirst && jsdocFirst.pos >= 0 && jsdocFirst.getStart(fuente) < inicioFirst) cabecera = text.slice(0, jsdocFirst.getStart(fuente));
   const imports = sts.filter((st) => ts.isImportDeclaration(st));
   const nombres = new Set();
   for (const st of sts) for (const n of declarados(st)) nombres.add(n);
-  return { fuente, texto, finImports: cabecera.length, cabecera: cabecera.trimEnd(), imports, cuerpo: sinImports(texto, imports, cabecera.length), nombres };
+  return { fuente, text, finImports: cabecera.length, cabecera: cabecera.trimEnd(), imports, cuerpo: sinImports(text, imports, cabecera.length), nombres };
 }
 
 /** Texto desde `desde` sin las declaraciones import (estén donde estén: hay imports después de código). */
-function sinImports(texto, imports, desde, quitarTambien = []) {
-  const rangos = [...imports, ...quitarTambien].map((st) => {
+function sinImports(text, imports, desde, removeTambien = []) {
+  const rangos = [...imports, ...removeTambien].map((st) => {
     let fin = st.getEnd();
-    while (texto[fin] === ' ' || texto[fin] === '\t') fin++;
+    while (text[fin] === ' ' || text[fin] === '\t') fin++;
     // Un comentario de línea pegado al import (`import 'x'; // por qué`) se va con él.
-    if (texto[fin] === '/' && texto[fin + 1] === '/') while (fin < texto.length && texto[fin] !== '\n') fin++;
-    if (texto[fin] === '\r') fin++;
-    if (texto[fin] === '\n') fin++;
+    if (text[fin] === '/' && text[fin + 1] === '/') while (fin < text.length && text[fin] !== '\n') fin++;
+    if (text[fin] === '\r') fin++;
+    if (text[fin] === '\n') fin++;
     return [st.getStart(), fin];
   }).filter(([a]) => a >= desde).sort((a, b) => b[0] - a[0]);
-  let salida = texto;
+  let salida = text;
   for (const [a, b] of rangos) salida = salida.slice(0, a) + salida.slice(b);
   return salida.slice(desde).replace(/^\s*\n/, '');
 }
 
 /** Fusiona las partes (en orden) para el destino; devuelve el texto o lanza con las colisiones. */
 function fusionar(destino, partes) {
-  const piezas = partes.map((p) => ({ ruta: p, ...partir(p, reescribirEspecificadores(p, destino, leer(p))) }));
+  const piezas = partes.map((p) => ({ route: p, ...partir(p, reescribirEspecificadores(p, destino, leer(p))) }));
   const colisiones = [];
   const vistos = new Map();
   // Una declaración top-level idéntica (mismo texto) en dos partes no es colisión: se queda la primera.
-  const textoDe = new Map();
+  const textOf = new Map();
   for (const pz of piezas) {
     const quitar = [];
     for (const st of pz.fuente.statements) {
@@ -279,36 +279,36 @@ function fusionar(destino, partes) {
       const t = st.getText(pz.fuente).replace(/\s+/g, ' ');
       // Los ayudantes `var __x` que dejó un transpilado (`__publicField`…) son equivalentes: basta el primero.
       const ayudanteVar = ts.isVariableStatement(st) && !(st.declarationList.flags & ts.NodeFlags.BlockScoped) && nombres.every((n) => /^__/.test(n) && vistos.has(n));
-      if (ayudanteVar || nombres.every((n) => textoDe.get(n) === t)) {
+      if (ayudanteVar || nombres.every((n) => textOf.get(n) === t)) {
         quitar.push(st);
         continue;
       }
       for (const n of nombres) {
-        if (vistos.has(n)) colisiones.push(`${n}: ${vistos.get(n)} y ${pz.ruta}`);
+        if (vistos.has(n)) colisiones.push(`${n}: ${vistos.get(n)} y ${pz.route}`);
         else {
-          vistos.set(n, pz.ruta);
-          textoDe.set(n, t);
+          vistos.set(n, pz.route);
+          textOf.set(n, t);
         }
       }
     }
-    if (quitar.length) pz.cuerpo = sinImports(pz.texto, pz.imports, pz.finImports, quitar);
+    if (quitar.length) pz.cuerpo = sinImports(pz.text, pz.imports, pz.finImports, quitar);
   }
   // Imports: por módulo y tipo; los que apuntan a otra parte del grupo (o al propio destino) se van.
-  const porModulo = new Map();
-  const importadoDe = new Map();
+  const porModule = new Map();
+  const importadoOf = new Map();
   const efecto = [];
   for (const pz of piezas) {
     for (const st of pz.imports) {
       const esp = st.moduleSpecifier.text;
-      const objetivo = resolver(destino, esp);
+      const objetivo = resolve(destino, esp);
       if (objetivo === destino) {
         const c = st.importClause;
         const renombres = c?.namedBindings && ts.isNamedImports(c.namedBindings) ? c.namedBindings.elements.filter((e) => e.propertyName && e.propertyName.text !== e.name.text) : [];
-        if (renombres.length) colisiones.push(`${pz.ruta}: importa con alias (${renombres.map((e) => e.getText()).join(', ')}) de otra parte del grupo`);
-        if (c?.namedBindings && ts.isNamespaceImport(c.namedBindings)) colisiones.push(`${pz.ruta}: import * de otra parte del grupo`);
+        if (renombres.length) colisiones.push(`${pz.route}: importa con alias (${renombres.map((e) => e.getText()).join(', ')}) de otra parte del grupo`);
+        if (c?.namedBindings && ts.isNamespaceImport(c.namedBindings)) colisiones.push(`${pz.route}: import * de otra parte del grupo`);
         // Lo importado de otra parte debe ser una declaración top-level (no un alias `export { a as b }`).
         if (c?.namedBindings && ts.isNamedImports(c.namedBindings)) {
-          for (const e of c.namedBindings.elements) if (!vistos.has((e.propertyName ?? e.name).text)) colisiones.push(`${pz.ruta}: importa ${(e.propertyName ?? e.name).text}, que en el grupo no es una declaración top-level (¿alias de export?)`);
+          for (const e of c.namedBindings.elements) if (!vistos.has((e.propertyName ?? e.name).text)) colisiones.push(`${pz.route}: importa ${(e.propertyName ?? e.name).text}, que en el grupo no es una declaración top-level (¿alias de export?)`);
         }
         continue;
       }
@@ -319,11 +319,11 @@ function fusionar(destino, partes) {
       }
       const atributos = st.attributes ? ` ${st.attributes.getText(pz.fuente)}` : '';
       if (c.name || (c.namedBindings && ts.isNamespaceImport(c.namedBindings))) {
-        const texto = `${st.getText(pz.fuente).replace(/\s+/g, ' ').replace(/;?$/, ';')}`;
-        const clave = `crudo:${texto}`;
-        if (!porModulo.has(clave)) porModulo.set(clave, { crudo: texto });
+        const text = `${st.getText(pz.fuente).replace(/\s+/g, ' ').replace(/;?$/, ';')}`;
+        const clave = `crudo:${text}`;
+        if (!porModule.has(clave)) porModule.set(clave, { crudo: text });
         for (const n of [c.name?.text, c.namedBindings && ts.isNamespaceImport(c.namedBindings) ? c.namedBindings.name.text : null].filter(Boolean)) {
-          if (vistos.has(n) && vistos.get(n) !== pz.ruta) colisiones.push(`${n}: importado en ${pz.ruta} y declarado en ${vistos.get(n)}`);
+          if (vistos.has(n) && vistos.get(n) !== pz.route) colisiones.push(`${n}: importado en ${pz.route} y declarado en ${vistos.get(n)}`);
         }
         continue;
       }
@@ -331,37 +331,37 @@ function fusionar(destino, partes) {
       // reescribe con la regla del destino (relativo en la misma carpeta, alias si sube).
       const espFinal = objetivo ? especificador(destino, esp.startsWith('.') ? esp : esp.replace(/^.*\//, './'), objetivo) : esp;
       const clave = `${c.isTypeOnly ? 'type' : 'valor'}:${objetivo || esp}${atributos}`;
-      if (!porModulo.has(clave)) porModulo.set(clave, { tipo: c.isTypeOnly, esp: espFinal, atributos, nombres: [] });
-      const entrada = porModulo.get(clave);
+      if (!porModule.has(clave)) porModule.set(clave, { tipo: c.isTypeOnly, esp: espFinal, atributos, nombres: [] });
+      const entrada = porModule.get(clave);
       for (const e of c.namedBindings?.elements ?? []) {
         const t = e.getText(pz.fuente).replace(/^type\s+/, c.isTypeOnly ? '' : 'type ');
         const local = e.name.text;
-        const deDonde = objetivo || esp;
-        if (importadoDe.has(local) && importadoDe.get(local) !== deDonde) colisiones.push(`${local}: importado de ${importadoDe.get(local)} y de ${deDonde} (dos módulos distintos)`);
-        importadoDe.set(local, deDonde);
+        const ofDonde = objetivo || esp;
+        if (importadoOf.has(local) && importadoOf.get(local) !== ofDonde) colisiones.push(`${local}: importado de ${importadoOf.get(local)} y de ${ofDonde} (dos módulos distintos)`);
+        importadoOf.set(local, ofDonde);
         if (!entrada.nombres.includes(t)) entrada.nombres.push(t);
-        if (vistos.has(e.name.text)) colisiones.push(`${e.name.text}: importado en ${pz.ruta} y declarado en ${vistos.get(e.name.text)}`);
+        if (vistos.has(e.name.text)) colisiones.push(`${e.name.text}: importado en ${pz.route} y declarado en ${vistos.get(e.name.text)}`);
       }
     }
   }
   // Un mismo nombre importado como valor y como tipo del mismo módulo: basta el de valor.
-  for (const [clave, e] of porModulo) {
+  for (const [clave, e] of porModule) {
     if (!e.tipo) continue;
-    const valor = porModulo.get(clave.replace(/^type:/, 'valor:'));
+    const valor = porModule.get(clave.replace(/^type:/, 'valor:'));
     if (valor) e.nombres = e.nombres.filter((n) => !valor.nombres.includes(n) && !valor.nombres.includes(`type ${n}`));
-    if (!e.nombres.length) porModulo.delete(clave);
+    if (!e.nombres.length) porModule.delete(clave);
   }
   if (colisiones.length) throw new Error(`aplanar: colisiones en ${destino}:\n  ${[...new Set(colisiones)].join('\n  ')}`);
   const comilla = (s) => `'${s}'`;
   const lineas = [];
-  for (const e of porModulo.values()) {
+  for (const e of porModule.values()) {
     if (e.crudo) lineas.push(e.crudo);
     else lineas.push(`import ${e.tipo ? 'type ' : ''}{ ${e.nombres.join(', ')} } from ${comilla(e.esp)}${e.atributos};`);
   }
   for (const esp of efecto) lineas.push(`import ${comilla(esp)};`);
   // La cabecera del archivo es la de la parte que ya se llama como el destino (si la hay) o la de la primera;
   // el orden de los cuerpos es el del mapa (dependencias primero: las `const` top-level no se elevan).
-  const lider = piezas.find((pz) => pz.ruta === destino) ?? piezas[0];
+  const lider = piezas.find((pz) => pz.route === destino) ?? piezas[0];
   let salida = lider.cabecera ? `${lider.cabecera}\n` : '';
   salida += lineas.length ? `${lineas.join('\n')}\n` : '';
   piezas.forEach((pz, i) => {
@@ -369,7 +369,7 @@ function fusionar(destino, partes) {
       salida += `\n${pz.cuerpo.trimEnd()}`;
       return;
     }
-    const nombre = posix.basename(pz.ruta).replace(/\.(ts|mjs|js)$/, '');
+    const nombre = posix.basename(pz.route).replace(/\.(ts|mjs|js)$/, '');
     salida += `\n\n// ── ${nombre} ──\n`;
     const cab = pz === lider ? '' : pz.cabecera.replace(/^(\/\/ category: .*\n?)/m, '').trim();
     if (cab) salida += `${cab}\n`;
@@ -414,8 +414,8 @@ function reemplazosDeTexto() {
   return pares.sort((a, b) => b[0].length - a[0].length);
 }
 const escapar = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-function reemplazarTexto(texto, pares) {
-  let salida = texto;
+function reemplazarTexto(text, pares) {
+  let salida = text;
   for (const [de, a, palabra] of pares) {
     if (!salida.includes(de)) continue;
     const re = palabra ? new RegExp(`(?<![\\w./-])${escapar(de)}(?![\\w-])`, 'g') : new RegExp(`(?<![\\w-])${escapar(de)}`, 'g');
@@ -448,12 +448,12 @@ const archivoMapa = relative(raiz, resolve(argumentos[0])).replaceAll('\\', '/')
 const tocados = [];
 for (const r of versionados) {
   if (movidas.has(r) || r === archivoMapa) continue;
-  const texto = leer(r);
+  const text = leer(r);
   const esCodigo = /\.(ts|mts|mjs|js|cjs)$/.test(r) && !r.endsWith('.d.ts');
-  let salida = esCodigo ? reescribirEspecificadores(r, r, texto) : texto;
-  if (esCodigo && salida !== texto) salida = unirImportsDuplicados(r, salida);
+  let salida = esCodigo ? reescribirEspecificadores(r, r, text) : text;
+  if (esCodigo && salida !== text) salida = joinImportsDuplicados(r, salida);
   salida = reemplazarTexto(salida, pares);
-  if (salida !== texto) {
+  if (salida !== text) {
     tocados.push(r);
     if (!dry) writeFileSync(abs(r), salida);
   }

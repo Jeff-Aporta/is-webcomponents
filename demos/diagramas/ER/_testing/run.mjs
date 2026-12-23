@@ -1,6 +1,6 @@
 // @contexto INDICE.md · demos/README.md
 // run.mjs: runner de los tests exhaustivos de los demos. Levanta el servidor
-// de demos (agents/scripts/serve-demos.mjs) en puerto libre, corre las suites de
+// de demos (agents/scripts/dev/serve-demos.mjs) en puerto libre, corre las suites de
 // cada demo (Playwright + Stagehand) y baja el servidor al terminar.
 //
 // Uso:
@@ -50,7 +50,7 @@ let serverProc = null;
 if (!useExternal) {
   serverProc = spawn(
     process.execPath,
-    ['agents/scripts/serve-demos.mjs', String(PORT)],
+    ['agents/scripts/dev/serve-demos.mjs', String(PORT)],
     { cwd: repoRoot, stdio: ['ignore', 'inherit', 'pipe'] },
   );
   serverProc.once('error', (err) => {
@@ -115,7 +115,7 @@ all.forEach((f) => console.log('   -', f.replace(repoRoot, '')));
 process.env.DEMOS_BASE_URL = `http://${HOST}:${PORT}`;
 const cooldown = testCooldownFromEnv();
 const reintentos = Math.max(0, Number(process.env.TEST_REINTENTOS ?? 1) || 0);
-const relDe = (f) => relative(repoRoot, f).replace(/\\/g, '/');
+const relOf = (f) => relative(repoRoot, f).replace(/\\/g, '/');
 async function correrSuite(f) {
   const proc = spawn(process.execPath, ['run', '-A', '--no-check', f], {
     cwd: repoRoot,
@@ -128,22 +128,22 @@ async function correrSuite(f) {
 let rojos = [];
 await runQueue(all, async (f) => {
   try {
-    const r = await cooldown.run(testId(relDe(f), '*'), async () => {
-      console.log(`\n[demos-test] corriendo ${relDe(f)} ...`);
+    const r = await cooldown.run(testId(relOf(f), '*'), async () => {
+      console.log(`\n[demos-test] corriendo ${relOf(f)} ...`);
       await correrSuite(f);
     });
-    if (r.skipped) console.log(`[cooldown] ~ ${relDe(f)} (faltan ${formatMs(r.remainingMs)})`);
+    if (r.skipped) console.log(`[cooldown] ~ ${relOf(f)} (faltan ${formatMs(r.remainingMs)})`);
   } catch {
     rojos.push(f);
   }
 });
 for (let k = 0; k < reintentos && rojos.length; k++) {
-  const pendientes = rojos;
+  const pending = rojos;
   rojos = [];
-  for (const f of pendientes) {
+  for (const f of pending) {
     try {
-      await cooldown.run(testId(relDe(f), '*'), async () => {
-        console.log(`\n[demos-test] ↻ ${relDe(f)}: rojo a la primera, se reintenta de a uno`);
+      await cooldown.run(testId(relOf(f), '*'), async () => {
+        console.log(`\n[demos-test] ↻ ${relOf(f)}: rojo a la primera, se reintenta de a uno`);
         await correrSuite(f);
       });
     } catch {

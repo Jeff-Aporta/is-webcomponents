@@ -35,7 +35,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, wri
 import { basename, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import process from 'node:process';
-import type { IconId, IconifyJson, OpcionesDescarga, ResumenDescarga } from '../../shared/schemas.ts';
+import type { IconId, IconifyJson, DescargaOptions, ResumenDescarga } from '../../shared/schemas.ts';
 
 export const DEFAULTS = {
   salida: 'assets',
@@ -48,7 +48,7 @@ export const DEFAULTS = {
 };
 
 /** Carpeta de los SVG dentro de `salida` (la que publica la app: `initApp({ icons: { folder } })`). */
-export const CARPETA_SVG = 'iconify';
+export const FOLDER_SVG = 'iconify';
 /** Íconos por petición en lote (la URL queda por debajo de ~2 KB). */
 const LOTE = 80;
 
@@ -57,12 +57,12 @@ const RE_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*:[a-z0-9]+(?:[-_][a-z0-9]+)*$/;
 // (`"html": "<iswc-icon icon=\"mdi:x\">"`), que si no se podaría del disco.
 const RE_LITERAL = /(['"`])([a-z0-9]+(?:-[a-z0-9]+)*:[a-z0-9]+(?:[-_][a-z0-9]+)*)\\?\1/g;
 
-export const esIdIcono = (s: string): s is IconId => RE_ID.test(s);
+export const esIdIcon = (s: string): s is IconId => RE_ID.test(s);
 
 /** Ids `set:nombre` entre comillas en un texto (candidatos: aún sin filtrar por colección). */
-export function extraerIconos(texto: string): IconId[] {
+export function extractIcons(text: string): IconId[] {
   const out = new Set<IconId>();
-  for (const m of texto.matchAll(RE_LITERAL)) out.add(m[2] as IconId);
+  for (const m of text.matchAll(RE_LITERAL)) out.add(m[2] as IconId);
   return [...out];
 }
 
@@ -70,7 +70,7 @@ export function extraerIconos(texto: string): IconId[] {
 export const sinComentarios = (codigo: string): string =>
   codigo.replace(/\/\*\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
-function listar(raiz: string, roots: string[], ignorar: Set<string>, exts: Set<string>, excluir: string): string[] {
+function list(raiz: string, roots: string[], ignorar: Set<string>, exts: Set<string>, excluir: string): string[] {
   const out: string[] = [];
   const visitar = (p: string): void => {
     if (!existsSync(p) || resolve(p).startsWith(excluir)) return;
@@ -93,7 +93,7 @@ const agrupar = (ids: Iterable<string>): Record<string, string[]> => {
 };
 
 /** SVG suelto (como lo sirve `api.iconify.design/<set>/<n>.svg`) a partir del JSON de la colección. */
-export function svgDe(datos: IconifyJson, nombre: string): string | null {
+export function svgOf(datos: IconifyJson, nombre: string): string | null {
   const i = datos.icons?.[nombre];
   if (!i) return null;
   const w = i.width ?? datos.width ?? 16;
@@ -116,7 +116,7 @@ async function pedir(f: typeof fetch, url: string, intentos = 4): Promise<Respon
   return null;
 }
 
-async function enLotes<T>(items: T[], n: number, fn: (x: T) => Promise<void>): Promise<void> {
+async function inLotes<T>(items: T[], n: number, fn: (x: T) => Promise<void>): Promise<void> {
   let i = 0;
   await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => {
     while (i < items.length) await fn(items[i++]!);
@@ -124,30 +124,30 @@ async function enLotes<T>(items: T[], n: number, fn: (x: T) => Promise<void>): P
 }
 
 /** Barre (más `extra`), descarga lo que falta a `<salida>/iconify/<set>/<n>.svg` y poda lo que nadie usa. */
-export async function descargarIconos(opciones: OpcionesDescarga & { fetch?: typeof fetch }): Promise<ResumenDescarga> {
-  const o = { ...DEFAULTS, ...Object.fromEntries(Object.entries(opciones).filter(([, v]) => v !== undefined)) } as typeof DEFAULTS & OpcionesDescarga;
-  const f = opciones.fetch ?? fetch;
+export async function downloadIcons(options: DescargaOptions & { fetch?: typeof fetch }): Promise<ResumenDescarga> {
+  const o = { ...DEFAULTS, ...Object.fromEntries(Object.entries(options).filter(([, v]) => v !== undefined)) } as typeof DEFAULTS & DescargaOptions;
+  const f = options.fetch ?? fetch;
   const raiz = resolve(typeof o.raiz === 'string' ? o.raiz : fileURLToPath(o.raiz));
   const salida = join(raiz, o.salida);
-  const dirSvg = join(salida, CARPETA_SVG);
+  const dirSvg = join(salida, FOLDER_SVG);
   const api = o.api.endsWith('/') ? o.api : `${o.api}/`;
-  const avisos: string[] = [];
+  const notices: string[] = [];
   const log = (s: string) => { if (!o.silencioso) console.log(`[iconify] ${s}`); };
   const avisar = (s: string) => {
-    avisos.push(s);
+    notices.push(s);
     if (!o.silencioso) console.warn(`[iconify] aviso: ${s}`);
   };
 
   // 1. Barrido de la app.
-  const archivos = listar(raiz, o.roots, new Set(o.ignorar), new Set(o.extensiones), resolve(salida));
+  const archivos = list(raiz, o.roots, new Set(o.ignorar), new Set(o.extensiones), resolve(salida));
   const candidatos = new Set<string>(o.extra ?? []);
   for (const a of archivos) {
-    const texto = readFileSync(a, 'utf8');
-    for (const i of extraerIconos(/\.(ts|js|mjs)$/.test(a) ? sinComentarios(texto) : texto)) candidatos.add(i);
+    const text = readFileSync(a, 'utf8');
+    for (const i of extractIcons(/\.(ts|js|mjs)$/.test(a) ? sinComentarios(text) : text)) candidatos.add(i);
   }
 
   // 2. Filtro por colecciones reales de Iconify (sin red: solo lo que ya está en disco).
-  const enDisco = (id: string) => {
+  const inDisco = (id: string) => {
     const [s, n] = id.split(':');
     return existsSync(join(dirSvg, s!, `${n}.svg`));
   };
@@ -162,13 +162,13 @@ export async function descargarIconos(opciones: OpcionesDescarga & { fetch?: typ
     }
   }
   const validos = [...candidatos]
-    .filter((id) => esIdIcono(id) && (colecciones ? colecciones.has(id.split(':')[0]!) : enDisco(id)))
+    .filter((id) => esIdIcon(id) && (colecciones ? colecciones.has(id.split(':')[0]!) : inDisco(id)))
     .sort();
 
   // 3. Descarga en lote de lo que falta. Los alias (íconos que heredan de otro) se piden sueltos.
   const descargados: IconId[] = [];
   const inexistentes: IconId[] = [];
-  const faltan = validos.filter((id) => !enDisco(id));
+  const faltan = validos.filter((id) => !inDisco(id));
   const existentes = validos.length - faltan.length;
   const guardar = (set: string, nombre: string, svg: string) => {
     mkdirSync(join(dirSvg, set), { recursive: true });
@@ -181,19 +181,19 @@ export async function descargarIconos(opciones: OpcionesDescarga & { fetch?: typ
       for (let i = 0; i < nombres.length; i += LOTE) lotes.push([set, nombres.slice(i, i + LOTE)]);
     }
     const sueltos: [string, string][] = [];
-    await enLotes(lotes, o.concurrencia, async ([set, nombres]) => {
+    await inLotes(lotes, o.concurrencia, async ([set, nombres]) => {
       const r = await pedir(f, `${api}${set}.json?icons=${nombres.join(',')}`);
       if (!r) return avisar(`${set}: la API no respondió (${nombres.length} íconos quedan pendientes)`);
       if (r.status === 404) return void inexistentes.push(...nombres.map((n) => `${set}:${n}` as IconId));
       const datos = await r.json() as IconifyJson;
       for (const n of nombres) {
-        const svg = svgDe(datos, n);
+        const svg = svgOf(datos, n);
         if (svg) guardar(set, n, svg);
         else if (datos.aliases?.[n]) sueltos.push([set, n]);
         else inexistentes.push(`${set}:${n}` as IconId);
       }
     });
-    await enLotes(sueltos, o.concurrencia, async ([set, n]) => {
+    await inLotes(sueltos, o.concurrencia, async ([set, n]) => {
       const r = await pedir(f, `${api}${set}/${n}.svg`);
       const svg = r?.ok ? await r.text() : '';
       if (svg.trimStart().startsWith('<svg')) guardar(set, n, svg);
@@ -204,7 +204,7 @@ export async function descargarIconos(opciones: OpcionesDescarga & { fetch?: typ
   inexistentes.sort();
   descargados.sort();
   for (const id of inexistentes) avisar(`${id} no existe en Iconify`);
-  const finales = new Set(validos.filter(enDisco));
+  const finales = new Set(validos.filter(inDisco));
 
   // 4. Poda: SVG que ya nadie pide (solo con veredicto completo: red disponible u offline explícito).
   const podados: IconId[] = [];
@@ -225,22 +225,22 @@ export async function descargarIconos(opciones: OpcionesDescarga & { fetch?: typ
   podados.sort();
 
   // El mapa ya no existe: un `iconify.json` viejo junto a la carpeta se retira.
-  const mapaViejo = join(salida, 'iconify.json');
+  const mapaOld = join(salida, 'iconify.json');
   const rel = (p: string) => relative(raiz, p).split('\\').join('/');
-  if (existsSync(mapaViejo)) { rmSync(mapaViejo); log(`${rel(mapaViejo)} retirado (sin mapa: <iswc-icon> usa data-icons)`); }
+  if (existsSync(mapaOld)) { rmSync(mapaOld); log(`${rel(mapaOld)} retirado (sin mapa: <iswc-icon> usa data-icons)`); }
   const carpeta = rel(dirSvg);
   log(`${archivos.length} archivos · ${finales.size} íconos (${descargados.length} nuevos, ${existentes} ya estaban, ${podados.length} podados, ${inexistentes.length} inexistentes) → ${carpeta}/`);
-  return { archivos: archivos.length, encontrados: finales.size, descargados, existentes, inexistentes, podados, avisos, carpeta };
+  return { archivos: archivos.length, encontrados: finales.size, descargados, existentes, inexistentes, podados, notices, carpeta };
 }
 
 if (import.meta.main) {
   const arg = (k: string) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3);
-  const lista = (k: string) => arg(k)?.split(',').map((s) => s.trim()).filter(Boolean);
-  const r = await descargarIconos({
+  const list = (k: string) => arg(k)?.split(',').map((s) => s.trim()).filter(Boolean);
+  const r = await downloadIcons({
     raiz: arg('raiz') ?? process.cwd(),
-    roots: lista('roots') ?? ['index.html', 'src', 'view'],
+    roots: list('roots') ?? ['index.html', 'src', 'view'],
     salida: arg('salida'),
-    extra: lista('extra') as IconId[] | undefined,
+    extra: list('extra') as IconId[] | undefined,
     offline: process.argv.includes('--offline'),
   });
   if (r.inexistentes.length) process.exitCode = 1;

@@ -98,7 +98,7 @@ const SECTION_COLUMNS: Record<SectionId, string[] | null> = {
 };
 
 /** Traduce la etiqueta de columna a la clave del schema Zod (modo A). */
-function claveEsquemaParaColumna(col: string, id: SectionId): string {
+function keySchemaForColumn(col: string, id: SectionId): string {
   switch (id) {
     case 'atributos':
       return col === 'Atributo' ? 'name' : col === 'Tipo' ? 'type' : 'desc';
@@ -129,13 +129,13 @@ function claveEsquemaParaColumna(col: string, id: SectionId): string {
 }
 
 /** Convierte una fila ficha (tabla) en celdas Preview (HTML o code-ejemplo). */
-function filaToCeldas(
+function rowToCells(
   fila: Record<string, unknown>,
   id: SectionId,
   columns: string[],
 ): Array<string | { kind: 'code-ejemplo'; code: string; lang?: string; summary?: string }> {
   return columns.map((col) => {
-    const clave = claveEsquemaParaColumna(col, id);
+    const clave = keySchemaForColumn(col, id);
     let v = fila[clave];
     // Compat: ficha histórica usa `desc` en vez de `descripcion`.
     if (v == null && (clave === 'descripcion' || clave === 'desc')) {
@@ -175,7 +175,7 @@ function convertirSeccionFicha(id: SectionId, raw: FichaSection | undefined): Pr
   if (!Array.isArray(tableRaw) || tableRaw.length === 0) return [];
   const columns = SECTION_COLUMNS[id] ?? [];
   const rows = tableRaw.map(
-    (fila) => filaToCeldas(fila, id, columns),
+    (fila) => rowToCells(fila, id, columns),
   );
   bloques.push({
     kind: 'table',
@@ -207,10 +207,10 @@ function prependerPlaygroundPreview(
 }
 
 /** Construye el `PreviewSection` para una sección ficha (modo A). */
-function seccionPara(
+function seccionFor(
   id: SectionId,
   raw: FichaSection | undefined,
-  esPrimera: boolean,
+  esFirst: boolean,
   pg: FichaPlayground | undefined,
 ): PreviewSection {
   const base: PreviewSection = {
@@ -218,18 +218,18 @@ function seccionPara(
     title: SECTION_TITLE[id],
     blocks: convertirSeccionFicha(id, raw),
   };
-  if (esPrimera && pg) return prependerPlaygroundPreview(base, pg);
+  if (esFirst && pg) return prependerPlaygroundPreview(base, pg);
   return base;
 }
 
 /** Construye el array de secciones para el modo A. */
-function construirSeccionesFicha(
+function buildSeccionesFicha(
   fichaInput: { sections?: Record<string, FichaSection>; playground?: FichaPlayground },
 ): PreviewSection[] {
   const secciones: PreviewSection[] = [];
   for (const id of SECTION_IDS) {
     const rawSeccion = fichaInput.sections?.[id];
-    secciones.push(seccionPara(id, rawSeccion, secciones.length === 0, fichaInput.playground));
+    secciones.push(seccionFor(id, rawSeccion, secciones.length === 0, fichaInput.playground));
   }
   // Filtrar secciones vacías (sin bloques) para no llenar la página de
   // secciones en blanco.
@@ -267,12 +267,12 @@ export function emitFichaWarnings(tag: string, ficha: Ficha): void {
   if (total === 0) return;
   const parts: string[] = [];
   if (warnings.missing.length > 0) {
-    const lista = warnings.missing.map((w) => w.section).join(', ');
-    parts.push(`missing: [${lista}]`);
+    const list = warnings.missing.map((w) => w.section).join(', ');
+    parts.push(`missing: [${list}]`);
   }
   if (warnings.spuriousExclude.length > 0) {
-    const lista = warnings.spuriousExclude.map((w) => w.section).join(', ');
-    parts.push(`spurious-exclude: [${lista}]`);
+    const list = warnings.spuriousExclude.map((w) => w.section).join(', ');
+    parts.push(`spurious-exclude: [${list}]`);
   }
   console.warn(`[ficha] ${tag}: ${total} advertencia(s) — ${parts.join('; ')}`);
 }
@@ -309,7 +309,7 @@ export function loadFichaLikeDefinition(
     });
     emitFichaWarnings(tag, parsed);
 
-    const seccionesVisibles = construirSeccionesFicha({
+    const seccionesVisibles = buildSeccionesFicha({
       sections,
       playground: raw.playground,
     });
@@ -370,15 +370,15 @@ export function loadFichaLikeDefinitionWithWarnings(
   let warnings: ReturnType<typeof inspectFicha> = { missing: [], spuriousExclude: [], unknownExclude: [] };
   try {
     const fichaInput = raw.ficha;
-    const sectionsFuente = fichaInput?.sections
+    const sectionsSource = fichaInput?.sections
       ?? ((raw.sections && typeof raw.sections === 'object' && !Array.isArray(raw.sections))
         ? raw.sections
         : undefined);
     const exclude = fichaInput?.exclude
       ?? (Array.isArray(raw.exclude) ? raw.exclude : undefined);
-    if (sectionsFuente) {
+    if (sectionsSource) {
       const parsed = FichaSchema.parse({
-        sections: sectionsFuente,
+        sections: sectionsSource,
         exclude: exclude ?? [],
       });
       warnings = inspectFicha(parsed);

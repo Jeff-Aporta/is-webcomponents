@@ -12,11 +12,11 @@
  * CDN: …/dist/cdn/helpers/response-cache.min.mjs
  */
 
-import type { CreateResponseCacheOpts, ClaveDeInput, CachedRow, VivoOpts, ResponseCache } from '@jeff-aporta/iswc-base/components/helpers/schemas.ts';
+import type { CreateResponseCacheOpts, KeyOfInput, CachedRow, VivoOpts, ResponseCache } from '@jeff-aporta/iswc-base/components/helpers/schemas.ts';
 const LIMITE_MS_DEFAULT = 1500;
 const VIDA_MS_DEFAULT = 24 * 60 * 60 * 1000;
 
-function conTope<T>(promesa: Promise<T>, siTarda: T | null = null, ms: number = LIMITE_MS_DEFAULT): Promise<T | null> {
+function withTope<T>(promesa: Promise<T>, siTarda: T | null = null, ms: number = LIMITE_MS_DEFAULT): Promise<T | null> {
   return Promise.race([
     promesa,
     new Promise<T | null>((resolve) => setTimeout(() => resolve(siTarda), ms)),
@@ -34,7 +34,7 @@ export function canonico(valor: unknown): string {
 
 export function createResponseCache(opts: CreateResponseCacheOpts = {}): ResponseCache {
   const DB = String(opts.dbName || 'iswc-response-cache');
-  const ALMACEN = String(opts.storeName || 'respuestas');
+  const Store = String(opts.storeName || 'respuestas');
   const VERSION = 1;
   const VIDA_MS = Number(opts.ttlMs) > 0 ? Number(opts.ttlMs) : VIDA_MS_DEFAULT;
   const LIMITE_MS = Number(opts.timeoutMs) > 0 ? Number(opts.timeoutMs) : LIMITE_MS_DEFAULT;
@@ -42,9 +42,9 @@ export function createResponseCache(opts: CreateResponseCacheOpts = {}): Respons
   const memoria = new Map<string, CachedRow<unknown>>();
   let promesaDb: Promise<IDBDatabase | null> | null = null;
 
-  function abrir(): Promise<IDBDatabase | null> {
+  function open(): Promise<IDBDatabase | null> {
     if (promesaDb) return promesaDb;
-    promesaDb = conTope(new Promise<IDBDatabase | null>((resolve) => {
+    promesaDb = withTope(new Promise<IDBDatabase | null>((resolve) => {
       if (!(globalThis as { indexedDB?: IDBFactory }).indexedDB) return resolve(null);
       let req: IDBOpenDBRequest;
       try {
@@ -54,8 +54,8 @@ export function createResponseCache(opts: CreateResponseCacheOpts = {}): Respons
       }
       req.onupgradeneeded = () => {
         const db = req.result;
-        if (!db.objectStoreNames.contains(ALMACEN)) {
-          db.createObjectStore(ALMACEN, { keyPath: 'clave' });
+        if (!db.objectStoreNames.contains(Store)) {
+          db.createObjectStore(Store, { keyPath: 'clave' });
         }
       };
       req.onsuccess = () => resolve(req.result);
@@ -66,16 +66,16 @@ export function createResponseCache(opts: CreateResponseCacheOpts = {}): Respons
   }
 
   function transaccion(db: IDBDatabase, modo: IDBTransactionMode): IDBObjectStore {
-    return db.transaction(ALMACEN, modo).objectStore(ALMACEN);
+    return db.transaction(Store, modo).objectStore(Store);
   }
 
   const promesa = <T>(req: IDBRequest<T>): Promise<T | null> =>
-    conTope(new Promise<T | null>((resolve) => {
+    withTope(new Promise<T | null>((resolve) => {
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => resolve(null);
     }), null, LIMITE_MS);
 
-  function escribir(db: IDBDatabase | null, clave: string | undefined, fila: CachedRow<unknown> | null): boolean {
+  function write(db: IDBDatabase | null, clave: string | undefined, fila: CachedRow<unknown> | null): boolean {
     try {
       if (!db) return false;
       const store = transaccion(db, 'readwrite');
@@ -89,18 +89,18 @@ export function createResponseCache(opts: CreateResponseCacheOpts = {}): Respons
   }
 
   /** Identidad de consulta. `quien` aísla por usuario/sesión. */
-  function claveDe(input: ClaveDeInput = {}): string {
-    const { app, metodo, ruta, cuerpo, quien, user, method, path, body } = input;
+  function keyOf(input: KeyOfInput = {}): string {
+    const { app, metodo, route, cuerpo, quien, user, method, path, body } = input;
     const a = app || 'app';
     const m = String(metodo || method || 'GET').toUpperCase();
-    const r = String(ruta || path || '').trim();
+    const r = String(route || path || '').trim();
     const q = String(quien || user || 'anon').trim() || 'anon';
     const c = cuerpo !== undefined ? cuerpo : body;
     return `${a}|${q}|${m}|${r}|${canonico(c ?? null)}`;
   }
 
   async function leer<T = unknown>(clave: string): Promise<CachedRow<T> | null> {
-    const db = await abrir();
+    const db = await open();
     let fila: CachedRow<T> | null = (memoria.get(clave) as CachedRow<T> | undefined) ?? null;
     if (!fila && db) {
       try {
@@ -111,8 +111,8 @@ export function createResponseCache(opts: CreateResponseCacheOpts = {}): Respons
       }
     }
     if (!fila) return null;
-    const rawRow = fila as unknown as { guardadoEn?: number; fetchedAt?: number; datos?: T; texto?: string };
-    const cuando = Number(rawRow.guardadoEn ?? rawRow.fetchedAt) || 0;
+    const rawRow = fila as unknown as { guardadoIn?: number; fetchedAt?: number; datos?: T; text?: string };
+    const cuando = Number(rawRow.guardadoIn ?? rawRow.fetchedAt) || 0;
     if (!cuando || Date.now() - cuando > VIDA_MS) {
       await borrar(clave);
       return null;
@@ -120,9 +120,9 @@ export function createResponseCache(opts: CreateResponseCacheOpts = {}): Respons
     try {
       const datos: T = rawRow.datos !== undefined
         ? rawRow.datos
-        : JSON.parse(rawRow.texto ?? 'null') as T;
-      const texto = rawRow.texto ?? canonico(datos);
-      return { clave, datos, texto, guardadoEn: cuando };
+        : JSON.parse(rawRow.text ?? 'null') as T;
+      const text = rawRow.text ?? canonico(datos);
+      return { clave, datos, text, guardadoIn: cuando };
     } catch {
       return null;
     }
@@ -130,25 +130,25 @@ export function createResponseCache(opts: CreateResponseCacheOpts = {}): Respons
 
   /** Guarda solo si el texto cambió. Devuelve true si hubo cambio real. */
   async function guardar<T = unknown>(clave: string, datos: T): Promise<boolean> {
-    const texto = canonico(datos);
+    const text = canonico(datos);
     const previo = await leer<T>(clave);
-    if (previo && previo.texto === texto) return false;
-    const fila: CachedRow<T> = { clave, texto, datos, guardadoEn: Date.now() };
-    const db = await abrir();
+    if (previo && previo.text === text) return false;
+    const fila: CachedRow<T> = { clave, text, datos, guardadoIn: Date.now() };
+    const db = await open();
     memoria.set(clave, fila as CachedRow<unknown>);
-    escribir(db, undefined, fila as unknown as CachedRow<unknown>);
+    write(db, undefined, fila as unknown as CachedRow<unknown>);
     return true;
   }
 
   async function borrar(clave: string): Promise<void> {
     memoria.delete(clave);
-    escribir(await abrir(), clave, null);
+    write(await open(), clave, null);
   }
 
   async function invalidar(coincide: string | ((c: string) => boolean)): Promise<void> {
     const prueba = typeof coincide === 'function' ? coincide : (c: string) => String(c).includes(String(coincide));
     for (const c of [...memoria.keys()]) if (prueba(c)) memoria.delete(c);
-    const db = await abrir();
+    const db = await open();
     if (!db) return;
     try {
       const claves = await promesa(transaccion(db, 'readonly').getAllKeys() as IDBRequest<IDBValidKey[]>);
@@ -159,7 +159,7 @@ export function createResponseCache(opts: CreateResponseCacheOpts = {}): Respons
 
   async function vaciar(): Promise<void> {
     memoria.clear();
-    escribir(await abrir(), undefined, null);
+    write(await open(), undefined, null);
   }
 
   /**
@@ -185,10 +185,10 @@ export function createResponseCache(opts: CreateResponseCacheOpts = {}): Respons
 
   return {
     dbName: DB,
-    storeName: ALMACEN,
+    storeName: Store,
     ttlMs: VIDA_MS,
     canonico,
-    claveDe,
+    keyOf,
     leer,
     guardar,
     borrar,

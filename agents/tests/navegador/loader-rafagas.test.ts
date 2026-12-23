@@ -21,13 +21,13 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { chromium, type Browser } from 'playwright';
-import { REPO_GITHUB } from '../../../src/core/cdn-ref.ts';
-import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
-import { cerrarChromium } from '../_shared/navegador.ts';
-import { duplicadas, rafagasEncadenadas, rutasDuplicadas, type Peticion } from '../_shared/rafagas.ts';
-import { leerDeps as grafo } from '../_shared/deps.ts';
+import { REPO_GITHUB } from '../../../src/core/app/cdn-ref.ts';
+import { coleccionTests } from '../../../src/vendor-distributions/shared/testing/tests.ts';
+import { closeChromium } from '../_shared/navegador.ts';
+import { duplicadas, rafagasEncadenadas, routesDuplicadas, type Request } from '../_shared/rafagas.ts';
+import { readDeps as graph } from '../_shared/deps.ts';
 
-const { test, lista } = coleccionPruebas({ categoria: 'what' });
+const { test, list } = coleccionTests({ categoria: 'what' });
 
 const RAIZ = join(import.meta.dirname ?? '.', '..', '..', '..');
 const DIST = join(RAIZ, 'dist', 'cdn');
@@ -38,12 +38,12 @@ const MAX_RAFAGAS = 2;
 const ORIGEN = 'http://iswc-rafagas.test';
 const MIME: Record<string, string> = { '.mjs': 'text/javascript', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
 
-type Medida = { peticiones: Peticion[]; cierre: Set<string>; base: string; idb: number; caches: number; github: number; definidos: boolean[]; errores: string[]; tLoad: number };
+type Medida = { requests: Request[]; cierre: Set<string>; base: string; idb: number; caches: number; github: number; definidos: boolean[]; errores: string[]; tLoad: number };
 
-const leerDeps = () => grafo(DIST)!;
+const readDeps = () => graph(DIST)!;
 
 async function medir(browser: Browser, base: string, precargaHtml = false): Promise<Medida> {
-  const deps = leerDeps();
+  const deps = readDeps();
   const cierre = new Set(LOTE.flatMap((t) => deps.tags[t] ?? []));
   // Lo que emite el build de una app: el cierre del lote por `modulepreload` y la marca con el pin de la precarga.
   const cabeza = precargaHtml
@@ -55,21 +55,21 @@ async function medir(browser: Browser, base: string, precargaHtml = false): Prom
     w.__idb = 0;
     w.__caches = 0;
     try {
-      const abrir = indexedDB.open.bind(indexedDB);
-      indexedDB.open = ((...a: Parameters<IDBFactory['open']>) => { w.__idb++; return abrir(...a); }) as IDBFactory['open'];
+      const open = indexedDB.open.bind(indexedDB);
+      indexedDB.open = ((...a: Parameters<IDBFactory['open']>) => { w.__idb++; return open(...a); }) as IDBFactory['open'];
     } catch { /* sin IndexedDB */ }
     try {
-      const abrir = caches.open.bind(caches);
-      caches.open = ((...a: Parameters<CacheStorage['open']>) => { w.__caches++; return abrir(...a); }) as CacheStorage['open'];
+      const open = caches.open.bind(caches);
+      caches.open = ((...a: Parameters<CacheStorage['open']>) => { w.__caches++; return open(...a); }) as CacheStorage['open'];
     } catch { /* sin Cache Storage */ }
   });
   let github = 0;
   await ctx.route('https://api.github.com/**', (r) => { github++; return r.abort(); });
   await ctx.route(`${base}**`, async (r) => {
-    const ruta = r.request().url().slice(base.length).split(/[?#]/)[0]!;
-    const archivo = join(DIST, ...ruta.split('/'));
+    const route = r.request().url().slice(base.length).split(/[?#]/)[0]!;
+    const archivo = join(DIST, ...route.split('/'));
     await new Promise((ok) => setTimeout(ok, LATENCIA_MS));
-    if (!ruta || !existsSync(archivo)) return r.fulfill({ status: 404, body: '' });
+    if (!route || !existsSync(archivo)) return r.fulfill({ status: 404, body: '' });
     return r.fulfill({ body: readFileSync(archivo), headers: { 'content-type': MIME[extname(archivo)] ?? 'application/octet-stream', 'access-control-allow-origin': '*' } });
   });
   await ctx.route(`${ORIGEN}/`, (r) => r.fulfill({
@@ -87,11 +87,11 @@ document.documentElement.setAttribute('data-app-ready', '');
   const page = await ctx.newPage();
   const errores: string[] = [];
   page.on('pageerror', (e) => errores.push(String(e)));
-  const peticiones: Peticion[] = [];
+  const requests: Request[] = [];
   // Tiempos absolutos (mismo reloj que `Date.now()` de la página): así se comparan con el instante del `load()`.
-  page.on('request', (r) => { if (r.url().startsWith(base)) peticiones.push({ url: r.url(), inicio: Date.now(), fin: null }); });
+  page.on('request', (r) => { if (r.url().startsWith(base)) requests.push({ url: r.url(), inicio: Date.now(), fin: null }); });
   page.on('requestfinished', (r) => {
-    const p = peticiones.find((x) => x.url === r.url() && x.fin == null);
+    const p = requests.find((x) => x.url === r.url() && x.fin == null);
     if (p) p.fin = Date.now();
   });
   try {
@@ -101,7 +101,7 @@ document.documentElement.setAttribute('data-app-ready', '');
       const w = window as unknown as Record<string, unknown>;
       return [w.__idb as number, w.__caches as number, w.__definidos as boolean[], w.__tLoad as number];
     });
-    return { peticiones, cierre, base, idb, caches: cachesN, github, definidos, errores, tLoad };
+    return { requests, cierre, base, idb, caches: cachesN, github, definidos, errores, tLoad };
   } finally {
     await ctx.close();
   }
@@ -126,24 +126,24 @@ async function medirYAfirmar(browser: Browser, base: string, origen: string, pre
 }
 
 function afirmar(m: Medida, origen: string, sinDeps = false): { n: number; detalle: string } {
-  const rel = (p: Peticion) => p.url.slice(m.base.length).split(/[?#]/)[0]!;
-  const pedidasDeps = m.peticiones.map(rel).filter((r) => r === 'deps.json' || r.startsWith('deps/'));
+  const rel = (p: Request) => p.url.slice(m.base.length).split(/[?#]/)[0]!;
+  const pedidasDeps = m.requests.map(rel).filter((r) => r === 'deps.json' || r.startsWith('deps/'));
   assert.ok(!pedidasDeps.includes('deps.json'), `${origen}: el loader pidió el índice deps.json (solo necesita deps/<cat>.json)`);
   if (sinDeps) assert.deepEqual(pedidasDeps, [], `${origen}: con el cierre precargado en el HTML no se pide ningún deps`);
   else assert.ok(pedidasDeps.length >= 1, `${origen}: sin precarga en el HTML el loader debe pedir deps/<cat>.json`);
-  const delCierre = m.peticiones.filter((p) => m.cierre.has(rel(p)));
+  const delClose = m.requests.filter((p) => m.cierre.has(rel(p)));
   // La cascada del lote: lo que el `load()` pidió. Los chunks que el loader ya trajo al arrancar (comparten
   // `iswc-storage`, `asset-url`, el runtime de esbuild) están en el cierre pero no forman parte de ella.
   // Encadenadas: un grupo que salió antes de que respondiera el anterior no es un nivel de la cascada (el loader puede
   // inyectar los `modulepreload` escalonados con el equipo cargado; F7b).
-  const grupos = rafagasEncadenadas(delCierre.filter((p) => p.inicio >= m.tLoad));
-  console.log(`  ${origen}: ${m.peticiones.length} peticiones · cierre ${delCierre.length}/${m.cierre.size} · tras load() en ${grupos.length} ráfaga(s) [${grupos.map((g) => g.length).join(', ')}] · idb ${m.idb} · caches ${m.caches} · github ${m.github}`);
+  const grupos = rafagasEncadenadas(delClose.filter((p) => p.inicio >= m.tLoad));
+  console.log(`  ${origen}: ${m.requests.length} peticiones · cierre ${delClose.length}/${m.cierre.size} · tras load() en ${grupos.length} ráfaga(s) [${grupos.map((g) => g.length).join(', ')}] · idb ${m.idb} · caches ${m.caches} · github ${m.github}`);
   assert.deepEqual(m.errores, [], `${origen}: errores en la página: ${m.errores.join(' | ')}`);
   assert.deepEqual(m.definidos, LOTE.map(() => true), `${origen}: el lote quedó definido`);
-  const faltan = [...m.cierre].filter((r) => !delCierre.some((p) => rel(p) === r));
+  const faltan = [...m.cierre].filter((r) => !delClose.some((p) => rel(p) === r));
   assert.deepEqual(faltan, [], `${origen}: módulos del cierre que no se pidieron`);
-  assert.deepEqual(duplicadas(m.peticiones), [], `${origen}: URLs pedidas dos veces`);
-  assert.deepEqual(rutasDuplicadas(m.peticiones), [], `${origen}: misma ruta con dos URLs (dos instancias del módulo)`);
+  assert.deepEqual(duplicadas(m.requests), [], `${origen}: URLs pedidas dos veces`);
+  assert.deepEqual(routesDuplicadas(m.requests), [], `${origen}: misma ruta con dos URLs (dos instancias del módulo)`);
   assert.equal(m.github, 0, `${origen}: peticiones a api.github.com`);
   assert.equal(m.idb, 0, `${origen}: indexedDB.open antes de data-app-ready`);
   assert.equal(m.caches, 0, `${origen}: caches.open antes de data-app-ready`);
@@ -157,32 +157,32 @@ test('navegador/loader-rafagas: origen self (mutable) — cierre en ≤ 2 ráfag
   try {
     await medirYAfirmar(browser, `${ORIGEN}/dist/cdn/`, 'self');
   } finally {
-    await cerrarChromium(browser);
+    await closeChromium(browser);
   }
 });
 
 test('navegador/loader-rafagas: pin SHA de jsDelivr (inmutable) — cierre en ≤ 2 ráfagas, sin duplicados, sin IndexedDB', { timeout: 240_000 }, async () => {
   if (!existsSync(join(DIST, 'deps.json'))) return;
-  const { sha } = leerDeps();
+  const { sha } = readDeps();
   if (!/^[0-9a-f]{40}$/.test(sha)) return;
   const browser = await chromium.launch({ headless: true, channel: 'msedge' });
   try {
     await medirYAfirmar(browser, `https://cdn.jsdelivr.net/gh/${REPO_GITHUB}@${sha}/dist/cdn/`, 'pin');
   } finally {
-    await cerrarChromium(browser);
+    await closeChromium(browser);
   }
 });
 
 test('navegador/loader-rafagas: pin SHA con el cierre precargado en el HTML — ningún deps, ≤ 2 ráfagas, sin duplicados', { timeout: 240_000 }, async () => {
   if (!existsSync(join(DIST, 'deps.json'))) return;
-  const { sha } = leerDeps();
+  const { sha } = readDeps();
   if (!/^[0-9a-f]{40}$/.test(sha)) return;
   const browser = await chromium.launch({ headless: true, channel: 'msedge' });
   try {
     await medirYAfirmar(browser, `https://cdn.jsdelivr.net/gh/${REPO_GITHUB}@${sha}/dist/cdn/`, 'pin+precarga', true);
   } finally {
-    await cerrarChromium(browser);
+    await closeChromium(browser);
   }
 });
 
-export default lista();
+export default list();

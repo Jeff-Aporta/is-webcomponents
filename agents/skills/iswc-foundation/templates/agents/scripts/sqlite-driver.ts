@@ -6,9 +6,9 @@
  * lo pone el consumidor. Al importar este fichero, la app queda con su SQLite para los cooldowns y
  * las trazas de tests (el SQLite de logs: contextos `e2e` y `consistencia`).
  *
- * Lo importan: el guion de pruebas (`prueba-hijo.ts`) y los pasos del gate con cooldown.
+ * Lo importan: el guion de pruebas (`child-test.ts`) y los pasos del gate con cooldown.
  */
 import { DatabaseSync } from "node:sqlite";
 import type { TSqliteDb } from "../../src/vendor/iswc-base/tools/schemas.ts";
 
-globalThis.__iswcAbrirSqlite = (rutaSqlite: string): TSqliteDb => new DatabaseSync(rutaSqlite);
+globalThis.iswc_open_Sqlite = (rutaSqlite: string): TSqliteDb => new DatabaseSync(rutaSqlite);

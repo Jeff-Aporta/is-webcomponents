@@ -55,7 +55,7 @@ function attrsToHtml(attrs: HostAttrs = {}): string {
 }
 
 /** `<script type="importmap">` del host (vacío si no hay mapa): los componentes de plugin importan el kit por alias. */
-function mapaDeImportacion(imports?: Record<string, string>): string {
+function mapaOfImportacion(imports?: Record<string, string>): string {
   return imports && Object.keys(imports).length ? `<script type="importmap">${JSON.stringify({ imports }).replace(/</g, '\u003c')}</script>
 ` : '';
 }
@@ -77,7 +77,7 @@ export function buildHostHtml(opts: {
   return `<!doctype html>
 <html lang="es" class="theme-light" data-theme="light">
 <head><meta charset="utf-8"/>
-${mapaDeImportacion(opts.importMap)}<style>${css}</style>
+${mapaOfImportacion(opts.importMap)}<style>${css}</style>
 </head>
 <body>
 <${tag} id="d" ${attrStr}></${tag}>
@@ -233,14 +233,14 @@ async function lanzarNavegador(chromium: RenderDiagramOptions['chromium']): Prom
  * esperarlo. Edge sale solo al cerrarse su canal (medido: sin procesos a los 60 s aunque el llamador salga).
  * Un cierre lento casi nunca termina en pocos segundos más: el plazo es corto.
  */
-const CIERRE_MS = 2000;
+const CLOSE_MS = 2000;
 
 /** Tope (ms) de la espera de las hojas de webfonts del tema antes de extraer el SVG. */
-const HOJAS_MS = 30_000;
+const SHEETS_MS = 30_000;
 
 async function cerrarNavegador(browser: RenderBrowser): Promise<void> {
   let reloj: ReturnType<typeof setTimeout> | undefined;
-  const plazo = new Promise<void>((r) => { reloj = setTimeout(r, CIERRE_MS); });
+  const plazo = new Promise<void>((r) => { reloj = setTimeout(r, CLOSE_MS); });
   await Promise.race([browser.close().catch(() => {}), plazo]);
   clearTimeout(reloj);
 }
@@ -275,10 +275,10 @@ async function runOnePage(
     // rasterizarlo ya con Poppins, los textos desbordaban sus cajas.
     await page.evaluate(`(async () => {
       const espera = (ms) => new Promise((r) => setTimeout(r, ms));
-      // 1) Las hojas de las webfonts (<link data-iswc-font>) terminan de cargar. Tope ${HOJAS_MS} ms: con el
+      // 1) Las hojas de las webfonts (<link data-iswc-font>) terminan de cargar. Tope ${SHEETS_MS} ms: con el
       //    equipo cargado la hoja remota tardó más que los 5 s de antes y el diagrama quedaba con la fuente
       //    de respaldo (sin hoja, la cara ni se pide y fonts.ready no espera nada).
-      for (const fin = Date.now() + ${HOJAS_MS}; Date.now() < fin;) {
+      for (const fin = Date.now() + ${SHEETS_MS}; Date.now() < fin;) {
         const links = [...document.querySelectorAll('link[data-iswc-font]')];
         if (links.every((l) => l.sheet)) break;
         await espera(100);
@@ -465,9 +465,9 @@ export function sinInyeccion(svg: string): string {
  */
 export async function payloadResuelto(job: SyntheticDiagramJob): Promise<unknown> {
   if (!job.payloadBase) return job.payload;
-  return RefObj.resolver(job.payload, {
+  return RefObj.resolve(job.payload, {
     base: job.payloadBase,
-    cargar: async (url) => JSON.parse(/^https?:/i.test(url) ? await (await fetch(url)).text() : await readFile(url.startsWith('file:') ? new URL(url) : url, 'utf8')),
+    load: async (url) => JSON.parse(/^https?:/i.test(url) ? await (await fetch(url)).text() : await readFile(url.startsWith('file:') ? new URL(url) : url, 'utf8')),
   });
 }
 

@@ -7,16 +7,16 @@
  * .md y su .json), registrado UNA vez en `src/js/kit-tags.ts` (VIEW_TAGS.hola) y en la galería
  * (`view/demo/manifest.json`). Sin props, sin atributos, sin eventos: extiende el molde del kit directamente.
  */
-import { IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
+import { IswcElement, define } from '@jeff-aporta/iswc-base/core/base/iswc-element.min.mjs';
 import css from 'iswc:css';
 
-const PLANTILLA = document.createElement('template');
-PLANTILLA.innerHTML = '<h1 class="titulo" part="titulo">Hola mundo</h1>';
+const Template = document.createElement('template');
+Template.innerHTML = '<h1 class="titulo" part="titulo">Hola mundo</h1>';
 
-class __CLASE__HolaMundo extends IswcElement {
+class class_Hola_Mundo extends IswcElement {
   static tag = '__PREFIJO__-hola-mundo';
   static css = css;
-  static template = PLANTILLA;
+  static template = Template;
 }
 
-define(__CLASE__HolaMundo);
+define(class_Hola_Mundo);

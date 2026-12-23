@@ -26,7 +26,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { basename } from 'node:path';
 import { type Hallazgo } from '../schemas.ts';
-import { type Def, type MetaComponente, type OpcionesConsistencia } from './schemas.ts';
+import { type Def, type MetaComponent, type ConsistenciaOptions } from './schemas.ts';
 
 /**
  * Lee el módulo del componente y devuelve un mapa de metadata útil:
@@ -37,11 +37,11 @@ import { type Def, type MetaComponente, type OpcionesConsistencia } from './sche
  */
 
 /** Parsea el módulo del componente (TS/JS) y extrae metadata. */
-export async function extraerMetaComponente(rutaModulo: string | null): Promise<MetaComponente | null> {
-  if (!rutaModulo || !existsSync(rutaModulo)) return null;
+export async function extractMetaComponent(routeModule: string | null): Promise<MetaComponent | null> {
+  if (!routeModule || !existsSync(routeModule)) return null;
   let src: string;
   try {
-    src = readFileSync(rutaModulo, 'utf8');
+    src = readFileSync(routeModule, 'utf8');
   } catch {
     return null;
   }
@@ -126,8 +126,8 @@ export async function extraerMetaComponente(rutaModulo: string | null): Promise<
       for (const m of cMatch[1].matchAll(/['"`]([a-zA-Z0-9-]+)['"`]/g)) atributosObservados.add(m[1]);
       // Spread de otra constante del mismo archivo: `[...REENVIADOS, 'pattern']`.
       for (const s of cMatch[1].matchAll(/\.\.\.([A-Z_$][\w$]*)/g)) {
-        const lista = src.match(new RegExp(`(?:const|let|var)\\s+${s[1]}(?:\\s*:\\s*[A-Za-z_$<>\\[\\]|, ]+)?\\s*=\\s*\\[([\\s\\S]*?)\\]`));
-        for (const m of lista?.[1].matchAll(/['"`]([a-zA-Z0-9-]+)['"`]/g) ?? []) atributosObservados.add(m[1]);
+        const list = src.match(new RegExp(`(?:const|let|var)\\s+${s[1]}(?:\\s*:\\s*[A-Za-z_$<>\\[\\]|, ]+)?\\s*=\\s*\\[([\\s\\S]*?)\\]`));
+        for (const m of list?.[1].matchAll(/['"`]([a-zA-Z0-9-]+)['"`]/g) ?? []) atributosObservados.add(m[1]);
       }
     }
   }
@@ -192,7 +192,7 @@ export async function extraerMetaComponente(rutaModulo: string | null): Promise<
           ? new RegExp(`window\\.\\s*__isDefineTypedChart\\s*\\?\\s*\\.\\s*\\(\\s*['"\`](?:iswc|is)-[a-z0-9-]+['"\`]\\s*,`).test(src)
           : new RegExp(`\\b${factory}\\s*\\(`).test(src);
         if (invokesFactory) {
-          const modDir = path.dirname(rutaModulo);
+          const modDir = path.dirname(routeModule);
           const basePath = path.resolve(modDir, file);
           const factoryPath = [basePath, basePath.replace(/\.js$/, '.ts')]
             .find((p) => fs.existsSync(p));
@@ -308,7 +308,7 @@ export async function extraerMetaComponente(rutaModulo: string | null): Promise<
     || /extends\s+create[A-Z][A-Za-z0-9]*\s*\(/.test(src);
 
   return {
-    ruta: rutaModulo,
+    route: routeModule,
     atributosObservados,
     propsPublicas,
     defineCustomElement,
@@ -324,11 +324,11 @@ export async function extraerMetaComponente(rutaModulo: string | null): Promise<
  * Compara la metadata del módulo contra lo declarado en el JSON.
  * Devuelve hallazgos accionables.
  */
-export function ejecutarValidacionConsistencia(def: Def, meta: MetaComponente | null, rutaJson: string, opciones: OpcionesConsistencia = {}): Hallazgo[] {
+export function ejecutarValidacionConsistencia(def: Def, meta: MetaComponent | null, routeJson: string, options: ConsistenciaOptions = {}): Hallazgo[] {
   const hallazgos: Hallazgo[] = [];
   const tag = def.tag;
   const secciones = def.sections ?? [];
-  const esModulo = opciones.esModulo === true;
+  const esModule = options.esModule === true;
 
   // Si no hay módulo, no hay nada que validar contra.
   if (!meta) {
@@ -336,7 +336,7 @@ export function ejecutarValidacionConsistencia(def: Def, meta: MetaComponente | 
       categoria: 'consistencia',
       severidad: 'warn',
       tag,
-      ruta: rutaJson,
+      route: routeJson,
       mensaje: `No se encontró módulo JS/TS del componente (tag=${tag}).`,
       sugerencia: 'Verificá que el manifest.ts declare `script` apuntando a un archivo existente (.ts o .js).',
     });
@@ -346,21 +346,21 @@ export function ejecutarValidacionConsistencia(def: Def, meta: MetaComponente | 
   // 1. El módulo tiene que registrar el custom element con el tag.
   // Módulos (helpers como iswc-ui): el "tag" no se registra como
   // custom element. La app consumidora lo decide. Salteamos ambos checks.
-  if (!esModulo && !meta.defineCustomElement) {
+  if (!esModule && !meta.defineCustomElement) {
     hallazgos.push({
       categoria: 'consistencia',
       severidad: 'error',
       tag,
-      ruta: meta.ruta,
+      route: meta.route,
       mensaje: `Módulo del componente no llama customElements.define('${tag}', …). El JSON declara demos de <${tag}> pero el tag nunca se registra.`,
     });
   }
-  if (!esModulo && !meta.guardIdempotente) {
+  if (!esModule && !meta.guardIdempotente) {
     hallazgos.push({
       categoria: 'consistencia',
       severidad: 'warn',
       tag,
-      ruta: meta.ruta,
+      route: meta.route,
       mensaje: 'Módulo no usa guard idempotente (customElements.get(tag)). Llamar el módulo dos veces rompe.',
       sugerencia: 'Envolvé customElements.define en `if (!customElements.get(tag)) customElements.define(...)`.',
     });
@@ -372,7 +372,7 @@ export function ejecutarValidacionConsistencia(def: Def, meta: MetaComponente | 
     const bloques: any[] = sec.blocks ?? [];
     bloques.forEach((bloque, bi) => {
       if (!Array.isArray(bloque.controls)) return;
-      const rutaBloque = `${rutaJson}#sections[${si}].blocks[${bi}].controls`;
+      const routeBloque = `${routeJson}#sections[${si}].blocks[${bi}].controls`;
       (bloque.controls as any[]).forEach((ctrl, ci) => {
         const prop = String(ctrl.prop ?? '');
         const ctrlLabel = String(ctrl.label ?? prop);
@@ -386,8 +386,8 @@ export function ejecutarValidacionConsistencia(def: Def, meta: MetaComponente | 
                 categoria: 'consistencia',
                 severidad: 'warn',
                 tag,
-                ruta: meta.ruta,
-                mensaje: `Control "${ctrlLabel}" (prop="${prop}") en ${rutaBloque}[${ci}] apunta a un atributo que el módulo no declara como observado.`,
+                route: meta.route,
+                mensaje: `Control "${ctrlLabel}" (prop="${prop}") en ${routeBloque}[${ci}] apunta a un atributo que el módulo no declara como observado.`,
                 sugerencia: `Agregá '${attrName}' al array devuelto por static get observedAttributes().`,
               });
             }
@@ -401,7 +401,7 @@ export function ejecutarValidacionConsistencia(def: Def, meta: MetaComponente | 
               categoria: 'consistencia',
               severidad: 'info',
               tag,
-              ruta: meta.ruta,
+              route: meta.route,
               mensaje: `Control "${ctrlLabel}" usa prop "${propName}" pero el módulo no expone un getter público con ese nombre.`,
               sugerencia: 'Si es una prop compleja (objeto), basta con el campo privado + setter; el motor acepta asignación directa.',
             });
@@ -416,7 +416,7 @@ export function ejecutarValidacionConsistencia(def: Def, meta: MetaComponente | 
                 categoria: 'consistencia',
                 severidad: 'info',
                 tag,
-                ruta: meta.ruta,
+                route: meta.route,
                 mensaje: `Control "${ctrlLabel}" usa "${prop}" sin prefijo. Verificá que se mapee como atributo o prop.`,
               });
             }
@@ -430,15 +430,15 @@ export function ejecutarValidacionConsistencia(def: Def, meta: MetaComponente | 
 }
 
 /** Helper: el módulo existe y se puede leer. */
-export function existeModulo(rutaModulo: string | null): boolean {
-  if (!rutaModulo) return false;
-  if (existsSync(rutaModulo)) return true;
-  const ts = rutaModulo.replace(/\.js$/, '.ts');
-  const js = rutaModulo.replace(/\.ts$/, '.js');
+export function existeModule(routeModule: string | null): boolean {
+  if (!routeModule) return false;
+  if (existsSync(routeModule)) return true;
+  const ts = routeModule.replace(/\.js$/, '.ts');
+  const js = routeModule.replace(/\.ts$/, '.js');
   return existsSync(ts) || existsSync(js);
 }
 
 /** Helper: nombre del archivo del módulo (para mensajes). */
-export function nombreModulo(ruta: string): string {
-  return basename(ruta);
+export function nameModule(route: string): string {
+  return basename(route);
 }

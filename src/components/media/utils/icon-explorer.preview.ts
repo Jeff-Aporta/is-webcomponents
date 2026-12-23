@@ -1,6 +1,6 @@
 // @contexto INDICE.md · src/components/media/README.md
-import { iconApiUrl, listIconFamilies, listIconNames, prefetchIcons, resolveIconRaw, searchIconNames } from '@jeff-aporta/iswc-base/core/icon-loader.js';
-import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.js';
+import { iconApiUrl, listIconFamilies, listIconNames, prefetchIcons, resolveIconRaw, searchIconNames } from '@jeff-aporta/iswc-base/core/app/icon-loader.js';
+import { requestTag } from '@jeff-aporta/iswc-base/core/app/request-tag.js';
 import type {
   CollectionMeta,
   FamilyItem,
@@ -37,7 +37,7 @@ export async function mount(ctx: import('@jeff-aporta/iswc-base/previews/_kit/sc
   void root;
 
   // `iswc-card` vive en la LIB iswc-ui (protocolo 17): el núcleo no importa plugins, lo pide al loader.
-  await pedirTag('iswc-card');
+  await requestTag('iswc-card');
 
   /* ── Helpers de consulta al DOM ────────────────────────────────────── */
 
@@ -71,14 +71,14 @@ export async function mount(ctx: import('@jeff-aporta/iswc-base/previews/_kit/sc
       .replace(/"/g, '&quot;');
 
   /** Nombres de una familia (`/collection?prefix=`, cacheados por icon-loader); lanza si no existe o sin API. */
-  async function iconosDe(prefix: string): Promise<IconsJson> {
+  async function iconsOf(prefix: string): Promise<IconsJson> {
     const icons = await listIconNames(prefix);
     if (!icons.length) throw new Error(prefix);
     return { icons };
   }
 
   /** Aviso cuando la API de Iconify no responde (sin red, bloqueada o caída): el explorador no se rompe. */
-  const AVISO_SIN_API = `<iswc-callout color="warning" variant="outlined" icon="mdi:cloud-off-outline">El explorador lee el catálogo de la API de Iconify (<code>api.iconify.design</code>) y no respondió. Revisa la conexión y recarga; los íconos del kit siguen sirviéndose desde <code>assets/iconify/</code>.</iswc-callout>`;
+  const NOTICE_SIN_API = `<iswc-callout color="warning" variant="outlined" icon="mdi:cloud-off-outline">El explorador lee el catálogo de la API de Iconify (<code>api.iconify.design</code>) y no respondió. Revisa la conexión y recarga; los íconos del kit siguen sirviéndose desde <code>assets/iconify/</code>.</iswc-callout>`;
 
   /* El feedback de "copiado" lo da <iswc-copy-button> por sí solo; el toaster
      queda para lo que no nace de un botón de copia (descargas, errores). */
@@ -437,7 +437,7 @@ export async function mount(ctx: import('@jeff-aporta/iswc-base/previews/_kit/sc
   async function renderIndex(): Promise<void> {
     if (!app) return;
     if (!families.length) {
-      app.innerHTML = AVISO_SIN_API;
+      app.innerHTML = NOTICE_SIN_API;
       return;
     }
     const total = families.reduce((n: number, f: FamilyItem): number => n + f.count, 0);
@@ -513,11 +513,11 @@ export async function mount(ctx: import('@jeff-aporta/iswc-base/previews/_kit/sc
             const prefix = (e.target as HTMLElement).dataset.prefix ?? '';
             // Muestras del catálogo (`samples` de /collections) y sus SVG en UN lote por familia.
             const muestras = (collectionsMeta[prefix]?.samples ?? []).slice(0, 4);
-            const nombres = muestras.length ? Promise.resolve(muestras) : iconosDe(prefix).then((d: IconsJson) => d.icons.slice(0, 4));
+            const nombres = muestras.length ? Promise.resolve(muestras) : iconsOf(prefix).then((d: IconsJson) => d.icons.slice(0, 4));
             nombres
-              .then(async (lista: string[]) => {
-                await prefetchIcons(prefix, lista);
-                for (const n of lista) {
+              .then(async (list: string[]) => {
+                await prefetchIcons(prefix, list);
+                for (const n of list) {
                   const ic = document.createElement('iswc-icon');
                   ic.setAttribute('icon', `${prefix}:${n}`);
                   e.target.appendChild(ic);
@@ -654,12 +654,12 @@ export async function mount(ctx: import('@jeff-aporta/iswc-base/previews/_kit/sc
   async function renderFamily(prefix: string): Promise<void> {
     let data: IconsJson;
     try {
-      data = await iconosDe(prefix);
+      data = await iconsOf(prefix);
     } catch {
       if (app) {
         app.innerHTML = families.length
           ? `<iswc-callout color="danger" variant="outlined" icon="mdi:alert">No existe la familia <code>${esc(prefix)}</code>. <a href="icon-explorer.html">Volver</a></iswc-callout>`
-          : AVISO_SIN_API;
+          : NOTICE_SIN_API;
       }
       return;
     }
@@ -745,10 +745,10 @@ export async function mount(ctx: import('@jeff-aporta/iswc-base/previews/_kit/sc
     };
     more.addEventListener('click', () => void appendPage());
     // Con espera corta: cada repintado es un lote a la API, no uno por tecla.
-    let espera: ReturnType<typeof setTimeout> | null = null;
+    let wait: ReturnType<typeof setTimeout> | null = null;
     q.addEventListener('iswc-input', (): void => {
-      if (espera !== null) clearTimeout(espera);
-      espera = setTimeout((): void => {
+      if (wait !== null) clearTimeout(wait);
+      wait = setTimeout((): void => {
         const term = String(q.value).trim().toLowerCase();
         filtered = term ? data.icons.filter((n: string): boolean => n.includes(term)) : data.icons;
         repaint();

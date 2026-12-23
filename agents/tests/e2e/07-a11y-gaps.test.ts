@@ -17,17 +17,17 @@
 // Hasta que se arreglen, son la documentación viva del trabajo pendiente.
 import assert from 'node:assert/strict';
 import type { Page } from '@browserbasehq/stagehand';
-import { arrancar, abrirGaleria, esperarMs, evidencia, crearTestE2E } from '../.audit/e2e/harness.ts';
+import { arrancar, openGallery, waitMs, evidencia, createTestE2E } from '../.audit/e2e/harness.ts';
 import { faltanRequisitos } from '../.audit/e2e/env.ts';
 import { type CtxE2E } from '../.audit/e2e/schemas.ts';
-import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
+import { coleccionTests } from '../../../src/vendor-distributions/shared/testing/tests.ts';
 
-const { test, lista, before, after } = coleccionPruebas({ categoria: 'what' });
+const { test, list, before, after } = coleccionTests({ categoria: 'what' });
 
 
 const DISPONIBLE = faltanRequisitos().length === 0;
 let ctx: CtxE2E | null = null;
-const testE2E = crearTestE2E(() => (ctx ? ctx.page : null));
+const testE2E = createTestE2E(() => (ctx ? ctx.page : null));
 
 before(async () => {
   if (!DISPONIBLE) return;
@@ -53,7 +53,7 @@ testE2E(
   async (t) => {
     if (!DISPONIBLE) return t.skip('faltan variables E2E');
     const page = pagina();
-    await abrirGaleria(page, 'iswc-tab-group', { ms: 4000 });
+    await openGallery(page, 'iswc-tab-group', { ms: 4000 });
     const r = await page.evaluate(() => {
       const groups = [...document.querySelectorAll<HTMLElement>('#previewHost iswc-tab-group')];
       const issues: string[] = [];
@@ -78,7 +78,7 @@ testE2E(
   async (t) => {
     if (!DISPONIBLE) return t.skip('faltan variables E2E');
     const page = pagina();
-    await abrirGaleria(page, 'iswc-tab-group', { ms: 4000 });
+    await openGallery(page, 'iswc-tab-group', { ms: 4000 });
     const r = await page.evaluate(() => {
       const groups = [...document.querySelectorAll<HTMLElement>('#previewHost iswc-tab-group')];
       const issues: string[] = [];
@@ -105,7 +105,7 @@ testE2E(
   async (t) => {
     if (!DISPONIBLE) return t.skip('faltan variables E2E');
     const page = pagina();
-    await abrirGaleria(page, 'iswc-tab-group', { ms: 4000 });
+    await openGallery(page, 'iswc-tab-group', { ms: 4000 });
     const r = await page.evaluate(() => {
       const groups = [...document.querySelectorAll<HTMLElement>('#previewHost iswc-tab-group')];
       const issues: string[] = [];
@@ -134,7 +134,7 @@ testE2E(
   async (t) => {
     if (!DISPONIBLE) return t.skip('faltan variables E2E');
     const page = pagina();
-    await abrirGaleria(page, 'iswc-tab-group', { ms: 4000 });
+    await openGallery(page, 'iswc-tab-group', { ms: 4000 });
     // Si hay tabs con overflow horizontal, tab → flecha → tab debería hacer scroll.
     const r = await page.evaluate(() => {
       const g = document.querySelector<HTMLElement>('#previewHost iswc-tab-group[without-scroll-controls="false"], #previewHost iswc-tab-group:not([without-scroll-controls])');
@@ -159,7 +159,7 @@ testE2E(
       return tabs?.scrollLeft ?? 0;
     });
     await page.keyboard.press('End');
-    await esperarMs(400);
+    await waitMs(400);
     const afterScroll = await page.evaluate(() => {
       const g = document.querySelector<HTMLElement>('#previewHost iswc-tab-group');
       const tabs = g?.shadowRoot?.querySelector('.tabs') as HTMLElement | null;
@@ -182,7 +182,7 @@ testE2E(
   async (t) => {
     if (!DISPONIBLE) return t.skip('faltan variables E2E');
     const page = pagina();
-    await abrirGaleria(page, 'iswc-toast', { ms: 4000 });
+    await openGallery(page, 'iswc-toast', { ms: 4000 });
     // Disparar un toast de tipo danger (la API estática es `IswcToast.danger()` o `error()`).
     const r = await page.evaluate(() => {
       // Crear un toast de prueba directamente en el DOM para inspeccionarlo.
@@ -209,7 +209,7 @@ testE2E(
       t.diagnostic('no hay preview de toast con trigger, skip');
       return;
     }
-    await esperarMs(400);
+    await waitMs(400);
     const a11y = await page.evaluate(() => {
       const item = document.querySelector<HTMLElement>('#previewHost iswc-toast-item[color="danger"], #previewHost iswc-toast:has(iswc-toast-item[color="danger"])');
       // Buscar el item dentro del host o dentro del iswc-toast.
@@ -248,11 +248,11 @@ testE2E(
   async (t) => {
     if (!DISPONIBLE) return t.skip('faltan variables E2E');
     const page = pagina();
-    await abrirGaleria(page, 'iswc-progress-bar', { ms: 4000 });
+    await openGallery(page, 'iswc-progress-bar', { ms: 4000 });
     // Simular prefers-reduced-motion en el navegador.
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await abrirGaleria(page, 'iswc-progress-bar', { ms: 3000 });
-    await esperarMs(800);
+    await openGallery(page, 'iswc-progress-bar', { ms: 3000 });
+    await waitMs(800);
     // Verificar que la animación del indicator es "none" en reduced-motion.
     const r = await page.evaluate(() => {
       const bars = [...document.querySelectorAll<HTMLElement>('#previewHost iswc-progress-bar[indeterminate]')];
@@ -283,4 +283,4 @@ testE2E(
   },
 );
 
-export default lista();
+export default list();

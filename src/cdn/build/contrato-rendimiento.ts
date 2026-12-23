@@ -8,7 +8,7 @@
  * Este módulo mira lo PUBLICADO (`dist/cdn/`) y los HTML de la app y devuelve los incumplimientos. Vacío = cumple.
  *
  * Lo usa:
- *   - el guardián del kit (`agents/tests/gobernanza/contrato-rendimiento.test.ts`), contra una app de fixture;
+ *   - el guardián del kit (`agents/tests/governance/quality/performance-contract.test.ts`), contra una app de fixture;
  *   - cualquier app: `deno task test` con una prueba que llame a `verificarContratoRendimiento` sobre su `dist/cdn/`.
  *
  * Reglas (códigos estables; el mensaje dice qué y dónde):
@@ -26,25 +26,25 @@
  */
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
-import type { Incumplimiento, OpcionesContrato } from './contrato-rendimiento.schemas.js';
+import type { Incumplimiento, ContratoOptions } from './contrato-rendimiento.schemas.js';
 
-const MARCA_INICIO = '<!-- iswc:precarga:inicio -->';
-const MARCA_FIN = '<!-- iswc:precarga:fin -->';
+const BRAND_INICIO = '<!-- iswc:precarga:inicio -->';
+const BRAND_FIN = '<!-- iswc:precarga:fin -->';
 const ASSET_HASHES = 'asset-hashes.json';
 
 const barras = (p: string): string => p.replaceAll('\\', '/');
 
 /** Lee un JSON sin reventar: si está roto, devuelve `null` (el guardián lo cuenta como incumplimiento). */
-function leerJson(ruta: string): unknown {
+function readJson(route: string): unknown {
   try {
-    return JSON.parse(readFileSync(ruta, 'utf8'));
+    return JSON.parse(readFileSync(route, 'utf8'));
   } catch {
     return null;
   }
 }
 
 /** HTML de la app: `index.html` y los de `view/**` que llevan las marcas. */
-function htmlsDeLaApp(raiz: string): string[] {
+function htmlsOfLaApp(raiz: string): string[] {
   const out: string[] = [];
   const index = join(raiz, 'index.html');
   if (existsSync(index)) out.push(index);
@@ -58,14 +58,14 @@ function htmlsDeLaApp(raiz: string): string[] {
       else if (e.name.endsWith('.html')) out.push(p);
     }
   }
-  return out.filter((f) => readFileSync(f, 'utf8').includes(MARCA_INICIO));
+  return out.filter((f) => readFileSync(f, 'utf8').includes(BRAND_INICIO));
 }
 
 /** Ruta de una URL del HTML, sin query ni fragmento. */
 const sinQuery = (u: string): string => u.split(/[?#]/)[0]!;
 
 /** ¿La URL lleva el sello `?v=`? Devuelve el valor (o `null`). */
-function valorSello(url: string): string | null {
+function valueSello(url: string): string | null {
   const i = url.indexOf('?');
   if (i < 0) return null;
   return new URLSearchParams(url.slice(i + 1)).get('v');
@@ -78,7 +78,7 @@ const esRelativa = (u: string): boolean => !/^(?:[a-z][a-z0-9+.-]*:|\/|#)/i.test
 const URLS_HTML = [/(\s(?:href|src)\s*=\s*["'])([^"']+)(["'])/gi, /(\bimport\s*\(\s*["'])([^"']+)(["'])/g];
 
 /** ¿La ruta resuelta cae dentro de la carpeta publicada? */
-function dentroDe(abs: string, salida: string): boolean {
+function dentroOf(abs: string, salida: string): boolean {
   const rel = relative(salida, abs);
   return !!rel && !rel.startsWith('..') && !isAbsolute(rel);
 }
@@ -86,7 +86,7 @@ function dentroDe(abs: string, salida: string): boolean {
 /**
  * Verifica el contrato de rendimiento de lo publicado. Devuelve la lista de incumplimientos (vacía = cumple).
  */
-export async function verificarContratoRendimiento(opts: OpcionesContrato): Promise<Incumplimiento[]> {
+export async function verifyContratoRendimiento(opts: ContratoOptions): Promise<Incumplimiento[]> {
   const raiz = resolve(opts.raiz);
   const salida = resolve(raiz, opts.salida ?? join('dist', 'cdn'));
   const fallos: Incumplimiento[] = [];
@@ -100,21 +100,21 @@ export async function verificarContratoRendimiento(opts: OpcionesContrato): Prom
   // ── Salida: registrador y grafo ────────────────────────────────────────────────────────────────────────────────
   const prefijo = opts.prefijo ?? null;
   const registrador = prefijo ? `${prefijo}Loader.min.mjs` : null;
-  const depsRegistro = prefijo ? `${prefijo}Loader.deps.json` : null;
+  const depsRegistry = prefijo ? `${prefijo}Loader.deps.json` : null;
   if (registrador && !existsSync(join(salida, registrador))) {
     anota('salida-registrador', `falta ${registrador} en ${barras(relative(raiz, salida))}: lo escribe construirApp (plugin: { … })`);
   }
   if (!existsSync(join(salida, 'deps.json'))) {
     anota('salida-registrador', 'falta deps.json en la salida: el loader no puede precargar el cierre de los tags');
   }
-  const carpetaChunks = join(salida, '_chunks');
-  const hayChunks = existsSync(carpetaChunks) && readdirSync(carpetaChunks).some((n) => n.endsWith('.mjs'));
-  if (hayChunks && depsRegistro && !existsSync(join(salida, depsRegistro))) {
-    anota('salida-chunks', `hay _chunks/ pero falta ${depsRegistro}: el loader no podrá precargar el cierre de un tag`);
+  const folderChunks = join(salida, '_chunks');
+  const hayChunks = existsSync(folderChunks) && readdirSync(folderChunks).some((n) => n.endsWith('.mjs'));
+  if (hayChunks && depsRegistry && !existsSync(join(salida, depsRegistry))) {
+    anota('salida-chunks', `hay _chunks/ pero falta ${depsRegistry}: el loader no podrá precargar el cierre de un tag`);
   }
 
   // ── Manifiesto del plugin ─────────────────────────────────────────────────────────────────────────────────────────
-  const manifiesto = leerJson(join(salida, 'plugin.json')) as Record<string, unknown> | null;
+  const manifiesto = readJson(join(salida, 'plugin.json')) as Record<string, unknown> | null;
   if (opts.plugin) {
     if (!manifiesto) {
       anota('manifiesto', 'falta plugin.json en la salida: la app no se puede cargar con iswcLoader.cargarPlugin');
@@ -138,37 +138,37 @@ export async function verificarContratoRendimiento(opts: OpcionesContrato): Prom
       if (!Object.keys(hashes).length) sinHash.push('(ninguno)');
       if (registrador && !hashes[registrador]) sinHash.push(registrador);
       for (const t of Object.keys(tags)) {
-        const ruta = sinQuery(hrefDeTag(tags[t]));
-        if (ruta && !hashes[ruta]) sinHash.push(ruta);
+        const route = sinQuery(hrefOfTag(tags[t]));
+        if (route && !hashes[route]) sinHash.push(route);
       }
-      for (const p of (manifiesto.paletas ?? []) as { nombre: string; ruta: string }[]) {
-        if (!hashes[p.ruta]) sinHash.push(p.ruta);
+      for (const p of (manifiesto.paletas ?? []) as { nombre: string; route: string }[]) {
+        if (!hashes[p.route]) sinHash.push(p.route);
       }
       if (sinHash.length) {
         anota('manifiesto-hashes', `plugin.json no trae el hash de contenido de: ${sinHash.join(', ')}. Sin hash no hay caché invalidable (el ?v= no se puede poner)`);
       }
 
       // M3 — precarga declarada: el cierre de cada tag y la lista de chunks (una ráfaga, no una cascada).
-      const sinCierre: string[] = [];
-      for (const t of Object.keys(tags)) if (!(t in deps)) sinCierre.push(t);
-      if (sinCierre.length) {
-        anota('manifiesto-precarga', `plugin.json no declara el cierre (deps) de: ${sinCierre.join(', ')}. Quien lo carga los descubriría tag a tag (cascada)`);
+      const sinClose: string[] = [];
+      for (const t of Object.keys(tags)) if (!(t in deps)) sinClose.push(t);
+      if (sinClose.length) {
+        anota('manifiesto-precarga', `plugin.json no declara el cierre (deps) de: ${sinClose.join(', ')}. Quien lo carga los descubriría tag a tag (cascada)`);
       }
       if (hayChunks && !chunks.length) {
         anota('manifiesto-precarga', 'plugin.json no declara la lista de chunks: quien lo carga los pide uno a uno (cascada)');
       }
 
       // M4 — todo lo declarado existe en la salida.
-      const rutas = new Set<string>();
+      const routes = new Set<string>();
       for (const t of Object.keys(tags)) {
-        const href = hrefDeTag(tags[t]);
-        if (href) rutas.add(sinQuery(href));
+        const href = hrefOfTag(tags[t]);
+        if (href) routes.add(sinQuery(href));
       }
-      for (const lista of Object.values(deps)) for (const r of lista) rutas.add(r);
-      for (const c of chunks) rutas.add(c);
-      for (const p of (manifiesto.paletas ?? []) as { ruta: string }[]) rutas.add(p.ruta);
-      for (const h of (manifiesto.herramientas ?? []) as { ruta: string }[]) rutas.add(h.ruta);
-      const inexistentes = [...rutas].filter((r) => r && !existsSync(join(salida, r))).sort();
+      for (const list of Object.values(deps)) for (const r of list) routes.add(r);
+      for (const c of chunks) routes.add(c);
+      for (const p of (manifiesto.paletas ?? []) as { route: string }[]) routes.add(p.route);
+      for (const h of (manifiesto.herramientas ?? []) as { route: string }[]) routes.add(h.route);
+      const inexistentes = [...routes].filter((r) => r && !existsSync(join(salida, r))).sort();
       if (inexistentes.length) {
         anota('manifiesto-rutas', `plugin.json apunta a lo que no está publicado: ${inexistentes.join(', ')}`);
       }
@@ -176,23 +176,23 @@ export async function verificarContratoRendimiento(opts: OpcionesContrato): Prom
   }
 
   // ── HTML: precarga, sello y cascadas ─────────────────────────────────────────────────────────────────────────────
-  const mapaHashes = (leerJson(join(salida, ASSET_HASHES)) as { files?: Record<string, string> } | null)?.files ?? {};
-  const paginas = (opts.html ?? htmlsDeLaApp(raiz).map((f) => barras(relative(raiz, f))));
+  const mapaHashes = (readJson(join(salida, ASSET_HASHES)) as { files?: Record<string, string> } | null)?.files ?? {};
+  const paginas = (opts.html ?? htmlsOfLaApp(raiz).map((f) => barras(relative(raiz, f))));
   for (const pagina of paginas) {
     const archivo = join(raiz, pagina);
     if (!existsSync(archivo)) {
       anota('html-marcas', `${pagina}: no existe`);
       continue;
     }
-    const texto = readFileSync(archivo, 'utf8');
-    const ini = texto.indexOf(MARCA_INICIO);
-    const fin = texto.indexOf(MARCA_FIN);
+    const text = readFileSync(archivo, 'utf8');
+    const ini = text.indexOf(BRAND_INICIO);
+    const fin = text.indexOf(BRAND_FIN);
     if (ini < 0 || fin < ini) {
-      anota('html-marcas', `${pagina}: no tiene el bloque ${MARCA_INICIO} … ${MARCA_FIN} (lo escribe construirApp)`);
+      anota('html-marcas', `${pagina}: no tiene el bloque ${BRAND_INICIO} … ${BRAND_FIN} (lo escribe construirApp)`);
       continue;
     }
-    const bloque = texto.slice(ini + MARCA_INICIO.length, fin);
-    const baseHref = texto.match(/<base\s[^>]*href\s*=\s*["']([^"']*)["']/i)?.[1];
+    const bloque = text.slice(ini + BRAND_INICIO.length, fin);
+    const baseHref = text.match(/<base\s[^>]*href\s*=\s*["']([^"']*)["']/i)?.[1];
     // Mismo criterio que `construirApp`: una base absoluta (o con esquema) es la raíz de la app.
     const base = baseHref === undefined
       ? dirname(archivo)
@@ -205,10 +205,10 @@ export async function verificarContratoRendimiento(opts: OpcionesContrato): Prom
     const delKit = preloads.some((h) => /core\/loader\.min\.mjs(\?|$)/.test(h));
     const deLaApp = preloads.some((h) => {
       if (!esRelativa(h)) return false;
-      return dentroDe(resolve(base, sinQuery(h)), salida);
+      return dentroOf(resolve(base, sinQuery(h)), salida);
     });
     // Si la app no tiene cierre propio (ni tags ni chunks), no hay nada que precargar.
-    const hayCierrePropio = Object.keys(tagsDeLaApp(manifiesto)).length > 0 || hayChunks;
+    const hayCierrePropio = Object.keys(tagsOfLaApp(manifiesto)).length > 0 || hayChunks;
     if (!delKit) {
       anota('html-precarga', `${pagina}: el bloque no precarga el loader del kit (core/loader.min.mjs): el arranque pide el kit por red`);
     }
@@ -217,16 +217,16 @@ export async function verificarContratoRendimiento(opts: OpcionesContrato): Prom
     }
 
     // H2 — cascada: un módulo de la app cargado por <script> sin modulepreload previo.
-    const scripts = [...texto.matchAll(/<script\s[^>]*type=["']module["'][^>]*src=["']([^"']+)["']/gi)].map((m) => m[1]!);
+    const scripts = [...text.matchAll(/<script\s[^>]*type=["']module["'][^>]*src=["']([^"']+)["']/gi)].map((m) => m[1]!);
     const precargadas = new Set(
-      [...texto.matchAll(/<link\s[^>]*rel=["']modulepreload["'][^>]*href=["']([^"']+)["']/gi)].map((m) => m[1]!)
+      [...text.matchAll(/<link\s[^>]*rel=["']modulepreload["'][^>]*href=["']([^"']+)["']/gi)].map((m) => m[1]!)
         .filter((h) => esRelativa(h))
         .map((h) => barras(resolve(base, sinQuery(h)))),
     );
     for (const src of scripts) {
       if (!esRelativa(src)) continue;
       const abs = resolve(base, sinQuery(src));
-      if (!dentroDe(abs, salida)) continue;
+      if (!dentroOf(abs, salida)) continue;
       if (registrador && barras(abs).endsWith(`/${registrador}`)) continue; // el registrador es la entrada: no se precarga a sí mismo
       if (!precargadas.has(barras(abs))) {
         anota('html-cascada', `${pagina}: ${barras(relative(raiz, abs))} se carga por <script> sin <link rel="modulepreload"> previo: un nivel de red de más`);
@@ -236,14 +236,14 @@ export async function verificarContratoRendimiento(opts: OpcionesContrato): Prom
     // H3 — sello: en origen mutable, cada referencia a lo publicado lleva su ?v= (y los chunks, no).
     if (opts.mutable) {
       const vistos = new Set<string>();
-      for (const m of texto.matchAll(URLS_HTML[0]!)) vistos.add(m[2]!);
-      for (const m of texto.matchAll(URLS_HTML[1]!)) vistos.add(m[2]!);
+      for (const m of text.matchAll(URLS_HTML[0]!)) vistos.add(m[2]!);
+      for (const m of text.matchAll(URLS_HTML[1]!)) vistos.add(m[2]!);
       for (const url of vistos) {
         if (!esRelativa(url)) continue;
         const abs = resolve(base, sinQuery(url));
-        if (!dentroDe(abs, salida)) continue;
+        if (!dentroOf(abs, salida)) continue;
         const rel = barras(relative(salida, abs));
-        const sello = valorSello(url);
+        const sello = valueSello(url);
         if (rel.startsWith('_chunks/')) {
           if (sello) anota('html-sello', `${pagina}: ${rel} lleva ?v= (los chunks llevan el hash en el nombre: una URL para todos)`);
           continue;
@@ -263,12 +263,12 @@ export async function verificarContratoRendimiento(opts: OpcionesContrato): Prom
 }
 
 /** Tags del manifiesto (o `{}`): solo para decidir si hay cierre propio que precargar. */
-function tagsDeLaApp(manifiesto: Record<string, unknown> | null): Record<string, unknown> {
+function tagsOfLaApp(manifiesto: Record<string, unknown> | null): Record<string, unknown> {
   return (manifiesto?.tags ?? {}) as Record<string, unknown>;
 }
 
 /** El `href` de un tag del manifiesto: texto, o el `href` de la forma con hoja. */
-function hrefDeTag(valor: unknown): string {
+function hrefOfTag(valor: unknown): string {
   if (typeof valor === 'string') return valor;
   if (valor && typeof valor === 'object' && 'href' in valor) {
     const href = (valor as { href?: unknown }).href;
@@ -282,3 +282,11 @@ export function resumenContrato(fallos: Incumplimiento[]): string {
   if (!fallos.length) return 'contrato de rendimiento: cumple';
   return `contrato de rendimiento: ${fallos.length} incumplimiento(s)\n${fallos.map((f) => `  · [${f.regla}] ${f.mensaje}`).join('\n')}`;
 }
+
+
+// ── Alias @deprecated (migracion de idioma, 11-dic-2026): el nombre viejo sigue vivo dos olas.
+/**
+ * @deprecated Renombrado a `verifyContratoRendimiento` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export const verificarContratoRendimiento = verifyContratoRendimiento;

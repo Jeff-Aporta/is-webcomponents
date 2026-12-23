@@ -3,7 +3,7 @@
 //   · imports en desuso: los que reporta `deno lint` (no-unused-vars) se quitan de su declaración `import`
 //     (parser de TypeScript); si no queda ningún nombre, la declaración se borra. Un import cuyo módulo tiene efecto
 //     al cargarse (registra un tag o una función) queda como `import './x.js'`.
-//   · `--exports`: además, hasta punto fijo, los exports sin consumidor (`codigo-muerto.ts`): si el archivo lo usa,
+//   · `--exports`: además, hasta punto fijo, los exports sin consumidor (`dead-code.ts`): si el archivo lo usa,
 //     se quita solo `export`; si no, se borra la declaración con su JSDoc. Después se borran las declaraciones
 //     top-level sin uso (lint) que quedaron huérfanas: funciones, clases, tipos y constantes sin efecto.
 //
@@ -14,38 +14,38 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import ts from 'npm:typescript@5.9.3';
-import { analizarCodigoMuerto } from './codigo-muerto.ts';
-import { EXCEPCIONES_ARCHIVO, EXCEPCIONES_SIMBOLO } from '../../tests/gobernanza/sin-codigo-muerto.test.ts';
+import { analyzeCodeMuerto } from './dead-code.ts';
+import { EXCEPCIONES_FILE, EXCEPCIONES_SIMBOLO } from '../../tests/governance/structure/no-dead-code.test.ts';
 
 const args = Deno.args.filter((a) => !a.startsWith('--'));
 const dry = Deno.args.includes('--dry');
-const conExports = Deno.args.includes('--exports');
-const rutas = args.length ? args : ['src', 'scripts', 'tests', 'skills'];
+const withExports = Deno.args.includes('--exports');
+const routes = args.length ? args : ['src', 'scripts', 'tests', 'skills'];
 const raiz = Deno.cwd().replaceAll('\\', '/');
 
 /** Diagnósticos de no-unused-vars agrupados por archivo: nombre → líneas. */
 function diagnosticos() {
   let salida = '';
   try {
-    salida = execFileSync(Deno.execPath(), ['lint', '--rules-include=no-unused-vars', '--rules-tags=', '--json', ...rutas], { encoding: 'utf8', maxBuffer: 1 << 28 });
+    salida = execFileSync(Deno.execPath(), ['lint', '--rules-include=no-unused-vars', '--rules-tags=', '--json', ...routes], { encoding: 'utf8', maxBuffer: 1 << 28 });
   } catch (e) {
     salida = String(e.stdout);
   }
-  const porArchivo = new Map();
+  const porFile = new Map();
   for (const d of JSON.parse(salida).diagnostics) {
     if (d.code !== 'no-unused-vars') continue;
     const archivo = decodeURIComponent(new URL(d.filename).pathname).replace(/^\/([A-Za-z]:)/, '$1');
     if (/[\\/](vendor|node_modules|dist)[\\/]/.test(archivo)) continue;
     const nombre = d.message.match(/^`([^`]+)`/)?.[1];
     if (!nombre) continue;
-    if (!porArchivo.has(archivo)) porArchivo.set(archivo, []);
-    porArchivo.get(archivo).push({ nombre, linea: d.range.start.line });
+    if (!porFile.has(archivo)) porFile.set(archivo, []);
+    porFile.get(archivo).push({ nombre, linea: d.range.start.line });
   }
-  return porArchivo;
+  return porFile;
 }
 
-const fuenteDe = (archivo, texto) => ts.createSourceFile(archivo, texto, ts.ScriptTarget.Latest, true, /\.m?ts$/.test(archivo) ? ts.ScriptKind.TS : ts.ScriptKind.JS);
-const lineaDe = (fuente, nodo) => fuente.getLineAndCharacterOfPosition(nodo.getStart(fuente)).line + 1;
+const sourceOf = (archivo, text) => ts.createSourceFile(archivo, text, ts.ScriptTarget.Latest, true, /\.m?ts$/.test(archivo) ? ts.ScriptKind.TS : ts.ScriptKind.JS);
+const lineaOf = (fuente, nodo) => fuente.getLineAndCharacterOfPosition(nodo.getStart(fuente)).line + 1;
 
 /** Reescribe una declaración import sin los nombres indicados; '' si no queda ninguno. */
 function reescribir(fuente, decl, quitar) {
@@ -69,11 +69,11 @@ function reescribir(fuente, decl, quitar) {
 
 /** ¿El módulo importado tiene efecto al cargarse (registra un tag, una función o toca window)? */
 function conEfecto(desde, especificador) {
-  let ruta = '';
-  if (especificador.startsWith('@jeff-aporta/iswc-base/')) ruta = join('src', especificador.slice('@jeff-aporta/iswc-base/'.length));
-  else if (especificador.startsWith('.')) ruta = join(dirname(desde), especificador);
+  let route = '';
+  if (especificador.startsWith('@jeff-aporta/iswc-base/')) route = join('src', especificador.slice('@jeff-aporta/iswc-base/'.length));
+  else if (especificador.startsWith('.')) route = join(dirname(desde), especificador);
   else return false;
-  for (const candidato of [ruta.replace(/\.js$/, '.ts'), ruta]) {
+  for (const candidato of [route.replace(/\.js$/, '.ts'), route]) {
     if (!existsSync(candidato)) continue;
     return /^\s*(define\(|customElements\.define|if \(typeof window|registrar)/m.test(readFileSync(candidato, 'utf8'));
   }
@@ -81,31 +81,31 @@ function conEfecto(desde, especificador) {
 }
 
 /** Inicio de la declaración con sus comentarios pegados (JSDoc o `//` sin línea en blanco de por medio). */
-function inicioConComentarios(texto, st) {
+function inicioConComentarios(text, st) {
   let ini = st.getStart();
-  const rangos = ts.getLeadingCommentRanges(texto, st.getFullStart()) ?? [];
+  const rangos = ts.getLeadingCommentRanges(text, st.getFullStart()) ?? [];
   for (let i = rangos.length - 1; i >= 0; i--) {
-    const entre = texto.slice(rangos[i].end, ini);
+    const entre = text.slice(rangos[i].end, ini);
     if ((entre.match(/\n/g) ?? []).length > 1) break;
     ini = rangos[i].pos;
   }
-  while (ini > 0 && (texto[ini - 1] === ' ' || texto[ini - 1] === '\t')) ini--;
+  while (ini > 0 && (text[ini - 1] === ' ' || text[ini - 1] === '\t')) ini--;
   return ini;
 }
 
 /** Fin de la declaración con su salto de línea; si queda una línea en blanco doble, se come una. */
-function finConSalto(texto, fin) {
-  while (texto[fin] === ' ' || texto[fin] === '\t') fin++;
-  if (texto[fin] === '\r') fin++;
-  if (texto[fin] === '\n') fin++;
+function finConSalto(text, fin) {
+  while (text[fin] === ' ' || text[fin] === '\t') fin++;
+  if (text[fin] === '\r') fin++;
+  if (text[fin] === '\n') fin++;
   return fin;
 }
 
 /** Aplica cambios {ini, fin, nuevo} y escribe; colapsa las líneas en blanco triples que deje un borrado. */
-function aplicar(archivo, texto, cambios) {
+function apply(archivo, text, cambios) {
   if (!cambios.length) return false;
   cambios.sort((a, b) => b.ini - a.ini);
-  let salida = texto;
+  let salida = text;
   let tope = Infinity;
   for (const { ini, fin, nuevo } of cambios) {
     if (fin > tope) continue;
@@ -118,9 +118,9 @@ function aplicar(archivo, texto, cambios) {
 }
 
 /** Imports en desuso de un archivo; devuelve cuántos nombres quitó. */
-function depurarImports(archivo, lista) {
-  const texto = readFileSync(archivo, 'utf8');
-  const fuente = fuenteDe(archivo, texto);
+function depurarImports(archivo, list) {
+  const text = readFileSync(archivo, 'utf8');
+  const fuente = sourceOf(archivo, text);
   const cambios = [];
   let quitados = 0;
   for (const decl of fuente.statements) {
@@ -131,14 +131,14 @@ function depurarImports(archivo, lista) {
     if (c.namedBindings && ts.isNamespaceImport(c.namedBindings)) nodos.push(c.namedBindings.name);
     else if (c.namedBindings) for (const e of c.namedBindings.elements) nodos.push(e.name);
     const quitar = new Set();
-    for (const n of nodos) if (lista.some((d) => d.nombre === n.text && d.linea === lineaDe(fuente, n))) quitar.add(n);
+    for (const n of nodos) if (list.some((d) => d.nombre === n.text && d.linea === lineaOf(fuente, n))) quitar.add(n);
     if (!quitar.size) continue;
     quitados += quitar.size;
     let nuevo = reescribir(fuente, decl, quitar);
     if (!nuevo && !c.isTypeOnly && conEfecto(archivo, decl.moduleSpecifier.text)) nuevo = `import ${decl.moduleSpecifier.getText(fuente)};`;
-    cambios.push({ ini: decl.getStart(fuente), fin: nuevo ? decl.getEnd() : finConSalto(texto, decl.getEnd()), nuevo });
+    cambios.push({ ini: decl.getStart(fuente), fin: nuevo ? decl.getEnd() : finConSalto(text, decl.getEnd()), nuevo });
   }
-  aplicar(archivo, texto, cambios);
+  apply(archivo, text, cambios);
   return quitados;
 }
 
@@ -155,10 +155,10 @@ function sinEfecto(expr) {
   if (ts.isTemplateExpression(expr)) return expr.templateSpans.every((s) => sinEfecto(s.expression));
   if (ts.isPropertyAccessExpression(expr)) return sinEfecto(expr.expression);
   // zod (`z.object(…)`, `XSchema.extend(…)`), `Object.freeze`, `new Set/Map` y `String.raw`: puros.
-  const texto = expr.getText();
-  if (ts.isCallExpression(expr) && /^(z\.|\w+Schema\.|Object\.freeze\(|Object\.fromEntries\(|String\.raw)/.test(texto)) return true;
-  if (ts.isNewExpression(expr) && /^new (Set|Map|WeakMap|WeakSet|RegExp)\b/.test(texto)) return true;
-  if (ts.isTaggedTemplateExpression(expr) && /^String\.raw/.test(texto)) return true;
+  const text = expr.getText();
+  if (ts.isCallExpression(expr) && /^(z\.|\w+Schema\.|Object\.freeze\(|Object\.fromEntries\(|String\.raw)/.test(text)) return true;
+  if (ts.isNewExpression(expr) && /^new (Set|Map|WeakMap|WeakSet|RegExp)\b/.test(text)) return true;
+  if (ts.isTaggedTemplateExpression(expr) && /^String\.raw/.test(text)) return true;
   return false;
 }
 
@@ -175,19 +175,19 @@ function exportKeyword(st) {
 
 /** Exports muertos de un archivo: quita `export` o borra la declaración. Devuelve { despublicados, borrados, saltados }. */
 function quitarExports(archivo, muertos) {
-  const texto = readFileSync(archivo, 'utf8');
-  const fuente = fuenteDe(archivo, texto);
-  const porNombre = new Map(muertos.map((m) => [m.nombre, m]));
+  const text = readFileSync(archivo, 'utf8');
+  const fuente = sourceOf(archivo, text);
+  const porName = new Map(muertos.map((m) => [m.nombre, m]));
   const cuenta = { despublicados: [], borrados: [], saltados: [] };
   const cambios = [];
   for (const st of fuente.statements) {
     if (ts.isExportDeclaration(st) && !st.moduleSpecifier && st.exportClause && ts.isNamedExports(st.exportClause)) {
-      const vivos = st.exportClause.elements.filter((e) => !porNombre.has(e.name.text));
+      const vivos = st.exportClause.elements.filter((e) => !porName.has(e.name.text));
       if (vivos.length === st.exportClause.elements.length) continue;
-      for (const e of st.exportClause.elements) if (porNombre.has(e.name.text)) cuenta.despublicados.push(e.name.text);
+      for (const e of st.exportClause.elements) if (porName.has(e.name.text)) cuenta.despublicados.push(e.name.text);
       const tipo = st.isTypeOnly ? 'type ' : '';
       if (vivos.length) cambios.push({ ini: st.getStart(), fin: st.getEnd(), nuevo: `export ${tipo}{ ${vivos.map((e) => e.getText(fuente)).join(', ')} };` });
-      else cambios.push({ ini: inicioConComentarios(texto, st), fin: finConSalto(texto, st.getEnd()), nuevo: '' });
+      else cambios.push({ ini: inicioConComentarios(text, st), fin: finConSalto(text, st.getEnd()), nuevo: '' });
       continue;
     }
     const kw = exportKeyword(st);
@@ -195,25 +195,25 @@ function quitarExports(archivo, muertos) {
     if (ts.canHaveModifiers(st) && ts.getModifiers(st)?.some((m) => m.kind === ts.SyntaxKind.DefaultKeyword)) continue;
     const nombres = nombresDe(st);
     if (!nombres.length || nombres.some((n) => !n)) continue;
-    const muertosAqui = nombres.map((n) => porNombre.get(n.text));
+    const muertosAqui = nombres.map((n) => porName.get(n.text));
     if (muertosAqui.every((m) => !m)) continue;
     if (muertosAqui.some((m) => !m)) {
-      cuenta.saltados.push(`${archivo}:${lineaDe(fuente, st)} ${nombres.map((n) => n.text).join(',')} (declaración múltiple mixta)`);
+      cuenta.saltados.push(`${archivo}:${lineaOf(fuente, st)} ${nombres.map((n) => n.text).join(',')} (declaración múltiple mixta)`);
       continue;
     }
-    const interno = muertosAqui.some((m) => m.usoInterno);
+    const interno = muertosAqui.some((m) => m.usoInternal);
     const conEfectoAlCargar = ts.isVariableStatement(st) && st.declarationList.declarations.some((d) => !sinEfecto(d.initializer));
     if (interno || conEfectoAlCargar) {
       let fin = kw.getEnd();
-      while (texto[fin] === ' ') fin++;
+      while (text[fin] === ' ') fin++;
       cambios.push({ ini: kw.getStart(fuente), fin, nuevo: '' });
       cuenta.despublicados.push(...nombres.map((n) => n.text));
     } else {
-      cambios.push({ ini: inicioConComentarios(texto, st), fin: finConSalto(texto, st.getEnd()), nuevo: '' });
+      cambios.push({ ini: inicioConComentarios(text, st), fin: finConSalto(text, st.getEnd()), nuevo: '' });
       cuenta.borrados.push(...nombres.map((n) => n.text));
     }
   }
-  aplicar(archivo, texto, cambios);
+  apply(archivo, text, cambios);
   return cuenta;
 }
 
@@ -229,56 +229,56 @@ function apariciones(fuente, nombre) {
 }
 
 /** Declaraciones top-level sin uso (lint) que no son export: se borran si no tienen efecto al cargar. */
-function borrarHuerfanos(archivo, lista) {
-  const texto = readFileSync(archivo, 'utf8');
-  const fuente = fuenteDe(archivo, texto);
+function borrarHuerfanos(archivo, list) {
+  const text = readFileSync(archivo, 'utf8');
+  const fuente = sourceOf(archivo, text);
   const borrados = [];
   const cambios = [];
   for (const st of fuente.statements) {
     if (exportKeyword(st)) continue;
     const nombres = nombresDe(st);
     if (!nombres.length || nombres.some((n) => !n)) continue;
-    if (!nombres.every((n) => lista.some((d) => d.nombre === n.text && d.linea === lineaDe(fuente, n)))) continue;
+    if (!nombres.every((n) => list.some((d) => d.nombre === n.text && d.linea === lineaOf(fuente, n)))) continue;
     if (ts.isVariableStatement(st) && !st.declarationList.declarations.every((d) => sinEfecto(d.initializer))) continue;
     // Escrita pero nunca leída (`x = …` en otro sitio): borrar la declaración rompería esas escrituras.
     if (nombres.some((n) => apariciones(fuente, n.text) > 1)) continue;
-    cambios.push({ ini: inicioConComentarios(texto, st), fin: finConSalto(texto, st.getEnd()), nuevo: '' });
+    cambios.push({ ini: inicioConComentarios(text, st), fin: finConSalto(text, st.getEnd()), nuevo: '' });
     borrados.push(...nombres.map((n) => n.text));
   }
-  aplicar(archivo, texto, cambios);
+  apply(archivo, text, cambios);
   return borrados;
 }
 
 function pasadaImports() {
   let total = 0;
   let huerfanos = [];
-  for (const [archivo, lista] of diagnosticos()) {
-    total += depurarImports(archivo, lista);
-    if (conExports) huerfanos = huerfanos.concat(borrarHuerfanos(archivo, lista).map((n) => `${archivo.replace(`${raiz}/`, '')}#${n}`));
+  for (const [archivo, list] of diagnosticos()) {
+    total += depurarImports(archivo, list);
+    if (withExports) huerfanos = huerfanos.concat(borrarHuerfanos(archivo, list).map((n) => `${archivo.replace(`${raiz}/`, '')}#${n}`));
   }
   return { total, huerfanos };
 }
 
 const informe = { imports: 0, despublicados: [], borrados: [], huerfanos: [], saltados: [] };
-for (let vuelta = 1; vuelta <= 12; vuelta++) {
+for (let turn = 1; turn <= 12; turn++) {
   const { total, huerfanos } = pasadaImports();
   informe.imports += total;
   informe.huerfanos.push(...huerfanos);
   let cambiosExports = 0;
-  if (conExports) {
-    const { muertos } = analizarCodigoMuerto(raiz, { archivo: EXCEPCIONES_ARCHIVO, simbolo: EXCEPCIONES_SIMBOLO });
-    const porArchivo = Map.groupBy(muertos, (m) => m.archivo);
-    for (const [archivo, lista] of porArchivo) {
-      const c = quitarExports(join(raiz, archivo), lista);
+  if (withExports) {
+    const { muertos } = analyzeCodeMuerto(raiz, { archivo: EXCEPCIONES_FILE, simbolo: EXCEPCIONES_SIMBOLO });
+    const porFile = Map.groupBy(muertos, (m) => m.archivo);
+    for (const [archivo, list] of porFile) {
+      const c = quitarExports(join(raiz, archivo), list);
       informe.despublicados.push(...c.despublicados.map((n) => `${archivo}#${n}`));
       informe.borrados.push(...c.borrados.map((n) => `${archivo}#${n}`));
       informe.saltados.push(...c.saltados);
       cambiosExports += c.despublicados.length + c.borrados.length;
     }
   }
-  console.log(`vuelta ${vuelta}: ${total} imports, ${huerfanos.length} huérfanos, ${cambiosExports} exports`);
+  console.log(`vuelta ${turn}: ${total} imports, ${huerfanos.length} huérfanos, ${cambiosExports} exports`);
   if (dry || (!total && !huerfanos.length && !cambiosExports)) break;
 }
 informe.saltados = [...new Set(informe.saltados)];
-if (conExports) writeFileSync(join(raiz, '.tmp', 'depurar-informe.json'), JSON.stringify(informe, null, 1));
+if (withExports) writeFileSync(join(raiz, '.tmp', 'depurar-informe.json'), JSON.stringify(informe, null, 1));
 console.log(`depurar: ${informe.imports} imports en desuso fuera · ${informe.despublicados.length} exports despublicados · ${informe.borrados.length} exports borrados · ${informe.huerfanos.length} declaraciones huérfanas borradas · ${informe.saltados.length} saltados${dry ? ' (dry)' : ''}`);

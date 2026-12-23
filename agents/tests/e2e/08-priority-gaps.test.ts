@@ -16,17 +16,17 @@
 // que el captain decide si fixear o documentar como known limitation.
 import assert from 'node:assert/strict';
 import type { Page } from '@browserbasehq/stagehand';
-import { arrancar, abrirGaleria, esperarMs, evidencia, crearTestE2E } from '../.audit/e2e/harness.ts';
+import { arrancar, openGallery, waitMs, evidencia, createTestE2E } from '../.audit/e2e/harness.ts';
 import { faltanRequisitos } from '../.audit/e2e/env.ts';
 import { type CtxE2E } from '../.audit/e2e/schemas.ts';
-import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
+import { coleccionTests } from '../../../src/vendor-distributions/shared/testing/tests.ts';
 
-const { test, lista, before, after } = coleccionPruebas({ categoria: 'what' });
+const { test, list, before, after } = coleccionTests({ categoria: 'what' });
 
 
 const DISPONIBLE = faltanRequisitos().length === 0;
 let ctx: CtxE2E | null = null;
-const testE2E = crearTestE2E(() => (ctx ? ctx.page : null));
+const testE2E = createTestE2E(() => (ctx ? ctx.page : null));
 
 before(async () => {
   if (!DISPONIBLE) return;
@@ -51,7 +51,7 @@ testE2E(
   async (t) => {
     if (!DISPONIBLE) return t.skip('faltan variables E2E');
     const page = pagina();
-    await abrirGaleria(page, 'iswc-toast', { ms: 4000 });
+    await openGallery(page, 'iswc-toast', { ms: 4000 });
     // Disparar toast danger via API estática.
     const triggered = await page.evaluate(() => {
       const w = window as unknown as { IswcToast?: { error: (m: string) => unknown; success: (m: string) => unknown } };
@@ -64,7 +64,7 @@ testE2E(
       t.diagnostic('IswcToast.error no expuesto en window');
       return;
     }
-    await esperarMs(400);
+    await waitMs(400);
     const r = await page.evaluate(() => {
       const items = [...document.querySelectorAll<HTMLElement>('#previewHost iswc-toast-item, #previewHost iswc-toast iswc-toast-item')];
       const danger = items.find((it) => it.getAttribute('color') === 'danger');
@@ -95,7 +95,7 @@ testE2E(
   async (t) => {
     if (!DISPONIBLE) return t.skip('faltan variables E2E');
     const page = pagina();
-    await abrirGaleria(page, 'iswc-carousel', { ms: 4000 });
+    await openGallery(page, 'iswc-carousel', { ms: 4000 });
     // Buscar carousel con autoplay activo.
     const hasAutoplay = await page.evaluate(() => {
       const c = document.querySelector<HTMLElement>('#previewHost iswc-carousel[autoplay]');
@@ -114,7 +114,7 @@ testE2E(
       return c?.getAttribute('active') ?? '';
     });
     await page.keyboard.press('Space');
-    await esperarMs(2000); // esperar 2s de autoplay (debe estar pausado)
+    await waitMs(2000); // esperar 2s de autoplay (debe estar pausado)
     const after = await page.evaluate(() => {
       const c = document.querySelector<HTMLElement>('#previewHost iswc-carousel[autoplay]');
       return c?.getAttribute('active') ?? '';
@@ -134,7 +134,7 @@ testE2E(
   async (t) => {
     if (!DISPONIBLE) return t.skip('faltan variables E2E');
     const page = pagina();
-    await abrirGaleria(page, 'iswc-carousel', { ms: 4000 });
+    await openGallery(page, 'iswc-carousel', { ms: 4000 });
     const total = await page.evaluate(() => {
       const c = document.querySelector<HTMLElement>('#previewHost iswc-carousel');
       if (!c) return 0;
@@ -149,10 +149,10 @@ testE2E(
       const c = document.querySelector<HTMLElement>('#previewHost iswc-carousel');
       c?.shadowRoot?.querySelector<HTMLElement>('.viewport')?.focus();
     });
-    await esperarMs(100);
+    await waitMs(100);
     // End debe ir al último.
     await page.keyboard.press('End');
-    await esperarMs(300);
+    await waitMs(300);
     const afterEnd = await page.evaluate(() => {
       const c = document.querySelector<HTMLElement>('#previewHost iswc-carousel');
       return Number(c?.getAttribute('active') ?? -1);
@@ -160,7 +160,7 @@ testE2E(
     assert.equal(afterEnd, total - 1, `End debe ir a ${total - 1}, actual=${afterEnd}`);
     // Home debe ir al 0.
     await page.keyboard.press('Home');
-    await esperarMs(300);
+    await waitMs(300);
     const afterHome = await page.evaluate(() => {
       const c = document.querySelector<HTMLElement>('#previewHost iswc-carousel');
       return Number(c?.getAttribute('active') ?? -1);
@@ -179,7 +179,7 @@ testE2E(
   async (t) => {
     if (!DISPONIBLE) return t.skip('faltan variables E2E');
     const page = pagina();
-    await abrirGaleria(page, 'iswc-tree', { ms: 4000 });
+    await openGallery(page, 'iswc-tree', { ms: 4000 });
     const r = await page.evaluate(() => {
       const items = [...document.querySelectorAll<HTMLElement>('#previewHost iswc-tree-item')];
       if (items.length < 2) return { total: items.length, missing: 0, sample: null };
@@ -212,16 +212,16 @@ testE2E(
   async (t) => {
     if (!DISPONIBLE) return t.skip('faltan variables E2E');
     const page = pagina();
-    await abrirGaleria(page, 'iswc-tree', { ms: 4000 });
+    await openGallery(page, 'iswc-tree', { ms: 4000 });
     // Focus el primer treeitem.
     await page.evaluate(() => {
       const first = document.querySelector<HTMLElement>('#previewHost iswc-tree-item [role="treeitem"], #previewHost iswc-tree-item');
       (first as HTMLElement)?.focus?.();
     });
-    await esperarMs(100);
+    await waitMs(100);
     // Tipear "A" debe saltar al siguiente item que empieza con A.
     await page.keyboard.press('A');
-    await esperarMs(300);
+    await waitMs(300);
     const focused = await page.evaluate(() => {
       const a = document.activeElement;
       return a ? (a.textContent ?? '').trim().slice(0, 30) : '(none)';
@@ -241,7 +241,7 @@ testE2E(
   async (t) => {
     if (!DISPONIBLE) return t.skip('faltan variables E2E');
     const page = pagina();
-    await abrirGaleria(page, 'iswc-command-palette', { ms: 4000 });
+    await openGallery(page, 'iswc-command-palette', { ms: 4000 });
     // Buscar el trigger button y focusearlo.
     const trigger = await page.evaluate(() => {
       const c = document.querySelector<HTMLElement>('#previewHost iswc-command-palette');
@@ -256,10 +256,10 @@ testE2E(
       t.diagnostic('command-palette sin trigger accesible, skip');
       return;
     }
-    await esperarMs(100);
+    await waitMs(100);
     // Abrir la paleta con Ctrl+K.
     await page.keyboard.press('Control+K');
-    await esperarMs(500);
+    await waitMs(500);
     const opened = await page.evaluate(() => {
       const c = document.querySelector<HTMLElement>('#previewHost iswc-command-palette');
       return c?.hasAttribute('open') ?? c?.shadowRoot?.querySelector('[open]') !== null;
@@ -270,7 +270,7 @@ testE2E(
     }
     // Cerrar con Escape.
     await page.keyboard.press('Escape');
-    await esperarMs(500);
+    await waitMs(500);
     const focusBack = await page.evaluate(() => {
       const t = document.querySelector<HTMLElement>('[data-test-trigger="1"]');
       return t?.contains(document.activeElement) || document.activeElement === t;
@@ -289,7 +289,7 @@ testE2E(
   async (t) => {
     if (!DISPONIBLE) return t.skip('faltan variables E2E');
     const page = pagina();
-    await abrirGaleria(page, 'iswc-dropdown', { ms: 4000 });
+    await openGallery(page, 'iswc-dropdown', { ms: 4000 });
     // Abrir el primer dropdown del demo.
     const opened = await page.evaluate(() => {
       const d = document.querySelector<HTMLElement>('#previewHost iswc-dropdown');
@@ -302,10 +302,10 @@ testE2E(
       t.diagnostic('dropdown sin trigger accesible, skip');
       return;
     }
-    await esperarMs(400);
+    await waitMs(400);
     // Verificar que End salta al último item.
     await page.keyboard.press('End');
-    await esperarMs(300);
+    await waitMs(300);
     const lastActive = await page.evaluate(() => {
       const d = document.querySelector<HTMLElement>('#previewHost iswc-dropdown');
       const items = [...(d?.querySelectorAll<HTMLElement>('iswc-dropdown-item, [role="menuitem"]') ?? [])];
@@ -316,4 +316,4 @@ testE2E(
   },
 );
 
-export default lista();
+export default list();

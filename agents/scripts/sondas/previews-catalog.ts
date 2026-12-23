@@ -34,7 +34,7 @@ function menor(a: string, b: string): boolean {
 }
 
 /** La categoria logica de cada tag (la del manifest: `data-viz` es alias de `charts`). */
-function categoriasLogicas(): Map<string, string> {
+function categoriesLogicas(): Map<string, string> {
   const mapa = new Map<string, string>();
   const manifest = readFileSync(join(root, 'src', 'manifest.ts'), 'utf8');
   for (const linea of manifest.split('\n')) {
@@ -45,7 +45,7 @@ function categoriasLogicas(): Map<string, string> {
   return mapa;
 }
 
-const logicas = categoriasLogicas();
+const logicas = categoriesLogicas();
 
 const entradas = new Map<string, Entrada>();
 
@@ -104,7 +104,7 @@ const cuerpo = tags.map((tag) => {
   return lineas.join('\n');
 }).join(',\n');
 
-const texto = [
+const text = [
   '// @contexto INDICE.md · src/previews/README.md',
   '/**',
   ' * AUTO-GENERADO por agents/scripts/sondas/previews-catalog.ts — no editar a mano.',
@@ -116,5 +116,5 @@ const texto = [
   '',
 ].join('\n');
 
-writeFileSync(destino, texto, 'utf8');
+writeFileSync(destino, text, 'utf8');
 console.log(`catalog: ${tags.length} entradas -> src/previews/catalog.ts`);

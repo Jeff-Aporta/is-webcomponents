@@ -66,7 +66,7 @@ aliases: [checkpoint-tanda03]
 ## Lock permanente respetado
 
 NO se tocaron:
-- `src/core/svg-chart-engine.ts`
+- `src/core/app/svg-chart-engine.ts`
 - `src/components/diagrams/utils/diagram-element-base.ts`
 - `src/components/diagrams/utils/diagram-types.ts`
 

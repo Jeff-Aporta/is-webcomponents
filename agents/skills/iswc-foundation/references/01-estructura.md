@@ -18,7 +18,7 @@ aliases: [estructura]
 │   │   ├── iswc.ts               ← pin canónico del kit (URL del loader con @sha40)
 │   │   ├── kit-tags.ts           ← REGISTRO ÚNICO de tags (KIT_TAGS, APP_TAGS, VIEW_TAGS) + rutas
 │   │   ├── boot.ts               ← script plano: tema/paleta antes del primer pintado
-│   │   ├── base/                 ← componente.ts (CSS, html, define, fábrica), zod.ts, props-registro.ts
+│   │   ├── base/                 ← component.ts (CSS, html, define, fábrica), zod.ts, props-registry.ts
 │   │   ├── consts/schemas.ts      ← Zod y TODOS los tipos (z.infer)
 │   │   ├── core/                 ← estado, red, sesión, URL (?s=): sin DOM, compartido
 │   │   ├── dominio/              ← reglas de negocio compartidas: sin DOM

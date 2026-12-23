@@ -8,8 +8,8 @@
  *
  *   const grupo = categoriaDe({ tag: 'iswc-cart', category: 'cart' }, { 'iswc-cart': 'ventas' }); // 'ventas'
  */
-import type { FichaGaleria } from './categoria-galeria.schemas.ts';
+import type { FichaGallery } from './categoria-galeria.schemas.ts';
 /** El grupo de una ficha: el que manda la app (`categoriasPorTag`) o, si no, el de la ficha. */
-export function categoriaDe(ficha: FichaGaleria, categoriasPorTag: Record<string, string> = {}): string {
+export function categoryOf(ficha: FichaGallery, categoriasPorTag: Record<string, string> = {}): string {
   return categoriasPorTag[ficha.tag] ?? ficha.category ?? '';
 }

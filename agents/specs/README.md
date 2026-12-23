@@ -34,7 +34,7 @@ Planes fechados de una sesión viven en `docs/superpowers/` (si existen). Al cer
 | Spec | [[transversales/iswc-full/base/is-webcomponents/agents/specs/herramientas/spec|herramientas/spec.md]] | ¿Cómo corren las herramientas online (render-lote sin checkout) y qué vigila el inventario de pines (cabeceras `@vendor`)? |
 | Spec | [[transversales/iswc-full/base/is-webcomponents/agents/specs/app-shell/spec|app-shell/spec.md]] | ¿Qué garantizan el armazón de app, sus pestañas y el acceso/sesión de la barra? |
 | Spec | [[transversales/iswc-full/base/is-webcomponents/agents/specs/public-controllers/spec|public-controllers/spec.md]] | ¿Cómo carga una app los controllers de cliente que sirve su API (`GET {api}/public-controllers`), cómo se cachean por versión y cómo se avisa cuando la versión cambia? |
-| Spec | [posicion-flotante/spec.md](posicion-flotante/spec.md) | ¿Cómo se coloca un panel flotante para que quepa ENTERO en la ventana (flip, shift, margen en em, recorte con scroll interno)? |
+| Spec | [floating-position/spec.md](floating-position/spec.md) | ¿Cómo se coloca un panel flotante para que quepa ENTERO en la ventana (flip, shift, margen en em, recorte con scroll interno)? |
 | Spec | [[transversales/iswc-full/base/is-webcomponents/agents/specs/urls-cortas/spec|urls-cortas/spec.md]] | ¿Qué pasa cuando una app se abre con un enlace corto (`#u-<código>`): a dónde lleva y qué se ve si ya no sirve? |
 | Spec | [[paridad-webawesome|paridad-webawesome.md]] | ¿Qué le falta al molde frente a Web Awesome (reactividad, form-associated, i18n, overlays, eventos, a11y) y cómo se migra (F8)? |
 | Reporte | [[catalogo-variants|catalogo-variants.md]] | Auditoría del catálogo común de variants (10-dic-2026): todo componente con superficie propia acepta el mismo catálogo |
@@ -42,7 +42,7 @@ Planes fechados de una sesión viven en `docs/superpowers/` (si existen). Al cer
 | Plan | [[plan-ecosistema-plugins|plan-ecosistema-plugins.md]] | El ecosistema como plugins de `iswc-base`: auditoría de redundancia, catálogo aglomerado y gateway (2026-12-11) |
 | Plan | [[transversales/iswc-full/base/is-webcomponents/agents/specs/cdn|cdn.md]] (F3/F7, el plan vive aqui) | Carga modular perezosa del kit, alias `@jeff-aporta/iswc-base`, loader en capas y retiro de `iswc-graficas` (2026-11-04) |
 | Reporte | [[iswc-refactor-f6|iswc-refactor-f6.md]] | F6 del refactor ISWC 2026-09-08 (gates verdes) |
-| Plantillas | [[whatsapp-bot/tests/plantillas.test.ts|plantillas/]] | `spec.template.md`, `tasks.template.md` |
+| Plantillas | [[whatsapp-bot/tests/templates.test.ts|templates/]] | `spec.template.md`, `tasks.template.md` |
 | ADR | [[adr|adr.md]] | Decisiones cerradas |
 | Lesson | [[lessons|lessons.md]] | Índice del diario |
 

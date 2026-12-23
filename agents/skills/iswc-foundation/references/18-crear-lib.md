@@ -63,7 +63,7 @@ Qué hace (todo determinista e idempotente):
    Los `@use` de SCSS que salen del dominio (`../../core/diagram-kit`) pasan a parciales vendorizados del kit.
 4. **Llena** `APP_TAGS` y `RUTAS` de `src/js/kit-tags.ts` de la lib con los tags movidos.
 5. **Genera** `view/demo/manifest.json` de la lib (una entrada por componente con módulo propio).
-6. **Con `--sha-plugin`**: registra el plugin en `agents/scripts/plugins.json` del núcleo (pineado a ese SHA) y marca
+6. **Con `--sha-plugin`**: registra el plugin en `agents/scripts/quality/plugins.json` del núcleo (pineado a ese SHA) y marca
    sus componentes como «Plugin» (con el enlace al repo) en `src/manifest.ts` del núcleo.
 7. **Imprime** el informe JSON de lo que hizo (copiarlo al informe del encargo).
 

@@ -62,8 +62,8 @@ async function archivos(raiz: string, rel = ''): Promise<string[]> {
 
 /** Los nombres de entidad del contrato (singular y plural) de un manifiesto, de archivo o URL. */
 async function entidadesDe(contrato: string): Promise<Set<string>> {
-  const texto = /^https?:/.test(contrato) ? await (await fetch(contrato)).text() : await readFile(contrato, 'utf8');
-  const manifiesto = ZContratoMinimo.parse(JSON.parse(texto));
+  const text = /^https?:/.test(contrato) ? await (await fetch(contrato)).text() : await readFile(contrato, 'utf8');
+  const manifiesto = ZContratoMinimo.parse(JSON.parse(text));
   const out = new Set<string>();
   for (const e of manifiesto.entidades) {
     if (e.singular) out.add(e.singular);
@@ -73,7 +73,7 @@ async function entidadesDe(contrato: string): Promise<Set<string>> {
 }
 
 /** Lo que el detector encuentra en un front (lista vacía = front limpio). */
-export async function detectarVendor(front: string, contrato: string | null = null): Promise<HallazgoVendor[]> {
+export async function detectVendor(front: string, contrato: string | null = null): Promise<HallazgoVendor[]> {
   const entidades = contrato ? await entidadesDe(contrato) : new Set<string>();
   const hallazgos: HallazgoVendor[] = [];
   for (const rel of await archivos(front)) {
@@ -83,14 +83,14 @@ export async function detectarVendor(front: string, contrato: string | null = nu
       continue;
     }
     if (!CODIGO.test(rel)) continue;
-    const texto = await readFile(join(front, rel), 'utf8');
-    if (enVendor && USA_CLIENTE_DER.test(texto)) {
+    const text = await readFile(join(front, rel), 'utf8');
+    if (enVendor && USA_CLIENTE_DER.test(text)) {
       hallazgos.push({ tipo: 'vendor-cliente', archivo: rel, detalle: 'cliente de DER vendorizado' });
-    } else if (!enVendor && IMPORT_DER.test(texto)) {
+    } else if (!enVendor && IMPORT_DER.test(text)) {
       hallazgos.push({ tipo: 'import-der', archivo: rel, detalle: 'import directo de DER: use los modulos de GET public-controllers' });
     }
     if ((rel.endsWith('.schemas.ts') || rel.endsWith('/schemas.ts')) && entidades.size > 0) {
-      const repetidas = [...entidades].filter((n) => new RegExp(`["'\`]${n}["'\`]`).test(texto));
+      const repetidas = [...entidades].filter((n) => new RegExp(`["'\`]${n}["'\`]`).test(text));
       if (repetidas.length > 0) hallazgos.push({ tipo: 'schemas-duplicados', archivo: rel, detalle: `redeclara ${repetidas.join(', ')}` });
     }
   }
@@ -118,7 +118,7 @@ function esPrincipal(url: string = import.meta.url, argv1: string | undefined = 
 if (esPrincipal()) {
   const front = opcion('front') ?? '.';
   try {
-    const hallazgos = await detectarVendor(front, opcion('contrato'));
+    const hallazgos = await detectVendor(front, opcion('contrato'));
     for (const h of hallazgos) console.log(`${h.tipo}\t${h.archivo}\t${h.detalle}`);
     console.log(hallazgos.length > 0 ? `detectar-vendor-controllers: ${hallazgos.length} hallazgo(s)` : 'detectar-vendor-controllers: limpio');
     process.exit(hallazgos.length > 0 ? 1 : 0);

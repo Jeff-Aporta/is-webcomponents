@@ -28,7 +28,7 @@
 //   - En un consumidor, `agents/scripts/**/*.mjs` se barre aunque esté bajo `agents/scripts/vendor/` (son scripts propios).
 //
 // Excepciones (EXCEPCIONES): archivos que citan los nombres viejos a propósito (historia, alias, llaves de storage en
-// producción que se migran en código). El guardián `agents/tests/gobernanza/nomenclatura.test.ts` usa la misma lista.
+// producción que se migran en código). El guardián `agents/tests/governance/structure/naming.test.ts` usa la misma lista.
 //
 // Idempotente: una segunda corrida no encuentra nada que reescribir.
 import { existsSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
@@ -45,24 +45,24 @@ const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
  * salta `dist/` (si no, el codemod y el guardián de otra rama se tachan a si mismos por citar los
  * nombres viejos a propósito).
  */
-export const SALTAR_CARPETAS = new Set(['node_modules', '.git', 'dist', '.shots', '.iswc-render-tmp', 'WT', '.workspaces']);
+export const SALTAR_FOLDERS = new Set(['node_modules', '.git', 'dist', '.shots', '.iswc-render-tmp', 'WT', '.workspaces']);
 
 /** Archivos o carpetas (ruta desde la raíz, con `/`) que citan los nombres viejos a propósito. */
 export const EXCEPCIONES = {
   'agents/scripts/codemods/nomenclatura-iswc-base.mjs': 'este codemod: define las reglas con los nombres viejos',
-  'agents/tests/gobernanza/nomenclatura.test.ts': 'el guardián: busca los nombres viejos',
+  'agents/tests/governance/structure/naming.test.ts': 'el guardián: busca los nombres viejos',
   'agents/specs/lessons.md': 'historia: cita iswc-root como nombre histórico',
   'agents/specs/adr.md': 'historia: cita iswc-root como nombre histórico',
   'src/vendor-distributions/shared/tools/pin-update.mjs': 'mapa ALIAS: reescribe pines con nombres viejos al real',
-  'agents/tests/gobernanza/pin-update.test.ts': 'prueba el mapa ALIAS con pines de nombres viejos',
-  'src/core/iswc-storage.ts': 'llave de storage en producción `iswc-root` (se migra a `iswc:root`)',
-  'src/core/prefs.ts': 'llave de storage en producción `is-webcomponents` (root legacy que se migra)',
-  'agents/tests/gobernanza/iswc-storage.test.ts': 'prueba la migración de la llave `iswc-root`',
-  'agents/tests/componentes/prefs-contract.test.ts': 'prueba la migración del root legacy `is-webcomponents`',
+  'agents/tests/governance/cdn/pin-update.test.ts': 'prueba el mapa ALIAS con pines de nombres viejos',
+  'src/core/data/iswc-storage.ts': 'llave de storage en producción `iswc-root` (se migra a `iswc:root`)',
+  'src/core/data/prefs.ts': 'llave de storage en producción `is-webcomponents` (root legacy que se migra)',
+  'agents/tests/governance/quality/iswc-storage.test.ts': 'prueba la migración de la llave `iswc-root`',
+  'agents/tests/components/attributes/prefs-contract.test.ts': 'prueba la migración del root legacy `is-webcomponents`',
   'scripts/migrations/': 'migraciones históricas ya corridas (listas PRESERVE con el nombre del repo)',
 };
 
-const barras = (ruta) => ruta.replaceAll('\\', '/');
+const barras = (route) => route.replaceAll('\\', '/');
 
 /** true si la ruta (desde la raíz, con `/`) es una excepción. */
 export function esExcepcion(rel) {
@@ -73,12 +73,12 @@ export function esExcepcion(rel) {
 }
 
 /** true si la carpeta no se barre. */
-export function saltarCarpeta(nombre) {
-  return SALTAR_CARPETAS.has(nombre) || nombre.startsWith('.tmp');
+export function saltarFolder(nombre) {
+  return SALTAR_FOLDERS.has(nombre) || nombre.startsWith('.tmp');
 }
 
 /** true si el archivo no se barre (salidas de auditoría, el `.git` cuando es FICHERO). */
-export function saltarArchivo(rel) {
+export function saltarFile(rel) {
   // `.git` es carpeta en un clon normal (ya la salta `saltarCarpeta`), pero en un worktree o en un
   // submódulo es un FICHERO con la ruta del repo: si se barre, el guardián lee la ruta y marca el
   // nombre real del repo como si fuera fuente. No es fuente: no se barre.
@@ -90,7 +90,7 @@ export const LINEA_ALIAS = /(?:iswc-root|is-webcomponents|iswc-base)\|(?:iswc-ro
 /** Hueco del repo: lo que va justo antes del nombre en una URL o slug del repo. */
 const HUECO = /(?:jeff-aporta\\?\/|jeff-aporta\\?\.github\\?\.io\\?\/)$/i;
 /** Campo `repo` con el nombre del repo como valor. */
-const CAMPO_REPO = /\brepo["']?\s*[:=]\s*["']$/;
+const FIELD_REPO = /\brepo["']?\s*[:=]\s*["']$/;
 
 /** Reescribe una línea; devuelve `[nueva, cambios]`. */
 export function transformarLinea(linea) {
@@ -104,7 +104,7 @@ export function transformarLinea(linea) {
   });
   out = out.replace(/is-webcomponents/g, (m, i, s) => {
     const antes = s.slice(0, i);
-    if (HUECO.test(antes) || s[i + m.length] === '@' || CAMPO_REPO.test(antes)) return m;
+    if (HUECO.test(antes) || s[i + m.length] === '@' || FIELD_REPO.test(antes)) return m;
     n++;
     return 'iswc-base';
   });
@@ -112,7 +112,7 @@ export function transformarLinea(linea) {
 }
 
 /** Extensiones de código JS/TS: en ellas los literales de regex no se reescriben. */
-const EXT_CODIGO = /\.(?:[cm]?[jt]s|[jt]sx)$/;
+const EXT_CODE = /\.(?:[cm]?[jt]s|[jt]sx)$/;
 /** Palabras tras las que un `/` abre una regex (no una división). */
 const PALABRAS_ANTES_REGEX = /(?:^|[^\w$.])(?:return|typeof|case|in|of|delete|void|throw|new|else|do|yield|await)$/;
 
@@ -179,10 +179,10 @@ export function protegerRegex(linea, estado = { bloque: false }) {
 }
 
 /** Reescribe un texto; devuelve `[nuevo, cambios]`. `esCodigo`: JS/TS (los literales de regex quedan intactos). */
-export function transformar(texto, esCodigo = false) {
+export function transformar(text, esCodigo = false) {
   let total = 0;
   const estado = { bloque: false };
-  const lineas = texto.split('\n').map((l) => {
+  const lineas = text.split('\n').map((l) => {
     if (!esCodigo) {
       const [nueva, n] = transformarLinea(l);
       total += n;
@@ -196,7 +196,7 @@ export function transformar(texto, esCodigo = false) {
   return [lineas.join('\n'), total];
 }
 
-function esTexto(buf) {
+function esText(buf) {
   const n = Math.min(buf.length, 8000);
   for (let i = 0; i < n; i++) if (buf[i] === 0) return false;
   return true;
@@ -206,7 +206,7 @@ function esTexto(buf) {
  * true si `rel` (desde la raíz de un CONSUMIDOR) está bajo una carpeta `vendor/`: copias del kit, no se reescriben.
  * Excepción: los `.mjs` de `agents/scripts/` (p. ej. `scripts/vendor/vendor-iswc-tools.mjs`) son del consumidor y sí se barren.
  */
-export function esVendorDeConsumidor(rel) {
+export function esVendorOfConsumidor(rel) {
   if (/^scripts\/.*\.mjs$/.test(rel)) return false;
   return /(?:^|\/)vendor\//.test(rel);
 }
@@ -246,27 +246,27 @@ export function ignoradasPorGit(raiz = RAIZ) {
  * Archivos de texto a barrer (rutas absolutas). `raiz` es la raíz del proyecto barrido (default: el kit); en otra
  * raíz (consumidor) se saltan los archivos bajo `vendor/`.
  */
-export function listar(dir = RAIZ, salida = [], raiz = RAIZ) {
+export function list(dir = RAIZ, salida = [], raiz = RAIZ) {
   const consumidor = resolve(raiz) !== RAIZ;
   const ignoradas = ignoradasPorGit(raiz);
   for (const nombre of readdirSync(dir)) {
-    const ruta = join(dir, nombre);
-    const rel = barras(relative(raiz, ruta));
+    const route = join(dir, nombre);
+    const rel = barras(relative(raiz, route));
     // ¿La ruta (o alguna carpeta que la contiene) está en la lista de ignoradas?
     if (ignoradas.has(rel) || ignoradas.has(`${rel}/`)) continue;
-    const st = statSync(ruta);
+    const st = statSync(route);
     if (st.isDirectory()) {
-      if (!saltarCarpeta(nombre) && !esExcepcion(`${rel}/`)) listar(ruta, salida, raiz);
-    } else if (!saltarArchivo(rel) && !esExcepcion(rel) && !(consumidor && esVendorDeConsumidor(rel)) && st.size < 8_000_000) {
-      salida.push(ruta);
+      if (!saltarFolder(nombre) && !esExcepcion(`${rel}/`)) list(route, salida, raiz);
+    } else if (!saltarFile(rel) && !esExcepcion(rel) && !(consumidor && esVendorOfConsumidor(rel)) && st.size < 8_000_000) {
+      salida.push(route);
     }
   }
   return salida;
 }
 
-function rastreado(ruta, raiz) {
+function rastreado(route, raiz) {
   try {
-    execFileSync('git', ['ls-files', '--error-unmatch', ruta], { cwd: raiz, stdio: 'ignore' });
+    execFileSync('git', ['ls-files', '--error-unmatch', route], { cwd: raiz, stdio: 'ignore' });
     return true;
   } catch {
     return false;
@@ -276,28 +276,28 @@ function rastreado(ruta, raiz) {
 /** Mueve carpetas y archivos con `iswc-root` en el nombre (de arriba abajo: tras mover una carpeta se entra en el destino). */
 function renombrar(seco, raiz = RAIZ, dir = raiz, hechos = []) {
   for (const nombre of readdirSync(dir)) {
-    const ruta = join(dir, nombre);
-    const rel = barras(relative(raiz, ruta));
-    const st = statSync(ruta);
-    if (st.isDirectory() && (saltarCarpeta(nombre) || esExcepcion(`${rel}/`))) continue;
+    const route = join(dir, nombre);
+    const rel = barras(relative(raiz, route));
+    const st = statSync(route);
+    if (st.isDirectory() && (saltarFolder(nombre) || esExcepcion(`${rel}/`))) continue;
     if (nombre.includes('iswc-root')) {
       const destino = join(dir, nombre.replaceAll('iswc-root', 'iswc-base'));
       hechos.push(`${rel} → ${barras(relative(raiz, destino))}`);
       if (!seco) {
         if (existsSync(destino)) throw new Error(`destino ya existe: ${destino}`);
-        if (rastreado(ruta, raiz)) execFileSync('git', ['mv', ruta, destino], { cwd: raiz, stdio: 'inherit' });
-        else renameSync(ruta, destino);
+        if (rastreado(route, raiz)) execFileSync('git', ['mv', route, destino], { cwd: raiz, stdio: 'inherit' });
+        else renameSync(route, destino);
       }
-      if (st.isDirectory()) renombrar(seco, raiz, seco ? ruta : destino, hechos);
+      if (st.isDirectory()) renombrar(seco, raiz, seco ? route : destino, hechos);
       continue;
     }
-    if (st.isDirectory()) renombrar(seco, raiz, ruta, hechos);
+    if (st.isDirectory()) renombrar(seco, raiz, route, hechos);
   }
   return hechos;
 }
 
 /** `--raiz=<ruta>` de la línea de órdenes (absoluta o relativa al cwd); sin ella, el kit. */
-export function raizDeArgs(argv) {
+export function raizOfArgs(argv) {
   const arg = argv.find((a) => a.startsWith('--raiz='));
   if (!arg) return RAIZ;
   const raiz = resolve(arg.slice('--raiz='.length));
@@ -307,27 +307,27 @@ export function raizDeArgs(argv) {
 
 function main() {
   const seco = process.argv.includes('--dry-run');
-  const raiz = raizDeArgs(process.argv);
+  const raiz = raizOfArgs(process.argv);
   if (raiz !== RAIZ) console.log(`raíz: ${raiz} (consumidor: lo que está bajo vendor/ solo se mueve, no se reescribe)`);
   const movidos = renombrar(seco, raiz);
-  const porCarpeta = {};
+  const porFolder = {};
   let total = 0;
   let tocados = 0;
-  for (const archivo of listar(raiz, [], raiz)) {
+  for (const archivo of list(raiz, [], raiz)) {
     const buf = readFileSync(archivo);
-    if (!esTexto(buf)) continue;
+    if (!esText(buf)) continue;
     const previo = buf.toString('utf8');
-    const [nuevo, n] = transformar(previo, EXT_CODIGO.test(archivo));
+    const [nuevo, n] = transformar(previo, EXT_CODE.test(archivo));
     if (!n) continue;
     const rel = barras(relative(raiz, archivo));
     const carpeta = rel.includes('/') ? rel.split('/')[0] : '(raíz)';
-    porCarpeta[carpeta] = (porCarpeta[carpeta] ?? 0) + n;
+    porFolder[carpeta] = (porFolder[carpeta] ?? 0) + n;
     total += n;
     tocados++;
     if (!seco) writeFileSync(archivo, nuevo);
   }
   for (const m of movidos) console.log(`mv ${m}`);
-  for (const [carpeta, n] of Object.entries(porCarpeta).sort((a, b) => b[1] - a[1])) console.log(`${String(n).padStart(5)}  ${carpeta}`);
+  for (const [carpeta, n] of Object.entries(porFolder).sort((a, b) => b[1] - a[1])) console.log(`${String(n).padStart(5)}  ${carpeta}`);
   console.log(`${seco ? '[dry-run] ' : ''}${total} menciones en ${tocados} archivos; ${movidos.length} rutas movidas`);
 }
 

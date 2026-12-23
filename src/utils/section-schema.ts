@@ -132,7 +132,7 @@ const StatesSectionSchema = z.object({
 });
 
 /** Eventos: filas `{ evento, detalle?, cuando }`. */
-const EventosSectionSchema = z.object({
+const SectionSchemaEvents = z.object({
   table: z.array(
     z
       .object({
@@ -260,7 +260,7 @@ const SectionsMapSchema = z.object({
   atributos: AtributosSectionSchema.optional(),
   props: PropsSectionSchema.optional(),
   states: StatesSectionSchema.optional(),
-  eventos: EventosSectionSchema.optional(),
+  eventos: SectionSchemaEvents.optional(),
   slots: SlotsSectionSchema.optional(),
   parts: PartsSectionSchema.optional(),
   apiJs: ApiJsSectionSchema.optional(),

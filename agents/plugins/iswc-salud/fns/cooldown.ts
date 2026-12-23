@@ -7,7 +7,7 @@
  * migra UNA vez: los cooldowns VIGENTES se conservan tal cual (mismo `until`), así que el gate
  * respeta el cooldown que ya tenía.
  */
-import type { TAlmacenSalud, TCooldown, Contexto, TCooldownSqlite, TDecisionCooldown, TEntradaCooldownLegacy, TResultadoMigracion } from "../schemas.ts";
+import type { TStoreSalud, TCooldown, Context, TCooldownSqlite, TDecisionCooldown, TEntradaCooldownLegacy, TResultMigracion } from "../schemas.ts";
 import { FACTOR_COOLDOWN } from "../schemas.ts";
 import { migrarCooldownsJsonSqlite } from "../../../../src/vendor-distributions/shared/testing/salud-sqlite.ts";
 
@@ -15,15 +15,15 @@ import { migrarCooldownsJsonSqlite } from "../../../../src/vendor-distributions/
  * Crea el cooldown de un contexto (`e2e` o `consistencia`) sobre el SQLite de logs.
  * `factor` es el multiplicador del cooldown (1440 por defecto: 1 min de verde -> 24 h).
  */
-export function crearCooldownSqlite(
-    almacen: TAlmacenSalud,
-    opciones: { app: string; contexto: Contexto; factor?: number; now?: () => number },
+export function createCooldownSqlite(
+    almacen: TStoreSalud,
+    options: { app: string; contexto: Context; factor?: number; now?: () => number },
 ): TCooldownSqlite {
-    const factor = opciones.factor ?? FACTOR_COOLDOWN;
-    const ahora = opciones.now ?? (() => Date.now());
+    const factor = options.factor ?? FACTOR_COOLDOWN;
+    const ahora = options.now ?? (() => Date.now());
 
     const check = (clave: string): TDecisionCooldown => {
-        const fila = almacen.leerCooldown(opciones.app, opciones.contexto, clave);
+        const fila = almacen.readCooldown(options.app, options.contexto, clave);
         const t = ahora();
         if (fila && fila.until > t) return { skip: true, until: fila.until, remainingMs: fila.until - t };
         return { skip: false, until: fila?.until ?? -1, remainingMs: 0 };
@@ -32,9 +32,9 @@ export function crearCooldownSqlite(
     const record = (clave: string, duracionMs: number, ok: boolean, factorCooldown = 1): void => {
         const t = ahora();
         const ms = Math.max(0, Math.round(duracionMs * factor * factorCooldown));
-        almacen.guardarCooldown({
-            app: opciones.app,
-            contexto: opciones.contexto,
+        almacen.saveCooldown({
+            app: options.app,
+            contexto: options.contexto,
             clave,
             duracionMs: ms,
             okAt: ok ? t : null,
@@ -43,7 +43,7 @@ export function crearCooldownSqlite(
         });
     };
 
-    const leer = (clave: string): TCooldown | null => almacen.leerCooldown(opciones.app, opciones.contexto, clave);
+    const leer = (clave: string): TCooldown | null => almacen.readCooldown(options.app, options.contexto, clave);
 
     return { check, record, leer };
 }
@@ -57,8 +57,8 @@ export function crearCooldownSqlite(
  * - La migración es idempotente: repetirla no cambia nada.
  */
 export function migrarCooldownsJson(
-    almacen: TAlmacenSalud,
-    opciones: { rutaJson: string; app: string; contexto?: Contexto; now?: () => number },
-): TResultadoMigracion {
-    return migrarCooldownsJsonSqlite(almacen.db, { rutaJson: opciones.rutaJson, app: opciones.app, contexto: opciones.contexto, now: opciones.now });
+    almacen: TStoreSalud,
+    options: { routeJson: string; app: string; contexto?: Context; now?: () => number },
+): TResultMigracion {
+    return migrarCooldownsJsonSqlite(almacen.db, { routeJson: options.routeJson, app: options.app, contexto: options.contexto, now: options.now });
 }

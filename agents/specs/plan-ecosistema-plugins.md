@@ -30,8 +30,8 @@ del ecosistema (componentes, armazones, vistas y las apps enteras) se distribuye
 
 | Pieza | Dónde | Qué hace |
 |---|---|---|
-| Registro de plugins (fuente) | `agents/scripts/plugins.json` | Qué plugin hay, de qué repo, con qué pin SHA y qué tags trae. |
-| Registro publicado | `dist/cdn/plugins.json` (lo escribe `agents/scripts/build.mjs:507-517`) | Proyección de 5 campos (`app`, `repo`, `sha`, `prefijo`, `tags`). El loader lo pide una vez por página. |
+| Registro de plugins (fuente) | `agents/scripts/quality/plugins.json` | Qué plugin hay, de qué repo, con qué pin SHA y qué tags trae. |
+| Registro publicado | `dist/cdn/plugins.json` (lo escribe `agents/scripts/build/build.mjs:507-517`) | Proyección de 5 campos (`app`, `repo`, `sha`, `prefijo`, `tags`). El loader lo pide una vez por página. |
 | Enrutado por tag | `src/cdn/loader-plugin.ts:63` (`pluginDeTag`) y `:200` (`cargarPluginDeTag`) | **Sí existe**: pide el registro, encuentra el plugin del tag y lo carga. |
 | Enrutador de plugins | `src/cdn/loader.ts:991` (`iswcLoader.loadPlugin`) | Registra los tags de otra app por `repo + SHA + prefijo`. |
 | Cargador externo | `src/cdn/loader.ts:1001` (`iswcLoader.cargarPlugin`) | Baja `plugin.json` de una app externa y carga componentes, paletas y herramientas. |
@@ -142,7 +142,7 @@ modo/alias de esa, o se aparta (nunca se borra un repo: se aparta).
 | 14 | Formularios de entidad | 15 formularios de `avatar` | `iswc-form` + `iswc-input` | `iswu-` | Se reescriben como configuración del formulario común. |
 | 15 | Migas/pestañas/menú | `crm-*`, `m2-*`, `av-*` | `iswc-breadcrumb`, `iswc-tab-group`, `iswc-app-nav` | `iswu-` | Un juego de navegación en el kit. |
 | 16 | Plugins de datos duplicados | `iswc-datos` (15 tags) ⊂ `iswc-data-kit` (50) | `iswc-data-kit` | `iswdt-` | Apartar `iswc-datos`. |
-| 17 | Vistas/plantillas de panel | plantilla del panel 4399, `views/` de `iswc-views` | `iswc-ui-kit` | `iswu-` | La plantilla del panel 4399 se sirve desde el kit. |
+| 17 | Vistas/templates de panel | plantilla del panel 4399, `views/` de `iswc-views` | `iswc-ui-kit` | `iswu-` | La plantilla del panel 4399 se sirve desde el kit. |
 | 18 | Piezas **no** redundantes | hoja de cálculo, visor de PDF, cámara, mapa, PSP | cada una | su plugin | Se conservan: no son duplicados. |
 
 ## 5. Diseño del gateway
@@ -173,8 +173,8 @@ Contrato `iswc-catalogo/v1` (`src/cdn/build/catalogo.schemas.ts`):
 }
 ```
 
-- **Fuente única**: el registro (`agents/scripts/plugins.json`). El catálogo lo genera el build del kit
-  (`agents/scripts/build.mjs`, bloque `catalogo.json`, junto al de `plugins.json`).
+- **Fuente única**: el registro (`agents/scripts/quality/plugins.json`). El catálogo lo genera el build del kit
+  (`agents/scripts/build/build.mjs`, bloque `catalogo.json`, junto al de `plugins.json`).
 - **El kit también es un plugin** del catálogo (`iswc-base`), con sus propios tags y su URL.
 - **Una sola petición** contesta: qué plugin trae cada tag, qué rutas existen y dónde se compra cada cosa.
 - **Las URLs se resuelven en el build**, no en runtime: el loader deja de recomponer `gh/<repo>@<sha>/` en tres
@@ -214,8 +214,8 @@ gateway no sustituye al router de la app: lo alimenta).
 
 1. La app declara sus vistas/layouts/rutas en su build (`construirApp({ plugin: { vistas, layouts, rutas } })`).
 2. Su `plugin.json` los publica; su `plugin.json` se sube al CDN con el pin.
-3. El registro del kit (`agents/scripts/plugins.json`) declara el plugin (repo, SHA, prefijo, tags) y sus vistas.
-   `agents/scripts/sincronizar-catalogo.mjs` completa el registro con los módulos que publica el manifiesto.
+3. El registro del kit (`agents/scripts/quality/plugins.json`) declara el plugin (repo, SHA, prefijo, tags) y sus vistas.
+   `agents/scripts/quality/sincronizar-catalogo.mjs` completa el registro con los módulos que publica el manifiesto.
 4. El build del kit publica el catálogo con todo dentro.
 5. Una página cualquiera: `await iswcLoader.gateway.load('/panel')` y la vista está.
 
@@ -224,20 +224,20 @@ gateway no sustituye al router de la app: lo alimenta).
 | Pieza | Fichero | Qué |
 |---|---|---|
 | Generador del catálogo | `src/cdn/build/catalogo.ts` + `catalogo.schemas.ts` | `construirCatalogo(registro, opts)` → el catálogo aglomerado. |
-| Publicación | `agents/scripts/build.mjs` (bloque `catalogo.json`) | El kit publica `dist/cdn/catalogo.json`. |
-| Sincronizador del registro | `agents/scripts/sincronizar-catalogo.mjs` | Completa el registro con los módulos que publica cada `plugin.json` (`--verificar` para el gate). |
+| Publicación | `agents/scripts/build/build.mjs` (bloque `catalogo.json`) | El kit publica `dist/cdn/catalogo.json`. |
+| Sincronizador del registro | `agents/scripts/quality/sincronizar-catalogo.mjs` | Completa el registro con los módulos que publica cada `plugin.json` (`--verificar` para el gate). |
 | Gateway | `src/cdn/loader-gateway.ts` + `schemas.ts` | Capa 2: catálogo, resolución por ruta, carga y mapa de rutas. |
 | API pública | `src/cdn/loader.ts` (`iswcLoader.gateway`) + `schemas.ts` | La forma del loader incluye el gateway. |
 | Manifiesto con vistas | `src/cdn/schemas.ts` + `src/cdn/build/construir-app.ts`/`.schemas.ts` | `vistas` (v1 y v2), `layouts`, `rutas` y `datos`, con validación. |
-| App piloto | `agents/scripts/plugins.json` (entrada `iswc-data-kit`) | Registrada con 4 vistas, 1 layout y 4 rutas. |
-| Pruebas | `agents/tests/gobernanza/catalogo.test.ts`, `agents/tests/navegador/gateway-catalogo.test.ts` | El catálogo sale del registro; y en Chromium headless, el gateway enruta `/panel`, carga el plugin y la vista se pinta. |
+| App piloto | `agents/scripts/quality/plugins.json` (entrada `iswc-data-kit`) | Registrada con 4 vistas, 1 layout y 4 rutas. |
+| Pruebas | `agents/tests/governance/components/catalog.test.ts`, `agents/tests/navegador/gateway-catalogo.test.ts` | El catálogo sale del registro; y en Chromium headless, el gateway enruta `/panel`, carga el plugin y la vista se pinta. |
 
 ### 6.1 El inventario del kit cubre lo publicado (12-dic-2026)
 
 | Pieza | Fichero | Qué |
 |---|---|---|
 | Inventario | `src/manifest.ts` | Los 22 tags que las LIBs del kit publicaban y que faltaban (los 19 `iswd-*`, `iswdt-panel`, `iswm-estudio-medios` e `iswc-time-range-dial`) entran con su categoría y su plugin. |
-| Guardián | `agents/tests/gobernanza/manifest-plugins.test.ts` | Todo tag que publica una LIB del kit tiene que estar en el inventario, con su categoría y su plugin; y el inventario no atribuye un tag al plugin que no lo trae. |
+| Guardián | `agents/tests/governance/components/manifest-plugins.test.ts` | Todo tag que publica una LIB del kit tiene que estar en el inventario, con su categoría y su plugin; y el inventario no atribuye un tag al plugin que no lo trae. |
 | Índice | `agents/skills/iswc-base/SKILL.md` + `catalog.md` (+ `agents/scripts/sondas/sync-skill-catalog.mjs`) | Las filas de los tags de cualquier prefijo (`iswd-`, `iswdt-`, `iswm-`) sobreviven a la regeneración del catálogo. |
 
 **Aprendizajes de la primera ola (12-dic-2026, el panel del 4399):**

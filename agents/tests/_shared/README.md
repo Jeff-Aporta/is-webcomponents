@@ -17,5 +17,5 @@ Lo que se puede afirmar de cualquier componente: el contrato, el molde, el CSS c
 
 `png.ts` (comparador de PNG) y `rutas-reales.ts` (payloads de los flujos reales del proyecto de
 ejemplo) se quedaron sin consumidor cuando los diagramas salieron del kit al plugin `iswc-data-kit`.
-Siguen aquí como excepción con razón (`agents/tests/gobernanza/sin-codigo-muerto.test.ts`); lo propio es
+Siguen aquí como excepción con razón (`agents/tests/governance/structure/no-dead-code.test.ts`); lo propio es
 borrarlos del kit (`git rm`) cuando el plugin los haya absorbido.

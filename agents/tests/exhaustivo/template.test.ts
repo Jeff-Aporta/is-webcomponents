@@ -24,10 +24,10 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { dirname } from 'node:path';
-import { extraerMetaComponente } from '../.audit/motor/validators/consistency.js';
-import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
+import { extractMetaComponent } from '../.audit/motor/validators/consistency.js';
+import { coleccionTests } from '../../../src/vendor-distributions/shared/testing/tests.ts';
 
-const { test, lista } = coleccionPruebas({ categoria: 'what' });
+const { test, list } = coleccionTests({ categoria: 'what' });
 
 
 const __filename = fileURLToPath(import.meta.url);
@@ -42,16 +42,16 @@ const RUTA_JSON = join(RAIZ, 'src/components/helpers/md-render.json');
 /** Evento propio del componente (el que emite para avisar de un cambio). */
 const EVENTO = 'iswc-change';
 
-function leerFuente(): string {
+function readSource(): string {
   return existsSync(RUTA_COMPONENTE) ? readFileSync(RUTA_COMPONENTE, 'utf8') : '';
 }
 
-function leerJson(): any {
+function readJson(): any {
   return existsSync(RUTA_JSON) ? JSON.parse(readFileSync(RUTA_JSON, 'utf8')) : null;
 }
 
 test('plantilla: plantilla: iswc-md-render: módulo existe y es importable', async () => {
-  const src = leerFuente();
+  const src = readSource();
   assert.ok(src.length > 0, `El módulo ${RUTA_COMPONENTE} debe existir y no estar vacío`);
   // El módulo debe registrar el custom element (vía customElements.define o factory).
   assert.ok(
@@ -61,11 +61,11 @@ test('plantilla: plantilla: iswc-md-render: módulo existe y es importable', asy
 });
 
 test('plantilla: plantilla: iswc-md-render: declara observedAttributes', async () => {
-  const src = leerFuente();
+  const src = readSource();
   // Molde IswcElement: los observados van en `static observed` (el molde arma observedAttributes).
   const obs = src.match(/static\s+(?:override\s+)?observed\s*=/);
   assert.ok(obs, 'debe declarar static observed');
-  const meta = await extraerMetaComponente(RUTA_COMPONENTE);
+  const meta = await extractMetaComponent(RUTA_COMPONENTE);
   assert.ok(meta, 'extraerMetaComponente debe devolver meta');
   assert.ok(
     meta!.atributosObservados.size > 0,
@@ -74,7 +74,7 @@ test('plantilla: plantilla: iswc-md-render: declara observedAttributes', async (
 });
 
 test('plantilla: plantilla: iswc-md-render: emite al menos un evento iswc-*', () => {
-  const src = leerFuente();
+  const src = readSource();
   // Acepta `emit(this, "iswc-click", ...)` además de `emit('iswc-click', ...)`.
   assert.ok(
     /emit\s*\([^,]*,\s*['"`]iswc-[a-z-]+['"`]/.test(src) || /emit\s*\(\s*['"`]iswc-[a-z-]+['"`]/.test(src),
@@ -83,7 +83,7 @@ test('plantilla: plantilla: iswc-md-render: emite al menos un evento iswc-*', ()
 });
 
 test('plantilla: plantilla: iswc-md-render: JSON preview respeta esquema iswc-preview/v1', () => {
-  const json = leerJson();
+  const json = readJson();
   assert.ok(json, `JSON ${RUTA_JSON} debe existir`);
   assert.equal(json['$schema'], 'iswc-preview/v1', '$schema debe ser iswc-preview/v1');
   assert.equal(json.tag, TAG, `tag del JSON debe ser ${TAG}`);
@@ -91,8 +91,8 @@ test('plantilla: plantilla: iswc-md-render: JSON preview respeta esquema iswc-pr
 });
 
 test('plantilla: plantilla: iswc-md-render: consistencia JSON ↔ módulo', async () => {
-  const meta = await extraerMetaComponente(RUTA_COMPONENTE);
-  const json = leerJson();
+  const meta = await extractMetaComponent(RUTA_COMPONENTE);
+  const json = readJson();
   if (!json || !meta) return;
   const obsSet = meta.atributosObservados;
   // Para cada control con prop=attr:X, X debe estar en observed.
@@ -113,12 +113,12 @@ test('plantilla: plantilla: iswc-md-render: consistencia JSON ↔ módulo', asyn
 });
 
 test('plantilla: plantilla: iswc-md-render: tiene JSDoc de cabecera', () => {
-  const src = leerFuente();
+  const src = readSource();
   assert.ok(/\/\*\*[\s\S]{20,800}?\*\//.test(src), 'debe tener un bloque JSDoc de cabecera');
 });
 
 test('plantilla: plantilla: iswc-md-render: tiene Shadow DOM', () => {
-  const src = leerFuente();
+  const src = readSource();
   // Molde IswcElement: el shadow lo abre el molde con `static shadowInit` (null = light DOM).
   // El componente puede abrirlo él mismo (`attachShadow`) o heredarlo del molde.
   assert.ok(
@@ -129,7 +129,7 @@ test('plantilla: plantilla: iswc-md-render: tiene Shadow DOM', () => {
 
 test('plantilla: plantilla: iswc-md-render: edge case — maneja atributo vacío sin errores', () => {
   // Verificamos estáticamente que el código no asume string no-vacío.
-  const src = leerFuente();
+  const src = readSource();
   // Busca referencias a `getAttribute` y verifica que el código maneja
   // el caso null/empty (típicamente con `||` o `??`).
   const usesAttr = /getAttribute\s*\(/.test(src);
@@ -142,7 +142,7 @@ test('plantilla: plantilla: iswc-md-render: edge case — maneja atributo vacío
 
 test('plantilla: plantilla: iswc-md-render: emite su evento propio para interacción', () => {
   // El evento relevante es el que avisa del cambio (aquí, `iswc-change`).
-  const src = leerFuente();
+  const src = readSource();
   assert.ok(
     new RegExp(`emit\\s*\\([^,]*,\\s*['\"\`]${EVENTO}['\"\`]`).test(src) || new RegExp(`emit\\s*\\(\\s*['\"\`]${EVENTO}['\"\`]`).test(src),
     `debe emitir ${EVENTO}`,
@@ -150,10 +150,10 @@ test('plantilla: plantilla: iswc-md-render: emite su evento propio para interacc
 });
 
 test('plantilla: plantilla: iswc-md-render: cobertura de atributos esperada', async () => {
-  const meta = await extraerMetaComponente(RUTA_COMPONENTE);
+  const meta = await extractMetaComponent(RUTA_COMPONENTE);
   assert.ok(meta);
   const atributos = meta!.atributosObservados;
   assert.ok(atributos.size >= 3, `esperaba ≥3 atributos, hay ${atributos.size}`);
 });
 
-export default lista();
+export default list();

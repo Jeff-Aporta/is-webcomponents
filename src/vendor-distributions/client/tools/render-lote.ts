@@ -34,13 +34,13 @@ import { dirname, join, relative, resolve } from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
 import { payloadResuelto, renderDiagramBatch, writeDiagramOutputs } from './render-diagram.js';
-import { CacheLoteSchema, EditableLoteSchema, OpcionesLoteDatosSchema } from '../../shared/schemas.ts';
-import type { CacheLote, DiagramaPlan, EntradaCache, OpcionesLote, OpcionesLoteDatos, PlanLote, RenderDiagramOptions, ResultadoLote } from '../../shared/schemas.ts';
+import { CacheLoteSchema, EditableLoteSchema, LoteDataSchemaOptions } from '../../shared/schemas.ts';
+import type { CacheLote, DiagramaPlan, EntradaCache, LoteOptions, OptionsLoteData, PlanLote, RenderDiagramOptions, LoteResult } from '../../shared/schemas.ts';
 
 /** Versión del formato de la huella y del caché: súbela cuando cambie qué entra en la huella. */
 export const VERSION = 1;
-export const CACHE_NOMBRE = 'diagramas-iswc.cache.json';
-const ENV_OPCIONES = 'ISWC_RENDER_LOTE';
+export const CACHE_NAME = 'diagramas-iswc.cache.json';
+const ENV_OPTIONS = 'ISWC_RENDER_LOTE';
 
 const esCache = (f: string): boolean => f.endsWith('.cache.json');
 
@@ -53,7 +53,7 @@ export function canonico(v: unknown): string {
   return JSON.stringify(ordenar(v));
 }
 
-export const sha256 = (texto: string): string => createHash('sha256').update(texto).digest('hex');
+export const sha256 = (text: string): string => createHash('sha256').update(text).digest('hex');
 
 /** Sello del kit por defecto: `<kit>/PIN`, si no `dist/cdn/build-stamp.json`, si no vacío. */
 export async function pinDelKit(kit: string | undefined): Promise<string> {
@@ -64,11 +64,11 @@ export async function pinDelKit(kit: string | undefined): Promise<string> {
   return '';
 }
 
-export const rutaCache = (op: Pick<OpcionesLoteDatos, 'carpeta' | 'cache'>): string =>
-  resolve(op.cache ?? join(op.carpeta, CACHE_NOMBRE));
+export const routeCache = (op: Pick<OptionsLoteData, 'carpeta' | 'cache'>): string =>
+  resolve(op.cache ?? join(op.carpeta, CACHE_NAME));
 
 /** Lee el caché; otro `version` o archivo inválido/ausente = caché vacío. */
-export async function leerCache(archivo: string): Promise<CacheLote> {
+export async function readCache(archivo: string): Promise<CacheLote> {
   const vacio: CacheLote = { version: VERSION, diagramas: {} };
   if (!existsSync(archivo)) return vacio;
   try {
@@ -81,7 +81,7 @@ export async function leerCache(archivo: string): Promise<CacheLote> {
 
 /** Anota un diagrama en el caché (lee, mezcla y escribe atómico: tmp + rename). */
 export async function anotarCache(archivo: string, slug: string, entrada: EntradaCache): Promise<void> {
-  const c = await leerCache(archivo);
+  const c = await readCache(archivo);
   c.diagramas[slug] = entrada;
   await mkdir(dirname(archivo), { recursive: true });
   const tmp = `${archivo}.tmp-${process.pid}`;
@@ -96,14 +96,14 @@ const relPosix = (desde: string, a: string): string => relative(dirname(desde), 
  * `render` si la huella cambió, faltan salidas o `forzar`; `skip` si todo coincide; `error` si el
  * editable es inválido o una referencia no resuelve (el motivo lo dice).
  */
-export async function planificarLote(op: OpcionesLote): Promise<PlanLote> {
-  const o = OpcionesLoteDatosSchema.parse(op);
+export async function planificarLote(op: LoteOptions): Promise<PlanLote> {
+  const o = LoteDataSchemaOptions.parse(op);
   const carpeta = resolve(o.carpeta);
-  const cache = rutaCache(o);
+  const cache = routeCache(o);
   const pinKit = o.pinKit ?? await pinDelKit(o.kit);
   const png = o.png ?? true;
   const solo = new Set(o.solo ?? []);
-  const previo = o.forzar ? { version: VERSION, diagramas: {} } : await leerCache(cache);
+  const previo = o.forzar ? { version: VERSION, diagramas: {} } : await readCache(cache);
   const archivos = (await readdir(carpeta))
     .filter((f) => f.endsWith('.json') && !f.startsWith('_') && !esCache(f) && resolve(carpeta, f) !== cache)
     .sort();
@@ -173,7 +173,7 @@ function tieneChromium(x: unknown): x is { chromium: RenderDiagramOptions['chrom
 }
 
 /** Un diagrama en ESTE proceso (lo que corre el hijo `--one`): render + salidas. Devuelve la línea `OK …`. */
-export async function renderizarUno(op: OpcionesLote, slug: string): Promise<{ ancho: number | null; alto: number | null }> {
+export async function renderizarUno(op: LoteOptions, slug: string): Promise<{ ancho: number | null; alto: number | null }> {
   const plan = await planificarLote({ ...op, solo: [slug], forzar: true });
   const d = plan.diagramas[0];
   if (!d) throw new Error(`ningún diagrama con slug ${slug}`);
@@ -194,7 +194,7 @@ export async function renderizarUno(op: OpcionesLote, slug: string): Promise<{ a
 const lineaOk = (slug: string, m: { ancho: number | null; alto: number | null }): string => `OK ${slug}.svg (${m.ancho}x${m.alto})`;
 
 /** Lanza el hijo `--one <slug>` con las mismas opciones (JSON por env). Devuelve la línea `OK …` o el error. */
-function renderizarEnHijo(op: OpcionesLoteDatos, slug: string): { ok: string | null; detalle: string; status: number | null } {
+function renderizarEnHijo(op: OptionsLoteData, slug: string): { ok: string | null; detalle: string; status: number | null } {
   // El hijo es este mismo módulo por su URL tal cual (Deno acepta `file:` y `https:`); online, con --reload del origen.
   const remoto = /^https?:/.test(import.meta.url);
   const reload = remoto ? [`--reload=${new URL(import.meta.url).origin}${new URL(import.meta.url).pathname.split('/').slice(0, 3).join('/')}/`] : [];
@@ -204,7 +204,7 @@ function renderizarEnHijo(op: OpcionesLoteDatos, slug: string): { ok: string | n
     encoding: 'utf8',
     input: '', // stdin propio (pipe vacío): un handle heredado o 'ignore' daba os error 6 al lanzar el navegador
     stdio: ['pipe', 'pipe', 'pipe'],
-    env: { ...process.env, [ENV_OPCIONES]: JSON.stringify(op) },
+    env: { ...process.env, [ENV_OPTIONS]: JSON.stringify(op) },
   });
   const ok = (r.stdout || '').split('\n').find((l) => l.startsWith('OK ')) ?? null;
   const detalle = (r.stderr || '').split('\n').filter((l) => l.trim()).slice(0, 4).join(' | ') || 'sin detalle';
@@ -212,11 +212,11 @@ function renderizarEnHijo(op: OpcionesLoteDatos, slug: string): { ok: string | n
 }
 
 /** Lote completo: plan → hijos con reintentos → caché por diagrama OK → resumen. */
-export async function renderizarLote(op: OpcionesLote): Promise<ResultadoLote> {
+export async function renderizarLote(op: LoteOptions): Promise<LoteResult> {
   const log = op.log ?? console.log;
   const { log: _l, chromium: _c, ...datos } = op;
   const plan = await planificarLote(op);
-  const res: ResultadoLote = { renderizados: [], sinCambios: [], fallidos: [], cache: plan.cache };
+  const res: LoteResult = { renderizados: [], sinCambios: [], fallidos: [], cache: plan.cache };
   if (!plan.diagramas.length) {
     log(`render-lote: ningún diagrama coincide (${(op.solo ?? []).join(', ') || 'carpeta vacía'})`);
     return res;
@@ -251,7 +251,7 @@ export async function renderizarLote(op: OpcionesLote): Promise<ResultadoLote> {
       huella: d.huella,
       svg: relPosix(plan.cache, d.svg),
       png: d.png ? relPosix(plan.cache, d.png) : null,
-      fecha: new Date().toISOString(),
+      date: new Date().toISOString(),
       ancho: ancho && ancho !== 'null' ? Number(ancho) : null,
       alto: alto && alto !== 'null' ? Number(alto) : null,
     });
@@ -272,23 +272,23 @@ function argumentos(argv: readonly string[]): Record<string, string | true> {
   return out;
 }
 
-function opcionesDeCli(argv: readonly string[]): OpcionesLoteDatos {
+function ofCliOptions(argv: readonly string[]): OptionsLoteData {
   const a = argumentos(argv);
-  const texto = (k: string): string | undefined => (typeof a[k] === 'string' ? (a[k] as string) : undefined);
+  const text = (k: string): string | undefined => (typeof a[k] === 'string' ? (a[k] as string) : undefined);
   // `--kit` o `ISWC_KIT` son opcionales: sin checkout, `dist/cdn/…` sale de raw (pin o main) y Playwright del proyecto.
-  const kit = texto('kit') ?? process.env.ISWC_KIT;
-  return OpcionesLoteDatosSchema.parse({
-    carpeta: texto('carpeta'),
-    salidaSvg: texto('svg'),
-    salidaPng: texto('png') ?? texto('svg'),
-    cache: texto('cache'),
+  const kit = text('kit') ?? process.env.ISWC_KIT;
+  return LoteDataSchemaOptions.parse({
+    carpeta: text('carpeta'),
+    salidaSvg: text('svg'),
+    salidaPng: text('png') ?? text('svg'),
+    cache: text('cache'),
     kit,
-    pinKit: texto('pin'),
-    solo: texto('solo')?.split(',').map((s) => s.trim()).filter(Boolean),
+    pinKit: text('pin'),
+    solo: text('solo')?.split(',').map((s) => s.trim()).filter(Boolean),
     forzar: a.forzar === true,
     png: a['sin-png'] === true ? false : undefined,
-    intentos: texto('intentos') ? Number(texto('intentos')) : undefined,
-    timeoutMs: texto('timeout') ? Number(texto('timeout')) : undefined,
+    intentos: text('intentos') ? Number(text('intentos')) : undefined,
+    timeoutMs: text('timeout') ? Number(text('timeout')) : undefined,
   });
 }
 
@@ -297,7 +297,7 @@ async function cli(): Promise<void> {
   const one = argv.indexOf('--one');
   if (one >= 0) {
     // Hijo: opciones por env (las del padre), un solo slug.
-    const op = OpcionesLoteDatosSchema.parse(JSON.parse(process.env[ENV_OPCIONES] ?? 'null') ?? opcionesDeCli(argv));
+    const op = LoteDataSchemaOptions.parse(JSON.parse(process.env[ENV_OPTIONS] ?? 'null') ?? ofCliOptions(argv));
     const slug = argv[one + 1]!;
     try {
       console.log(lineaOk(slug, await renderizarUno(op, slug)));
@@ -307,7 +307,7 @@ async function cli(): Promise<void> {
       process.exit(1);
     }
   }
-  const r = await renderizarLote(opcionesDeCli(argv));
+  const r = await renderizarLote(ofCliOptions(argv));
   process.exit(r.fallidos.length ? 1 : 0);
 }
 

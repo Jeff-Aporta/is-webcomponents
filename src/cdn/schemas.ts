@@ -6,7 +6,7 @@
  */
 
 import { z } from 'zod';
-import type { CatalogoPlugin, CatalogoVista, Catalogo } from '@jeff-aporta/iswc-base/cdn/build/catalogo.schemas.ts';
+import type { CatalogoPlugin, CatalogoView, Catalogo } from '@jeff-aporta/iswc-base/cdn/build/catalogo.schemas.ts';
 
 /**
  * ensure-element.ts — Zod schemas para los tipos extraídos de este módulo.
@@ -56,7 +56,7 @@ export const PluginOptsSchema = z.object({
    */
   registra: z.array(z.string()).optional(),
   /** Carpeta publicada de la app dentro del repo (por defecto `dist/cdn/`). */
-  ruta: z.string().optional(),
+  route: z.string().optional(),
   /** Raíz absoluta alterna (desarrollo y pruebas: Pages de la app, `localhost`). Sustituye a jsDelivr y githack. */
   host: z.string().optional(),
 });
@@ -69,24 +69,24 @@ const PluginTagSchema = z.union([
 ]);
 
 /** Una vista de un plugin: la página que publica y los tags que necesita. */
-const VistaPluginSchema = z.object({
+const ViewPluginSchema = z.object({
   /** Título legible de la vista. */
   titulo: z.string().optional(),
   /** Ruta de la vista RELATIVA AL REPO (`view/panel/index.html`): la URL sale del repo y del SHA. */
-  ruta: z.string().optional(),
+  route: z.string().optional(),
   /** Tags que la vista necesita para funcionar. */
   tags: z.array(z.string()).default([]),
   /** Layout (armazón) que la vista usa. */
   layout: z.string().optional(),
 });
-type VistaPlugin = z.infer<typeof VistaPluginSchema>;
+type ViewPlugin = z.infer<typeof ViewPluginSchema>;
 
 /** Un layout (armazón) de un plugin: los tags con los que se monta. */
 const LayoutPluginSchema = z.object({
   /** Título legible del layout. */
   titulo: z.string().optional(),
   /** Ruta del layout RELATIVA AL REPO, si se publica como página. */
-  ruta: z.string().optional(),
+  route: z.string().optional(),
   /** Tags que el layout necesita. */
   tags: z.array(z.string()).default([]),
 });
@@ -95,9 +95,9 @@ const LayoutPluginSchema = z.object({
  * Las vistas del manifiesto: la forma v1 (`vista → tags`) y la v2 (`vista → {ruta, tags, layout}`).
  * Quien las lea normaliza a la v2 (el loader lee el catálogo, que ya va en v2).
  */
-const VistasPluginSchema = z.union([
+const ViewsPluginSchema = z.union([
   z.record(z.string(), z.array(z.string())),
-  z.record(z.string(), VistaPluginSchema),
+  z.record(z.string(), ViewPluginSchema),
 ]);
 
 /** `dist/cdn/plugin.json` de una app. */
@@ -133,15 +133,15 @@ export const PluginManifestSchema = z.object({
    */
   hashes: z.record(z.string(), z.string()).optional(),
   /** Paletas que publica la app: cada una es `palettes/<nombre>.json` junto al manifiesto (`cargarPlugin`, tipo paletas). */
-  paletas: z.array(z.object({ nombre: z.string(), ruta: z.string() })).optional(),
+  paletas: z.array(z.object({ nombre: z.string(), route: z.string() })).optional(),
   /** Módulos de herramientas de la app (`cargarPlugin`, tipo herramientas): ruta relativa al manifiesto. */
-  herramientas: z.array(z.object({ nombre: z.string(), ruta: z.string() })).optional(),
+  herramientas: z.array(z.object({ nombre: z.string(), route: z.string() })).optional(),
   /** Vista → tags (informativo) o vista → `{ruta, tags, layout}` (v2). */
-  vistas: VistasPluginSchema.optional(),
+  vistas: ViewsPluginSchema.optional(),
   /** Layout (armazón) → sus tags (v2). */
   layouts: z.record(z.string(), LayoutPluginSchema).optional(),
   /** Ruta pública → nombre de la vista que abre (v2). */
-  rutas: z.record(z.string(), z.string()).optional(),
+  routes: z.record(z.string(), z.string()).optional(),
   /** De dónde saca la vista sus datos (v2, informativo): API, autenticación y endpoints. */
   datos: z.record(z.string(), z.unknown()).optional(),
   /** Momento del build (ISO). */
@@ -164,19 +164,19 @@ export const PluginInfoSchema = z.object({
 export type PluginInfo = z.infer<typeof PluginInfoSchema>;
 
 /** Un plugin en curso o ya cargado (lo que recuerda la capa 2 por app). */
-export type PluginActivo = { opts: PluginOpts; promesa: Promise<PluginInfo> };
+export type PluginActive = { opts: PluginOpts; promesa: Promise<PluginInfo> };
 
 /**
  * Un plugin del ecosistema, tal como lo declara el REGISTRO del kit (`plugins.json`): qué plugin trae cada tag, de qué
  * repo y con qué SHA. El núcleo lo valida a mano (la capa 1 no lleva Zod), pero el tipo vive aquí (W54).
  */
-export type PluginRegistro = { /** Nombre estable de la app (`datos`, `medios`): clave del plugin y alias de import map. */ app: string; /** `dueño/repo` de GitHub. */ repo: string; /** Commit de 40 hex que fija el plugin. */ sha: string; /** Prefijo del registrador del plugin (`iswdt-`, `iswm-`). */ prefijo: string; /** Tags que trae el plugin (los del ecosistema siguen el prefijo `iswc-`: el kit no renombra tags). */ tags: string[]; };
+export type PluginRegistry = { /** Nombre estable de la app (`datos`, `medios`): clave del plugin y alias de import map. */ app: string; /** `dueño/repo` de GitHub. */ repo: string; /** Commit de 40 hex que fija el plugin. */ sha: string; /** Prefijo del registrador del plugin (`iswdt-`, `iswm-`). */ prefijo: string; /** Tags que trae el plugin (los del ecosistema siguen el prefijo `iswc-`: el kit no renombra tags). */ tags: string[]; };
 
 /** Contexto mínimo que la capa 2 recibe del núcleo (sin ciclo con `loader.ts`). */
 export type PluginCtx = { routeHref(href: string): string; /** Raíz de carga del kit (el host del consumidor o la propia); `null` si no hay. */ raizPrimaria?: () => string | null; /** Raíz propia del kit (`dist/cdn/`): el respaldo cuando no hay host. */ cdnRoot?: string; /** URL de un asset del kit (raíz + ruta, con `?v=` si el origen es mutable). */ assetHref?: (base: string, rel: string) => string; };
 
 /** Importa el loader de la app (una raíz tras otra): lo inyecta el núcleo y las pruebas. */
-export type PluginImportar = (url: string) => Promise<unknown>;
+export type PluginImport = (url: string) => Promise<unknown>;
 
 /** La parte del loader que usa la capa 2. */
 export type PluginLoaderApi = { registerApp( map: Record<string, { href: string; css?: string[]; type?: "module" | "classic" }>, opts?: { installSheets?: boolean; deps?: Record<string, string[]> }, ): unknown; getAppComponents(): Record<string, { href: string }>; load(...ids: string[]): Promise<unknown>; };
@@ -195,16 +195,16 @@ export type GatewayCtx = { routeHref(href: string): string; raizPrimaria?: () =>
 export type GatewayApi = { loadPlugin(opts: PluginOpts): Promise<PluginInfo>; load(...ids: string[]): Promise<unknown>; };
 
 /** Opciones de `catalogo()`: dónde leerlo (por defecto, la raíz del kit). */
-export type OpcionesCatalogo = { /** URL del catálogo (por defecto, `<raíz del kit>/catalogo.json`). */ url?: string; };
+export type CatalogoOptions = { /** URL del catálogo (por defecto, `<raíz del kit>/catalogo.json`). */ url?: string; };
 
 /** Opciones de `load(ruta)`: dónde vive cada plugin (pruebas y desarrollo). */
-export type OpcionesCarga = { /** App → raíz alterna (localhost, Pages): sustituye a la raíz de CDN del catálogo. */ hosts?: Record<string, string>; };
+export type CargaOptions = { /** App → raíz alterna (localhost, Pages): sustituye a la raíz de CDN del catálogo. */ hosts?: Record<string, string>; };
 
 /** Lo que resuelve el gateway para una ruta. */
-export type Resolucion = { /** La ruta normalizada (`/panel`). */ ruta: string; /** App que sirve la ruta. */ app: string; /** Vista que se abre. */ vista: string; /** Plugin (con su repo, SHA y raíz de CDN). */ plugin: CatalogoPlugin; /** La vista, con su URL y sus tags. */ detalle: CatalogoVista; /** Tags que hay que cargar para abrirla. */ tags: string[]; };
+export type Resolucion = { /** La ruta normalizada (`/panel`). */ route: string; /** App que sirve la ruta. */ app: string; /** Vista que se abre. */ vista: string; /** Plugin (con su repo, SHA y raíz de CDN). */ plugin: CatalogoPlugin; /** La vista, con su URL y sus tags. */ detalle: CatalogoView; /** Tags que hay que cargar para abrirla. */ tags: string[]; };
 
 /** Una ruta del mapa del ecosistema. */
-export type RutaCatalogo = { ruta: string; app: string; vista: string; };
+export type RouteCatalogo = { route: string; app: string; vista: string; };
 
 /**
  * load-plan.ts — Zod schemas para los tipos extraídos de este módulo.
@@ -263,11 +263,11 @@ export type PlanLoadsResult = z.infer<typeof PlanLoadsResultSchema>;
  */
 
 /** Lo que se puede pedir de un plugin externo. */
-const TipoPluginSchema = z.enum(["componentes", "paletas", "herramientas", "todo"]);
-export type TipoPlugin = z.infer<typeof TipoPluginSchema>;
+const TypePluginSchema = z.enum(["componentes", "paletas", "herramientas", "todo"]);
+export type TypePlugin = z.infer<typeof TypePluginSchema>;
 
 /** Petición de `cargarPlugin`. */
-export const PeticionExternaSchema = z.object({
+export const RequestExternaSchema = z.object({
   /** Usuario u organización de GitHub (`Jeff-Aporta`). */
   usuario: z.string().regex(/^[\w.-]+$/, "usuario de GitHub (sin barras)"),
   /** Nombre del repo (`crm`), sin el usuario. */
@@ -275,41 +275,41 @@ export const PeticionExternaSchema = z.object({
   /** Commit de 40 hex: nunca rama, `main` ni SHA corto. */
   sha: z.string().regex(/^[0-9a-f]{40}$/i, "SHA de 40 hex (nunca main, rama ni SHA corto)"),
   /** Qué cargar; por defecto todo lo que el manifiesto declare. */
-  tipo: TipoPluginSchema.default("todo"),
+  tipo: TypePluginSchema.default("todo"),
   /** Tags del plugin a cargar de inmediato (solo con componentes). */
   tags: z.array(z.string()).optional(),
   /** Paleta por defecto del plugin: se fija con `fijarPaletaDefecto` tras registrar (solo si el usuario no eligió otra). */
-  paletaDefecto: z.string().optional(),
+  paletteDefecto: z.string().optional(),
   /** Raíz absoluta alterna de `dist/cdn/` (desarrollo y pruebas: `localhost`, Pages). Sustituye a jsDelivr y githack. */
   host: z.string().regex(/^https?:\/\//i, "host debe ser una URL http(s)").optional(),
   /**
    * Carpeta publicada dentro del repo, relativa (por defecto `dist/cdn/`). La usan los monorepos, que no pueden
    * publicar `dist/cdn/` en la raíz del repo (misma regla que `loadPlugin({ ruta })`).
    */
-  ruta: z.string().regex(/^(?!\/)(?!.*\.\.)[\w./-]+$/, "ruta relativa al repo, sin «..» ni barra inicial").optional(),
+  route: z.string().regex(/^(?!\/)(?!.*\.\.)[\w./-]+$/, "ruta relativa al repo, sin «..» ni barra inicial").optional(),
 });
-export type PeticionExterna = z.infer<typeof PeticionExternaSchema>;
+export type RequestExterna = z.infer<typeof RequestExternaSchema>;
 
 const PREFIJO = /^[a-z][a-z0-9]*-$/;
 /** Ruta relativa y segura: sin `..`, sin esquema, sin barra inicial. */
-const RUTA_RELATIVA = /^(?!\/)(?!.*\.\.)(?![a-z][a-z0-9+.-]*:)[\w./-]+$/i;
+const ROUTE_RELATIVA = /^(?!\/)(?!.*\.\.)(?![a-z][a-z0-9+.-]*:)[\w./-]+$/i;
 
 /** Entrada de `paletas` del manifiesto: la ruta es fija, `palettes/<nombre>.json`. */
-const PaletaDeclaradaSchema = z.object({
+const PaletteDeclaradaSchema = z.object({
   nombre: z.string().regex(/^[a-z][a-z0-9-]*$/, "nombre en minúsculas, dígitos y guiones"),
-  ruta: z.string().regex(/^palettes\/[\w.-]+\.json$/, "ruta fija palettes/<nombre>.json"),
+  route: z.string().regex(/^palettes\/[\w.-]+\.json$/, "ruta fija palettes/<nombre>.json"),
 });
 
 /** Entrada de `herramientas` del manifiesto. */
 const HerramientaDeclaradaSchema = z.object({
   nombre: z.string().regex(/^[a-z][\w-]*$/i),
-  ruta: z.string().regex(RUTA_RELATIVA, "ruta relativa al manifiesto, sin ..").regex(/\.m?js$/, "módulo .mjs/.js"),
+  route: z.string().regex(ROUTE_RELATIVA, "ruta relativa al manifiesto, sin ..").regex(/\.m?js$/, "módulo .mjs/.js"),
 });
 
 /** Manifiesto homogéneo de una app externa (`dist/cdn/plugin.json`). */
 export const ManifiestoExternoSchema = PluginManifestSchema.extend({
   prefijo: z.string().regex(PREFIJO, "prefijo con guion final (crm-)"),
-  paletas: z.array(PaletaDeclaradaSchema).optional(),
+  paletas: z.array(PaletteDeclaradaSchema).optional(),
   herramientas: z.array(HerramientaDeclaradaSchema).optional(),
 }).superRefine((m, ctx) => {
   if (m.prefijo === "iswc-") ctx.addIssue({ code: "custom", path: ["prefijo"], message: "iswc- es del kit" });
@@ -325,7 +325,7 @@ export type ManifiestoExterno = z.infer<typeof ManifiestoExternoSchema>;
 const Hsl = (campo: string) => z.string().regex(/^\d+(\.\d+)?%$/, `${campo}: porcentaje (56%)`);
 
 /** Una paleta publicada por una app: las semillas del kit (`palettes.json`) más datos del selector. */
-export const PaletaPluginSchema = z.object({
+export const PalettePluginSchema = z.object({
   value: z.string().regex(/^[a-z][a-z0-9-]*$/, "value en minúsculas, dígitos y guiones").optional(),
   label: z.string().min(1).max(60).optional(),
   /** Grupo del selector; por defecto el título de la app. */
@@ -342,7 +342,7 @@ export const PaletaPluginSchema = z.object({
   tint: z.number().min(0).max(1).optional(),
   fontTint: z.number().min(0).max(1).optional(),
 });
-export type PaletaPlugin = z.infer<typeof PaletaPluginSchema>;
+export type PalettePlugin = z.infer<typeof PalettePluginSchema>;
 
 /** Resultado de `cargarPlugin`. */
 export type PluginExternoInfo = { usuario: string; repo: string; sha: string; /** `app` del manifiesto (el nombre estable). */ nombre: string; version: string | null; prefijo: string; /** Raíz publicada de `dist/cdn/` (con barra final). */ raiz: string; /** Lo que ya está cargado de este plugin en la página. */ cargado: { componentes: boolean; paletas: boolean; herramientas: boolean }; /** Tags registrados (componentes). */ tags: string[]; /** Valores de las paletas registradas en el selector. */ paletas: string[]; /** Módulos de herramientas cargados, por nombre. */ herramientas: Record<string, unknown>; manifiesto: ManifiestoExterno; };
@@ -360,7 +360,7 @@ export type EntradaDeclarativa = { entrada: unknown; error?: Error };
 export type EntradaCache = { raiz: Promise<{ manifiesto: ManifiestoExterno; raiz: string }>; componentes?: Promise<PluginInfo | null>; paletas?: Promise<string[]>; herramientas?: Promise<Record<string, unknown>>; };
 
 /** Resultado de la forma declarativa: lo que se cargó y lo que falló. */
-export type DeclarativosResultado = { /** Plugins cargados (uno por entrada válida). */ cargados: PluginExternoInfo[]; /** Entradas que fallaron: una app rota no tumba la página (queda el aviso, sigue el resto). */ errores: { entrada: unknown; error: Error }[]; };
+export type DeclarativeResult = { /** Plugins cargados (uno por entrada válida). */ cargados: PluginExternoInfo[]; /** Entradas que fallaron: una app rota no tumba la página (queda el aviso, sigue el resto). */ errores: { entrada: unknown; error: Error }[]; };
 
 /** Dependencias de la capa (se inyectan en las pruebas). */
 export type PluginExternoDeps = { /** `iswcLoader.loadPlugin` (capa `plugin`): importa el loader de componentes. */ loadPlugin(opts: PluginOpts): Promise<PluginInfo>; routeHref(href: string): string; fetchJson?(url: string): Promise<unknown>; importar?(url: string): Promise<unknown>; /* Precarga un href sin esperar a que el loader llegue: `<link rel="modulepreload">` (módulos) o `<link rel="preload" as="fetch">` (JSON). Lo inyecta el núcleo, que ya deduplica. Sin ella, el plugin se carga en cascada (manifiesto → loader → entrada → chunk). */ precargar?(href: string, tipo?: 'module' | 'fetch'): void; /* Pasa el cierre de un plugin al loader (`configure({ deps })`): `load(tag)` precarga entrada + chunks de una vez. */ configure?(opts: { deps?: Record<string, string[]> }): void; };
@@ -704,23 +704,23 @@ export const iswcLoaderSchema = z.object({
     output: z.promise(PluginInfoSchema),
   }),
   /** Plugin externo por usuario + repo + SHA (capa 2): componentes, paletas y herramientas por rutas fijas de `dist/cdn/`. */
-  cargarPlugin: z.function({
-    input: [PeticionExternaSchema],
+  loadExternalPlugin: z.function({
+    input: [RequestExternaSchema],
     output: z.promise(z.custom<PluginExternoInfo>()),
   }),
   /** Forma declarativa: los plugins que declara el HTML (`[data-iswc-plugin]`); el núcleo los carga al arrancar. */
-  cargarDeclarativos: z.function({
+  loadDeclarative: z.function({
     input: [],
-    output: z.promise(z.custom<DeclarativosResultado>()),
+    output: z.promise(z.custom<DeclarativeResult>()),
   }),
   /** Plugins ya registrados con `loadPlugin`. */
   getPlugins: z.function({ input: [], output: z.array(PluginInfoSchema) }),
   /** El GATEWAY (capa 2): el catálogo aglomerado del ecosistema y el enrutado por ruta. */
   gateway: z.object({
-    catalogo: z.function({ input: [z.custom<OpcionesCatalogo>().optional()], output: z.promise(z.custom<Catalogo>()) }),
+    catalogo: z.function({ input: [z.custom<CatalogoOptions>().optional()], output: z.promise(z.custom<Catalogo>()) }),
     resolve: z.function({ input: [z.string()], output: z.promise(z.custom<Resolucion | null>()) }),
-    load: z.function({ input: [z.string(), z.custom<OpcionesCarga>().optional()], output: z.promise(z.custom<Resolucion>()) }),
-    routes: z.function({ input: [], output: z.promise(z.array(z.custom<RutaCatalogo>())) }),
+    load: z.function({ input: [z.string(), z.custom<CargaOptions>().optional()], output: z.promise(z.custom<Resolucion>()) }),
+    routes: z.function({ input: [], output: z.promise(z.array(z.custom<RouteCatalogo>())) }),
   }),
   /** `true` si todos los tags `iswc-*` de la raíz ya están definidos (equivalente a `allDefined()`). */
   listos: z.function({
@@ -771,9 +771,9 @@ const LoaderCtxSchema = z.object({
   injectStylesheet: CargaFnSchema,
   injectCdnStylesheet: z.function({ input: [z.string()], output: z.promise(z.string()) }),
   /** Tipo de carga por extensión (D2): `.js` → clásico; `.mjs` o sin extensión → módulo. */
-  tipoDe: z.function({ input: [z.string()], output: PageModuleKindSchema }),
+  typeOf: z.function({ input: [z.string()], output: PageModuleKindSchema }),
   /** Deja listo el mapa diferido de `asset-hashes.json` (solo orígenes mutables). */
-  cargarHashes: z.function({ input: [], output: z.promise(z.void()) }),
+  loadHashes: z.function({ input: [], output: z.promise(z.void()) }),
 });
 export type LoaderCtx = z.infer<typeof LoaderCtxSchema>;
 
@@ -807,7 +807,81 @@ const SheetCacheApiSchema = z.object({
   cargas: z.map(z.string(), z.promise(z.union([z.unknown() /* TODO: ref CSSStyleSheet */, z.null()]))),
   descargar: z.function({ input: [z.string()], output: z.promise(z.union([z.unknown() /* TODO: ref CSSStyleSheet */, z.null()])) }),
   calentar: z.function({ input: [z.array(z.string())], output: z.promise(z.unknown()) }),
-  calentarDesdeCache: z.function({ input: [], output: z.promise(z.unknown()) }),
-  calentarDesdeManifiesto: z.function({ input: [z.string(), z.unknown() /* TODO: ref SheetCacheManifestOpts */], output: z.promise(z.unknown()) }),
+  calentarFromCache: z.function({ input: [], output: z.promise(z.unknown()) }),
+  calentarFromManifiesto: z.function({ input: [z.string(), z.unknown() /* TODO: ref SheetCacheManifestOpts */], output: z.promise(z.unknown()) }),
 });
 export type SheetCacheApi = z.infer<typeof SheetCacheApiSchema>;
+
+
+// ── Alias @deprecated (migracion de idioma, 11-dic-2026): el nombre viejo sigue vivo dos olas.
+/**
+ * @deprecated Renombrado a `PluginActive` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export type PluginActivo = PluginActive;
+
+/**
+ * @deprecated Renombrado a `PluginRegistry` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export type PluginRegistro = PluginRegistry;
+
+/**
+ * @deprecated Renombrado a `PluginImport` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export type PluginImportar = PluginImport;
+
+/**
+ * @deprecated Renombrado a `CatalogoOptions` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export type OpcionesCatalogo = CatalogoOptions;
+
+/**
+ * @deprecated Renombrado a `CargaOptions` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export type OpcionesCarga = CargaOptions;
+
+/**
+ * @deprecated Renombrado a `RouteCatalogo` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export type RutaCatalogo = RouteCatalogo;
+
+/**
+ * @deprecated Renombrado a `TypePlugin` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export type TipoPlugin = TypePlugin;
+
+/**
+ * @deprecated Renombrado a `RequestExternaSchema` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export const PeticionExternaSchema = RequestExternaSchema;
+
+/**
+ * @deprecated Renombrado a `RequestExterna` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export type PeticionExterna = RequestExterna;
+
+/**
+ * @deprecated Renombrado a `PalettePluginSchema` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export const PaletaPluginSchema = PalettePluginSchema;
+
+/**
+ * @deprecated Renombrado a `PalettePlugin` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export type PaletaPlugin = PalettePlugin;
+
+/**
+ * @deprecated Renombrado a `DeclarativeResult` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export type DeclarativosResultado = DeclarativeResult;

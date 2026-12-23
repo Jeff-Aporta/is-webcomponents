@@ -11,13 +11,21 @@ import { esUrlInmutable } from './build/asset-url.js';
 import type { LoaderCtx } from './schemas.ts';
 
 /** Lee `asset-hashes.json` de la raíz primaria y lo funde en `ctx.hashes` (sin pisar lo que ya había). */
-export async function cargar(ctx: LoaderCtx): Promise<void> {
+export async function load(ctx: LoaderCtx): Promise<void> {
   const raiz = ctx.raizPrimaria() ?? ctx.cdnRoot;
   if (esUrlInmutable(raiz)) return;
   try {
     const r = await fetch(new URL('asset-hashes.json', raiz).href, { cache: 'no-cache' });
     if (!r.ok) return;
     const data = await r.json() as { files?: Record<string, string> };
-    for (const [ruta, hash] of Object.entries(data.files ?? {})) ctx.hashes[ruta] ??= hash;
+    for (const [route, hash] of Object.entries(data.files ?? {})) ctx.hashes[route] ??= hash;
   } catch { /* sin mapa: URLs sin `?v=` */ }
 }
+
+
+// ── Alias @deprecated (migracion de idioma, 11-dic-2026): el nombre viejo sigue vivo dos olas.
+/**
+ * @deprecated Renombrado a `load` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export const cargar = load;

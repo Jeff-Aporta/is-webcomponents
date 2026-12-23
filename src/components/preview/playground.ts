@@ -17,12 +17,12 @@
  *   content:      → textContent del host (label / “Hola mundo”)
  *   style: / attr:style → style.cssText
  */
-import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
-import { setStringAttr } from '@jeff-aporta/iswc-base/core/attrs.js';
+import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/base/iswc-element.js';
+import { setStringAttr } from '@jeff-aporta/iswc-base/core/dom/attrs.js';
 // Los componentes que usa la plantilla (iswc-preview-controls, iswc-code, iswc-details) viven en la LIB
 // iswc-ui: el núcleo no importa plugins, los pide por tag (static deps) y los trae el loader.
 import css from 'iswc:css';
-import type { PlaygroundEventos } from './schemas.ts';
+import type { PlaygroundEvents } from './schemas.ts';
 import type { CodeEl, SpecItem } from './playground.schemas.ts';
 
 (() => {
@@ -73,7 +73,7 @@ import type { CodeEl, SpecItem } from './playground.schemas.ts';
 
   class IswcPlayground extends IswcElement {
     static override tag = 'iswc-playground';
-    declare static events: PlaygroundEventos;
+    declare static events: PlaygroundEvents;
     static override css = css;
     static override deps = ['iswc-button', 'iswc-code', 'iswc-details', 'iswc-icon', 'iswc-preview-controls'];
     static override observed = OBSERVED;
@@ -245,7 +245,7 @@ import type { CodeEl, SpecItem } from './playground.schemas.ts';
           console.warn('[iswc-playground] change sin host', detail?.def?.prop, this.target);
           return;
         }
-        this.#aplicar(host, detail.def, detail.valor);
+        this.#apply(host, detail.def, detail.valor);
         emit(this, 'iswc-controls-change', detail);
       }) as EventListener);
     }
@@ -279,7 +279,7 @@ import type { CodeEl, SpecItem } from './playground.schemas.ts';
       for (const c of this.#spec) {
         const v = c.value !== undefined && c.value !== null ? c.value : c.default;
         if (v === undefined) continue;
-        this.#aplicar(host, c, v);
+        this.#apply(host, c, v);
       }
       const style = host.getAttribute('style') || '';
       if (this.#styleCode && this.#styleCode.value !== style) {
@@ -287,7 +287,7 @@ import type { CodeEl, SpecItem } from './playground.schemas.ts';
       }
     }
 
-    #aplicar(host: Element, def: SpecItem, valor: unknown): void {
+    #apply(host: Element, def: SpecItem, valor: unknown): void {
       const prop = String(def.prop || '');
 
       if (isContentProp(prop)) {
@@ -311,7 +311,7 @@ import type { CodeEl, SpecItem } from './playground.schemas.ts';
       }
 
       if (prop.startsWith('props:')) {
-        (host as unknown as { props: Record<string, unknown> }).props = { [prop.slice(6)]: valorDeProps(def, valor) };
+        (host as unknown as { props: Record<string, unknown> }).props = { [prop.slice(6)]: valueOfProps(def, valor) };
         return;
       }
 
@@ -328,7 +328,7 @@ import type { CodeEl, SpecItem } from './playground.schemas.ts';
   }
 
   /** Valor tipado para `props:` (los paneles entregan texto en number/json). */
-  function valorDeProps(def: SpecItem, valor: unknown): unknown {
+  function valueOfProps(def: SpecItem, valor: unknown): unknown {
     if (def.control === 'number') return Number(valor);
     if (def.control !== 'json' || typeof valor !== 'string') return valor;
     try {

@@ -6,9 +6,9 @@
 // iswc.host + assets/iconify/, lo declara el registrador) → API de Iconify. Si un ícono no estaba publicado,
 // la consola dice `[iswc-icon] falta en local: <set>:<nombre>`: ese id va en `extra` y se corre `deno task icons`.
 // Herramienta ONLINE del kit, siempre @main (la tarea `icons` lleva --reload del origen: Deno cachea los módulos remotos).
-import { descargarIconos } from 'https://raw.githubusercontent.com/__REPO__/main/dist/cdn/vendor-distributions/client/tools/download-iconify.mjs';
+import { downloadIcons } from 'https://raw.githubusercontent.com/__REPO__/main/dist/cdn/vendor-distributions/client/tools/download-iconify.mjs';
 
-await descargarIconos({
+await downloadIcons({
   raiz: new URL('..', import.meta.url),
   roots: ['index.html', 'src', 'view'],
   // extra: ['mdi:broom'],  // ids que el barrido no ve: armados en ejecución o pintados por los componentes del kit

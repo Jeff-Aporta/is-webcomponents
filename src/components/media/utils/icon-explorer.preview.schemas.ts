@@ -5,7 +5,7 @@
  * W54: los tipos top-level viven aquí, no en el módulo (`icon-explorer.preview.ts`).
  */
 
-import type { IconFamily } from '@jeff-aporta/iswc-base/core/schemas.ts';
+import type { IconFamily } from '@jeff-aporta/iswc-base/core/base/schemas.ts';
 
 /** `<iswc-input>`: input de texto/número/search. */
 export type IswcInput = HTMLElement & { value: string; error: boolean; };

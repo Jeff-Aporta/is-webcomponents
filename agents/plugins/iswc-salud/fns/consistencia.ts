@@ -14,7 +14,7 @@
  *      despierta al admin de esa API.
  */
 import type { TChequeo, TOptsConsistencia, TResumenConsistencia, TSuiteConsistencia } from "../schemas.ts";
-import { crearCooldownSqlite } from "./cooldown.ts";
+import { createCooldownSqlite } from "./cooldown.ts";
 
 const MS_MIN = 60_000;
 
@@ -31,7 +31,7 @@ export async function correrConsistencia(opts: TOptsConsistencia): Promise<TResu
     const dormir = opts.dormir ?? dormirReal;
     const def = opts.definicion;
     const suite = opts.suite ?? def.api;
-    const cd = crearCooldownSqlite(opts.almacen, { app: def.app, contexto: "consistencia", factor: 1, now: ahora });
+    const cd = createCooldownSqlite(opts.almacen, { app: def.app, contexto: "consistencia", factor: 1, now: ahora });
     const resumen: TResumenConsistencia = { app: def.app, corridos: 0, omitidos: 0, verdes: 0, rojos: 0, reportados: 0 };
     const inicioCorrida = ahora();
 
@@ -72,7 +72,7 @@ export async function correrConsistencia(opts: TOptsConsistencia): Promise<TResu
     }
 
     const fin = ahora();
-    opts.almacen.registrarCorrida({
+    opts.almacen.registerCorrida({
         app: def.app,
         contexto: "consistencia",
         suite,
@@ -115,7 +115,7 @@ async function ejecutarCaso(
     }
     const fin = ahora();
     const duracionMs = fin - inicio;
-    opts.almacen.registrarChequeo({
+    opts.almacen.registerChequeo({
         app: def.app,
         contexto: "consistencia",
         suite,
@@ -157,10 +157,10 @@ async function reconfirmar(
         await dormir(cadaMs);
         intentos += 1;
         const reintento = await ejecutarCaso(opts, def, suite, chequeo, ahora);
-        opts.almacen.registrarReconfirmacion({
+        opts.almacen.registerReconfirmacion({
             app: def.app,
             caso: chequeo.caso,
-            intento: intentos,
+            attempt: intentos,
             inicio: ahora() - reintento.duracionMs,
             fin: ahora(),
             estado: reintento.ok ? "verde" : "rojo",

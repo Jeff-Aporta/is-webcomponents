@@ -64,7 +64,7 @@ function parallaxCollage(raiz: HTMLElement, signal: AbortSignal) {
   });
 
   let raf = 0;
-  const aplicar = () => {
+  const apply = () => {
     raf = 0;
     // El scroller no cambia su propio rect al scrollear: el progreso se mide
     // con el rect del track relativo al viewport del scroller — 0 al entrar
@@ -85,11 +85,11 @@ function parallaxCollage(raiz: HTMLElement, signal: AbortSignal) {
     }
   };
   const alScrollear = () => {
-    if (!raf) raf = requestAnimationFrame(aplicar);
+    if (!raf) raf = requestAnimationFrame(apply);
   };
   raiz.addEventListener('scroll', alScrollear, { passive: true, signal });
   window.addEventListener('resize', alScrollear, { signal });
-  aplicar();
+  apply();
 }
 
 /**
@@ -123,7 +123,7 @@ function revelarAlEntrar(raiz: HTMLElement, signal: AbortSignal) {
  * @param {HTMLElement} raiz Es a la vez el scroller y la raíz de consulta.
  * @param {AbortSignal} signal
  */
-function contadores(raiz: HTMLElement, signal: AbortSignal) {
+function counters(raiz: HTMLElement, signal: AbortSignal) {
   const nodos = raiz.querySelectorAll<HTMLElement>('[data-count-to]');
   if (!nodos.length) return;
 
@@ -177,7 +177,7 @@ function contadores(raiz: HTMLElement, signal: AbortSignal) {
  *
  * @param {HTMLElement} raiz
  */
-function cintasEnBucle(raiz: HTMLElement) {
+function cintasInBucle(raiz: HTMLElement) {
   const wrap = raiz.querySelector<HTMLElement>('.collage-ribbons');
   wrap?.removeAttribute('aria-hidden');
 
@@ -211,9 +211,9 @@ export async function mount(ctx: PreviewMountContext, preview: IswcComponentPrev
   if (menosMovimiento) return;
 
   parallaxCollage(raiz, signal);
-  cintasEnBucle(raiz);
+  cintasInBucle(raiz);
   revelarAlEntrar(raiz, signal);
-  contadores(raiz, signal);
+  counters(raiz, signal);
 }
 
 export function unmount() {

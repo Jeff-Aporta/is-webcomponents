@@ -18,7 +18,7 @@ texto a voz, limpieza, eliminacion de fondo, deteccion, emoji, incrustacion y em
 | `motores/*.ts` | un motor por capacidad: `ocr`, `translate`, `tts`, `stt`, `clean`, `embed`, `image`, `remove-bg`, `detect`, `depth`, `classify`, `caption`, `emoji` |
 | `descarga.ts` | como se pide el modelo y como se guarda en disco |
 | `aplanado.ts`, `aplanado-ajuste.ts` | el texto plano que ve el modelo |
-| `orden.ts` | como se ordena el trabajo del modelo |
+| `order.ts` | como se ordena el trabajo del modelo |
 | `vector-local.ts` | los vectores locales (la busqueda por significado) |
 | `schemas.ts` | los tipos del catalogo de herramientas |
 
@@ -28,7 +28,7 @@ texto a voz, limpieza, eliminacion de fondo, deteccion, emoji, incrustacion y em
   guardian `gobernanza/deps-json`.
 - El modelo se descarga una vez y se cachea; a partir de ahi no se vuelve a pedir.
 - Las URLs de los motores no llevan `?v=`.
-- Los pesos del modelo (de los que habla `orden.ts`) se eligen por tamano, no por nombre.
+- Los pesos del modelo (de los que habla `order.ts`) se eligen por tamano, no por nombre.
 
 ## Antes de tocar algo de aqui
 

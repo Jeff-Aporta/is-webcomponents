@@ -24,9 +24,9 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
-import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
+import { coleccionTests } from '../../../src/vendor-distributions/shared/testing/tests.ts';
 
-const { test, lista, before, after } = coleccionPruebas({ categoria: 'what' });
+const { test, list, before, after } = coleccionTests({ categoria: 'what' });
 
 
 // Modo Live Server: la raíz servida es la carpeta padre del repo y la app vive
@@ -50,16 +50,16 @@ async function puertoLibre() {
   });
 }
 
-/** Arranca `agents/scripts/serve.mjs` (el dev server real) en un puerto libre.
+/** Arranca `agents/scripts/dev/serve.mjs` (el dev server real) en un puerto libre.
  *  `env` extra (p. ej. SERVE_ROOT). Devuelve { proc, port } o lanza con la
  *  salida del servidor para diagnosticar. */
 async function startDevServer(env = {}) {
   let salida = '';
-  for (let intento = 0; intento < 4; intento++) {
+  for (let attempt = 0; attempt < 4; attempt++) {
     const port = await puertoLibre();
     const proc = spawn(
       Deno.execPath(),
-      ['run', '-A', '--no-check', 'agents/scripts/serve.mjs', String(port)],
+      ['run', '-A', '--no-check', 'agents/scripts/dev/serve.mjs', String(port)],
       { cwd: REPO, env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'] },
     );
     const ready = await new Promise((resolve) => {
@@ -77,7 +77,7 @@ async function startDevServer(env = {}) {
     if (ready) return { proc, port };
     proc.kill();
   }
-  throw new Error(`agents/scripts/serve.mjs no arrancó tras 4 intentos:\n${salida.slice(-2000)}`);
+  throw new Error(`agents/scripts/dev/serve.mjs no arrancó tras 4 intentos:\n${salida.slice(-2000)}`);
 }
 
 /** Edge headless del sistema (regla del repo: nunca el Chrome del usuario). */

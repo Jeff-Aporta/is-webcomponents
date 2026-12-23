@@ -9,7 +9,7 @@
  * Un tag ya definido no se pide; el loader, además, no repite cargas.
  */
 
-import type { CrearVigiaMd, HidratacionMd, LoaderLike, NodoMd, RaizMd } from '@jeff-aporta/iswc-base/components/helpers/schemas.ts';
+import type { CreateVigiaMd, HidratacionMd, LoaderLike, NodeMd, RaizMd } from '@jeff-aporta/iswc-base/components/helpers/schemas.ts';
 
 /** Se piden apenas se pinta: pesan poco y casi siempre están a la vista. */
 const AL_PINTAR: ReadonlySet<string> = new Set([
@@ -24,7 +24,7 @@ const DEPENDENCIAS: Readonly<Record<string, readonly string[]>> = {
 };
 
 /** Margen para pedir un componente pesado antes de que llegue a la pantalla. */
-const MARGEN_VISTA = '400px 0px';
+const MARGIN_VIEW = '400px 0px';
 
 function loader(): LoaderLike | null {
   const L = (globalThis as { iswcLoader?: Partial<LoaderLike> }).iswcLoader;
@@ -47,7 +47,7 @@ function pedir(tag: string): Promise<boolean> {
 }
 
 /** De los `candidatos`, los que siguen presentes en `root` (orden alfabético). */
-export function tagsPresentes<N extends NodoMd>(root: RaizMd<N>, candidatos: Iterable<string>): string[] {
+export function tagsPresentes<N extends NodeMd>(root: RaizMd<N>, candidatos: Iterable<string>): string[] {
   const out = new Set<string>();
   for (const tag of candidatos) {
     const t = String(tag).toLowerCase();
@@ -57,23 +57,23 @@ export function tagsPresentes<N extends NodoMd>(root: RaizMd<N>, candidatos: Ite
 }
 
 /** Reparte los tags presentes en "al pintar" (con dependencias) y "en vista". */
-export function planHidratacion(presentes: readonly string[]): { alPintar: string[]; enVista: string[] } {
+export function planHidratacion(presentes: readonly string[]): { alPintar: string[]; inView: string[] } {
   const alPintar = new Set<string>();
-  const enVista: string[] = [];
+  const inView: string[] = [];
   for (const tag of presentes) {
-    if (!AL_PINTAR.has(tag)) { enVista.push(tag); continue; }
+    if (!AL_PINTAR.has(tag)) { inView.push(tag); continue; }
     alPintar.add(tag);
     for (const dep of DEPENDENCIAS[tag] ?? []) alPintar.add(dep);
   }
-  return { alPintar: [...alPintar].sort(), enVista };
+  return { alPintar: [...alPintar].sort(), inView };
 }
 
 /** Vigía por defecto: IntersectionObserver contra la pantalla, con margen para adelantarse. */
-const vigiaPantalla: CrearVigiaMd<Element> = (alVer) => {
+const vigiaScreen: CreateVigiaMd<Element> = (alSee) => {
   if (typeof IntersectionObserver === 'undefined') return null;
   const io = new IntersectionObserver((entradas) => {
-    for (const e of entradas) if (e.isIntersecting) alVer(e.target);
-  }, { rootMargin: MARGEN_VISTA });
+    for (const e of entradas) if (e.isIntersecting) alSee(e.target);
+  }, { rootMargin: MARGIN_VIEW });
   return { observar: (n) => io.observe(n), dejar: (n) => io.unobserve(n), cancelar: () => io.disconnect() };
 };
 
@@ -82,36 +82,36 @@ const vigiaPantalla: CrearVigiaMd<Element> = (alVer) => {
  * renders por defecto). `crearVigia` decide cuándo un pesado "entra en vista".
  * Llamar `cancelar()` al volver a pintar o al desconectar el host.
  */
-export function hidratarMd<N extends NodoMd>(
+export function hidratarMd<N extends NodeMd>(
   root: RaizMd<N>,
   candidatos: Iterable<string>,
-  crearVigia: CrearVigiaMd<N>,
+  crearVigia: CreateVigiaMd<N>,
 ): HidratacionMd {
-  const { alPintar, enVista } = planHidratacion(tagsPresentes(root, candidatos));
+  const { alPintar, inView } = planHidratacion(tagsPresentes(root, candidatos));
   const listo = Promise.all(alPintar.map(async (t) => ((await pedir(t)) ? t : ''))).then((xs) => xs.filter(Boolean));
   const nada = (): void => {};
 
-  const pendientes = enVista.filter((t) => !definido(t));
-  if (!pendientes.length) return { listo, enEspera: [], cancelar: nada };
+  const pending = inView.filter((t) => !definido(t));
+  if (!pending.length) return { listo, inWait: [], cancelar: nada };
 
-  const enEspera = new Set(pendientes);
+  const inWait = new Set(pending);
   const vigia = crearVigia((nodo) => {
     const tag = nodo.localName;
-    if (!enEspera.has(tag)) return;
-    enEspera.delete(tag);
+    if (!inWait.has(tag)) return;
+    inWait.delete(tag);
     for (const el of root.querySelectorAll(tag)) vigia?.dejar(el);
     void pedir(tag);
-    if (!enEspera.size) vigia?.cancelar();
+    if (!inWait.size) vigia?.cancelar();
   });
   if (!vigia) {
-    for (const t of pendientes) void pedir(t);
-    return { listo, enEspera: [], cancelar: nada };
+    for (const t of pending) void pedir(t);
+    return { listo, inWait: [], cancelar: nada };
   }
-  for (const tag of pendientes) for (const el of root.querySelectorAll(tag)) vigia.observar(el);
-  return { listo, enEspera: pendientes, cancelar: () => vigia.cancelar() };
+  for (const tag of pending) for (const el of root.querySelectorAll(tag)) vigia.observar(el);
+  return { listo, inWait: pending, cancelar: () => vigia.cancelar() };
 }
 
 /** `hidratarMd` sobre el DOM real: los pesados se piden al acercarse a la pantalla. */
 export function hydrateMdEmbeds(root: RaizMd<Element>, candidatos: Iterable<string>): HidratacionMd {
-  return hidratarMd(root, candidatos, vigiaPantalla);
+  return hidratarMd(root, candidatos, vigiaScreen);
 }

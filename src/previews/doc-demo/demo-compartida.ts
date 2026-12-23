@@ -21,8 +21,8 @@
  * Nada de esto es UI de la app: la app no pinta nav, ni layout, ni playground. Solo su catálogo.
  * Contrato y ejemplo: agents/skills/iswc-foundation/references/17-demo-compartida.md.
  */
-import { montarGaleria } from './doc-demo-galeria.js';
-import type { LoaderLike, OpcionesDemoCompartida } from './schemas.ts';
+import { montarGallery } from './doc-demo-galeria.js';
+import type { LoaderLike, DemoCompartidaOptions } from './schemas.ts';
 
 /** El loader del kit, desde el mismo origen que este módulo (dist/cdn/core/loader.min.mjs). */
 async function loader(): Promise<LoaderLike> {
@@ -71,16 +71,16 @@ async function precargar(L: LoaderLike, manifest: URL): Promise<void> {
  * @param opciones.categorias id de categoría → rótulo; el orden de las claves es el del nav.
  * @param opciones.prefijo si se da, solo se listan los tags que empiezan por él.
  */
-export async function montarDemoCompartida(opciones: OpcionesDemoCompartida): Promise<void> {
-  const manifest = new URL(opciones.manifest, location.href);
+export async function montarDemoCompartida(options: DemoCompartidaOptions): Promise<void> {
+  const manifest = new URL(options.manifest, location.href);
   // 1. Host del kit: loader + tema/paleta + shell <iswc-doc-demo> (lo pinta el propio componente).
   const host = new URL('./doc-demo-host.min.mjs', import.meta.url).href;
   await import(/* @vite-ignore */ host);
   const L = await loader();
   // 2. Precarga de los tags de la app (en paralelo; no bloquea el montaje).
-  const precarga = opciones.precargar === false ? Promise.resolve() : precargar(L, manifest);
+  const precarga = options.precargar === false ? Promise.resolve() : precargar(L, manifest);
   // 3. La galería compartida, con el catálogo de la app.
-  await montarGaleria({ ...opciones, manifest });
+  await montarGallery({ ...options, manifest });
   await precarga;
 }
 

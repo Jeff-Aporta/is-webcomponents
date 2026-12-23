@@ -1,7 +1,7 @@
 // @contexto INDICE.md · src/components/helpers/wake-lock.md
-import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
+import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/base/iswc-element.js';
 import css from 'iswc:css';
-import type { WakeLockEventos } from './schemas.ts';
+import type { WakeLockEvents } from './schemas.ts';
 
 /**
  * <iswc-wake-lock> — Screen Wake Lock. Host display:contents.
@@ -15,7 +15,7 @@ import type { WakeLockEventos } from './schemas.ts';
 
   class IswcWakeLock extends IswcElement {
     static override tag = 'iswc-wake-lock';
-    declare static events: WakeLockEventos;
+    declare static events: WakeLockEvents;
     static override css = css;
     static override observed = ['active'];
 

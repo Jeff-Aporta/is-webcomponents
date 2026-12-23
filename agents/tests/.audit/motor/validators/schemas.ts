@@ -14,8 +14,8 @@ import { z } from 'zod';
  * entradas marcadas con TODO cuando se quiera validación runtime.
  */
 
-export const MetaComponenteSchema = z.object({
-  ruta: z.string(),
+export const MetaComponentSchema = z.object({
+  route: z.string(),
   atributosObservados: z.set(z.string()),
   propsPublicas: z.set(z.string()),
   defineCustomElement: z.boolean(),
@@ -23,24 +23,24 @@ export const MetaComponenteSchema = z.object({
   slots: z.set(z.string()),
   heredaBase: z.boolean(),
 });
-export type MetaComponente = z.infer<typeof MetaComponenteSchema>;
+export type MetaComponent = z.infer<typeof MetaComponentSchema>;
 
-export const OpcionesConsistenciaSchema = z.object({
-  esModulo: z.boolean().optional(),
+export const ConsistenciaSchemaOptions = z.object({
+  esModule: z.boolean().optional(),
 });
-export type OpcionesConsistencia = z.infer<typeof OpcionesConsistenciaSchema>;
+export type ConsistenciaOptions = z.infer<typeof ConsistenciaSchemaOptions>;
 
 /**
- * json-contenido.ts — Zod schemas para los tipos extraídos de este módulo.
+ * json-content.ts — Zod schemas para los tipos extraídos de este módulo.
  *
  * Generado por `scripts/migrate-zod.py`. Refinar manualmente las
  * entradas marcadas con TODO cuando se quiera validación runtime.
  */
 
-export const OpcionesContenidoSchema = z.object({
-  esModulo: z.boolean().optional(),
+export const ContentSchemaOptions = z.object({
+  esModule: z.boolean().optional(),
 });
-export type OpcionesContenido = z.infer<typeof OpcionesContenidoSchema>;
+export type ContentOptions = z.infer<typeof ContentSchemaOptions>;
 
 /**
  * runtime.ts — Zod schemas para los tipos extraídos de este módulo.
@@ -49,7 +49,7 @@ export type OpcionesContenido = z.infer<typeof OpcionesContenidoSchema>;
  * entradas marcadas con TODO cuando se quiera validación runtime.
  */
 
-export const OpcionesRuntimeSchema = z.object({
-  esModulo: z.boolean().optional(),
+export const RuntimeSchemaOptions = z.object({
+  esModule: z.boolean().optional(),
 });
-export type OpcionesRuntime = z.infer<typeof OpcionesRuntimeSchema>;
+export type RuntimeOptions = z.infer<typeof RuntimeSchemaOptions>;

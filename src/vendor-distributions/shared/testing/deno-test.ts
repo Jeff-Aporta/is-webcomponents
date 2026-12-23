@@ -48,13 +48,13 @@ export function readDenoJunit(path: string): Record<string, { ms: number; ok: bo
 export async function denoTest(files: string[], opts: DenoTestOptions = {}): Promise<number> {
     const cooldown = opts.cooldown ?? testCooldownFromEnv();
     const rel = (f: string) => relative(process.cwd(), f).replace(/\\/g, "/");
-    const idDe = (f: string) => testId(rel(f), "*");
+    const idOf = (f: string) => testId(rel(f), "*");
     const envReintentos = process.env.TEST_REINTENTOS;
     const reintentos = Math.max(0, opts.reintentos ?? (envReintentos ? Number(envReintentos) || 0 : 1));
 
     let correr: string[] = [];
     for (const f of files) {
-        const c = cooldown.check(idDe(f));
+        const c = cooldown.check(idOf(f));
         if (c.skip) console.log(`[cooldown] ~ ${rel(f)} (faltan ${formatMs(c.remainingMs)})`);
         else correr.push(f);
     }
@@ -62,10 +62,10 @@ export async function denoTest(files: string[], opts: DenoTestOptions = {}): Pro
 
     const resultado = new Map<string, { ms: number; ok: boolean }>();
     let codigo: number | null = 0;
-    for (let intento = 0; intento <= reintentos && correr.length; intento++) {
-        const serial = !!opts.serial || intento > 0;
-        if (intento > 0) console.log(`[deno-test] ↻ rojo a la primera (exit ${codigo}), se reintenta de a uno: ${correr.map(rel).join(", ")}`);
-        const junit = join(tmpdir(), `deno-test-${process.pid}-${Date.now()}-${intento}.xml`);
+    for (let attempt = 0; attempt <= reintentos && correr.length; attempt++) {
+        const serial = !!opts.serial || attempt > 0;
+        if (attempt > 0) console.log(`[deno-test] ↻ rojo a la primera (exit ${codigo}), se reintenta de a uno: ${correr.map(rel).join(", ")}`);
+        const junit = join(tmpdir(), `deno-test-${process.pid}-${Date.now()}-${attempt}.xml`);
         const args = [...(opts.args ?? []), ...(serial ? [] : ["--parallel"]), `--junit-path=${junit}`];
         const env = { ...(opts.env ?? process.env), DENO_JOBS: String(serial ? 1 : testConcurrency()) };
         const child = spawn(opts.deno ?? "deno", ["test", ...args, ...correr], { stdio: "inherit", env });
@@ -76,6 +76,6 @@ export async function denoTest(files: string[], opts: DenoTestOptions = {}): Pro
         correr = correr.filter((f) => !resultado.get(f)!.ok);
     }
     // Solo el verde entra en cooldown; el rojo queda auditado (until -1) y vuelve a correr la próxima vez.
-    for (const [f, s] of resultado) cooldown.record(idDe(f), s.ms, s.ok);
+    for (const [f, s] of resultado) cooldown.record(idOf(f), s.ms, s.ok);
     return correr.length ? (codigo || 1) : 0;
 }

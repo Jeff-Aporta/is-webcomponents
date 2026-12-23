@@ -44,17 +44,17 @@ export const APP_TAGS: readonly string[] = [];
 export const VIEW_TAGS: Record<string, readonly string[]> = {};
 
 export type AppTag = string;
-export type Vista = string;
+export type View = string;
 
 /**
  * Rutas publicadas de los tags propios (relativas a `dist/cdn/`, sin extensión): `js/components/<prefijo>/…`
  * para los transversales y `view/<vista>/components/…` para los de vista. Lo escribe `migrar-a-plugin`.
  */
-export const RUTAS: Record<string, string> = {};
+export const Routes: Record<string, string> = {};
 
 /** Carpeta publicada (relativa a `dist/cdn/`) de un componente propio; `null` si no es del plugin. */
-export function rutaComponente(tag: string): string | null {
-  if (RUTAS[tag]) return RUTAS[tag]!;
+export function routeComponent(tag: string): string | null {
+  if (Routes[tag]) return Routes[tag]!;
   for (const [vista, tags] of Object.entries(VIEW_TAGS)) {
     if ((tags as readonly string[]).includes(tag)) return `view/${vista}/components/`;
   }
@@ -62,9 +62,9 @@ export function rutaComponente(tag: string): string | null {
 }
 
 /** tag → ruta del módulo relativa a `dist/cdn/` (sin extensión: el build la pone). */
-export function mapaRutas(): Record<string, string> {
+export function mapaRoutes(): Record<string, string> {
   const mapa: Record<string, string> = {};
-  for (const [tag, ruta] of Object.entries(RUTAS)) mapa[tag] = ruta;
+  for (const [tag, route] of Object.entries(Routes)) mapa[tag] = route;
   for (const [vista, tags] of Object.entries(VIEW_TAGS)) {
     for (const tag of tags) mapa[tag] = `view/${vista}/components/${tag}`;
   }

@@ -12,7 +12,7 @@ aliases: [checkpoint-tanda01]
 
 ## Archivos tocados
 
-- `src/core/svg-chart-engine.ts` — 8 → 0 errores
+- `src/core/app/svg-chart-engine.ts` — 8 → 0 errores
 - `src/components/diagrams/utils/diagram-element-base.ts` — 1 → 0 errores
 - `src/components/diagrams/utils/class-spec.ts` — 8 → 0 errores
 

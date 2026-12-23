@@ -26,14 +26,14 @@ const seco = process.argv.includes('--dry-run');
 const EXCLUIR = new Set(['node_modules', 'dist', 'vendor-distributions']);
 const PATRON = /(\bfrom\s*|\bimport\s*\(?\s*)(["'])(\.\.\/[^"'\n]*)\2/g;
 
-const barras = (ruta) => ruta.replaceAll('\\', '/');
+const barras = (route) => route.replaceAll('\\', '/');
 
-function listar(dir, extensiones, salida = []) {
+function list(dir, extensiones, salida = []) {
   for (const nombre of readdirSync(dir)) {
     if (EXCLUIR.has(nombre) || nombre.startsWith('.tmp')) continue;
-    const ruta = join(dir, nombre);
-    if (statSync(ruta).isDirectory()) listar(ruta, extensiones, salida);
-    else if (extensiones.test(nombre)) salida.push(ruta);
+    const route = join(dir, nombre);
+    if (statSync(route).isDirectory()) list(route, extensiones, salida);
+    else if (extensiones.test(nombre)) salida.push(route);
   }
   return salida;
 }
@@ -41,7 +41,7 @@ function listar(dir, extensiones, salida = []) {
 /** El archivo existe tal cual o como `.ts` (el especificador `.js` nombra la fuente `.ts`). */
 const existe = (abs) => existsSync(abs) || (/\.js$/.test(abs) && existsSync(abs.replace(/\.js$/, '.ts')));
 
-const archivos = [...listar(SRC, /\.ts$/), ...listar(join(RAIZ, 'agents', 'scripts'), /\.(ts|mjs)$/)];
+const archivos = [...list(SRC, /\.ts$/), ...list(join(RAIZ, 'agents', 'scripts'), /\.(ts|mjs)$/)];
 let total = 0;
 let tocados = 0;
 const fuera = [];

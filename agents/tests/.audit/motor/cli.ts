@@ -27,20 +27,20 @@
  *   2 = error del motor (Stagehand no arranca, JSON no parsea, etc.)
  */
 
-import { type ArgSpec, type OpcionesRunner } from './schemas.ts';
+import { type ArgSpec, type RunnerOptions } from './schemas.ts';
 import { writeFileSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { soltarCerrojo, tomarCerrojo } from '../../../scripts/lock.mjs';
-import { crearEstado, auditarCatalogo, MOTOR_VERSION, prepararSesionBrowser } from './auditor.js';
-import { aJson, aMarkdown, imprimirConsola, imprimirResumenUnaLinea } from './reporter.js';
+import { soltarCerrojo, tomarCerrojo } from '../../../scripts/build/lock.mjs';
+import { createState, auditCatalogo, MOTOR_VERSION, prepareSesionBrowser } from './auditor.js';
+import { aJson, aMarkdown, printConsole, printResumenUnaLinea } from './reporter.js';
 import { resumirCatalogo } from './catalog.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 // El motor vive en src/utils/health/motor/. La raíz del proyecto está
 // tres niveles arriba.
-const raizProyecto = resolve(__dirname, '..', '..', '..', '..');
+const raizProject = resolve(__dirname, '..', '..', '..', '..');
 
 const ESPECES: ArgSpec[] = [
   { nombre: 'solo', descripcion: 'Tags a auditar (coma-separado)', tipo: 'string' },
@@ -84,7 +84,7 @@ function parseArgs(argv: string[]): Record<string, string | boolean | number> {
   return out;
 }
 
-function mostrarAyuda(): void {
+function showHelp(): void {
   console.log(`iswc-audit v${MOTOR_VERSION} — auditor del kit iswc (iswc-base).`);
   console.log('');
   console.log('Uso:');
@@ -116,21 +116,21 @@ async function main(): Promise<number> {
   const args = parseArgs(process.argv.slice(2));
 
   if (args.help) {
-    mostrarAyuda();
+    showHelp();
     return 0;
   }
 
   // Cerrojo del repo: el audit lee `dist/cdn/` (las hojas y los modulos publicados). Si un
   // build esta corriendo, ese dist se esta rehaciendo: el audit esperaria a leer un dist a
   // medias. El cerrojo es el mismo que usa el build y el gate (uno solo, exclusivo).
-  const cerrojo = await tomarCerrojo({ ruta: join(raizProyecto, '.tmp', 'build.lock'), nombre: 'audit' });
+  const cerrojo = await tomarCerrojo({ route: join(raizProject, '.tmp', 'build.lock'), nombre: 'audit' });
   if (!cerrojo.ok) {
     console.error(`audit: ${cerrojo.motivo}`);
     return 2;
   }
-  process.on('exit', () => soltarCerrojo({ ruta: join(raizProyecto, '.tmp', 'build.lock'), pid: cerrojo.pid }));
+  process.on('exit', () => soltarCerrojo({ route: join(raizProject, '.tmp', 'build.lock'), pid: cerrojo.pid }));
 
-  const opciones: OpcionesRunner = {
+  const options: RunnerOptions = {
     solo: typeof args['solo'] === 'string' && args['solo']
       ? String(args['solo']).split(',').map((s) => s.trim()).filter(Boolean)
       : undefined,
@@ -145,29 +145,29 @@ async function main(): Promise<number> {
     salidaJson: typeof args['salida-json'] === 'string' ? String(args['salida-json']) : undefined,
     salidaMarkdown: typeof args['salida-md'] === 'string' ? String(args['salida-md']) : undefined,
     verbose: Boolean(args['verbose']),
-    fallarEnFatal: !args['no-fallar'],
+    fallarInFatal: !args['no-fallar'],
   };
 
-  const raiz = process.env['ISWC_AUDIT_ROOT'] ?? raizProyecto;
+  const raiz = process.env['ISWC_AUDIT_ROOT'] ?? raizProject;
 
   // Banner inicial.
-  const estado = crearEstado(raiz, opciones);
+  const estado = createState(raiz, options);
   const resumen = resumirCatalogo(estado.entradas);
   console.log(`🩺 iswc-audit v${MOTOR_VERSION}`);
-  console.log(`   catálogo: ${resumen.total} (${resumen.conJson} con JSON, ${resumen.conModulo} con módulo)`);
-  if (opciones.solo?.length) console.log(`   solo: ${opciones.solo.join(', ')}`);
-  if (opciones.categorias?.length) console.log(`   categorías: ${opciones.categorias.join(', ')}`);
-  if (opciones.limite) console.log(`   límite: ${opciones.limite}`);
-  console.log(`   modo: ${opciones.soloJson ? 'solo-json (sin browser)' : opciones.saltarE2E ? 'sin-e2e (skip Stagehand)' : 'completo (con Stagehand)'}`);
+  console.log(`   catálogo: ${resumen.total} (${resumen.withJson} con JSON, ${resumen.withModule} con módulo)`);
+  if (options.solo?.length) console.log(`   solo: ${options.solo.join(', ')}`);
+  if (options.categorias?.length) console.log(`   categorías: ${options.categorias.join(', ')}`);
+  if (options.limite) console.log(`   límite: ${options.limite}`);
+  console.log(`   modo: ${options.soloJson ? 'solo-json (sin browser)' : options.saltarE2E ? 'sin-e2e (skip Stagehand)' : 'completo (con Stagehand)'}`);
   console.log('');
 
   // Preparar Stagehand si aplica.
-  if (!opciones.soloJson && !opciones.saltarE2E) {
-    const prep = await prepararSesionBrowser(raiz, opciones.urlBase, opciones.puerto);
+  if (!options.soloJson && !options.saltarE2E) {
+    const prep = await prepareSesionBrowser(raiz, options.urlBase, options.puerto);
     estado.sesion = prep.sesion;
     if (!prep.sesion) {
       console.warn('⚠️  No se pudo crear sesión de Stagehand. Continuando sin E2E.');
-      opciones.saltarE2E = true;
+      options.saltarE2E = true;
     } else {
       console.log(`🌐 Inspeccionando contra ${prep.url}`);
     }
@@ -176,26 +176,26 @@ async function main(): Promise<number> {
   }
 
   // Auditar.
-  const reporte = await auditarCatalogo(estado);
+  const reporte = await auditCatalogo(estado);
 
   // Salidas.
-  if (opciones.salidaJson) {
-    writeFileSync(resolve(raiz, opciones.salidaJson), JSON.stringify(aJson(reporte), null, 2), 'utf8');
-    console.log(`📄 Reporte JSON → ${opciones.salidaJson}`);
+  if (options.salidaJson) {
+    writeFileSync(resolve(raiz, options.salidaJson), JSON.stringify(aJson(reporte), null, 2), 'utf8');
+    console.log(`📄 Reporte JSON → ${options.salidaJson}`);
   }
-  if (opciones.salidaMarkdown) {
-    writeFileSync(resolve(raiz, opciones.salidaMarkdown), aMarkdown(reporte), 'utf8');
-    console.log(`📝 Reporte Markdown → ${opciones.salidaMarkdown}`);
+  if (options.salidaMarkdown) {
+    writeFileSync(resolve(raiz, options.salidaMarkdown), aMarkdown(reporte), 'utf8');
+    console.log(`📝 Reporte Markdown → ${options.salidaMarkdown}`);
   }
-  if (!opciones.salidaJson && !opciones.salidaMarkdown) {
-    imprimirConsola(reporte);
+  if (!options.salidaJson && !options.salidaMarkdown) {
+    printConsole(reporte);
   } else {
-    imprimirResumenUnaLinea(reporte);
+    printResumenUnaLinea(reporte);
   }
 
   // Exit code.
   const hayHallazgosGraves = reporte.conteo.fatal > 0 || reporte.conteo.error > 0;
-  if (opciones.fallarEnFatal && hayHallazgosGraves) return 1;
+  if (options.fallarInFatal && hayHallazgosGraves) return 1;
   return 0;
 }
 

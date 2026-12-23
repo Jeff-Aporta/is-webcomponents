@@ -1,12 +1,12 @@
 // @contexto INDICE.md · src/components/helpers/lightbox.md
-import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
-import { withStyleAttrs } from '@jeff-aporta/iswc-base/core/attrs.js';
+import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/base/iswc-element.js';
+import { withStyleAttrs } from '@jeff-aporta/iswc-base/core/dom/attrs.js';
 
-import { createPanZoom } from '@jeff-aporta/iswc-base/core/pan-zoom.js';
-import type { PanZoomController } from '@jeff-aporta/iswc-base/core/schemas.ts';
-import type { ViewTransform, LightboxEventos } from './schemas.ts';
+import { createPanZoom } from '@jeff-aporta/iswc-base/core/app/pan-zoom.js';
+import type { PanZoomController } from '@jeff-aporta/iswc-base/core/base/schemas.ts';
+import type { ViewTransform, LightboxEvents } from './schemas.ts';
 import css from 'iswc:css';
-import { createPopupDismiss } from '@jeff-aporta/iswc-base/core/position.js';
+import { createPopupDismiss } from '@jeff-aporta/iswc-base/core/dom/position.js';
 
 /**
  * <iswc-lightbox> — visor a pantalla completa para cualquier contenido.
@@ -78,14 +78,14 @@ function isActionable(n: EventTarget | null): n is HTMLElement {
 
 class IswcLightbox extends withStyleAttrs(IswcElement) {
   static override tag = 'iswc-lightbox';
-  declare static events: LightboxEventos;
+  declare static events: LightboxEvents;
   static override css = css;
   static override deps = ['iswc-icon', 'iswc-share-button'];
 
   static override observed = ['open', 'variant', 'zoomable', 'close-on-backdrop', 'toolbar', 'no-default-actions'];
 
   /** Capa en la pila de core/position.ts mientras el visor está abierto: un modal de abajo no se lleva su Escape. */
-  #capa = createPopupDismiss(this, {});
+  #layer = createPopupDismiss(this, {});
   #dialog!: HTMLDialogElement;
   #stage!: HTMLElement;
   #host!: HTMLElement;
@@ -179,7 +179,7 @@ class IswcLightbox extends withStyleAttrs(IswcElement) {
     this.#pz?.destroy();
     this.#pz = null;
     if (this.#dialog.open) this.#dialog.close();
-    this.#capa.detach();
+    this.#layer.detach();
   }
 
   override attributeChangedCallback(name: string, oldVal: string | null, newVal: string | null): void {
@@ -268,7 +268,7 @@ class IswcLightbox extends withStyleAttrs(IswcElement) {
         // Antes de abrir, recuerda el foco activo para restaurarlo al cerrar.
         this.#prevFocus = document.activeElement;
         this.#dialog.showModal();
-        this.#capa.attach();
+        this.#layer.attach();
         // ARIA: el <dialog> top-layer ya expone role=dialog + aria-modal=true
         // cuando se abre con showModal(); añadimos aria-label si el consumidor
         // no lo puso (g06 #13).
@@ -283,7 +283,7 @@ class IswcLightbox extends withStyleAttrs(IswcElement) {
       }
     } else if (this.#dialog.open) {
       this.#dialog.close();
-      this.#capa.detach();
+      this.#layer.detach();
     }
   }
 
@@ -319,7 +319,7 @@ class IswcLightbox extends withStyleAttrs(IswcElement) {
   };
 
   #onDialogClose = () => {
-    this.#capa.detach();
+    this.#layer.detach();
     if (this.open) this.removeAttribute('open');
     this.#restoreFocus();
     emit(this, 'iswc-after-hide');

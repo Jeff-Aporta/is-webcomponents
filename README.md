@@ -77,7 +77,7 @@ y [`17-protocolo-plugins.md`](agents/skills/iswc-foundation/references/17-protoc
 | `src/assets/iconify/` | Íconos Iconify que el kit usa (`deno task icons`); el build los publica en `dist/cdn/assets/iconify/`; el resto, API de Iconify |
 | `dist/assets/` | Favicon, playlist y material de demos |
 | `agents/skills/iswc-base/` | Guía para agentes IDE (CDN-first) — fuente en raíz, se copia a `dist/cdn/skills/` en el build |
-| `agents/skills/iswc-foundation/` | El estándar de las apps y LIBs ISWC: plantillas (`templates/`, `templates-lib/`) y los scripts que las crean (`tools/`) |
+| `agents/skills/iswc-foundation/` | El estándar de las apps y LIBs ISWC: templates (`templates/`, `templates-lib/`) y los scripts que las crean (`tools/`) |
 | `src/components/**/*.md` | Docs LLM por módulo / categoría — raw bajo `…/main/src/components/` |
 | `src/manifest.ts` | Índice de la galería |
 | `AGENTS.md` | Carta de leyes + guía para agentes (único diario en raíz) |

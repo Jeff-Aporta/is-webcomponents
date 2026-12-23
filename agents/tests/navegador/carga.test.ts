@@ -2,7 +2,7 @@
 /**
  * carga.test.ts — presupuestos de carga como gate (plan carga modular, F7 tarea 2). Rojo bloquea.
  *
- * Todo sobre el `dist` local (sin red), en Edge headless (nunca el Chrome del usuario), con `agents/scripts/medir-carga.mjs`
+ * Todo sobre el `dist` local (sin red), en Edge headless (nunca el Chrome del usuario), con `agents/scripts/dev/medir-carga.mjs`
  * (la misma medición que `deno task medir`). Cada presupuesto imprime el valor medido junto al tope.
  *
  *   - `core/loader.min.mjs` ≤ 8 KB brotli (núcleo del loader, D7).
@@ -28,12 +28,12 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { brotliCompressSync } from 'node:zlib';
-import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
-import { medirCarga } from '../../scripts/medir-carga.mjs';
+import { coleccionTests } from '../../../src/vendor-distributions/shared/testing/tests.ts';
+import { medirCarga } from '../../scripts/dev/medir-carga.mjs';
 import { rafagas } from '../_shared/rafagas.ts';
 import { rafagasEncadenadas } from '../_shared/rafagas.ts';
 
-const { test, lista } = coleccionPruebas({ categoria: 'what' });
+const { test, list } = coleccionTests({ categoria: 'what' });
 
 const RAIZ = join(import.meta.dirname ?? '.', '..', '..', '..');
 const DIST = join(RAIZ, 'dist', 'cdn');
@@ -54,9 +54,9 @@ const SHELL_CRITICO = [
 ];
 
 const MAX_LOADER_BR = 8 * 1024;
-const MAX_MEDIO_TAG_BR = 6 * 1024;
+const MAX_MEDIUM_TAG_BR = 6 * 1024;
 /** F7b: 7 145 B de media sin comprimir; tope = medido + 10 %. */
-const MAX_MEDIO_TAG = 7_860;
+const MAX_MEDIUM_TAG = 7_860;
 const MAX_BUTTON = 2 * 1024;
 /**
  * F8 (D5, agents/specs/paridad-webawesome.md HOW-1): lo que pesa el molde completo que heredan los componentes. Antes de F8
@@ -69,7 +69,7 @@ const MAX_BUTTON = 2 * 1024;
  * los mismos 19 ficheros de siempre). Por eso el tope lleva margen: sigue bloqueando cualquier crecimiento
  * real del nucleo y solo absorbe el ruido de la compresion.
  *
- * 13-dic-2026 (encaje de los paneles flotantes, agents/specs/posicion-flotante/spec.md): el motor de posición
+ * 13-dic-2026 (encaje de los paneles flotantes, agents/specs/floating-position/spec.md): el motor de posición
  * grew 120 B (medido: 12 756 → 12 876 B sin comprimir) con el encaje al viewport (flip y shift encendidos por
  * defecto, margen contra el borde y recorte con scroll interno). La unión medida pasó de 14 476 a 14 596 B br,
  * así que el tope sube a 14 750: sigue dejando ~150 B de margen (como antes) y bloquea cualquier crecimiento real.
@@ -83,7 +83,7 @@ const MAX_BUTTON = 2 * 1024;
  * crecimiento real.
  */
 const MAX_BASE_BR = 15_050;
-const BASE_COMPONENTES = ['iswc-element', 'attrs', 'props-element', 'iswc-reactive', 'plantilla', 'iswc-form-control', 'localize', 'position', 'dom'];
+const BASE_COMPONENTS = ['iswc-element', 'attrs', 'props-element', 'iswc-reactive', 'plantilla', 'iswc-form-control', 'localize', 'position', 'dom'];
 /**
  * Criterio de cierre de F8: lo que baja un componente (su cierre estático en `deps/<cat>.json`) no pesa más
  * que antes de F8. Medición de referencia: button 9 108 B br e input 14 971 B br (a5285b4c, ya en la LIB
@@ -98,7 +98,7 @@ const BASE_COMPONENTES = ['iswc-element', 'attrs', 'props-element', 'iswc-reacti
  * `core/cargar-controllers.ts`): el CÓDIGO del cierre es el mismo (los mismos 26 248 B sin comprimir) y
  * lo que cambió son los nombres con hash de los chunks, que comprimen distinto. Es un tope MEDIDO.
  */
-const MAX_CIERRE_BR: Record<string, number> = { 'iswc-icon': 8_528 };
+const MAX_CLOSE_BR: Record<string, number> = { 'iswc-icon': 8_528 };
 const MAX_RAFAGAS_LOTE = 2;
 const LATENCIA_LOTE_MS = 120;
 /** Presupuestos que dependen del reloj: N corridas en frío por tanda, y una tanda más (tras una pausa) si la primera no da. */
@@ -106,14 +106,14 @@ const LATENCIA_LOTE_MS = 120;
 const MEDIDAS_RAFAGAS = 3;
 
 const hayDist = () => existsSync(join(DIST, 'deps.json')) && existsSync(join(DIST, 'core', 'loader.min.mjs'));
-const br = (ruta: string) => brotliCompressSync(readFileSync(ruta)).length;
+const br = (route: string) => brotliCompressSync(readFileSync(route)).length;
 
 /** Módulo de cada tag del índice (`<cat>/<tag>.min.mjs`). */
-function modulosDeTag(): string[] {
+function modulesOfTag(): string[] {
   const indice = JSON.parse(readFileSync(join(DIST, 'deps.json'), 'utf8')) as { categorias: Record<string, string> };
   return Object.entries(indice.categorias)
     .map(([tag, cat]) => join(DIST, cat, `${tag.replace(/^iswc-/, '')}.min.mjs`))
-    .filter((ruta) => existsSync(ruta));
+    .filter((route) => existsSync(route));
 }
 
 test('navegador/carga: rafagasEncadenadas une el escalonado (sin respuesta entre medias) y separa la cascada', () => {
@@ -133,21 +133,21 @@ test('navegador/carga: loader núcleo ≤ 8 KB brotli', () => {
 
 test('navegador/carga: tamaño medio por tag ≤ 6 KB brotli (y sin comprimir ≤ medido + 10 %); button ≤ 2 KB', () => {
   if (!hayDist()) return;
-  const mods = modulosDeTag();
+  const mods = modulesOfTag();
   assert.ok(mods.length > 15, `solo ${mods.length} módulos de tag en dist/cdn`);
   const crudo = Math.round(mods.reduce((s, r) => s + statSync(r).size, 0) / mods.length);
   const comprimido = Math.round(mods.reduce((s, r) => s + br(r), 0) / mods.length);
   const boton = statSync(join(DIST, 'media', 'icon.min.mjs')).size;
-  console.log(`  ${mods.length} módulos de tag: media ${comprimido} B brotli (tope ${MAX_MEDIO_TAG_BR}) · ${crudo} B sin comprimir (tope ${MAX_MEDIO_TAG}) · icon ${boton} B (tope ${MAX_BUTTON})`);
-  assert.ok(comprimido <= MAX_MEDIO_TAG_BR, `media por tag: ${comprimido} B brotli > ${MAX_MEDIO_TAG_BR}`);
-  assert.ok(crudo <= MAX_MEDIO_TAG, `media por tag: ${crudo} B sin comprimir > ${MAX_MEDIO_TAG}`);
+  console.log(`  ${mods.length} módulos de tag: media ${comprimido} B brotli (tope ${MAX_MEDIUM_TAG_BR}) · ${crudo} B sin comprimir (tope ${MAX_MEDIUM_TAG}) · icon ${boton} B (tope ${MAX_BUTTON})`);
+  assert.ok(comprimido <= MAX_MEDIUM_TAG_BR, `media por tag: ${comprimido} B brotli > ${MAX_MEDIUM_TAG_BR}`);
+  assert.ok(crudo <= MAX_MEDIUM_TAG, `media por tag: ${crudo} B sin comprimir > ${MAX_MEDIUM_TAG}`);
   assert.ok(boton <= MAX_BUTTON, `media/icon.min.mjs: ${boton} B > ${MAX_BUTTON}`);
 });
 
 test('navegador/carga: el cierre de un componente ≤ lo que pesaba antes de F8', () => {
   if (!hayDist()) return;
   const indice = JSON.parse(readFileSync(join(DIST, 'deps.json'), 'utf8')) as { categorias: Record<string, string> };
-  for (const [tag, tope] of Object.entries(MAX_CIERRE_BR)) {
+  for (const [tag, tope] of Object.entries(MAX_CLOSE_BR)) {
     const parte = JSON.parse(readFileSync(join(DIST, 'deps', `${indice.categorias[tag]}.json`), 'utf8')) as { tags: Record<string, string[]> };
     const cierre = parte.tags[tag] ?? [];
     const n = brotliCompressSync(Buffer.concat(cierre.map((r) => readFileSync(join(DIST, r))))).length;
@@ -160,10 +160,10 @@ test('navegador/carga: unión «base de componentes» del core ≤ 15 050 B brot
   if (!hayDist()) return;
   const deps = JSON.parse(readFileSync(join(DIST, 'deps', 'core.json'), 'utf8')) as { core: Record<string, string[]> };
   const union = new Set<string>();
-  for (const m of BASE_COMPONENTES) for (const r of deps.core[m] ?? []) union.add(r);
+  for (const m of BASE_COMPONENTS) for (const r of deps.core[m] ?? []) union.add(r);
   const cuerpo = Buffer.concat([...union].sort().map((r) => readFileSync(join(DIST, r))));
   const n = brotliCompressSync(cuerpo).length;
-  console.log(`  base de componentes (${BASE_COMPONENTES.join(', ')}): ${union.size} archivos · ${cuerpo.length} B · ${n} B brotli (tope ${MAX_BASE_BR})`);
+  console.log(`  base de componentes (${BASE_COMPONENTS.join(', ')}): ${union.size} archivos · ${cuerpo.length} B · ${n} B brotli (tope ${MAX_BASE_BR})`);
   assert.ok(n <= MAX_BASE_BR, `base de componentes: ${n} B brotli > ${MAX_BASE_BR}`);
 });
 
@@ -181,18 +181,18 @@ test('navegador/carga: lote shell (17 tags) en ≤ 2 ráfagas, sin duplicados, s
   // conteos que no dependen del reloj (duplicadas, IndexedDB, Cache Storage, GitHub, errores, tags) se exigen en todas.
   let mejor = Infinity;
   for (let i = 1; i <= MEDIDAS_RAFAGAS && mejor > MAX_RAFAGAS_LOTE; i++) {
-    const r = await medirCarga({ lote: SHELL_CRITICO, latencia: LATENCIA_LOTE_MS, corridas: 1, espera: 500, soloLocal: true, resolver: [], warm: false, throttle: false, seo: false, ready: 'data-app-ready', url: null, servir: null, kit: null, json: null });
+    const r = await medirCarga({ lote: SHELL_CRITICO, latencia: LATENCIA_LOTE_MS, corridas: 1, wait: 500, soloLocal: true, resolve: [], warm: false, throttle: false, seo: false, ready: 'data-app-ready', url: null, servir: null, kit: null, json: null });
     const v = r.corridas[0][0];
-    console.log(`  lote shell (medida ${i}): ready ${v.ready} ms · ${v.peticiones} peticiones · ${v.kbTransferidos} KB · ráfagas tras load() ${v.rafagasTrasLoad} (tope ${MAX_RAFAGAS_LOTE}) · duplicadas ${v.duplicadas}/${v.rutasDuplicadas} (tope 0) · idb ${v.idb} · caches ${v.caches} · github ${v.github} · errores ${v.errores} (topes 0)`);
+    console.log(`  lote shell (medida ${i}): ready ${v.ready} ms · ${v.requests} peticiones · ${v.kbTransferidos} KB · ráfagas tras load() ${v.rafagasAfterLoad} (tope ${MAX_RAFAGAS_LOTE}) · duplicadas ${v.duplicadas}/${v.routesDuplicadas} (tope 0) · idb ${v.idb} · caches ${v.caches} · github ${v.github} · errores ${v.errores} (topes 0)`);
     assert.notEqual(v.ready, null, 'el lote no llegó a data-app-ready');
-    assert.deepEqual(v.sinDefinir, [], 'tags del lote sin definir');
+    assert.deepEqual(v.sinDefine, [], 'tags del lote sin definir');
     assert.equal(v.duplicadas, 0, `URLs pedidas dos veces: ${v.detalle.duplicadas.join(' ')}`);
-    assert.equal(v.rutasDuplicadas, 0, `misma ruta con dos URLs: ${v.detalle.rutasDuplicadas.join(' ')}`);
+    assert.equal(v.routesDuplicadas, 0, `misma ruta con dos URLs: ${v.detalle.routesDuplicadas.join(' ')}`);
     assert.equal(v.idb, 0, 'indexedDB.open en el arranque');
     assert.equal(v.caches, 0, 'caches.open en el arranque');
     assert.equal(v.github, 0, 'peticiones a api.github.com');
     assert.equal(v.errores, 0, `errores de consola: ${v.detalle.errores.join(' | ')}`);
-    mejor = Math.min(mejor, v.rafagasTrasLoad);
+    mejor = Math.min(mejor, v.rafagasAfterLoad);
   }
   assert.ok(mejor <= MAX_RAFAGAS_LOTE, `lote shell: ${mejor} ráfagas (la mejor de ${MEDIDAS_RAFAGAS} medidas) > ${MAX_RAFAGAS_LOTE}`);
 });
@@ -202,4 +202,4 @@ test('navegador/carga: lote shell (17 tags) en ≤ 2 ráfagas, sin duplicados, s
 // lo que el kit promises. Lo que la galeria tiene que cumplir (la pagina levanta, sin errores de red, con el doc-demo
 // definido) lo vigilan los guardianes de navegador `smoke-page-load.stagehand` y `stagehand-page-load`.
 
-export default lista();
+export default list();

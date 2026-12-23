@@ -78,4 +78,4 @@ iswc-share-button, iswc-check-icon-button. Todos aceptan los mismos `variant` y 
 
 ## Guardián
 
-Guardián: [`agents/tests/gobernanza/catalogo-variants.test.ts`](../tests/gobernanza/catalogo-variants.test.ts) (V1 los componentes que el spec da por buenos existen en el manifest del núcleo o en el registro de plugins; V2 el spec declara el catálogo común y a su guardián). Lo que exige cada componente (que acepte de verdad el catálogo) lo verifica el guardián de la LIB que lo trae.
+Guardián: [`agents/tests/governance/components/catalog-variants.test.ts`](../tests/gobernanza/catalog-variants.test.ts) (V1 los componentes que el spec da por buenos existen en el manifest del núcleo o en el registro de plugins; V2 el spec declara el catálogo común y a su guardián). Lo que exige cada componente (que acepte de verdad el catálogo) lo verifica el guardián de la LIB que lo trae.

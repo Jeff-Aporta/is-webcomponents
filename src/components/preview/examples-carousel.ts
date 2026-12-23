@@ -57,18 +57,18 @@
  *   iswc-examples-category   detail: { category }
  *                                  Se emite al cambiar de tab de categoria.
  */
-import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
-import { setStringAttr } from '@jeff-aporta/iswc-base/core/attrs.js';
+import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/base/iswc-element.js';
+import { setStringAttr } from '@jeff-aporta/iswc-base/core/dom/attrs.js';
 // W19 reuso: cada bloque de UI del carrusel se monta con un componente del kit.
 // Los tags se piden al loader (static deps): el núcleo no importa plugins.
-import type { ExampleSpec, ExamplesCarouselEventos } from './schemas.ts';
+import type { ExampleSpec, ExamplesCarouselEvents } from './schemas.ts';
 import css from 'iswc:css';
 
 const OBSERVED = ['tag', 'target', 'label', 'lede', 'default-index', 'category-field'];
 
 class IswcExamplesCarousel extends IswcElement {
   static override tag = 'iswc-examples-carousel';
-  declare static events: ExamplesCarouselEventos;
+  declare static events: ExamplesCarouselEvents;
   static override css = css;
   static override deps = ['iswc-button', 'iswc-card', 'iswc-icon', 'iswc-tab-group'];
   static override observed = OBSERVED;

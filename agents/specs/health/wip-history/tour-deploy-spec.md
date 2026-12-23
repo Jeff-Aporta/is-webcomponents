@@ -20,7 +20,7 @@ Si el tour rojo (cualquier 404), NO hacer push hasta corregir.
 
 ### Capa 1 — HEAD checks (binarios)
 
-`agents/scripts/tour-deploy.mjs` hace `HEAD` contra cada bundle crítico:
+`agents/scripts/dev/tour-deploy.mjs` hace `HEAD` contra cada bundle crítico:
 
 ```javascript
 const CRITICAL_PATHS = [

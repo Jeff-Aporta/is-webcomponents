@@ -49,7 +49,7 @@ arrancar nada.
 | Carpeta de salud de la app | `<repo-app>\agents\salud\` | `<repo-app>/agents/salud/` |
 | SQLite de logs | `<repo-app>\agents\salud\logs.sqlite` | `<repo-app>/agents/salud/logs.sqlite` |
 | Suite de la API | `<repo-app>\agents\salud\<api>.json` | `<repo-app>/agents/salud/<api>.json` |
-| CLI del kit | `<repo-kit>\agents\scripts\salud.ts` | `<repo-kit>/agents/scripts/salud.ts` |
+| CLI del kit | `<repo-kit>\agents\scripts\salud.ts` | `<repo-kit>/agents/scripts/quality/salud.ts` |
 | Plugin del kit | `<repo-kit>\agents\plugins\iswc-salud\` | `<repo-kit>/agents/plugins/iswc-salud/` |
 | Plantilla del semillero | `<repo-kit>\agents\skills\iswc-foundation\templates\agents\salud\` | el mismo |
 
@@ -65,7 +65,7 @@ arrancar nada.
 - **El SQLite de logs va versionado en el repo de la app** (recomendado: `agents/salud/logs.sqlite`).
   No se sube a otro sitio ni se deja en `.tmp/`: si no está en el repo, las trazas se pierden.
 - **La CLI se lanza con la tarea `salud`**: `deno task salud <comando>`. En el kit la declara su
-  `deno.json`; en una app hay que declararla igual (`"salud": "deno run -A --no-check agents/scripts/salud.ts"`)
+  `deno.json`; en una app hay que declararla igual (`"salud": "deno run -A --no-check agents/scripts/quality/salud.ts"`)
   para que el comando sea el mismo en todas partes.
 - **No se edita `dist/`**, ni el plugin del kit (`agents/plugins/iswc-salud/`): se copia la plantilla y
   se cambia lo de la app.
@@ -126,7 +126,7 @@ clave del cooldown y del historial, y duplicarlo parte el historial en dos.
 cd <repo-de-la-app> && grep -n '"salud"' deno.json
 ```
 
-**Verificación**: la tarea existe: `"salud": "deno run -A --no-check agents/scripts/salud.ts"`.
+**Verificación**: la tarea existe: `"salud": "deno run -A --no-check agents/scripts/quality/salud.ts"`.
 **Si falla**: si no está, se **añade** al bloque `tasks` de `deno.json` de la app (el `deno.json` del kit
 no se toca). Si el comando `deno task salud` no aparece en la lista, la clave no está dentro de
 `tasks` o el JSON quedó mal formado.

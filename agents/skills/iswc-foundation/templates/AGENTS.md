@@ -59,7 +59,7 @@ __APP__/
 │   │   ├── iswc.ts             ← pin canónico del kit
 │   │   ├── kit-tags.ts         ← REGISTRO ÚNICO de tags (kit, app, vistas)
 │   │   ├── boot.ts             ← tema antes del primer pintado (script plano)
-│   │   ├── base/               ← componente.ts, zod.ts, props-registro.ts
+│   │   ├── base/               ← component.ts, zod.ts, props-registry.ts
 │   │   ├── consts/schemas.ts    ← Zod (los tipos salen de aquí)
 │   │   ├── core/ · dominio/    ← lógica compartida sin DOM
 │   │   └── components/__PREFIJO__/    ← componentes transversales + all.ts

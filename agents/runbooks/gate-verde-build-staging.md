@@ -29,7 +29,7 @@ Los dos fallos que se repiten en este repo (y en cualquier app ISWC que use sus 
    (`.tmp-scss/src/`) es un artefacto **local** que `deno task build:scss` publica y `deno task build`
    lee. Antes se renegaba el directorio entero: entre los dos `rename` el staging **no existia**, y
    quien leia en esa ventana (otro build del mismo repo — el del gate y el del sync — o el dev server)
-   reventaba. **Ya esta arreglado en el kit** (`agents/scripts/staging.mjs`): el staging se publica hoja a
+   reventaba. **Ya esta arreglado en el kit** (`agents/scripts/build/staging.mjs`): el staging se publica hoja a
    hoja por `rename` atomico (nunca desaparece) y el build compila la hoja que falte. Este runbook
    sirve para **verificar** el arreglo y para seguir el manual si aun asi aparece.
 2. **Las pruebas salen en rojo con «attempt to write a readonly database».** El `localStorage` de
@@ -98,7 +98,7 @@ cd <repo-del-kit> && node agents/runbooks/scripts/gate-verde-build-staging/diagn
   nombra el error y arregla **el SCSS** (el guardian `css:equivalente` mide el cambio).
 - Si `build:scss` se queda a medias o el staging sigue sin las hojas, hay **otro build** corriendo
   (comprueba con `ps -eo pid,args | grep build`): espera y repite.
-- Con el kit actual esto ya no deberia pasar: la publicacion es hoja a hoja (`agents/scripts/staging.mjs`) y
+- Con el kit actual esto ya no deberia pasar: la publicacion es hoja a hoja (`agents/scripts/build/staging.mjs`) y
   el build compila lo que falte. Si vuelve a pasar, es un bug del repo: se arregla y se anota en
   `agents/specs/lessons.md`.
 

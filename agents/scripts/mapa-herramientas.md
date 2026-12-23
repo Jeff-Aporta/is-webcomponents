@@ -10,7 +10,7 @@ Lo que construye, mide, sirve y vigila el kit. Ninguna de estas herramientas se 
 
 ## El mapa del ecosistema
 
-`agents/scripts/ecosistema.json` es la fuente unica del mapa del ecosistema ISWC: que skill cubre cada md,
+`agents/scripts/quality/ecosistema.json` es la fuente unica del mapa del ecosistema ISWC: que skill cubre cada md,
 que libs y que apps hay, y donde vive cada una. De ahi salen `INDICE.md` y el bloque «Los md que
 cubre» de cada `SKILL.md`: **no se escribe a mano**. Ver `agents/specs/ecosistema/spec.md`.
 
@@ -25,21 +25,21 @@ cubre» de cada `SKILL.md`: **no se escribe a mano**. Ver `agents/specs/ecosiste
 - `bundle-scripts.mjs` — los bundles de la galeria (paginas, fichas, scripts).
 - `build-classic.mjs`, `build-lote.mjs`, `build-online.mjs` — las otras salidas.
 - `gen-palettes.mjs` — genera `src/styles/palettes.scss`.
-- `indice-md.mjs` — genera `INDICE.md` (el inventario de md y el mapa del ecosistema).
+- `index-md.mjs` — genera `INDICE.md` (el inventario de md y el mapa del ecosistema).
 - `sincronizar-ecosistema.mjs` — escribe el bloque «Los md que cubre» en cada `SKILL.md` y el indice
   de `agents/skills/README.md` (`deno task skills:ecosistema`).
-- `verificar-ecosistema.mjs` — comprueba que el mapa (`agents/scripts/ecosistema.json`) sigue siendo cierto:
+- `verificar-ecosistema.mjs` — comprueba que el mapa (`agents/scripts/quality/ecosistema.json`) sigue siendo cierto:
   que las rutas existen en el repo y en los repos hermanos, y que el indice y las skills estan al dia
   (`deno task verificar:ecosistema`).
-- `readmes-componentes.mjs` — genera el README de cada categoria de componentes.
+- `component-readmes.mjs` — genera el README de cada categoria de componentes.
 - `watch.mjs` — rebuild incremental de `dist/` al tocar `src/`, y escribe `dist/cdn/reload-pin`
   para que el cliente de auto-reload (`dev-reload.js`) recargue el navegador (`deno task watch`).
-- `lab-componente.mjs` — monta un componente del kit en otro proyecto para verlo aislado
+- `component-lab.mjs` — monta un componente del kit en otro proyecto para verlo aislado
   (`deno task lab src/components/helpers/md-render.ts <carpeta>`).
 
 ## El gate y sus triggers
 
-- `triggers/test-all.mjs` — el gate del kit (`deno task test:all` y sus variantes): los mismos pasos
+- `triggers/gate-test-all.mjs` — el gate del kit (`deno task test:all` y sus variantes): los mismos pasos
   que la antigua cadena `deno task typecheck && deno task test && deno task audit`, y con `--trigger`
   escribe el contexto del agente (`.tmp/trigger-tests.md`) y llama a `dsh-trigger` cuando sale rojo.
   Las piezas compartidas con las apps viven en
@@ -57,7 +57,7 @@ cubre» de cada `SKILL.md`: **no se escribe a mano**. Ver `agents/specs/ecosiste
 ## Sondas
 
 - `sondas/css-equivalente.mjs` — comprueba que el SCSS compila al mismo CSS (`deno task css:equivalente`).
-- `sondas/eventos.ts` — el barrido de eventos pendientes.
+- `sondas/events.ts` — el barrido de eventos pendientes.
 - `sondas/ux-audit.ts` — la auditoria de UX.
 - `sondas/sync-skill-catalog.mjs` — sincroniza el catalogo de skills.
 - `sondas/previews-catalog.ts` — genera `src/previews/catalog.ts` desde las fichas reales

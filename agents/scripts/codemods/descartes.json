@@ -1,7 +1,7 @@
 [
   "src/components/isp/utils/isp-json.ts::appendJson::json",
-  "src/core/tree-layout.ts::<anonima>::e",
-  "src/core/tree-layout.ts::computeExtent::entry",
+  "src/core/app/tree-layout.ts::<anonima>::e",
+  "src/core/app/tree-layout.ts::computeExtent::entry",
   "src/components/data/ag-grid.ts::<anonima>::e",
   "src/components/data/data-grid.ts::appendContent::content",
   "src/components/diagrams/utils/class-spec.ts::readMember::raw",

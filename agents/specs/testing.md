@@ -48,9 +48,9 @@ deno task test:all --trigger
 
 ## S-T4 Meta-spec SDD
 
-La estructura de `specs/` se valida con `agents/tests/gobernanza/specs-sdd.test.ts`:
+La estructura de `specs/` se valida con `agents/tests/governance/structure/specs-sdd.test.ts`:
 
-- Archivos obligatorios (`README`, `flujo-sdd`, `constitution`, `constraints`, plantillas, adr, lessons).
+- Archivos obligatorios (`README`, `flujo-sdd`, `constitution`, `constraints`, templates, adr, lessons).
 - Sin `spec-*.md` sueltos en raíz de `specs/`.
 - Enlaces relativos en markdown resuelven.
 - Cada dominio con `spec.md` aparece en el mapa del README.
@@ -60,8 +60,8 @@ La estructura de `specs/` se valida con `agents/tests/gobernanza/specs-sdd.test.
 
 1. Guardián nuevo en verde.
 2. `deno task test` verde (mínimo sin servidor).
-3. Si tocó la carta (constraints/lessons): `agents/tests/gobernanza/llm-contract.test.ts` *(migrar el test a los specs consolidados)*.
-4. Si tocó `specs/`: `agents/tests/gobernanza/specs-sdd.test.ts`.
+3. Si tocó la carta (constraints/lessons): `agents/tests/governance/quality/llm-contract.test.ts` *(migrar el test a los specs consolidados)*.
+4. Si tocó `specs/`: `agents/tests/governance/structure/specs-sdd.test.ts`.
 
 ## S-T6 Guardianes de caja negra (WHAT, no HOW)
 
@@ -133,7 +133,7 @@ contrato estricto, va como HOW fuerte en el spec y su guardián lo cita.
 exhaustivo usan `denoTest`; `test:demos` usa `runQueue` + `cooldown.run`; `test:foundation` registra la sonda completa
 con el id `agents/skills/iswc-foundation/tools/probar-foundation.ts::*`.
 
-Guardián: [`agents/tests/gobernanza/cooldown-guardian.test.ts`](../tests/gobernanza/cooldown-guardian.test.ts) (C1-C4).
+Guardián: [`agents/tests/governance/quality/cooldown-guardian.test.ts`](../tests/gobernanza/cooldown-guardian.test.ts) (C1-C4).
 
 ### Lluvia de casos (2026-10-13)
 
@@ -164,7 +164,7 @@ cabecera y usan `AbortSignal.timeout` para no colgarse.
 ### S-T8.1 Sin Edge en la máquina: se saltan, no fallan
 
 El navegador del repo es **Edge headless** (`channel: 'msedge'`; lo vigila
-`agents/tests/gobernanza/solo-edge.test.ts`). En una máquina sin Edge —un VPS Linux sin
+`agents/tests/governance/quality/edge-only.test.ts`). En una máquina sin Edge —un VPS Linux sin
 permisos para instalarlo— las pruebas de navegador no pueden ni arrancar. Eso es
 del entorno, no del código: si el gate las marcara en rojo, mediría el entorno y
 no el repositorio.
@@ -192,7 +192,7 @@ del gate.
 Sin `--trigger` el gate se comporta **igual que antes**: no escribe nada ni lanza nada.
 
 El contexto lo arma `plantillaTestsDsh(ctx)`
-(`agents/skills/iswc-foundation/templates/agents/scripts/gate/plantilla-tests-dsh.ts`): una **función pura** (la app
+(`agents/skills/iswc-foundation/templates/agents/scripts/gate/test-template-dsh.ts`): una **función pura** (la app
 la personaliza) que lleva app, repo, rama y SHA; los tests rojos **con su salida**; los archivos de
 spec y de test; los últimos commits; y el diff resumido desde el último verde.
 
@@ -202,7 +202,7 @@ públicos **o** más de **30** archivos de `src/` tocados; si es refactor, proto
 corregir el código o el test sin bajar la cobertura. El umbral, como **función pura**, está en
 `triaje-refactor.ts` (`esRefactorMasivo`): un fallo aislado no es refactor masivo.
 
-Guardián: [`agents/tests/gobernanza/trigger-test-all.test.ts`](../tests/gobernanza/trigger-test-all.test.ts).
+Guardián: [`agents/tests/governance/quality/trigger-test-all.test.ts`](../tests/gobernanza/trigger-test-all.test.ts).
 
 ## Contratos
 
@@ -210,12 +210,12 @@ Guardián: [`agents/tests/gobernanza/trigger-test-all.test.ts`](../tests/goberna
 |---|---|
 | Runner | `deno task test` (`agents/tests/.audit/run.ts`) |
 | Gate completo | `deno task test:all` (typecheck + test + audit) |
-| Cooldown | `agents/tests/gobernanza/cooldown-guardian.test.ts` |
-| Meta SDD | `agents/tests/gobernanza/specs-sdd.test.ts` |
-| Carta | `agents/tests/gobernanza/llm-contract.test.ts` |
+| Cooldown | `agents/tests/governance/quality/cooldown-guardian.test.ts` |
+| Meta SDD | `agents/tests/governance/structure/specs-sdd.test.ts` |
+| Carta | `agents/tests/governance/quality/llm-contract.test.ts` |
 | Auditor motor | `agents/tests/.audit/motor/` |
-| Trigger del gate | `agents/tests/gobernanza/trigger-test-all.test.ts` |
-| Schemas consolidados | `agents/tests/gobernanza/schemas-consolidado.test.ts` |
+| Trigger del gate | `agents/tests/governance/quality/trigger-test-all.test.ts` |
+| Schemas consolidados | `agents/tests/governance/quality/consolidated-schemas.test.ts` |
 
 ## Aceptación
 
@@ -223,10 +223,10 @@ Guardián: [`agents/tests/gobernanza/trigger-test-all.test.ts`](../tests/goberna
 |---|---|---|
 | Suite sin servidor | todos exit 0 | `deno task test` |
 | Gate completo | 🛑 0   🔴 0   🟡 0 | `deno task test:all` |
-| Estructura specs | mapa + links + citas tests | `agents/tests/gobernanza/specs-sdd.test.ts` |
-| LLM contractual | secciones + guardianes en disco | `agents/tests/gobernanza/llm-contract.test.ts` |
-| Demo de app con el armazón del kit | W-DEMO-01..04 en verde | `agents/tests/gobernanza/demo-compartida.test.ts` |
+| Estructura specs | mapa + links + citas tests | `agents/tests/governance/structure/specs-sdd.test.ts` |
+| LLM contractual | secciones + guardianes en disco | `agents/tests/governance/quality/llm-contract.test.ts` |
+| Demo de app con el armazón del kit | W-DEMO-01..04 en verde | `agents/tests/governance/components/shared-demo.test.ts` |
 
 ## Guardianes recientes contra regresiones
 
-- **observed-attrs-ts-type-annotation** (2026-09-18): 3 tests en `motor.test.ts` que verifican `extraerMetaComponente` extrae correctamente atributos de `const X: TYPE = [...]` con type annotation TS. Cubrió bug latente que reportaba 9 falsos 🟡 en `masked-input`, `inline-edit`, `mention`.
+- **observed-attrs-ts-type-annotation** (2026-09-18): 3 tests en `engine.test.ts` que verifican `extraerMetaComponente` extrae correctamente atributos de `const X: TYPE = [...]` con type annotation TS. Cubrió bug latente que reportaba 9 falsos 🟡 en `masked-input`, `inline-edit`, `mention`.

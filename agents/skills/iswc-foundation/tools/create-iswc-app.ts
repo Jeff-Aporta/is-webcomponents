@@ -59,12 +59,12 @@ const REPO_KIT = args.repo ?? import.meta.url.match(/raw\.githubusercontent\.com
   ?? import.meta.url.match(/cdn\.jsdelivr\.net\/gh\/([^/]+\/[^/@]+)@/)?.[1] ?? 'Jeff-Aporta/is-webcomponents';
 
 async function shaPorDefecto(): Promise<string> {
-  const deUrl = import.meta.url.match(/@([0-9a-f]{40})\//)?.[1] ?? import.meta.url.match(/\/([0-9a-f]{40})\//)?.[1];
-  if (deUrl) return deUrl;
+  const ofUrl = import.meta.url.match(/@([0-9a-f]{40})\//)?.[1] ?? import.meta.url.match(/\/([0-9a-f]{40})\//)?.[1];
+  if (ofUrl) return ofUrl;
   if (remoto) {
     // Online desde `@main`: el último commit PUBLICADO de la rama, como lo resuelven vendor y pin-update (jsDelivr).
-    const { opciones, ultimoPublicado } = await import('../../../../src/vendor-distributions/shared/tools/pin-update.mjs');
-    const u = await ultimoPublicado(opciones({ repo: REPO_KIT, rama: 'main' }));
+    const { options, lastPublicado } = await import('../../../../src/vendor-distributions/shared/tools/pin-update.mjs');
+    const u = await lastPublicado(options({ repo: REPO_KIT, rama: 'main' }));
     if (u.sha) return u.sha;
     throw new Error(`create-iswc-app: no pude resolver el último commit publicado de ${REPO_KIT}@main (¿sin red?); pasa --sha=<sha40>`);
   }
@@ -95,7 +95,7 @@ if (!/^[0-9a-f]{40}$/.test(sha)) {
 const MARCAS: Record<string, string> = {
   __APP__: nombre,
   __PREFIJO__: prefijo,
-  __CLASE__: prefijo[0]!.toUpperCase() + prefijo.slice(1),
+  CLASS: prefijo[0]!.toUpperCase() + prefijo.slice(1),
   __TITULO__: args.titulo ?? nombre,
   __SHA__: sha,
   __REPO__: REPO_KIT,
@@ -108,29 +108,29 @@ if (!/^https?:\/\/\S+$/.test(host)) {
 }
 MARCAS.__HOST__ = host.endsWith('/') ? host : `${host}/`;
 // Repo propio de la app (`usuario/repo`): sale del host de Pages (`https://<usuario>.github.io/<repo>/`) o, sin él, `<usuario del kit>/<app>`.
-const enPages = /^https:\/\/([^./]+)\.github\.io\/([^/]+)\//i.exec(MARCAS.__HOST__);
-MARCAS.__APP_REPO__ = enPages ? `${enPages[1]}/${enPages[2]}` : `${REPO_KIT.split('/')[0]}/${nombre}`;
-const marcar = (s: string) => s.replace(/__(APP_REPO|APP|PREFIJO|CLASE|TITULO|SHA|REPO|PUERTO|HOST)__/g, (m) => MARCAS[m] ?? m);
+const inPages = /^https:\/\/([^./]+)\.github\.io\/([^/]+)\//i.exec(MARCAS.__HOST__);
+MARCAS.__APP_REPO__ = inPages ? `${inPages[1]}/${inPages[2]}` : `${REPO_KIT.split('/')[0]}/${nombre}`;
+const mark = (s: string) => s.replace(/__(APP_REPO|APP|PREFIJO|CLASE|TITULO|SHA|REPO|PUERTO|HOST)__/g, (m) => MARCAS[m] ?? m);
 
 // 1) Plantillas
 const manifest = JSON.parse(await leer(new URL('../templates/manifest.json', AQUI))) as { archivos: string[] };
 for (const rel of manifest.archivos) {
   // La cabecera `@vendor <ISO> <kit>@main …` es del kit (barrido de skills): la app nace sin ella (y sin ref @main).
-  const texto = (await leer(new URL(`../templates/${rel}`, AQUI))).replace(/^[ \t]*(?:\/\/|<!--|#)[ \t]*@vendor \d{4}-\d\d-\d\dT[^\n]*\r?\n/m, '');
-  const salida = join(destino, marcar(rel));
+  const text = (await leer(new URL(`../templates/${rel}`, AQUI))).replace(/^[ \t]*(?:\/\/|<!--|#)[ \t]*@vendor \d{4}-\d\d-\d\dT[^\n]*\r?\n/m, '');
+  const salida = join(destino, mark(rel));
   mkdirSync(dirname(salida), { recursive: true });
-  writeFileSync(salida, marcar(texto));
+  writeFileSync(salida, mark(text));
 }
 
 // 1b) El texto del TRIAGE DE REFACTOR (el paso 0 del agente que arregla tests rojos): vive en el kit
 //     (`agents/skills/iswc-foundation/TRIAJE-REFACTOR.md`) y la app lo recibe igual en `specs/`, para que el
 //     agente que arranque en la app tenga el protocolo a mano y `dsh-trigger` lo encuentre.
 {
-  const texto = (await leer(new URL('../TRIAJE-REFACTOR.md', AQUI)))
+  const text = (await leer(new URL('../TRIAJE-REFACTOR.md', AQUI)))
     .replace(/^[ \t]*(?:\/\/|<!--|#)[ \t]*@vendor \d{4}-\d\d-\d\dT[^\n]*\r?\n/m, '');
   const salida = join(destino, 'specs', 'TRIAJE-REFACTOR.md');
   mkdirSync(dirname(salida), { recursive: true });
-  writeFileSync(salida, marcar(texto));
+  writeFileSync(salida, mark(text));
 }
 
 // 2) Tools del kit al MISMO SHA del pin: las baja el propio `agents/scripts/vendor/vendor-iswc-tools.mjs` de la app

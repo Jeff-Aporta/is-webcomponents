@@ -1,11 +1,11 @@
 // @contexto INDICE.md · src/components/helpers/floating.md
-import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
-import { withStyleAttrs } from '@jeff-aporta/iswc-base/core/attrs.js';
+import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/base/iswc-element.js';
+import { withStyleAttrs } from '@jeff-aporta/iswc-base/core/dom/attrs.js';
 
-import { computePosition, PLACEMENTS, isVirtualElement } from '@jeff-aporta/iswc-base/core/position.js';
-import type { AnchorLike, ComputePositionResult } from '@jeff-aporta/iswc-base/core/schemas.ts';
-import type { FloatingEventos } from './schemas.ts';
-import type { PuenteCaja, PuenteEntrada } from '@jeff-aporta/iswc-base/core/position/hover-bridge.schemas.js';
+import { computePosition, PLACEMENTS, isVirtualElement } from '@jeff-aporta/iswc-base/core/dom/position.js';
+import type { AnchorLike, ComputePositionResult } from '@jeff-aporta/iswc-base/core/base/schemas.ts';
+import type { FloatingEvents } from './schemas.ts';
+import type { PuenteCaja, PuenteEntrada } from '@jeff-aporta/iswc-base/core/dom/position/hover-bridge.schemas.js';
 import css from 'iswc:css';
 
 /**
@@ -15,16 +15,16 @@ import css from 'iswc:css';
  * Para UI de producto usa siempre `<iswc-popover>`.
  *
  * Slots: anchor | default (contenido)
- * Attrs: active, placement, distance, skidding, strategy, flip, shift,
+ * Atributos: active, placement, distance, skidding, strategy, flip, shift,
  *        arrow, arrow-placement, arrow-padding, auto-size, boundary,
  *        hover-bridge, flip-fallback-placements, flip-fallback-strategy,
  *        flip-padding, shift-padding, auto-size-padding, anchor (id externo)
  *
- * Props: anchor (Element | string | VirtualElement)
- * Methods: reposition()
- * Events: iswc-reposition  { placement, x, y }
+ * Propiedades: anchor (Element | string | VirtualElement)
+ * Métodos: reposition()
+ * Eventos: iswc-reposition  { placement, x, y }
  *         iswc-hover-bridge { hovering }
- * Parts: ::part(popup) ::part(arrow) ::part(hover-bridge) ::part(anchor)
+ * CSS parts: ::part(popup) ::part(arrow) ::part(hover-bridge) ::part(anchor)
  */
 
 (() => {
@@ -81,7 +81,7 @@ import css from 'iswc:css';
 
   class IswcFloating extends withStyleAttrs(IswcElement) {
     static override tag = 'iswc-floating';
-    declare static events: FloatingEventos;
+    declare static events: FloatingEvents;
     static override css = css;
 
     static override observed = [...OBSERVED, 'arrow-size', 'show-duration', 'hide-duration'];
@@ -97,18 +97,18 @@ import css from 'iswc:css';
     /** Observador del Tamaño del panel (su contenido puede llegar tarde). */
     #roPanel: ResizeObserver | null = null;
     /** Ultimo tamaño medido del panel (para no recolocarlo si no cambio de verdad). */
-    #ultimoAncho = 0;
-    #ultimoAlto = 0;
+    #lastAncho = 0;
+    #lastAlto = 0;
     #raf = 0;
     #measuring = false;
     #bridgeBound = false;
     #lastActive: HTMLElement | null = null;
     /** Módulos de opciones ya cargados (flecha, auto-size, puente de hover). */
-    #opciones = new Set<string>();
+    #options = new Set<string>();
     /** Cargas en curso de los módulos de opciones (clave → promesa). */
-    #cargasOpciones = new Map<string, Promise<void>>();
+    #cargasOptions = new Map<string, Promise<void>>();
     /** Colocación del puente de hover (viene del módulo aparte `position/hover-bridge.ts`). */
-    #calcularPuente: ((entrada: PuenteEntrada) => PuenteCaja | null) | null = null;
+    #calculatePuente: ((entrada: PuenteEntrada) => PuenteCaja | null) | null = null;
 
     constructor() {
       super();
@@ -129,7 +129,7 @@ import css from 'iswc:css';
       this.#syncActive();
       // Las opciones del popup (flecha, auto-size y puente de hover) se piden al conectar: si se pidieran al
       // abrir, el popup tardaría lo que tarden en llegar.
-      void this.#pedirOpciones();
+      void this.#requestOptions();
       // Listeners de teclado globales: solo cuando es modal — propuesta g09.
       // Capturamos fase para que Escape cierre ANTES de que el evento llegue
       // al árbol del popup (que podría tener otros handlers).
@@ -320,8 +320,8 @@ import css from 'iswc:css';
 
       // Las opciones del popup van en módulos aparte: si aún no han llegado, se piden y se vuelve a colocar
       // cuando llegan, para que el popup nunca se pinte con la opción a medias.
-      if (this.#faltanOpciones()) {
-        void this.#pedirOpciones().then(() => { this.reposition(); });
+      if (this.#faltanOptions()) {
+        void this.#requestOptions().then(() => { this.reposition(); });
         return;
       }
 
@@ -338,9 +338,9 @@ import css from 'iswc:css';
           flip: this.flip,
           flipFallbackPlacements: this.flipFallbackPlacements,
           flipFallbackStrategy: this.flipFallbackStrategy,
-          flipPadding: this.flipPadding || this.#margenPx(),
+          flipPadding: this.flipPadding || this.#marginPx(),
           shift: this.shift,
-          shiftPadding: this.shiftPadding || this.#margenPx(),
+          shiftPadding: this.shiftPadding || this.#marginPx(),
           autoSize: this.autoSize,
           autoSizePadding: this.autoSizePadding,
           fit: this.fit,
@@ -407,7 +407,7 @@ import css from 'iswc:css';
     }
 
     /** El margen del panel contra el borde de la ventana, en px (el atributo `margin-em` está en em). */
-    #margenPx(): number {
+    #marginPx(): number {
       return emPx(this, this.marginEm);
     }
 
@@ -439,8 +439,8 @@ import css from 'iswc:css';
       if (this.active) {
         this.#popup.hidden = false;
         // El tamaño medido se reinicia al abrir: el panel va a medir otra vez.
-        this.#ultimoAncho = 0;
-        this.#ultimoAlto = 0;
+        this.#lastAncho = 0;
+        this.#lastAlto = 0;
         this.#setupListeners();
         // Recordar el foco activo antes de tomar el control del foco. Se
         // restaura en la rama `else` (modal) — proposal g09 floating.
@@ -651,9 +651,9 @@ import css from 'iswc:css';
           if (!entrada || entrada.target !== this.#popup) return;
           const ancho = entrada.contentRect.width;
           const alto = entrada.contentRect.height;
-          if (Math.abs(ancho - this.#ultimoAncho) < 1 && Math.abs(alto - this.#ultimoAlto) < 1) return;
-          this.#ultimoAncho = ancho;
-          this.#ultimoAlto = alto;
+          if (Math.abs(ancho - this.#lastAncho) < 1 && Math.abs(alto - this.#lastAlto) < 1) return;
+          this.#lastAncho = ancho;
+          this.#lastAlto = alto;
           if (!this.#measuring) this.#schedule();
         });
         this.#roPanel.observe(this.#popup);
@@ -696,7 +696,7 @@ import css from 'iswc:css';
     }
 
     #updateBridge(result: ComputePositionResult): void {
-      if (!this.hoverBridge || !result.anchor || !this.#calcularPuente) {
+      if (!this.hoverBridge || !result.anchor || !this.#calculatePuente) {
         this.#bridge.hidden = true;
         return;
       }
@@ -705,7 +705,7 @@ import css from 'iswc:css';
       const arrowSize = arrowSizePx(this);
       const dist = this.distance + (this.arrow ? arrowSize : 0);
       // La colocación la calcula el módulo aparte `core/position/hover-bridge.ts`.
-      const caja = this.#calcularPuente({
+      const caja = this.#calculatePuente({
         placement: result.placement,
         anchor: result.anchor,
         popupLeft: result.viewportLeft ?? result.left,
@@ -738,14 +738,14 @@ import css from 'iswc:css';
      * Pide el módulo de una opción del popup (si falta) y devuelve la promesa de la carga. El módulo se
      * registra solo al importarse; si la carga falla, la opción se queda fuera y el popup se coloca igual.
      */
-    #cargarOpcion<T>(clave: string, carga: Promise<T>, listo: (modulo: T) => void): Promise<void> {
-      if (this.#opciones.has(clave)) return Promise.resolve();
-      const enCurso = this.#cargasOpciones.get(clave);
-      if (enCurso) return enCurso;
+    #loadOption<T>(clave: string, carga: Promise<T>, listo: (modulo: T) => void): Promise<void> {
+      if (this.#options.has(clave)) return Promise.resolve();
+      const inCurso = this.#cargasOptions.get(clave);
+      if (inCurso) return inCurso;
       const p = carga
-        .then((modulo) => { listo(modulo); this.#opciones.add(clave); })
-        .catch(() => { this.#opciones.add(clave); });
-      this.#cargasOpciones.set(clave, p);
+        .then((modulo) => { listo(modulo); this.#options.add(clave); })
+        .catch(() => { this.#options.add(clave); });
+      this.#cargasOptions.set(clave, p);
       return p;
     }
 
@@ -754,27 +754,27 @@ import css from 'iswc:css';
      * solo cuando la opción está activa. El popup no se coloca hasta que llegan, para que nunca se pinte con
      * la opción a medias.
      */
-    #pedirOpciones(): Promise<void> {
-      const pendientes: Promise<void>[] = [];
-      if (this.arrow && !this.#opciones.has('flecha')) {
-        pendientes.push(this.#cargarOpcion('flecha', import('@jeff-aporta/iswc-base/core/position/flecha.js'), () => {}));
+    #requestOptions(): Promise<void> {
+      const pending: Promise<void>[] = [];
+      if (this.arrow && !this.#options.has('flecha')) {
+        pending.push(this.#loadOption('flecha', import('@jeff-aporta/iswc-base/core/dom/position/arrow.js'), () => {}));
       }
-      if (this.autoSize && !this.#opciones.has('auto-size')) {
-        pendientes.push(this.#cargarOpcion('auto-size', import('@jeff-aporta/iswc-base/core/position/auto-size.js'), () => {}));
+      if (this.autoSize && !this.#options.has('auto-size')) {
+        pending.push(this.#loadOption('auto-size', import('@jeff-aporta/iswc-base/core/dom/position/auto-size.js'), () => {}));
       }
-      if (this.hoverBridge && !this.#opciones.has('puente')) {
-        pendientes.push(this.#cargarOpcion('puente', import('@jeff-aporta/iswc-base/core/position/hover-bridge.js'), (modulo) => {
-          this.#calcularPuente = modulo.calcularPuente;
+      if (this.hoverBridge && !this.#options.has('puente')) {
+        pending.push(this.#loadOption('puente', import('@jeff-aporta/iswc-base/core/dom/position/hover-bridge.js'), (modulo) => {
+          this.#calculatePuente = modulo.calculatePuente;
         }));
       }
-      return Promise.all(pendientes).then(() => {});
+      return Promise.all(pending).then(() => {});
     }
 
     /** ¿Falta algún módulo de opciones por llegar? */
-    #faltanOpciones(): boolean {
-      if (this.arrow && !this.#opciones.has('flecha')) return true;
-      if (this.autoSize && !this.#opciones.has('auto-size')) return true;
-      if (this.hoverBridge && !this.#opciones.has('puente')) return true;
+    #faltanOptions(): boolean {
+      if (this.arrow && !this.#options.has('flecha')) return true;
+      if (this.autoSize && !this.#options.has('auto-size')) return true;
+      if (this.hoverBridge && !this.#options.has('puente')) return true;
       return false;
     }
   }

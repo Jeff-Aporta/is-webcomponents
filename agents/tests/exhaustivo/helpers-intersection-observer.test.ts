@@ -9,9 +9,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
+import { coleccionTests } from '../../../src/vendor-distributions/shared/testing/tests.ts';
 
-const { test, lista } = coleccionPruebas({ categoria: 'what' });
+const { test, list } = coleccionTests({ categoria: 'what' });
 
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -89,4 +89,4 @@ test('iswc-intersection-observer:  el JSON declara atributos en el panel referen
   assert.ok(tieneRef, 'debe tener una sección con tabla de atributos');
 });
 
-export default lista();
+export default list();

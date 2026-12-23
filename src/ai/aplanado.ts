@@ -15,16 +15,16 @@ export function empacar(filas: ArrayLike<number>[], bits: 8 | 16, global = false
   const largo = filas[0]!.length;
   const maximo = (f: ArrayLike<number>): number => Array.from(f).reduce((m, x) => Math.max(m, Math.abs(x)), 1e-12);
   const comun = global ? filas.reduce((m, f) => Math.max(m, maximo(f)), 0) / TOPE[bits] : 0;
-  const escalas = global ? [comun] : filas.map((f) => maximo(f) / TOPE[bits]);
+  const scales = global ? [comun] : filas.map((f) => maximo(f) / TOPE[bits]);
   const enteros = new BYTES[bits](filas.length * largo);
   filas.forEach((f, i) => {
-    const e = global ? comun : escalas[i]!;
+    const e = global ? comun : scales[i]!;
     for (let d = 0; d < largo; d++) enteros[i * largo + d] = Math.round(f[d]! / e);
   });
   const crudo = new Uint8Array(enteros.buffer);
   let bin = '';
   for (let i = 0; i < crudo.length; i++) bin += String.fromCharCode(crudo[i]!);
-  return { bits, escalas: escalas.map((e) => Number(e.toPrecision(7))), datos: btoa(bin) };
+  return { bits, scales: scales.map((e) => Number(e.toPrecision(7))), datos: btoa(bin) };
 }
 
 /** Inverso de `empacar`;
@@ -38,7 +38,7 @@ export function desempacar(e: Empaque, largo: number): Float32Array[] {
   for (let i = 0; i < enteros.length / largo;
   i++) {
     const f = new Float32Array(largo);
-    const escala = e.escalas[e.escalas.length === 1 ? 0 : i]!;
+    const escala = e.scales[e.scales.length === 1 ? 0 : i]!;
     for (let d = 0; d < largo; d++) f[d] = enteros[i * largo + d]! * escala;
     filas.push(f);
   }
@@ -100,7 +100,7 @@ export const transformarCorpus = (vectores: ArrayLike<number>[], a: Aplanado): F
 /** Corpus aplanado como viaja en el JSON. */
 export function empacarVectores(vectores: Float32Array[], a: Aplanado): Empaque | number[][] {
   const c = a.cuantizacion;
-  if (c.tipo === 'bits') return { bits: 8, escalas: [], datos: empacarBits(vectores) };
+  if (c.tipo === 'bits') return { bits: 8, scales: [], datos: empacarBits(vectores) };
   if (c.tipo === 'decimales') return vectores.map((v) => Array.from(v, (x) => Number(x.toFixed(c.decimales))));
   return empacar(vectores, c.tipo === 'int8' ? 8 : 16, true);
 }
@@ -116,10 +116,18 @@ export function desempacarAplanado(j: AplanadoJson): Aplanado {
 }
 
 /** JSON del corpus → listo para buscar. */
-export function abrirCorpus<M>(j: CorpusAplanadoJson<M>): CorpusAplanado<M> {
+export function openCorpus<M>(j: CorpusAplanadoJson<M>): CorpusAplanado<M> {
   const aplanado = desempacarAplanado(j.aplanado);
   const v = j.vectores;
   if (Array.isArray(v)) return { modelo: j.modelo, aplanado, items: j.items, vectores: v.map((f) => Float32Array.from(f)) };
   const vectores = aplanado.cuantizacion.tipo === 'bits' ? desempacarBits(v.datos, j.items.length, aplanado.dims) : desempacar(v, aplanado.dims);
   return { modelo: j.modelo, aplanado, items: j.items, vectores };
 }
+
+
+// ── Alias @deprecated (migracion de idioma, 11-dic-2026): el nombre viejo sigue vivo dos olas.
+/**
+ * @deprecated Renombrado a `openCorpus` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export const abrirCorpus = openCorpus;

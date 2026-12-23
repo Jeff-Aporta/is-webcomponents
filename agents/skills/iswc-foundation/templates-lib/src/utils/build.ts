@@ -10,8 +10,8 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { stop } from 'esbuild';
-import { construirApp, vigilarApp } from 'https://cdn.jsdelivr.net/gh/__REPO__@__SHA__/dist/cdn/build/construir-app.ts';
-import { APP_TAGS, mapaRutas, PREFIJO, SHELL_CRITICO, tagsArranque } from '../js/kit-tags.ts';
+import { buildApp, vigilarApp } from 'https://cdn.jsdelivr.net/gh/__REPO__@__SHA__/dist/cdn/build/construir-app.ts';
+import { APP_TAGS, mapaRoutes, PREFIJO, SHELL_CRITICO, tagsArranque } from '../js/kit-tags.ts';
 
 // La ruta publicada de un tag (en `RUTAS`) no lleva extensión: aquí se pasa a su fuente `.ts`.
 const fuente = (rel: string) => `${rel.startsWith('js/') ? `src/${rel}` : rel}.ts`;
@@ -24,7 +24,7 @@ const opts = {
   raiz,
   prefijo: PREFIJO,
   planos: ['src/js/boot.ts'],
-  tags: Object.fromEntries(Object.entries(mapaRutas()).map(([t, r]) => [t, fuente(r)])),
+  tags: Object.fromEntries(Object.entries(mapaRoutes()).map(([t, r]) => [t, fuente(r)])),
   html: [
     // La demo del plugin es la raíz (index.html): el shell compartido del kit (iswc-doc-demo + montarGaleria).
     { archivo: 'index.html', kit: [...SHELL_CRITICO], app: [...tagsArranque(), MODULO_ARRANQUE] },
@@ -38,7 +38,7 @@ const opts = {
  * Recursos que `construirApp` no empaqueta: la ficha `iswc-preview/v1` de cada componente (junto a su módulo) y el
  * manifiesto de la galería (tag → ficha CON su `?v=`), que es de donde la demo saca la ruta y el sello de cada ficha.
  */
-function recursos(): void {
+function resources(): void {
   for (const carpeta of ['src/js/components', 'view']) {
     const origen = join(raiz, carpeta);
     if (!existsSync(origen)) continue;
@@ -66,17 +66,17 @@ function recursos(): void {
  * contenido, así un JSON de vista cambiado nunca se sirve desde la caché del navegador.
  */
 function sellarManifiesto(): void {
-  const ruta = join(raiz, 'view/demo/manifest.json');
-  if (!existsSync(ruta)) return;
-  const lista = JSON.parse(readFileSync(ruta, 'utf8')) as { tag: string; file: string }[];
-  for (const item of lista) {
+  const route = join(raiz, 'view/demo/manifest.json');
+  if (!existsSync(route)) return;
+  const list = JSON.parse(readFileSync(route, 'utf8')) as { tag: string; file: string }[];
+  for (const item of list) {
     const limpio = item.file.replace(/\?v=.*$/, '');
     const destino = join(raiz, 'view/demo', limpio);
     if (!existsSync(destino)) continue;
     const hash = createHash('sha1').update(readFileSync(destino)).digest('hex').slice(0, 8);
     item.file = `${limpio}?v=${hash}`;
   }
-  writeFileSync(ruta, JSON.stringify(lista, null, 2) + '\n');
+  writeFileSync(route, JSON.stringify(list, null, 2) + '\n');
 }
 
 /**
@@ -112,13 +112,13 @@ function zodPorUrlAbsoluta(): void {
 }
 
 sellarManifiesto();
-await construirApp(opts);
-recursos();
+await buildApp(opts);
+resources();
 zodPorUrlAbsoluta();
 if (Deno.args.includes('--watch')) {
   await vigilarApp(opts, async () => {
     const r = await new Deno.Command(Deno.execPath(), { args: ['task', 'build:scss'], cwd: raiz }).output();
-    recursos();
+    resources();
     zodPorUrlAbsoluta();
     return r;
   });

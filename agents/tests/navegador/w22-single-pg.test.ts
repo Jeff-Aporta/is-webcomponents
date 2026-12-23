@@ -20,9 +20,9 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
+import { coleccionTests } from '../../../src/vendor-distributions/shared/testing/tests.ts';
 
-const { test, lista } = coleccionPruebas({ categoria: 'what' });
+const { test, list } = coleccionTests({ categoria: 'what' });
 
 test('navegador/w22-single-pg', async () => {
   const here = dirname(fileURLToPath(import.meta.url));
@@ -85,4 +85,4 @@ test('navegador/w22-single-pg', async () => {
   return;
 });
 
-export default lista();
+export default list();

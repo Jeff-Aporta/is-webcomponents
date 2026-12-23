@@ -9,10 +9,10 @@ aliases: [lifecycle]
 
 Ciclo de vida de un componente del kit: hooks, shadow, repintado reactivo,
 upgrade de propiedades, controles de formulario y cleanup. La cadena de clases
-es `HTMLElement` → [`IswcElement`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/core/iswc-element.ts)
-(molde: shadow, hojas, upgrade, `deps`) → [`IswcReactive`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/core/iswc-reactive.ts)
+es `HTMLElement` → [`IswcElement`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/core/base/iswc-element.ts)
+(molde: shadow, hojas, upgrade, `deps`) → [`IswcReactive`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/core/base/iswc-reactive.ts)
 (`@prop`/`@state`/`@watch`, repintado, `estado()`, `t()`) →
-[`IswcFormControl`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/core/iswc-form-control.ts)
+[`IswcFormControl`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/core/base/iswc-form-control.ts)
 (form-associated). Un componente nuevo extiende `IswcReactive` (o
 `IswcFormControl`); `IswcElement` solo si el cierre lo exige.
 
@@ -48,9 +48,9 @@ dejan de seguir a los atributos sin dar error (pasó con
 ## 3. Plantilla mínima
 
 ```ts
-import { define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
-import { IswcReactive, prop } from '@jeff-aporta/iswc-base/core/iswc-reactive.js';
-import { html } from '@jeff-aporta/iswc-base/core/plantilla.js';
+import { define } from '@jeff-aporta/iswc-base/core/base/iswc-element.js';
+import { IswcReactive, prop } from '@jeff-aporta/iswc-base/core/base/iswc-reactive.js';
+import { html } from '@jeff-aporta/iswc-base/core/base/template.js';
 import type { FooEventos } from './schemas.ts';
 import css from 'iswc:css';
 

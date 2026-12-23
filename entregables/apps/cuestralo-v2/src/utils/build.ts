@@ -7,8 +7,8 @@
  */
 import { join } from 'node:path';
 import { stop } from 'esbuild';
-import { construirApp, vigilarApp } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@f54190a9c1467b14c016b0a6c5a60c1b1a796393/dist/cdn/build/construir-app.ts';
-import { KIT_ARRANQUE, KIT_TAGS, mapaRutas, PREFIJO, SHELL_CRITICO, tagsArranque, VIEW_TAGS } from '../js/kit-tags.ts';
+import { buildApp, vigilarApp } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@f54190a9c1467b14c016b0a6c5a60c1b1a796393/dist/cdn/build/construir-app.ts';
+import { KIT_ARRANQUE, KIT_TAGS, mapaRoutes, PREFIJO, SHELL_CRITICO, tagsArranque, VIEW_TAGS } from '../js/kit-tags.ts';
 
 const fuente = (rel: string) => (rel.startsWith('js/') ? `src/${rel}` : rel).replace(/\.js$/, '.ts');
 // El módulo que el HTML importa al arrancar (`import('./dist/cdn/js/kit-tags.min.mjs')`). Si la página lo
@@ -24,7 +24,7 @@ const opts = {
   raiz: join(import.meta.dirname!, '..', '..'),
   prefijo: PREFIJO,
   planos: ['src/js/boot.ts'],
-  tags: Object.fromEntries(Object.entries(mapaRutas()).map(([t, r]) => [t, fuente(r)])),
+  tags: Object.fromEntries(Object.entries(mapaRoutes()).map(([t, r]) => [t, fuente(r)])),
   html: [
     { archivo: 'index.html', kit: [...KIT_ARRANQUE], app: [...tagsArranque(), MODULO_ARRANQUE] },
     { archivo: 'view/catalogo/index.html', ...vista('catalogo') },
@@ -40,6 +40,6 @@ const opts = {
     { archivo: 'view/demo/index.html', kit: [...KIT_TAGS], app: ['view/demo/components/m2-galeria.ts', MODULO_ARRANQUE] },
   ],
 };
-await construirApp(opts);
+await buildApp(opts);
 if (Deno.args.includes('--watch')) await vigilarApp(opts, () => new Deno.Command(Deno.execPath(), { args: ['task', 'build:scss'], cwd: opts.raiz }).output());
 else await stop();

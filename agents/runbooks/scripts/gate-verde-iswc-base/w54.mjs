@@ -45,14 +45,14 @@ for await (const p of walk(join(repo, 'src'))) {
   if (!p.endsWith('.ts')) continue;
   if (EXENTOS.some((re) => re.test(p))) continue;
   if (p.includes('/_testing/') || p.includes('.test.')) continue;
-  const texto = readFileSync(p, 'utf8');
-  const types = (texto.match(/^(?:export\s+)?type\s+\w+/gm) ?? []).length;
-  const ifs = (texto.match(/^(?:export\s+)?interface\s+\w+/gm) ?? []).length;
+  const text = readFileSync(p, 'utf8');
+  const types = (text.match(/^(?:export\s+)?type\s+\w+/gm) ?? []).length;
+  const ifs = (text.match(/^(?:export\s+)?interface\s+\w+/gm) ?? []).length;
   if (types || ifs) {
     const rel = relative(repo, p).replaceAll('\\', '/');
     // El destino natural: un *.schemas.ts hermano con el nombre del módulo.
     const destino = rel.replace(/\.ts$/, '.schemas.ts');
-    ofensores.push({ fichero: rel, type: types, interface: ifs, destino_sugerido: destino });
+    ofensores.push({ fichero: rel, type: types, interface: ifs, destination_sugerido: destino });
   }
 }
 
@@ -62,7 +62,7 @@ const out = {
   repo,
   ofensores: ofensores.length,
   detalle: ofensores,
-  avisos: simular
+  notices: simular
     ? ['simular: no se ha modificado nada']
     : [
         'Regla: los type/interface top-level viven en un *.schemas.ts (Zod) y se importan desde ahí.',

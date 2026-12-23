@@ -5,7 +5,7 @@
     {
       "file": "animar.ts",
       "id": "animar",
-      "path": "src/core/animar.ts",
+      "path": "src/core/data/animate.ts",
       "summary": "Módulo compartido `animar.ts`.",
       "bytes": 1842,
       "exports": [
@@ -17,7 +17,7 @@
     {
       "file": "anunciar.ts",
       "id": "anunciar",
-      "path": "src/core/anunciar.ts",
+      "path": "src/core/data/announce.ts",
       "summary": "Módulo compartido `anunciar.ts`.",
       "bytes": 1275,
       "exports": [
@@ -28,7 +28,7 @@
     {
       "file": "app-init.ts",
       "id": "app-init",
-      "path": "src/core/app-init.ts",
+      "path": "src/core/app/app-init.ts",
       "summary": "Módulo compartido `app-init.ts`.",
       "bytes": 7128,
       "exports": [
@@ -47,7 +47,7 @@
     {
       "file": "attrs.ts",
       "id": "attrs",
-      "path": "src/core/attrs.ts",
+      "path": "src/core/dom/attrs.ts",
       "summary": "Módulo compartido `attrs.ts`.",
       "bytes": 17361,
       "exports": [
@@ -68,7 +68,7 @@
     {
       "file": "cargar-controllers.ts",
       "id": "cargar-controllers",
-      "path": "src/core/cargar-controllers.ts",
+      "path": "src/core/app/load-controllers.ts",
       "summary": "Módulo compartido `cargar-controllers.ts`.",
       "bytes": 9290,
       "exports": [
@@ -79,7 +79,7 @@
     {
       "file": "cdn-ref.ts",
       "id": "cdn-ref",
-      "path": "src/core/cdn-ref.ts",
+      "path": "src/core/app/cdn-ref.ts",
       "summary": "Módulo compartido `cdn-ref.ts`.",
       "bytes": 5303,
       "exports": [
@@ -100,7 +100,7 @@
     {
       "file": "code-highlight.ts",
       "id": "code-highlight",
-      "path": "src/core/code-highlight.ts",
+      "path": "src/core/format/code-highlight.ts",
       "summary": "Módulo compartido `code-highlight.ts`.",
       "bytes": 20080,
       "exports": [
@@ -117,7 +117,7 @@
     {
       "file": "code.ts",
       "id": "code",
-      "path": "src/core/code.ts",
+      "path": "src/core/format/code.ts",
       "summary": "Módulo compartido `code.ts`.",
       "bytes": 23557,
       "exports": [
@@ -138,7 +138,7 @@
     {
       "file": "color.ts",
       "id": "color",
-      "path": "src/core/color.ts",
+      "path": "src/core/format/color.ts",
       "summary": "Módulo compartido `color.ts`.",
       "bytes": 6355,
       "exports": [
@@ -156,7 +156,7 @@
     {
       "file": "diagram-grid.ts",
       "id": "diagram-grid",
-      "path": "src/core/diagram-grid.ts",
+      "path": "src/core/app/diagram-grid.ts",
       "summary": "Módulo compartido `diagram-grid.ts`.",
       "bytes": 14225,
       "exports": [
@@ -177,7 +177,7 @@
     {
       "file": "doc-demo-estado.ts",
       "id": "doc-demo-estado",
-      "path": "src/core/doc-demo-estado.ts",
+      "path": "src/core/app/doc-demo-state.ts",
       "summary": "Módulo compartido `doc-demo-estado.ts`.",
       "bytes": 2106,
       "exports": [
@@ -192,7 +192,7 @@
     {
       "file": "dom.ts",
       "id": "dom",
-      "path": "src/core/dom.ts",
+      "path": "src/core/dom/dom.ts",
       "summary": "Módulo compartido `dom.ts`.",
       "bytes": 7396,
       "exports": [
@@ -212,7 +212,7 @@
     {
       "file": "icon-loader.ts",
       "id": "icon-loader",
-      "path": "src/core/icon-loader.ts",
+      "path": "src/core/app/icon-loader.ts",
       "summary": "Módulo compartido `icon-loader.ts`.",
       "bytes": 18799,
       "exports": [
@@ -233,7 +233,7 @@
     {
       "file": "intl.ts",
       "id": "intl",
-      "path": "src/core/intl.ts",
+      "path": "src/core/format/intl.ts",
       "summary": "Módulo compartido `intl.ts`.",
       "bytes": 1995,
       "exports": [
@@ -244,7 +244,7 @@
     {
       "file": "iswc-css-vacio.ts",
       "id": "iswc-css-vacio",
-      "path": "src/core/iswc-css-vacio.ts",
+      "path": "src/core/base/iswc-css-empty.ts",
       "summary": "Módulo compartido `iswc-css-vacio.ts`.",
       "bytes": 729,
       "exports": []
@@ -252,7 +252,7 @@
     {
       "file": "iswc-element.ts",
       "id": "iswc-element",
-      "path": "src/core/iswc-element.ts",
+      "path": "src/core/base/iswc-element.ts",
       "summary": "Módulo compartido `iswc-element.ts`.",
       "bytes": 21749,
       "exports": [
@@ -273,7 +273,7 @@
     {
       "file": "iswc-form-chrome.ts",
       "id": "iswc-form-chrome",
-      "path": "src/core/iswc-form-chrome.ts",
+      "path": "src/core/base/iswc-form-chrome.ts",
       "summary": "Módulo compartido `iswc-form-chrome.ts`.",
       "bytes": 1781,
       "exports": [
@@ -283,7 +283,7 @@
     {
       "file": "iswc-form-control.ts",
       "id": "iswc-form-control",
-      "path": "src/core/iswc-form-control.ts",
+      "path": "src/core/base/iswc-form-control.ts",
       "summary": "Módulo compartido `iswc-form-control.ts`.",
       "bytes": 8451,
       "exports": [
@@ -293,7 +293,7 @@
     {
       "file": "iswc-reactive.ts",
       "id": "iswc-reactive",
-      "path": "src/core/iswc-reactive.ts",
+      "path": "src/core/base/iswc-reactive.ts",
       "summary": "Módulo compartido `iswc-reactive.ts`.",
       "bytes": 14343,
       "exports": [
@@ -307,7 +307,7 @@
     {
       "file": "iswc-storage.ts",
       "id": "iswc-storage",
-      "path": "src/core/iswc-storage.ts",
+      "path": "src/core/data/iswc-storage.ts",
       "summary": "Módulo compartido `iswc-storage.ts`.",
       "bytes": 5985,
       "exports": [
@@ -326,7 +326,7 @@
     {
       "file": "localize.ts",
       "id": "localize",
-      "path": "src/core/localize.ts",
+      "path": "src/core/format/localize.ts",
       "summary": "Módulo compartido `localize.ts`.",
       "bytes": 6973,
       "exports": [
@@ -342,7 +342,7 @@
     {
       "file": "notificar.ts",
       "id": "notificar",
-      "path": "src/core/notificar.ts",
+      "path": "src/core/data/notify.ts",
       "summary": "Módulo compartido `notificar.ts`.",
       "bytes": 2931,
       "exports": [
@@ -354,7 +354,7 @@
     {
       "file": "oklch.ts",
       "id": "oklch",
-      "path": "src/core/oklch.ts",
+      "path": "src/core/format/oklch.ts",
       "summary": "Módulo compartido `oklch.ts`.",
       "bytes": 3252,
       "exports": [
@@ -367,7 +367,7 @@
     {
       "file": "pan-zoom.ts",
       "id": "pan-zoom",
-      "path": "src/core/pan-zoom.ts",
+      "path": "src/core/app/pan-zoom.ts",
       "summary": "Módulo compartido `pan-zoom.ts`.",
       "bytes": 4965,
       "exports": [
@@ -377,7 +377,7 @@
     {
       "file": "path-turtle.ts",
       "id": "path-turtle",
-      "path": "src/core/path-turtle.ts",
+      "path": "src/core/app/path-turtle.ts",
       "summary": "Módulo compartido `path-turtle.ts`.",
       "bytes": 10570,
       "exports": [
@@ -387,7 +387,7 @@
     {
       "file": "pedir-tag.ts",
       "id": "pedir-tag",
-      "path": "src/core/pedir-tag.ts",
+      "path": "src/core/app/request-tag.ts",
       "summary": "Módulo compartido `pedir-tag.ts`.",
       "bytes": 1243,
       "exports": [
@@ -397,7 +397,7 @@
     {
       "file": "plantilla.ts",
       "id": "plantilla",
-      "path": "src/core/plantilla.ts",
+      "path": "src/core/base/template.ts",
       "summary": "Módulo compartido `plantilla.ts`.",
       "bytes": 10929,
       "exports": [
@@ -410,7 +410,7 @@
     {
       "file": "position.ts",
       "id": "position",
-      "path": "src/core/position.ts",
+      "path": "src/core/dom/position.ts",
       "summary": "Módulo compartido `position.ts`.",
       "bytes": 32503,
       "exports": [
@@ -429,7 +429,7 @@
     {
       "file": "prefs.ts",
       "id": "prefs",
-      "path": "src/core/prefs.ts",
+      "path": "src/core/data/prefs.ts",
       "summary": "Módulo compartido `prefs.ts`.",
       "bytes": 13067,
       "exports": [
@@ -449,7 +449,7 @@
     {
       "file": "props-element.ts",
       "id": "props-element",
-      "path": "src/core/props-element.ts",
+      "path": "src/core/base/props-element.ts",
       "summary": "Módulo compartido `props-element.ts`.",
       "bytes": 4914,
       "exports": [
@@ -459,7 +459,7 @@
     {
       "file": "ranuras.ts",
       "id": "ranuras",
-      "path": "src/core/ranuras.ts",
+      "path": "src/core/dom/slots.ts",
       "summary": "Módulo compartido `ranuras.ts`.",
       "bytes": 2611,
       "exports": [
@@ -472,7 +472,7 @@
     {
       "file": "reemitir.ts",
       "id": "reemitir",
-      "path": "src/core/reemitir.ts",
+      "path": "src/core/dom/re-emit.ts",
       "summary": "Módulo compartido `reemitir.ts`.",
       "bytes": 1139,
       "exports": [
@@ -482,7 +482,7 @@
     {
       "file": "schemas.ts",
       "id": "schemas",
-      "path": "src/core/schemas.ts",
+      "path": "src/core/base/schemas.ts",
       "summary": "Módulo compartido `schemas.ts`.",
       "bytes": 48234,
       "exports": [
@@ -499,7 +499,7 @@
     {
       "file": "svg-chart-engine.ts",
       "id": "svg-chart-engine",
-      "path": "src/core/svg-chart-engine.ts",
+      "path": "src/core/app/svg-chart-engine.ts",
       "summary": "Módulo compartido `svg-chart-engine.ts`.",
       "bytes": 6833,
       "exports": [
@@ -518,7 +518,7 @@
     {
       "file": "tk-inline-md.ts",
       "id": "tk-inline-md",
-      "path": "src/core/tk-inline-md.ts",
+      "path": "src/core/format/tk-inline-md.ts",
       "summary": "Módulo compartido `tk-inline-md.ts`.",
       "bytes": 4345,
       "exports": [
@@ -529,7 +529,7 @@
     {
       "file": "tk-text.ts",
       "id": "tk-text",
-      "path": "src/core/tk-text.ts",
+      "path": "src/core/format/tk-text.ts",
       "summary": "Módulo compartido `tk-text.ts`.",
       "bytes": 20614,
       "exports": [
@@ -550,7 +550,7 @@
     {
       "file": "tree-layout.ts",
       "id": "tree-layout",
-      "path": "src/core/tree-layout.ts",
+      "path": "src/core/app/tree-layout.ts",
       "summary": "Módulo compartido `tree-layout.ts`.",
       "bytes": 15531,
       "exports": [
@@ -563,7 +563,7 @@
     {
       "file": "url-corta.ts",
       "id": "url-corta",
-      "path": "src/core/url-corta.ts",
+      "path": "src/core/data/short-url.ts",
       "summary": "Módulo compartido `url-corta.ts`.",
       "bytes": 10761,
       "exports": [

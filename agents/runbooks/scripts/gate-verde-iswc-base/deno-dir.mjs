@@ -53,33 +53,33 @@ function storageEscribe(denoDir) {
 }
 
 const actual = process.env.DENO_DIR ?? join(homedir(), '.cache', 'deno');
-const npmActual = process.env.npm_config_cache ?? join(homedir(), '.npm');
+const npmCurrent = process.env.npm_config_cache ?? join(homedir(), '.npm');
 const out = {
   ok: false,
   codigo: 1,
-  deno_dir_actual: actual,
-  deno_dir_actual_escribible: escribible(actual),
-  deno_dir_usar: null,
-  npm_cache_actual: npmActual,
-  npm_cache_actual_escribible: escribible(npmActual),
-  npm_cache_usar: null,
-  avisos: [],
+  deno_dir_current: actual,
+  deno_dir_current_escribible: escribible(actual),
+  deno_dir_use: null,
+  npm_cache_current: npmCurrent,
+  npm_cache_current_escribible: escribible(npmCurrent),
+  npm_cache_use: null,
+  notices: [],
 };
 
-if (out.deno_dir_actual_escribible && storageEscribe(actual)) {
+if (out.deno_dir_current_escribible && storageEscribe(actual)) {
   out.ok = true;
   out.codigo = 0;
-  out.deno_dir_usar = actual;
-  out.npm_cache_usar = out.npm_cache_actual_escribible ? npmActual : null;
+  out.deno_dir_use = actual;
+  out.npm_cache_use = out.npm_cache_current_escribible ? npmCurrent : null;
   out.motivo = 'el DENO_DIR actual sirve';
-  if (!out.npm_cache_actual_escribible) {
-    out.avisos.push(`la caché de npm (${npmActual}) tampoco es escribible: se usará la de /tmp`);
+  if (!out.npm_cache_current_escribible) {
+    out.notices.push(`la caché de npm (${npmCurrent}) tampoco es escribible: se usará la de /tmp`);
   }
   console.log(JSON.stringify(out, null, 2));
   process.exit(0);
 }
 
-out.avisos.push(
+out.notices.push(
   `el DENO_DIR actual (${actual}) no es escribible o su localStorage (SQLite) no puede escribir: ` +
   'las pruebas que usan localStorage fallan con «attempt to write a readonly database» o «Permission denied (os error 13)».',
 );
@@ -117,23 +117,23 @@ try {
 }
 
 if (!storageEscribe(destino)) {
-  out.deno_dir_usar = destino;
+  out.deno_dir_use = destino;
   out.motivo = `el localStorage sigue sin poder escribir con DENO_DIR=${destino}`;
   console.log(JSON.stringify(out, null, 2));
   process.exit(1);
 }
 
 // La caché de npm también tiene que ser escribible (`npm pack` escribe en ella).
-const npmDestino = join('/tmp', 'npm-cache-iswc');
-if (!out.npm_cache_actual_escribible) {
+const npmDestination = join('/tmp', 'npm-cache-iswc');
+if (!out.npm_cache_current_escribible) {
   try {
-    mkdirSync(npmDestino, { recursive: true });
-    out.npm_cache_usar = npmDestino;
-    out.avisos.push(
-      `la caché de npm (${npmActual}) no es escribible: se usará ${npmDestino} (npm_config_cache).`,
+    mkdirSync(npmDestination, { recursive: true });
+    out.npm_cache_use = npmDestination;
+    out.notices.push(
+      `la caché de npm (${npmCurrent}) no es escribible: se usará ${npmDestination} (npm_config_cache).`,
     );
   } catch (e) {
-    out.motivo = `no se pudo preparar la caché de npm en ${npmDestino}: ${e.message}`;
+    out.motivo = `no se pudo preparar la caché de npm en ${npmDestination}: ${e.message}`;
     console.log(JSON.stringify(out, null, 2));
     process.exit(1);
   }
@@ -141,11 +141,11 @@ if (!out.npm_cache_actual_escribible) {
 
 out.ok = true;
 out.codigo = 0;
-out.deno_dir_usar = destino;
+out.deno_dir_use = destino;
 out.motivo = 'DENO_DIR escribible preparado';
 out.uso = [
   `DENO_DIR=${destino}`,
-  out.npm_cache_usar ? `npm_config_cache=${out.npm_cache_usar}` : null,
+  out.npm_cache_use ? `npm_config_cache=${out.npm_cache_use}` : null,
   'deno task test:all',
 ].filter(Boolean).join(' ');
 console.log(JSON.stringify(out, null, 2));

@@ -67,36 +67,36 @@ function archivos(base: string, excluir: readonly string[] = []): string[] {
 const iguales = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((x, i) => x === b[i]);
 
 /** Plan de una entrada: que se crea, actualiza o borra en el destino (sin escribir). */
-async function planEntrada(cfg: ConfigSync, e: EntradaSync): Promise<{ resumen: ResumenEntrada; escribir: Map<string, Uint8Array> }> {
+async function planEntrada(cfg: ConfigSync, e: EntradaSync): Promise<{ resumen: ResumenEntrada; write: Map<string, Uint8Array> }> {
   const hacia = e.hacia ?? e.desde;
   const src = join(cfg.origen, e.desde);
   const dst = join(cfg.destino, hacia);
-  const escribir = new Map<string, Uint8Array>();
+  const write = new Map<string, Uint8Array>();
   const cambios: CambioSync[] = [];
   let igualesN = 0;
-  const bloqueado = (relDestino: string) => coincideAlguno(relDestino, cfg.bloqueados);
-  const aDestino = (rel: string) => posix(rel ? join(hacia, rel) : hacia);
+  const bloqueado = (relDestination: string) => coincideAlguno(relDestination, cfg.bloqueados);
+  const ADestination = (rel: string) => posix(rel ? join(hacia, rel) : hacia);
   const origenes = archivos(src, e.excluir);
   if (!existsSync(src)) throw new Error(`sync: no existe el origen ${e.desde}`);
   for (const rel of origenes) {
-    const ruta = aDestino(rel);
-    if (bloqueado(ruta)) continue;
+    const route = ADestination(rel);
+    if (bloqueado(route)) continue;
     const crudo = new Uint8Array(readFileSync(rel ? join(src, rel) : src));
     const contenido = (e.transformar ? await e.transformar(rel || posix(e.desde).split('/').pop()!, crudo) : null) ?? crudo;
-    const absDst = join(cfg.destino, ruta);
+    const absDst = join(cfg.destino, route);
     if (existsSync(absDst) && statSync(absDst).isFile() && iguales(new Uint8Array(readFileSync(absDst)), contenido)) { igualesN++; continue; }
-    cambios.push({ ruta, tipo: existsSync(absDst) ? 'actualizar' : 'crear' });
-    escribir.set(ruta, contenido);
+    cambios.push({ route, tipo: existsSync(absDst) ? 'actualizar' : 'crear' });
+    write.set(route, contenido);
   }
   if (e.accion === 'replace' && existsSync(dst) && statSync(dst).isDirectory()) {
-    const enOrigen = new Set(origenes);
+    const inOrigen = new Set(origenes);
     for (const rel of archivos(dst)) {
-      const ruta = aDestino(rel);
-      if (enOrigen.has(rel) || bloqueado(ruta) || coincideAlguno(rel, e.excluir)) continue;
-      cambios.push({ ruta, tipo: 'borrar' });
+      const route = ADestination(rel);
+      if (inOrigen.has(rel) || bloqueado(route) || coincideAlguno(rel, e.excluir)) continue;
+      cambios.push({ route, tipo: 'borrar' });
     }
   }
-  return { resumen: { desde: e.desde, hacia, accion: e.accion, cambios, iguales: igualesN }, escribir };
+  return { resumen: { desde: e.desde, hacia, accion: e.accion, cambios, iguales: igualesN }, write };
 }
 
 /** Commit en el origen (mirror) y push sin forzar. */
@@ -135,12 +135,12 @@ export async function correrSync(cfg: ConfigSync, modo: ModoSync, log: (l: strin
   }
   if (modo !== 'real') return resumen;
   for (const p of planes) {
-    for (const [ruta, contenido] of p.escribir) {
-      const abs = join(cfg.destino, ruta);
+    for (const [route, contenido] of p.write) {
+      const abs = join(cfg.destino, route);
       mkdirSync(dirname(abs), { recursive: true });
       writeFileSync(abs, contenido);
     }
-    for (const c of p.resumen.cambios.filter((x) => x.tipo === 'borrar')) rmSync(join(cfg.destino, c.ruta), { force: true });
+    for (const c of p.resumen.cambios.filter((x) => x.tipo === 'borrar')) rmSync(join(cfg.destino, c.route), { force: true });
   }
   await cfg.despues?.(ctx, resumen);
   if (cfg.checkpoint) {
@@ -158,13 +158,13 @@ export async function correrSync(cfg: ConfigSync, modo: ModoSync, log: (l: strin
 }
 
 /** `--check` / `--dry-run` / real, desde argv. */
-export function modoDeArgv(argv: string[] = process.argv.slice(2)): ModoSync {
+export function modoOfArgv(argv: string[] = process.argv.slice(2)): ModoSync {
   if (argv.includes('--check')) return 'check';
   if (argv.includes('--dry-run')) return 'dry-run';
   return 'real';
 }
 
 /** Codigo de salida: `check` con drift = 1; el resto 0 (los errores lanzan). */
-export function codigoSync(r: ResumenSync): number {
+export function codeSync(r: ResumenSync): number {
   return r.modo === 'check' && r.cambios > 0 ? 1 : 0;
 }

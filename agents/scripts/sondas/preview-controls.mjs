@@ -18,12 +18,12 @@ import path from 'node:path';
 const root = path.resolve('src/components');
 const FIX = process.argv.includes('--fix');
 
-/** INTENT / TONE salen del kit (src/core/attrs.ts, src/core/attrs.ts): una sola fuente.
+/** INTENT / TONE salen del kit (src/core/dom/attrs.ts, src/core/dom/attrs.ts): una sola fuente.
  *  Antes iban copiados aquí y se quedaron atrás (faltaba `text` en INTENT), así que la
  *  auditoría exigía a los demos un set de colores que el CE ya no tiene. */
-const { INTENT } = await import(new URL('../../../src/core/attrs.ts', import.meta.url).href);
+const { INTENT } = await import(new URL('../../../src/core/dom/attrs.ts', import.meta.url).href);
 /** tone — peso visual compartido (tag/badge/card…). Button usa otro set en docstring. */
-const { TONE } = await import(new URL('../../../src/core/attrs.ts', import.meta.url).href);
+const { TONE } = await import(new URL('../../../src/core/dom/attrs.ts', import.meta.url).href);
 const TYPE_WORDS = new Set(['number', 'string', 'boolean', 'object', 'array', 'null', 'undefined', 'any']);
 
 /** Extrae arrays string literales: const VALID_X = ["a","b"] */
@@ -68,7 +68,7 @@ function parseObserved(src) {
   for (const block of src.matchAll(/observedAttributes\(\)[^{]*\{([^}]*)\}/gs)) {
     for (const a of block[1].matchAll(/["']([\w-]+)["']/g)) attrs.add(a[1]);
   }
-  // Docblock "Atributos" lines like `shape        round | rect | pill`
+  // Líneas "Atributos" del docblock como `shape        round | rect | pill`
   return attrs;
 }
 
@@ -171,7 +171,7 @@ function auditPair(tsPath, jsonPath) {
           msg: `falta attr:shape select (CE tiene shape)`,
         });
         if (FIX) {
-          // Insert after variant or color
+          // Insertar después de variant o color
           let at = controls.findIndex((c) => controlAttr(c) === 'variant');
           if (at < 0) at = controls.findIndex((c) => controlAttr(c) === 'color');
           const shapeCtrl = {
@@ -243,7 +243,7 @@ function auditPair(tsPath, jsonPath) {
       }
     }
 
-    // 3) boolean on enum attr (misuse)
+    // 3) boolean sobre un attr de enum (uso indebido)
     for (const c of controls) {
       const attr = controlAttr(c);
       if (!attr || c.control !== 'boolean') continue;

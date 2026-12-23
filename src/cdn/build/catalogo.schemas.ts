@@ -6,7 +6,7 @@
  * LIBs y las APPS), cada tag con su URL de CDN con pin SHA, cada vista y cada layout con su ruta, y el índice de
  * rutas que el gateway enruta.
  *
- * El REGISTRO (`agents/scripts/plugins.json`) es la fuente; el catálogo es lo que el build publica
+ * El REGISTRO (`agents/scripts/quality/plugins.json`) es la fuente; el catálogo es lo que el build publica
  * (`dist/cdn/catalogo.json`) y lo que el loader lee para enrutar.
  */
 import { z } from "zod";
@@ -18,31 +18,31 @@ const SHA40 = /^[0-9a-f]{40}$/;
 const PREFIJO = /^[a-z][a-z0-9]*-$/;
 
 /** Una vista de un plugin: la página que la app publica y los tags que necesita. */
-export const VistaRegistroSchema = z.object({
+export const ViewRegistrySchema = z.object({
   /** Título legible de la vista. */
   titulo: z.string().optional(),
   /** Ruta de la vista RELATIVA AL REPO (`view/panel/index.html`): la URL sale del repo + SHA. */
-  ruta: z.string().min(1).optional(),
+  route: z.string().min(1).optional(),
   /** Tags que la vista necesita para funcionar. */
   tags: z.array(z.string()).default([]),
   /** Layout (armazón) que la vista usa, si usa alguno. */
   layout: z.string().optional(),
 });
-export type VistaRegistro = z.infer<typeof VistaRegistroSchema>;
+export type ViewRegistry = z.infer<typeof ViewRegistrySchema>;
 
 /** Un layout (armazón) de un plugin: los tags con los que se monta. */
-export const LayoutRegistroSchema = z.object({
+export const LayoutRegistrySchema = z.object({
   /** Título legible del layout. */
   titulo: z.string().optional(),
   /** Tags que el layout necesita (su shell y los componentes que trae). */
   tags: z.array(z.string()).default([]),
   /** Ruta del layout RELATIVA AL REPO, si el layout se publica como página. */
-  ruta: z.string().optional(),
+  route: z.string().optional(),
 });
-export type LayoutRegistro = z.infer<typeof LayoutRegistroSchema>;
+export type LayoutRegistry = z.infer<typeof LayoutRegistrySchema>;
 
 /** Una entrada del REGISTRO de plugins (la fuente que edita el kit). */
-export const EntradaRegistroSchema = z.object({
+export const EntradaRegistrySchema = z.object({
   /** Nombre estable de la app o LIB: clave del plugin y alias de import map. */
   app: z.string().min(1),
   /** `dueño/repo` de GitHub. */
@@ -58,26 +58,26 @@ export const EntradaRegistroSchema = z.object({
   /** Versión del plugin (informativa). */
   version: z.string().optional(),
   /** Carpeta publicada dentro del repo (por defecto `dist/cdn/`). */
-  ruta: z.string().optional(),
+  route: z.string().optional(),
   /** Tags que trae el plugin. */
   tags: z.array(z.string()),
   /** Tag → ruta del módulo RELATIVA A LA CARPETA PUBLICADA (`js/components/iswdt/panel/iswdt-panel.min.mjs`). */
   modulos: z.record(z.string(), z.string()).optional(),
   /** Vistas de la app: nombre → `{ruta, tags, layout}` (o solo el nombre, si la app aún no declara la ruta). */
-  vistas: z.record(z.string(), z.union([z.string(), VistaRegistroSchema])).optional(),
+  vistas: z.record(z.string(), z.union([z.string(), ViewRegistrySchema])).optional(),
   /** Layouts (armazones) de la app. */
-  layouts: z.record(z.string(), LayoutRegistroSchema).optional(),
+  layouts: z.record(z.string(), LayoutRegistrySchema).optional(),
   /** Ruta pública → nombre de la vista que se abre (`/panel` → `panel`). */
-  rutas: z.record(z.string(), z.string()).optional(),
+  routes: z.record(z.string(), z.string()).optional(),
   /** Documentación del plugin (URLs). */
   docs: z.array(z.string()).optional(),
 });
-export type EntradaRegistro = z.infer<typeof EntradaRegistroSchema>;
+export type EntradaRegistry = z.infer<typeof EntradaRegistrySchema>;
 
-/** El REGISTRO completo (`agents/scripts/plugins.json`). */
-export const RegistroSchema = z.object({
+/** El REGISTRO completo (`agents/scripts/quality/plugins.json`). */
+export const RegistrySchema = z.object({
   kit: z.object({ repo: z.string(), rama: z.string().optional() }).optional(),
-  plugins: z.array(EntradaRegistroSchema),
+  plugins: z.array(EntradaRegistrySchema),
   consumidores: z.array(z.object({
     repo: z.string(),
     archivo: z.string(),
@@ -85,7 +85,7 @@ export const RegistroSchema = z.object({
     comando: z.string(),
   })).optional(),
 });
-export type Registro = z.infer<typeof RegistroSchema>;
+export type Registry = z.infer<typeof RegistrySchema>;
 
 /** Un tag del catálogo: de qué plugin sale y dónde se compra. */
 export const CatalogoTagSchema = z.object({
@@ -99,7 +99,7 @@ export const CatalogoTagSchema = z.object({
 export type CatalogoTag = z.infer<typeof CatalogoTagSchema>;
 
 /** Una vista del catálogo: la página y los tags que necesita. */
-export const CatalogoVistaSchema = z.object({
+export const CatalogoViewSchema = z.object({
   /** Plugin que la publica. */
   plugin: z.string(),
   /** URL de la página (con el pin SHA dentro). */
@@ -111,7 +111,7 @@ export const CatalogoVistaSchema = z.object({
   /** Título legible. */
   titulo: z.string().optional(),
 });
-export type CatalogoVista = z.infer<typeof CatalogoVistaSchema>;
+export type CatalogoView = z.infer<typeof CatalogoViewSchema>;
 
 /** Un layout del catálogo. */
 export const CatalogoLayoutSchema = z.object({
@@ -127,7 +127,7 @@ export const CatalogoLayoutSchema = z.object({
 export type CatalogoLayout = z.infer<typeof CatalogoLayoutSchema>;
 
 /** Una ruta enrutada por el gateway: qué plugin la sirve y con qué vista. */
-export const CatalogoRutaSchema = z.object({
+export const CatalogoRouteSchema = z.object({
   /** Plugin que sirve la ruta. */
   plugin: z.string(),
   /** Vista que se abre. */
@@ -135,7 +135,7 @@ export const CatalogoRutaSchema = z.object({
   /** Tags que hay que cargar para abrirla. */
   tags: z.array(z.string()).default([]),
 });
-export type CatalogoRuta = z.infer<typeof CatalogoRutaSchema>;
+export type CatalogoRoute = z.infer<typeof CatalogoRouteSchema>;
 
 /** Un plugin en el catálogo. */
 export const CatalogoPluginSchema = z.object({
@@ -146,7 +146,7 @@ export const CatalogoPluginSchema = z.object({
   sha: z.string().regex(SHA40),
   prefijo: z.string().regex(PREFIJO),
   /** Carpeta publicada dentro del repo. */
-  ruta: z.string(),
+  route: z.string(),
   /** Raíz de CDN del plugin (con barra final y el pin SHA dentro). */
   cdn: z.string(),
   /** URL del manifiesto `plugin.json` del plugin. */
@@ -154,7 +154,7 @@ export const CatalogoPluginSchema = z.object({
   /** Tags que trae el plugin: tag → URL. */
   tags: z.record(z.string(), z.string()).default({}),
   /** Vistas que publica: nombre → vista. */
-  vistas: z.record(z.string(), CatalogoVistaSchema).default({}),
+  vistas: z.record(z.string(), CatalogoViewSchema).default({}),
   /** Layouts que publica: nombre → layout. */
   layouts: z.record(z.string(), CatalogoLayoutSchema).default({}),
   /** Documentación del plugin. */
@@ -174,16 +174,16 @@ export const CatalogoSchema = z.object({
   /** Índice de tags: tag → de qué plugin sale y su URL. */
   tags: z.record(z.string(), CatalogoTagSchema).default({}),
   /** Índice de vistas: nombre → vista. */
-  vistas: z.record(z.string(), CatalogoVistaSchema).default({}),
+  vistas: z.record(z.string(), CatalogoViewSchema).default({}),
   /** Índice de layouts: nombre → layout. */
   layouts: z.record(z.string(), CatalogoLayoutSchema).default({}),
   /** Índice de rutas: ruta → qué plugin la sirve. */
-  rutas: z.record(z.string(), CatalogoRutaSchema).default({}),
+  routes: z.record(z.string(), CatalogoRouteSchema).default({}),
 });
 export type Catalogo = z.infer<typeof CatalogoSchema>;
 
 /** Opciones de `construirCatalogo`. */
-export const OpcionesCatalogoSchema = z.object({
+export const CatalogoSchemaOptions = z.object({
   /** Repo del kit (`Jeff-Aporta/is-webcomponents`). */
   repoKit: z.string(),
   /** SHA del build del kit (40 hex). */
@@ -197,4 +197,4 @@ export const OpcionesCatalogoSchema = z.object({
   /** Momento de la generación (ISO). */
   generado: z.string(),
 });
-export type OpcionesCatalogo = z.infer<typeof OpcionesCatalogoSchema>;
+export type CatalogoOptions = z.infer<typeof CatalogoSchemaOptions>;

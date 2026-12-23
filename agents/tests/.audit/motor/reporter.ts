@@ -10,16 +10,16 @@
  * del runner. Solo los presenta.
  */
 
-import { type ReporteAuditoria, type Severidad, type ReporteJson, type ReporteJsonComponente } from './schemas.ts';
+import { type ReportAuditoria, type Severidad, type ReportJson, type ReportJsonComponent } from './schemas.ts';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // JSON: wrapper estable para integraciones.
 // ─────────────────────────────────────────────────────────────────────────────
 
 /** Serializa el reporte a JSON estable. */
-export function aJson(reporte: ReporteAuditoria): ReporteJson {
+export function aJson(reporte: ReportAuditoria): ReportJson {
   const estado = { ok: 0, warning: 0, fail: 0 };
-  const componentes = reporte.componentes.map<ReporteJsonComponente>((c) => {
+  const componentes = reporte.componentes.map<ReportJsonComponent>((c) => {
     estado[c.estado]++;
     const cnt: Record<Severidad, number> = { fatal: 0, error: 0, warn: 0, info: 0 };
     for (const h of c.hallazgos) cnt[h.severidad]++;
@@ -28,8 +28,8 @@ export function aJson(reporte: ReporteAuditoria): ReporteJson {
       titulo: c.titulo,
       categoria: c.categoria,
       estado: c.estado,
-      rutaJson: c.rutaJson,
-      rutaModulo: c.rutaModulo,
+      routeJson: c.routeJson,
+      routeModule: c.routeModule,
       conteo: cnt,
       hallazgos: c.hallazgos,
       metricas: c.metricas,
@@ -42,10 +42,10 @@ export function aJson(reporte: ReporteAuditoria): ReporteJson {
     fin: reporte.fin,
     duracionMs: reporte.duracionMs,
     conteo: reporte.conteo,
-    total: reporte.totalComponentes,
+    total: reporte.totalComponents,
     estado,
     componentes,
-    erroresMotor: reporte.erroresMotor,
+    errorsMotor: reporte.errorsMotor,
   };
 }
 
@@ -54,7 +54,7 @@ export function aJson(reporte: ReporteAuditoria): ReporteJson {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /** Emojis por severidad (estables). */
-const ICONO_SEVERIDAD: Record<Severidad, string> = {
+const ICON_SEVERIDAD: Record<Severidad, string> = {
   fatal: '🛑',
   error: '🔴',
   warn: '🟡',
@@ -62,7 +62,7 @@ const ICONO_SEVERIDAD: Record<Severidad, string> = {
 };
 
 /** Iconos por categoría. */
-const ICONO_CATEGORIA: Record<string, string> = {
+const ICON_CATEGORY: Record<string, string> = {
   'json-schema': '📐',
   'json-contenido': '📝',
   'json-complejidad': '🧩',
@@ -78,7 +78,7 @@ const ICONO_CATEGORIA: Record<string, string> = {
 };
 
 /** Genera el reporte en Markdown. */
-export function aMarkdown(reporte: ReporteAuditoria): string {
+export function aMarkdown(reporte: ReportAuditoria): string {
   const lineas: string[] = [];
   const json = aJson(reporte);
 
@@ -88,7 +88,7 @@ export function aMarkdown(reporte: ReporteAuditoria): string {
   lineas.push(`- **Inicio**: ${reporte.inicio}`);
   lineas.push(`- **Fin**: ${reporte.fin}`);
   lineas.push(`- **Duración**: ${(reporte.duracionMs / 1000).toFixed(2)}s`);
-  lineas.push(`- **Componentes auditados**: ${reporte.totalComponentes}`);
+  lineas.push(`- **Componentes auditados**: ${reporte.totalComponents}`);
   lineas.push('');
 
   // Resumen.
@@ -111,18 +111,18 @@ export function aMarkdown(reporte: ReporteAuditoria): string {
   lineas.push('');
 
   // Hallazgos del motor.
-  if (reporte.erroresMotor.length) {
+  if (reporte.errorsMotor.length) {
     lineas.push('## Errores del motor');
     lineas.push('');
-    for (const h of reporte.erroresMotor) {
-      lineas.push(`- ${ICONO_SEVERIDAD[h.severidad]} **${h.categoria}** (${h.tag ?? '?'}): ${h.mensaje}`);
+    for (const h of reporte.errorsMotor) {
+      lineas.push(`- ${ICON_SEVERIDAD[h.severidad]} **${h.categoria}** (${h.tag ?? '?'}): ${h.mensaje}`);
     }
     lineas.push('');
   }
 
   // Componentes con hallazgos.
-  const conHallazgos = reporte.componentes.filter((c) => c.hallazgos.length > 0);
-  if (!conHallazgos.length) {
+  const withHallazgos = reporte.componentes.filter((c) => c.hallazgos.length > 0);
+  if (!withHallazgos.length) {
     lineas.push('## ✅ Sin hallazgos');
     lineas.push('');
     lineas.push('Todos los componentes del catálogo están limpios. 🎉');
@@ -130,11 +130,11 @@ export function aMarkdown(reporte: ReporteAuditoria): string {
   } else {
     lineas.push('## Componentes con hallazgos');
     lineas.push('');
-    for (const c of conHallazgos) {
-      lineas.push(`### ${iconoEstado(c.estado)} \`${c.tag}\` — ${c.titulo} \`(${c.categoria})\``);
+    for (const c of withHallazgos) {
+      lineas.push(`### ${iconState(c.estado)} \`${c.tag}\` — ${c.titulo} \`(${c.categoria})\``);
       lineas.push('');
-      lineas.push(`- **Ruta JSON**: \`${c.rutaJson}\``);
-      if (c.rutaModulo) lineas.push(`- **Ruta módulo**: \`${c.rutaModulo}\``);
+      lineas.push(`- **Ruta JSON**: \`${c.routeJson}\``);
+      if (c.routeModule) lineas.push(`- **Ruta módulo**: \`${c.routeModule}\``);
       if (c.metricas) {
         lineas.push('- **Métricas**:');
         for (const [k, v] of Object.entries(c.metricas)) {
@@ -143,10 +143,10 @@ export function aMarkdown(reporte: ReporteAuditoria): string {
       }
       lineas.push('');
       for (const h of c.hallazgos) {
-        const icono = ICONO_SEVERIDAD[h.severidad];
-        const cat = ICONO_CATEGORIA[h.categoria] ?? '•';
+        const icono = ICON_SEVERIDAD[h.severidad];
+        const cat = ICON_CATEGORY[h.categoria] ?? '•';
         lineas.push(`- ${icono} ${cat} **${h.categoria}** — ${h.mensaje}`);
-        if (h.ruta) lineas.push(`  - 📄 \`${h.ruta}\`${h.linea ? `:${h.linea}` : ''}`);
+        if (h.route) lineas.push(`  - 📄 \`${h.route}\`${h.linea ? `:${h.linea}` : ''}`);
         if (h.sugerencia) lineas.push(`  - 💡 ${h.sugerencia}`);
         if (h.detalle !== undefined) {
           const detalleStr = typeof h.detalle === 'string' ? h.detalle : JSON.stringify(h.detalle);
@@ -158,16 +158,16 @@ export function aMarkdown(reporte: ReporteAuditoria): string {
   }
 
   // Resumen por categoría (opcional).
-  const porCategoria = new Map<string, number>();
+  const porCategory = new Map<string, number>();
   for (const c of reporte.componentes) {
-    porCategoria.set(c.categoria, (porCategoria.get(c.categoria) ?? 0) + 1);
+    porCategory.set(c.categoria, (porCategory.get(c.categoria) ?? 0) + 1);
   }
-  if (porCategoria.size > 1) {
+  if (porCategory.size > 1) {
     lineas.push('## Cobertura por categoría');
     lineas.push('');
     lineas.push('| Categoría | Componentes |');
     lineas.push('|-----------|-------------|');
-    for (const [k, v] of [...porCategoria.entries()].sort((a, b) => b[1] - a[1])) {
+    for (const [k, v] of [...porCategory.entries()].sort((a, b) => b[1] - a[1])) {
       lineas.push(`| ${k || '—'} | ${v} |`);
     }
     lineas.push('');
@@ -176,7 +176,7 @@ export function aMarkdown(reporte: ReporteAuditoria): string {
   return lineas.join('\n');
 }
 
-function iconoEstado(estado: 'ok' | 'warning' | 'fail'): string {
+function iconState(estado: 'ok' | 'warning' | 'fail'): string {
   switch (estado) {
     case 'ok': return '✅';
     case 'warning': return '⚠️';
@@ -198,13 +198,13 @@ const RESET = '\x1b[0m';
 const DIM = '\x1b[2m';
 
 /** Imprime el reporte en la consola (formato compacto). */
-export function imprimirConsola(reporte: ReporteAuditoria): void {
+export function printConsole(reporte: ReportAuditoria): void {
   console.log('');
-  console.log(`🩺 iswc-audit v${reporte.motorVersion} — ${reporte.totalComponentes} componentes`);
+  console.log(`🩺 iswc-audit v${reporte.motorVersion} — ${reporte.totalComponents} componentes`);
   console.log(`⏱  ${(reporte.duracionMs / 1000).toFixed(2)}s`);
   const c = reporte.conteo;
   console.log(
-    `  ${ICONO_SEVERIDAD.fatal} ${c.fatal}   ${ICONO_SEVERIDAD.error} ${c.error}   ${ICONO_SEVERIDAD.warn} ${c.warn}   ${ICONO_SEVERIDAD.info} ${c.info}`,
+    `  ${ICON_SEVERIDAD.fatal} ${c.fatal}   ${ICON_SEVERIDAD.error} ${c.error}   ${ICON_SEVERIDAD.warn} ${c.warn}   ${ICON_SEVERIDAD.info} ${c.info}`,
   );
 
   // Solo los fail/warning con hallazgos.
@@ -216,13 +216,13 @@ export function imprimirConsola(reporte: ReporteAuditoria): void {
     return;
   }
   for (const comp of relevantes) {
-    const iconoEstadoComp = comp.estado === 'fail' ? '❌' : '⚠️';
-    console.log(`\n${iconoEstadoComp} ${comp.tag} (${comp.categoria}) — ${comp.titulo}`);
+    const iconStateComp = comp.estado === 'fail' ? '❌' : '⚠️';
+    console.log(`\n${iconStateComp} ${comp.tag} (${comp.categoria}) — ${comp.titulo}`);
     for (const h of comp.hallazgos) {
       const color = COLOR_SEVERIDAD[h.severidad];
       console.log(
-        `   ${color}${h.severidad.toUpperCase()}${RESET} ${ICONO_CATEGORIA[h.categoria] ?? '•'} ${h.mensaje}`,
-        h.ruta ? `${DIM}${h.ruta}${RESET}` : '',
+        `   ${color}${h.severidad.toUpperCase()}${RESET} ${ICON_CATEGORY[h.categoria] ?? '•'} ${h.mensaje}`,
+        h.route ? `${DIM}${h.route}${RESET}` : '',
       );
       if (h.sugerencia) {
         console.log(`      ${DIM}💡 ${h.sugerencia}${RESET}`);
@@ -232,12 +232,12 @@ export function imprimirConsola(reporte: ReporteAuditoria): void {
 }
 
 /** Imprime un resumen ejecutivo en una línea (para logs CI). */
-export function imprimirResumenUnaLinea(reporte: ReporteAuditoria): void {
+export function printResumenUnaLinea(reporte: ReportAuditoria): void {
   const c = reporte.conteo;
   const ok = reporte.componentes.filter((x) => x.estado === 'ok').length;
   const fail = reporte.componentes.filter((x) => x.estado === 'fail').length;
   const warn = reporte.componentes.filter((x) => x.estado === 'warning').length;
   console.log(
-    `[iswc-audit] ${reporte.totalComponentes} componentes: ✅${ok} ⚠️${warn} ❌${fail} | hallazgos: ${c.fatal}f ${c.error}e ${c.warn}w ${c.info}i | ${(reporte.duracionMs / 1000).toFixed(2)}s`,
+    `[iswc-audit] ${reporte.totalComponents} componentes: ✅${ok} ⚠️${warn} ❌${fail} | hallazgos: ${c.fatal}f ${c.error}e ${c.warn}w ${c.info}i | ${(reporte.duracionMs / 1000).toFixed(2)}s`,
   );
 }

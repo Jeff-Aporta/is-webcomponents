@@ -16,7 +16,7 @@ const HTML_GLOBAL = new Set([
 ]);
 
 /** Claves declaradas en el shape de un `z.object`. */
-export const clavesDe = (esquema: { shape: object }): ReadonlySet<string> => new Set(Object.keys(esquema.shape));
+export const keysOf = (esquema: { shape: object }): ReadonlySet<string> => new Set(Object.keys(esquema.shape));
 
 /** Avisa por consola cada clave de `valor` fuera de `claves`. No lanza: la pieza no falla por ello. */
 export function avisarPropsNoIdentificadas(tag: string, claves: ReadonlySet<string>, valor: object): void {
@@ -28,7 +28,7 @@ let vigilando = false;
  * Vigila (una vez por documento) atributos de los tags de la app que no están en `observedAttributes`,
  * ni son `data-*`/`aria-*`/globales: los avisa por consola.
  */
-export function instalarVigilanciaAtributos(prefijo: string): void {
+export function installVigilanciaAtributos(prefijo: string): void {
   if (vigilando || typeof MutationObserver === 'undefined' || typeof document === 'undefined') return;
   vigilando = true;
   const revisar = (el: Element) => {

@@ -25,8 +25,8 @@ El sitio natural es `actualizado(cambios)`, que corre tras cada pintado con
 los valores ya actualizados:
 
 ```ts
-import { define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
-import { IswcReactive, prop } from '@jeff-aporta/iswc-base/core/iswc-reactive.js';
+import { define } from '@jeff-aporta/iswc-base/core/base/iswc-element.js';
+import { IswcReactive, prop } from '@jeff-aporta/iswc-base/core/base/iswc-reactive.js';
 import css from 'iswc:css';
 
 class IswcFoo extends IswcReactive {

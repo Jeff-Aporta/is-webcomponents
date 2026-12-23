@@ -11,14 +11,14 @@ const SHA_DER = '66caa75281b8a268adc352b2d497fa8b52afc90b';
 const CORE_DER = `https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@${SHA_DER}/src/02-controllers/public-controllers/core.js`;
 
 /** El sha256 de un texto, en hexadecimal (la versión y los nombres con hash). */
-async function sha256(texto: string): Promise<string> {
-  const bytes = new TextEncoder().encode(texto);
+async function sha256(text: string): Promise<string> {
+  const bytes = new TextEncoder().encode(text);
   const dig = await crypto.subtle.digest('SHA-256', bytes);
   return [...new Uint8Array(dig)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 /** El módulo de prueba: el que el servidor publica (usa el núcleo real de DER). */
-function codigoModulo(hashNucleo: string): string {
+function codeModule(hashNucleo: string): string {
   return `import { createClient } from './core.${hashNucleo}.js';
 const def = {
   name: 'prueba',
@@ -59,13 +59,13 @@ try {
 </script></body></html>`;
 
 /** Levanta el servidor de prueba. */
-export async function servidor(opciones: { kit?: boolean } = {}): Promise<ServidorPrueba> {
+export async function servidor(options: { kit?: boolean } = {}): Promise<ServidorPrueba> {
   const nucleo = await (await fetch(CORE_DER)).text();
   const hashNucleo = (await sha256(nucleo)).slice(0, 16);
-  let modulo = codigoModulo(hashNucleo);
-  let hashModulo = (await sha256(modulo)).slice(0, 16);
+  let modulo = codeModule(hashNucleo);
+  let hashModule = (await sha256(modulo)).slice(0, 16);
   const manifiesto = async () => {
-    const base = { basePath: '/api', core: { url: `public-controllers/core.${hashNucleo}.js`, etag: `"${hashNucleo}"`, bytes: nucleo.length, der: SHA_DER, zod: '4.6.7' }, modulos: [{ nombre: 'prueba', url: `public-controllers/prueba.${hashModulo}.js`, tipos: `public-controllers/prueba.${hashModulo}.d.ts`, etag: `"${hashModulo}"`, bytes: modulo.length, entidades: ['prueba.cosa'], rutas: [], ops: [] }] };
+    const base = { basePath: '/api', core: { url: `public-controllers/core.${hashNucleo}.js`, etag: `"${hashNucleo}"`, bytes: nucleo.length, der: SHA_DER, zod: '4.6.7' }, modulos: [{ nombre: 'prueba', url: `public-controllers/prueba.${hashModule}.js`, tipos: `public-controllers/prueba.${hashModule}.d.ts`, etag: `"${hashModule}"`, bytes: modulo.length, entidades: ['prueba.cosa'], routes: [], ops: [] }] };
     const canonico = JSON.stringify(base);
     return { version: await sha256(canonico), generado: new Date().toISOString(), ...base };
   };
@@ -84,13 +84,13 @@ export async function servidor(opciones: { kit?: boolean } = {}): Promise<Servid
       estado.archivos++;
       const nombre = url.pathname.slice('/api/public-controllers/'.length);
       if (nombre === `core.${hashNucleo}.js`) return new Response(nucleo, { headers: { 'content-type': 'text/javascript', 'cache-control': 'public, max-age=31536000, immutable', ...cors } });
-      if (nombre === `prueba.${hashModulo}.js`) return new Response(modulo, { headers: { 'content-type': 'text/javascript', 'cache-control': 'public, max-age=31536000, immutable', ...cors } });
+      if (nombre === `prueba.${hashModule}.js`) return new Response(modulo, { headers: { 'content-type': 'text/javascript', 'cache-control': 'public, max-age=31536000, immutable', ...cors } });
       return new Response('no encontrado', { status: 404 });
     }
-    if (opciones.kit && url.pathname === '/') {
+    if (options.kit && url.pathname === '/') {
       return new Response(PAGINA, { headers: { 'content-type': 'text/html; charset=utf-8', ...cors } });
     }
-    if (opciones.kit && url.pathname.startsWith('/kit/')) {
+    if (options.kit && url.pathname.startsWith('/kit/')) {
       const rel = url.pathname.slice('/kit/'.length);
       try {
         const bytes = await Deno.readFile(`${RAIZ}dist/cdn/${rel}`);
@@ -119,8 +119,8 @@ export async function servidor(opciones: { kit?: boolean } = {}): Promise<Servid
       return estado.archivos;
     },
     async cambiaVersion() {
-      modulo = `${codigoModulo(hashNucleo)}\n// versión ${Date.now()}\n`;
-      hashModulo = (await sha256(modulo)).slice(0, 16);
+      modulo = `${codeModule(hashNucleo)}\n// versión ${Date.now()}\n`;
+      hashModule = (await sha256(modulo)).slice(0, 16);
     },
     para() {
       server.shutdown();

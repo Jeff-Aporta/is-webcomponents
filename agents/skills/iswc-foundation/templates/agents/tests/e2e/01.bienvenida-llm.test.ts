@@ -5,23 +5,23 @@
 // no depende de él: sin `dev-token.json` (ignorado por git; formato {"minimax":{"apiKey":"…"}}) se salta.
 //
 //   W-CAT-03   el usuario pide abrir la explicación y el modal se abre
-import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
-import { abrir, esperar } from '../../scripts/gate/e2e/harness.ts';
+import { defineTests } from '../../../src/vendor/iswc-base/tools/tests.ts';
+import { open, wait } from '../../scripts/gate/e2e/harness.ts';
 import { credencialesMiniMax } from '../../scripts/gate/e2e/minimax.ts';
 
 const llm = credencialesMiniMax();
 
-export default definirPruebas([
+export default defineTests([
   {
     nombre: 'bienvenida W-CAT-03 act() abre el modal en lenguaje natural',
     categoria: 'what',
     timeoutMs: 120_000,
     ...(llm ? {} : { saltar: 'sin dev-token.json con la clave de MiniMax ({"minimax":{"apiKey":"…"}})' }),
     async correr({ expect }) {
-      const s = await abrir('index.html', { llm: llm! });
+      const s = await open('index.html', { llm: llm! });
       try {
         await s.stagehand.act('Haz clic en el botón «Ver cómo está hecha»');
-        await esperar(s.page, () => !!document.querySelector('__PREFIJO__-app')?.shadowRoot?.querySelector('__PREFIJO__-hola')?.shadowRoot?.querySelector('#modal[open]'), 30_000);
+        await wait(s.page, () => !!document.querySelector('__PREFIJO__-app')?.shadowRoot?.querySelector('__PREFIJO__-hola')?.shadowRoot?.querySelector('#modal[open]'), 30_000);
         expect('modal abierto', true);
       } finally {
         await s.cerrar();

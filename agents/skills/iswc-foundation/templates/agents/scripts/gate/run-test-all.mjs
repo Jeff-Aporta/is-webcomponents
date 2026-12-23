@@ -19,16 +19,16 @@
 // marca del ultimo verde (`.tmp/ultimo-verde.json`). Sin `--trigger` el gate se comporta igual que
 // siempre: no escribe nada ni lanza nada.
 import process from 'node:process';
-import { crearGate } from './gate-cooldown.mjs';
+import { createGate } from './gate-cooldown.mjs';
 import {
-  contextoDsh,
-  datosGit,
-  escribirContexto,
+  dshContext,
+  gitData,
+  writeContext,
   juntarRojos,
-  leerReporte,
+  readReport,
   llamarDshTrigger,
-  marcarUltimoVerde,
-  rojosDeSalida,
+  markLastGreen,
+  rojosOfSalida,
 } from './trigger-dsh.mjs';
 
 const RAIZ = process.cwd();
@@ -37,7 +37,7 @@ const TRIGGER = process.argv.includes('--trigger');
 const APP = '__APP__';
 const REPO = '__APP_REPO__';
 const banner = (s) => console.log(`\n${'='.repeat(72)}\n${s}\n${'='.repeat(72)}`);
-const paso = crearGate({ raiz: RAIZ, log: (m) => console.log(`[test:all] ${m}`), err: (m) => console.error(`[test:all] ${m}`) });
+const paso = createGate({ raiz: RAIZ, log: (m) => console.log(`[test:all] ${m}`), err: (m) => console.error(`[test:all] ${m}`) });
 const ENTRADAS = ['src', 'view', 'deno.json', 'agents/scripts/build'];
 
 const pasos = [
@@ -55,7 +55,7 @@ for (const p of pasos) {
   banner(`[test:all] ${p.label}`);
   const t0 = Date.now();
   const code = paso({ ...p, capturar: TRIGGER });
-  salidas.push(paso.ultimaSalida ?? '');
+  salidas.push(paso.lastSalida ?? '');
   resumen.push({ name: p.label, code, ms: Date.now() - t0 });
   if (code !== 0) {
     peor = Math.max(peor, code);
@@ -67,18 +67,18 @@ for (const s of resumen) console.log(`  ${s.name.padEnd(14)} ${(s.code === 0 ? '
 console.log(`\n[test:all] peor exit = ${peor}`);
 
 if (TRIGGER) {
-  const { rama, sha } = datosGit(RAIZ);
+  const { rama, sha } = gitData(RAIZ);
   if (peor === 0) {
-    const marca = marcarUltimoVerde(RAIZ, { sha, rama });
+    const marca = markLastGreen(RAIZ, { sha, rama });
     console.log(`[test:all] verde: ultimo verde marcado en .tmp/ultimo-verde.json (${marca.sha.slice(0, 8)})`);
   } else {
-    const { total, rojos, reporte } = leerReporte(RAIZ);
-    const md = contextoDsh({
+    const { total, rojos, reporte } = readReport(RAIZ);
+    const md = dshContext({
       raiz: RAIZ,
       app: APP,
       repo: REPO,
-      pruebasRojas: juntarRojos(rojos, rojosDeSalida(salidas.join('\n'))),
-      totalPruebas: total,
+      testsRojas: juntarRojos(rojos, rojosOfSalida(salidas.join('\n'))),
+      totalTests: total,
       rama,
       sha,
       extra: [
@@ -87,10 +87,10 @@ if (TRIGGER) {
         '- Texto del triaje (paso 0): `specs/TRIAJE-REFACTOR.md`.',
       ].join('\n'),
     });
-    const ruta = escribirContexto(RAIZ, md);
-    console.log(`[test:all] contexto del trigger: ${ruta}`);
+    const route = writeContext(RAIZ, md);
+    console.log(`[test:all] contexto del trigger: ${route}`);
     const r = llamarDshTrigger({ raiz: RAIZ, repo: REPO, app: APP, sha, md });
-    if (r.error) console.error(`[test:all] dsh-trigger no se pudo lanzar (${r.error}). El contexto queda en ${ruta}.`);
+    if (r.error) console.error(`[test:all] dsh-trigger no se pudo lanzar (${r.error}). El contexto queda en ${route}.`);
     else console.log(`[test:all] dsh-trigger: ${r.comando} -> rc=${r.code}${r.salida ? ` · ${r.salida.split('\n')[0]}` : ''}`);
   }
 }

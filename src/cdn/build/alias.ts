@@ -26,9 +26,9 @@ export const ALIAS_KIT = '@jeff-aporta/iswc-base/';
 // Ejecutado desde el CDN (`deno run https://…/build/construir-app.ts`) no hay carpeta del kit: el defecto queda vacío.
 const RAIZ_KIT = import.meta.url.startsWith('file:') ? fileURLToPath(new URL('../../', import.meta.url)) : '';
 
-const escaparRegex = (texto: string) => texto.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+const escaparRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 
-const barras = (ruta: string) => ruta.replaceAll('\\', '/');
+const barras = (route: string) => route.replaceAll('\\', '/');
 
 /** Plugin esbuild del alias. Registrar antes que cualquier plugin que decida por ruta absoluta. */
 export function aliasKit(opts: AliasKitOptions = {}): Plugin {
@@ -42,8 +42,8 @@ export function aliasKit(opts: AliasKitOptions = {}): Plugin {
         const abs = join(raiz, args.path.slice(prefijo.length));
         const desde = args.resolveDir || raiz;
         const rel = barras(relative(desde, abs));
-        const ruta = isAbsolute(rel) ? abs : rel.startsWith('.') ? rel : `./${rel}`;
-        const r = await b.resolve(ruta, { kind: args.kind, resolveDir: desde, importer: args.importer, pluginData: args.pluginData });
+        const route = isAbsolute(rel) ? abs : rel.startsWith('.') ? rel : `./${rel}`;
+        const r = await b.resolve(route, { kind: args.kind, resolveDir: desde, importer: args.importer, pluginData: args.pluginData });
         if (r.errors.length) return { errors: r.errors, warnings: r.warnings };
         return { path: r.path, external: r.external, namespace: r.namespace, sideEffects: r.sideEffects, suffix: r.suffix, pluginData: r.pluginData, warnings: r.warnings };
       });
@@ -54,8 +54,8 @@ export function aliasKit(opts: AliasKitOptions = {}): Plugin {
 /** Reescribe los especificadores con alias de un módulo (`from '…'`, `import '…'`, `import('…')`). */
 export function reescribirAlias(codigo: string, mapeo: MapeoAlias, prefijo = ALIAS_KIT): string {
   const patron = new RegExp(`(\\bfrom\\s*|\\bimport\\s*\\(?\\s*)(["'])${escaparRegex(prefijo)}([^"']*)\\2`, 'g');
-  return codigo.replace(patron, (entero: string, antes: string, comilla: string, ruta: string) => {
-    const nuevo = mapeo(ruta);
+  return codigo.replace(patron, (entero: string, antes: string, comilla: string, route: string) => {
+    const nuevo = mapeo(route);
     return nuevo === null ? entero : `${antes}${comilla}${nuevo}${comilla}`;
   });
 }

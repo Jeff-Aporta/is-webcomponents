@@ -1,7 +1,7 @@
 // @contexto INDICE.md · src/components/helpers/README.md
-import { escapeHtml } from '@jeff-aporta/iswc-base/core/dom.js';
+import { escapeHtml } from '@jeff-aporta/iswc-base/core/dom/dom.js';
 import { escapeJsonForScript, resolveIswcFenceTag } from './md-iswc-fences.js';
-import type { DatosCalloutMd, DatosHeadingMd, DatosPorTipoMd, ItemListaMd, OpcionesMdLite, RendererMd, RenderersMd, TabImagenMd, TipoElementoMd } from '@jeff-aporta/iswc-base/components/helpers/schemas.ts';
+import type { CalloutMdData, HeadingMdData, PorTypeMdData, ItemListMd, MdLiteOptions, RendererMd, RenderersMd, TabImageMd, TypeElementMd } from '@jeff-aporta/iswc-base/components/helpers/schemas.ts';
 
 /**
  * md-lite.js — Markdown → HTML minimalista, sin dependencias npm.
@@ -101,7 +101,7 @@ function consumeRawHtmlBlock(lines: string[], start: number): { html: string; ne
 
 /* ───────────────────────── hooks de render ───────────────────────── */
 
-const NIVELES: ReadonlyArray<DatosHeadingMd['level']> = [1, 2, 3, 4, 5, 6];
+const NIVELES: ReadonlyArray<HeadingMdData['level']> = [1, 2, 3, 4, 5, 6];
 
 /** Opciones del mdToHtml en curso (un blockquote/aviso convierte su interior con las mismas). */
 let renderersActivos: RenderersMd = {};
@@ -112,9 +112,9 @@ let tagsActivos: Set<string> | null = null;
  * Pasa el elemento por su renderer: HTML propio o el estándar. `tags`: componentes del kit
  * que mete el estándar; se anotan solo si el estándar se usa (el hook puede envolverlo).
  */
-function aplicar<K extends TipoElementoMd>(
+function apply<K extends TypeElementMd>(
   tipo: K,
-  datos: DatosPorTipoMd[K],
+  datos: PorTypeMdData[K],
   estandar: () => string,
   tags: () => readonly string[] = () => [],
 ): string {
@@ -134,7 +134,7 @@ function aplicar<K extends TipoElementoMd>(
 }
 
 /** Tags del kit que trae un render estándar (ninguno si sale en HTML plano). */
-const conKit = (...tags: string[]) => (): readonly string[] => (componentesActivos ? tags : []);
+const withKit = (...tags: string[]) => (): readonly string[] => (componentesActivos ? tags : []);
 
 /** Tags `iswc-*` escritos a mano en un bloque HTML del markdown. */
 function tagsEnHtml(html: string): string[] {
@@ -142,7 +142,7 @@ function tagsEnHtml(html: string): string[] {
 }
 
 /** Texto plano de un fragmento HTML (para `text` de los datos). */
-function textoDe(html: string): string {
+function textOf(html: string): string {
   return unescapeHtml(html.replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim();
 }
 
@@ -162,12 +162,12 @@ function inline(text: string): string {
   const tokens: string[] = [];
   const guardar = (html: string) => { tokens.push(html); return `\u0000T${tokens.length - 1}\u0000`; };
   // `code` llega escapado: sirve tal cual como atributo y como texto de respaldo.
-  s = s.replace(/`([^`]+)`/g, (_m: string, code: string) => guardar(aplicar('code', { tipo: 'code', code: unescapeHtml(code) },
+  s = s.replace(/`([^`]+)`/g, (_m: string, code: string) => guardar(apply('code', { tipo: 'code', code: unescapeHtml(code) },
     () => (componentesActivos
       ? `<iswc-code class="md-code md-code--inline" mode="inline" theme="brand-mono" readonly value="${code}">${code}</iswc-code>`
       : `<code class="md-iswc-code" data-mode="inline">${code}</code>`),
-    conKit('iswc-code'))));
-  s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+&quot;([^&]*)&quot;)?\)/g, (_m: string, alt: string, src: string, title = '') => guardar(aplicar('image',
+    withKit('iswc-code'))));
+  s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+&quot;([^&]*)&quot;)?\)/g, (_m: string, alt: string, src: string, title = '') => guardar(apply('image',
     { tipo: 'image', src: unescapeHtml(src), alt: unescapeHtml(alt), title: unescapeHtml(title) },
     () => {
       const img = `<img alt="${alt}" src="${src}"${title ? ` title="${title}"` : ''} loading="lazy">`;
@@ -175,10 +175,10 @@ function inline(text: string): string {
         ? `<iswc-theme-img class="md-img" src-dark="${src}" src-light="${src}" alt="${alt}"${title ? ` title="${title}"` : ''} fit="contain" loading="lazy">${img}</iswc-theme-img>`
         : img;
     },
-    conKit('iswc-theme-img'))));
+    withKit('iswc-theme-img'))));
   s = s.replace(/\[([^\]]+)\]\(([^)\s]+)(?:\s+&quot;([^&]*)&quot;)?\)/g, (_m: string, label: string, href: string, title = '') => {
     const external = /^https?:/i.test(unescapeHtml(href));
-    return guardar(aplicar('link', { tipo: 'link', href: unescapeHtml(href), text: textoDe(label), html: label, title: unescapeHtml(title), external },
+    return guardar(apply('link', { tipo: 'link', href: unescapeHtml(href), text: textOf(label), html: label, title: unescapeHtml(title), external },
       () => `<a href="${href}"${title ? ` title="${title}"` : ''}${external ? ' target="_blank" rel="noreferrer"' : ''}>${label}</a>`));
   });
   s = s.replace(/~~([^~]+)~~/g, '<del>$1</del>');
@@ -211,12 +211,12 @@ function splitTableRow(line: string): string[] {
   if (s.endsWith('|') && !s.endsWith('\\|')) s = s.slice(0, -1);
   const celdas: string[] = [];
   let actual = '';
-  let enCodigo = false;
+  let inCode = false;
   for (let i = 0; i < s.length; i += 1) {
     const c = s[i];
     if (c === '\\' && s[i + 1] === '|') { actual += '|'; i += 1; continue; }
-    if (c === '`') enCodigo = !enCodigo;
-    if (c === '|' && !enCodigo) { celdas.push(actual.trim()); actual = ''; continue; }
+    if (c === '`') inCode = !inCode;
+    if (c === '|' && !inCode) { celdas.push(actual.trim()); actual = ''; continue; }
     actual += c;
   }
   celdas.push(actual.trim());
@@ -237,7 +237,7 @@ function parseAligns(sepLine: string): string[] {
 function renderTable(header: string[], aligns: string[], rows: string[][]): string {
   const headerHtml = header.map((c) => inline(c));
   const rowsHtml = rows.map((r) => r.map((c) => inline(c)));
-  return aplicar('table', { tipo: 'table', header, rows, aligns, headerHtml, rowsHtml }, () => {
+  return apply('table', { tipo: 'table', header, rows, aligns, headerHtml, rowsHtml }, () => {
     // Columnas de prosa (alguna celda larga): piden más ancho mínimo para no partirse
     // en una palabra por línea en pantallas angostas; la tabla gana scroll horizontal.
     const prosa = new Set(header.map((_, idx) => idx).filter((idx) => rows.some((r) => (r[idx] ?? '').length > 60)));
@@ -252,34 +252,34 @@ function renderTable(header: string[], aligns: string[], rows: string[][]): stri
     return componentesActivos
       ? `<iswc-scroller class="md-table-wrap" label="Tabla" without-scroll-buttons>${tabla}</iswc-scroller>`
       : `<div class="md-table-wrap">${tabla}</div>`;
-  }, conKit('iswc-scroller'));
+  }, withKit('iswc-scroller'));
 }
 
 function parseList(lines: string[], start: number): { html: string; next: number } {
   const ordered = OL_ITEM.test(lines[start]);
   const itemRe = ordered ? OL_ITEM : UL_ITEM;
   const inicio = ordered ? Number((lines[start].match(/^\s*(\d+)/) ?? [])[1] ?? 1) : 1;
-  const items: ItemListaMd[] = [];
+  const items: ItemListMd[] = [];
   let i = start;
   while (i < lines.length) {
     const m = lines[i].match(itemRe);
     if (!m) break;
     const tarea = m[1].trim().match(/^\[([ xX])\]\s+(.*)$/);
     const html = inline(tarea ? tarea[2] : m[1].trim());
-    items.push({ html, text: textoDe(html), checked: tarea ? tarea[1].toLowerCase() === 'x' : null });
+    items.push({ html, text: textOf(html), checked: tarea ? tarea[1].toLowerCase() === 'x' : null });
     i += 1;
   }
   const tareas = items.some((it) => it.checked !== null);
-  const html = aplicar('list', { tipo: 'list', ordered, start: inicio, items }, () => {
+  const html = apply('list', { tipo: 'list', ordered, start: inicio, items }, () => {
     const tag = ordered ? 'ol' : 'ul';
     const startAttr = ordered && inicio !== 1 ? ` start="${inicio}"` : '';
     // La casilla lleva el texto como etiqueta: sigue siendo texto seleccionable del documento.
-    const tarea = (it: ItemListaMd) => (componentesActivos
+    const tarea = (it: ItemListMd) => (componentesActivos
       ? `<li class="md-task"><iswc-checkbox class="md-check" readonly${it.checked ? ' checked' : ''}>${it.html}</iswc-checkbox></li>`
       : `<li class="md-task"><input type="checkbox" disabled${it.checked ? ' checked' : ''}> ${it.html}</li>`);
-    const li = (it: ItemListaMd) => (it.checked === null ? `<li>${it.html}</li>` : tarea(it));
+    const li = (it: ItemListMd) => (it.checked === null ? `<li>${it.html}</li>` : tarea(it));
     return `<${tag}${startAttr}${tareas ? ' class="md-task-list"' : ''}>${items.map(li).join('')}</${tag}>`;
-  }, tareas ? conKit('iswc-checkbox') : undefined);
+  }, tareas ? withKit('iswc-checkbox') : undefined);
   return { html, next: i };
 }
 
@@ -288,27 +288,27 @@ function renderFence(langRaw: string, body: string): string {
   const iswcTag = resolveIswcFenceTag(lang);
   if (iswcTag) {
     const json = body.trim();
-    return aplicar('diagram', { tipo: 'diagram', tag: iswcTag, json },
+    return apply('diagram', { tipo: 'diagram', tag: iswcTag, json },
       () => `<${iswcTag} class="md-iswc-diagram" color="viewer"><script type="application/json">${escapeJsonForScript(json)}</script></${iswcTag}>`,
       () => [iswcTag]);
   }
-  return aplicar('codeblock', { tipo: 'codeblock', lang, code: body }, () => {
+  return apply('codeblock', { tipo: 'codeblock', lang, code: body }, () => {
     const safeLang = escapeHtml(lang || 'plaintext');
-    const texto = escapeHtml(body);
-    const pre = `<pre class="md-iswc-code" data-lang="${safeLang}" data-mode="block"><code>${texto}</code></pre>`;
+    const text = escapeHtml(body);
+    const pre = `<pre class="md-iswc-code" data-lang="${safeLang}" data-mode="block"><code>${text}</code></pre>`;
     if (!componentesActivos) return pre;
     // El <pre> queda dentro como respaldo legible hasta que iswc-code se define.
     const langAttr = lang ? ` lang="${safeLang}"` : '';
-    return `<div class="md-codeblock"><iswc-code class="md-code" readonly compact wrap line-numbers="false"${langAttr} value="${texto}">${pre}</iswc-code>`
-      + `<iswc-copy-button class="md-copy" value="${texto}" copy-label="Copiar código" success-label="Copiado"></iswc-copy-button></div>`;
-  }, conKit('iswc-code', 'iswc-copy-button'));
+    return `<div class="md-codeblock"><iswc-code class="md-code" readonly compact wrap line-numbers="false"${langAttr} value="${text}">${pre}</iswc-code>`
+      + `<iswc-copy-button class="md-copy" value="${text}" copy-label="Copiar código" success-label="Copiado"></iswc-copy-button></div>`;
+  }, withKit('iswc-code', 'iswc-copy-button'));
 }
 
 const CALLOUT = /^\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*(.*)$/i;
-const KIND_CALLOUT: Record<string, DatosCalloutMd['kind']> = { note: 'note', tip: 'tip', important: 'important', warning: 'warning', caution: 'caution' };
-const TITULO_CALLOUT: Record<DatosCalloutMd['kind'], string> = { note: 'Nota', tip: 'Consejo', important: 'Importante', warning: 'Advertencia', caution: 'Precaución' };
+const KIND_CALLOUT: Record<string, CalloutMdData['kind']> = { note: 'note', tip: 'tip', important: 'important', warning: 'warning', caution: 'caution' };
+const TITULO_CALLOUT: Record<CalloutMdData['kind'], string> = { note: 'Nota', tip: 'Consejo', important: 'Importante', warning: 'Advertencia', caution: 'Precaución' };
 /** Color e ícono de `iswc-callout` por tipo de aviso. */
-const KIT_CALLOUT: Record<DatosCalloutMd['kind'], { color: string; icon: string }> = {
+const KIT_CALLOUT: Record<CalloutMdData['kind'], { color: string; icon: string }> = {
   note: { color: 'brand', icon: 'mdi:information-outline' },
   tip: { color: 'success', icon: 'mdi:lightbulb-on-outline' },
   important: { color: 'brand', icon: 'mdi:alert-decagram-outline' },
@@ -322,23 +322,23 @@ function renderBlockquote(buf: string[]): string {
     const kind = KIND_CALLOUT[aviso[1].toLowerCase()] ?? 'note';
     const title = aviso[2].trim() || TITULO_CALLOUT[kind];
     const html = convertir(buf.slice(1).join('\n'));
-    return aplicar('callout', { tipo: 'callout', kind, title, text: textoDe(html), html }, () => {
+    return apply('callout', { tipo: 'callout', kind, title, text: textOf(html), html }, () => {
       const cuerpo = `<p class="md-callout__title">${escapeHtml(title)}</p>${html}`;
       if (!componentesActivos) return `<div class="md-callout md-callout--${kind}" role="note">${cuerpo}</div>`;
       const { color, icon } = KIT_CALLOUT[kind];
       return `<iswc-callout class="md-callout md-callout--${kind}" color="${color}" variant="accent" icon="${icon}" role="note">${cuerpo}</iswc-callout>`;
-    }, conKit('iswc-callout'));
+    }, withKit('iswc-callout'));
   }
   const html = convertir(buf.join('\n'));
-  return aplicar('blockquote', { tipo: 'blockquote', text: textoDe(html), html }, () => `<blockquote>${html}</blockquote>`);
+  return apply('blockquote', { tipo: 'blockquote', text: textOf(html), html }, () => `<blockquote>${html}</blockquote>`);
 }
 
 /**
  * Bloque de tabs de imágenes que abre el `---` de la línea `i`: hasta el siguiente `---`, solo líneas
  * de imagen (y vacías), al menos dos. Devuelve las pestañas y la línea que sigue al `---` de cierre.
  */
-function tabsDeImagenes(lines: string[], i: number): { tabs: TabImagenMd[]; next: number } | null {
-  const tabs: TabImagenMd[] = [];
+function tabsDeImagenes(lines: string[], i: number): { tabs: TabImageMd[]; next: number } | null {
+  const tabs: TabImageMd[] = [];
   for (let k = i + 1; k < lines.length; k++) {
     const l = lines[k];
     if (!l.trim()) continue;
@@ -352,8 +352,8 @@ function tabsDeImagenes(lines: string[], i: number): { tabs: TabImagenMd[]; next
 
 let tabsN = 0;
 
-function renderTabs(tabs: TabImagenMd[]): string {
-  return aplicar('tabs', { tipo: 'tabs', tabs }, () => {
+function renderTabs(tabs: TabImageMd[]): string {
+  return apply('tabs', { tipo: 'tabs', tabs }, () => {
     if (!componentesActivos) {
       return `<div class="md-tabs">${tabs.map((t) => `<figure class="md-tabs__panel"><figcaption>${escapeHtml(t.label)}</figcaption>${t.html}</figure>`).join('')}</div>`;
     }
@@ -363,14 +363,14 @@ function renderTabs(tabs: TabImagenMd[]): string {
     const nav = tabs.map((t, k) => `<iswc-tab slot="nav" panel="${base}-${k}">${escapeHtml(t.label)}</iswc-tab>`).join('');
     const panels = tabs.map((t, k) => `<iswc-tab-panel name="${base}-${k}">${t.html}</iswc-tab-panel>`).join('');
     return `<iswc-tab-group class="md-tabs" id="${base}" state active="${base}-0">${nav}${panels}</iswc-tab-group>`;
-  }, conKit('iswc-tab-group', 'iswc-tab', 'iswc-tab-panel'));
+  }, withKit('iswc-tab-group', 'iswc-tab', 'iswc-tab-panel'));
 }
 
 /**
  * Convierte markdown (+ HTML embebido) a HTML. Con `renderers`, cada elemento
  * pasa por su hook (ver `md-lite.schemas.ts`).
  */
-export function mdToHtml(src: string, opts: OpcionesMdLite = {}): string {
+export function mdToHtml(src: string, opts: MdLiteOptions = {}): string {
   const previos = { renderers: renderersActivos, componentes: componentesActivos, tags: tagsActivos };
   renderersActivos = opts.renderers ?? {};
   tabsN = 0;
@@ -399,7 +399,7 @@ function convertir(src: string): string {
 
     if (RAW_HTML_LINE.test(line)) {
       const { html, next } = consumeRawHtmlBlock(lines, i);
-      out.push(aplicar('html', { tipo: 'html', html }, () => html, () => tagsEnHtml(html)));
+      out.push(apply('html', { tipo: 'html', html }, () => html, () => tagsEnHtml(html)));
       i = next;
       continue;
     }
@@ -419,12 +419,12 @@ function convertir(src: string): string {
     if (heading) {
       const level = NIVELES[heading[1].length - 1] ?? 6;
       const html = inline(heading[2].trim());
-      const text = textoDe(html);
+      const text = textOf(html);
       const base = slugMd(text) || `seccion-${out.length + 1}`;
       const n = idsUsados.get(base) ?? 0;
       idsUsados.set(base, n + 1);
       const id = n ? `${base}-${n + 1}` : base;
-      out.push(aplicar('heading', { tipo: 'heading', level, text, html, id }, () => `<h${level} id="${escapeHtml(id)}">${html}</h${level}>`));
+      out.push(apply('heading', { tipo: 'heading', level, text, html, id }, () => `<h${level} id="${escapeHtml(id)}">${html}</h${level}>`));
       i += 1;
       continue;
     }
@@ -436,9 +436,9 @@ function convertir(src: string): string {
         i = tabs.next;
         continue;
       }
-      out.push(aplicar('hr', { tipo: 'hr' },
+      out.push(apply('hr', { tipo: 'hr' },
         () => (componentesActivos ? '<iswc-divider class="md-hr" color="brand"></iswc-divider>' : '<hr>'),
-        conKit('iswc-divider')));
+        withKit('iswc-divider')));
       i += 1;
       continue;
     }
@@ -480,7 +480,7 @@ function convertir(src: string): string {
         i += 1;
       }
       const html = joinParagraphLines(buf);
-      out.push(aplicar('paragraph', { tipo: 'paragraph', text: textoDe(html), html }, () => `<p>${html}</p>`));
+      out.push(apply('paragraph', { tipo: 'paragraph', text: textOf(html), html }, () => `<p>${html}</p>`));
     }
   }
 

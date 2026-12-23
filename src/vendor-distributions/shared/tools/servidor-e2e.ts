@@ -26,10 +26,10 @@
 import { serveDir } from '@std/http/file-server';
 
 /** La ruta donde el servidor publica su sello (qué raíz sirve). */
-export const RUTA_SELLO = '/.e2e-raiz';
+export const ROUTE_SELLO = '/.e2e-raiz';
 
 /** El sello de una raíz: la ruta absoluta y un hash corto (único por checkout). */
-export async function selloDe(raiz: string): Promise<string> {
+export async function selloOf(raiz: string): Promise<string> {
   const absoluta = await Deno.realPath(raiz);
   const resumen = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(absoluta));
   const corto = Array.from(new Uint8Array(resumen).slice(0, 8)).map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -37,15 +37,15 @@ export async function selloDe(raiz: string): Promise<string> {
 }
 
 /** El manejador del servidor con la ruta del sello por delante (el resto, el de la app). */
-export function conSello(sello: string, manejador: (req: Request) => Response | Promise<Response>): (req: Request) => Response | Promise<Response> {
+export function withSello(sello: string, manejador: (req: Request) => Response | Promise<Response>): (req: Request) => Response | Promise<Response> {
   return (req: Request) => {
-    if (new URL(req.url).pathname === RUTA_SELLO) return new Response(sello, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+    if (new URL(req.url).pathname === ROUTE_SELLO) return new Response(sello, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
     return manejador(req);
   };
 }
 
 /** El sello que publica el servidor de ese puerto (null si no hay servidor o no contesta). */
-export const leerSello = async (puerto: number, ms = 800): Promise<string | null> => {
+export const readSello = async (puerto: number, ms = 800): Promise<string | null> => {
   let conn: Deno.Conn;
   try {
     conn = await Deno.connect({ hostname: '127.0.0.1', port: puerto });
@@ -53,15 +53,15 @@ export const leerSello = async (puerto: number, ms = 800): Promise<string | null
     return null;
   }
   try {
-    const limite = new Promise<null>((resolver) => setTimeout(() => resolver(null), ms));
+    const limite = new Promise<null>((resolve) => setTimeout(() => resolve(null), ms));
     const peticion = (async () => {
       const writer = conn.writable.getWriter();
-      await writer.write(new TextEncoder().encode(`GET ${RUTA_SELLO} HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n`));
+      await writer.write(new TextEncoder().encode(`GET ${ROUTE_SELLO} HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n`));
       const buf = new Uint8Array(4096);
       const leidos = await conn.read(buf);
       if (leidos === null) return null;
-      const texto = new TextDecoder().decode(buf.subarray(0, leidos));
-      const cuerpo = (texto.split('\r\n\r\n')[1] ?? '').trim();
+      const text = new TextDecoder().decode(buf.subarray(0, leidos));
+      const cuerpo = (text.split('\r\n\r\n')[1] ?? '').trim();
       return cuerpo || null;
     })();
     return await Promise.race([peticion, limite]);
@@ -75,11 +75,11 @@ export const leerSello = async (puerto: number, ms = 800): Promise<string | null
 export async function asegurarServidor(raiz: string): Promise<{ base: string; apagar: () => Promise<void> }> {
   const externa = Deno.env.get('E2E_BASE_URL');
   if (externa) return { base: externa.replace(/\/?$/, '/'), apagar: async () => {} };
-  const sello = await selloDe(raiz);
+  const sello = await selloOf(raiz);
   const base0 = Number(Deno.env.get('E2E_PORT') ?? 8851);
   for (let port = base0; port <= base0 + 50; port++) {
     const url = `http://127.0.0.1:${port}/`;
-    const servido = await leerSello(port);
+    const servido = await readSello(port);
     if (servido !== null) {
       // Hay un servidor vivo: si es de este checkout se reusa; si es de otro, se deja tranquilo.
       if (servido === sello) {
@@ -94,13 +94,13 @@ export async function asegurarServidor(raiz: string): Promise<{ base: string; ap
       const reserva = Deno.listen({ port, hostname: '127.0.0.1' });
       reserva.close();
       const ac = new AbortController();
-      const srv = Deno.serve({ port, hostname: '127.0.0.1', signal: ac.signal, onListen: () => {} }, conSello(sello, (req) => serveDir(req, { fsRoot: raiz, quiet: true })));
+      const srv = Deno.serve({ port, hostname: '127.0.0.1', signal: ac.signal, onListen: () => {} }, withSello(sello, (req) => serveDir(req, { fsRoot: raiz, quiet: true })));
       console.log(`[e2e] servidor propio en ${url} (raiz ${sello.split('\n')[0]})`);
       return {
         base: url,
         apagar: async () => {
           ac.abort();
-          await Promise.race([srv.finished, new Promise((resolver) => setTimeout(resolver, 2000))]);
+          await Promise.race([srv.finished, new Promise((resolve) => setTimeout(resolve, 2000))]);
         },
       };
     } catch (e) {

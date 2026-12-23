@@ -52,11 +52,11 @@ export function huella(raiz, entradas) {
  * `capturar: true` ademas guarda la salida del paso en `paso.ultimaSalida` y en
  * `.tmp/gate-<id>.log` (lo usa el trigger del gate: `deno task test:all --trigger`).
  */
-export function crearGate({ raiz, log, err }) {
+export function createGate({ raiz, log, err }) {
   const cd = testCooldownFromEnv();
-  const rutaHuellas = join(raiz, ".tmp", "gate-huellas.json");
-  const leer = () => { try { return JSON.parse(readFileSync(rutaHuellas, "utf8")); } catch { return {}; } };
-  const guardar = (o) => { mkdirSync(dirname(rutaHuellas), { recursive: true }); writeFileSync(rutaHuellas, JSON.stringify(o, null, 2) + "\n", "utf8"); };
+  const routeHuellas = join(raiz, ".tmp", "gate-huellas.json");
+  const leer = () => { try { return JSON.parse(readFileSync(routeHuellas, "utf8")); } catch { return {}; } };
+  const guardar = (o) => { mkdirSync(dirname(routeHuellas), { recursive: true }); writeFileSync(routeHuellas, JSON.stringify(o, null, 2) + "\n", "utf8"); };
 
   const paso = function ({ id, label, cmd, args, env = {}, entradas, cooldown = true, capturar = false }) {
     const clave = `gate::${id}`;
@@ -66,7 +66,7 @@ export function crearGate({ raiz, log, err }) {
       const huellaOk = (leer()[id] ?? "") === h;
       if (c.skip && huellaOk) {
         log(`STEP ${label}: SKIP por cooldown (verde hace poco; vuelve a correr en ${formatMs(c.remainingMs)})`);
-        paso.ultimaSalida = "";
+        paso.lastSalida = "";
         return 0;
       }
       if (c.skip && !huellaOk) log(`STEP ${label}: sus entradas cambiaron desde el ultimo verde; corre aunque este en cooldown`);
@@ -87,7 +87,7 @@ export function crearGate({ raiz, log, err }) {
       mkdirSync(join(raiz, ".tmp"), { recursive: true });
       writeFileSync(join(raiz, ".tmp", `gate-${id}.log`), salida, "utf8");
     }
-    paso.ultimaSalida = capturar ? salida : "";
+    paso.lastSalida = capturar ? salida : "";
     const ms = Date.now() - t0;
     const code = r.status ?? 1;
     if (cooldown) {
@@ -98,6 +98,6 @@ export function crearGate({ raiz, log, err }) {
     else err(`STEP ${label} FALLO rc=${code} (${ms}ms)`);
     return code;
   };
-  paso.ultimaSalida = "";
+  paso.lastSalida = "";
   return paso;
 }

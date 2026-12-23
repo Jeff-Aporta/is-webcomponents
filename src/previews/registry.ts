@@ -10,12 +10,12 @@
  */
 import catalog from './catalog.js';
 import { JsonPreview } from './_kit/JsonPreview.js';
-import { resolverAnatomia } from './_kit/anatomia.js';
+import { resolveAnatomia } from './_kit/anatomia.js';
 import { loadDefinitionJson } from './_kit/load-json.js';
 import type { IswcComponentPreviewLike, PreviewBehaviorModule, PreviewDefinition } from './_kit/schemas.ts';
 import type { CatalogEntry } from './schemas.ts';
 
-/** Mirror of an entry in catalog.ts (auto-generated). */
+/** Espejo de una entrada de catalog.ts (generado automáticamente). */
 
 function previewsBase(): URL {
   // Consumo: gallery-app.min.js en dist/ → ../src/previews/
@@ -52,7 +52,7 @@ export async function loadPreview(tag: string): Promise<IswcComponentPreviewLike
     const jsonUrl = new URL(entry.json, previewsBase());
     const loaded = await loadDefinitionJson(jsonUrl) as PreviewDefinition;
     // Anatomía: el `.scss` vive junto al `.json` del componente.
-    definition = { ...loaded, anatomy: resolverAnatomia(loaded.anatomy, jsonUrl) };
+    definition = { ...loaded, anatomy: resolveAnatomia(loaded.anatomy, jsonUrl) };
     definitionCache.set(tag, definition);
   }
   if (!definition) return null;

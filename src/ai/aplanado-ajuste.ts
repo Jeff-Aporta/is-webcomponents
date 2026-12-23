@@ -62,13 +62,13 @@ function autodescomponer(a: Float64Array[]): Eigen {
           a[k]![p] = c * akp - s * akq;
           a[k]![q] = s * akp + c * akq;
         }
-        const filaP = a[p]!;
-        const filaQ = a[q]!;
+        const rowP = a[p]!;
+        const rowQ = a[q]!;
         for (let k = 0; k < n; k++) {
-          const apk = filaP[k]!;
-          const aqk = filaQ[k]!;
-          filaP[k] = c * apk - s * aqk;
-          filaQ[k] = s * apk + c * aqk;
+          const apk = rowP[k]!;
+          const aqk = rowQ[k]!;
+          rowP[k] = c * apk - s * aqk;
+          rowQ[k] = s * apk + c * aqk;
           const vkp = v[k]![p]!;
           const vkq = v[k]![q]!;
           v[k]![p] = c * vkp - s * vkq;

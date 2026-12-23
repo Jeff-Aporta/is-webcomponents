@@ -8,8 +8,8 @@
 /** Estados soportados por el estándar. */
 
 /** Emojis por estado — el estado va SIEMPRE al inicio del título. */
-import { type EstadoE2E } from './schemas.ts';
-export const EMOJIS: Record<EstadoE2E, string> = {
+import { type E2EState } from './schemas.ts';
+export const EMOJIS: Record<E2EState, string> = {
   success: '✅',
   error: '❌',
   warn: '⚠️',
@@ -18,7 +18,7 @@ export const EMOJIS: Record<EstadoE2E, string> = {
 };
 
 /** Nombre humano de cada estado para el detalle. */
-export const ESTADO_NOMBRE: Record<EstadoE2E, string> = {
+export const NAME_STATE: Record<E2EState, string> = {
   success: 'ok',
   error: 'error',
   warn: 'warn',
@@ -27,7 +27,7 @@ export const ESTADO_NOMBRE: Record<EstadoE2E, string> = {
 };
 
 /** Formato corto del título: "<emoji> <tarea> · <detalle>". */
-export function tituloDe(estado: EstadoE2E, tarea: string, detalle = ''): string {
+export function tituloOf(estado: E2EState, tarea: string, detalle = ''): string {
   const emoji = EMOJIS[estado] ?? EMOJIS.info;
   const cuerpo = String(tarea || 'e2e');
   const extra = detalle ? ` · ${detalle}` : '';
@@ -35,16 +35,16 @@ export function tituloDe(estado: EstadoE2E, tarea: string, detalle = ''): string
 }
 
 /** Formato de la línea de consola (mismo estándar, sin la pestaña). */
-export function lineaDe(estado: EstadoE2E, tarea: string, detalle = ''): string {
-  return `[e2e] ${tituloDe(estado, tarea, detalle)}`;
+export function lineaOf(estado: E2EState, tarea: string, detalle = ''): string {
+  return `[e2e] ${tituloOf(estado, tarea, detalle)}`;
 }
 
 /**
  * Marca en consola el estado de una tarea (para e2e por consola / sin pestaña).
  * error -> console.error, warn -> console.warn, resto -> console.log.
  */
-export function marcar(estado: EstadoE2E, tarea: string, detalle = ''): string {
-  const linea = lineaDe(estado, tarea, detalle);
+export function mark(estado: E2EState, tarea: string, detalle = ''): string {
+  const linea = lineaOf(estado, tarea, detalle);
   if (estado === 'error') console.error(linea);
   else if (estado === 'warn') console.warn(linea);
   else console.log(linea);
@@ -57,19 +57,19 @@ export function marcar(estado: EstadoE2E, tarea: string, detalle = ''): string {
  * page o no expone evaluate, solo imprime a consola (útil en CLIs).
  */
 export async function titulo(
-  page: { evaluate?: (fn: (texto: string) => void, arg: string) => Promise<unknown> } | null | undefined,
-  estado: EstadoE2E,
+  page: { evaluate?: (fn: (text: string) => void, arg: string) => Promise<unknown> } | null | undefined,
+  estado: E2EState,
   tarea: string,
   detalle = '',
 ): Promise<string> {
-  const texto = tituloDe(estado, tarea, detalle);
-  marcar(estado, tarea, detalle);
+  const text = tituloOf(estado, tarea, detalle);
+  mark(estado, tarea, detalle);
   if (page && typeof page.evaluate === 'function') {
     try {
-      await page.evaluate((s) => { document.title = s; }, texto);
+      await page.evaluate((s) => { document.title = s; }, text);
     } catch {
       /* la pestaña puede estar cerrada; el marcador de consola ya informó */
     }
   }
-  return texto;
+  return text;
 }

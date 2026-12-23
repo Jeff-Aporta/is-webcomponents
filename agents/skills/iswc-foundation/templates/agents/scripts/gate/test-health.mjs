@@ -8,20 +8,20 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import process from 'node:process';
-import { codigoSalida, correrCarpeta, opcionesDeArgv, resumirReporte } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
+import { codeSalida, correrFolder, ofArgvOptions, resumirReport } from '../../../src/vendor/iswc-base/tools/tests.ts';
 
 const raiz = Deno.cwd();
 // La entrada de cada proceso hijo: el envoltorio que registra el motor SQLite de la app.
-process.env['ISWC_TEST_ENTRY'] = join(raiz, 'agents', 'scripts', 'prueba-hijo.ts');
+process.env['ISWC_TEST_ENTRY'] = join(raiz, 'agents', 'scripts', 'quality', 'child-test.ts');
 // Cada archivo en su proceso: varios instalan DOM, localStorage o fetch globales.
-const reporte = await correrCarpeta({
+const reporte = await correrFolder({
   carpeta: join(raiz, 'agents', 'tests'),
   excluir: ['e2e'],
   raiz,
   aislar: { comando: [Deno.execPath(), 'run', '-A', '--no-check'] },
-  ...opcionesDeArgv(),
+  ...ofArgvOptions(),
 });
-console.log(resumirReporte(reporte));
+console.log(resumirReport(reporte));
 mkdirSync(join(raiz, '.tmp'), { recursive: true });
 writeFileSync(join(raiz, '.tmp', 'test-health.json'), JSON.stringify(reporte, null, 2));
-Deno.exit(codigoSalida(reporte));
+Deno.exit(codeSalida(reporte));

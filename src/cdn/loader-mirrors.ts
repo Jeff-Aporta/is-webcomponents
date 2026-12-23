@@ -11,7 +11,7 @@
  *   cssConEspejos(ctx, rel, …)        `<link>` por la cadena, igual.
  *   basesDeRespaldo(ref)              la cadena canónica para un pin (`L.fallbackBases()`).
  */
-import { conBarra, fallbackBases, jsdelivrBase, raizYCore } from '@jeff-aporta/iswc-base/core/cdn-ref.js';
+import { withBar, fallbackBases, jsdelivrBase, raizYCore } from '@jeff-aporta/iswc-base/core/app/cdn-ref.js';
 import type { LoaderCtx } from './schemas.ts';
 
 /**
@@ -32,7 +32,7 @@ export function orderBases(ctx: LoaderCtx, bases: string[]): string[] {
 }
 
 export function rememberBase(base: string): void {
-  stickyBase = conBarra(base);
+  stickyBase = withBar(base);
 }
 
 /** ¿Hacen falta espejos? Con `mirrors: []` explícito (modo local) no: ni bases CDN ni pin (ni API de GitHub). */
@@ -43,7 +43,7 @@ export async function cdnBases(ctx: LoaderCtx): Promise<string[]> {
   const ref = usaEspejos(ctx) ? await ctx.ref() : 'main';
   const out: string[] = [];
   const push = (b: string): void => {
-    const n = conBarra(b);
+    const n = withBar(b);
     if (!out.includes(n)) out.push(n);
   };
   // host del consumidor manda: evita quedarse en un jsDelivr @main cacheado.
@@ -68,7 +68,7 @@ export async function coreAssetBases(ctx: LoaderCtx): Promise<string[]> {
   const ref = usaEspejos(ctx) ? await ctx.ref() : 'main';
   const out: string[] = [];
   const push = (b: string): void => {
-    const n = conBarra(b);
+    const n = withBar(b);
     if (!out.includes(n)) out.push(n);
   };
   // host = raíz dist/cdn → CSS en raíz y alias en core/
@@ -98,7 +98,7 @@ export async function coreAssetBases(ctx: LoaderCtx): Promise<string[]> {
 }
 
 /** `import()` de `rel` por la cadena jsDelivr → githack → Pages; `fallida` es el href que el núcleo ya probó. */
-export async function importarConEspejos(ctx: LoaderCtx, rel: string, fallida: string | null, error: unknown): Promise<string> {
+export async function importWithEspejos(ctx: LoaderCtx, rel: string, fallida: string | null, error: unknown): Promise<string> {
   let last: Error | null = error instanceof Error ? error : (error ? new Error(String(error)) : null);
   for (const base of orderBases(ctx, await cdnBases(ctx))) {
     const href = ctx.assetHref(base, rel);
@@ -115,7 +115,7 @@ export async function importarConEspejos(ctx: LoaderCtx, rel: string, fallida: s
 }
 
 /** `<link rel=stylesheet>` de `rel` por la cadena; `fallida` es el href que el núcleo ya probó. */
-export async function cssConEspejos(ctx: LoaderCtx, rel: string, fallida: string | null): Promise<string> {
+export async function cssWithEspejos(ctx: LoaderCtx, rel: string, fallida: string | null): Promise<string> {
   let last: Error | null = null;
   for (const base of orderBases(ctx, await coreAssetBases(ctx))) {
     const href = ctx.assetHref(base, rel);
@@ -132,6 +132,26 @@ export async function cssConEspejos(ctx: LoaderCtx, rel: string, fallida: string
 }
 
 /** Cadena canónica jsDelivr → githack → Pages para un pin. */
-export function basesDeRespaldo(ref: string): string[] {
+export function basesOfRespaldo(ref: string): string[] {
   return fallbackBases(ref);
 }
+
+
+// ── Alias @deprecated (migracion de idioma, 11-dic-2026): el nombre viejo sigue vivo dos olas.
+/**
+ * @deprecated Renombrado a `importWithEspejos` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export const importarConEspejos = importWithEspejos;
+
+/**
+ * @deprecated Renombrado a `cssWithEspejos` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export const cssConEspejos = cssWithEspejos;
+
+/**
+ * @deprecated Renombrado a `basesOfRespaldo` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export const basesDeRespaldo = basesOfRespaldo;

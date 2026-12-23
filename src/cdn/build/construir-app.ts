@@ -36,41 +36,41 @@ import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { execSync } from 'node:child_process';
 import process from 'node:process';
 import { build, stop, transform, type Metafile, type Plugin } from 'esbuild';
-import type { ConstruirAppOpts, InformeBuild, PaginaApp } from './construir-app.schemas.js';
+import type { BuildAppOpts, InformeBuild, PageApp } from './construir-app.schemas.js';
 import type { DepsJson } from './graph.schemas.js';
 import { ALIAS_KIT } from './alias.js';
 import { cssVirtual } from './css-virtual.js';
-import { CARPETA_CHUNKS, EXT_MODULO } from './bundle-kit.js';
-import { cierreDe, conVersiones, depsJson, unirDeps } from './graph.js';
-import { ASSET_HASHES_NAME, esChunk, hashFile, hashesJson, mjsReferenciadosEn, sinSelloUrl, stampDirectory } from './stamp-hashes.js';
+import { FOLDER_CHUNKS, EXT_MODULE } from './bundle-kit.js';
+import { closeOf, withVersiones, depsJson, joinDeps } from './graph.js';
+import { ASSET_HASHES_NAME, esChunk, hashFile, hashesJson, mjsReferenciadosIn, sinSelloUrl, stampDirectory } from './stamp-hashes.js';
 import { esUrlInmutable, withAssetHash } from './asset-url.js';
-import { construirLoteKit } from './lote-kit.js';
+import { buildLoteKit } from './lote-kit.js';
 
 const REPO_KIT = 'Jeff-Aporta/is-webcomponents';
-const MARCA_INICIO = '<!-- iswc:precarga:inicio -->';
-const MARCA_FIN = '<!-- iswc:precarga:fin -->';
+const BRAND_INICIO = '<!-- iswc:precarga:inicio -->';
+const BRAND_FIN = '<!-- iswc:precarga:fin -->';
 /** Marca de la raíz de `<salida>` relativa a cada archivo publicado; se sustituye tras el build (paso 2). */
 const RAIZ_APP = '@@iswc-raiz-app@@';
-const CARPETAS_FUERA = new Set(['tests', 'stagehand', 'node_modules', 'vendor']);
+const FOLDERS_FUERA = new Set(['tests', 'stagehand', 'node_modules', 'vendor']);
 /** Recursos de `url()` en las hojas de la app: quedan relativos (no se empaquetan). */
-const RECURSOS_CSS = ['*.otf', '*.woff', '*.woff2', '*.ttf', '*.svg', '*.png', '*.jpg', '*.jpeg', '*.webp', '*.gif', '*.avif'];
+const RESOURCES_CSS = ['*.otf', '*.woff', '*.woff2', '*.ttf', '*.svg', '*.png', '*.jpg', '*.jpeg', '*.webp', '*.gif', '*.avif'];
 /** Fuente que se incrusta su hoja con `import css from 'iswc:css'` (no necesita la `.css` hermana por red). */
 const USA_ISWC_CSS = /from\s*['"]iswc:css['"]/;
 
 const barras = (p: string) => p.replaceAll('\\', '/');
 
-function listar(dir: string, ext: string): string[] {
+function list(dir: string, ext: string): string[] {
   if (!existsSync(dir)) return [];
   return readdirSync(dir, { withFileTypes: true }).flatMap((e): string[] => {
     const p = join(dir, e.name);
-    if (e.isDirectory()) return e.name.startsWith('.') || CARPETAS_FUERA.has(e.name) ? [] : listar(p, ext);
+    if (e.isDirectory()) return e.name.startsWith('.') || FOLDERS_FUERA.has(e.name) ? [] : list(p, ext);
     return e.name.endsWith(ext) && !e.name.endsWith('.d.ts') && !e.name.endsWith('.test.ts') ? [p] : [];
   });
 }
 
 /** Ruta publicada (relativa a `<salida>`) de una fuente: sin `src/` delante y con `.min.mjs`. */
-export function rutaPublicada(raiz: string, fuente: string): string {
-  return barras(relative(raiz, resolve(raiz, fuente))).replace(/^src\//, '').replace(/\.(?:ts|js|mjs)$/, `.min${EXT_MODULO}`);
+export function routePublicada(raiz: string, fuente: string): string {
+  return barras(relative(raiz, resolve(raiz, fuente))).replace(/^src\//, '').replace(/\.(?:ts|js|mjs)$/, `.min${EXT_MODULE}`);
 }
 
 /** `../` hasta la raíz de `<salida>` desde un archivo publicado (`./` en la raíz). */
@@ -130,18 +130,18 @@ function metaUrlPublicada(raiz: string): Plugin {
     setup(b) {
       b.onLoad({ filter: /\.(?:ts|js|mjs)$/ }, (a) => {
         if (a.namespace !== 'file' || /[\\/]node_modules[\\/]/.test(a.path) || relative(raiz, a.path).startsWith('..')) return undefined;
-        const texto = readFileSync(a.path, 'utf8');
-        if (!/\bimport\.meta\.url\b/.test(texto)) return undefined;
-        const url = `new URL(${JSON.stringify(rutaPublicada(raiz, a.path))},new URL(${JSON.stringify(RAIZ_APP)},import.meta.url)).href`;
-        return { contents: texto.replace(/\bimport\.meta\.url\b/g, url), loader: a.path.endsWith('.ts') ? 'ts' : 'js' };
+        const text = readFileSync(a.path, 'utf8');
+        if (!/\bimport\.meta\.url\b/.test(text)) return undefined;
+        const url = `new URL(${JSON.stringify(routePublicada(raiz, a.path))},new URL(${JSON.stringify(RAIZ_APP)},import.meta.url)).href`;
+        return { contents: text.replace(/\bimport\.meta\.url\b/g, url), loader: a.path.endsWith('.ts') ? 'ts' : 'js' };
       });
     },
   };
 }
 
 /** Grafo del kit al pin: el vendorizado (`deps.json` unido) o el publicado (índice + `deps/<cat>.json`). */
-async function depsDelKit(raiz: string, cdn: string, pin: string, ruta: string): Promise<DepsJson> {
-  const local = join(raiz, ruta);
+async function depsDelKit(raiz: string, cdn: string, pin: string, route: string): Promise<DepsJson> {
+  const local = join(raiz, route);
   if (existsSync(local)) return JSON.parse(readFileSync(local, 'utf8'));
   const bajar = async (rel: string) => {
     const r = await fetch(cdn + rel, { signal: AbortSignal.timeout(30000) });
@@ -152,7 +152,7 @@ async function depsDelKit(raiz: string, cdn: string, pin: string, ruta: string):
   if (!indice?.categorias) return indice;
   const partes: Record<string, DepsJson> = {};
   for (const cat of [...new Set([...Object.values(indice.categorias as Record<string, string>), 'core'])].sort()) partes[cat] = await bajar(`deps/${cat}.json`);
-  return unirDeps(partes, pin);
+  return joinDeps(partes, pin);
 }
 
 /**
@@ -184,26 +184,26 @@ const hojaNoBloqueante = (href: string) => [
 ];
 
 /** Páginas por defecto: `index.html` y los `view/**\/*.html` que llevan las marcas. */
-function paginasPorDefecto(raiz: string): PaginaApp[] {
-  const todas = [join(raiz, 'index.html'), ...listar(join(raiz, 'view'), '.html')].filter((f) => existsSync(f));
-  return todas.filter((f) => readFileSync(f, 'utf8').includes(MARCA_INICIO)).map((f) => ({ archivo: barras(relative(raiz, f)) }));
+function paginasPorDefecto(raiz: string): PageApp[] {
+  const todas = [join(raiz, 'index.html'), ...list(join(raiz, 'view'), '.html')].filter((f) => existsSync(f));
+  return todas.filter((f) => readFileSync(f, 'utf8').includes(BRAND_INICIO)).map((f) => ({ archivo: barras(relative(raiz, f)) }));
 }
 
 /** `href`/`src`, `import('…')` y `from '…'` de un HTML. */
 const URLS_HTML = [/(\s(?:href|src)\s*=\s*["'])([^"']+)(["'])/gi, /(\bimport\s*\(\s*["'])([^"']+)(["'])/g, /(\bfrom\s*["'])([^"']+)(["'])/g];
 
-function reescribirUrlsHtml(texto: string, fn: (url: string) => string): string {
-  return URLS_HTML.reduce((t, re) => t.replace(re, (_w, a: string, u: string, b: string) => `${a}${fn(u)}${b}`), texto);
+function reescribirUrlsHtml(text: string, fn: (url: string) => string): string {
+  return URLS_HTML.reduce((t, re) => t.replace(re, (_w, a: string, u: string, b: string) => `${a}${fn(u)}${b}`), text);
 }
 
 /** Ni esquema (`https:`, `data:`), ni `//`, ni `#`, ni ruta absoluta: una URL relativa al documento (o a su `<base>`). */
 const esRelativa = (u: string) => !/^(?:[a-z][a-z0-9+.-]*:|\/|#)/i.test(u);
 
 /** URLs relativas del HTML fuera del bloque de precarga. */
-function urlsDelHtml(texto: string): string[] {
-  const ini = texto.indexOf(MARCA_INICIO);
-  const fin = texto.indexOf(MARCA_FIN);
-  const fuera = ini < 0 || fin < ini ? texto : texto.slice(0, ini) + texto.slice(fin + MARCA_FIN.length);
+function urlsDelHtml(text: string): string[] {
+  const ini = text.indexOf(BRAND_INICIO);
+  const fin = text.indexOf(BRAND_FIN);
+  const fuera = ini < 0 || fin < ini ? text : text.slice(0, ini) + text.slice(fin + BRAND_FIN.length);
   const out: string[] = [];
   reescribirUrlsHtml(fuera, (u) => {
     if (esRelativa(u)) out.push(u);
@@ -221,7 +221,7 @@ function baseDelHtml(raiz: string, archivo: string, html: string): string {
 }
 
 /** Construye la app. Ver la cabecera: entradas → bundle → hojas → lote → `?v=` → deps y registrador → HTML. */
-export async function construirApp(opts: ConstruirAppOpts): Promise<InformeBuild> {
+export async function buildApp(opts: BuildAppOpts): Promise<InformeBuild> {
   const raiz = resolve(opts.raiz);
   const OUT = join(raiz, opts.salida ?? join('dist', 'cdn'));
   const staging = join(raiz, opts.staging ?? '.tmp-scss');
@@ -239,8 +239,8 @@ export async function construirApp(opts: ConstruirAppOpts): Promise<InformeBuild
   // módulo saldría en su propio chunk (un chunk por conjunto de entradas que lo alcanzan) y la página pediría más
   // archivos que el build por archivo. El resto de fuentes se publica suelto y autónomo (tests, hosts, barriles).
   const planos = new Set((opts.planos ?? []).map((p) => resolve(raiz, p)));
-  const fuentes = (opts.entradas ?? ['src/js', 'view']).flatMap((d) => listar(join(raiz, d), '.ts')).filter((f) => !planos.has(f)).sort();
-  const fuentePorSalida = new Map(fuentes.map((f) => [rutaPublicada(raiz, f), f]));
+  const fuentes = (opts.entradas ?? ['src/js', 'view']).flatMap((d) => list(join(raiz, d), '.ts')).filter((f) => !planos.has(f)).sort();
+  const fuentePorSalida = new Map(fuentes.map((f) => [routePublicada(raiz, f), f]));
   const paginas = (opts.html ?? paginasPorDefecto(raiz)).map((p) => (typeof p === 'string' ? { archivo: p } : p));
   const raices = new Set<string>();
   const tags = opts.tags ?? {};
@@ -249,16 +249,16 @@ export async function construirApp(opts: ConstruirAppOpts): Promise<InformeBuild
     for (const item of p.app ?? []) if (!tags[item]) raices.add(resolve(raiz, item));
     const archivo = join(raiz, p.archivo);
     if (!existsSync(archivo)) continue;
-    const texto = readFileSync(archivo, 'utf8');
-    const baseDir = baseDelHtml(raiz, archivo, texto);
-    for (const u of urlsDelHtml(texto)) {
+    const text = readFileSync(archivo, 'utf8');
+    const baseDir = baseDelHtml(raiz, archivo, text);
+    for (const u of urlsDelHtml(text)) {
       const rel = barras(relative(OUT, resolve(baseDir, u.split(/[?#]/)[0]!)));
       const f = fuentePorSalida.get(rel);
       if (f) raices.add(f);
     }
   }
   const conRaices = raices.size > 0;
-  const aEntrada = (f: string) => ({ in: f, out: rutaPublicada(raiz, f).replace(/\.mjs$/, '') });
+  const aEntrada = (f: string) => ({ in: f, out: routePublicada(raiz, f).replace(/\.mjs$/, '') });
   const entradas = fuentes.filter((f) => !conRaices || raices.has(f)).map(aEntrada);
   const sueltas = conRaices ? fuentes.filter((f) => !raices.has(f)).map(aEntrada) : [];
 
@@ -275,13 +275,13 @@ export async function construirApp(opts: ConstruirAppOpts): Promise<InformeBuild
     minify: true,
     write: false as const,
     legalComments: 'none' as const,
-    outExtension: { '.js': EXT_MODULO },
+    outExtension: { '.js': EXT_MODULE },
     define,
     external: externos,
     logLevel: 'warning' as const,
     plugins: [aliasAlPin(cdn), aliasExterno(opts.aliases ?? {}), cssVirtual({ staging, fuentes: raiz }), metaUrlPublicada(raiz)],
   };
-  const r = await build({ ...comun, entryPoints: entradas, splitting: true, metafile: true, chunkNames: `${CARPETA_CHUNKS}/[name]-[hash]` });
+  const r = await build({ ...comun, entryPoints: entradas, splitting: true, metafile: true, chunkNames: `${FOLDER_CHUNKS}/[name]-[hash]` });
   const metafile: Metafile = r.metafile;
   const salidasSueltas = sueltas.length ? (await build({ ...comun, entryPoints: sueltas })).outputFiles : [];
   const archivos: string[] = [];
@@ -291,9 +291,9 @@ export async function construirApp(opts: ConstruirAppOpts): Promise<InformeBuild
     const rel = barras(relative(OUT, f.path));
     mkdirSync(dirname(f.path), { recursive: true });
     if (/\.m?js$/.test(rel)) {
-      const texto = f.text.replace(marca, JSON.stringify(subirA(rel)));
-      writeFileSync(f.path, texto);
-      bytes += texto.length;
+      const text = f.text.replace(marca, JSON.stringify(subirA(rel)));
+      writeFileSync(f.path, text);
+      bytes += text.length;
     } else writeFileSync(f.path, f.contents);
     archivos.push(rel);
   }
@@ -306,9 +306,9 @@ export async function construirApp(opts: ConstruirAppOpts): Promise<InformeBuild
   }
 
   // 3. Hojas del staging
-  for (const css of listar(staging, '.css')) {
+  for (const css of list(staging, '.css')) {
     const rel = barras(relative(staging, css)).replace(/^src\//, '');
-    const rc = await build({ entryPoints: [css], bundle: true, minify: true, write: false, logLevel: 'error', external: RECURSOS_CSS });
+    const rc = await build({ entryPoints: [css], bundle: true, minify: true, write: false, logLevel: 'error', external: RESOURCES_CSS });
     mkdirSync(dirname(join(OUT, rel)), { recursive: true });
     writeFileSync(join(OUT, rel), rc.outputFiles[0]!.text);
     archivos.push(rel);
@@ -318,45 +318,45 @@ export async function construirApp(opts: ConstruirAppOpts): Promise<InformeBuild
   const necesitaDepsKit = !!opts.lote || (opts.html ?? []).some((p) => typeof p !== 'string' && p.kit?.length) || !opts.html;
   const depsKit = necesitaDepsKit ? await depsDelKit(raiz, cdn, pin, opts.depsKit ?? join('src', 'vendor', 'iswc-base', 'deps.json')) : { sha: pin, tags: {}, core: {} };
   const loteRel = opts.lote ? (opts.lote.archivo ?? 'kit-lote.min.mjs') : null;
-  const enLote = new Set<string>();
+  const inLote = new Set<string>();
   if (opts.lote && loteRel) {
-    const l = await construirLoteKit({ cdn, deps: depsKit, tags: opts.lote.tags, salida: join(OUT, loteRel), cache: join(raiz, '.tmp', 'kit-lote', pin) });
-    for (const t of l.tags) enLote.add(t);
+    const l = await buildLoteKit({ cdn, deps: depsKit, tags: opts.lote.tags, salida: join(OUT, loteRel), cache: join(raiz, '.tmp', 'kit-lote', pin) });
+    for (const t of l.tags) inLote.add(t);
     archivos.push(loteRel);
     console.log(`[construirApp] ${loteRel}: ${l.tags.length} tags del kit · ${l.modulos} módulos · ${l.bytes} B`);
   }
 
   // 5. ?v= solo en origen mutable; un `.mjs` que otro importa por ruta relativa no lo lleva (una URL para todos).
   const hashes: Record<string, string> = mutable ? await stampDirectory(OUT, undefined, { sellarMjs: false }) : {};
-  const compartidos = mutable ? await mjsReferenciadosEn(OUT) : new Set<string>();
+  const compartidos = mutable ? await mjsReferenciadosIn(OUT) : new Set<string>();
   // Los chunks ya llevan el hash en el nombre: su URL es una sola, sin `?v=`.
   for (const rel of Object.keys(hashes)) if (compartidos.has(rel) || esChunk(rel)) delete hashes[rel];
-  const conV = (rel: string) => (hashes[rel] ? withAssetHash(rel, hashes[rel]!) : rel);
+  const withV = (rel: string) => (hashes[rel] ? withAssetHash(rel, hashes[rel]!) : rel);
 
   // 6. deps.json de la app y registrador
   const pubTag: Record<string, string> = {};
   for (const [tag, fuente] of Object.entries(tags)) {
-    const pub = rutaPublicada(raiz, fuente);
+    const pub = routePublicada(raiz, fuente);
     if (!fuentePorSalida.has(pub)) throw new Error(`construirApp: ${tag} → ${fuente} no es una entrada del build`);
     pubTag[tag] = pub;
   }
-  const deps = conVersiones(depsJson({ metafile, outdir: OUT, cwd: raiz, sha: pin, tags: pubTag, core: {} }), hashes, compartidos);
+  const deps = withVersiones(depsJson({ metafile, outdir: OUT, cwd: raiz, sha: pin, tags: pubTag, core: {} }), hashes, compartidos);
   writeFileSync(join(OUT, 'deps.json'), `${JSON.stringify(deps)}\n`);
-  const rutas: string[] = [];
+  const routes: string[] = [];
   const indice = new Map<string, number>();
   const i = (rel: string) => {
-    if (!indice.has(rel)) indice.set(rel, rutas.push(conV(rel)) - 1);
+    if (!indice.has(rel)) indice.set(rel, routes.push(withV(rel)) - 1);
     return indice.get(rel)!;
   };
   const pares = Object.keys(pubTag).sort().map((t) => `${JSON.stringify(t)}:{href:u(${i(pubTag[t]!)}),type:"module"}`);
-  if (loteRel) for (const t of [...enLote].sort()) pares.push(`${JSON.stringify(t)}:{href:u(${i(loteRel)}),type:"module"}`);
-  const registrador = `${opts.prefijo}Loader.min${EXT_MODULO}`;
+  if (loteRel) for (const t of [...inLote].sort()) pares.push(`${JSON.stringify(t)}:{href:u(${i(loteRel)}),type:"module"}`);
+  const registrador = `${opts.prefijo}Loader.min${EXT_MODULE}`;
   // Los cierres (`deps`) no viajan en el registrador, que está en la ruta crítica de cada página, ni se piden al cargar:
   // solo sirven para precargar de una vez lo que se pida DESPUÉS (cada página ya precarga su arranque desde el HTML).
   // Van compactos en `<prefijo>Loader.deps.json` (chunks del cierre de cada tag; la entrada es el `href` registrado) y
   // el registrador los pide con la primera interacción (`pointerover`, `keydown`, `touchstart`), antes de navegar, y
   // se los pasa al loader con `configure({ deps })`.
-  const depsRegistro = `${opts.prefijo}Loader.deps.json`;
+  const depsRegistry = `${opts.prefijo}Loader.deps.json`;
   const chunks: string[] = [];
   const indiceChunk = new Map<string, number>();
   const compacto: Record<string, number[]> = {};
@@ -364,24 +364,24 @@ export async function construirApp(opts: ConstruirAppOpts): Promise<InformeBuild
     const propios = deps.tags[t]!.filter((m) => esChunk(m));
     if (!propios.length) continue;
     compacto[t] = propios.map((m) => {
-      if (!indiceChunk.has(m)) indiceChunk.set(m, chunks.push(m.slice(CARPETA_CHUNKS.length + 1, -EXT_MODULO.length)) - 1);
+      if (!indiceChunk.has(m)) indiceChunk.set(m, chunks.push(m.slice(FOLDER_CHUNKS.length + 1, -EXT_MODULE.length)) - 1);
       return indiceChunk.get(m)!;
     });
   }
-  writeFileSync(join(OUT, depsRegistro), `${JSON.stringify({ c: chunks, t: compacto })}\n`);
-  const hrefDeps = mutable ? withAssetHash(depsRegistro, await hashFile(join(OUT, depsRegistro), depsRegistro)) : depsRegistro;
+  writeFileSync(join(OUT, depsRegistry), `${JSON.stringify({ c: chunks, t: compacto })}\n`);
+  const hrefDeps = mutable ? withAssetHash(depsRegistry, await hashFile(join(OUT, depsRegistry), depsRegistry)) : depsRegistry;
   const fuenteRegistrador = [
     'const L=globalThis.iswcLoader;',
     `if(!L)throw new Error("${opts.prefijo}Loader: falta iswcLoader (carga antes el loader del kit)");`,
-    `const raiz=new URL("./",import.meta.url),c=${JSON.stringify(rutas)},u=i=>new URL(c[i],raiz).href;`,
+    `const raiz=new URL("./",import.meta.url),c=${JSON.stringify(routes)},u=i=>new URL(c[i],raiz).href;`,
     `L.registerApp({${pares.join(',')}},{installSheets:false});`,
     Object.keys(compacto).length
-      ? `{let p=0;const d=()=>{if(p++)return;fetch(new URL(${JSON.stringify(hrefDeps)},raiz)).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const o={};for(const[t,a]of Object.entries(j.t))o[t]=a.map(i=>new URL("${CARPETA_CHUNKS}/"+j.c[i]+"${EXT_MODULO}",raiz).href);L.configure({deps:o})}).catch(()=>{})};if(typeof addEventListener==="function")for(const e of["pointerover","keydown","touchstart"])addEventListener(e,d,{once:true,passive:true});}`
+      ? `{let p=0;const d=()=>{if(p++)return;fetch(new URL(${JSON.stringify(hrefDeps)},raiz)).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const o={};for(const[t,a]of Object.entries(j.t))o[t]=a.map(i=>new URL("${FOLDER_CHUNKS}/"+j.c[i]+"${EXT_MODULE}",raiz).href);L.configure({deps:o})}).catch(()=>{})};if(typeof addEventListener==="function")for(const e of["pointerover","keydown","touchstart"])addEventListener(e,d,{once:true,passive:true});}`
       : '',
     ...iconos(deno.iswc?.host),
   ].join('');
   writeFileSync(join(OUT, registrador), (await transform(fuenteRegistrador, { minify: true, format: 'esm', target: 'es2022' })).code);
-  archivos.push(registrador, 'deps.json', depsRegistro);
+  archivos.push(registrador, 'deps.json', depsRegistry);
   if (opts.plugin) {
     // Contrato `iswc-plugin/v1` (src/cdn/loader.md §Plugins): lo que `iswcLoader.loadPlugin` lee de OTRA app. Rutas relativas
     // al manifiesto, con el mismo `?v=` del registrador; el cierre de chunks va tal cual (los chunks no llevan `?v=`).
@@ -393,7 +393,7 @@ export async function construirApp(opts: ConstruirAppOpts): Promise<InformeBuild
     const declarados = new Set(opts.plugin.registra ?? []);
     for (const t of Object.keys(pubTag).sort()) {
       if (!t.startsWith(`${opts.prefijo}-`) && !declarados.has(t)) throw new Error(`construirApp: plugin ${opts.plugin.app}: el tag ${t} no empieza por ${opts.prefijo}- (ni está en «registra»)`);
-      pluginTags[t] = conV(pubTag[t]!);
+      pluginTags[t] = withV(pubTag[t]!);
       const chunksDe = deps.tags[t]!.filter((m) => esChunk(m));
       // El cierre se declara SIEMPRE (vacío si el tag no tiene chunks): quien carga el plugin sabe de antemano qué
       // precargar, sin descubrirlo tag a tag (cascada).
@@ -403,7 +403,7 @@ export async function construirApp(opts: ConstruirAppOpts): Promise<InformeBuild
     // Paletas (`palettes/<nombre>.json`, ruta fija que lee `iswcLoader.cargarPlugin`) y herramientas declaradas.
     const plug = opts.plugin;
     const carpetaPaletas = join(raiz, plug.paletas ?? join('src', 'palettes'));
-    const paletas: { nombre: string; ruta: string }[] = [];
+    const paletas: { nombre: string; route: string }[] = [];
     if (existsSync(carpetaPaletas)) {
       for (const f of readdirSync(carpetaPaletas).filter((n) => n.endsWith('.json')).sort()) {
         const nombre = f.slice(0, -5);
@@ -411,26 +411,26 @@ export async function construirApp(opts: ConstruirAppOpts): Promise<InformeBuild
         mkdirSync(join(OUT, 'palettes'), { recursive: true });
         writeFileSync(join(OUT, 'palettes', f), `${JSON.stringify(JSON.parse(readFileSync(join(carpetaPaletas, f), 'utf8')))}
 `);
-        paletas.push({ nombre, ruta: `palettes/${f}` });
+        paletas.push({ nombre, route: `palettes/${f}` });
       }
     }
     const herramientas = (plug.herramientas ?? []).map((h) => {
-      if (!existsSync(join(OUT, h.ruta))) throw new Error(`construirApp: plugin ${plug.app}: la herramienta ${h.nombre} apunta a ${h.ruta}, que no existe en ${relative(raiz, OUT)}`);
+      if (!existsSync(join(OUT, h.route))) throw new Error(`construirApp: plugin ${plug.app}: la herramienta ${h.nombre} apunta a ${h.route}, que no existe en ${relative(raiz, OUT)}`);
       return h;
     });
     // Vistas, layouts y rutas: lo que hace que una app sea un plugin COMPLETO (el gateway enruta por ruta).
-    const vistas: Record<string, { titulo?: string; ruta: string; tags: string[]; layout?: string }> = {};
-    const layouts: Record<string, { titulo?: string; ruta?: string; tags: string[] }> = {};
-    const rutas: Record<string, string> = {};
+    const vistas: Record<string, { titulo?: string; route: string; tags: string[]; layout?: string }> = {};
+    const layouts: Record<string, { titulo?: string; route?: string; tags: string[] }> = {};
+    const routes: Record<string, string> = {};
     for (const [nombre, layout] of Object.entries(opts.plugin.layouts ?? {})) {
-      if (layout.ruta && !existsSync(join(raiz, layout.ruta))) {
-        throw new Error(`construirApp: plugin ${opts.plugin.app}: el layout ${nombre} apunta a ${layout.ruta}, que no existe`);
+      if (layout.route && !existsSync(join(raiz, layout.route))) {
+        throw new Error(`construirApp: plugin ${opts.plugin.app}: el layout ${nombre} apunta a ${layout.route}, que no existe`);
       }
-      layouts[nombre] = { ...(layout.titulo ? { titulo: layout.titulo } : {}), ...(layout.ruta ? { ruta: layout.ruta } : {}), tags: layout.tags };
+      layouts[nombre] = { ...(layout.titulo ? { titulo: layout.titulo } : {}), ...(layout.route ? { route: layout.route } : {}), tags: layout.tags };
     }
     for (const [nombre, vista] of Object.entries(opts.plugin.vistas ?? {})) {
-      if (!existsSync(join(raiz, vista.ruta))) {
-        throw new Error(`construirApp: plugin ${opts.plugin.app}: la vista ${nombre} apunta a ${vista.ruta}, que no existe`);
+      if (!existsSync(join(raiz, vista.route))) {
+        throw new Error(`construirApp: plugin ${opts.plugin.app}: la vista ${nombre} apunta a ${vista.route}, que no existe`);
       }
       for (const tag of vista.tags) {
         if (!(tag in pubTag)) throw new Error(`construirApp: plugin ${opts.plugin.app}: la vista ${nombre} pide el tag ${tag}, que la app no publica`);
@@ -440,19 +440,19 @@ export async function construirApp(opts: ConstruirAppOpts): Promise<InformeBuild
       }
       vistas[nombre] = {
         ...(vista.titulo ? { titulo: vista.titulo } : {}),
-        ruta: vista.ruta,
+        route: vista.route,
         tags: vista.tags,
         ...(vista.layout ? { layout: vista.layout } : {}),
       };
     }
-    for (const [ruta, nombreVista] of Object.entries(opts.plugin.rutas ?? {})) {
-      if (!ruta.startsWith('/')) throw new Error(`construirApp: plugin ${opts.plugin.app}: la ruta ${ruta} empieza por barra (/${ruta})`);
-      if (!(nombreVista in vistas)) throw new Error(`construirApp: plugin ${opts.plugin.app}: la ruta ${ruta} apunta a la vista ${nombreVista}, que no está declarada`);
-      rutas[ruta] = nombreVista;
+    for (const [route, nombreVista] of Object.entries(opts.plugin.routes ?? {})) {
+      if (!route.startsWith('/')) throw new Error(`construirApp: plugin ${opts.plugin.app}: la ruta ${route} empieza por barra (/${route})`);
+      if (!(nombreVista in vistas)) throw new Error(`construirApp: plugin ${opts.plugin.app}: la ruta ${route} apunta a la vista ${nombreVista}, que no está declarada`);
+      routes[route] = nombreVista;
     }
     // Hash de contenido de lo que el plugin publica (registrador, entradas, chunks y paletas): el manifiesto lleva su
     // hash para que quien lo carga pueda sellar `?v=` y comprobar que el plugin trae hash (contrato de rendimiento).
-    const rutasConHash = [...new Set([registrador, ...Object.values(pubTag), ...[...chunksPlugin].sort(), ...paletas.map((p) => p.ruta)])].sort();
+    const rutasConHash = [...new Set([registrador, ...Object.values(pubTag), ...[...chunksPlugin].sort(), ...paletas.map((p) => p.route)])].sort();
     const pluginHashes: Record<string, string> = {};
     for (const rel of rutasConHash) pluginHashes[rel] = await hashFile(join(OUT, rel), rel);
     const manifiesto = {
@@ -464,10 +464,10 @@ export async function construirApp(opts: ConstruirAppOpts): Promise<InformeBuild
       ...(chunksPlugin.size ? { chunks: [...chunksPlugin].sort() } : {}),
       hashes: pluginHashes,
       ...(paletas.length ? { paletas } : {}), ...(herramientas.length ? { herramientas } : {}),
-      ...(Object.keys(vistas).length ? { vistas } : {}), ...(Object.keys(layouts).length ? { layouts } : {}), ...(Object.keys(rutas).length ? { rutas } : {}),
+      ...(Object.keys(vistas).length ? { vistas } : {}), ...(Object.keys(layouts).length ? { layouts } : {}), ...(Object.keys(routes).length ? { routes } : {}),
       ...(opts.plugin.datos ? { datos: opts.plugin.datos } : {}),
     };
-    for (const p of paletas) archivos.push(p.ruta);
+    for (const p of paletas) archivos.push(p.route);
     writeFileSync(join(OUT, 'plugin.json'), `${JSON.stringify(manifiesto)}
 `);
     archivos.push('plugin.json');
@@ -484,17 +484,17 @@ export async function construirApp(opts: ConstruirAppOpts): Promise<InformeBuild
 
   // 7. HTML
   const salidas = new Map(Object.entries(metafile.outputs).map(([p, o]) => [barras(relative(OUT, resolve(raiz, p))), o]));
-  const cierre = (rel: string) => cierreDe(metafile, rel, raiz, OUT);
+  const cierre = (rel: string) => closeOf(metafile, rel, raiz, OUT);
   const tocados: string[] = [];
   for (const pagina of paginas) {
     const archivo = join(raiz, pagina.archivo);
-    const texto = readFileSync(archivo, 'utf8');
-    const ini = texto.indexOf(MARCA_INICIO);
-    const fin = texto.indexOf(MARCA_FIN);
-    if (ini < 0 || fin < ini) throw new Error(`construirApp: ${pagina.archivo} no tiene las marcas ${MARCA_INICIO} … ${MARCA_FIN}`);
-    const fuera = texto.slice(0, ini) + texto.slice(fin);
+    const text = readFileSync(archivo, 'utf8');
+    const ini = text.indexOf(BRAND_INICIO);
+    const fin = text.indexOf(BRAND_FIN);
+    if (ini < 0 || fin < ini) throw new Error(`construirApp: ${pagina.archivo} no tiene las marcas ${BRAND_INICIO} … ${BRAND_FIN}`);
+    const fuera = text.slice(0, ini) + text.slice(fin);
     if (/<script[^>]*type\s*=\s*["']importmap["']/i.test(fuera)) throw new Error(`construirApp: ${pagina.archivo} trae un import map fuera del bloque (lo escribe el conversor)`);
-    const baseDir = baseDelHtml(raiz, archivo, texto);
+    const baseDir = baseDelHtml(raiz, archivo, text);
     const url = (rel: string) => {
       const r2 = barras(relative(baseDir, join(OUT, rel)));
       return r2.startsWith('.') ? r2 : `./${r2}`;
@@ -502,13 +502,13 @@ export async function construirApp(opts: ConstruirAppOpts): Promise<InformeBuild
     // Cierre de la app (entradas + chunks) y lo del kit que esos módulos importan por alias.
     const app = new Set<string>();
     for (const item of pagina.app ?? []) {
-      const pub = pubTag[item] ?? (existsSync(join(raiz, item)) ? rutaPublicada(raiz, item) : null);
+      const pub = pubTag[item] ?? (existsSync(join(raiz, item)) ? routePublicada(raiz, item) : null);
       if (!pub || !salidas.has(pub)) throw new Error(`construirApp: ${pagina.archivo}: «${item}» no es un tag ni una entrada de la app`);
       for (const m of cierre(pub)) app.add(m);
     }
     const kit = new Set<string>(depsKit.core['loader'] ?? ['core/loader.min.mjs']);
     for (const tag of pagina.kit ?? []) {
-      if (enLote.has(tag)) continue;
+      if (inLote.has(tag)) continue;
       const c = depsKit.tags[tag];
       if (!c && (await tagsDePlugins(cdn)).has(tag)) continue; // lo trae un plugin: lo enruta el loader
       if (!c) throw new Error(`construirApp: ${pagina.archivo}: ${tag} no está en el deps.json del pin`);
@@ -534,16 +534,16 @@ export async function construirApp(opts: ConstruirAppOpts): Promise<InformeBuild
       ...[...kit].sort().map((m) => `<link rel="modulepreload" href="${cdn}${m}">`),
       ...(kit.has('lib/zod.min.mjs') ? [] : [`<link rel="modulepreload" href="${zod}">`]),
       ...(opts.precargas ?? []).map((h) => `<link rel="modulepreload" href="${h}">`),
-      ...(loteRel ? [`<link rel="modulepreload" href="${url(conV(loteRel))}">`] : []),
-      ...[...app].sort().map((m) => `<link rel="modulepreload" href="${url(conV(m))}">`),
+      ...(loteRel ? [`<link rel="modulepreload" href="${url(withV(loteRel))}">`] : []),
+      ...[...app].sort().map((m) => `<link rel="modulepreload" href="${url(withV(m))}">`),
       ...hojas.sort().map((m) => `<link rel="preload" as="fetch" crossorigin href="${url(m.replace(/\.min\.mjs$/, '.css'))}">`),
       ...hojaNoBloqueante(`${cdn}is-base.min.css`),
       ...hojaNoBloqueante(`${cdn}palettes.min.css`),
       `<script type="module" src="${cdn}core/loader.min.mjs"></script>`,
-      `<script type="module" src="${url(conV(registrador))}"></script>`,
+      `<script type="module" src="${url(withV(registrador))}"></script>`,
     ];
-    const sangria = texto.slice(texto.lastIndexOf('\n', ini) + 1, ini).match(/^[ \t]*/)?.[0] ?? '';
-    const bloque = [MARCA_INICIO, ...lineas, MARCA_FIN].join(`\n${sangria}`);
+    const sangria = text.slice(text.lastIndexOf('\n', ini) + 1, ini).match(/^[ \t]*/)?.[0] ?? '';
+    const bloque = [BRAND_INICIO, ...lineas, BRAND_FIN].join(`\n${sangria}`);
     // Fuera del bloque: `?v=` en las referencias a <salida> (o se quita si no toca).
     const sellar = (u: string) => {
       if (!esRelativa(u)) return u;
@@ -553,19 +553,19 @@ export async function construirApp(opts: ConstruirAppOpts): Promise<InformeBuild
       const limpio = sinSelloUrl(u);
       return hashes[rel] ? withAssetHash(limpio, hashes[rel]!) : limpio;
     };
-    const nuevo = reescribirUrlsHtml(texto.slice(0, ini), sellar) + bloque + reescribirUrlsHtml(texto.slice(fin + MARCA_FIN.length), sellar);
-    if (nuevo === texto) continue;
+    const nuevo = reescribirUrlsHtml(text.slice(0, ini), sellar) + bloque + reescribirUrlsHtml(text.slice(fin + BRAND_FIN.length), sellar);
+    if (nuevo === text) continue;
     writeFileSync(archivo, nuevo);
     tocados.push(pagina.archivo);
   }
 
   const informe: InformeBuild = {
     entradas: entradas.length + sueltas.length + planos.size,
-    chunks: archivos.filter((a) => a.startsWith(`${CARPETA_CHUNKS}/`)).length,
+    chunks: archivos.filter((a) => a.startsWith(`${FOLDER_CHUNKS}/`)).length,
     bytes,
     archivos: archivos.sort(),
     html: tocados,
-    tags: [...Object.keys(pubTag), ...enLote].sort(),
+    tags: [...Object.keys(pubTag), ...inLote].sort(),
     tagsSinMd: Object.entries(tags).filter(([, f]) => !existsSync(join(raiz, f).replace(/\.ts$/, '.md'))).map(([t]) => t).sort(),
     origenMutable: mutable,
   };
@@ -574,7 +574,7 @@ export async function construirApp(opts: ConstruirAppOpts): Promise<InformeBuild
 }
 
 /** Reconstruye al cambiar `src/` o `view/` (salvo vendor). `antes` corre antes de cada reconstrucción (p. ej. el SCSS). */
-export async function vigilarApp(opts: ConstruirAppOpts, antes?: () => unknown): Promise<void> {
+export async function vigilarApp(opts: BuildAppOpts, antes?: () => unknown): Promise<void> {
   const raiz = resolve(opts.raiz);
   let t: ReturnType<typeof setTimeout> | undefined;
   let corriendo = false;
@@ -583,7 +583,7 @@ export async function vigilarApp(opts: ConstruirAppOpts, antes?: () => unknown):
     corriendo = true;
     try {
       await antes?.();
-      await construirApp(opts);
+      await buildApp(opts);
     } catch (e) {
       console.error('[watch]', e instanceof Error ? e.message : e);
     } finally {
@@ -605,9 +605,23 @@ export async function vigilarApp(opts: ConstruirAppOpts, antes?: () => unknown):
 if ((import.meta as { main?: boolean }).main) {
   const arg = process.argv.find((a) => a.startsWith('--config='))?.slice('--config='.length) ?? 'build.json';
   const config = resolve(arg);
-  const opts = JSON.parse(readFileSync(config, 'utf8')) as ConstruirAppOpts;
+  const opts = JSON.parse(readFileSync(config, 'utf8')) as BuildAppOpts;
   opts.raiz = resolve(dirname(config), opts.raiz ?? '.');
-  await construirApp(opts);
+  await buildApp(opts);
   if (process.argv.includes('--watch')) await vigilarApp(opts);
   else await stop();
 }
+
+
+// ── Alias @deprecated (migracion de idioma, 11-dic-2026): el nombre viejo sigue vivo dos olas.
+/**
+ * @deprecated Renombrado a `routePublicada` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export const rutaPublicada = routePublicada;
+
+/**
+ * @deprecated Renombrado a `buildApp` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export const construirApp = buildApp;

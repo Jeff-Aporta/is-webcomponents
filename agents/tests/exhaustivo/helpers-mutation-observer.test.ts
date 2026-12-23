@@ -9,9 +9,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
+import { coleccionTests } from '../../../src/vendor-distributions/shared/testing/tests.ts';
 
-const { test, lista } = coleccionPruebas({ categoria: 'what' });
+const { test, list } = coleccionTests({ categoria: 'what' });
 
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -79,11 +79,11 @@ test('iswc-mutation-observer:  CSS host con display:contents', () => {
 
 test('iswc-mutation-observer:  JSON tiene sección de reference o atributos documentados', () => {
   const json = JSON.parse(readFileSync(JSON_PATH, 'utf8'));
-  const todasLasCeldas = JSON.stringify(json).toLowerCase();
+  const todasLasCells = JSON.stringify(json).toLowerCase();
   assert.ok(
-    todasLasCeldas.includes('attr') || todasLasCeldas.includes('child-list'),
+    todasLasCells.includes('attr') || todasLasCells.includes('child-list'),
     'JSON debe documentar los attrs mutation',
   );
 });
 
-export default lista();
+export default list();

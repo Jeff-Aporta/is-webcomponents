@@ -15,10 +15,10 @@ import type { PreviewBlock } from '@jeff-aporta/iswc-base/previews/_kit/schemas.
  * entradas marcadas con TODO cuando se quiera validación runtime.
  */
 
-const TipoControlSchema = z.union([z.literal('text'), z.literal('color'), z.literal('number'), z.literal('select'), z.literal('boolean'), z.literal('range'), z.literal('json')]);
-type TipoControl = z.infer<typeof TipoControlSchema>;
+const TypeControlSchema = z.union([z.literal('text'), z.literal('color'), z.literal('number'), z.literal('select'), z.literal('boolean'), z.literal('range'), z.literal('json')]);
+type TypeControl = z.infer<typeof TypeControlSchema>;
 
-const OpcionSelectSchema = z.union([z.string(), z.object({
+const OptionSelectSchema = z.union([z.string(), z.object({
   value: z.union([z.string(), z.number(), z.boolean()]),
   label: z.string(),
   icon: z.string().optional(),
@@ -26,7 +26,7 @@ const OpcionSelectSchema = z.union([z.string(), z.object({
   description: z.string().optional(),
   placeholder: z.boolean().optional(),
 })]);
-type OpcionSelect = z.infer<typeof OpcionSelectSchema>;
+type OptionSelect = z.infer<typeof OptionSelectSchema>;
 
 const PanelInfoDefSchema = z.object({
   description: z.string().optional(),
@@ -38,12 +38,12 @@ const PanelInfoDefSchema = z.object({
 type PanelInfoDef = z.infer<typeof PanelInfoDefSchema>;
 
 const ControlDefSchema = z.object({
-  control: TipoControlSchema,
+  control: TypeControlSchema,
   prop: z.string(),
   label: z.string(),
   group: z.string().optional(),
   default: z.unknown().optional(),
-  options: z.array(OpcionSelectSchema).optional(),
+  options: z.array(OptionSelectSchema).optional(),
   min: z.number().optional(),
   max: z.number().optional(),
   step: z.number().optional(),
@@ -52,23 +52,23 @@ const ControlDefSchema = z.object({
 });
 export type ControlDef = z.infer<typeof ControlDefSchema>;
 
-const ControlesDeDemoSchema = z.object({
+const ControlesOfDemoSchema = z.object({
   target: z.string().optional(),
   group: z.string().optional(),
   controls: z.array(ControlDefSchema),
 });
-type ControlesDeDemo = z.infer<typeof ControlesDeDemoSchema>;
+type ControlesOfDemo = z.infer<typeof ControlesOfDemoSchema>;
 
-const BloqueConControlesSchema = z.intersection(z.object({
+const BloqueWithControlesSchema = z.intersection(z.object({
   kind: z.union([z.literal('demo'), z.literal('html')]),
   html: z.string().optional(),
-}), ControlesDeDemoSchema);
-export type BloqueConControles = z.infer<typeof BloqueConControlesSchema>;
+}), ControlesOfDemoSchema);
+export type BloqueWithControles = z.infer<typeof BloqueWithControlesSchema>;
 
-const PanelConSpecSchema = z.object({
+const PanelWithSpecSchema = z.object({
   spec: z.array(z.unknown()),
 });
-export type PanelConSpec = z.infer<typeof PanelConSpecSchema>;
+export type PanelWithSpec = z.infer<typeof PanelWithSpecSchema>;
 
 const PreviewDefinitionShallowSchema = z.object({
   tag: z.string(),
@@ -92,8 +92,8 @@ export type PreviewMountCtxShallow = z.infer<typeof PreviewMountCtxShallowSchema
  * entradas marcadas con TODO cuando se quiera validación runtime.
  */
 
-const ToonTextoSchema = z.object({
-  texto: z.string(),
+const ToonTextSchema = z.object({
+  text: z.string(),
   variantes: z.array(z.string()).optional(),
 });
 
@@ -106,7 +106,7 @@ const ToonControlSchema = z.object({
 const ToonDocSchema = z.object({
   /* TODO: member $schema: 'toon/v1' */
   tag: z.string(),
-  textos: z.record(z.string(), ToonTextoSchema).optional(),
+  textos: z.record(z.string(), ToonTextSchema).optional(),
   config: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])).optional(),
   controles: z.array(ToonControlSchema).optional(),
 });

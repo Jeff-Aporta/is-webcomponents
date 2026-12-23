@@ -10,7 +10,7 @@ aliases: [file-locks]
 
 | Archivo | WT que lo lockea | Locked desde | Notas |
 |---|---|---|---|
-| `src/core/svg-chart-engine.ts` | WT-0001 (cerrado, lock permanente) | T1 | Solo lectura |
+| `src/core/app/svg-chart-engine.ts` | WT-0001 (cerrado, lock permanente) | T1 | Solo lectura |
 | `src/components/diagrams/utils/diagram-element-base.ts` | WT-0001 (cerrado, lock permanente) | T1 | Solo lectura |
 | `src/components/diagrams/utils/diagram-types.ts` | (read-only permanente) | baseline | Solo añadir al final |
 | `src/components/data/utils/grid-types.ts` | (read-only post-T4) | T4 | Solo lectura |

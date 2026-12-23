@@ -25,7 +25,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import process from 'node:process';
-import type { OpcionesVerificarDemo, ResultadoVerificarDemo } from '../schemas.ts';
+import type { VerifyDemoOptions, VerifyDemoResult } from '../schemas.ts';
 
 /** Qué espera este guardián (el QUE). Las ids son del spec de demos del kit. */
 export const REQUISITOS = [
@@ -37,22 +37,22 @@ export const REQUISITOS = [
 
 const HTML_POR_DEFECTO = 'view/demo/index.html';
 const MANIFEST_POR_DEFECTO = 'view/demo/manifest.json';
-const REGISTRO_POR_DEFECTO = 'src/js/kit-tags.ts';
+const REGISTRY_POR_DEFECTO = 'src/js/kit-tags.ts';
 
 /** Módulos del kit que arman la demo compartida. */
-const MODULOS_COMPARTIDOS = ['doc-demo-galeria', 'demo-compartida'];
+const MODULES_COMPARTIDOS = ['doc-demo-galeria', 'demo-compartida'];
 
-function leer(ruta: string): string | null {
+function leer(route: string): string | null {
   try {
-    return readFileSync(ruta, 'utf8');
+    return readFileSync(route, 'utf8');
   } catch {
     return null;
   }
 }
 
 /** Tags del registro de la app (`APP_TAGS` + `VIEW_TAGS`). Importa el módulo; si no puede, lo deduce del registrador. */
-export async function tagsRegistrados(raiz: string, rutaRegistro: string): Promise<{ tags: string[]; como: string }> {
-  const absoluta = resolve(raiz, rutaRegistro);
+export async function tagsRegistrados(raiz: string, routeRegistry: string): Promise<{ tags: string[]; como: string }> {
+  const absoluta = resolve(raiz, routeRegistry);
   try {
     const mod = await import(pathToFileURL(absoluta).href) as {
       APP_TAGS?: readonly string[];
@@ -70,8 +70,8 @@ export async function tagsRegistrados(raiz: string, rutaRegistro: string): Promi
   if (existsSync(distCdn)) {
     for (const nombre of readdirSync(distCdn)) {
       if (!/Loader\.min\.mjs$/.test(nombre)) continue;
-      const texto = leer(join(distCdn, nombre));
-      const bloque = texto?.match(/registerApp\(\s*\{([\s\S]*?)\}\s*,/)?.[1] ?? texto?.match(/registerApp\(\s*\{([\s\S]*?)\}\s*\)/)?.[1];
+      const text = leer(join(distCdn, nombre));
+      const bloque = text?.match(/registerApp\(\s*\{([\s\S]*?)\}\s*,/)?.[1] ?? text?.match(/registerApp\(\s*\{([\s\S]*?)\}\s*\)/)?.[1];
       if (!bloque) continue;
       const tags = [...bloque.matchAll(/"([a-z][a-z0-9]*-[a-z0-9-]+)"/gi)].map((m) => m[1]!);
       if (tags.length) return { tags, como: nombre };
@@ -81,15 +81,15 @@ export async function tagsRegistrados(raiz: string, rutaRegistro: string): Promi
 }
 
 /** Lee el catálogo de la demo y devuelve sus entradas (o el error). */
-function leerCatalogo(ruta: string): { entradas: Array<{ tag: string; file: string }>; error?: string } {
-  if (!existsSync(ruta)) return { entradas: [], error: `no existe ${ruta}` };
+function readCatalogo(route: string): { entradas: Array<{ tag: string; file: string }>; error?: string } {
+  if (!existsSync(route)) return { entradas: [], error: `no existe ${route}` };
   let datos: unknown;
   try {
-    datos = JSON.parse(readFileSync(ruta, 'utf8'));
+    datos = JSON.parse(readFileSync(route, 'utf8'));
   } catch (err) {
-    return { entradas: [], error: `no se puede leer ${ruta}: ${err instanceof Error ? err.message : String(err)}` };
+    return { entradas: [], error: `no se puede leer ${route}: ${err instanceof Error ? err.message : String(err)}` };
   }
-  if (!Array.isArray(datos)) return { entradas: [], error: `${ruta} no es una lista` };
+  if (!Array.isArray(datos)) return { entradas: [], error: `${route} no es una lista` };
   const entradas: Array<{ tag: string; file: string }> = [];
   const errores: string[] = [];
   for (const item of datos) {
@@ -110,16 +110,16 @@ function esRedireccion(html: string): boolean {
 }
 
 /** Módulos de galería propios de la app (`view/demo/components/*galeria*.ts|mjs`). */
-function galeriasLocales(raiz: string): Array<{ rel: string; texto: string }> {
+function galeriasLocales(raiz: string): Array<{ rel: string; text: string }> {
   const carpeta = join(raiz, 'view', 'demo', 'components');
   if (!existsSync(carpeta)) return [];
-  const salida: Array<{ rel: string; texto: string }> = [];
+  const salida: Array<{ rel: string; text: string }> = [];
   for (const nombre of readdirSync(carpeta)) {
     if (!/galeria/i.test(nombre)) continue;
     if (!/\.(ts|mjs|js)$/.test(nombre)) continue;
-    const texto = leer(join(carpeta, nombre));
-    if (texto === null) continue;
-    salida.push({ rel: `view/demo/components/${nombre}`, texto });
+    const text = leer(join(carpeta, nombre));
+    if (text === null) continue;
+    salida.push({ rel: `view/demo/components/${nombre}`, text });
   }
   return salida;
 }
@@ -128,77 +128,77 @@ function galeriasLocales(raiz: string): Array<{ rel: string; texto: string }> {
  * Verifica la demo de una app. Devuelve las fallas (rojo) y los avisos (informativos); nunca lanza
  * por un archivo que falte: un archivo que falta ES una falla, con su mensaje.
  */
-export async function verificarDemoCompartida(opciones: OpcionesVerificarDemo): Promise<ResultadoVerificarDemo> {
-  const raiz = resolve(opciones.raiz);
-  const rutaManifest = resolve(raiz, opciones.manifest ?? MANIFEST_POR_DEFECTO);
+export async function verifyDemoCompartida(options: VerifyDemoOptions): Promise<VerifyDemoResult> {
+  const raiz = resolve(options.raiz);
+  const rutaManifest = resolve(raiz, options.manifest ?? MANIFEST_POR_DEFECTO);
   const fallas: string[] = [];
-  const avisos: string[] = [];
+  const notices: string[] = [];
 
   // W-DEMO-01 · el armazón es el del kit.
-  const candidatos = opciones.html
-    ? [resolve(raiz, opciones.html)]
+  const candidatos = options.html
+    ? [resolve(raiz, options.html)]
     : [resolve(raiz, HTML_POR_DEFECTO), resolve(raiz, 'index.html')];
   let demoHtml: string | null = null;
   let demoRel = '';
-  for (const ruta of candidatos) {
-    const texto = leer(ruta);
-    if (texto === null) continue;
-    if (esRedireccion(texto)) continue; // Compatibility shim: the real demo is another page.
-    demoHtml = texto;
-    demoRel = ruta.slice(raiz.length + 1).replace(/\\/g, '/');
+  for (const route of candidatos) {
+    const text = leer(route);
+    if (text === null) continue;
+    if (esRedireccion(text)) continue; // Compatibility shim: the real demo is another page.
+    demoHtml = text;
+    demoRel = route.slice(raiz.length + 1).replace(/\\/g, '/');
     break;
   }
   if (demoHtml === null) {
     fallas.push(
-      `W-DEMO-01: no se encuentra la página de la demo (${opciones.html ?? HTML_POR_DEFECTO} o index.html)`,
+      `W-DEMO-01: no se encuentra la página de la demo (${options.html ?? HTML_POR_DEFECTO} o index.html)`,
     );
   } else {
     if (!/<iswc-doc-demo[\s>]/.test(demoHtml)) {
       fallas.push(`W-DEMO-01: ${demoRel} no usa el shell compartido <iswc-doc-demo> (la del kit la usa)`);
     }
-    const htmlUsaCompartido = MODULOS_COMPARTIDOS.some((m) => demoHtml!.includes(m));
+    const htmlUsaCompartido = MODULES_COMPARTIDOS.some((m) => demoHtml!.includes(m));
     const locales = galeriasLocales(raiz);
-    const puente = locales.filter((l) => MODULOS_COMPARTIDOS.some((m) => l.texto.includes(m)));
-    const propias = locales.filter((l) => !MODULOS_COMPARTIDOS.some((m) => l.texto.includes(m)));
+    const puente = locales.filter((l) => MODULES_COMPARTIDOS.some((m) => l.text.includes(m)));
+    const propias = locales.filter((l) => !MODULES_COMPARTIDOS.some((m) => l.text.includes(m)));
     if (!htmlUsaCompartido && !puente.length) {
       fallas.push(
         `W-DEMO-01: ${demoRel} no usa la galería compartida del kit (` +
-        `${MODULOS_COMPARTIDOS.join(' o ')}): la demo de una app se arma con los componentes de iswc-base`,
+        `${MODULES_COMPARTIDOS.join(' o ')}): la demo de una app se arma con los componentes de iswc-base`,
       );
     }
     for (const l of propias) {
       fallas.push(
-        `W-DEMO-01: ${l.rel} es una galería propia (no usa ${MODULOS_COMPARTIDOS.join(' o ')}): nada de UI reinventada`,
+        `W-DEMO-01: ${l.rel} es una galería propia (no usa ${MODULES_COMPARTIDOS.join(' o ')}): nada de UI reinventada`,
       );
     }
   }
 
   // W-DEMO-02 · el catálogo.
-  const { entradas, error } = leerCatalogo(rutaManifest);
+  const { entradas, error } = readCatalogo(rutaManifest);
   if (error) fallas.push(`W-DEMO-02: ${error}`);
-  if (!entradas.length && !error) fallas.push(`W-DEMO-02: ${opciones.manifest ?? MANIFEST_POR_DEFECTO} está vacío`);
+  if (!entradas.length && !error) fallas.push(`W-DEMO-02: ${options.manifest ?? MANIFEST_POR_DEFECTO} está vacío`);
 
   // W-DEMO-03 · todo componente registrado está en el catálogo.
-  const enCatalogo = new Set(entradas.map((e) => e.tag));
-  const registro = await tagsRegistrados(raiz, opciones.registro ?? REGISTRO_POR_DEFECTO);
-  const faltantes = registro.tags.filter((t) => !enCatalogo.has(t));
+  const inCatalogo = new Set(entradas.map((e) => e.tag));
+  const registro = await tagsRegistrados(raiz, options.registro ?? REGISTRY_POR_DEFECTO);
+  const faltantes = registro.tags.filter((t) => !inCatalogo.has(t));
   if (faltantes.length) {
     fallas.push(`W-DEMO-03: componentes registrados sin demo en el catálogo: ${faltantes.join(', ')}`);
   } else if (!registro.tags.length) {
-    avisos.push(`W-DEMO-03: no se pudo leer el registro de tags (${registro.como}): el catálogo no se pudo cotejar`);
+    notices.push(`W-DEMO-03: no se pudo leer el registro de tags (${registro.como}): el catálogo no se pudo cotejar`);
   }
 
   // W-DEMO-04 · cada entrada apunta a su definición, con su demo.
   for (const entrada of entradas) {
     const rutaDef = resolve(dirname(rutaManifest), entrada.file.split('?')[0]!);
-    const texto = leer(rutaDef);
-    if (texto === null) {
+    const text = leer(rutaDef);
+    if (text === null) {
       fallas.push(`W-DEMO-04: ${entrada.tag}: no existe su definición (${entrada.file})`);
       continue;
     }
     let def: { $schema?: string; tag?: string; sections?: { blocks?: { kind?: string }[] }[] };
     try {
-      def = JSON.parse(texto) as typeof def;
+      def = JSON.parse(text) as typeof def;
     } catch (err) {
       fallas.push(`W-DEMO-04: ${entrada.tag}: su definición no es JSON (${err instanceof Error ? err.message : String(err)})`);
       continue;
@@ -209,18 +209,18 @@ export async function verificarDemoCompartida(opciones: OpcionesVerificarDemo): 
     if (!bloques.some((b) => b.kind === 'demo')) {
       fallas.push(`W-DEMO-04: ${entrada.tag}: su definición no tiene ningún bloque demo (el playground del componente)`);
     } else if (!bloques.some((b) => b.kind === 'demo' && 'controls' in b)) {
-      avisos.push(`W-DEMO-04: ${entrada.tag}: su demo no trae controles (playground sin knobs)`);
+      notices.push(`W-DEMO-04: ${entrada.tag}: su demo no trae controles (playground sin knobs)`);
     }
   }
 
-  return { ok: fallas.length === 0, fallas, avisos, faltantes };
+  return { ok: fallas.length === 0, fallas, notices, faltantes };
 }
 
 /** Texto del reporte (para consola o para un archivo del reporte). */
-export function resumirVerificacion(r: ResultadoVerificarDemo): string {
+export function resumirVerificacion(r: VerifyDemoResult): string {
   const lineas: string[] = [];
   for (const f of r.fallas) lineas.push(`  ROJO  ${f}`);
-  for (const a of r.avisos) lineas.push(`  AVISO ${a}`);
+  for (const a of r.notices) lineas.push(`  AVISO ${a}`);
   lineas.push(r.ok ? 'demo compartida: VERDE' : `demo compartida: ROJO (${r.fallas.length} falla(s))`);
   return lineas.join('\n');
 }
@@ -228,7 +228,7 @@ export function resumirVerificacion(r: ResultadoVerificarDemo): string {
 /** CLI: `deno run -A <este fichero> [raiz]`. */
 async function main(): Promise<void> {
   const raiz = process.argv[2] ? resolve(process.argv[2]) : process.cwd();
-  const r = await verificarDemoCompartida({ raiz });
+  const r = await verifyDemoCompartida({ raiz });
   console.log(resumirVerificacion(r));
   process.exit(r.ok ? 0 : 1);
 }

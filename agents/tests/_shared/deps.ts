@@ -6,21 +6,21 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { unirDeps } from '../../../src/cdn/build/graph.ts';
+import { joinDeps } from '../../../src/cdn/build/graph.ts';
 import type { DepsJson } from '../../../src/cdn/build/graph.schemas.ts';
-import type { DepsIndice } from '../../../src/cdn/build/graph.schemas.ts';
+import type { DepsIndex } from '../../../src/cdn/build/graph.schemas.ts';
 
 /** Categorías del índice más `core`. */
-export function partesDeps(indice: DepsIndice): string[] {
+export function partsDeps(indice: DepsIndex): string[] {
   return [...new Set([...Object.values(indice.categorias), 'core'])].sort();
 }
 
 /** Índice + partes de `dist` (carpeta `dist/cdn`) unidos en un `DepsJson`. */
-export function leerDeps(dist: string): DepsJson | null {
-  const ruta = join(dist, 'deps.json');
-  if (!existsSync(ruta)) return null;
-  const indice = JSON.parse(readFileSync(ruta, 'utf8')) as DepsIndice;
+export function readDeps(dist: string): DepsJson | null {
+  const route = join(dist, 'deps.json');
+  if (!existsSync(route)) return null;
+  const indice = JSON.parse(readFileSync(route, 'utf8')) as DepsIndex;
   const partes: Record<string, DepsJson> = {};
-  for (const cat of partesDeps(indice)) partes[cat] = JSON.parse(readFileSync(join(dist, 'deps', `${cat}.json`), 'utf8'));
-  return unirDeps(partes, indice.sha);
+  for (const cat of partsDeps(indice)) partes[cat] = JSON.parse(readFileSync(join(dist, 'deps', `${cat}.json`), 'utf8'));
+  return joinDeps(partes, indice.sha);
 }

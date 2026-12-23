@@ -17,11 +17,11 @@ const TEXTO = /\.(?:html?|md|m?js|ts|json|css|txt)$/i;
 const OMITIR = new Set(['node_modules', '.git', '.tmp', '.tmp-scss', 'assets']);
 
 /** `viejo → nuevo` de los archivos cuyo hash cambió; los ambiguos quedan fuera. */
-export function cambiosDeHash(viejos: Record<string, string>, nuevos: Record<string, string>): Map<string, string> {
+export function cambiosOfHash(viejos: Record<string, string>, nuevos: Record<string, string>): Map<string, string> {
   const cambios = new Map<string, string>();
   const ambiguos = new Set<string>();
-  for (const [ruta, viejo] of Object.entries(viejos)) {
-    const nuevo = nuevos[ruta];
+  for (const [route, viejo] of Object.entries(viejos)) {
+    const nuevo = nuevos[route];
     if (!nuevo || nuevo === viejo) continue;
     if (cambios.has(viejo) && cambios.get(viejo) !== nuevo) ambiguos.add(viejo);
     cambios.set(viejo, nuevo);
@@ -31,9 +31,9 @@ export function cambiosDeHash(viejos: Record<string, string>, nuevos: Record<str
 }
 
 /** Reemplaza en un texto; devuelve el texto nuevo. */
-export function reemplazarHashes(texto: string, cambios: Map<string, string>): string {
-  if (!cambios.size) return texto;
-  return texto.replace(/([?&]v=)([0-9a-z]+)(?![0-9a-z])/g, (todo, pre: string, h: string) => {
+export function reemplazarHashes(text: string, cambios: Map<string, string>): string {
+  if (!cambios.size) return text;
+  return text.replace(/([?&]v=)([0-9a-z]+)(?![0-9a-z])/g, (todo, pre: string, h: string) => {
     const nuevo = cambios.get(h);
     return nuevo ? pre + nuevo : todo;
   });
@@ -50,12 +50,12 @@ function* archivos(dir: string): Generator<string> {
 
 /** Barre las raíces (carpetas o archivos); devuelve cuántos archivos cambió. */
 export function barrerHashes(viejos: Record<string, string>, nuevos: Record<string, string>, raices: string[]): number {
-  const cambios = cambiosDeHash(viejos, nuevos);
+  const cambios = cambiosOfHash(viejos, nuevos);
   if (!cambios.size) return 0;
   let n = 0;
   for (const raiz of raices) {
-    const lista = statSync(raiz).isDirectory() ? archivos(raiz) : [raiz];
-    for (const f of lista) {
+    const list = statSync(raiz).isDirectory() ? archivos(raiz) : [raiz];
+    for (const f of list) {
       const prev = readFileSync(f, 'utf8');
       if (!prev.includes('v=')) continue;
       const next = reemplazarHashes(prev, cambios);
@@ -67,3 +67,11 @@ export function barrerHashes(viejos: Record<string, string>, nuevos: Record<stri
   return n;
 }
 
+
+
+// ── Alias @deprecated (migracion de idioma, 11-dic-2026): el nombre viejo sigue vivo dos olas.
+/**
+ * @deprecated Renombrado a `cambiosOfHash` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export const cambiosDeHash = cambiosOfHash;

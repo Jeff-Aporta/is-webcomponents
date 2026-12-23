@@ -1,5 +1,5 @@
 // @contexto INDICE.md · src/components/helpers/format-number.md
-import { define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
+import { define } from '@jeff-aporta/iswc-base/core/base/iswc-element.js';
 import { createFormatElement } from './format.js';
 import css from 'iswc:css';
 

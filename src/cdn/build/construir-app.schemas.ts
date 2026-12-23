@@ -5,7 +5,7 @@
 import { z } from "zod";
 
 /** Una página de la app: el HTML que recibe el bloque `iswc:precarga` y qué cierres precarga. */
-export const PaginaAppSchema = z.object({
+export const PageAppSchema = z.object({
   /** HTML relativo a `raiz` (`index.html`, `view/hola/index.html`). Debe llevar las marcas `iswc:precarga`. */
   archivo: z.string(),
   /** Tags `iswc-*` del kit cuyo cierre (de `deps.json` del pin) se precarga; los del lote van por el lote. */
@@ -13,7 +13,7 @@ export const PaginaAppSchema = z.object({
   /** Tags de la app (claves de `tags`) o fuentes relativas a `raiz` (`src/js/arranque.ts`) cuyo cierre se precarga. */
   app: z.array(z.string()).optional(),
 });
-export type PaginaApp = z.infer<typeof PaginaAppSchema>;
+export type PageApp = z.infer<typeof PageAppSchema>;
 
 /** Lote ESM del armazón: los tags del kit en UN módulo de la app, armado desde el pin publicado. */
 export const LoteAppSchema = z.object({
@@ -35,7 +35,7 @@ export const PluginAppSchema = z.object({
   /** Carpeta fuente (relativa a `raiz`) con `<nombre>.json` por paleta; se copia a `<salida>/palettes/` y se declara en `paletas`. Por defecto `src/palettes` si existe. */
   paletas: z.string().optional(),
   /** Módulos de herramientas ya construidos (`ruta` relativa a `<salida>`, p. ej. `js/tools/x.min.mjs`) que `cargarPlugin` importa. */
-  herramientas: z.array(z.object({ nombre: z.string(), ruta: z.string() })).optional(),
+  herramientas: z.array(z.object({ nombre: z.string(), route: z.string() })).optional(),
   /**
    * Tags que la app publica y NO empiezan por su prefijo (los del ecosistema: `iswc-*`, que el kit no renombra).
    * Es la lista que el manifiesto declara en `registra` y la que el registro del kit (`plugins.json`) usa para saber
@@ -48,24 +48,24 @@ export const PluginAppSchema = z.object({
    */
   vistas: z.record(z.string(), z.object({
     titulo: z.string().optional(),
-    ruta: z.string(),
+    route: z.string(),
     tags: z.array(z.string()).default([]),
     layout: z.string().optional(),
   })).optional(),
   /** Layouts (armazones) de la app: nombre → `{ruta?, tags}`. */
   layouts: z.record(z.string(), z.object({
     titulo: z.string().optional(),
-    ruta: z.string().optional(),
+    route: z.string().optional(),
     tags: z.array(z.string()).default([]),
   })).optional(),
   /** Rutas públicas de la app → nombre de la vista que abren (`/panel` → `panel`). */
-  rutas: z.record(z.string(), z.string()).optional(),
+  routes: z.record(z.string(), z.string()).optional(),
   /** De dónde saca sus datos la app (informativo): API, autenticación y endpoints. */
   datos: z.record(z.string(), z.unknown()).optional(),
 });
 export type PluginApp = z.infer<typeof PluginAppSchema>;
 
-export const ConstruirAppOptsSchema = z.object({
+export const BuildAppOptsSchema = z.object({
   /** Carpeta absoluta de la app (la que tiene `deno.json`). */
   raiz: z.string(),
   /** Prefijo de sus tags (`av`, `erp`): nombra el registrador `<prefijo>Loader.min.mjs`. */
@@ -87,7 +87,7 @@ export const ConstruirAppOptsSchema = z.object({
   /** Sella `?v=` (Pages, carpeta local). Por defecto: `deno.json` → `iswc.host` no es una URL inmutable. */
   origenMutable: z.boolean().optional(),
   /** Páginas con bloque de precarga. Por defecto `index.html` y `view/**\/*.html` que lleven las marcas. */
-  html: z.array(z.union([z.string(), PaginaAppSchema])).optional(),
+  html: z.array(z.union([z.string(), PageAppSchema])).optional(),
   /** Tag de la app → fuente relativa a `raiz` (`av-app` → `src/js/components/av/av-app.ts`): registrador y deps. */
   tags: z.record(z.string(), z.string()).optional(),
   /** Especificadores que quedan externos y resuelve el import map (`zod` siempre). */
@@ -109,7 +109,7 @@ export const ConstruirAppOptsSchema = z.object({
   /** Staging SCSS → CSS relativo a `raiz` (espejo de la raíz). Por defecto `.tmp-scss`. */
   staging: z.string().optional(),
 });
-export type ConstruirAppOpts = z.infer<typeof ConstruirAppOptsSchema>;
+export type BuildAppOpts = z.infer<typeof BuildAppOptsSchema>;
 
 /** Lo que devuelve `construirApp`: qué salió y qué tocó. */
 export const InformeBuildSchema = z.object({

@@ -40,13 +40,13 @@ if (!existsSync(repo)) {
 }
 
 /** Ficheros de código que pueden tener un fixture temporal (sin worktrees ni carpetas ocultas). */
-function codigoDe(dir, acc = []) {
+function codeOf(dir, acc = []) {
   let entradas;
   try { entradas = readdirSync(dir, { withFileTypes: true }); } catch { return acc; }
   for (const e of entradas) {
     if (e.name === 'node_modules' || e.name.startsWith('.') || e.name === 'WT') continue;
     const p = join(dir, e.name);
-    if (e.isDirectory()) { codigoDe(p, acc); continue; }
+    if (e.isDirectory()) { codeOf(p, acc); continue; }
     if (!/\.(ts|mjs|js|mts)$/.test(e.name)) continue;
     if (/\.test\.ts$/.test(e.name)) acc.push(p);
   }
@@ -57,7 +57,7 @@ function codigoDe(dir, acc = []) {
 const usaMkdtemp = (txt) => /mkdtempSync/.test(txt);
 
 /** Código sin comentarios, cadenas ni literales de regex (para no pescar menciones en prosa). */
-function soloCodigo(txt) {
+function soloCode(txt) {
   return txt
     .replace(/\/\*[\s\S]*?\*\//g, ' ')
     .replace(/(^|[^:])\/\/.*$/gm, '$1 ')
@@ -69,7 +69,7 @@ function soloCodigo(txt) {
 
 /** Nombres de fixture fijos bajo `.tmp/`: `'.tmp', 'nombre'` o `'.tmp/nombre'`. */
 function temporalesDe(txt) {
-  const codigo = soloCodigo(txt);
+  const codigo = soloCode(txt);
   const salida = new Set();
   for (const m of codigo.matchAll(/\.tmp['"`]\s*,\s*['"`]([A-Za-z0-9._-]+)['"`]/g)) salida.add(m[1]);
   for (const m of codigo.matchAll(/\.tmp\/([A-Za-z0-9._-]+)/g)) salida.add(m[1]);
@@ -77,7 +77,7 @@ function temporalesDe(txt) {
 }
 
 const usos = new Map();
-for (const abs of codigoDe(repo)) {
+for (const abs of codeOf(repo)) {
   const txt = readFileSync(abs, 'utf8');
   const nombres = temporalesDe(txt);
   if (!nombres.length) continue;

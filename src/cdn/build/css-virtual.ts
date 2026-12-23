@@ -3,7 +3,7 @@
  * css-virtual.ts — el import virtual `iswc:css` (plan D6): el CSS de cada componente viaja dentro de su módulo.
  *
  *   import css from 'iswc:css';               // .tmp-scss/src/<ruta del importador>.css, minificado
- *   import base from 'iswc:css/host-base';    // .tmp-scss/src/core/host-base.css (hojas comunes del core)
+ *   import base from 'iswc:css/host-base';    // .tmp-scss/src/core/base/host-base.css (hojas comunes del core)
  *
  *   cssVirtual(opts)             plugin esbuild; va DESPUÉS de `aliasKit` (bundleMinJs ya lo lleva).
  *   rutaCssVirtual(esp, imp, o)  .css del staging que corresponde a un especificador y su importador, o null.
@@ -15,7 +15,7 @@
  * módulo recibe `''` y el build avisa (hay componentes sin `.scss`).
  *
  * Fuera de esbuild: Deno resuelve `iswc:css` por el import map de `deno.json` (`core/iswc-css-vacio.ts`) y
- * `agents/scripts/serve.mjs` lo reescribe a `/__css/<ruta>.css.js`, que sirve este mismo `cssMinificado`.
+ * `agents/scripts/dev/serve.mjs` lo reescribe a `/__css/<ruta>.css.js`, que sirve este mismo `cssMinificado`.
  */
 import { existsSync } from 'node:fs';
 import { isAbsolute, join, relative } from 'node:path';
@@ -34,7 +34,7 @@ const RAIZ_SRC = import.meta.url.startsWith('file:') ? fileURLToPath(new URL('..
 const STAGING = join(RAIZ_SRC, '..', '.tmp-scss', 'src');
 
 /** `.css` del staging para `especificador` importado desde `importador` (ruta absoluta), o null si no aplica. */
-export function rutaCssVirtual(especificador: string, importador: string, opts: CssVirtualOptions = {}): string | null {
+export function routeCssVirtual(especificador: string, importador: string, opts: CssVirtualOptions = {}): string | null {
   const staging = opts.staging ?? STAGING;
   const fuentes = opts.fuentes ?? RAIZ_SRC;
   if (especificador.startsWith(`${ESPECIFICADOR_CSS}/`)) return join(staging, 'core', `${especificador.slice(ESPECIFICADOR_CSS.length + 1)}.css`);
@@ -57,7 +57,7 @@ export function cssVirtual(opts: CssVirtualOptions = {}): Plugin {
     name: 'iswc-css',
     setup(b) {
       b.onResolve({ filter: FILTRO }, (args) => {
-        const archivo = rutaCssVirtual(args.path, args.importer, opts);
+        const archivo = routeCssVirtual(args.path, args.importer, opts);
         return { path: archivo ?? `sin-hoja:${args.importer}`, namespace: 'iswc-css', pluginData: { importador: args.importer } };
       });
       b.onLoad({ filter: /.*/, namespace: 'iswc-css' }, async (args) => {
@@ -69,3 +69,11 @@ export function cssVirtual(opts: CssVirtualOptions = {}): Plugin {
     },
   };
 }
+
+
+// ── Alias @deprecated (migracion de idioma, 11-dic-2026): el nombre viejo sigue vivo dos olas.
+/**
+ * @deprecated Renombrado a `routeCssVirtual` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export const rutaCssVirtual = routeCssVirtual;

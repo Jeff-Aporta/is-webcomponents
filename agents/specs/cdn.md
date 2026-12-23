@@ -13,14 +13,14 @@ Publicación y loader: §Detalle operativo, abajo.
 
 ## Contexto
 
-El kit se consume desde jsDelivr/GitHub Pages como módulos por tag. La galería local sirve `dist/cdn/` vía `agents/scripts/serve.mjs`.
+El kit se consume desde jsDelivr/GitHub Pages como módulos por tag. La galería local sirve `dist/cdn/` vía `agents/scripts/dev/serve.mjs`.
 
 ## S-C1 Layout de salida
 
 - Solo `dist/cdn/<categoria>/<tag>.min.js` (+ `.min.css` si el componente tiene estilos).
 - `dist/cdn/core/loader.min.mjs` + `core/loader.md` (banner con rutas MD).
 - **No** `dist/cdn/all.min.js`, **no** `category.*.min.js`, **no** `.js` sueltos en `dist/` raíz.
-- Build: `deno task build` → `deno run -A --no-check agents/scripts/build.mjs`.
+- Build: `deno task build` → `deno run -A --no-check agents/scripts/build/build.mjs`.
 
 ## S-C2 Loader
 
@@ -62,11 +62,11 @@ El kit se consume desde jsDelivr/GitHub Pages como módulos por tag. La galería
 | `<categoria>/<name>.classic.js` | Solo si se pide: artefacto clásico IIFE (`deno task build:classic`) |
 | `skills/<name>/SKILL.md` | Skills para agentes (copiado en build) |
 
-Íconos (4-nov-2026): **ninguna colección completa se versiona**. Solo viajan los que el kit y las apps usan de verdad, en `assets/iconify/<set>/<nombre>.svg` (fuera de `dist/`; los genera `deno task icons` = `assets/dl.js`, que barre el código, suma `extra` y poda lo que nadie usa). Las apps los sirven desde jsDelivr con `<html data-icons>`; lo que no esté ahí, y todo el catálogo del explorador de la galería (familias `/collections`, nombres `/collection?prefix=`, búsqueda `/search` y SVG por lotes `/<set>.json?icons=a,b`), lo sirve la API de Iconify vía `core/icon-loader`, cacheado en localStorage (TTL 15 días). `dist/assets/icons/` ya no existe (guardián `agents/tests/gobernanza/assets-copia-unica.test.ts`). **No** recrear `README.txt` en `dist/cdn/`: el consolidador del loader es el índice.
+Íconos (4-nov-2026): **ninguna colección completa se versiona**. Solo viajan los que el kit y las apps usan de verdad, en `assets/iconify/<set>/<nombre>.svg` (fuera de `dist/`; los genera `deno task icons` = `assets/dl.js`, que barre el código, suma `extra` y poda lo que nadie usa). Las apps los sirven desde jsDelivr con `<html data-icons>`; lo que no esté ahí, y todo el catálogo del explorador de la galería (familias `/collections`, nombres `/collection?prefix=`, búsqueda `/search` y SVG por lotes `/<set>.json?icons=a,b`), lo sirve la API de Iconify vía `core/icon-loader`, cacheado en localStorage (TTL 15 días). `dist/assets/icons/` ya no existe (guardián `agents/tests/governance/cdn/assets-single-copy.test.ts`). **No** recrear `README.txt` en `dist/cdn/`: el consolidador del loader es el índice.
 
 ### Build único con splitting
 
-Desde F3 (plan de carga modular (F3, aquí mismo) D2/D5) `agents/scripts/build.mjs` corre **un** `esbuild.build` (`bundleKit` en `src/cdn/build/bundle-kit.ts`) con `splitting: true`, `format: 'esm'`, `chunkNames: '_chunks/[name]-[hash]'` y `outExtension: { '.js': '.mjs' }`.
+Desde F3 (plan de carga modular (F3, aquí mismo) D2/D5) `agents/scripts/build/build.mjs` corre **un** `esbuild.build` (`bundleKit` en `src/cdn/build/bundle-kit.ts`) con `splitting: true`, `format: 'esm'`, `chunkNames: '_chunks/[name]-[hash]'` y `outExtension: { '.js': '.mjs' }`.
 
 - **Entradas:** cada módulo de `src/components` en su ruta pública de siempre (`<categoria>/<nombre>.min.mjs`; también los utils que se consumen por URL, como `diagrams/theme` o `helpers/md-lite`), `src/core/*.ts` (`core/<x>.min.mjs`), `src/cdn/loader.ts` (`core/loader.min.mjs`) y `lib/{obj,ref-obj,zod}.min.mjs`. Todas las salidas viven a un nivel de `dist/cdn/`, así una ruta relativa (`../lib/zod.min.mjs`, `../diagrams/themes/…`) vale igual desde una entrada que desde un chunk.
 - **Chunks automáticos:** lo que usan dos entradas sale a `_chunks/`; no hay lista de «componentes externos». El molde `IswcElement` existe en un solo archivo (guardián `gobernanza/cdn-folders`). Siguen **externos** `zod` (`lib/zod.min.mjs`) y `src/ai` (`lib/ai/*.min.mjs`, build aparte).
@@ -75,7 +75,7 @@ Desde F3 (plan de carga modular (F3, aquí mismo) D2/D5) `agents/scripts/build.m
 - **Extensiones (D2):** `.mjs` = módulo ES, `.js` = clásico. Los únicos `.js` de `dist/cdn` son la copia compat `core/loader.min.js` y los `*.classic.js` que se pidan (guardián `gobernanza/extension-modulos`). La galería (`dist/scripts`, `dist/pages`, `dist/previews`, `dist/gallery-app.min.js`) no es parte del CDN y conserva `.min.js`.
 - **Clásico opcional:** `deno task build:classic -- <tag> [<tag>…]` → `<categoria>/<tag>.classic.js`, IIFE autosuficiente (core, zod y estilos dentro) para `<script src>` sin módulos. No entra en `deno task build` ni en el catálogo.
 - **`?v=`:** desde F7 **ningún `.mjs` de `dist/cdn` lleva `?v=` dentro** (ni chunks ni entradas: `stampDirectory(dist, …, { sellarMjs: false })`); el build sí sella CSS/`.js` y los HTML de `index.html`/`demos/**` (orígenes mutables: Pages y carpeta local) y escribe el mapa en `asset-hashes.json`. Un `.mjs` que otro módulo importa por ruta relativa (`lib/zod.min.mjs`, capas `core/loader-<x>`, tags pedidos con `import()` desde otro) sale del mapa y de `v` (`mjsReferenciados`): su URL es una sola, sin `?v=`, para el loader, la galería y los HTML. `deps/<cat>.json` lleva en `v` el `?v=` del resto de entradas. El loader no lo lleva embebido (`__IS_ASSET_HASHES__` = `{}`): en orígenes mutables sella sus `import()` con `v` y hojas/módulos de página con `asset-hashes.json` en diferido (`loader-hashes`); sobre un pin SHA de jsDelivr/githack nunca añade `?v=` (`esUrlInmutable`, `src/cdn/build/asset-url.ts`): la URL ya es inmutable. Los bundles de la galería (`dist/pages`, `dist/scripts`) importan las entradas del kit con el `?v=` del mismo mapa (una sola instancia por módulo). Precio: en Pages un módulo compartido se revalida por la caché HTTP (`max-age=600`), no por `?v=`; los chunks son por contenido y sobre pin SHA todo es inmutable.
-- **Lote ESM opcional (F7, 0.3):** `deno task build:lote -- tag1,tag2,… [--out=<archivo>] [--zod=<especificador>]` (`agents/scripts/build-lote.mjs`) arma UN `.min.mjs` autosuficiente con los tags y todo lo que importan (core incluido), `zod` externo (por defecto el especificador `zod` del import map de la app), y exporta `tags`. Lo publica el **consumidor** en su propio dist (no va en `dist/cdn` ni en el catálogo) y lo registra con `iswcLoader.registerApp({ <tag>: <href del lote> })`, así `load`/`ensure` y las `static deps` usan el lote. Debe incluir los hijos de sus padres: un hijo que falte se pide al kit y trae otra copia del core. Medido (Edge headless, HTTP/2 local, 5 corridas en frío, mediana) con los 38 tags de `SHELL_KIT_TAGS` de Avatar: 520 ms frente a 1 290 ms con chunks + `modulepreload` (10 peticiones frente a 110; detalle en este mismo spec (§F7a)).
+- **Lote ESM opcional (F7, 0.3):** `deno task build:lote -- tag1,tag2,… [--out=<archivo>] [--zod=<especificador>]` (`agents/scripts/build/build-lote.mjs`) arma UN `.min.mjs` autosuficiente con los tags y todo lo que importan (core incluido), `zod` externo (por defecto el especificador `zod` del import map de la app), y exporta `tags`. Lo publica el **consumidor** en su propio dist (no va en `dist/cdn` ni en el catálogo) y lo registra con `iswcLoader.registerApp({ <tag>: <href del lote> })`, así `load`/`ensure` y las `static deps` usan el lote. Debe incluir los hijos de sus padres: un hijo que falte se pide al kit y trae otra copia del core. Medido (Edge headless, HTTP/2 local, 5 corridas en frío, mediana) con los 38 tags de `SHELL_KIT_TAGS` de Avatar: 520 ms frente a 1 290 ms con chunks + `modulepreload` (10 peticiones frente a 110; detalle en este mismo spec (§F7a)).
 - **Catálogo del loader:** va dentro de `core/loader.min.mjs` (compacto: `aliases` + `categories`; el núcleo reconstruye `tags`), sustituido como texto solo en `src/cdn/loader.ts` (`catalogoEnLoader`). Con `define` de objeto esbuild lo inyectaba en el chunk de runtime que importa todo el kit (F3: 25 KB de catálogo en el cierre de cada componente).
 - **Compat `loader.min.js`:** se publica mientras haya consumidores con la URL vieja pineada; se retira cuando re-pineen (F5). La raíz `dist/cdn/loader.min.mjs` re-exporta `./core/loader.min.mjs` (no puede ser copia: el loader importa `../_chunks/…`).
 - **Tamaño publicado (D8):** `gobernanza/tamano-publicado` mide `git archive HEAD` (tope = lo medido tras sacar las colecciones de íconos + 10 %; jsDelivr rechaza > 50 MB) y `dist/cdn`.
@@ -125,7 +125,7 @@ definirse) y el resto con `load` (progresivo).
   quita el pin y hay espejos). Nada de top-level await en los módulos que cargan las apps (WebView Android).
 - Componentes de app (`registerApp`): `.mjs` → `import()`, `.js` → script clásico; un módulo ES con extensión `.js`
   pasa `type: 'module'`. `deps` (`tag` → hrefs) precarga su cierre.
-- Implementación de referencia para apps: las plantillas de `agents/skills/iswc-foundation/templates/` (`index.html`,
+- Implementación de referencia para apps: las templates de `agents/skills/iswc-foundation/templates/` (`index.html`,
   `view/**/index.html` y `src/utils/build.ts`, que escribe el bloque `<!-- iswc:precarga:inicio -->`…`fin` desde
   `src/vendor/iswc-base/deps.json`). Ojo al orden: el `<script type="module">` del loader va **antes** del registrador
   de la app (los módulos se ejecutan en orden de documento y el registrador necesita `globalThis.iswcLoader`).
@@ -210,7 +210,7 @@ así (F5b, por app):
    `*.min.js` del kit armadas en runtime (`new URL('x.min.js', L.selfBase)` y similares). Un SHA anterior a F3 sale con
    exit 3 y lo dice.
 3. **Vendor**: re-vendorizar las tools del kit al mismo SHA (`vendor:ISWC` / `vendor.ts`).
-4. **Bootstrap**: copiar el de las plantillas: import map con el alias, `<meta name="iswc-precargado">` con el pin,
+4. **Bootstrap**: copiar el de las templates: import map con el alias, `<meta name="iswc-precargado">` con el pin,
    `modulepreload` del cierre del shell crítico (del grafo vendorizado, sin `?v=`), `is-base.min.css` y
    `palettes.min.css` no bloqueantes (`preload as=style` + `<noscript>`), loader `core/loader.min.mjs`,
    registrador con `{ href, type: 'module' }` (componentes `.js` ES) o componentes `.mjs`.
@@ -292,7 +292,7 @@ publica además el contrato `iswc-plugin/v1`: `tags` (entradas, con `?v=` en ori
 contenido del registrador, de cada entrada, de cada chunk y de cada paleta). Con esas tres cosas, quien carga el plugin
 con `iswcLoader.cargarPlugin` lo precarga de una vez (ráfaga, no cascada) y puede cachearlo por SHA sin revalidar
 (`cache-first`). El contrato completo y sus reglas están en `src/cdn/loader.md` §CONTRATO de rendimiento; lo vigila
-`src/cdn/build/contrato-rendimiento.ts` (`agents/tests/gobernanza/contrato-rendimiento.test.ts`).
+`src/cdn/build/contrato-rendimiento.ts` (`agents/tests/governance/quality/performance-contract.test.ts`).
 
 Medido en la portada de Avatar (6-nov-2026; HTTP/2 local con jsDelivr y el API simulados a 30 ms, Edge headless,
 `deno task medir`; 5 pares alternados build por archivo de F7b al pin `fb68221d` ↔ `construirApp` al pin `c91ebc82`,
@@ -313,13 +313,13 @@ que incluye el aplanado F9a del kit; con el mismo pin `fb68221d` el conversor so
 | Duplicados · errores | 0 · 0 | 0 · 0 |
 
 **Sigue siendo de cada app:** sus entradas, vistas y páginas (qué tags precarga cada una), `boot.ts`, `define`, el SCSS
-(`build:scss`), los íconos, el despliegue y los tests. Guardián: `agents/tests/gobernanza/construir-app.test.ts` (app de fixture
+(`build:scss`), los íconos, el despliegue y los tests. Guardián: `agents/tests/governance/cdn/construir-app.test.ts` (app de fixture
 contra el `dist` local servido como pin, en Edge headless).
 
 ### Nombre del kit y del repo
 
 - El kit se llama **`iswc-base`** (alias de imports, prosa, rutas, `agents/skills/iswc-base/`).
-- Las URLs del repo usan el nombre REAL en GitHub, `REPO_GITHUB = 'Jeff-Aporta/is-webcomponents'` (`src/core/cdn-ref.ts`; el build, `sync-pins` y `pin-update` usan el mismo valor). Cambiará a `iswc-base` cuando se renombre, coordinado con las apps.
+- Las URLs del repo usan el nombre REAL en GitHub, `REPO_GITHUB = 'Jeff-Aporta/is-webcomponents'` (`src/core/app/cdn-ref.ts`; el build, `sync-pins` y `pin-update` usan el mismo valor). Cambiará a `iswc-base` cuando se renombre, coordinado con las apps.
 - `repoDeUrl` (cdn-ref) toma el repo de la URL desde la que corre el módulo; `shaFromImportUrl` (loader) y `pin-update` (`ALIAS`) reconocen los tres nombres (`iswc-base`, el real y el histórico) y los pines se reescriben al real.
 
 ### Alias `@jeff-aporta/iswc-base`
@@ -329,10 +329,10 @@ Un solo especificador para importar del kit, `@jeff-aporta/iswc-base/<ruta>`, qu
 
 | Dónde | Cómo se resuelve |
 |---|---|
-| Fuentes del kit (`src/**`) | `deno.json` → `"@jeff-aporta/iswc-base/": "./src/"`; tsc por `paths` en `tsconfig.json`; esbuild por el plugin `aliasKit()` (`src/cdn/build/alias.ts`, va solo en `bundleMinJs`); `agents/scripts/serve.mjs` lo reescribe a `/src/<ruta>` al servir. |
+| Fuentes del kit (`src/**`) | `deno.json` → `"@jeff-aporta/iswc-base/": "./src/"`; tsc por `paths` en `tsconfig.json`; esbuild por el plugin `aliasKit()` (`src/cdn/build/alias.ts`, va solo en `bundleMinJs`); `agents/scripts/dev/serve.mjs` lo reescribe a `/src/<ruta>` al servir. |
 | Deno de una app | `deno.json` del consumidor con la entrada a `dist/cdn/` por SHA (ejemplo abajo). |
 | Navegador de una app | `<script type="importmap">` con la **misma** entrada (ejemplo abajo), antes del primer módulo. |
-| `dist/cdn/` publicado | **Rutas relativas**, nunca el alias: el build lo reescribe (`aliasEnDist` en `agents/scripts/build.mjs`) y el dist funciona por jsDelivr, Pages, carpeta local o WebView sin import map. Guardián: `agents/tests/gobernanza/alias-imports.test.ts` (L4). |
+| `dist/cdn/` publicado | **Rutas relativas**, nunca el alias: el build lo reescribe (`aliasEnDist` en `agents/scripts/build/build.mjs`) y el dist funciona por jsDelivr, Pages, carpeta local o WebView sin import map. Guardián: `agents/tests/governance/cdn/alias-imports.test.ts` (L4). |
 | npm (preparado, no publicado) | `package.json` de la raíz (lo escribe el build) con `name: "@jeff-aporta/iswc-base"` y `exports` hacia `dist/cdn/`: los mismos especificadores resuelven por `node_modules` (§npm abajo). |
 
 El build publica `dist/cdn/importmap.json` con la entrada lista para pegar (SHA del build):
@@ -365,14 +365,14 @@ HTML del consumidor (el import map va antes de cualquier `<script type="module">
 
 El SHA lo mueve `pin-update.mjs` (`src/vendor-distributions/shared/tools/`): además de las URL literales, fija la entrada
 del alias en `deno.json` y en el import map de cada HTML a la forma canónica `…@<sha40>/dist/cdn/` (una ruta local se
-respeta). Casos: `agents/tests/gobernanza/pin-update.test.ts` (P10).
+respeta). Casos: `agents/tests/governance/cdn/pin-update.test.ts` (P10).
 
 ### npm (preparado, no publicado)
 
 Plan D9 / F6. **Nada está publicado en npm** (no hay cuenta ni token; nunca se corre `npm publish`). El terreno queda
 listo para que, al publicar, el alias resuelva igual desde `node_modules` que desde el CDN.
 
-- `package.json` en la raíz: lo genera `agents/scripts/build.mjs` al final con `packageJson()` de `src/cdn/build/npm.ts`
+- `package.json` en la raíz: lo genera `agents/scripts/build/build.mjs` al final con `packageJson()` de `src/cdn/build/npm.ts`
   (contrato en `npm.schemas.ts`). No se edita a mano: el siguiente build lo pisa.
 - `exports` = `dist/cdn/exports.json` (`./loader`, `./core/<x>`, `./<cat>/<tag>` y `./<carpeta>/*` → `*.min.mjs`) más
   las formas con extensión que usa el import map (`./<carpeta>/*.min.mjs` y `*.min.css`; por la regla de Node la clave
@@ -386,8 +386,8 @@ listo para que, al publicar, el alias resuelva igual desde `node_modules` que de
   `SEE LICENSE IN LICENSE`.
 - **`version` es provisional**: `0.0.0-<yyyymmdd>.<sha7>` (fecha del commit de HEAD y su SHA corto; un sha7 todo
   dígitos con cero inicial lleva `g` delante para ser semver válido). Se reemplaza por semver real al publicar.
-- `deno task npm:pack` (`agents/scripts/npm-pack.mjs`) arma el tarball en `.tmp/npm/` y reporta peso y archivos (4-nov-2026:
-  ~2,9 MB gzip, ~1 375 archivos). Guardián: `agents/tests/gobernanza/npm-pack.test.ts` (exports cubre el catálogo, cada
+- `deno task npm:pack` (`agents/scripts/build/npm-pack.mjs`) arma el tarball en `.tmp/npm/` y reporta peso y archivos (4-nov-2026:
+  ~2,9 MB gzip, ~1 375 archivos). Guardián: `agents/tests/governance/cdn/npm-pack.test.ts` (exports cubre el catálogo, cada
   destino existe, y el tarball se instala en `.tmp/npm-test/` y Node resuelve los subpaths). Limitación: sin DOM, el
   módulo de un tag lanza en Node al evaluarse (`HTMLElement is not defined`); el loader sí evalúa. npm omite los
   `.gitignore` anidados del tarball (el de `agents/skills/iswc-foundation/templates/` no viaja por npm; sí por el CDN).
@@ -409,7 +409,7 @@ Qué cambia al publicar: los consumidores dejan el import map y el re-pin por SH
 - Apps CDN: `loadCSSBase()` + `loadCSSPalettesDefault()` explícitos (CSS no "mágico").
 - `load('actions')` o tags puntuales; revisar `{ loaded, skipped }`. Usar `has('iswc-button')`/`getLoaded()` antes de forzar otra carga.
 - Pin SHA en jsDelivr cuando la app necesite reproducible.
-- Tras `deno run -A --no-check agents/scripts/build.mjs`, verificar banner `/*! … docs (LLM) */` en `.min.js` y que exista `dist/cdn/core/loader.md`.
+- Tras `deno run -A --no-check agents/scripts/build/build.mjs`, verificar banner `/*! … docs (LLM) */` en `.min.js` y que exista `dist/cdn/core/loader.md`.
 - **Galería:** CSS en `<link>`; shell tags + preview desde `dist/cdn`; resto background. Respetar error #43 — no rehacer el boot "bonito" con `await all`.
 
 ### Qué no hacer
@@ -437,13 +437,13 @@ Qué cambia al publicar: los consumidores dejan el import map y el re-pin por SH
 
 ### jsDelivr y peso
 
-- **Límite de 50 MB:** jsDelivr empaqueta el árbol (`git archive`) al resolver un SHA aún no cacheado y responde 403 "Package size exceeded" por encima de 50 MB. Hasta el 4-nov-2026 `dist/assets/icons` (colecciones completas de mdi/tabler, 13 635 archivos) dejaba el tarball en ~43 MB; retirado, mide ~28,5 MB y `agents/tests/gobernanza/tamano-publicado.test.ts` lo topa en lo medido + 10 % (31,4 MB): pinear por SHA es seguro.
+- **Límite de 50 MB:** jsDelivr empaqueta el árbol (`git archive`) al resolver un SHA aún no cacheado y responde 403 "Package size exceeded" por encima de 50 MB. Hasta el 4-nov-2026 `dist/assets/icons` (colecciones completas de mdi/tabler, 13 635 archivos) dejaba el tarball en ~43 MB; retirado, mide ~28,5 MB y `agents/tests/governance/cdn/published-size.test.ts` lo topa en lo medido + 10 % (31,4 MB): pinear por SHA es seguro.
 - Con `@main` cacheado 24 h, `all.min.js` servido puede ser **anterior** a que existiera un componente: el componente nuevo no queda definido aunque su archivo sí se sirva fresco. Síntoma: `customElements.get('iswc-button')` true y `customElements.get('iswc-code')` false, sin error. **Solución:** pedir el componente por su ruta propia (`dist/cdn/<cat>/<comp>.min.js`) además de `all.min.js`.
 - `all.min.js` y `category.*.min.js` son **solo listas de `import`** (~250 B): sumar su tamaño literal da el ranking invertido; hay que expandirlos a los `.min.js` reales (UI con `autofit`).
 
 ### Medir la carga
 
-`deno task medir` (`agents/scripts/medir-carga.mjs`, plan de carga F7) carga una página en **Edge headless** (nunca el Chrome
+`deno task medir` (`agents/scripts/dev/medir-carga.mjs`, plan de carga F7) carga una página en **Edge headless** (nunca el Chrome
 del usuario) y resume lo que pasó hasta el hito de «lista» y unos segundos después:
 
 ```bash
@@ -484,7 +484,7 @@ deno task medir -- --url=https://localhost:4441/ --resolver=cdn.jsdelivr.net=127
 | Pieza | Contrato |
 |---|---|
 | Build | `deno task build` |
-| Dev CDN local | `deno run -A --no-check agents/scripts/serve.mjs` |
+| Dev CDN local | `deno run -A --no-check agents/scripts/dev/serve.mjs` |
 | Carga | `core/loader.min.mjs` + `L.load(...)` |
 | Íconos | `assets/iconify/` (solo los usados, `deno task icons`); el resto y el catálogo del explorador, API de Iconify |
 
@@ -492,8 +492,8 @@ deno task medir -- --url=https://localhost:4441/ --resolver=cdn.jsdelivr.net=127
 
 | Caso | Resultado | Verificación |
 |---|---|---|
-| Solo `dist/cdn/` + `dist/assets/` (+ salidas de `deno task bundle`: `dist/{previews,pages,scripts,skills}/`) | sin huérfanos sueltos en `dist/` | `agents/tests/gobernanza/dist-cdn-layout.test.ts` |
-| Carpetas CDN | una carpeta por categoría manifest | `agents/tests/gobernanza/cdn-folders.test.ts` |
-| Loader y plan | sin doble fetch categoría+tag | `agents/tests/gobernanza/cdn-loader.test.ts`, `agents/tests/componentes/load-plan.test.ts` |
-| Snippet match preview | paths coherentes con manifest | `agents/tests/gobernanza/cdn-snippet-match.test.ts` |
-| Íconos desde la carpeta publicada | los de los demos resuelven desde `assets/iconify` por `<html data-icons>`, sin API (fetch simulado, sin servidor) | `agents/tests/gobernanza/cdn-icons.test.ts` |
+| Solo `dist/cdn/` + `dist/assets/` (+ salidas de `deno task bundle`: `dist/{previews,pages,scripts,skills}/`) | sin huérfanos sueltos en `dist/` | `agents/tests/governance/cdn/dist-cdn-layout.test.ts` |
+| Carpetas CDN | una carpeta por categoría manifest | `agents/tests/governance/cdn/cdn-folders.test.ts` |
+| Loader y plan | sin doble fetch categoría+tag | `agents/tests/governance/cdn/cdn-loader.test.ts`, `agents/tests/components/coverage/load-plan.test.ts` |
+| Snippet match preview | paths coherentes con manifest | `agents/tests/governance/cdn/cdn-snippet-match.test.ts` |
+| Íconos desde la carpeta publicada | los de los demos resuelven desde `assets/iconify` por `<html data-icons>`, sin API (fetch simulado, sin servidor) | `agents/tests/governance/cdn/cdn-icons.test.ts` |

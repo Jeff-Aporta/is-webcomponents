@@ -54,7 +54,7 @@
  * La línea `Skill: agents/skills/…md` del docblock de cada .ts se reescribe a la ruta local del consumidor si tiene esa
  * skill, o a la URL jsDelivr del pin si no.
  *
- * GUARDIÁN DE IMPORTS, RUTAS AL APLANAR y PERFILES: como siempre (las plantillas de `agents/skills/` quedan fuera del
+ * GUARDIÁN DE IMPORTS, RUTAS AL APLANAR y PERFILES: como siempre (las templates de `agents/skills/` quedan fuera del
  * guardián de imports y del de navegador: son docs, no código que el consumidor compile). Un relativo que no existe junto al archivo
  * → `faltan` y la CLI sale con 1; los relativos entre archivos vendorizados se reescriben a la ruta entre
  * destinos (se prefiere la copia de la misma carpeta); un consumidor `server` nunca recibe `client/` ni
@@ -80,17 +80,17 @@ import { basename, dirname, extname, isAbsolute, join, posix, relative, resolve,
 import { execFileSync } from "node:child_process";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
-import { PERFILES, ZConfigVendor, type FetchFn, type OpcionesVendorizar, type TCabeceraVendor, type TConfigVendor, type TPerfil, type TPerfilVendor, type TResultadoVendor, type TrabajoVendor as Trabajo } from "../schemas.ts";
+import { PERFILES, ZConfigVendor, type FetchFn, type VendorizarOptions, type THeaderVendor, type TConfigVendor, type TPerfil, type TPerfilVendor, type TResultVendor, type TrabajoVendor as Trabajo } from "../schemas.ts";
 
 /** Nombre del archivo único de contratos (se poda por secciones al vendorizar). */
 export const SCHEMAS = "schemas.ts";
 /** Sección de `schemas.ts` que siempre se conserva. */
-export const SECCION_COMUN = "comun";
+export const SECCION_COMMON = "comun";
 /** Extensiones que el barrido entiende (cada una con su formato de cabecera). */
 export const EXTENSIONES = [".ts", ".js", ".mjs", ".cjs", ".md", ".css", ".html", ".json"] as const;
 /** Carpetas que el barrido nunca entra. */
 export const SALTAR = ["node_modules", ".git", "dist", "_entregable", ".tmp", ".tmp-scss"] as const;
-const RE_CODIGO = /\.(m?[jt]s|cjs)$/;
+const RE_CODE = /\.(m?[jt]s|cjs)$/;
 
 /** Quita comentarios de bloque y de línea completa (los imports dentro de comentarios no cuentan). */
 const sinComentarios = (t: string): string => t.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
@@ -105,7 +105,7 @@ const RE_NAVEGADOR = /^(?:npm:)?(?:playwright(?:-core)?|@playwright\/|puppeteer(
 const RE_SECCION = /^\/\/ ===== @seccion (\S+)(?: \[requiere: ([^\]]*)\])? =====\r?\n([\s\S]*?)^\/\/ ===== @fin \1 =====\r?\n?/gm;
 
 /** Cuerpo de una cabecera: `<ISO> <repo>@<sha|local> <desde>` (o solo `<ISO>`, forma corta tolerada al leer). */
-const RE_CUERPO = /^(\S+)(?:\s+([^\s@]+\/[^\s@]+)@(\S+)\s+(\S+))?\s*$/;
+const RE_BODY = /^(\S+)(?:\s+([^\s@]+\/[^\s@]+)@(\S+)\s+(\S+))?\s*$/;
 
 // ── Perfiles ───────────────────────────────────────────────────────────────────
 
@@ -113,23 +113,23 @@ const RE_CUERPO = /^(\S+)(?:\s+([^\s@]+\/[^\s@]+)@(\S+)\s+(\S+))?\s*$/;
  * Perfil de una ruta del kit (`…/vendor-distributions/<perfil>/…`). `null` si la ruta no es de
  * `vendor-distributions/` (p. ej. `agents/skills/…`); `"sin-perfil"` si lo es pero no cuelga de un perfil.
  */
-export function perfilDeRuta(ruta: string): TPerfil | "sin-perfil" | null {
-  const m = ruta.replaceAll("\\", "/").match(/(?:^|\/)vendor-distributions\/(.*)$/);
+export function perfilOfRoute(route: string): TPerfil | "sin-perfil" | null {
+  const m = route.replaceAll("\\", "/").match(/(?:^|\/)vendor-distributions\/(.*)$/);
   if (!m) return null;
   const primero = m[1]!.split("/")[0]!;
   return (PERFILES as readonly string[]).includes(primero) && m[1]!.includes("/") ? primero as TPerfil : "sin-perfil";
 }
 
 /** Dependencias de navegador que importa un código (specifiers que nombran playwright, stagehand, puppeteer…). */
-export function dependenciasDeNavegador(codigo: string): string[] {
+export function dependenciasOfNavegador(codigo: string): string[] {
   const out = new Set<string>();
   for (const m of sinComentarios(codigo).matchAll(RE_SPECIFIER)) if (RE_NAVEGADOR.test(m[1]!)) out.add(m[1]!);
   return [...out];
 }
 
 /** Motivo por el que un consumidor de `perfil` no puede bajar `desde`, o `null` si lo admite. */
-export function bloqueoDePerfil(desde: string, perfil: TPerfilVendor): string | null {
-  const p = perfilDeRuta(desde);
+export function bloqueoOfPerfil(desde: string, perfil: TPerfilVendor): string | null {
+  const p = perfilOfRoute(desde);
   if (p === null || p === "shared" || p === perfil) return null;
   if (p === "sin-perfil") return `ruta de vendor-distributions sin perfil (anterior al 2026-10-12): usa vendor-distributions/{shared,${perfil}}/…`;
   return `es del perfil ${p} y el consumidor declara ${perfil}: solo baja shared/ y ${perfil}/`;
@@ -138,8 +138,8 @@ export function bloqueoDePerfil(desde: string, perfil: TPerfilVendor): string | 
 // ── Cabeceras por tipo de archivo ──────────────────────────────────────────────
 
 /** Estilo de comentario de una ruta por su extensión; `null` si el barrido no la entiende. */
-export function estiloDe(ruta: string): "linea" | "html" | "css" | "json" | null {
-  const e = extname(ruta).toLowerCase();
+export function styleOf(route: string): "linea" | "html" | "css" | "json" | null {
+  const e = extname(route).toLowerCase();
   if (e === ".ts" || e === ".js" || e === ".mjs" || e === ".cjs") return "linea";
   if (e === ".md" || e === ".html") return "html";
   if (e === ".css") return "css";
@@ -159,32 +159,32 @@ const RE_LINEA_CABECERA = {
 } as const;
 
 /** Front matter YAML de un .md (`---` … `---`): la cabecera va después, para no romper a quien lo parsea (skills). */
-function partirFrontMatter(texto: string, ruta: string): { fm: string; resto: string } {
-  if (!ruta.toLowerCase().endsWith(".md")) return { fm: "", resto: texto };
-  const m = texto.match(/^---\r?\n[\s\S]*?\r?\n---\r?\n/);
-  return m ? { fm: m[0], resto: texto.slice(m[0].length) } : { fm: "", resto: texto };
+function partirFrontMatter(text: string, route: string): { fm: string; resto: string } {
+  if (!route.toLowerCase().endsWith(".md")) return { fm: "", resto: text };
+  const m = text.match(/^---\r?\n[\s\S]*?\r?\n---\r?\n/);
+  return m ? { fm: m[0], resto: text.slice(m[0].length) } : { fm: "", resto: text };
 }
 
-function parsearCuerpo(cuerpo: string): TCabeceraVendor | null {
-  const m = cuerpo.trim().match(RE_CUERPO);
+function parsearCuerpo(cuerpo: string): THeaderVendor | null {
+  const m = cuerpo.trim().match(RE_BODY);
   if (!m) return null;
   const d = new Date(m[1]!);
   if (isNaN(d.getTime())) return null;
-  return { fecha: d.toISOString(), repo: m[2] ?? null, sha: m[3] ?? null, desde: m[4] ?? null };
+  return { date: d.toISOString(), repo: m[2] ?? null, sha: m[3] ?? null, desde: m[4] ?? null };
 }
 
 /** Lee la cabecera `@vendor` (y `@doc`) de un texto según su estilo; `null` si no la tiene. */
-export function leerCabecera(texto: string, ruta: string): (TCabeceraVendor & { doc: string | null }) | null {
-  const estilo = estiloDe(ruta);
+export function readHeader(text: string, route: string): (THeaderVendor & { doc: string | null }) | null {
+  const estilo = styleOf(route);
   if (!estilo) return null;
   if (estilo === "json") {
-    const v = texto.match(/"\$vendor"\s*:\s*"([^"]*)"/)?.[1];
+    const v = text.match(/"\$vendor"\s*:\s*"([^"]*)"/)?.[1];
     const c = v ? parsearCuerpo(v) : null;
-    return c ? { ...c, doc: texto.match(/"\$doc"\s*:\s*"([^"]*)"/)?.[1] ?? null } : null;
+    return c ? { ...c, doc: text.match(/"\$doc"\s*:\s*"([^"]*)"/)?.[1] ?? null } : null;
   }
   const re = RE_LINEA_CABECERA[estilo];
-  let resto = partirFrontMatter(texto, ruta).resto;
-  let cab: TCabeceraVendor | null = null;
+  let resto = partirFrontMatter(text, route).resto;
+  let cab: THeaderVendor | null = null;
   let doc: string | null = null;
   for (let i = 0; i < 2; i++) {
     const m = resto.match(re);
@@ -200,12 +200,12 @@ export function leerCabecera(texto: string, ruta: string): (TCabeceraVendor & { 
 }
 
 /** La `@doc` de las primeras líneas (con o sin `@vendor` delante: en el kit la fuente puede abrir con `// @doc`). */
-export function docDeCabecera(texto: string, ruta: string): string | null {
-  const estilo = estiloDe(ruta);
+export function docOfHeader(text: string, route: string): string | null {
+  const estilo = styleOf(route);
   if (!estilo) return null;
-  if (estilo === "json") return texto.match(/"\$doc"\s*:\s*"([^"]*)"/)?.[1] ?? null;
+  if (estilo === "json") return text.match(/"\$doc"\s*:\s*"([^"]*)"/)?.[1] ?? null;
   const re = RE_LINEA_CABECERA[estilo];
-  let resto = partirFrontMatter(texto, ruta).resto;
+  let resto = partirFrontMatter(text, route).resto;
   for (let i = 0; i < 2; i++) {
     const m = resto.match(re);
     if (!m) break;
@@ -216,90 +216,90 @@ export function docDeCabecera(texto: string, ruta: string): string | null {
 }
 
 /** Quita una cabecera `@vendor`/`@doc` previa (al copiar desde el kit o desde otro consumidor). */
-export function sinCabecera(texto: string, ruta: string): string {
-  const estilo = estiloDe(ruta);
-  if (!estilo) return texto;
+export function sinHeader(text: string, route: string): string {
+  const estilo = styleOf(route);
+  if (!estilo) return text;
   if (estilo === "json") {
     try {
-      const v: unknown = JSON.parse(texto);
-      if (!v || typeof v !== "object" || Array.isArray(v)) return texto;
+      const v: unknown = JSON.parse(text);
+      if (!v || typeof v !== "object" || Array.isArray(v)) return text;
       const { $vendor: _v, $doc: _d, ...resto } = v as Record<string, unknown>;
       return `${JSON.stringify(resto, null, 2)}\n`;
     } catch {
-      return texto;
+      return text;
     }
   }
   const re = RE_LINEA_CABECERA[estilo];
-  const { fm, resto } = partirFrontMatter(texto, ruta);
+  const { fm, resto } = partirFrontMatter(text, route);
   let t = resto;
   while (re.test(t)) t = t.replace(re, "");
   return fm + t;
 }
 
 /** Antepone (o, en JSON, inserta como primeras claves) la cabecera `@vendor` y la `@doc` opcional. */
-export function conCabecera(texto: string, ruta: string, cuerpo: string, doc: string | null): string {
-  const estilo = estiloDe(ruta);
-  if (!estilo) return texto;
-  const limpio = sinCabecera(texto, ruta);
+export function withHeader(text: string, route: string, cuerpo: string, doc: string | null): string {
+  const estilo = styleOf(route);
+  if (!estilo) return text;
+  const limpio = sinHeader(text, route);
   if (estilo === "json") {
     const v = JSON.parse(limpio) as Record<string, unknown>;
     return `${JSON.stringify({ $vendor: cuerpo, ...(doc ? { $doc: doc } : {}), ...v }, null, 2)}\n`;
   }
   const env = ENVOLTORIO[estilo];
-  const { fm, resto } = partirFrontMatter(limpio, ruta);
+  const { fm, resto } = partirFrontMatter(limpio, route);
   return `${fm}${env(`@vendor ${cuerpo}`)}\n${doc ? `${env(`@doc ${doc}`)}\n` : ""}${resto}`;
 }
 
 /** Fecha de la copia del consumidor (cabecera `@vendor`), o null si no hay o no se entiende. */
-export function fechaCopia(archivo: string): string | null {
+export function dateCopia(archivo: string): string | null {
   if (!existsSync(archivo)) return null;
-  return leerCabecera(readFileSync(archivo, "utf8"), archivo)?.fecha ?? null;
+  return readHeader(readFileSync(archivo, "utf8"), archivo)?.date ?? null;
 }
 
 // ── schemas.ts: secciones y poda ───────────────────────────────────────────────
 
 /** Ruta del kit sin extensión de código (clave para emparejar `.js` con `.ts`). */
-const claveKit = (ruta: string): string => posix.normalize(ruta.replaceAll("\\", "/")).replace(RE_CODIGO, "");
+const claveKit = (route: string): string => posix.normalize(route.replaceAll("\\", "/")).replace(RE_CODE, "");
 
 /** Nombre de módulo de una ruta (basename sin extensión): la clave de su sección en `schemas.ts`. */
-export const moduloDe = (ruta: string): string => basename(ruta.replaceAll("\\", "/")).replace(RE_CODIGO, "");
+export const moduleOf = (route: string): string => basename(route.replaceAll("\\", "/")).replace(RE_CODE, "");
 
-/** `true` si viene de `skills/` o `agents/skills/`: docs y plantillas, no código que el consumidor compile (sin guardián de imports ni de navegador). */
-export const esSkill = (ruta: string): boolean => /^(agents\/)?skills\//.test(ruta.replaceAll("\\", "/"));
+/** `true` si viene de `skills/` o `agents/skills/`: docs y templates, no código que el consumidor compile (sin guardián de imports ni de navegador). */
+export const esSkill = (route: string): boolean => /^(agents\/)?skills\//.test(route.replaceAll("\\", "/"));
 
 /** `true` si la ruta es el archivo único de contratos. */
-export const esSchemas = (ruta: string): boolean => basename(ruta.replaceAll("\\", "/")) === SCHEMAS;
+export const esSchemas = (route: string): boolean => basename(route.replaceAll("\\", "/")) === SCHEMAS;
 
 /** Secciones de un `schemas.ts`: nombre → { requiere, texto }, en orden; y la cabecera previa a la primera. */
-export function seccionesDeSchemas(texto: string): { cabecera: string; secciones: Map<string, { requiere: string[]; texto: string }> } {
-  const secciones = new Map<string, { requiere: string[]; texto: string }>();
-  let primera = texto.length;
-  for (const m of texto.matchAll(RE_SECCION)) {
+export function seccionesOfSchemas(text: string): { cabecera: string; secciones: Map<string, { requiere: string[]; text: string }> } {
+  const secciones = new Map<string, { requiere: string[]; text: string }>();
+  let primera = text.length;
+  for (const m of text.matchAll(RE_SECCION)) {
     primera = Math.min(primera, m.index!);
     const requiere = (m[2] ?? "").split(",").map((s) => s.trim()).filter(Boolean);
-    secciones.set(m[1]!, { requiere, texto: m[0] });
+    secciones.set(m[1]!, { requiere, text: m[0] });
   }
-  return { cabecera: texto.slice(0, primera), secciones };
+  return { cabecera: text.slice(0, primera), secciones };
 }
 
 /**
  * Poda un `schemas.ts` a `comun` + las secciones de `modulos` + sus `requiere` transitivos. Devuelve el
  * texto podado y las secciones conservadas (en el orden del archivo). Un módulo sin sección no aporta.
  */
-export function podarSchemas(texto: string, modulos: readonly string[]): { texto: string; secciones: string[] } {
-  const { cabecera, secciones } = seccionesDeSchemas(texto);
-  if (!secciones.size) return { texto, secciones: [] };
-  const quedan = new Set<string>([SECCION_COMUN]);
-  const pendientes = [...modulos];
-  while (pendientes.length) {
-    const s = pendientes.pop()!;
+export function podarSchemas(text: string, modulos: readonly string[]): { text: string; secciones: string[] } {
+  const { cabecera, secciones } = seccionesOfSchemas(text);
+  if (!secciones.size) return { text, secciones: [] };
+  const quedan = new Set<string>([SECCION_COMMON]);
+  const pending = [...modulos];
+  while (pending.length) {
+    const s = pending.pop()!;
     const sec = secciones.get(s);
     if (!sec || quedan.has(s)) continue;
     quedan.add(s);
-    pendientes.push(...sec.requiere);
+    pending.push(...sec.requiere);
   }
   const orden = [...secciones.keys()].filter((s) => quedan.has(s));
-  return { texto: cabecera.replace(/\s*$/, "\n\n") + orden.map((s) => secciones.get(s)!.texto).join("\n"), secciones: orden };
+  return { text: cabecera.replace(/\s*$/, "\n\n") + orden.map((s) => secciones.get(s)!.text).join("\n"), secciones: orden };
 }
 
 // ── Reescrituras al depositar ──────────────────────────────────────────────────
@@ -309,15 +309,15 @@ export function podarSchemas(texto: string, modulos: readonly string[]): { texto
  * pasa a ser la ruta entre los dos destinos, con la extensión que traía. Si el mismo archivo del kit está en
  * varias carpetas, se prefiere la de `destino` (el importador).
  */
-function reescribirRelativos(texto: string, desde: string, destino: string, destinos: Map<string, string[]>): string {
-  return texto.replace(/(\bfrom\s*|\bimport\s*\(?\s*)(["'])(\.\.?\/[^"']+)\2/g, (todo, pre: string, q: string, spec: string) => {
-    const otros = destinos.get(claveKit(posix.join(posix.dirname(desde.replaceAll("\\", "/")), spec)));
+function reescribirRelativos(text: string, desde: string, destino: string, destinations: Map<string, string[]>): string {
+  return text.replace(/(\bfrom\s*|\bimport\s*\(?\s*)(["'])(\.\.?\/[^"']+)\2/g, (todo, pre: string, q: string, spec: string) => {
+    const otros = destinations.get(claveKit(posix.join(posix.dirname(desde.replaceAll("\\", "/")), spec)));
     if (!otros?.length) return todo;
     const otro = otros.find((o) => dirname(o) === dirname(destino)) ?? otros[0]!;
     let rel = relative(dirname(destino), otro).replaceAll("\\", "/");
     if (!rel.startsWith(".")) rel = `./${rel}`;
-    const ext = spec.match(RE_CODIGO)?.[0];
-    rel = ext ? rel.replace(RE_CODIGO, ext) : rel.replace(RE_CODIGO, "");
+    const ext = spec.match(RE_CODE)?.[0];
+    rel = ext ? rel.replace(RE_CODE, ext) : rel.replace(RE_CODE, "");
     return `${pre}${q}${rel}${q}`;
   });
 }
@@ -326,17 +326,17 @@ function reescribirRelativos(texto: string, desde: string, destino: string, dest
  * La línea `Skill: agents/skills/…md` del docblock: ruta relativa a la copia local del consumidor si la tiene (archivo
  * existente o alta de esta corrida), o URL jsDelivr del pin si no.
  */
-function reescribirSkill(texto: string, destino: string, raiz: string, altas: Set<string>, repo: string, ref: string): string {
-  return texto.replace(/^(\s*(?:\*|\/\/)\s*Skill:\s*)((?:agents\/)?skills\/\S+)/m, (_, pre: string, ruta: string) => {
+function reescribirSkill(text: string, destino: string, raiz: string, altas: Set<string>, repo: string, ref: string): string {
+  return text.replace(/^(\s*(?:\*|\/\/)\s*Skill:\s*)((?:agents\/)?skills\/\S+)/m, (_, pre: string, route: string) => {
     // La skill vive en el kit bajo `agents/skills/`; en el consumidor la copia vive en `skills/`.
-    const enConsumidor = ruta.startsWith("agents/skills/") ? "skills/" + ruta.slice("agents/skills/".length) : ruta;
+    const enConsumidor = route.startsWith("agents/skills/") ? "skills/" + route.slice("agents/skills/".length) : route;
     const local = join(raiz, enConsumidor);
-    if (existsSync(local) || altas.has(ruta)) {
+    if (existsSync(local) || altas.has(route)) {
       let rel = relative(dirname(destino), local).replaceAll("\\", "/");
       if (!rel.startsWith(".")) rel = `./${rel}`;
       return `${pre}${rel}`;
     }
-    return `${pre}https://cdn.jsdelivr.net/gh/${repo}@${ref}/${ruta}`;
+    return `${pre}https://cdn.jsdelivr.net/gh/${repo}@${ref}/${route}`;
   });
 }
 
@@ -344,11 +344,11 @@ function reescribirSkill(texto: string, destino: string, raiz: string, altas: Se
 export function importsFaltantes(archivo: string): string[] {
   if (!existsSync(archivo)) return [];
   // ponytail: regex sobre el texto sin comentarios; un `from './x'` dentro de un string daría falso positivo.
-  const texto = sinComentarios(readFileSync(archivo, "utf8"));
+  const text = sinComentarios(readFileSync(archivo, "utf8"));
   const faltan = new Set<string>();
-  for (const m of texto.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*)["'](\.\.?\/[^"']+)["']/g)) {
-    const ruta = resolve(dirname(archivo), m[1]!);
-    const alternas = [ruta, ruta.replace(/\.js$/, ".ts"), ruta.replace(/\.ts$/, ".js"), ruta.replace(/\.mjs$/, ".mts")];
+  for (const m of text.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*)["'](\.\.?\/[^"']+)["']/g)) {
+    const route = resolve(dirname(archivo), m[1]!);
+    const alternas = [route, route.replace(/\.js$/, ".ts"), route.replace(/\.ts$/, ".js"), route.replace(/\.mjs$/, ".mts")];
     if (!alternas.some((r) => existsSync(r))) faltan.add(m[1]!);
   }
   return [...faltan];
@@ -360,18 +360,18 @@ export function importsFaltantes(archivo: string): string[] {
  * Fecha del archivo en el checkout: la cabecera `@vendor` que el hook pre-commit del kit estampa (si está
  * commiteado y limpio); si tiene cambios sin commitear o no está en git, «ahora»; si no, `git log -1`.
  */
-export function fechaLocal(checkout: string, ruta: string): string | null {
-  const f = join(checkout, ruta);
+export function dateLocal(checkout: string, route: string): string | null {
+  const f = join(checkout, route);
   if (!existsSync(f)) return null;
   let sucio = true;
   try {
-    sucio = !!execFileSync("git", ["-C", checkout, "status", "--porcelain", "--", ruta], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+    sucio = !!execFileSync("git", ["-C", checkout, "status", "--porcelain", "--", route], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
   } catch { /* sin git: cuenta como sucio (ahora) */ }
   if (sucio) return new Date().toISOString();
-  const cab = leerCabecera(readFileSync(f, "utf8"), f);
-  if (cab) return cab.fecha;
+  const cab = readHeader(readFileSync(f, "utf8"), f);
+  if (cab) return cab.date;
   try {
-    const iso = execFileSync("git", ["-C", checkout, "log", "-1", "--format=%cI", "--", ruta], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+    const iso = execFileSync("git", ["-C", checkout, "log", "-1", "--format=%cI", "--", route], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
     return iso ? new Date(iso).toISOString() : null;
   } catch {
     return null;
@@ -379,7 +379,7 @@ export function fechaLocal(checkout: string, ruta: string): string | null {
 }
 
 /** Cabeceras de la API de GitHub; `GITHUB_TOKEN` (opcional) sube la cuota de 60/h a 5000/h. */
-function cabecerasApi(): Record<string, string> {
+function headersApi(): Record<string, string> {
   const h: Record<string, string> = { "User-Agent": "iswc-vendor", Accept: "application/vnd.github+json" };
   if (process.env.GITHUB_TOKEN) h.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   return h;
@@ -390,33 +390,33 @@ function cabecerasApi(): Record<string, string> {
  * jsDelivr (`data.jsdelivr.com/v1/package/resolve/gh/<repo>@<rama>`) y la fecha queda null (se usa `Last-Modified`
  * por archivo). `null` solo sin red.
  */
-async function cabezaRemota(repo: string, rama: string, fetchFn: FetchFn): Promise<{ sha: string; fecha: string | null } | null> {
+async function cabezaRemota(repo: string, rama: string, fetchFn: FetchFn): Promise<{ sha: string; date: string | null } | null> {
   try {
-    const r = await fetchFn(`https://api.github.com/repos/${repo}/commits/${rama}`, { headers: cabecerasApi() });
+    const r = await fetchFn(`https://api.github.com/repos/${repo}/commits/${rama}`, { headers: headersApi() });
     if (r.ok) {
       const c = await r.json() as { sha?: string; commit?: { author?: { date?: string }; committer?: { date?: string } } };
-      const fecha = c.commit?.committer?.date ?? c.commit?.author?.date;
-      if (c.sha && fecha) return { sha: c.sha, fecha: new Date(fecha).toISOString() };
+      const date = c.commit?.committer?.date ?? c.commit?.author?.date;
+      if (c.sha && date) return { sha: c.sha, date: new Date(date).toISOString() };
     }
   } catch { /* sin API: respaldo */ }
   try {
     const r = await fetchFn(`https://data.jsdelivr.com/v1/package/resolve/gh/${repo}@${rama}`);
     if (!r.ok) return null;
     const j = await r.json() as { version?: string };
-    return j.version && /^[0-9a-f]{40}$/.test(j.version) ? { sha: j.version, fecha: null } : null;
+    return j.version && /^[0-9a-f]{40}$/.test(j.version) ? { sha: j.version, date: null } : null;
   } catch {
     return null;
   }
 }
 
 /** Fecha del último commit que tocó `ruta` en `sha` (API de GitHub), o null. */
-async function fechaEnPin(repo: string, sha: string, ruta: string, fetchFn: FetchFn): Promise<string | null> {
+async function dateInPin(repo: string, sha: string, route: string, fetchFn: FetchFn): Promise<string | null> {
   try {
-    const r = await fetchFn(`https://api.github.com/repos/${repo}/commits?sha=${sha}&path=${encodeURIComponent(ruta)}&per_page=1`, { headers: cabecerasApi() });
+    const r = await fetchFn(`https://api.github.com/repos/${repo}/commits?sha=${sha}&path=${encodeURIComponent(route)}&per_page=1`, { headers: headersApi() });
     if (!r.ok) return null;
     const l = await r.json() as { commit?: { committer?: { date?: string }; author?: { date?: string } } }[];
-    const fecha = l[0]?.commit?.committer?.date ?? l[0]?.commit?.author?.date;
-    return fecha ? new Date(fecha).toISOString() : null;
+    const date = l[0]?.commit?.committer?.date ?? l[0]?.commit?.author?.date;
+    return date ? new Date(date).toISOString() : null;
   } catch {
     return null;
   }
@@ -424,14 +424,14 @@ async function fechaEnPin(repo: string, sha: string, ruta: string, fetchFn: Fetc
 
 /** Caché de fechas por pin (un pin es inmutable): `.tmp/vendor-fechas.json` del consumidor. */
 function cacheFechas(raiz: string): { leer: (k: string) => string | null | undefined; guardar: (k: string, v: string | null) => void } {
-  const ruta = join(raiz, ".tmp", "vendor-fechas.json");
+  const route = join(raiz, ".tmp", "vendor-fechas.json");
   let datos: Record<string, string | null> = {};
-  try { datos = existsSync(ruta) ? JSON.parse(readFileSync(ruta, "utf8")) as Record<string, string | null> : {}; } catch { datos = {}; }
+  try { datos = existsSync(route) ? JSON.parse(readFileSync(route, "utf8")) as Record<string, string | null> : {}; } catch { datos = {}; }
   return {
     leer: (k) => datos[k],
     guardar: (k, v) => {
       datos[k] = v;
-      try { mkdirSync(dirname(ruta), { recursive: true }); writeFileSync(ruta, `${JSON.stringify(datos, null, 2)}\n`); } catch { /* sin .tmp: sin caché */ }
+      try { mkdirSync(dirname(route), { recursive: true }); writeFileSync(route, `${JSON.stringify(datos, null, 2)}\n`); } catch { /* sin .tmp: sin caché */ }
     },
   };
 }
@@ -441,9 +441,9 @@ function cacheFechas(raiz: string): { leer: (k: string) => string | null | undef
  * cualquier .ts/.mjs/.js/.cjs de la skill NUNCA se descargan: se ejecutan online con Deno desde `@main` (Jeff, 2026-10-13).
  * Fuera de `skills/` (y `agents/skills/`) no se filtra nada.
  */
-export function archivosDeSkill(desde: string, lista: readonly string[]): string[] {
-  if (!esSkill(desde)) return [...lista];
-  return lista.filter((f) => !/\/tools\//.test(f) && !/\.(m?[jt]s|cjs)$/.test(f));
+export function filesOfSkill(desde: string, list: readonly string[]): string[] {
+  if (!esSkill(desde)) return [...list];
+  return list.filter((f) => !/\/tools\//.test(f) && !/\.(m?[jt]s|cjs)$/.test(f));
 }
 
 /** Archivos bajo `prefijo` en `repo@sha` (listado plano de jsDelivr), o null sin red. */
@@ -460,7 +460,7 @@ async function listarEnWeb(repo: string, sha: string, prefijo: string, fetchFn: 
 }
 
 /** Archivos bajo `prefijo` en el checkout local (recursivo, rutas posix relativas al checkout). */
-function listarEnLocal(checkout: string, prefijo: string): string[] {
+function listInLocal(checkout: string, prefijo: string): string[] {
   const out: string[] = [];
   const base = join(checkout, prefijo);
   if (!existsSync(base)) return out;
@@ -488,7 +488,7 @@ export function barrer(raiz: string, raices: readonly string[] = ["."], saltar: 
     for (const e of readdirSync(d, { withFileTypes: true })) {
       const p = join(d, e.name);
       if (e.isDirectory()) { if (!salta(e.name)) walk(p); }
-      else if (estiloDe(e.name)) out.push(relative(raiz, p).replaceAll("\\", "/"));
+      else if (styleOf(e.name)) out.push(relative(raiz, p).replaceAll("\\", "/"));
     }
   };
   for (const r of raices) {
@@ -497,22 +497,22 @@ export function barrer(raiz: string, raices: readonly string[] = ["."], saltar: 
     if (statSync(p).isDirectory()) {
       walk(p);
     } else {
-      if (estiloDe(p)) out.push(relative(raiz, p).replaceAll("\\", "/"));
+      if (styleOf(p)) out.push(relative(raiz, p).replaceAll("\\", "/"));
     }
   }
   return [...new Set(out)].sort();
 }
 
 /** Lo que el barrido sabe de cada archivo: su cabecera (si la tiene) y los pines `<repo>@<sha40>` que cita. */
-export function inventariar(raiz: string, archivos: readonly string[], repo: string): { vendorizados: { hacia: string; cabecera: TCabeceraVendor & { doc: string | null } }[]; pines: Map<string, number> } {
-  const vendorizados: { hacia: string; cabecera: TCabeceraVendor & { doc: string | null } }[] = [];
+export function inventariar(raiz: string, archivos: readonly string[], repo: string): { vendorizados: { hacia: string; cabecera: THeaderVendor & { doc: string | null } }[]; pines: Map<string, number> } {
+  const vendorizados: { hacia: string; cabecera: THeaderVendor & { doc: string | null } }[] = [];
   const pines = new Map<string, number>();
   const nombre = repo.split("/")[1]!;
   const rePin = new RegExp(`(?:${nombre}|iswc-base|is-webcomponents|iswc-root)@([0-9a-f]{40})`, "g");
   for (const h of archivos) {
     let t: string;
     try { t = readFileSync(join(raiz, h), "utf8"); } catch { continue; }
-    const cab = leerCabecera(t, h);
+    const cab = readHeader(t, h);
     if (cab) vendorizados.push({ hacia: h, cabecera: cab });
     for (const m of t.matchAll(rePin)) pines.set(m[1]!, (pines.get(m[1]!) ?? 0) + 1);
   }
@@ -521,15 +521,15 @@ export function inventariar(raiz: string, archivos: readonly string[], repo: str
 
 // ── skills/README.md del consumidor ────────────────────────────────────────────
 
-const MARCA_README = "<!-- generado por vendor.ts: índice de skills propias y comunes; se regenera en cada vendor -->";
+const BRAND_README = "<!-- generado por vendor.ts: índice de skills propias y comunes; se regenera en cada vendor -->";
 
 /** Genera/actualiza `skills/README.md` del consumidor: skills propias (sin cabecera `@vendor`) y comunes (con fecha). */
-export function generarReadmeSkills(raiz: string, log: (l: string) => void = () => {}): string | null {
+export function generateReadmeSkills(raiz: string, log: (l: string) => void = () => {}): string | null {
   const dir = join(raiz, "skills");
   if (!existsSync(dir)) return null;
   const readme = join(dir, "README.md");
-  if (existsSync(readme) && !readFileSync(readme, "utf8").includes(MARCA_README)) {
-    log(`[vendor] AVISO skills/README.md existe y no lo generó vendor.ts: no se toca (agrega la marca «${MARCA_README}» para que lo regenere)`);
+  if (existsSync(readme) && !readFileSync(readme, "utf8").includes(BRAND_README)) {
+    log(`[vendor] AVISO skills/README.md existe y no lo generó vendor.ts: no se toca (agrega la marca «${BRAND_README}» para que lo regenere)`);
     return null;
   }
   const propias: string[] = [];
@@ -537,16 +537,16 @@ export function generarReadmeSkills(raiz: string, log: (l: string) => void = () 
   for (const e of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
     if (!e.isDirectory()) continue;
     const skill = join(dir, e.name, "SKILL.md");
-    const cab = existsSync(skill) ? leerCabecera(readFileSync(skill, "utf8"), skill) : null;
-    const n = listarEnLocal(dir, e.name).length;
+    const cab = existsSync(skill) ? readHeader(readFileSync(skill, "utf8"), skill) : null;
+    const n = listInLocal(dir, e.name).length;
     if (cab) {
-      comunes.push(`| [${e.name}](${e.name}/SKILL.md) | ${cab.repo ?? "?"}@main · \`${cab.desde ?? ""}\` | ${cab.fecha} | ${n} |`);
+      comunes.push(`| [${e.name}](${e.name}/SKILL.md) | ${cab.repo ?? "?"}@main · \`${cab.desde ?? ""}\` | ${cab.date} | ${n} |`);
     } else {
       propias.push(`| [${e.name}](${existsSync(skill) ? `${e.name}/SKILL.md` : e.name}) | ${n} |`);
     }
   }
-  const texto = [
-    MARCA_README,
+  const text = [
+    BRAND_README,
     "# Skills de este proyecto",
     "",
     "Punto de entrada de los agentes: aquí están las skills PROPIAS del proyecto y las COMUNES que vienen del kit por",
@@ -568,7 +568,7 @@ export function generarReadmeSkills(raiz: string, log: (l: string) => void = () 
     ...(comunes.length ? comunes : ["| (ninguna) | | | |"]),
     "",
   ].join("\n");
-  writeFileSync(readme, texto);
+  writeFileSync(readme, text);
   return readme;
 }
 
@@ -582,12 +582,12 @@ const RE_URL_CDN = /^https:\/\/cdn\.jsdelivr\.net\/gh\/([^/]+)\/([^/@]+)@([0-9a-
  * Los imports por CDN con pin que trae un texto (los módulos compartidos se consumen así): cada uno con su
  * specifier (la URL), el repo (`owner/repo`), el nombre del repo, el SHA pineado y la ruta dentro del repo.
  */
-export function importsCdn(texto: string): { url: string; repo: string; nombre: string; sha: string; ruta: string }[] {
-  const out: { url: string; repo: string; nombre: string; sha: string; ruta: string }[] = [];
-  for (const m of sinComentarios(texto).matchAll(RE_SPECIFIER)) {
+export function importsCdn(text: string): { url: string; repo: string; nombre: string; sha: string; route: string }[] {
+  const out: { url: string; repo: string; nombre: string; sha: string; route: string }[] = [];
+  for (const m of sinComentarios(text).matchAll(RE_SPECIFIER)) {
     const mm = RE_URL_CDN.exec(m[1]!);
     if (!mm) continue;
-    out.push({ url: m[1]!, repo: `${mm[1]}/${mm[2]}`, nombre: mm[2]!, sha: mm[3]!, ruta: mm[4]! });
+    out.push({ url: m[1]!, repo: `${mm[1]}/${mm[2]}`, nombre: mm[2]!, sha: mm[3]!, route: mm[4]! });
   }
   return out;
 }
@@ -596,7 +596,7 @@ export function importsCdn(texto: string): { url: string; repo: string; nombre: 
  * La carpeta `vendor/` que rige un archivo destino (su ancestro llamado `vendor`), o `<raiz>/vendor` si no
  * tiene ninguna: el materializado se deja JUNTO a las copias vendorizadas (una sola carpeta `vendor`).
  */
-export function carpetaVendorDe(destino: string, raiz: string): string {
+export function folderVendorOf(destino: string, raiz: string): string {
   const partes = resolve(destino).split(/[\\/]/);
   const i = partes.lastIndexOf("vendor");
   return i >= 0 ? partes.slice(0, i + 1).join(sep) : join(resolve(raiz), "vendor");
@@ -617,20 +617,20 @@ function relativa(destino: string, local: string): string {
  * En Deno la URL se resuelve sola: por eso esto es solo para las copias que corren en Node.
  */
 export async function materializarImportsCdn(
-  texto: string,
+  text: string,
   destino: string,
   raiz: string,
   fetchFn: FetchFn,
   log: (s: string) => void = () => {},
-): Promise<{ texto: string; materializados: { url: string; local: string }[]; errores: string[] }> {
-  const imports = importsCdn(texto);
+): Promise<{ text: string; materializados: { url: string; local: string }[]; errores: string[] }> {
+  const imports = importsCdn(text);
   const materializados: { url: string; local: string }[] = [];
   const errores: string[] = [];
-  if (!imports.length) return { texto, materializados, errores };
-  const carpeta = carpetaVendorDe(destino, raiz);
+  if (!imports.length) return { text, materializados, errores };
+  const carpeta = folderVendorOf(destino, raiz);
   const manifiesto = new Map<string, { repo: string; sha: string; ficheros: Set<string> }>();
   for (const im of imports) {
-    const local = join(carpeta, im.nombre, im.ruta);
+    const local = join(carpeta, im.nombre, im.route);
     if (!existsSync(local)) {
       try {
         const r = await fetchFn(im.url);
@@ -645,7 +645,7 @@ export async function materializarImportsCdn(
     }
     materializados.push({ url: im.url, local });
     const m = manifiesto.get(im.nombre) ?? { repo: im.repo, sha: im.sha, ficheros: new Set<string>() };
-    m.ficheros.add(im.ruta);
+    m.ficheros.add(im.route);
     manifiesto.set(im.nombre, m);
   }
   for (const [nombre, m] of manifiesto) {
@@ -653,9 +653,9 @@ export async function materializarImportsCdn(
     const datos = { repo: m.repo, sha: m.sha, modulos, ficheros: [...m.ficheros].sort() };
     writeFileSync(join(carpeta, nombre, "vendor.json"), `${JSON.stringify(datos, null, 2)}\n`, "utf8");
   }
-  let nuevo = texto;
+  let nuevo = text;
   for (const mat of materializados) nuevo = nuevo.split(mat.url).join(relativa(destino, mat.local));
-  return { texto: nuevo, materializados, errores };
+  return { text: nuevo, materializados, errores };
 }
 
 // ── Vendorizar ─────────────────────────────────────────────────────────────────
@@ -664,14 +664,14 @@ export async function materializarImportsCdn(
  * Barre el consumidor y aplica las altas de la configuración. No lanza por archivo: cada uno trae su estado.
  * Devuelve un resultado por archivo (primero las altas, luego lo barrido).
  */
-export async function vendorizar(entrada: unknown, opciones: OpcionesVendorizar = {}): Promise<TResultadoVendor[]> {
+export async function vendorizar(entrada: unknown, options: VendorizarOptions = {}): Promise<TResultVendor[]> {
   const cfg: TConfigVendor = ZConfigVendor.parse(entrada);
-  const raiz = resolve(opciones.raiz ?? cfg.raiz ?? ".");
-  const fetchFn = opciones.fetchFn ?? fetch;
-  const log = opciones.log ?? (() => {});
+  const raiz = resolve(options.raiz ?? cfg.raiz ?? ".");
+  const fetchFn = options.fetchFn ?? fetch;
+  const log = options.log ?? (() => {});
   const local = cfg.local && existsSync(cfg.local) ? cfg.local : null;
-  const destinoDe = (hacia: string): string => (isAbsolute(hacia) ? hacia : join(raiz, hacia));
-  const out: TResultadoVendor[] = [];
+  const destinationOf = (hacia: string): string => (isAbsolute(hacia) ? hacia : join(raiz, hacia));
+  const out: TResultVendor[] = [];
 
   // 1. Barrido: cabeceras existentes y pin del proyecto.
   const { vendorizados, pines } = inventariar(raiz, barrer(raiz, cfg.raices ?? ["."], [...SALTAR, ...(cfg.saltar ?? [])]), cfg.repo);
@@ -680,19 +680,19 @@ export async function vendorizar(entrada: unknown, opciones: OpcionesVendorizar 
   // El CANAL que se sigue es la rama (`main`): HEAD en GitHub (sha + fecha) si hay red y cuota.
   const cabeza = await cabezaRemota(cfg.repo, cfg.rama, fetchFn);
   if (cfg.local && !local) log(`[vendor] checkout local omitido: no existe o no es legible (${cfg.local})`);
-  log(`[vendor] fuentes: ${local ? `local ${local}` : "sin local"} · web ${cfg.repo}@${cfg.rama}${cabeza ? ` (HEAD ${cabeza.sha.slice(0, 12)}${cabeza.fecha ? "" : ", sin API de GitHub: fechas por jsDelivr"})` : " (sin red)"}${pin ? ` · pin ${pin.slice(0, 12)}${pinBarrido ? ` (${pines.get(pinBarrido)} referencias)` : " (de la config)"}` : " · sin pin"}`);
+  log(`[vendor] fuentes: ${local ? `local ${local}` : "sin local"} · web ${cfg.repo}@${cfg.rama}${cabeza ? ` (HEAD ${cabeza.sha.slice(0, 12)}${cabeza.date ? "" : ", sin API de GitHub: fechas por jsDelivr"})` : " (sin red)"}${pin ? ` · pin ${pin.slice(0, 12)}${pinBarrido ? ` (${pines.get(pinBarrido)} referencias)` : " (de la config)"}` : " · sin pin"}`);
   const fechas = cacheFechas(raiz);
   /** Fecha del archivo en un sha (API, cacheada: un sha es inmutable), o la del commit si la API no responde. */
-  const fechaEnSha = async (sha: string, desde: string, fechaCommit: string | null): Promise<string | null> => {
+  const dateInSha = async (sha: string, desde: string, dateCommit: string | null): Promise<string | null> => {
     const k = `${cfg.repo}@${sha}:${desde}`;
     const c = fechas.leer(k);
     if (c !== undefined) return c;
-    const f = (await fechaEnPin(cfg.repo, sha, desde, fetchFn)) ?? fechaCommit;
+    const f = (await dateInPin(cfg.repo, sha, desde, fetchFn)) ?? dateCommit;
     if (f) fechas.guardar(k, f);
     return f;
   };
   /** Respaldo sin API: `Last-Modified` de jsDelivr `@main` (puede ir horas por detrás del commit). */
-  const fechaJsDelivrMain = async (desde: string): Promise<string | null> => {
+  const dateJsDelivrMain = async (desde: string): Promise<string | null> => {
     try {
       const r = await fetchFn(`https://cdn.jsdelivr.net/gh/${cfg.repo}@${cfg.rama}/${desde}`, { method: "HEAD" });
       const lm = r.ok ? r.headers.get("last-modified") : null;
@@ -703,98 +703,98 @@ export async function vendorizar(entrada: unknown, opciones: OpcionesVendorizar 
     }
   };
   /** La web: main (API o respaldo jsDelivr) y, si el consumidor tiene pin, también el pin; gana la más reciente. */
-  const fechaWeb = async (desde: string): Promise<{ fecha: string; ref: string } | null> => {
-    const candidatos: { fecha: string; ref: string }[] = [];
-    const fMain = (cabeza ? await fechaEnSha(cabeza.sha, desde, cabeza.fecha) : null) ?? await fechaJsDelivrMain(desde);
-    if (fMain) candidatos.push({ fecha: fMain, ref: cabeza?.sha ?? cfg.rama });
+  const fechaWeb = async (desde: string): Promise<{ date: string; ref: string } | null> => {
+    const candidatos: { date: string; ref: string }[] = [];
+    const fMain = (cabeza ? await dateInSha(cabeza.sha, desde, cabeza.date) : null) ?? await dateJsDelivrMain(desde);
+    if (fMain) candidatos.push({ date: fMain, ref: cabeza?.sha ?? cfg.rama });
     if (pin && pin !== cabeza?.sha) {
-      const fPin = await fechaEnSha(pin, desde, null);
-      if (fPin) candidatos.push({ fecha: fPin, ref: pin });
+      const fPin = await dateInSha(pin, desde, null);
+      if (fPin) candidatos.push({ date: fPin, ref: pin });
     }
-    return candidatos.sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime())[0] ?? null;
+    return candidatos.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())[0] ?? null;
   };
 
   // 2. Trabajos: altas (expandiendo `carpeta: true`) + barridos.
   const trabajos: Trabajo[] = [];
-  const altasRutas = new Set<string>();
+  const altasRoutes = new Set<string>();
   for (const a of cfg.archivos ?? []) {
     if (a.carpeta) {
       // Listado: checkout local; si no, jsDelivr en el HEAD (o el pin, o la rama).
       // La skill del kit vive en `agents/skills/` desde la migración a `agents/`, pero un pin viejo
       // la sirve en `skills/` (y al revés). Si la ruta del alta no lista NADA, se prueba la gemela
       // para que un consumidor con `desde: skills/x` siga vendorizando con pin nuevo, y al revés.
-      const listar = (prefijo: string) => local
-        ? listarEnLocal(local, prefijo)
+      const listFiles = (prefijo: string) => local
+        ? listInLocal(local, prefijo)
         : listarEnWeb(cfg.repo, cabeza?.sha ?? pin ?? cfg.rama, prefijo, fetchFn);
       let prefijo = a.desde;
-      let lista = await listar(prefijo);
-      if (lista && lista.length === 0 && esSkill(prefijo)) {
+      let list = await listFiles(prefijo);
+      if (list && list.length === 0 && esSkill(prefijo)) {
         const gemela = prefijo.startsWith("agents/skills/")
           ? prefijo.slice("agents/".length)
           : `agents/${prefijo}`;
-        const alt = await listar(gemela);
-        if (alt && alt.length > 0) { prefijo = gemela; lista = alt; }
+        const alt = await listFiles(gemela);
+        if (alt && alt.length > 0) { prefijo = gemela; list = alt; }
       }
-      if (!lista) { out.push({ desde: a.desde, hacia: a.hacia, estado: "error", previa: null, error: "carpeta: no se pudo listar (sin checkout local ni red)" }); continue; }
-      for (const f of archivosDeSkill(prefijo, lista)) {
+      if (!list) { out.push({ desde: a.desde, hacia: a.hacia, estado: "error", previa: null, error: "carpeta: no se pudo listar (sin checkout local ni red)" }); continue; }
+      for (const f of filesOfSkill(prefijo, list)) {
         const rel = f.slice(prefijo.replace(/\/$/, "").length + 1);
         const hacia = posix.join(a.hacia.replaceAll("\\", "/"), rel);
-        trabajos.push({ desde: f, hacia, destino: destinoDe(hacia), doc: a.doc, previa: null, alta: true });
+        trabajos.push({ desde: f, hacia, destino: destinationOf(hacia), doc: a.doc, previa: null, alta: true });
       }
     } else {
-      trabajos.push({ desde: a.desde, hacia: a.hacia, destino: destinoDe(a.hacia), doc: a.doc, previa: null, alta: true });
+      trabajos.push({ desde: a.desde, hacia: a.hacia, destino: destinationOf(a.hacia), doc: a.doc, previa: null, alta: true });
     }
   }
   for (const t of trabajos) {
-    altasRutas.add(t.desde);
-    const texto = existsSync(t.destino) ? readFileSync(t.destino, "utf8") : null;
-    t.previa = texto !== null ? leerCabecera(texto, t.destino) : null;
-    t.alta = texto === null;
+    altasRoutes.add(t.desde);
+    const text = existsSync(t.destino) ? readFileSync(t.destino, "utf8") : null;
+    t.previa = text !== null ? readHeader(text, t.destino) : null;
+    t.alta = text === null;
   }
   const yaEnAltas = new Set(trabajos.map((t) => t.destino));
   for (const v of vendorizados) {
-    const destino = destinoDe(v.hacia);
+    const destino = destinationOf(v.hacia);
     if (yaEnAltas.has(destino)) continue;
-    if (!v.cabecera.desde) { out.push({ desde: "?", hacia: v.hacia, estado: "error", previa: v.cabecera.fecha, error: "cabecera @vendor sin <repo>@<sha> <desde>: se conserva; vuelve a darla de alta en vendor.json para que lleve origen" }); continue; }
-    if (v.cabecera.repo && v.cabecera.repo !== cfg.repo) { out.push({ desde: v.cabecera.desde, hacia: v.hacia, estado: "al-dia", previa: v.cabecera.fecha, error: `de otro repo (${v.cabecera.repo}): no se toca en esta corrida` }); continue; }
+    if (!v.cabecera.desde) { out.push({ desde: "?", hacia: v.hacia, estado: "error", previa: v.cabecera.date, error: "cabecera @vendor sin <repo>@<sha> <desde>: se conserva; vuelve a darla de alta en vendor.json para que lleve origen" }); continue; }
+    if (v.cabecera.repo && v.cabecera.repo !== cfg.repo) { out.push({ desde: v.cabecera.desde, hacia: v.hacia, estado: "al-dia", previa: v.cabecera.date, error: `de otro repo (${v.cabecera.repo}): no se toca en esta corrida` }); continue; }
     trabajos.push({ desde: v.cabecera.desde, hacia: v.hacia, destino, previa: v.cabecera, alta: false });
   }
   // Ruta del kit (sin extensión) → destinos: base de la reescritura de relativos y de la poda.
-  const destinos = new Map<string, string[]>();
-  for (const t of trabajos) destinos.set(claveKit(t.desde), [...(destinos.get(claveKit(t.desde)) ?? []), t.destino]);
-  const modulosJunto = (destino: string): string[] =>
-    trabajos.filter((t) => RE_CODIGO.test(t.desde) && !esSchemas(t.desde) && dirname(t.destino) === dirname(destino)).map((t) => moduloDe(t.desde));
+  const destinations = new Map<string, string[]>();
+  for (const t of trabajos) destinations.set(claveKit(t.desde), [...(destinations.get(claveKit(t.desde)) ?? []), t.destino]);
+  const modulesJunto = (destino: string): string[] =>
+    trabajos.filter((t) => RE_CODE.test(t.desde) && !esSchemas(t.desde) && dirname(t.destino) === dirname(destino)).map((t) => moduleOf(t.desde));
 
   // 3. Cada trabajo: fuentes, decisión, escritura.
   for (const t of trabajos) {
-    const base: TResultadoVendor = { desde: t.desde, hacia: t.hacia, estado: "error", previa: t.previa?.fecha ?? null };
-    const bloqueo = cfg.perfil ? bloqueoDePerfil(t.desde, cfg.perfil) : null;
+    const base: TResultVendor = { desde: t.desde, hacia: t.hacia, estado: "error", previa: t.previa?.date ?? null };
+    const bloqueo = cfg.perfil ? bloqueoOfPerfil(t.desde, cfg.perfil) : null;
     if (bloqueo) { out.push({ ...base, error: bloqueo, bloqueado: bloqueo }); continue; }
     // Un archivo cuya extensión admite cabecera y no la tiene es PROPIO del consumidor: no se pisa.
-    if (existsSync(t.destino) && !t.previa && estiloDe(t.destino)) {
+    if (existsSync(t.destino) && !t.previa && styleOf(t.destino)) {
       out.push({ ...base, error: `ya existe sin cabecera @vendor (archivo o skill PROPIA del consumidor): no se pisa; renómbralo o quita el alta` });
       continue;
     }
-    const fl = local ? fechaLocal(local, t.desde) : null;
+    const fl = local ? dateLocal(local, t.desde) : null;
     const fw = await fechaWeb(t.desde);
     // `ref`: de dónde se baja (sha del HEAD o del pin; `main` solo como respaldo sin API). No va en la cabecera.
-    const gana: { fuente: "local" | "remoto"; fecha: string; sha: string | null; ref: string } | null = fl && (!fw || new Date(fl) >= new Date(fw.fecha))
-      ? { fuente: "local", fecha: fl, sha: null, ref: "" }
-      : fw ? { fuente: "remoto", fecha: fw.fecha, sha: /^[0-9a-f]{40}$/.test(fw.ref) ? fw.ref : null, ref: fw.ref } : null;
+    const gana: { fuente: "local" | "remoto"; date: string; sha: string | null; ref: string } | null = fl && (!fw || new Date(fl) >= new Date(fw.date))
+      ? { fuente: "local", date: fl, sha: null, ref: "" }
+      : fw ? { fuente: "remoto", date: fw.date, sha: /^[0-9a-f]{40}$/.test(fw.ref) ? fw.ref : null, ref: fw.ref } : null;
     if (!gana) { out.push({ ...base, error: "ni checkout local ni web disponibles (¿sin red?): se conserva la copia" }); continue; }
-    if (t.previa && new Date(t.previa.fecha) >= new Date(gana.fecha)) { out.push({ ...base, estado: "al-dia", ...gana }); continue; }
+    if (t.previa && new Date(t.previa.date) >= new Date(gana.date)) { out.push({ ...base, estado: "al-dia", ...gana }); continue; }
     // Sin formato de cabecera (.scss, .gitignore…): no hay fecha que comparar; igual al origen = al día, distinto = se reescribe.
-    const sinFormato = !estiloDe(t.destino) && existsSync(t.destino);
-    let texto: string;
+    const sinFormat = !styleOf(t.destino) && existsSync(t.destino);
+    let text: string;
     let aviso: string | undefined;
     try {
       if (gana.fuente === "local") {
-        texto = readFileSync(join(local!, t.desde), "utf8");
+        text = readFileSync(join(local!, t.desde), "utf8");
       } else {
         const r = await fetchFn(`https://cdn.jsdelivr.net/gh/${cfg.repo}@${gana.ref}/${t.desde}`);
-        if (r.ok) texto = await r.text();
+        if (r.ok) text = await r.text();
         else if (local && existsSync(join(local, t.desde))) {
-          texto = readFileSync(join(local, t.desde), "utf8");
+          text = readFileSync(join(local, t.desde), "utf8");
           gana.sha = null;
           aviso = `copiado de local, aún no publicado en ${cfg.repo}@${gana.ref.slice(0, 12)} (jsDelivr ${r.status})`;
         } else { out.push({ ...base, ...gana, error: `jsDelivr ${r.status} y sin checkout local` });
@@ -805,10 +805,10 @@ export async function vendorizar(entrada: unknown, opciones: OpcionesVendorizar 
       out.push({ ...base, ...gana, error: `descarga: ${e instanceof Error ? e.message : String(e)}` });
       continue;
     }
-    if (sinFormato && readFileSync(t.destino, "utf8") === texto) { out.push({ ...base, estado: "al-dia", ...gana }); continue; }
-    if (sinFormato) aviso = `${aviso ? `${aviso} · ` : ""}sin formato de cabecera: se reescribe desde el origen (igual al origen = al día)`;
-    const codigo = RE_CODIGO.test(t.desde);
-    const deps = codigo && !esSkill(t.desde) && cfg.perfil === "server" ? dependenciasDeNavegador(texto) : [];
+    if (sinFormat && readFileSync(t.destino, "utf8") === text) { out.push({ ...base, estado: "al-dia", ...gana }); continue; }
+    if (sinFormat) aviso = `${aviso ? `${aviso} · ` : ""}sin formato de cabecera: se reescribe desde el origen (igual al origen = al día)`;
+    const codigo = RE_CODE.test(t.desde);
+    const deps = codigo && !esSkill(t.desde) && cfg.perfil === "server" ? dependenciasOfNavegador(text) : [];
     if (deps.length) {
       const motivo = `importa dependencias de navegador (${deps.join(", ")}) y el consumidor es server`;
       out.push({ ...base, ...gana, error: motivo, bloqueado: motivo });
@@ -816,34 +816,34 @@ export async function vendorizar(entrada: unknown, opciones: OpcionesVendorizar 
     }
     let secciones: string[] | undefined;
     if (codigo && esSchemas(t.desde)) {
-      const p = podarSchemas(texto, modulosJunto(t.destino));
-      texto = p.texto;
+      const p = podarSchemas(text, modulesJunto(t.destino));
+      text = p.text;
       secciones = p.secciones;
     }
     // Las URL del contenido (`@doc`, docblocks `Doc:`) se fijan al pin del proyecto (nada mutable); sin pin, al sha bajado o a la rama.
     const ref = pin ?? gana.sha ?? cfg.rama;
     if (codigo) {
-      texto = reescribirRelativos(texto, t.desde, t.destino, destinos);
-      texto = reescribirSkill(texto, t.destino, raiz, altasRutas, cfg.repo, ref);
+      text = reescribirRelativos(text, t.desde, t.destino, destinations);
+      text = reescribirSkill(text, t.destino, raiz, altasRoutes, cfg.repo, ref);
       // Los imports por CDN con pin (módulos compartidos) se materializan en la carpeta `vendor/` del
       // consumidor: Node no importa URLs `https` y la copia tiene que correr allí.
-      const mat = await materializarImportsCdn(texto, t.destino, raiz, fetchFn, log);
-      texto = mat.texto;
+      const mat = await materializarImportsCdn(text, t.destino, raiz, fetchFn, log);
+      text = mat.text;
       if (mat.errores.length) aviso = `${aviso ? `${aviso} · ` : ""}no se materializó: ${mat.errores.join("; ")}`;
       // Toda URL jsDelivr del repo por rama (`@main/`, docblocks `Doc:`…) queda fijada al pin: nada mutable en el consumidor.
-      if (/^[0-9a-f]{40}$/.test(ref)) texto = texto.replaceAll(`cdn.jsdelivr.net/gh/${cfg.repo}@${cfg.rama}/`, `cdn.jsdelivr.net/gh/${cfg.repo}@${ref}/`);
+      if (/^[0-9a-f]{40}$/.test(ref)) text = text.replaceAll(`cdn.jsdelivr.net/gh/${cfg.repo}@${cfg.rama}/`, `cdn.jsdelivr.net/gh/${cfg.repo}@${ref}/`);
     }
     // La doc SIEMPRE por CDN (nunca ruta local): `doc` del alta, la `@doc` de la fuente o la de la copia previa, fijada al pin.
-    const docFuente = docDeCabecera(texto, t.destino) ?? t.previa?.doc ?? null;
+    const docSource = docOfHeader(text, t.destino) ?? t.previa?.doc ?? null;
     const docCfg = t.doc ?? null;
     const doc = docCfg
       ? (/^https?:/.test(docCfg) ? docCfg : `https://cdn.jsdelivr.net/gh/${cfg.repo}@${ref}/${docCfg}`)
-      : docFuente ? docFuente.replace(/(cdn\.jsdelivr\.net\/gh\/[^@/]+\/[^@/]+)@[^/]+\//, `$1@${ref}/`) : null;
+      : docSource ? docSource.replace(/(cdn\.jsdelivr\.net\/gh\/[^@/]+\/[^@/]+)@[^/]+\//, `$1@${ref}/`) : null;
     // Cabecera PORTABLE (Jeff, 2026-10-13): siempre `<ISO> <repo>@<rama> <desde>`; ni `@local` (ruta de esta máquina) ni un
     // sha (ya está en el pin y en git). Las cabeceras anteriores con `@local`/`@<sha>` se leen igual y migran aquí.
-    const cuerpo = `${gana.fecha} ${cfg.repo}@${cfg.rama} ${t.desde}`;
+    const cuerpo = `${gana.date} ${cfg.repo}@${cfg.rama} ${t.desde}`;
     try {
-      const final = estiloDe(t.destino) ? conCabecera(texto, t.destino, cuerpo, doc) : texto;
+      const final = styleOf(t.destino) ? withHeader(text, t.destino, cuerpo, doc) : text;
       mkdirSync(dirname(t.destino), { recursive: true });
       const tmp = `${t.destino}.${Date.now()}.tmp`;
       writeFileSync(tmp, final, "utf8");
@@ -856,15 +856,15 @@ export async function vendorizar(entrada: unknown, opciones: OpcionesVendorizar 
 
   // 4. Guardián de imports y de navegador sobre las copias (también las al día).
   for (const r of out) {
-    if (!RE_CODIGO.test(r.hacia) || r.bloqueado || esSkill(r.desde)) continue;
-    const archivo = destinoDe(r.hacia);
+    if (!RE_CODE.test(r.hacia) || r.bloqueado || esSkill(r.desde)) continue;
+    const archivo = destinationOf(r.hacia);
     const faltan = importsFaltantes(archivo);
     if (faltan.length) r.faltan = faltan;
-    const deps = cfg.perfil === "server" && existsSync(archivo) ? dependenciasDeNavegador(readFileSync(archivo, "utf8")) : [];
+    const deps = cfg.perfil === "server" && existsSync(archivo) ? dependenciasOfNavegador(readFileSync(archivo, "utf8")) : [];
     if (deps.length) r.bloqueado = `la copia importa dependencias de navegador (${deps.join(", ")}) y el consumidor es server`;
   }
   // 5. Índice de skills del consumidor.
-  const readme = generarReadmeSkills(raiz, log);
+  const readme = generateReadmeSkills(raiz, log);
   if (readme) log(`[vendor] skills/README.md regenerado`);
   return out;
 }
@@ -878,8 +878,8 @@ export async function vendorizar(entrada: unknown, opciones: OpcionesVendorizar 
 export async function protocoloPines(cfg: TConfigVendor, raiz: string, log: (l: string) => void = console.log): Promise<number | null> {
   if (cfg.pin?.activo === false) { log("[vendor] pines: desactivado en la config (pin.activo: false)"); return null; }
   // `pin-update.mjs` se llama como función (en el bundle online va inlineado: nada de localizar hermanos por ruta).
-  const { opciones, protocolo } = await import("./pin-update.mjs");
-  const op = opciones({ root: raiz, repo: cfg.repo, rama: cfg.rama, local: cfg.local, raices: cfg.pin?.raices, saltar: cfg.pin?.saltar, verificar: cfg.pin?.verificar });
+  const { options, protocolo } = await import("./pin-update.mjs");
+  const op = options({ root: raiz, repo: cfg.repo, rama: cfg.rama, local: cfg.local, raices: cfg.pin?.raices, saltar: cfg.pin?.saltar, verify: cfg.pin?.verify });
   return await protocolo("ultimo", op);
 }
 
@@ -899,24 +899,24 @@ export function esPrincipal(url: string = import.meta.url, argv1: string | undef
 // CLI: deno run -A vendor.ts <config.json>   (o, ONLINE, el bundle y siempre con --reload del origen:
 //   deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/ https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/dist/cdn/vendor-distributions/shared/tools/vendor.mjs <config.json>)
 if (esPrincipal()) {
-  const ruta = process.argv[2];
-  if (!ruta) {
+  const route = process.argv[2];
+  if (!route) {
     console.error("uso: deno run -A vendor.ts <config.json>");
     process.exit(2);
   }
-  const config: unknown = JSON.parse(readFileSync(ruta, "utf8"));
+  const config: unknown = JSON.parse(readFileSync(route, "utf8"));
   const cfg = ZConfigVendor.parse(config);
   const raiz = resolve(cfg.raiz ?? ".");
-  if (!cfg.perfil) console.warn(`[vendor] AVISO ${ruta} no declara "perfil" ("server" o "client"): se baja sin filtrar por perfil`);
+  if (!cfg.perfil) console.warn(`[vendor] AVISO ${route} no declara "perfil" ("server" o "client"): se baja sin filtrar por perfil`);
   // Primero los pines (el barrido lee la web del pin del proyecto): 4 (sin red) es aviso; 1, 2 y 3 rompen al final.
   const pin = await protocoloPines(cfg, raiz);
   if (pin === 4) console.warn("[vendor] AVISO pines: sin red, los pines se conservan");
   const res = await vendorizar(config, { raiz, log: console.log });
   for (const r of res) {
-    const que = r.estado === "actualizado" ? `actualizado (${r.fuente} ${r.fecha})` : r.estado === "al-dia" ? `al día (${r.previa})${r.error ? ` · ${r.error}` : ""}` : `AVISO ${r.error}`;
+    const que = r.estado === "actualizado" ? `actualizado (${r.fuente} ${r.date})` : r.estado === "al-dia" ? `al día (${r.previa})${r.error ? ` · ${r.error}` : ""}` : `AVISO ${r.error}`;
     console.log(`[vendor] ${r.hacia}: ${que}${r.secciones ? ` · secciones: ${r.secciones.join(", ")}` : ""}${r.aviso ? ` · ${r.aviso}` : ""}`);
-    if (r.bloqueado) console.error(`[vendor] ERROR ${r.hacia} bloqueado por perfil: ${r.bloqueado} (quítalo de ${ruta})`);
-    if (r.faltan) console.error(`[vendor] ERROR ${r.hacia} importa lo que no se vendoriza: ${r.faltan.join(", ")} (dalo de alta en ${ruta})`);
+    if (r.bloqueado) console.error(`[vendor] ERROR ${r.hacia} bloqueado por perfil: ${r.bloqueado} (quítalo de ${route})`);
+    if (r.faltan) console.error(`[vendor] ERROR ${r.hacia} importa lo que no se vendoriza: ${r.faltan.join(", ")} (dalo de alta en ${route})`);
   }
   // Un aviso no rompe el build: la copia existente se conserva (sin red, por ejemplo).
   // Un import sin vendorizar sí; un archivo de otro perfil tampoco; un alta sobre un archivo propio tampoco.

@@ -1,9 +1,9 @@
 // @contexto INDICE.md · src/ai/README.md
 /** classify.ts — motor de la herramienta `classify`: una pregunta de opción sobre el texto. */
 import { Classifier } from 'runonweb/classify';
-import type { Crear } from '@jeff-aporta/iswc-base/ai/schemas.ts';
+import type { Create } from '@jeff-aporta/iswc-base/ai/schemas.ts';
 
-export const crear: Crear = async (_o, alProgreso) => {
+export const create: Create = async (_o, alProgreso) => {
   const m = new Classifier({ onProgress: alProgreso });
   await m.load();
   return {
@@ -16,3 +16,11 @@ export const crear: Crear = async (_o, alProgreso) => {
     liberar: () => m.dispose(),
   };
 };
+
+
+// ── Alias @deprecated (migracion de idioma, 11-dic-2026): el nombre viejo sigue vivo dos olas.
+/**
+ * @deprecated Renombrado a `create` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export const crear = create;

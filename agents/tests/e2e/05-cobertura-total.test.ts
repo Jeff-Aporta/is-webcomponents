@@ -35,7 +35,7 @@ import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import catalog from '../../../src/previews/catalog.ts';
-import { asegurarServidor, esperarMs, baseUrlResuelta, crearTestE2E } from '../.audit/e2e/harness.ts';
+import { asegurarServidor, waitMs, baseUrlResuelta, createTestE2E } from '../.audit/e2e/harness.ts';
 import { faltanRequisitos } from '../.audit/e2e/env.ts';
 import { repoDir } from '../.audit/e2e/env.ts';
 import type { Browser, Page } from 'playwright';
@@ -46,7 +46,7 @@ const DISPONIBLE = faltanRequisitos().length === 0;
 let serverReady: Promise<string> | null = null;
 let browser: Browser | null = null;
 let activePage: Page | null = null;
-const testE2E = crearTestE2E(() => activePage);
+const testE2E = createTestE2E(() => activePage);
 
 const REPO = repoDir;
 const CURRSTATE = join(REPO, 'dist', 'assets', 'currstate');
@@ -73,15 +73,15 @@ after(async () => {
 });
 
 /** Quita HTML y normaliza whitespace de un texto para usarlo como descripción. */
-function limpiar(texto: string): string {
-  return texto.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+function limpiar(text: string): string {
+  return text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
 /**
  * Lee metadata del JSON de un preview del catálogo.
  * Devuelve '' si el archivo no existe o no se puede parsear.
  */
-function metadataDe(tag: string, jsonRel: string): { descripcion: string; lede: string; titulo: string } {
+function ofMetadata(tag: string, jsonRel: string): { descripcion: string; lede: string; titulo: string } {
   const jsonPath = join(REPO, 'src', 'previews', jsonRel);
   if (!existsSync(jsonPath)) return { descripcion: '', lede: '', titulo: tag };
   try {
@@ -122,25 +122,25 @@ async function descripcionRenderizada(page: Page): Promise<{ h1: string; primerP
 }
 
 /** Categoriza un tag del catálogo: 'pages' para los que NO tienen category. */
-function categoriaDe(tag: string, entry: EntradaCatalogo | undefined): string {
+function categoryOf(tag: string, entry: EntradaCatalogo | undefined): string {
   if (entry?.category) return entry.category;
   return 'pages';
 }
 
-type Resultado = { tag: string; categoria: string; ok: boolean; motivo?: string; rutaImg: string; titulo: string; descripcion: string; lede: string; evidenciaDom: string; bytes: number; /*conservado para diagnóstico pero ya no se imprime en state.md*/ };
+type Result = { tag: string; categoria: string; ok: boolean; motivo?: string; routeImg: string; titulo: string; descripcion: string; lede: string; evidenciaDom: string; bytes: number; /*conservado para diagnóstico pero ya no se imprime en state.md*/ };
 
 /**
  * Wrapper sobre abrirGaleriaHarness que:
  *   - Usa el baseUrl ya resuelto
  *   - Reduce tiempos de espera (estamos barriendo 182 componentes)
  */
-async function abrirPreview(page: Page, tag: string): Promise<void> {
+async function openPreview(page: Page, tag: string): Promise<void> {
   const base = baseUrlResuelta();
-  const url = `${base}?s=${estadoDe(tag)}`;
+  const url = `${base}?s=${ofState(tag)}`;
   await page.goto(url, { waitUntil: 'domcontentloaded' });
   // Espera corta a que el shell esté listo.
   await page.waitForSelector('html[data-kit-shell]', { timeout: 15000 }).catch(() => {});
-  await esperarMs(800);
+  await waitMs(800);
   // Espera a #previewHost tenga contenido.
   const fin = Date.now() + 15000;
   while (Date.now() < fin) {
@@ -149,18 +149,18 @@ async function abrirPreview(page: Page, tag: string): Promise<void> {
       return !!(h && (h.textContent ?? '').trim().length > 60);
     });
     if (ok) return;
-    await esperarMs(250);
+    await waitMs(250);
   }
   // Si llegamos aquí, igual devolvemos — el caller marcará motivo si falla.
 }
 
-import { b64urlDe } from '../.audit/e2e/estados.ts';
-import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
+import { b64urlOf } from '../.audit/e2e/states.ts';
+import { coleccionTests } from '../../../src/vendor-distributions/shared/testing/tests.ts';
 
-const { test, lista, before, after } = coleccionPruebas({ categoria: 'what' });
+const { test, list, before, after } = coleccionTests({ categoria: 'what' });
 
-function estadoDe(tag: string): string {
-  return b64urlDe({ component: tag });
+function ofState(tag: string): string {
+  return b64urlOf({ component: tag });
 }
 
 /** Crea un page fresco con viewport <1000px. */
@@ -185,31 +185,31 @@ testE2E(
     if (!DISPONIBLE) return t.skip('faltan variables E2E');
     const tags = Object.keys(catalog);
     const total = tags.length;
-    const resultados: Resultado[] = [];
+    const resultados: Result[] = [];
     const fallaron: string[] = [];
 
     let page = await nuevoPage();
     activePage = page;
-    let enLote = 0;
+    let inLote = 0;
 
     for (let i = 0; i < tags.length; i++) {
       // Rotar contexto cada BATCH_SIZE para evitar acumulación de memoria.
-      if (enLote >= BATCH_SIZE) {
+      if (inLote >= BATCH_SIZE) {
         await liberarPage(page);
         page = await nuevoPage();
         activePage = page;
-        enLote = 0;
+        inLote = 0;
       }
-      enLote++;
+      inLote++;
 
       const tag = tags[i];
       const entry = catalog[tag] as EntradaCatalogo;
-      const categoria = categoriaDe(tag, entry);
-      const rutaCategoria = join(IMGS, categoria);
-      mkdirSync(rutaCategoria, { recursive: true });
-      const rutaImg = join(rutaCategoria, `${tag}.png`);
-      const rutaImgRel = `imgs/${categoria}/${tag}.png`;
-      const meta = metadataDe(tag, entry.json);
+      const categoria = categoryOf(tag, entry);
+      const routeCategory = join(IMGS, categoria);
+      mkdirSync(routeCategory, { recursive: true });
+      const routeImg = join(routeCategory, `${tag}.png`);
+      const routeImgRel = `imgs/${categoria}/${tag}.png`;
+      const meta = ofMetadata(tag, entry.json);
 
       let ok = false;
       let motivo: string | undefined;
@@ -217,7 +217,7 @@ testE2E(
       let evidenciaDom = '';
 
       try {
-        await abrirPreview(page, tag);
+        await openPreview(page, tag);
         const vivo = await descripcionRenderizada(page);
         evidenciaDom = [vivo.h1, vivo.primerParrafo].filter(Boolean).join(' — ');
         const shot = await page.screenshot({ fullPage: true, scale: 'css' });
@@ -225,7 +225,7 @@ testE2E(
         if (bytes === 0) {
           motivo = 'screenshot vacío';
         } else {
-          writeFileSync(rutaImg, shot);
+          writeFileSync(routeImg, shot);
           ok = true;
         }
       } catch (e) {
@@ -237,7 +237,7 @@ testE2E(
         categoria,
         ok,
         motivo,
-        rutaImg: rutaImgRel,
+        routeImg: routeImgRel,
         titulo: meta.titulo,
         descripcion: meta.descripcion,
         lede: meta.lede,
@@ -256,24 +256,24 @@ testE2E(
     activePage = null;
 
     // ─── Genera state.md ─────────────────────────────────────────────────
-    const fecha = new Date().toISOString().replace('T', ' ').slice(0, 19);
+    const date = new Date().toISOString().replace('T', ' ').slice(0, 19);
     const okCount = resultados.filter((r) => r.ok).length;
     const failCount = resultados.length - okCount;
 
-    const porCategoria = new Map<string, { total: number; ok: number; fail: number }>();
+    const porCategory = new Map<string, { total: number; ok: number; fail: number }>();
     for (const r of resultados) {
-      const c = porCategoria.get(r.categoria) ?? { total: 0, ok: 0, fail: 0 };
+      const c = porCategory.get(r.categoria) ?? { total: 0, ok: 0, fail: 0 };
       c.total += 1;
       if (r.ok) {
         c.ok += 1;
       } else {
         c.fail += 1;
       }
-      porCategoria.set(r.categoria, c);
+      porCategory.set(r.categoria, c);
     }
 
     const lineas: string[] = [];
-    lineas.push(`# Currstate · iswc-base · ${fecha}`);
+    lineas.push(`# Currstate · iswc-base · ${date}`);
     lineas.push('');
     lineas.push(
       `> Generado por \`05-cobertura-total.test.ts\` (Playwright directo, batches de ${BATCH_SIZE}). ` +
@@ -290,7 +290,7 @@ testE2E(
     lineas.push('');
     lineas.push('| Categoría | Total | OK | Fail |');
     lineas.push('|-----------|-------|----|----|');
-    const catsOrdenadas = Array.from(porCategoria.entries()).sort(([a], [b]) => a.localeCompare(b));
+    const catsOrdenadas = Array.from(porCategory.entries()).sort(([a], [b]) => a.localeCompare(b));
     for (const [cat, c] of catsOrdenadas) {
       lineas.push(`| ${cat} | ${c.total} | ${c.ok} | ${c.fail} |`);
     }
@@ -311,7 +311,7 @@ testE2E(
         if (r.lede) lineas.push(`- **Lede**: ${r.lede}`);
         if (r.evidenciaDom) lineas.push(`- **Vista (DOM vivo)**: ${r.evidenciaDom}`);
         if (r.ok) {
-          lineas.push(`- **Captura**: ![${r.tag}](${r.rutaImg})`);
+          lineas.push(`- **Captura**: ![${r.tag}](${r.routeImg})`);
         } else {
           lineas.push(`- **Captura**: NO GENERADA — ${r.motivo ?? 'motivo desconocido'}`);
         }
@@ -340,4 +340,4 @@ testE2E(
   },
 );
 
-export default lista();
+export default list();

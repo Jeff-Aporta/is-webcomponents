@@ -36,14 +36,14 @@ export function resolveSourceFiles(entry: ManifestEntry): {
   const scriptPath = manifestToComponentsPath(entry.script);
   if (!scriptPath.endsWith('.js')) return {};
 
-  const fuenteRel = scriptPath.replace(/\.js$/, '.ts');
+  const sourceRel = scriptPath.replace(/\.js$/, '.ts');
 
   const out: ReturnType<typeof resolveSourceFiles> = {
     js: {
       kind: 'js',
       label: 'TS',
-      repoPath: `src/${fuenteRel}`,
-      fileName: fuenteRel.split('/').pop() || 'module.ts',
+      repoPath: `src/${sourceRel}`,
+      fileName: sourceRel.split('/').pop() || 'module.ts',
     },
   };
 

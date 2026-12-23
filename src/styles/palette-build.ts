@@ -11,9 +11,9 @@ import { chartDerive } from './chart-tokens.ts';
  * contraste, intensidad del tinte). Todo lo demás (rampa brand, contraste,
  * bright, superficies claras/oscuras tintadas, textos) es CSS derivado con
  * `hsl()`/`color-mix()` desde esas semillas. `palettesScss()` escribe
- * palettes.scss completo (agents/scripts/gen-palettes.mjs) y `resolvePalette()`
+ * palettes.scss completo (agents/scripts/build/gen-palettes.mjs) y `resolvePalette()`
  * reproduce la misma matemática en JS para el contrato de contraste
- * (agents/tests/gobernanza/palettes-contrast.test.ts y verify-theme-contract.cjs).
+ * (agents/tests/governance/quality/palettes-contrast.test.ts y verify-theme-contract.cjs).
  */
 
 export const PALETTES = palettes as PaletteConfig[];
@@ -377,7 +377,7 @@ export function palettesScss(list: PaletteConfig[] = PALETTES): string {
   const def = list.find((p) => p.value === DEFAULT_PALETTE) ?? list[0];
   const header = `/* palettes.css — las ${list.length} paletas del kit + modificador Panda.
  *
- * GENERADO por agents/scripts/gen-palettes.mjs desde src/styles/palettes.json
+ * GENERADO por agents/scripts/build/gen-palettes.mjs desde src/styles/palettes.json
  * (palettesScss() en palette-build.ts). No lo edites a mano: cambia el JSON
  * o las recetas y regenera; el guardian palettes-contrast lo compara.
  *

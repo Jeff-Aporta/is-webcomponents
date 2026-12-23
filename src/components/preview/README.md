@@ -23,11 +23,11 @@ Galeria: los componentes que la propia galeria usa para mostrar los demas.
 
 ## Guardianes
 
-- `agents/tests/gobernanza/contrato-cuatro-archivos.test.ts` — los cuatro archivos de cada componente.
+- `agents/tests/governance/structure/four-files-contract.test.ts` — los cuatro archivos de cada componente.
 - `tests/gobernanza/componentes-contrato.test.ts` — props, eventos y slots contra el `.json`.
-- `agents/tests/gobernanza/sin-codigo-muerto.test.ts` — nada sin importador ni export sin consumidor.
-- `agents/tests/gobernanza/indice-md.test.ts` — cada tag tiene su md y el indice esta al dia.
-- `agents/tests/gobernanza/demo-compartida.test.ts` — la demo de una app se arma con el armazon del kit (`W-DEMO-01..04`).
+- `agents/tests/governance/structure/no-dead-code.test.ts` — nada sin importador ni export sin consumidor.
+- `agents/tests/governance/structure/index-md.test.ts` — cada tag tiene su md y el indice esta al dia.
+- `agents/tests/governance/components/shared-demo.test.ts` — la demo de una app se arma con el armazon del kit (`W-DEMO-01..04`).
 
 ## Documentos relacionados
 

@@ -2,7 +2,7 @@
 //
 // Aqui no hay CSS: solo las puertas de entrada. Los parciales viven en src/styles/kit/:
 //
-//   _funciones.scss  em(), escala(), tono(), espacio()
+//   _functions.scss  em(), escala(), tono(), espacio()
 //   _mixins.scss     los mixins genericos (oculto, foco-visible, flex, transicion…)
 //   _familias.scss   las bases por familia (campo, capa, grafico, tarjeta, lienzo)
 //
@@ -21,6 +21,6 @@
 //
 // y desde un archivo de src/styles/ con @use 'kit' as *; o @forward 'kit';.
 
-@forward 'kit/funciones';
+@forward 'kit/functions';
 @forward 'kit/mixins';
 @forward 'kit/familias';

@@ -44,17 +44,17 @@ if (!existsSync(herramienta)) {
 // módulo) y se restaura después, para que solo salga el JSON de este script.
 const argvOriginal = process.argv.slice();
 process.argv = [argvOriginal[0] ?? 'node', 'runbook-demo.mjs'];
-const { verificarDemoCompartida } = await import(pathToFileURL(herramienta).href);
+const { verifyDemoCompartida } = await import(pathToFileURL(herramienta).href);
 process.argv = argvOriginal;
-const r = await verificarDemoCompartida({ raiz: destino });
+const r = await verifyDemoCompartida({ raiz: destino });
 
 const out = {
   ok: r.ok,
   codigo: r.ok ? 0 : 1,
   raiz: destino,
-  es_plantilla: destino.endsWith(join('iswc-foundation', 'templates')),
+  es_template: destino.endsWith(join('iswc-foundation', 'templates')),
   fallas: r.fallas,
-  avisos: r.avisos,
+  notices: r.notices,
   motivo: r.ok ? 'la demo está armada con el armazón compartido' : r.fallas.join(' | '),
   como_arreglar: r.ok ? [] : [
     'W-DEMO-01: la página de la demo (view/demo/index.html) debe llevar el shell <iswc-doc-demo> y cargar el módulo compartido del kit (demo-compartida). Nada de galería propia.',

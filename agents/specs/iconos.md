@@ -22,7 +22,7 @@ Los iconos usan ids Iconify (`set:nombre`). El kit sirve en local SOLO los que u
 
 ## S-I2 Cadena de resolución
 
-Orden en `src/core/icon-loader.ts` (`resolveIconRaw`):
+Orden en `src/core/app/icon-loader.ts` (`resolveIconRaw`):
 
 1. Memoria de la página y localStorage `iswc:icon:<set>:<nombre>` (TTL 15 días): sin fetch.
 2. Carpeta publicada `<html data-icons>` + `<set>/<nombre>.svg` (en las páginas del propio kit, `<kit>/assets/iconify/`).
@@ -36,7 +36,7 @@ Orden en `src/core/icon-loader.ts` (`resolveIconRaw`):
 ## S-I4 Íconos versionados
 
 - `assets/iconify/<set>/<nombre>.svg`: los que el kit y las apps usan. Los genera `deno task icons` (`assets/dl.js`): barre `src/components`, y `src/core`, suma `extra` (íconos de las apps del VPS y los que el kit arma en tiempo de ejecución, p. ej. `mdi:close`, `mdi:weather-sunny`) y poda lo que nadie usa.
-- **No** se versionan colecciones completas: `dist/assets/icons/` se retiró el 4-nov-2026 (13 635 archivos, ~15 MB del tarball de jsDelivr). Guardián: `agents/tests/gobernanza/assets-copia-unica.test.ts` (falla si reaparece o si `assets/iconify` pasa de 2 000 archivos).
+- **No** se versionan colecciones completas: `dist/assets/icons/` se retiró el 4-nov-2026 (13 635 archivos, ~15 MB del tarball de jsDelivr). Guardián: `agents/tests/governance/cdn/assets-single-copy.test.ts` (falla si reaparece o si `assets/iconify` pasa de 2 000 archivos).
 - Por proyecto: cada app tiene su `assets/dl.js` y corre la herramienta `download-iconify.ts` del kit.
 
 ## S-I5 Catálogo del explorador
@@ -121,16 +121,16 @@ versionan).
 | Pieza | Contrato |
 |---|---|
 | Componente | `src/components/media/icon.ts` |
-| Loader | `src/core/icon-loader.ts` |
+| Loader | `src/core/app/icon-loader.ts` |
 | Assets | `assets/iconify/` (solo los usados; `deno task icons`) |
 
 ## Aceptación
 
 | Caso | Resultado | Verificación |
 |---|---|---|
-| Referencias icon= en los demos | todas en `assets/iconify` | `agents/tests/componentes/icon-references.test.ts` |
-| viewBox de los SVG versionados | presente y válido; grid 24 en mdi/tabler/simple-icons | `agents/tests/componentes/icon-viewbox.test.ts` |
-| currentColor en SVG | sin `<img>` para iconify | `agents/tests/componentes/icon-currentcolor.test.ts` |
-| Carpeta publicada | los íconos de un demo resuelven por `<html data-icons>` sin API | `agents/tests/gobernanza/cdn-icons.test.ts` (fetch simulado) |
-| Explorador | un lote por página, sin fetch tras el lote, API caída sin romper | `agents/tests/componentes/icon-explorer.test.ts` (fetch simulado) |
-| Sin colecciones completas | `dist/assets/icons` ausente, `assets/iconify` ≤ 2 000 | `agents/tests/gobernanza/assets-copia-unica.test.ts` |
+| Referencias icon= en los demos | todas en `assets/iconify` | `agents/tests/components/icons/icon-references.test.ts` |
+| viewBox de los SVG versionados | presente y válido; grid 24 en mdi/tabler/simple-icons | `agents/tests/components/icons/icon-viewbox.test.ts` |
+| currentColor en SVG | sin `<img>` para iconify | `agents/tests/components/icons/icon-currentcolor.test.ts` |
+| Carpeta publicada | los íconos de un demo resuelven por `<html data-icons>` sin API | `agents/tests/governance/cdn/cdn-icons.test.ts` (fetch simulado) |
+| Explorador | un lote por página, sin fetch tras el lote, API caída sin romper | `agents/tests/components/icons/icon-explorer.test.ts` (fetch simulado) |
+| Sin colecciones completas | `dist/assets/icons` ausente, `assets/iconify` ≤ 2 000 | `agents/tests/governance/cdn/assets-single-copy.test.ts` |

@@ -10,24 +10,24 @@
  * histórico de tests, no el estado de la app.
  */
 
-import type { TAlmacenSalud, TCooldown, Contexto, TCorrida, TFilaChequeo, TReconfirmacionFila } from "../schemas.ts";
+import type { TStoreSalud, TCooldown, Context, TCorrida, TRowChequeo, TReconfirmacionRow } from "../schemas.ts";
 import { RETENCION_DEFECTO } from "../schemas.ts";
-import { abrirLogsSqlite, TABLAS_SALUD } from "../../../../src/vendor-distributions/shared/testing/salud-sqlite.ts";
+import { openLogsSqlite, TABLAS_SALUD } from "../../../../src/vendor-distributions/shared/testing/salud-sqlite.ts";
 
-const MS_DIA = 86_400_000;
+const MS_DAY = 86_400_000;
 
-const texto = (v: unknown): string | null => (typeof v === "string" ? v : null);
+const text = (v: unknown): string | null => (typeof v === "string" ? v : null);
 const entero = (v: unknown): number => (typeof v === "number" ? v : Number(v ?? 0));
 
 /**
  * Abre (o crea) el SQLite de logs de una app y devuelve el almacén.
  * `rutaSqlite` es el fichero; `diasRetencion` governs la purga (30 por defecto).
  */
-export function abrirAlmacen(rutaSqlite: string, opciones: { diasRetencion?: number; ahora?: number } = {}): TAlmacenSalud {
-    const db = abrirLogsSqlite(rutaSqlite);
-    const dias = opciones.diasRetencion ?? RETENCION_DEFECTO;
+export function openStore(rutaSqlite: string, options: { diasRetencion?: number; ahora?: number } = {}): TStoreSalud {
+    const db = openLogsSqlite(rutaSqlite);
+    const dias = options.diasRetencion ?? RETENCION_DEFECTO;
 
-    const registrarCorrida = (corrida: TCorrida): number => {
+    const registerCorrida = (corrida: TCorrida): number => {
         db.prepare("INSERT INTO salud_corridas (app, contexto, suite, estado, inicio, fin, duracion_ms, detalle) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").run(
             corrida.app,
             corrida.contexto,
@@ -41,7 +41,7 @@ export function abrirAlmacen(rutaSqlite: string, opciones: { diasRetencion?: num
         return Number(db.prepare("SELECT last_insert_rowid() AS id").get()?.id ?? 0);
     };
 
-    const registrarChequeo = (chequeo: TFilaChequeo, corrida?: number): number => {
+    const registerChequeo = (chequeo: TRowChequeo, corrida?: number): number => {
         db.prepare("INSERT INTO salud_chequeos (corrida, app, contexto, suite, caso, estado, inicio, fin, duracion_ms, detalle, evidencia, proxima) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").run(
             corrida ?? null,
             chequeo.app,
@@ -59,11 +59,11 @@ export function abrirAlmacen(rutaSqlite: string, opciones: { diasRetencion?: num
         return Number(db.prepare("SELECT last_insert_rowid() AS id").get()?.id ?? 0);
     };
 
-    const registrarReconfirmacion = (fila: TReconfirmacionFila): number => {
+    const registerReconfirmacion = (fila: TReconfirmacionRow): number => {
         db.prepare("INSERT INTO salud_reconfirmaciones (app, caso, intento, inicio, fin, estado, detalle) VALUES (?, ?, ?, ?, ?, ?, ?)").run(
             fila.app,
             fila.caso,
-            fila.intento,
+            fila.attempt,
             fila.inicio,
             fila.fin,
             fila.estado,
@@ -72,7 +72,7 @@ export function abrirAlmacen(rutaSqlite: string, opciones: { diasRetencion?: num
         return Number(db.prepare("SELECT last_insert_rowid() AS id").get()?.id ?? 0);
     };
 
-    const guardarCooldown = (cooldown: TCooldown): void => {
+    const saveCooldown = (cooldown: TCooldown): void => {
         db.prepare("INSERT INTO salud_cooldowns (app, contexto, clave, duracion_ms, ok_at, until, fail_at, registrado) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (app, contexto, clave) DO UPDATE SET duracion_ms = excluded.duracion_ms, ok_at = excluded.ok_at, until = excluded.until, fail_at = excluded.fail_at, registrado = excluded.registrado").run(
             cooldown.app,
             cooldown.contexto,
@@ -85,12 +85,12 @@ export function abrirAlmacen(rutaSqlite: string, opciones: { diasRetencion?: num
         );
     };
 
-    const leerCooldown = (app: string, contexto: Contexto, clave: string): TCooldown | null => {
+    const readCooldown = (app: string, contexto: Context, clave: string): TCooldown | null => {
         const fila = db.prepare("SELECT app, contexto, clave, duracion_ms, ok_at, until, fail_at FROM salud_cooldowns WHERE app = ? AND contexto = ? AND clave = ?").get(app, contexto, clave);
         if (!fila) return null;
         return {
             app: String(fila.app),
-            contexto: String(fila.contexto) as Contexto,
+            contexto: String(fila.contexto) as Context,
             clave: String(fila.clave),
             duracionMs: entero(fila.duracion_ms),
             okAt: fila.ok_at === null ? null : entero(fila.ok_at),
@@ -99,11 +99,11 @@ export function abrirAlmacen(rutaSqlite: string, opciones: { diasRetencion?: num
         };
     };
 
-    const cooldowns = (app: string, contexto: Contexto): TCooldown[] => {
+    const cooldowns = (app: string, contexto: Context): TCooldown[] => {
         const filas = db.prepare("SELECT app, contexto, clave, duracion_ms, ok_at, until, fail_at FROM salud_cooldowns WHERE app = ? AND contexto = ? ORDER BY clave").all(app, contexto);
         return filas.map((f) => ({
             app: String(f.app),
-            contexto: String(f.contexto) as Contexto,
+            contexto: String(f.contexto) as Context,
             clave: String(f.clave),
             duracionMs: entero(f.duracion_ms),
             okAt: f.ok_at === null ? null : entero(f.ok_at),
@@ -112,32 +112,32 @@ export function abrirAlmacen(rutaSqlite: string, opciones: { diasRetencion?: num
         }));
     };
 
-    const filaChequeo = (f: Record<string, unknown>): TFilaChequeo => ({
+    const rowChequeo = (f: Record<string, unknown>): TRowChequeo => ({
         app: String(f.app),
-        contexto: String(f.contexto) as Contexto,
+        contexto: String(f.contexto) as Context,
         suite: String(f.suite),
         caso: String(f.caso),
-        estado: String(f.estado) as TFilaChequeo["estado"],
+        estado: String(f.estado) as TRowChequeo["estado"],
         inicio: entero(f.inicio),
         fin: entero(f.fin),
         duracionMs: entero(f.duracion_ms),
-        detalle: texto(f.detalle),
-        evidencia: texto(f.evidencia),
+        detalle: text(f.detalle),
+        evidencia: text(f.evidencia),
         proxima: f.proxima === null ? null : entero(f.proxima),
     });
 
-    const ultimoChequeo = (app: string, contexto: Contexto, caso: string): TFilaChequeo | null => {
+    const lastChequeo = (app: string, contexto: Context, caso: string): TRowChequeo | null => {
         const f = db.prepare("SELECT app, contexto, suite, caso, estado, inicio, fin, duracion_ms, detalle, evidencia, proxima FROM salud_chequeos WHERE app = ? AND contexto = ? AND caso = ? ORDER BY fin DESC LIMIT 1").get(app, contexto, caso);
-        return f ? filaChequeo(f as Record<string, unknown>) : null;
+        return f ? rowChequeo(f as Record<string, unknown>) : null;
     };
 
-    const historialChequeo = (app: string, contexto: Contexto, caso: string, limite = 50): TFilaChequeo[] => {
+    const historyChequeo = (app: string, contexto: Context, caso: string, limite = 50): TRowChequeo[] => {
         const filas = db.prepare("SELECT app, contexto, suite, caso, estado, inicio, fin, duracion_ms, detalle, evidencia, proxima FROM salud_chequeos WHERE app = ? AND contexto = ? AND caso = ? ORDER BY fin DESC LIMIT ?").all(app, contexto, caso, limite);
-        return filas.map((f) => filaChequeo(f as Record<string, unknown>));
+        return filas.map((f) => rowChequeo(f as Record<string, unknown>));
     };
 
     const purgar = (dias: number, ahora = Date.now()): number => {
-        const limite = ahora - dias * MS_DIA;
+        const limite = ahora - dias * MS_DAY;
         let total = 0;
         for (const tabla of Object.keys(TABLAS_SALUD)) {
             const res = db.prepare(`DELETE FROM ${tabla} WHERE ${TABLAS_SALUD[tabla] ?? "fin"} < ?`).run(limite);
@@ -151,7 +151,7 @@ export function abrirAlmacen(rutaSqlite: string, opciones: { diasRetencion?: num
         return entero(db.prepare(`SELECT COUNT(*) AS n FROM ${tabla}`).get()?.n ?? 0);
     };
 
-    const contarContexto = (tabla: string, contexto: Contexto): number => {
+    const contarContext = (tabla: string, contexto: Context): number => {
         if (!Object.keys(TABLAS_SALUD).includes(tabla)) return 0;
         if (tabla === "salud_cooldowns") {
             return entero(db.prepare(`SELECT COUNT(*) AS n FROM ${tabla} WHERE contexto = ?`).get(contexto)?.n ?? 0);
@@ -161,7 +161,7 @@ export function abrirAlmacen(rutaSqlite: string, opciones: { diasRetencion?: num
 
     const cerrar = (): void => db.close();
 
-    purgar(dias, opciones.ahora ?? Date.now());
+    purgar(dias, options.ahora ?? Date.now());
 
-    return { db, registrarCorrida, registrarChequeo, registrarReconfirmacion, guardarCooldown, leerCooldown, cooldowns, ultimoChequeo, historialChequeo, purgar, contar, contarContexto, cerrar };
+    return { db, registerCorrida, registerChequeo, registerReconfirmacion, saveCooldown, readCooldown, cooldowns, lastChequeo, historyChequeo, purgar, contar, contarContext, cerrar };
 }

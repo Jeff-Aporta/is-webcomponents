@@ -26,7 +26,7 @@ export const tagsArranque = () => [...APP_TAGS, ...Object.values(VIEW_TAGS).flat
 
 ## Arranque estándar (TODA página: raíz, vista aislada, demo, galería; kit F4+)
 
-Implementado en las plantillas (`index.html`, `view/<v>/index.html`, `view/<v>/demo/index.html`, `view/demo/index.html`):
+Implementado en las templates (`index.html`, `view/<v>/index.html`, `view/<v>/demo/index.html`, `view/demo/index.html`):
 es la referencia que copian las apps existentes al re-pinear (F5b).
 
 ```html
@@ -59,7 +59,7 @@ es la referencia que copian las apps existentes al re-pinear (F5b).
 ```
 
 - **Import map**: el alias `@jeff-aporta/iswc-base/` al pin; lo usan los componentes de la app
-  (`import { define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs'`), que el build deja con el especificador
+  (`import { define } from '@jeff-aporta/iswc-base/core/base/iswc-element.min.mjs'`), que el build deja con el especificador
   tal cual. Es la misma entrada de `deno.json` (typecheck). `deno task pin` mueve las dos.
 - **Precarga**: `src/utils/build.ts` reescribe el bloque entre `<!-- iswc:precarga:inicio -->` y
   `<!-- iswc:precarga:fin -->` de cada HTML con el loader, el cierre de `SHELL_CRITICO` (`src/js/kit-tags.ts`) sacado
@@ -95,7 +95,7 @@ de la app dónde está el destino y se lleva allí. Si el enlace ya no sirve (an
 caducado o inexistente) **no** redirige: se muestra el estado con `<iswc-empty-state>`.
 
 ```ts
-import { initUrlCorta } from '@jeff-aporta/iswc-base/core/url-corta.min.mjs';
+import { initUrlCorta } from '@jeff-aporta/iswc-base/core/data/short-url.min.mjs';
 
 initUrlCorta({ server: 'https://api.miapp.com/api' });   // o <html data-url-server="…">
 ```
@@ -112,9 +112,9 @@ initUrlCorta({ server: 'https://api.miapp.com/api' });   // o <html data-url-ser
 Forma canónica (la misma que los componentes del kit):
 
 ```ts
-import { define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
+import { define } from '@jeff-aporta/iswc-base/core/base/iswc-element.min.mjs';
 import css from 'iswc:css';                                  // .css compilado hermano: el build lo incrusta
-import { Componente, html } from '../../base/componente.js';
+import { Componente, html } from '../../base/component.js';
 
 class MiaX extends Componente<MiaXProps> {
   static override tag = 'mia-x';                                      // = nombre del archivo
@@ -133,7 +133,7 @@ define(MiaX);
   del kit (forma canónica en `agents/specs/componentes.md` S-K2 del kit). Nunca un par get/set que refleja el atributo a mano.
   El build (`construirApp`, esbuild `es2022`) baja los decoradores.
 - Estático: `class X extends IswcElement` (mismo import que `define`), con `static template`.
-- `Componente` (`src/js/base/componente.ts`) pone `props` (mezcla, `revisarProps`, repintado), `parcial`, el rescate
+- `Componente` (`src/js/base/component.ts`) pone `props` (mezcla, `revisarProps`, repintado), `parcial`, el rescate
   de props tardías, `html`/`raw`/`el` y `avisar`. Eventos: `this.emit(nombre, detail)` del molde (bubbles + composed).
 - Nada de `adoptCss`, `<link>` a la hoja hermana ni `static get observedAttributes` a mano. Los estáticos van sin
   `override` (el molde llega como JS publicado). Detalle: [[transversales/iswc-base/agents/skills/iswc-foundation/templates/specs/iswc/nuevo-componente|nuevo-componente.md]].

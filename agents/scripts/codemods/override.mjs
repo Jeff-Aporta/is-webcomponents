@@ -3,7 +3,7 @@
 //
 //   deno run -A agents/scripts/codemods/override.mjs [--dry] [--iterar=N]
 //
-// Por qué: el gate (agents/scripts/typecheck.mjs) corre tsc SIN `noImplicitOverride`, pero el editor (Deno LSP)
+// Por qué: el gate (agents/scripts/quality/typecheck.mjs) corre tsc SIN `noImplicitOverride`, pero el editor (Deno LSP)
 // sí lo aplica —por eso el dueño veía TS4114 que el gate no veía—. Esta fase alinea ambos: el codemod
 // deja el código con `override`, tsconfig.json activa `noImplicitOverride` y deno.json hace lo mismo
 // para el LSP. Con eso, un error de TS4114 es un error de verdad en los dos lados.
@@ -40,14 +40,14 @@ const MODIFICADORES = [...ANTES, ...DESPUES, 'override', 'declare'];
 const RE_MODIFICADOR = new RegExp('(?:^|\\s)(' + MODIFICADORES.join('|') + ')$');
 
 /** Escribe la config temporal con `noImplicitOverride`. */
-function escribirConfig() {
+function writeConfig() {
   mkdirSync(join(RAIZ, '.tmp'), { recursive: true });
   const cfg = { extends: '../tsconfig.json', compilerOptions: { noImplicitOverride: true } };
   writeFileSync(CONFIG, JSON.stringify(cfg, null, 2) + '\n', 'utf8');
 }
 
 /** Corre tsc y devuelve los errores de override y los de sintaxis. */
-function leerErrores() {
+function readErrors() {
   let salida = '';
   try {
     salida = execFileSync('deno', TSC, { encoding: 'utf8', cwd: RAIZ, maxBuffer: 1 << 28 });
@@ -66,8 +66,8 @@ function leerErrores() {
 }
 
 /** Parte el texto como TypeScript: `\r\n`, `\r` y `\n` son un salto cada uno. */
-function dividirLineas(texto) {
-  const partes = texto.split(/(\r\n|\r|\n)/);
+function dividirLineas(text) {
+  const partes = text.split(/(\r\n|\r|\n)/);
   const n = (partes.length - 1) >> 1;
   const lineas = [];
   const terminos = [];
@@ -81,12 +81,12 @@ function dividirLineas(texto) {
 }
 
 /** Vuelve a unir conservando los finales de línea tal como estaban. */
-function unirLineas(lineas, terminos) {
+function joinLineas(lineas, terminos) {
   return lineas.map((l, i) => l + (terminos[i] ?? '')).join('');
 }
 
 /** Modificadores que preceden al nombre del miembro, con su posición (en orden de fuente). */
-function cadenaDeModificadores(linea, hasta) {
+function cadenaOfModificadores(linea, hasta) {
   const cadena = [];
   let fin = hasta;
   for (;;) {
@@ -105,9 +105,9 @@ function cadenaDeModificadores(linea, hasta) {
  * Punto donde insertar `override `: antes del primer modificador que va detrás (`get`, `readonly`…),
  * o justo delante del nombre si no hay ninguno. `null` si el miembro ya lo lleva.
  */
-function puntoDeInsercion(linea, col) {
+function pointOfInsercion(linea, col) {
   const nombre = col - 1;
-  const cadena = cadenaDeModificadores(linea, nombre);
+  const cadena = cadenaOfModificadores(linea, nombre);
   if (cadena.some((m) => m.palabra === 'override')) return null;
   const despues = cadena.find((m) => DESPUES.has(m.palabra));
   return despues ? despues.inicio : nombre;
@@ -126,15 +126,15 @@ function pareceMiembro(linea, punto) {
 }
 
 /** Aplica los cambios de un archivo (errores ya ordenados de abajo hacia arriba). */
-function aplicarEnArchivo(archivo, errores, seco, saltados) {
-  const ruta = join(RAIZ, archivo);
-  const texto = readFileSync(ruta, 'utf8');
-  const { lineas, terminos } = dividirLineas(texto);
+function applyInFile(archivo, errores, seco, saltados) {
+  const route = join(RAIZ, archivo);
+  const text = readFileSync(route, 'utf8');
+  const { lineas, terminos } = dividirLineas(text);
   const cambios = [];
   for (const e of errores) {
     const linea = lineas[e.linea - 1];
     if (linea === undefined) continue;
-    const punto = puntoDeInsercion(linea, e.col);
+    const punto = pointOfInsercion(linea, e.col);
     if (punto === null) continue;
     if (!pareceMiembro(linea, punto)) {
       saltados.push(`${archivo}:${e.linea} (${e.codigo})`);
@@ -149,40 +149,40 @@ function aplicarEnArchivo(archivo, errores, seco, saltados) {
     const linea = lineas[c.linea - 1];
     lineas[c.linea - 1] = linea.slice(0, c.punto) + 'override ' + linea.slice(c.punto);
   }
-  if (!seco) writeFileSync(ruta, unirLineas(lineas, terminos), 'utf8');
+  if (!seco) writeFileSync(route, joinLineas(lineas, terminos), 'utf8');
   return cambios.length;
 }
 
 const seco = process.argv.includes('--dry');
 const iteraciones = Number(process.argv.find((a) => a.startsWith('--iterar='))?.slice(9) ?? '1') || 1;
 
-escribirConfig();
+writeConfig();
 let totalCambios = 0;
 const saltados = [];
-for (let vuelta = 1; vuelta <= iteraciones; vuelta++) {
-  const { override, sintaxis } = leerErrores();
+for (let turn = 1; turn <= iteraciones; turn++) {
+  const { override, sintaxis } = readErrors();
   if (sintaxis.length) {
-    console.error(`vuelta ${vuelta}: ${sintaxis.length} errores de SINTAXIS en el árbol — no se sigue:`);
+    console.error(`vuelta ${turn}: ${sintaxis.length} errores de SINTAXIS en el árbol — no se sigue:`);
     for (const s of sintaxis.slice(0, 10)) console.error(`  ${s.archivo}:${s.linea}:${s.col} ${s.codigo}`);
     process.exit(1);
   }
   if (!override.length) {
-    console.log(`vuelta ${vuelta}: 0 errores de override (TS4114/TS4115/TS4116) — nada que hacer`);
+    console.log(`vuelta ${turn}: 0 errores de override (TS4114/TS4115/TS4116) — nada que hacer`);
     break;
   }
-  const porArchivo = new Map();
+  const porFile = new Map();
   for (const e of override) {
-    if (!porArchivo.has(e.archivo)) porArchivo.set(e.archivo, []);
-    porArchivo.get(e.archivo).push(e);
+    if (!porFile.has(e.archivo)) porFile.set(e.archivo, []);
+    porFile.get(e.archivo).push(e);
   }
   let cambios = 0;
-  const archivos = [...porArchivo.keys()].sort();
+  const archivos = [...porFile.keys()].sort();
   for (const archivo of archivos) {
-    const lista = porArchivo.get(archivo).sort((a, b) => b.linea - a.linea || b.col - a.col);
-    cambios += aplicarEnArchivo(archivo, lista, seco, saltados);
+    const list = porFile.get(archivo).sort((a, b) => b.linea - a.linea || b.col - a.col);
+    cambios += applyInFile(archivo, list, seco, saltados);
   }
   totalCambios += cambios;
-  console.log(`vuelta ${vuelta}: ${override.length} errores de override en ${archivos.length} archivos → ${cambios} miembros marcados${seco ? ' (--dry: no se escribió nada)' : ''}`);
+  console.log(`vuelta ${turn}: ${override.length} errores de override en ${archivos.length} archivos → ${cambios} miembros marcados${seco ? ' (--dry: no se escribió nada)' : ''}`);
 }
 if (saltados.length) {
   console.log(`${saltados.length} casos NO tocados (el punto no parecía una declaración de miembro):`);

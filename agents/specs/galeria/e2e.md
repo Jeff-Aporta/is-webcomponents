@@ -30,7 +30,7 @@ apagado garantizado), `E2E_HEADLESS` (visible por defecto en terminal),
 | --- | --- |
 | `00-arranque.test.ts` | Boot de la galería, deep link por componente, navegación por el nav, consola |
 | `01-iswc-code.test.ts` | Motor nativo de `<iswc-code>` (sin CodeMirror), editor, marks/tooltips, tema; textos desde toons |
-| `02-componentes.test.ts` | Vistas representativas por categoría (contenido real, svg/canvas penetrando shadows) |
+| `02-components.test.ts` | Vistas representativas por categoría (contenido real, svg/canvas penetrando shadows) |
 | `03-problemas.test.ts` | Barrido detector por vistas (`E2E_SWEEP`): sin console.error, sin rastro CM, sin crashes |
 | `04-controles.test.ts` | **Data-driven por tag** sobre el playground JSON: manipula cada control del panel y verifica la reacción del host + documentación `.md` |
 

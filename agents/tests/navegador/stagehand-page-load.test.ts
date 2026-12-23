@@ -23,7 +23,7 @@
 //
 //   Lo que este test verifica (con Stagehand + Chrome local, sin LLM):
 //
-//     1. Levanta `agents/scripts/serve.mjs` con SERVE_ROOT = carpeta padre del repo
+//     1. Levanta `agents/scripts/dev/serve.mjs` con SERVE_ROOT = carpeta padre del repo
 //        en un puerto libre (la app vive en /<repo>/).
 //     2. Navega a la página.
 //     3. Espera a `<iswc-doc-demo data-ready="1">` con timeout corto.
@@ -51,10 +51,10 @@ import { mkdir } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { localBrowser, Stagehand } from '@browserbasehq/stagehand';
-import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
-import { rutaEdge } from '../_shared/navegador.ts';
+import { coleccionTests } from '../../../src/vendor-distributions/shared/testing/tests.ts';
+import { routeEdge } from '../_shared/navegador.ts';
 
-const { test, lista, before, after } = coleccionPruebas({ categoria: 'what' });
+const { test, list, before, after } = coleccionTests({ categoria: 'what' });
 
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -105,16 +105,16 @@ async function puertoLibre() {
   });
 }
 
-/** Arranca `agents/scripts/serve.mjs` (el dev server real) en un puerto libre.
+/** Arranca `agents/scripts/dev/serve.mjs` (el dev server real) en un puerto libre.
  *  `env` extra (p. ej. SERVE_ROOT). Devuelve { proc, port } o lanza con la
  *  salida del servidor para diagnosticar. */
 async function startDevServer(env = {}) {
   let salida = '';
-  for (let intento = 0; intento < 4; intento++) {
+  for (let attempt = 0; attempt < 4; attempt++) {
     const port = await puertoLibre();
     const proc = spawn(
       Deno.execPath(),
-      ['run', '-A', '--no-check', 'agents/scripts/serve.mjs', String(port)],
+      ['run', '-A', '--no-check', 'agents/scripts/dev/serve.mjs', String(port)],
       { cwd: REPO, env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'] },
     );
     const ready = await new Promise((resolve) => {
@@ -132,14 +132,14 @@ async function startDevServer(env = {}) {
     if (ready) return { proc, port };
     proc.kill();
   }
-  throw new Error(`agents/scripts/serve.mjs no arrancó tras 4 intentos:\n${salida.slice(-2000)}`);
+  throw new Error(`agents/scripts/dev/serve.mjs no arrancó tras 4 intentos:\n${salida.slice(-2000)}`);
 }
 
 before(async () => {
   // Sin Edge del sistema NO se puede arrancar: el repo exige Edge (nunca el Chromium de Playwright) y el
   // `localBrowser` de Stagehand no encuentra otro. Es del ENTORNO, no del código: la prueba se salta con su
   // motivo, como las demás de navegador (el runner marca `SIN_EDGE`; aquí el mensaje lo dice claro).
-  if (!rutaEdge()) {
+  if (!routeEdge()) {
     throw new Error("Chromium distribution 'msedge' is not found: no hay Edge en esta maquina (haria falta `npx playwright install msedge`)");
   }
   const res = await startDevServer({ SERVE_ROOT });
@@ -150,7 +150,7 @@ before(async () => {
   // screenshot) — no `act()` / `observe()` / `extract()`.
   // Edge del sistema: sin ruta Stagehand buscaría el Chrome del usuario.
   const browser = await localBrowser.launch({
-    executablePath: rutaEdge() ?? undefined,
+    executablePath: routeEdge() ?? undefined,
     headless: true,
     chromiumSandbox: false,
   });
@@ -350,4 +350,4 @@ test('stagehand: la página home carga sin colgar y sin errores de red', async (
   }
 });
 
-export default lista();
+export default list();

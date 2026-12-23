@@ -12,8 +12,8 @@ export const PackageJsonOptionsSchema = z.object({
   /** SHA de HEAD del build (40 hex) o `main` sin git. */
   sha: z.string(),
   /** Fecha del commit en `yyyymmdd`. */
-  fecha: z.string(),
-  /** Repo en GitHub (`REPO_GITHUB` de `src/core/cdn-ref.ts`). */
+  date: z.string(),
+  /** Repo en GitHub (`REPO_GITHUB` de `src/core/app/cdn-ref.ts`). */
   repo: z.string(),
   /** Licencia SPDX o `UNLICENSED` si el repo no trae LICENSE. */
   licencia: z.string(),

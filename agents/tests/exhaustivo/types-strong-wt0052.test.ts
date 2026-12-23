@@ -22,10 +22,10 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
-import { rutaDeEspecificador } from '../_shared/alias.ts';
+import { coleccionTests } from '../../../src/vendor-distributions/shared/testing/tests.ts';
+import { routeOfEspecificador } from '../_shared/alias.ts';
 
-const { test, lista } = coleccionPruebas({ categoria: 'what' });
+const { test, list } = coleccionTests({ categoria: 'what' });
 
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -43,32 +43,32 @@ const sinComentarios = (s: string): string =>
   s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 /** Fuente (sin comentarios) de los `*.schemas.ts` que importa `ruta`. */
-function schemasDe(ruta: string): string {
-  const src = readFileSync(ruta, 'utf8');
+function schemasOf(route: string): string {
+  const src = readFileSync(route, 'utf8');
   let out = '';
   // Relativo (misma carpeta) o por alias `@jeff-aporta/iswc-base/<ruta>` (agents/specs/typescript/spec.md S-TS2b).
   for (const m of src.matchAll(/from\s*['"]((?:\.|@jeff-aporta\/iswc-base\/)[^'"]*schemas)(?:\.ts|\.js)['"]/g)) {
-    const f = rutaDeEspecificador(dirname(ruta), `${m[1]!}.ts`);
-    assert.ok(f && existsSync(f), `${m[1]!}.ts debe existir (importado por ${ruta})`);
+    const f = routeOfEspecificador(dirname(route), `${m[1]!}.ts`);
+    assert.ok(f && existsSync(f), `${m[1]!}.ts debe existir (importado por ${route})`);
     out += '\n' + readFileSync(f, 'utf8');
   }
   return sinComentarios(out);
 }
 
 /** `nombre` se importa en `ruta` desde un `*.schemas.js` y ese módulo lo exporta. */
-function tipoDeSchemas(ruta: string, nombre: string): void {
-  const src = readFileSync(ruta, 'utf8');
+function typeOfSchemas(route: string, nombre: string): void {
+  const src = readFileSync(route, 'utf8');
   assert.match(
     src,
     new RegExp(`import\\s+(?:type\\s+)?\\{[^}]*\\b${nombre}\\b[^}]*\\}\\s*from\\s*['"][^'"]*schemas(?:\\.ts|\\.js)['"]`),
     `importa ${nombre} desde su módulo *.schemas`,
   );
-  assert.match(schemasDe(ruta), new RegExp(`export\\s+(?:type|interface)\\s+${nombre}\\b`), `declara ${nombre} en *.schemas.ts`);
+  assert.match(schemasOf(route), new RegExp(`export\\s+(?:type|interface)\\s+${nombre}\\b`), `declara ${nombre} en *.schemas.ts`);
 }
 
 /** Cuerpo `z.object({...})` (sin comentarios) del schema `nombre` en los schemas de `ruta`. */
-function cuerpoSchema(ruta: string, nombre: string): string {
-  const s = schemasDe(ruta);
+function bodySchema(route: string, nombre: string): string {
+  const s = schemasOf(route);
   // El schema puede no exportarse si solo lo usa su `z.infer` (F9a: sin exports sin consumidor).
   const i = s.search(new RegExp(`(?:export\\s+)?const\\s+${nombre}Schema\\s*=`));
   assert.ok(i >= 0, `${nombre}Schema debe existir`);

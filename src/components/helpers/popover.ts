@@ -1,9 +1,9 @@
 // @contexto INDICE.md · src/components/helpers/popover.md
-import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
-import { withStyleAttrs } from '@jeff-aporta/iswc-base/core/attrs.js';
+import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/base/iswc-element.js';
+import { withStyleAttrs } from '@jeff-aporta/iswc-base/core/dom/attrs.js';
 
 import './floating.js';
-import type { FloatingElement, PopoverEventos } from './schemas.ts';
+import type { FloatingElement, PopoverEvents } from './schemas.ts';
 import css from 'iswc:css';
 
 /**
@@ -17,17 +17,17 @@ import css from 'iswc:css';
  *
  * API publica: solo `<iswc-popover>`. El tag `iswc-popup` ya no existe ni como alias.
  *
- * Attrs: for, open, placement, distance, skidding, without-arrow,
+ * Atributos: for, open, placement, distance, skidding, without-arrow,
  *        strategy, flip, shift, arrow, auto-size, boundary,
  *        flip-fallback-placements, flip-fallback-strategy,
  *        flip-padding, shift-padding, auto-size-padding
- * Props: anchor (Element | string | VirtualElement)
- * Methods: show(), hide(), reposition()
- * Events: iswc-show, iswc-after-show, iswc-hide, iswc-after-hide (cancelables),
+ * Propiedades: anchor (Element | string | VirtualElement)
+ * Métodos: show(), hide(), reposition()
+ * Eventos: iswc-show, iswc-after-show, iswc-hide, iswc-after-hide (cancelables),
  *         iswc-reposition { placement, x, y }, iswc-hover-bridge { hovering }
- * Parts: ::part(body) ::part(dialog) ::part(popup) ::part(arrow)
+ * CSS parts: ::part(body) ::part(dialog) ::part(popup) ::part(arrow)
  *        ::part(hover-bridge) ::part(anchor)
- * CSS: --iswc-popover-max-width --iswc-popover-arrow-size --iswc-popover-show-duration --iswc-popover-hide-duration
+ * Propiedades CSS: --iswc-popover-max-width --iswc-popover-arrow-size --iswc-popover-show-duration --iswc-popover-hide-duration
  *        --auto-size-available-width --auto-size-available-height
  * Custom states: :state(open)
  * data-popover="close" en hijos cierra el popover.
@@ -71,7 +71,7 @@ import css from 'iswc:css';
 
   class IswcPopover extends withStyleAttrs(IswcElement) {
     static override tag = 'iswc-popover';
-    declare static events: PopoverEventos;
+    declare static events: PopoverEvents;
     static override css = css;
     static override observed = [...OBSERVED, 'max-width', 'arrow-size', 'show-duration', 'hide-duration'];
 

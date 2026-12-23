@@ -10,7 +10,7 @@ aliases: [paridad-webawesome]
 > se hicieron fuera del repo y se describen en §HOW-0; las mediciones del punto de partida salen de `dist/cdn` publicado
 > en `a5285b4c`.
 > **Restricciones fijas:** sin Lit ni Web Awesome como dependencia, cero dependencias de runtime, todo sobre el molde
-> `IswcElement` (`src/core/iswc-element.ts`), API pública de los componentes intacta (atributos, eventos, slots, parts),
+> `IswcElement` (`src/core/base/iswc-element.ts`), API pública de los componentes intacta (atributos, eventos, slots, parts),
 > estilo del repo (código plano, tipos de una línea en `*.schemas.ts`, un import por línea, kebab-case, `#` privados, sin
 > reexports, tamaños en `em`), español en todo.
 
@@ -78,7 +78,7 @@ coste otra vez. Los `<cat>/<tag>.min.mjs` son fachadas de ~1,1 KB (button 1 113 
 | Módulo | Usuarios | Detalle |
 |---|---:|---|
 | `core/form-associated` | **21** | 13 de `forms/` + `button`, `copy-button`, `code`, `btn-ref`, `app-shell`, `login-dropdown`, `session-menu`, `app-nav`. El «34» del brief contaba los `.md`. Llamadas: `attachFormInternals` 30, `setCustomState` 91, `setFormValue` 51, `setValidity` 42, `clearValidity` 22 |
-| `core/form-control-mixin` | **0** | solo excepción en `agents/tests/gobernanza/sin-codigo-muerto.test.ts` |
+| `core/form-control-mixin` | **0** | solo excepción en `agents/tests/governance/structure/no-dead-code.test.ts` |
 | `core/resolve-locale` | **8** | `forms/date-field-element`, `forms/date-utils`, `forms/picker-element`, `helpers/format-bytes`, `format-date`, `format-number`, `format`, `relative-time` |
 | `core/element-base` | **0** | solo un enlace en `feedback/palette-selector.md` y la excepción de código muerto; ningún proyecto de la carpeta de servicios lo importa (grep) |
 | `core/props-element` | **12** | `stat-group`, `trace-log`, `empty-state`, `loading`, `status-pill`, `stream-bubble`, `tenant-selector`, `page-header`, `ai-tool`, `person`, `json-dialog`, `semantic-search` |
@@ -101,8 +101,8 @@ coste otra vez. Los `<cat>/<tag>.min.mjs` son fachadas de ~1,1 KB (button 1 113 
 
 **Presupuestos vigentes** que F8 no puede romper sin ajuste justificado: `core/loader.min.mjs` ≤ 8 KB br, media por tag
 ≤ 6 KB br y ≤ 7 860 B sin comprimir, `actions/button.min.mjs` ≤ 2 KB (`agents/tests/navegador/carga.test.ts`, también
-`agents/tests/gobernanza/loader-capas.test.ts`); shell crítico de Avatar ≤ 75 módulos y ≤ 405 000 B, `deps.json` ≤ 12 000 B,
-partes ≤ 40 000 B (`agents/tests/gobernanza/deps-json.test.ts`).
+`agents/tests/governance/cdn/loader-layers.test.ts`); shell crítico de Avatar ≤ 75 módulos y ≤ 405 000 B, `deps.json` ≤ 12 000 B,
+partes ≤ 40 000 B (`agents/tests/governance/quality/deps-json.test.ts`).
 
 ### W3. Inventario comparado (en los dos sentidos)
 
@@ -159,7 +159,7 @@ Prioridad: **P1** = alto valor y bajo/medio coste, entra en F8; **P2** = entra e
 ### HOW-0. Prototipos y cifras de la decisión (a) / (b)
 
 Prototipos fuera del repo (carpeta temporal de la sesión), compilados con el `esbuild` 0.25.0 del kit, `target: es2022`,
-`minify`, `splitting` (como `agents/scripts/build.mjs`), y medidos en **Edge headless 157** (`channel: 'msedge'`, Playwright
+`minify`, `splitting` (como `agents/scripts/build/build.mjs`), y medidos en **Edge headless 157** (`channel: 'msedge'`, Playwright
 1.63). Piezas: `iswc-reactive` (prop/state/watch + planificador), `plantilla-html` (variante a),
 `vincular` (variante b), `iswc-form-control`, `localize` + diccionario `es`, `pila-modal`. El molde se sustituyó por un
 stub con el mismo ciclo de vida y quedó **externo** en la medición de bytes. Componente de banco: un campo con
@@ -197,7 +197,7 @@ actualizar, porque solo tocan las partes cuyo valor cambió; la ráfaga muestra 
 ~17× menos). El primer render de las tres es equivalente. El rendimiento no decide; la diferencia de core es **730 B br**
 a favor de (b).
 
-**Ergonomía** (ver W-ejemplos en HOW-2): (a) expresa condicionales de estructura, listas y plantillas anidadas, y deja
+**Ergonomía** (ver W-ejemplos en HOW-2): (a) expresa condicionales de estructura, listas y templates anidadas, y deja
 marcado, datos y eventos en un solo sitio, con el mismo modelo mental que Lit/Web Awesome; (b) mantiene el idioma actual
 (`TEMPLATE` estático, auditable por regex como hoy), pero obliga a editar dos sitios (marcado y vista), su minilenguaje
 `data-attr="?hidden:!clave"` no lo comprueba TypeScript y **no tiene listas ni estructura condicional** (select, combobox,
@@ -244,7 +244,7 @@ El tope del brief (~14 KB br) queda justo: con (b) el total medido sería 12 510
 su cierre, de 9 108 a ≈ 11 300) solo cuando migre. Ajuste de presupuesto propuesto: añadir a
 `agents/tests/navegador/carga.test.ts` un tope explícito «unión base de componentes ≤ 14 500 B br» medido igual que W2.
 
-### HOW-2. `IswcReactive` (`src/core/iswc-reactive.ts`)
+### HOW-2. `IswcReactive` (`src/core/base/iswc-reactive.ts`)
 
 ```ts
 type Tipo = 'str' | 'bool' | 'num' | 'json';
@@ -338,7 +338,7 @@ Lo que desaparece de `input.ts`: los 22 pares get/set, `OBSERVED`/`EXTRA_UPGRADE
 `#syncSupport`, `#updateValidity` y los tres `formXxxCallback` (los da `IswcFormControl`), `MIRRORED_FLAGS` (espejo nativo
 común) y los textos fijos «Limpiar», «Mostrar contraseña», «Este campo es obligatorio».
 
-### HOW-3. `IswcFormControl` (`src/core/iswc-form-control.ts`)
+### HOW-3. `IswcFormControl` (`src/core/base/iswc-form-control.ts`)
 
 - `static formAssociated = true`; `internals` en el constructor (null si el motor no lo admite, como hoy).
 - Props comunes: `name` (reflejado), `value` (solo propiedad; el atributo `value` es `defaultValue`), `disabled`,
@@ -439,12 +439,12 @@ class IswcToast extends IswcReactive {
   componente en su `schemas.ts` (un tipo por línea).
 - La ficha `.json` gana `"events": [{ "name": "iswc-change", "detail": "{ value: string }", "cancelable": false }]`
   generado por el build desde `static events` (no a mano) y el `.md` una tabla «Eventos». El auditor de `anatomy`
-  (`agents/tests/gobernanza/eventos.test.ts` y `agents/tests/.audit/motor/validators/json-schema.ts`) se extienden: todo `emit('iswc-…')` del código está en `static events` y
+  (`agents/tests/governance/structure/events.test.ts` y `agents/tests/.audit/motor/validators/json-schema.ts`) se extienden: todo `emit('iswc-…')` del código está en `static events` y
   viceversa. De ahí salen también `vscode.html-custom-data.json` y `web-types.json` (P2).
 
 ### HOW-7. Accesibilidad
 
-Lista por familia (reglas que cumple Web Awesome y que el guardián estático verifica en las plantillas `html```/
+Lista por familia (reglas que cumple Web Awesome y que el guardián estático verifica en las templates `html```/
 `TEMPLATE`):
 
 | Familia | Reglas |
@@ -460,7 +460,7 @@ Lista por familia (reglas que cumple Web Awesome y que el guardián estático ve
 
 Guardianes:
 
-- **a11y-patrones** (nuevo, estático, en `agents/tests/gobernanza/`): por cada componente lee sus plantillas y comprueba roles
+- **a11y-patrones** (nuevo, estático, en `agents/tests/gobernanza/`): por cada componente lee sus templates y comprueba roles
   permitidos, pares obligatorios (`role=tab` ⇒ `aria-selected`; `role=combobox` ⇒ `aria-expanded` + `aria-controls`;
   `role=dialog` ⇒ `aria-labelledby` o `aria-label`), y que ningún `aria-label` sea literal en español (debe ser `t()`).
 - **Navegador con axe-core: no disponible.** `axe-core` no está en `node_modules` y no se instala sin tu visto bueno
@@ -470,14 +470,14 @@ Guardianes:
 
 - **reactivo** (nuevo, en `agents/tests/gobernanza/`): (1) ningún componente nuevo o migrado escribe reflejo a mano
   (`set x(v) { …Attribute… }`) — lista de pendientes que solo puede bajar, como `typecheckBaseline`; (2) todo
-  `forms/*` que declare `formAssociated` extiende `IswcFormControl`; (3) ningún texto de interfaz literal en plantillas
+  `forms/*` que declare `formAssociated` extiende `IswcFormControl`; (3) ningún texto de interfaz literal en templates
   (pasa por `t()`), con lista de pendientes decreciente; (4) `@prop` no se combina con `static observed` del mismo nombre.
-- `agents/tests/gobernanza/molde-iswc-element.test.ts`: `IswcReactive` y `IswcFormControl` entran en `MOLDE`.
-- `agents/tests/gobernanza/sin-codigo-muerto.test.ts`: se quitan las excepciones de `form-control-mixin` y `element-base`.
+- `agents/tests/governance/components/iswc-element-template.test.ts`: `IswcReactive` y `IswcFormControl` entran en `MOLDE`.
+- `agents/tests/governance/structure/no-dead-code.test.ts`: se quitan las excepciones de `form-control-mixin` y `element-base`.
 - `agents/tests/navegador/carga.test.ts`: tope «unión base de componentes ≤ 14 500 B br» (HOW-1) y `button` sigue ≤ 2 KB.
 - Los exhaustivos de forms (`tests/_shared/exhaustivo-forms.ts`) son **estáticos**: leen `static observed`,
   `TEMPLATE.innerHTML`, `setCustomState(this.#x, 'y')` y `emit(this, 'iswc-…')`. Se amplían para leer `@prop`,
-  plantillas `html```, `this.estado('y')` y `static events` **en el mismo lote** en que migra cada componente.
+  templates `html```, `this.estado('y')` y `static events` **en el mismo lote** en que migra cada componente.
 
 ### HOW-9. Plan de migración por lotes
 
@@ -584,19 +584,19 @@ cambia ni un byte). Los que heredan suman el tipo de la base (`DialogEventos = M
 `IswcFormControlEventos` de `core/schemas.ts`, el `iswc-invalid` del molde). No se declara
 `HTMLElementEventMap` global: `iswc-change` lleva otro `detail` en cada componente y la fusión de interfaces lo
 rechaza (TS2717); queda para F8b con `web-types.json`. El tipado de `emit` del molde con el mapa queda fuera: su
-firma es contrato de D4 (`molde-iswc-element` M5) y cambiarla toca la API pública. `agents/scripts/sondas/eventos.ts` escribe desde la fuente el `"events"` de cada ficha `.json` (antes de
+firma es contrato de D4 (`molde-iswc-element` M5) y cambiarla toca la API pública. `agents/scripts/sondas/events.ts` escribe desde la fuente el `"events"` de cada ficha `.json` (antes de
 `sections`, en `RAIZ_PROPS` del validador y en `ComponentJsonSchema`) y la tabla «Eventos» del `.md` (bloque marcado,
-sustituye la tabla vieja de bubbles/composed). Guardián `agents/tests/gobernanza/eventos.test.ts`: E1 todo `iswc-*` emitido está
-declarado y todo lo declarado se emite, por archivo con trinquete en `eventos-pendientes.json`; E2 fichas al día con la
+sustituye la tabla vieja de bubbles/composed). Guardián `agents/tests/governance/structure/events.test.ts`: E1 todo `iswc-*` emitido está
+declarado y todo lo declarado se emite, por archivo con trinquete en `pending-events.json`; E2 fichas al día con la
 sonda. Migrados: `forms/`, `feedback/`, `overlays/`, `actions/`, `layout/dialog`, `layout/drawer` (y su base
 `layout/utils/modal-base`); 53 fichas. Pendientes iniciales: 270 en 97 archivos (resto de carpetas).
 
-Hito 6 (accesibilidad estática, 7-nov-2026). Guardián `agents/tests/gobernanza/a11y-patrones.test.ts` sobre `TEMPLATE.innerHTML`,
+Hito 6 (accesibilidad estática, 7-nov-2026). Guardián `agents/tests/governance/components/a11y-patterns.test.ts` sobre `TEMPLATE.innerHTML`,
 `html```, `setAttribute('role' | 'aria-*')` y `.role =`: A1 roles de ARIA 1.2; A2 pares (`tab` ⇒ `aria-selected`,
 `combobox` ⇒ `aria-expanded` + `aria-controls`, `dialog`/`alertdialog` ⇒ nombre + `aria-modal`, `treeitem` con `group`
 ⇒ `aria-expanded`), valiendo lo que pone el código del archivo o de su clase base; A3 padre requerido (`option`,
 `menuitem*`, `treeitem`); A4 `aria-*` existentes y admitidos por el rol, y sin nombre en roles que lo prohíben.
-Trinquete en `a11y-patrones-pendientes.json`: 6 en 5 archivos (`option` como fragmento sin `listbox`, `popover`,
+Trinquete en `a11y-pending-patterns.json`: 6 en 5 archivos (`option` como fragmento sin `listbox`, `popover`,
 `loading-overlay`, dos diálogos de `ag-grid`/`preview-controls` sin `aria-modal`). Arreglados en `a11y-axe`: `select` y
 `combobox` ocultan las opciones fuente en un `div hidden` (axe no ve el `display: none` de un `<slot>`), `iswc-tab` es el
 único enfocable (foco itinerante en el host, el `part="base"` deja de ser `<button>`), todo `iswc-tree-item` lleva

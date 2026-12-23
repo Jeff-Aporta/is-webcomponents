@@ -13,18 +13,18 @@
 import type { ExportsJson } from './graph.schemas.js';
 import type { PackageJson, PackageJsonOptions } from './npm.schemas.js';
 
-const NOMBRE = '@jeff-aporta/iswc-base';
+const Name = '@jeff-aporta/iswc-base';
 const DIST = './dist/cdn';
 
 /** Versión provisional: semver de prerelease; un sha7 todo dígitos con cero inicial no es identificador válido. */
-export function versionProvisional(fecha: string, sha: string): string {
+export function versionProvisional(date: string, sha: string): string {
   const corto = /^[0-9a-f]{40}$/i.test(sha) ? sha.slice(0, 7).toLowerCase() : 'main';
   const id = /^0\d*$/.test(corto) ? `g${corto}` : corto;
-  return `0.0.0-${fecha}.${id}`;
+  return `0.0.0-${date}.${id}`;
 }
 
 /** Carpetas con comodín en `exports.json` (`./actions/*` → `actions`). */
-function carpetasComodin(exports: ExportsJson): string[] {
+function foldersComodin(exports: ExportsJson): string[] {
   const claves = Object.keys(exports).filter((k) => /^\.\/[^/*]+\/\*$/.test(k));
   return claves.map((k) => k.slice(2, -2)).sort();
 }
@@ -32,7 +32,7 @@ function carpetasComodin(exports: ExportsJson): string[] {
 /** `exports` de npm: lo de `exports.json` más las formas con extensión del import map y los archivos sueltos. */
 export function exportsNpm(exports: ExportsJson): ExportsJson {
   const out: ExportsJson = { ...exports };
-  for (const carpeta of carpetasComodin(exports)) {
+  for (const carpeta of foldersComodin(exports)) {
     // Con extensión gana a `./<carpeta>/*` (mismo prefijo, clave más larga): `core/loader.min.mjs` no se dobla.
     out[`./${carpeta}/*.min.mjs`] = `${DIST}/${carpeta}/*.min.mjs`;
     out[`./${carpeta}/*.min.css`] = `${DIST}/${carpeta}/*.min.css`;
@@ -53,7 +53,7 @@ export function exportsNpm(exports: ExportsJson): ExportsJson {
 
 /** `sideEffects`: cada `<cat>/<tag>.min.mjs` del catálogo, el loader (y su alias de raíz) y el CSS; el resto es puro. */
 export function sideEffectsNpm(tags: Record<string, string>): string[] {
-  const modulos = new Set(Object.values(tags).map((ruta) => `${DIST}/${ruta}`));
+  const modulos = new Set(Object.values(tags).map((route) => `${DIST}/${route}`));
   modulos.add(`${DIST}/core/loader.min.mjs`);
   modulos.add(`${DIST}/loader.min.mjs`);
   return [...[...modulos].sort(), `${DIST}/**/*.css`];
@@ -61,8 +61,8 @@ export function sideEffectsNpm(tags: Record<string, string>): string[] {
 
 export function packageJson(opts: PackageJsonOptions): PackageJson {
   return {
-    name: NOMBRE,
-    version: versionProvisional(opts.fecha, opts.sha),
+    name: Name,
+    version: versionProvisional(opts.date, opts.sha),
     description: 'iswc-base: web components del kit ISWC, un módulo ES por tag (dist/cdn).',
     type: 'module',
     license: opts.licencia,

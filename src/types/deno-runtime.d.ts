@@ -26,21 +26,21 @@ declare namespace Deno {
   }
 
   /** Opciones de `connect` (host y puerto). */
-  interface OpcionesConnect {
+  interface ConnectOptions {
     hostname?: string;
     port?: number;
     [clave: string]: unknown;
   }
 
   /** Opciones de `listen` (puerto y host). */
-  interface OpcionesListen {
+  interface ListenOptions {
     port?: number;
     hostname?: string;
     [clave: string]: unknown;
   }
 
   /** Opciones de `serve` (puerto, host y la senal para apagarlo). */
-  interface OpcionesServe {
+  interface ServeOptions {
     port?: number;
     hostname?: string;
     signal?: AbortSignal;
@@ -61,17 +61,17 @@ declare namespace Deno {
   }
 
   /** La ruta real (con los enlaces resueltos) de un fichero o carpeta. */
-  function realPath(ruta: string | URL): Promise<string>;
+  function realPath(route: string | URL): Promise<string>;
 
   /** Abre una conexion TCP. */
-  function connect(opciones: OpcionesConnect): Promise<Conn>;
+  function connect(options: ConnectOptions): Promise<Conn>;
 
   /** Reserva un puerto (se cierra enseguida: solo para comprobar que esta libre). */
-  function listen(opciones: OpcionesListen): { close(): void };
+  function listen(options: ListenOptions): { close(): void };
 
   /** Levanta un servidor HTTP. */
   function serve(
-    opciones: OpcionesServe,
+    options: ServeOptions,
     manejador: (peticion: Request) => Response | Promise<Response>,
   ): ServidorHttp;
 }
@@ -79,12 +79,12 @@ declare namespace Deno {
 // El servidor de ficheros de `@std/http` (lo usa el servidor de los e2e para servir la app).
 declare module "@std/http/file-server" {
   /** Las opciones de `serveDir` (la raiz que se sirve). */
-  interface OpcionesServeDir {
+  interface ServeDirOptions {
     fsRoot?: string;
     quiet?: boolean;
     [clave: string]: unknown;
   }
 
   /** Sirve un fichero (o el indice) de la raiz dada. */
-  export function serveDir(peticion: Request, opciones?: OpcionesServeDir): Response | Promise<Response>;
+  export function serveDir(peticion: Request, options?: ServeDirOptions): Response | Promise<Response>;
 }

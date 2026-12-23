@@ -37,10 +37,10 @@ export function startStaticServer(root: string, remoto?: string): Promise<Static
   const inmutable = !!remoto && /\/[0-9a-f]{40}\/$/.test(remoto);
   const traer = async (rel: string): Promise<Uint8Array | null> => {
     if (!remoto || !rel.startsWith('dist/cdn/')) return null;
-    const enMemoria = memoria.get(rel);
-    if (enMemoria !== undefined) return enMemoria;
-    const enDisco = join(absRoot, '.iswc-remoto', rel);
-    if (inmutable && existsSync(enDisco)) { const b = new Uint8Array(await readFile(enDisco)); memoria.set(rel, b); return b; }
+    const inMemoria = memoria.get(rel);
+    if (inMemoria !== undefined) return inMemoria;
+    const inDisco = join(absRoot, '.iswc-remoto', rel);
+    if (inmutable && existsSync(inDisco)) { const b = new Uint8Array(await readFile(inDisco)); memoria.set(rel, b); return b; }
     let cuerpo: Uint8Array | null = null;
     for (let i = 0; i < 3 && cuerpo === null; i++) {
       try {
@@ -50,7 +50,7 @@ export function startStaticServer(root: string, remoto?: string): Promise<Static
       } catch { /* red: reintento */ }
     }
     memoria.set(rel, cuerpo);
-    if (cuerpo && inmutable) { await mkdir(dirname(enDisco), { recursive: true }); await writeFile(enDisco, cuerpo); }
+    if (cuerpo && inmutable) { await mkdir(dirname(inDisco), { recursive: true }); await writeFile(inDisco, cuerpo); }
     return cuerpo;
   };
   return new Promise((resolvePromise) => {

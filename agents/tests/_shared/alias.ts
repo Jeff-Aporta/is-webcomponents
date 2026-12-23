@@ -9,7 +9,7 @@ const ALIAS_KIT = '@jeff-aporta/iswc-base/';
 const SRC = join(import.meta.dirname!, '..', '..', '..', 'src');
 
 /** Ruta sin comprobar existencia: alias → `src/<ruta>`, relativo → contra `dir`; null si es un paquete. */
-export function rutaDeEspecificador(dir: string, spec: string): string | null {
+export function routeOfEspecificador(dir: string, spec: string): string | null {
   if (spec.startsWith(ALIAS_KIT)) return join(SRC, spec.slice(ALIAS_KIT.length));
   if (spec.startsWith('.')) return join(dir, spec);
   return null;

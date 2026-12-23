@@ -16,54 +16,54 @@ declare module "https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@6d23b28c6b079
   }
 
   /** Escribe un fichero de forma atómica (temporal + renombrar); devuelve la ruta escrita. */
-  export function escribirAtomico(ruta: string, contenido: string | Uint8Array, opciones?: OpcionesAtomico): string;
+  export function writeAtomico(route: string, contenido: string | Uint8Array, options?: OpcionesAtomico): string;
 
   /** Escribe un JSON de forma atómica (y con salto de línea al final); devuelve la ruta escrita. */
-  export function escribirJsonAtomico(ruta: string, datos: unknown, opciones?: OpcionesAtomico): string;
+  export function writeJsonAtomico(route: string, datos: unknown, options?: OpcionesAtomico): string;
 }
 
 declare module "https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@6d23b28c6b0793446ad641e262a9498e27037fce/reintentos/reintentar.mjs" {
   /** Una respuesta HTTP (o algo con `headers`) de la que se lee el `Retry-After`. */
-  interface RespuestaConRetryAfter {
+  interface ResponseWithRetryAfter {
     headers?: { get?: (nombre: string) => string | null } | null;
   }
 
   /** Opciones de `reintentar`. */
-  interface OpcionesReintentar {
+  interface ReintentarOptions {
     /** Cuántos intentos en total (por defecto 3). */
     intentos?: number;
     /** Espera antes del segundo intento, en ms (por defecto 500). */
-    esperaInicial?: number;
+    waitInitial?: number;
     /** Cuánto crece la espera cada vez (por defecto 2). */
     factor?: number;
     /** Tope de la espera, en ms (por defecto 30000). */
-    esperaMaxima?: number;
+    waitMaxima?: number;
     /** Fracción de la espera que se aleja al azar (0 = sin azar; por defecto 0.2). */
     azar?: number;
     /** Si la respuesta trae `Retry-After`, ese tiempo es el que manda (por defecto true). */
     respetarRetryAfter?: boolean;
     /** La espera (para las pruebas). */
-    espera?: (ms: number) => void | Promise<void>;
+    wait?: (ms: number) => void | Promise<void>;
     /** Aviso por intento fallido (intento, error). */
-    onError?: (intento: number, error: unknown) => void;
+    onError?: (attempt: number, error: unknown) => void;
   }
 
   /** Opciones de `esperarHasta`. */
-  interface OpcionesEsperarHasta {
+  interface WaitUntilOptions {
     /** Cuántas rondas (por defecto 30). */
     intentos?: number;
     /** Espera entre rondas, en ms (por defecto 1000). */
-    espera?: number;
+    wait?: number;
     /** La espera (para las pruebas). */
-    esperaFn?: (ms: number) => void | Promise<void>;
+    waitFn?: (ms: number) => void | Promise<void>;
   }
 
   /** El `Retry-After` de una respuesta (segundos o fecha HTTP), en milisegundos; `null` si no lo trae. */
-  export function retryAfterMs(respuesta: RespuestaConRetryAfter | null | undefined): number | null;
+  export function retryAfterMs(respuesta: ResponseWithRetryAfter | null | undefined): number | null;
 
   /** Ejecuta `accion` hasta que funcione o se acaben los intentos; el último error se propaga. */
-  export function reintentar<T>(accion: (intento: number) => T | Promise<T>, opciones?: OpcionesReintentar): Promise<T>;
+  export function reintentar<T>(accion: (attempt: number) => T | Promise<T>, options?: ReintentarOptions): Promise<T>;
 
   /** Espera a que `condicion()` sea cierta; devuelve lo que la condición dio o `null`. */
-  export function esperarHasta<T>(condicion: (intento: number) => T | Promise<T>, opciones?: OpcionesEsperarHasta): Promise<T | null>;
+  export function waitUntil<T>(condicion: (attempt: number) => T | Promise<T>, options?: WaitUntilOptions): Promise<T | null>;
 }

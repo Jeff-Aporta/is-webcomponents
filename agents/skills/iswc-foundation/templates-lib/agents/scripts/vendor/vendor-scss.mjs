@@ -11,22 +11,22 @@ const m = String(deno.imports?.['@jeff-aporta/iswc-base/'] ?? '').match(/gh\/([^
 if (!m) throw new Error('vendor-scss: deno.json no trae el alias @jeff-aporta/iswc-base/ con repo@sha40');
 const [, repo, sha] = m;
 // origen en el kit → destino bajo .cache/iswc-base/scss/
-const ARCHIVOS = {
+const Files = {
   'src/styles/_kit.scss': '_kit.scss',
   'src/styles/kit/_familias.scss': 'kit/_familias.scss',
-  'src/styles/kit/_funciones.scss': 'kit/_funciones.scss',
+  'src/styles/kit/_functions.scss': 'kit/_functions.scss',
   'src/styles/kit/_mixins.scss': 'kit/_mixins.scss',
   // Los componentes de un dominio usan tambien '@use \'mixins\'' (los mixins de superficie, p. ej. 'papel').
   'src/styles/_mixins.scss': 'mixins.scss',
-  'src/core/diagram-kit.scss': 'diagram-kit.scss',
+  'src/core/app/diagram-kit.scss': 'diagram-kit.scss',
   // Los componentes que se mueven a una LIB usan tambien parciales del nucleo (`@use '../../core/popover-panel'`):
   // el que se va a la LIB reescribe ese `@use` al nombre vendorizado (`@use 'popover-panel'`).
-  'src/core/popover-panel.scss': 'popover-panel.scss',
-  'src/core/modal-chrome.scss': 'modal-chrome.scss',
-  'src/core/focus-ring.scss': 'focus-ring.scss',
+  'src/core/app/popover-panel.scss': 'popover-panel.scss',
+  'src/core/base/modal-chrome.scss': 'modal-chrome.scss',
+  'src/core/dom/focus-ring.scss': 'focus-ring.scss',
 };
 const sello = new Date().toISOString();
-for (const [origen, destino] of Object.entries(ARCHIVOS)) {
+for (const [origen, destino] of Object.entries(Files)) {
   const url = `https://cdn.jsdelivr.net/gh/${repo}@${sha}/${origen}`;
   const r = await fetch(url);
   if (!r.ok) throw new Error(`vendor-scss: ${r.status} ${url}`);
@@ -34,4 +34,4 @@ for (const [origen, destino] of Object.entries(ARCHIVOS)) {
   mkdirSync(dirname(salida), { recursive: true });
   writeFileSync(salida, `// @vendor ${sello} ${repo}@${sha} ${origen}\n${await r.text()}`);
 }
-console.log(`[vendor:scss] ${Object.keys(ARCHIVOS).length} parciales <- ${repo}@${sha.slice(0, 12)}`);
+console.log(`[vendor:scss] ${Object.keys(Files).length} parciales <- ${repo}@${sha.slice(0, 12)}`);

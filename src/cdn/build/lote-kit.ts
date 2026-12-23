@@ -21,7 +21,7 @@ import { build, type Plugin } from 'esbuild';
 import type { LoteKitOpts, LoteKitResult } from './lote-kit.schemas.js';
 
 /** Módulo propio de `tag` dentro de su cierre (`<cat>/<nombre>.min.mjs`). */
-function moduloDe(deps: LoteKitOpts['deps'], tag: string): string {
+function moduleOf(deps: LoteKitOpts['deps'], tag: string): string {
   const nombre = tag.replace(/^iswc-/, '');
   const propio = (deps.tags[tag] ?? []).find((r) => r.endsWith(`/${nombre}.min.mjs`) && !r.startsWith('_chunks/'));
   if (!propio) throw new Error(`lote-kit: ${tag} no está en el deps.json del pin`);
@@ -33,17 +33,17 @@ async function bajar(url: string, cache: string): Promise<string> {
   if (existsSync(archivo)) return readFileSync(archivo, 'utf8');
   const r = await fetch(url, { signal: AbortSignal.timeout(30000) });
   if (!r.ok) throw new Error(`lote-kit: ${url} → ${r.status}`);
-  const texto = await r.text();
+  const text = await r.text();
   mkdirSync(dirname(archivo), { recursive: true });
-  writeFileSync(archivo, texto);
-  return texto;
+  writeFileSync(archivo, text);
+  return text;
 }
 
-export async function construirLoteKit(o: LoteKitOpts): Promise<LoteKitResult> {
+export async function buildLoteKit(o: LoteKitOpts): Promise<LoteKitResult> {
   const externos = new Set([...(o.deps.core['loader'] ?? ['core/loader.min.mjs']), 'lib/zod.min.mjs'].map((r) => o.cdn + r));
   const tags = [...o.tags];
   const contenido = [
-    ...tags.map((t) => `import ${JSON.stringify(o.cdn + moduloDe(o.deps, t))};`),
+    ...tags.map((t) => `import ${JSON.stringify(o.cdn + moduleOf(o.deps, t))};`),
     `export const tags = ${JSON.stringify(tags)};`,
   ].join('\n');
   let modulos = 0;
@@ -51,16 +51,16 @@ export async function construirLoteKit(o: LoteKitOpts): Promise<LoteKitResult> {
     name: 'kit-pin',
     setup(b) {
       b.onResolve({ filter: /.*/ }, (a) => {
-        const desdeKit = a.namespace === 'kit';
-        if (!desdeKit && !/^https?:\/\//.test(a.path)) return undefined;
-        const url = new URL(a.path, desdeKit ? a.importer : undefined).href;
+        const fromKit = a.namespace === 'kit';
+        if (!fromKit && !/^https?:\/\//.test(a.path)) return undefined;
+        const url = new URL(a.path, fromKit ? a.importer : undefined).href;
         if (!url.startsWith(o.cdn) || externos.has(url.replace(/[?#].*$/, '')) || a.kind === 'dynamic-import') return { path: url, external: true };
         return { path: url, namespace: 'kit' };
       });
       b.onLoad({ filter: /.*/, namespace: 'kit' }, async (a) => {
         modulos++;
-        const texto = await bajar(a.path, o.cache);
-        return { contents: texto.replaceAll('import.meta.url', JSON.stringify(a.path)), loader: 'js' };
+        const text = await bajar(a.path, o.cache);
+        return { contents: text.replaceAll('import.meta.url', JSON.stringify(a.path)), loader: 'js' };
       });
     },
   };
@@ -80,3 +80,11 @@ export async function construirLoteKit(o: LoteKitOpts): Promise<LoteKitResult> {
   writeFileSync(o.salida, codigo);
   return { bytes: codigo.length, modulos, tags };
 }
+
+
+// ── Alias @deprecated (migracion de idioma, 11-dic-2026): el nombre viejo sigue vivo dos olas.
+/**
+ * @deprecated Renombrado a `buildLoteKit` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export const construirLoteKit = buildLoteKit;

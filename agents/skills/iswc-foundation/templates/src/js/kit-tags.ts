@@ -41,10 +41,10 @@ export const VIEW_TAGS = {
 } as const satisfies Record<string, readonly `__PREFIJO__-${string}`[]>;
 
 export type AppTag = (typeof APP_TAGS)[number] | (typeof VIEW_TAGS)[keyof typeof VIEW_TAGS][number];
-export type Vista = keyof typeof VIEW_TAGS;
+export type View = keyof typeof VIEW_TAGS;
 
 /** Carpeta publicada (relativa a `dist/cdn/`) de un componente propio; `null` si no es de la app. */
-export function rutaComponente(tag: string): string | null {
+export function routeComponent(tag: string): string | null {
   if ((APP_TAGS as readonly string[]).includes(tag)) return `js/components/${PREFIJO}/`;
   for (const [vista, tags] of Object.entries(VIEW_TAGS)) {
     if ((tags as readonly string[]).includes(tag)) return `view/${vista}/components/`;
@@ -53,11 +53,11 @@ export function rutaComponente(tag: string): string | null {
 }
 
 /** tag → ruta del módulo relativa a `dist/cdn/` (exige el prefijo de la app). */
-export function mapaRutas(): Record<string, string> {
+export function mapaRoutes(): Record<string, string> {
   const mapa: Record<string, string> = {};
   for (const tag of [...APP_TAGS, ...Object.values(VIEW_TAGS).flat()]) {
     if (!tag.startsWith(`${PREFIJO}-`)) throw new Error(`kit-tags: ${tag} no lleva el prefijo ${PREFIJO}-`);
-    mapa[tag] = `${rutaComponente(tag)}${tag}.js`;
+    mapa[tag] = `${routeComponent(tag)}${tag}.js`;
   }
   return mapa;
 }

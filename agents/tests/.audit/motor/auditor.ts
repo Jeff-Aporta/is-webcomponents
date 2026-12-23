@@ -12,29 +12,29 @@
  *   1. enumerar catálogo (catalog.ts)
  *   2. por cada entrada: cargar JSON, parsear, ejecutar:
  *      a. validarEsquema (json-schema.ts)
- *      b. ejecutarValidacionContenido (json-contenido.ts)
+ *      b. ejecutarValidacionContenido (json-content.ts)
  *      c. extraerMetaComponente + ejecutarValidacionConsistencia (consistency.ts)
  *      d. auditarRuntimeComponente (runtime.ts)
  *   3. si E2E está habilitado: inspeccionar con Stagehand
  *   4. agregar y devolver ReporteAuditoria
  */
 
-import { enumerarCatalogo, filtrarCatalogo, resumirCatalogo, walkComponentes } from './catalog.js';
-import { type EntradaCatalogo, type Hallazgo, type ReporteAuditoria, type ReporteComponente, type Severidad, type OpcionesRunner, type EstadoMotor } from './schemas.ts';
+import { enumerarCatalogo, filterCatalogo, resumirCatalogo, walkComponents } from './catalog.js';
+import { type EntradaCatalogo, type Hallazgo, type ReportAuditoria, type ReportComponent, type Severidad, type RunnerOptions, type MotorState } from './schemas.ts';
 import { type SesionStagehand } from '../engine/schemas.ts';
-import { cargarDefinicion } from '../engine/cargar.js';
-import { validarEsquema } from './validators/json-schema.js';
-import { ejecutarValidacionContenido } from './validators/json-contenido.js';
+import { loadDefinicion } from '../engine/cargar.js';
+import { validateSchema } from './validators/json-schema.js';
+import { ejecutarValidacionContent } from './validators/json-content.js';
 import {
-  auditarRuntimeComponente,
-  auditarCssHermano,
+  auditRuntimeComponent,
+  auditCssHermano,
 } from './validators/runtime.js';
 import {
-  extraerMetaComponente,
+  extractMetaComponent,
   ejecutarValidacionConsistencia,
 } from './validators/consistency.js';
-import { leerManifest, validarFicha } from './validators/cuatro-archivos.js';
-import { crearSesion } from '../engine/stagehand.js';
+import { readManifest, validateFicha } from './validators/four-files.js';
+import { createSesion } from '../engine/stagehand.js';
 
 /** Versión del motor (en header de cada reporte). */
 export const MOTOR_VERSION = '1.0.0';
@@ -42,20 +42,20 @@ export const MOTOR_VERSION = '1.0.0';
 /** Estado global del motor (config + acumulado). */
 
 /** Crea un estado inicial. */
-export function crearEstado(raiz: string, opciones: OpcionesRunner = {}): EstadoMotor {
+export function createState(raiz: string, options: RunnerOptions = {}): MotorState {
   const entradas = enumerarCatalogo(raiz);
-  const filtradas = filtrarCatalogo(entradas, {
-    solo: opciones.solo,
-    categorias: opciones.categorias,
-    limite: opciones.limite,
+  const filtradas = filterCatalogo(entradas, {
+    solo: options.solo,
+    categorias: options.categorias,
+    limite: options.limite,
   });
   return {
     raiz,
-    opciones,
+    options,
     entradas: filtradas,
     componentes: [],
     inicio: Date.now(),
-    erroresMotor: [],
+    errorsMotor: [],
   };
 }
 
@@ -63,86 +63,86 @@ export function crearEstado(raiz: string, opciones: OpcionesRunner = {}): Estado
  * Audita un único componente. Devuelve el reporte del componente con
  * todos los hallazgos acumulados (JSON + consistencia + runtime).
  */
-export async function auditarComponente(estado: EstadoMotor, entrada: EntradaCatalogo): Promise<ReporteComponente> {
+export async function auditComponent(estado: MotorState, entrada: EntradaCatalogo): Promise<ReportComponent> {
   const hallazgos: Hallazgo[] = [];
   const tag = entrada.tag;
 
   // 0. Componente sin JSON: marcar como faltante.
-  if (!entrada.tieneJson || !entrada.rutaJsonAbsoluta) {
+  if (!entrada.tieneJson || !entrada.routeJsonAbsoluta) {
     // Páginas (home, theming, ecosystem, etc.) y chrome elements
     // (iswc-preview-component, iswc-preview-controls, iswc-demo) no siempre
     // tienen JSON propio. El catálogo los referencia; el motor los
     // cuenta como "página/chrome" y baja la severidad a info.
-    const esPaginaOChrome = entrada.esPagina || [
+    const esPageOChrome = entrada.esPage || [
       'iswc-demo', 'iswc-preview-component', 'iswc-preview-controls',
     ].includes(tag);
     hallazgos.push({
-      categoria: 'json-schema', severidad: esPaginaOChrome ? 'info' : 'warn', tag,
+      categoria: 'json-schema', severidad: esPageOChrome ? 'info' : 'warn', tag,
       mensaje: `No se encontró JSON de preview para <${tag}>.`,
       sugerencia: 'Creá un archivo de definición siguiendo el esquema iswc-preview/v1.',
     });
     return {
       tag, categoria: entrada.categoria, titulo: entrada.titulo,
-      rutaJson: entrada.rutaJsonRelativa ?? '',
-      rutaModulo: entrada.rutaModuloRelativa ?? undefined,
+      routeJson: entrada.routeJsonRelativa ?? '',
+      routeModule: entrada.routeModuleRelativa ?? undefined,
       hallazgos,
-      estado: calcularEstado(hallazgos),
+      estado: calculateState(hallazgos),
     };
   }
 
   // 1. Cargar JSON.
-  const cargado = cargarDefinicion(tag, estado.raiz);
+  const cargado = loadDefinicion(tag, estado.raiz);
   if (!cargado) {
     hallazgos.push({
       categoria: 'json-schema', severidad: 'fatal', tag,
-      ruta: entrada.rutaJsonRelativa ?? undefined,
-      mensaje: `JSON inválido o no parseable: ${entrada.rutaJsonRelativa}.`,
+      route: entrada.routeJsonRelativa ?? undefined,
+      mensaje: `JSON inválido o no parseable: ${entrada.routeJsonRelativa}.`,
       sugerencia: 'Verificá que sea JSON válido (o JSONC con `//`/`/* */` y `$schema: "iswc-preview/v1"`).',
     });
     return {
       tag, categoria: entrada.categoria, titulo: entrada.titulo,
-      rutaJson: entrada.rutaJsonRelativa ?? '',
-      rutaModulo: entrada.rutaModuloRelativa ?? undefined,
+      routeJson: entrada.routeJsonRelativa ?? '',
+      routeModule: entrada.routeModuleRelativa ?? undefined,
       hallazgos,
       estado: 'fail',
     };
   }
 
   // 2. Esquema.
-  hallazgos.push(...validarEsquema(cargado.def));
+  hallazgos.push(...validateSchema(cargado.def));
 
   // 3. Contenido.
-  const rutaRelativa = entrada.rutaJsonRelativa ?? '';
-  const opcionesContenido = { esModulo: entrada.esModulo };
-  hallazgos.push(...ejecutarValidacionContenido(cargado.def, rutaRelativa, opcionesContenido));
+  const routeRelativa = entrada.routeJsonRelativa ?? '';
+  const opcionesContenido = { esModule: entrada.esModule };
+  hallazgos.push(...ejecutarValidacionContent(cargado.def, routeRelativa, opcionesContenido));
 
   // 4. Consistencia módulo ↔ JSON.
   // Páginas y chrome no tienen módulo propio; saltamos.
-  const tieneModulo = Boolean(entrada.rutaModuloAbsoluta);
-  const meta = tieneModulo ? await extraerMetaComponente(entrada.rutaModuloAbsoluta) : null;
-  const opcionesConsistencia = { esModulo: entrada.esModulo || entrada.esPagina };
+  const tieneModule = Boolean(entrada.routeModuleAbsoluta);
+  const meta = tieneModule ? await extractMetaComponent(entrada.routeModuleAbsoluta) : null;
+  const opcionesConsistencia = { esModule: entrada.esModule || entrada.esPage };
   if (meta) {
-    hallazgos.push(...ejecutarValidacionConsistencia(cargado.def, meta, rutaRelativa, opcionesConsistencia));
+    hallazgos.push(...ejecutarValidacionConsistencia(cargado.def, meta, routeRelativa, opcionesConsistencia));
   }
 
   // 5. Runtime hygiene.
-  if (tieneModulo) {
-    hallazgos.push(...auditarRuntimeComponente(entrada.rutaModuloAbsoluta!, tag, { esModulo: entrada.esModulo }));
-    hallazgos.push(...auditarCssHermano(entrada.rutaModuloAbsoluta!, tag));
+  if (tieneModule) {
+    hallazgos.push(...auditRuntimeComponent(entrada.routeModuleAbsoluta!, tag, { esModule: entrada.esModule }));
+    hallazgos.push(...auditCssHermano(entrada.routeModuleAbsoluta!, tag));
   }
 
   // 5b. Los cuatro archivos del tag: .ts, .scss, .md y .json.
-  const ficha = leerManifest(estado.raiz).find((f) => f.tag === tag);
+  const ficha = readManifest(estado.raiz).find((f) => f.tag === tag);
   if (ficha) {
-    for (const f of validarFicha(estado.raiz, ficha)) {
-      hallazgos.push({ categoria: 'runtime', severidad: 'error', tag, ruta: f.archivo, mensaje: `cuatro-archivos: ${f.mensaje}` });
+    for (const f of validateFicha(estado.raiz, ficha)) {
+      hallazgos.push({ categoria: 'runtime', severidad: 'error', tag, route: f.archivo, mensaje: `cuatro-archivos: ${f.mensaje}` });
     }
   }
 
   // 6. E2E con Stagehand (si está habilitado).
-  if (!estado.opciones.soloJson && !estado.opciones.saltarE2E && estado.sesion) {
+  if (!estado.options.soloJson && !estado.options.saltarE2E && estado.sesion) {
     try {
-      const reporte = await estado.sesion.inspeccionarTag(tag, entrada.titulo);
+      const reporte = await estado.sesion.inspectTag(tag, entrada.titulo);
       hallazgos.push(...reporte.hallazgos);
     } catch (err: any) {
       hallazgos.push({
@@ -153,11 +153,11 @@ export async function auditarComponente(estado: EstadoMotor, entrada: EntradaCat
   }
 
   // Estado global.
-  const estadoGlobal = calcularEstado(hallazgos);
+  const estadoGlobal = calculateState(hallazgos);
   return {
     tag, categoria: entrada.categoria, titulo: entrada.titulo,
-    rutaJson: rutaRelativa,
-    rutaModulo: entrada.rutaModuloRelativa ?? undefined,
+    routeJson: routeRelativa,
+    routeModule: entrada.routeModuleRelativa ?? undefined,
     hallazgos,
     estado: estadoGlobal,
     metricas: {
@@ -174,19 +174,19 @@ export async function auditarComponente(estado: EstadoMotor, entrada: EntradaCat
  * Si `estado.sesion` es null y no se pidió `soloJson`, no hace E2E
  * (útil cuando se llama desde CI que no tiene Playwright).
  */
-export async function auditarCatalogo(estado: EstadoMotor): Promise<ReporteAuditoria> {
+export async function auditCatalogo(estado: MotorState): Promise<ReportAuditoria> {
   const inicio = new Date(estado.inicio).toISOString();
   const t0 = Date.now();
 
   for (const entrada of estado.entradas) {
-    if (estado.opciones.verbose) {
+    if (estado.options.verbose) {
       console.log(`[motor] audit ${entrada.tag} (${entrada.categoria})`);
     }
     try {
-      const r = await auditarComponente(estado, entrada);
+      const r = await auditComponent(estado, entrada);
       estado.componentes.push(r);
     } catch (err: any) {
-      estado.erroresMotor.push({
+      estado.errorsMotor.push({
         categoria: 'runtime', severidad: 'error', tag: entrada.tag,
         mensaje: `Error inesperado al auditar: ${err?.message ?? String(err)}`,
         detalle: { stack: err?.stack },
@@ -205,10 +205,10 @@ export async function auditarCatalogo(estado: EstadoMotor): Promise<ReporteAudit
     motorVersion: MOTOR_VERSION,
     inicio, fin,
     duracionMs: Date.now() - t0,
-    totalComponentes: estado.componentes.length,
+    totalComponents: estado.componentes.length,
     conteo,
     componentes: estado.componentes,
-    erroresMotor: estado.erroresMotor,
+    errorsMotor: estado.errorsMotor,
   };
 }
 
@@ -216,24 +216,24 @@ export async function auditarCatalogo(estado: EstadoMotor): Promise<ReporteAudit
  * Genera un reporte "rápido" sin browser: solo validaciones JSON +
  * consistencia + runtime. No requiere Stagehand ni Playwright.
  */
-export async function auditarSoloJson(raiz: string, opciones: OpcionesRunner = {}): Promise<ReporteAuditoria> {
-  const estado = crearEstado(raiz, opciones);
-  estado.opciones.soloJson = true;
-  return auditarCatalogo(estado);
+export async function auditSoloJson(raiz: string, options: RunnerOptions = {}): Promise<ReportAuditoria> {
+  const estado = createState(raiz, options);
+  estado.options.soloJson = true;
+  return auditCatalogo(estado);
 }
 
 /**
  * Helper: orquesta un servidor de docs local (si el usuario no proveyó
  * URL) y arranca Stagehand contra él. Útil desde CLI.
  */
-export async function prepararSesionBrowser(
+export async function prepareSesionBrowser(
   raiz: string,
   urlBase?: string,
   puerto?: number,
 ): Promise<{ url: string; sesion: SesionStagehand | null; serverProceso?: any }> {
   // Si urlBase vino, no levantamos server.
   if (urlBase) {
-    const sesion = await crearSesion(urlBase, raiz);
+    const sesion = await createSesion(urlBase, raiz);
     return { url: urlBase, sesion };
   }
 
@@ -241,7 +241,7 @@ export async function prepararSesionBrowser(
   const p = puerto ?? 8391;
   const url = `http://127.0.0.1:${p}/`;
   if (await alcanzaUrl(url)) {
-    const sesion = await crearSesion(url, raiz);
+    const sesion = await createSesion(url, raiz);
     return { url, sesion };
   }
 
@@ -262,7 +262,7 @@ async function alcanzaUrl(url: string): Promise<boolean> {
 // Helpers.
 // ─────────────────────────────────────────────────────────────────────────────
 
-function calcularEstado(hallazgos: Hallazgo[]): 'ok' | 'warning' | 'fail' {
+function calculateState(hallazgos: Hallazgo[]): 'ok' | 'warning' | 'fail' {
   if (hallazgos.some((h) => h.severidad === 'fatal' || h.severidad === 'error')) return 'fail';
   if (hallazgos.some((h) => h.severidad === 'warn')) return 'warning';
   return 'ok';
@@ -301,19 +301,19 @@ function contarControles(def: any): number {
 }
 
 /** Resumen agregado (para el reporte inicial / banner). */
-export function resumenMotor(estado: EstadoMotor): string {
+export function resumenMotor(estado: MotorState): string {
   const resumen = resumirCatalogo(estado.entradas);
   return [
     `[motor v${MOTOR_VERSION}]`,
-    `  catálogo: ${resumen.total} (${resumen.conJson} con JSON, ${resumen.conModulo} con módulo)`,
-    `  páginas: ${resumen.paginas} · behaviors: ${resumen.conBehavior}`,
-    `  opciones: ${JSON.stringify(estado.opciones)}`,
+    `  catálogo: ${resumen.total} (${resumen.withJson} con JSON, ${resumen.withModule} con módulo)`,
+    `  páginas: ${resumen.paginas} · behaviors: ${resumen.withBehavior}`,
+    `  opciones: ${JSON.stringify(estado.options)}`,
   ].join('\n');
 }
 
 /** Walk del filesystem para detectar componentes huérfanos (no en manifest/catalog). */
-export function detectarHuerfanos(raiz: string): { enDisco: string[]; enCatalogo: Set<string> } {
-  const enDisco = walkComponentes(raiz);
-  const enCatalogo = new Set<string>(enumerarCatalogo(raiz).map((e) => e.tag));
-  return { enDisco, enCatalogo };
+export function detectHuerfanos(raiz: string): { inDisco: string[]; inCatalogo: Set<string> } {
+  const inDisco = walkComponents(raiz);
+  const inCatalogo = new Set<string>(enumerarCatalogo(raiz).map((e) => e.tag));
+  return { inDisco, inCatalogo };
 }

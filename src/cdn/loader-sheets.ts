@@ -9,7 +9,7 @@
 import { getSheetCache, installSheetCache } from './sheet-cache.js';
 import type { SheetCacheApi, SheetCacheOpts, AppComponentEntry, LoaderCtx } from './schemas.ts';
 
-export function instalar(opts: SheetCacheOpts = {}): SheetCacheApi | null {
+export function install(opts: SheetCacheOpts = {}): SheetCacheApi | null {
   return installSheetCache(opts);
 }
 
@@ -20,14 +20,14 @@ export function calentar(hrefs: string[]): Promise<unknown> {
   return s ? s.calentar(hrefs) : Promise.resolve();
 }
 
-export function calentarDesdeCache(): Promise<unknown> {
+export function calentarFromCache(): Promise<unknown> {
   const s = cache();
-  return s ? s.calentarDesdeCache() : Promise.resolve();
+  return s ? s.calentarFromCache() : Promise.resolve();
 }
 
-export function calentarDesdeManifiesto(url: string, opts: { base?: string; key?: string } = {}): Promise<unknown> {
+export function calentarFromManifiesto(url: string, opts: { base?: string; key?: string } = {}): Promise<unknown> {
   const s = cache();
-  return s ? s.calentarDesdeManifiesto(url, opts) : Promise.resolve();
+  return s ? s.calentarFromManifiesto(url, opts) : Promise.resolve();
 }
 
 /** CSS de un tag de la app (`css` explícito o el `.css` hermano de su `href`), si la caché está instalada. */
@@ -73,8 +73,8 @@ export function resolvePageStyle(ctx: LoaderCtx, input: string): { cdn: string }
 }
 
 /** `loadPageStyles`: cada hoja por `<link rel=stylesheet>` (las del kit con host/espejos y `?v=` en origen mutable). */
-export async function cargarEstilos(ctx: LoaderCtx, hrefs: string[]): Promise<void> {
-  await ctx.cargarHashes();
+export async function loadStyles(ctx: LoaderCtx, hrefs: string[]): Promise<void> {
+  await ctx.loadHashes();
   const base = typeof location !== 'undefined' ? location.href : ctx.selfBase;
   await Promise.all(hrefs.map((h) => {
     const resolved = resolvePageStyle(ctx, h);
@@ -82,3 +82,29 @@ export async function cargarEstilos(ctx: LoaderCtx, hrefs: string[]): Promise<vo
     return ctx.injectStylesheet(ctx.routeHref(new URL(resolved.href, base).href));
   }));
 }
+
+
+// ── Alias @deprecated (migracion de idioma, 11-dic-2026): el nombre viejo sigue vivo dos olas.
+/**
+ * @deprecated Renombrado a `install` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export const instalar = install;
+
+/**
+ * @deprecated Renombrado a `calentarFromCache` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export const calentarDesdeCache = calentarFromCache;
+
+/**
+ * @deprecated Renombrado a `calentarFromManifiesto` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export const calentarDesdeManifiesto = calentarFromManifiesto;
+
+/**
+ * @deprecated Renombrado a `loadStyles` (migracion de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en codigo nuevo.
+ */
+export const cargarEstilos = loadStyles;

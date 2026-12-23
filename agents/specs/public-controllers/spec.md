@@ -6,7 +6,7 @@ aliases: [spec]
 
 # Spec — Public-controllers (los controllers de cliente los sirve el API)
 
-> Plantilla: [[spec.template|../plantillas/spec.template.md]]. Diario: [[lessons|../lessons.md]].
+> Plantilla: [[spec.template|../templates/spec.template.md]]. Diario: [[lessons|../lessons.md]].
 
 ## Contexto
 
@@ -85,7 +85,7 @@ lo trae y lo corre en `test:health`).
 ## Cómo se usa
 
 ```ts
-import { cargarControllers } from '@jeff-aporta/iswc-base/core/cargar-controllers.js';
+import { cargarControllers } from '@jeff-aporta/iswc-base/core/app/load-controllers.js';
 
 const control = await cargarControllers('https://api.miapp.com/api');
 const catalogo = control.conectar('catalogo', { token });
@@ -100,10 +100,10 @@ window.addEventListener('iswc:controllers-version', () => recargarVista());
 
 | Qué | Ruta |
 |---|---|
-| La función | `src/core/cargar-controllers.ts` (publicada en `dist/cdn/core/cargar-controllers.min.mjs`) |
-| Los tipos | `src/core/schemas.ts` |
+| La función | `src/core/app/load-controllers.ts` (publicada en `dist/cdn/core/cargar-controllers.min.mjs`) |
+| Los tipos | `src/core/base/schemas.ts` |
 | El detector | `src/vendor-distributions/shared/tools/detectar-vendor-controllers.ts` |
-| Las pruebas | `agents/tests/core/cargar-controllers.test.ts`, `agents/tests/navegador/controllers-navegador.test.ts`, `agents/tests/gobernanza/detectar-vendor-controllers.test.ts` |
+| Las pruebas | `agents/tests/core/cargar-controllers.test.ts`, `agents/tests/navegador/controllers-navegador.test.ts`, `agents/tests/governance/quality/detect-vendor-controllers.test.ts` |
 
 ## Lo que NO hace el kit
 

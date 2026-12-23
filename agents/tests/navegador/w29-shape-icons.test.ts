@@ -8,8 +8,8 @@
 //     no mostraba icono en el panel de controles.
 //   - El render del panel consulta el JSON de la demo (`opcionesDe` en controles.ts) y,
 //     si el JSON omite `icon`, lo enriquece con `iconForSelectOption` que mira
-//     `BUTTON_SHAPE_ICON` (src/core/attrs.ts) y `MEDIA_SHAPE_ICON`
-//     (src/core/attrs.ts). Se importan los módulos reales (no se parsea
+//     `BUTTON_SHAPE_ICON` (src/core/dom/attrs.ts) y `MEDIA_SHAPE_ICON`
+//     (src/core/dom/attrs.ts). Se importan los módulos reales (no se parsea
 //     su texto): si se mueven o cambian de forma, el test lo dice al importar.
 //   - Para evitar que cualquier cambio manual (p. ej. reescritura del JSON con
 //     `--fix` del audit-preview-controls, o un edit del fuente TS) deje el icono
@@ -30,10 +30,10 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
-import { BUTTON_SHAPE, BUTTON_SHAPE_ICON, MEDIA_SHAPE, MEDIA_SHAPE_ICON } from '../../../src/core/attrs.ts';
+import { coleccionTests } from '../../../src/vendor-distributions/shared/testing/tests.ts';
+import { BUTTON_SHAPE, BUTTON_SHAPE_ICON, MEDIA_SHAPE, MEDIA_SHAPE_ICON } from '../../../src/core/dom/attrs.ts';
 
-const { test, lista } = coleccionPruebas({ categoria: 'what' });
+const { test, list } = coleccionTests({ categoria: 'what' });
 
 test('navegador/w29-shape-icons', async () => {
   const here = dirname(fileURLToPath(import.meta.url));
@@ -118,7 +118,7 @@ test('navegador/w29-shape-icons', async () => {
   
   // 3) El botón (con su select de `shape`) se fue a la LIB `iswc-ui` (protocolo 17): la aserción
   //    puntual de `pill` con `mdi:capsule` la vigila la LIB. Aquí queda el mapa canónico
-  //    (BUTTON_SHAPE_ICON / MEDIA_SHAPE_ICON), que sigue en el núcleo (src/core/attrs.ts).
+  //    (BUTTON_SHAPE_ICON / MEDIA_SHAPE_ICON), que sigue en el núcleo (src/core/dom/attrs.ts).
   
   assert.equal(
     jsonViolations.length,
@@ -140,4 +140,4 @@ test('navegador/w29-shape-icons', async () => {
   return;
 });
 
-export default lista();
+export default list();

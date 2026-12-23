@@ -31,11 +31,11 @@ import {
   GH_REPO,
   fillHostTemplate,
   esOrigenCdn,
-  conBarra,
+  withBar,
   raizYCore,
-} from '@jeff-aporta/iswc-base/core/cdn-ref.js';
+} from '@jeff-aporta/iswc-base/core/app/cdn-ref.js';
 import { createRegistry, planLoads, commitLoads, resolveTagId, isTagCovered } from './load-plan.js';
-import type { Catalog, LoadJob, SheetCacheApi, DepsLoader, LoaderCtx, PluginInfo, PluginOpts, OpcionesCarga, OpcionesCatalogo, Resolucion, RutaCatalogo, DeclarativosResultado, PluginExternoInfo, TipoPlugin, AppComponentEntry, AutoloadObserver, ConfigureOpts, iswcLoaderShape, LoadedSnapshot, LoadResult, LoaderSheets, LoaderState, Mirror, PageModuleKind, PageModuleSpec } from './schemas.ts';
+import type { Catalog, LoadJob, SheetCacheApi, DepsLoader, LoaderCtx, PluginInfo, PluginOpts, CargaOptions, CatalogoOptions, Resolucion, RouteCatalogo, DeclarativeResult, PluginExternoInfo, TypePlugin, AppComponentEntry, AutoloadObserver, ConfigureOpts, iswcLoaderShape, LoadedSnapshot, LoadResult, LoaderSheets, LoaderState, Mirror, PageModuleKind, PageModuleSpec } from './schemas.ts';
 import { ensureElement, isElementReady } from './ensure-element.js';
 import { ASSET_HASH_PARAM, ASSET_HASH_PARAM_LEGADO, esUrlInmutable, lookupHash, withAssetHash } from './build/asset-url.js';
 import type { Catalogo } from './build/catalogo.schemas.js';
@@ -46,23 +46,23 @@ declare const __IS_ASSET_HASHES__: Record<string, string>;
 declare const __IS_BUILD_SHA__: string;
 
 /** Capa 2 memorizada: un `import()` por módulo; si falla (red), el siguiente uso reintenta. */
-function capa<T>(cargar: () => Promise<T>): () => Promise<T> {
+function layer<T>(load: () => Promise<T>): () => Promise<T> {
   let p: Promise<T> | null = null;
-  return () => (p ??= cargar().catch((e: unknown) => {
+  return () => (p ??= load().catch((e: unknown) => {
     p = null;
     throw e;
   }));
 }
-const hojas = capa(() => import('@jeff-aporta/iswc-base/cdn/loader-sheets.js'));
-const almacen = capa(() => import('@jeff-aporta/iswc-base/cdn/loader-store.js'));
-const espejos = capa(() => import('@jeff-aporta/iswc-base/cdn/loader-mirrors.js'));
-const paginas = capa(() => import('@jeff-aporta/iswc-base/cdn/loader-pages.js'));
-const refGithub = capa(() => import('@jeff-aporta/iswc-base/cdn/loader-ref.js'));
-const hashesDiferidos = capa(() => import('@jeff-aporta/iswc-base/cdn/loader-hashes.js'));
-const autoload = capa(() => import('@jeff-aporta/iswc-base/cdn/loader-autoload.js'));
-const plugin = capa(() => import('@jeff-aporta/iswc-base/cdn/loader-plugin.js'));
-const pluginExterno = capa(() => import('@jeff-aporta/iswc-base/cdn/loader-plugin-externo.js'));
-const gatewayCapa = capa(() => import('@jeff-aporta/iswc-base/cdn/loader-gateway.js'));
+const hojas = layer(() => import('@jeff-aporta/iswc-base/cdn/loader-sheets.js'));
+const almacen = layer(() => import('@jeff-aporta/iswc-base/cdn/loader-store.js'));
+const espejos = layer(() => import('@jeff-aporta/iswc-base/cdn/loader-mirrors.js'));
+const paginas = layer(() => import('@jeff-aporta/iswc-base/cdn/loader-pages.js'));
+const refGithub = layer(() => import('@jeff-aporta/iswc-base/cdn/loader-ref.js'));
+const hashesDiferidos = layer(() => import('@jeff-aporta/iswc-base/cdn/loader-hashes.js'));
+const autoload = layer(() => import('@jeff-aporta/iswc-base/cdn/loader-autoload.js'));
+const plugin = layer(() => import('@jeff-aporta/iswc-base/cdn/loader-plugin.js'));
+const pluginExterno = layer(() => import('@jeff-aporta/iswc-base/cdn/loader-plugin-externo.js'));
+const gatewayLayer = layer(() => import('@jeff-aporta/iswc-base/cdn/loader-gateway.js'));
 
 /**
  * SHA del script que se está ejecutando (`@abc…` en jsDelivr) o null.
@@ -120,7 +120,7 @@ const CDN_ROOT = /\/core\/$/i.test(SELF_BASE)
   ? new URL('../', SELF_BASE).href.replace(/\/?$/, '/')
   : SELF_BASE;
 
-const slash = conBarra;
+const slash = withBar;
 
 /** Host CDN armado con el pin de este loader (jsDelivr @sha). */
 function hostFromSha(sha: string, cdnUrl: string = CDN_URL_DEFAULT): string {
@@ -141,9 +141,9 @@ const BOOT_HOST = (esOrigenCdn(import.meta.url) && BOOT_PIN)
   : null;
 
 /** D2: la extensión declara el tipo. `.js` (no `.mjs`) → clásico; `.mjs`, `.ts` o sin extensión → módulo. */
-function tipoDe(href: string): PageModuleKind {
-  const ruta = String(href).split(/[?#]/)[0]!;
-  return /\.js$/i.test(ruta) && !/\.mjs$/i.test(ruta) ? 'classic' : 'module';
+function typeOf(href: string): PageModuleKind {
+  const route = String(href).split(/[?#]/)[0]!;
+  return /\.js$/i.test(route) && !/\.mjs$/i.test(route) ? 'classic' : 'module';
 }
 
 /** `classic:` / `module:` son overrides explícitos; sin prefijo manda la extensión. */
@@ -152,7 +152,7 @@ function asPageModuleSpec(input: string | PageModuleSpec): PageModuleSpec {
     const raw = input.trim();
     if (raw.startsWith('classic:')) return { href: raw.slice('classic:'.length), type: 'classic' };
     if (raw.startsWith('module:')) return { href: raw.slice('module:'.length), type: 'module' };
-    return { href: raw, type: tipoDe(raw) };
+    return { href: raw, type: typeOf(raw) };
   }
   const href = String(input.href || '').trim();
   if (!href) throw new TypeError('PageModuleSpec.href required');
@@ -176,7 +176,7 @@ const state: LoaderState = {
     ['view-sources',         { href: 'cdn:../scripts/view-sources.min.js', type: 'module' }],
     ['demo-file-meta',       { href: 'cdn:../scripts/demo-file-meta.min.js', type: 'module' }],
     // IIFE sin export → classic (import() fallaría).
-    ['dev-reload',           { href: 'agents/scripts/dev-reload.js', type: 'classic' }],
+    ['dev-reload',           { href: 'agents/scripts/dev/dev-reload.js', type: 'classic' }],
     // Theme/palette del shell doc (ESM; lo importa el host vía loader).
     ['iswc-doc-demo-boot',   { href: 'cdn:preview/doc-demo-boot.min.mjs', type: 'module' }],
     ['iswc-doc-demo-host',   { href: 'cdn:preview/doc-demo-host.min.mjs', type: 'module' }],
@@ -271,7 +271,7 @@ function raizPrimaria(): string | null {
 
 /** Pin para los espejos; sin `state.ref` consulta la API de GitHub (capa 2, `loader-ref`). */
 async function refActual(): Promise<string> {
-  return state.ref ?? (await refGithub()).resolverRef();
+  return state.ref ?? (await refGithub()).resolveRefUrl();
 }
 
 const sinQuery = (href: string): string => href.split(/[?#]/)[0]!;
@@ -282,8 +282,8 @@ const sinQuery = (href: string): string => href.split(/[?#]/)[0]!;
  */
 function yaEnlazada(href: string): boolean {
   if (typeof document === 'undefined') return false;
-  const ruta = sinQuery(href);
-  return [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"][href], link[rel="preload"][as="style"][href]')].some((l) => sinQuery(l.href) === ruta);
+  const route = sinQuery(href);
+  return [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"][href], link[rel="preload"][as="style"][href]')].some((l) => sinQuery(l.href) === route);
 }
 
 /**
@@ -344,7 +344,7 @@ async function injectCdnStylesheet(rel: string): Promise<string> {
       return href;
     } catch { /* espejos */ }
   }
-  return (await espejos()).cssConEspejos(ctx, rel, href);
+  return (await espejos()).cssWithEspejos(ctx, rel, href);
 }
 
 function loadClassicOnce(href: string): Promise<void> {
@@ -389,17 +389,17 @@ function importOnce(href: string): Promise<void> {
 }
 
 /** Carga un href por su extensión (D2): `.js` → `<script src>` clásico; lo demás → `import()`. */
-function cargarHref(href: string, tipo?: PageModuleKind): Promise<void> {
+function loadHref(href: string, tipo?: PageModuleKind): Promise<void> {
   const abs = routeHref(new URL(href, docBase()).href);
-  return (tipo ?? tipoDe(abs)) === 'classic' ? loadClassicOnce(abs) : importOnce(abs);
+  return (tipo ?? typeOf(abs)) === 'classic' ? loadClassicOnce(abs) : importOnce(abs);
 }
 
 let hashesListos: Promise<void> | null = null;
 /** `asset-hashes.json` en diferido (capa 2): solo en orígenes mutables, nunca sobre un pin SHA. */
-function cargarHashes(): Promise<void> {
+function loadHashes(): Promise<void> {
   const raiz = raizPrimaria() ?? CDN_ROOT;
   if (esUrlInmutable(raiz) || typeof fetch !== 'function' || typeof document === 'undefined') return Promise.resolve();
-  return (hashesListos ??= hashesDiferidos().then((m) => m.cargar(ctx), () => undefined));
+  return (hashesListos ??= hashesDiferidos().then((m) => m.load(ctx), () => undefined));
 }
 
 // ── Precarga del cierre (D7): deps.json → <link rel="modulepreload"> ─────────────────────────────
@@ -418,7 +418,7 @@ function depsDe(raiz: string, cat: string): Promise<DepsLoader | null> {
     .then((r) => (r.ok ? r.json() as Promise<DepsLoader> : null))
     .then((d) => {
       // `v`: hash de cada entrada. Solo se usa en orígenes mutables (routeHref ignora los inmutables).
-      if (d?.v && !inmutable) for (const [ruta, h] of Object.entries(d.v)) HASHES[ruta] ??= h;
+      if (d?.v && !inmutable) for (const [route, h] of Object.entries(d.v)) HASHES[route] ??= h;
       return d;
     })
     .catch(() => null);
@@ -468,9 +468,9 @@ function precargadaEnHtml(href: string, raiz: string): string | null {
   const marca = document.querySelector<HTMLMetaElement>('meta[name="iswc-precargado"]')?.content.trim().toLowerCase();
   const pin = shaFromImportUrl(raiz);
   if (marca && pin && !pin.startsWith(marca) && !marca.startsWith(pin)) return null;
-  const ruta = sinQuery(href);
+  const route = sinQuery(href);
   for (const l of document.querySelectorAll<HTMLLinkElement>('link[rel="modulepreload"][href]:not([data-iswc-precarga])')) {
-    if (sinQuery(l.href) === ruta) return l.href;
+    if (sinQuery(l.href) === route) return l.href;
   }
   return null;
 }
@@ -479,12 +479,12 @@ function precargadaEnHtml(href: string, raiz: string): string | null {
  * Cierre del lote: cada módulo del cierre de cada tag. Los chunks (`_chunks/`, nombre con hash) van tal cual: así
  * los piden sus importadores. Las entradas pasan por `assetHref`, igual que el `import()` del núcleo.
  */
-function precargarCierre(jobs: readonly LoadJob[], raiz: string, deps: DepsLoader | null): void {
+function precargarClose(jobs: readonly LoadJob[], raiz: string, deps: DepsLoader | null): void {
   if (!deps?.tags) return;
   for (const job of jobs) {
     const file = job.path.slice(job.path.indexOf('/') + 1).replace(/\.min\.mjs$/, '');
-    for (const ruta of deps.tags[`iswc-${file}`] ?? []) {
-      precargar(ruta.startsWith('_chunks/') ? new URL(ruta, raiz).href : assetHref(raiz, ruta));
+    for (const route of deps.tags[`iswc-${file}`] ?? []) {
+      precargar(route.startsWith('_chunks/') ? new URL(route, raiz).href : assetHref(raiz, route));
     }
   }
 }
@@ -497,10 +497,10 @@ async function importCdn(rel: string, exacto?: string): Promise<string> {
       await importOnce(href);
       return href;
     } catch (e: unknown) {
-      return (await espejos()).importarConEspejos(ctx, rel, href, e);
+      return (await espejos()).importWithEspejos(ctx, rel, href, e);
     }
   }
-  return (await espejos()).importarConEspejos(ctx, rel, null, null);
+  return (await espejos()).importWithEspejos(ctx, rel, null, null);
 }
 
 /**
@@ -509,7 +509,7 @@ async function importCdn(rel: string, exacto?: string): Promise<string> {
  * (Pages/local) se espera (trae los `?v=` de las entradas: sin ellos un HTML cacheado pediría chunks que ya no
  * existen); sobre un pin SHA no: llega en paralelo con el primer `import()` y precarga lo que falte.
  */
-async function cargarKit(jobs: readonly LoadJob[]): Promise<void> {
+async function loadKit(jobs: readonly LoadJob[]): Promise<void> {
   const raiz = raizPrimaria();
   const exactos = new Map<LoadJob, string>();
   if (raiz && typeof document !== 'undefined' && typeof fetch === 'function') {
@@ -524,26 +524,26 @@ async function cargarKit(jobs: readonly LoadJob[]): Promise<void> {
     }
     const pares = [...porCat];
     if (esUrlInmutable(raiz)) {
-      for (const [cat, js] of pares) void depsDe(raiz, cat).then((d) => precargarCierre(js, raiz, d));
+      for (const [cat, js] of pares) void depsDe(raiz, cat).then((d) => precargarClose(js, raiz, d));
     } else {
       // Origen mutable: se esperan TODAS las partes y se precarga el cierre de una vez. Precargar al llegar cada parte
       // partía el cierre en tantas ráfagas como partes tardías (F7b: 3 ráfagas con el equipo cargado).
       const partes = await Promise.all(pares.map(([cat]) => depsDe(raiz, cat)));
-      pares.forEach(([, js], i) => precargarCierre(js, raiz, partes[i] ?? null));
+      pares.forEach(([, js], i) => precargarClose(js, raiz, partes[i] ?? null));
     }
   }
   await Promise.all(jobs.map((j: LoadJob) => importCdn(j.path, exactos.get(j))));
 }
 
 /** Tag de la app: precarga su entrada (si es módulo) y el cierre que la app declaró en `deps`. */
-function cargarApp(tag: string, entry: AppComponentEntry): Promise<unknown> {
-  const tipo = entry.type ?? tipoDe(entry.href);
+function loadApp(tag: string, entry: AppComponentEntry): Promise<unknown> {
+  const tipo = entry.type ?? typeOf(entry.href);
   if (tipo === 'module') {
     precargar(routeHref(entry.href));
-    for (const href of appDeps.get(tag) ?? []) if (tipoDe(href) === 'module') precargar(routeHref(href));
+    for (const href of appDeps.get(tag) ?? []) if (typeOf(href) === 'module') precargar(routeHref(href));
   }
   const css = hojasApp ? hojasApp.then(() => hojas()).then((m) => m.calentarEntrada(ctx, entry)).catch(() => undefined) : null;
-  return Promise.all([css, cargarHref(entry.href, tipo)]);
+  return Promise.all([css, loadHref(entry.href, tipo)]);
 }
 
 function parseArgs(...args: (string | Record<string, unknown>)[]): {
@@ -618,7 +618,7 @@ function setDeps(map: Record<string, string[]> | undefined): void {
 /** API global de la caché de hojas, si alguien la instaló (`sheet-cache` publica en `globalThis`). */
 function hojasGlobales(): SheetCacheApi | null {
   const g = globalThis as Record<string, unknown>;
-  return (g.__isSheetCache ?? g.__patyHojas ?? null) as SheetCacheApi | null;
+  return (g.__isSheetCache ?? g.paty_sheets ?? null) as SheetCacheApi | null;
 }
 
 /** Contexto que reciben las funciones de capa 2. */
@@ -636,8 +636,8 @@ const ctx: LoaderCtx = {
   loadClassicOnce,
   injectStylesheet,
   injectCdnStylesheet,
-  tipoDe,
-  cargarHashes,
+  typeOf,
+  loadHashes,
 };
 
 export const iswcLoader: iswcLoaderShape = {
@@ -646,7 +646,7 @@ export const iswcLoader: iswcLoaderShape = {
   get hashes(): Record<string, string> { return HASHES; },
   /** Pega `?v=` si la ruta esta en el mapa (orígenes mutables). Lo usan adoptCss y las apps. */
   assetUrl(href: string): string {
-    void cargarHashes();
+    void loadHashes();
     return routeHref(href);
   },
   get repo(): string { return GH_REPO; },
@@ -665,7 +665,7 @@ export const iswcLoader: iswcLoaderShape = {
   /** Caché de hojas (adoptedStyleSheets + Cache Storage), capa 2: `install`/`warm*` cargan `loader-sheets`. */
   sheets: {
     install(opts: { cacheName?: string } = {}) {
-      return hojas().then((m) => m.instalar(opts));
+      return hojas().then((m) => m.install(opts));
     },
     get() {
       return hojasGlobales();
@@ -674,10 +674,10 @@ export const iswcLoader: iswcLoaderShape = {
       return hojas().then((m) => m.calentar(hrefs));
     },
     warmFromCache() {
-      return hojas().then((m) => m.calentarDesdeCache());
+      return hojas().then((m) => m.calentarFromCache());
     },
     warmFromManifest(url: string, opts: { base?: string; key?: string } = {}) {
-      return hojas().then((m) => m.calentarDesdeManifiesto(url, opts));
+      return hojas().then((m) => m.calentarFromManifiesto(url, opts));
     },
   } satisfies LoaderSheets,
 
@@ -757,7 +757,7 @@ export const iswcLoader: iswcLoaderShape = {
 
   async fallbackBases(): Promise<string[]> {
     const ref = await refActual();
-    return (await espejos()).basesDeRespaldo(ref);
+    return (await espejos()).basesOfRespaldo(ref);
   },
 
   /**
@@ -770,7 +770,7 @@ export const iswcLoader: iswcLoaderShape = {
   ) {
     if (opts.installSheets !== false || opts.cacheName) {
       const cacheName = opts.cacheName || 'is-sheets-v1';
-      hojasApp = hojas().then((m) => m.instalar({ cacheName }));
+      hojasApp = hojas().then((m) => m.install({ cacheName }));
       hojasApp.catch(() => undefined);
     }
     const baseDoc = docBase();
@@ -832,14 +832,14 @@ export const iswcLoader: iswcLoaderShape = {
 
   /** Hojas de página por alias o ruta (capa 2, `loader-sheets`): `<link rel=stylesheet>`, sin fetch ni IndexedDB. */
   async loadPageStyles(hrefs: string[]) {
-    const [m] = await Promise.all([hojas(), cargarHashes()]);
-    await m.cargarEstilos(ctx, hrefs || []);
+    const [m] = await Promise.all([hojas(), loadHashes()]);
+    await m.loadStyles(ctx, hrefs || []);
   },
 
   /** Módulos de página por alias o ruta (capa 2, `loader-pages`); el tipo sale de la extensión salvo override. */
   async loadPageModules(hrefs: string[]) {
-    const [m] = await Promise.all([paginas(), cargarHashes()]);
-    await m.cargarModulos(ctx, hrefs || []);
+    const [m] = await Promise.all([paginas(), loadHashes()]);
+    await m.loadModules(ctx, hrefs || []);
   },
 
   /**
@@ -897,7 +897,7 @@ export const iswcLoader: iswcLoaderShape = {
       if (appComponents.has(raw) || esHref(id)) continue;
       if (CATALOG.categories[CATALOG.aliases[raw] || raw]) continue;
       if (resolveTagId(id, CATALOG)) continue;
-      await plugin().then((m) => m.cargarPluginDeTag(ctx, iswcLoader, plugins, raw)).catch((e: unknown) => {
+      await plugin().then((m) => m.loadPluginOfTag(ctx, iswcLoader, plugins, raw)).catch((e: unknown) => {
         console.warn(`[iswcLoader] no se pudo resolver el tag "${raw}"`, e);
       });
     }
@@ -921,9 +921,9 @@ export const iswcLoader: iswcLoaderShape = {
     const planned = kitIds.length ? planLoads(kitIds, registry, CATALOG) : { jobs: [], skipped: [] };
     skipped.push(...planned.skipped);
     await Promise.all([
-      cargarKit(planned.jobs),
-      ...appIds.map((tag) => cargarApp(tag, appComponents.get(tag)!)),
-      ...sueltos.map((href) => cargarHref(href)),
+      loadKit(planned.jobs),
+      ...appIds.map((tag) => loadApp(tag, appComponents.get(tag)!)),
+      ...sueltos.map((href) => loadHref(href)),
     ]);
     commitLoads(planned.jobs, registry, CATALOG);
     for (const tag of appIds) registry.tags.add(tag);
@@ -952,8 +952,8 @@ export const iswcLoader: iswcLoaderShape = {
     }
     // Puede ser un tag de un PLUGIN del ecosistema: el registro del kit dice cuál es. Se carga el plugin (que
     // registra sus tags) y luego el tag; si no es de ningún plugin, responde `false` sin esperar.
-    return plugin().then((m) => m.cargarPluginDeTag(ctx, iswcLoader, plugins, name)).then(async (info) => {
-      if (!info) return ensureElement(name, opts.href ? { href: opts.href, load: () => cargarHref(opts.href!) } : {});
+    return plugin().then((m) => m.loadPluginOfTag(ctx, iswcLoader, plugins, name)).then(async (info) => {
+      if (!info) return ensureElement(name, opts.href ? { href: opts.href, load: () => loadHref(opts.href!) } : {});
       await this.load(name);
       return ensureElement(name, { href: opts.href });
     });
@@ -973,7 +973,7 @@ export const iswcLoader: iswcLoaderShape = {
    * ./loader.md) y su prefijo para el autoloader. Misma petición = misma promesa; otro SHA para la misma app falla.
    */
   loadPlugin(opts: PluginOpts): Promise<PluginInfo> {
-    return plugin().then((m) => m.cargarPlugin(iswcLoader, ctx, plugins, opts));
+    return plugin().then((m) => m.loadExternalPlugin(iswcLoader, ctx, plugins, opts));
   },
 
   /**
@@ -987,21 +987,21 @@ export const iswcLoader: iswcLoaderShape = {
    * El kernel no sabe de sesiones ni de APIs: enruta y carga. La app sigue siendo dueña de su navegación.
    */
   gateway: {
-    catalogo(opts?: OpcionesCatalogo): Promise<Catalogo> {
-      return gatewayCapa().then((m) => m.cargarCatalogo(ctx, opts ?? {}));
+    catalogo(opts?: CatalogoOptions): Promise<Catalogo> {
+      return gatewayLayer().then((m) => m.loadCatalogo(ctx, opts ?? {}));
     },
-    resolve(ruta: string): Promise<Resolucion | null> {
-      return gatewayCapa().then((m) => m.cargarCatalogo(ctx).then((cat) => m.resolver(cat, ruta)));
+    resolve(route: string): Promise<Resolucion | null> {
+      return gatewayLayer().then((m) => m.loadCatalogo(ctx).then((cat) => m.resolve(cat, route)));
     },
-    load(ruta: string, opts?: OpcionesCarga): Promise<Resolucion> {
-      return gatewayCapa().then((m) =>
-        m.cargarCatalogo(ctx).then((cat) =>
-          m.cargarVista(cat, { loadPlugin: (o) => iswcLoader.loadPlugin(o), load: (...ids) => iswcLoader.load(...ids) }, ctx, ruta, opts ?? {})
+    load(route: string, opts?: CargaOptions): Promise<Resolucion> {
+      return gatewayLayer().then((m) =>
+        m.loadCatalogo(ctx).then((cat) =>
+          m.loadView(cat, { loadPlugin: (o) => iswcLoader.loadPlugin(o), load: (...ids) => iswcLoader.load(...ids) }, ctx, route, opts ?? {})
         )
       );
     },
-    routes(): Promise<RutaCatalogo[]> {
-      return gatewayCapa().then((m) => m.cargarCatalogo(ctx).then((cat) => m.rutas(cat)));
+    routes(): Promise<RouteCatalogo[]> {
+      return gatewayLayer().then((m) => m.loadCatalogo(ctx).then((cat) => m.routes(cat)));
     },
   },
 
@@ -1011,9 +1011,9 @@ export const iswcLoader: iswcLoaderShape = {
    * `herramientas` | `todo` (por defecto). Caché por SHA (cache-first: un SHA no se revalida); el cierre del plugin se
    * precarga en paralelo con su loader y las paletas quedan en el `<iswc-palette-selector>`. Contrato en ./loader.md.
    */
-  cargarPlugin(opts: { usuario: string; repo: string; sha: string; tipo?: TipoPlugin; tags?: string[]; paletaDefecto?: string; host?: string; ruta?: string }): Promise<PluginExternoInfo> {
+  loadExternalPlugin(opts: { usuario: string; repo: string; sha: string; tipo?: TypePlugin; tags?: string[]; paletteDefecto?: string; host?: string; route?: string }): Promise<PluginExternoInfo> {
     return pluginExterno().then((m) =>
-      m.cargarPluginExterno(opts, {
+      m.loadPluginExterno(opts, {
         loadPlugin: (o) => iswcLoader.loadPlugin(o),
         routeHref: ctx.routeHref,
         precargar: (href, tipo) => precargar(href, tipo),
@@ -1027,9 +1027,9 @@ export const iswcLoader: iswcLoaderShape = {
    * (o en cualquier elemento con ese atributo). El núcleo los carga solo al arrancar; este método devuelve el mismo
    * resultado para que la app pueda esperarlo. Una entrada rota no tumba la página: queda en `errores`.
    */
-  cargarDeclarativos(): Promise<DeclarativosResultado> {
+  loadDeclarative(): Promise<DeclarativeResult> {
     return pluginExterno().then((m) =>
-      m.cargarDeclarativos({
+      m.loadDeclarative({
         loadPlugin: (o) => iswcLoader.loadPlugin(o),
         routeHref: ctx.routeHref,
         precargar: (href, tipo) => precargar(href, tipo),
@@ -1082,7 +1082,7 @@ if (typeof document !== 'undefined') {
   // a nada. Sin bloques en el HTML no se importa ni la capa (el núcleo no crece).
   queueMicrotask(() => {
     if (!document.querySelector('[data-iswc-plugin]')) return;
-    void iswcLoader.cargarDeclarativos()
+    void iswcLoader.loadDeclarative()
       .then((r) => { for (const { error } of r.errores) console.warn('[iswcLoader] plugin declarativo:', error.message); })
       .catch((e: unknown) => console.warn('[iswcLoader] plugin declarativo:', e));
   });

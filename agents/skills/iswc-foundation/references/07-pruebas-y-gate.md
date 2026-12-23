@@ -46,8 +46,8 @@ Los jueces opcionales (semántica local, JEV, LLM): [[12-jueces|12-jueces.md]].
 | API / datos sin UI | controladores de cliente de la app (fachada tipada), nunca `fetch` a mano |
 | UI | Stagehand determinista: `scripts/gate/e2e/harness.ts` |
 | Estructura (anatomía, pines, tokens) | guardianes de fuente declarados como tales (`categoria: 'how'`) |
-| Los cuatro archivos de cada componente | `tests/vistas/contrato-componentes.test.ts`, que nace con la app y lee `kit-tags.ts` |
-| La demo de la app con el armazón del kit | `tests/vistas/demo-compartida.test.ts` (nace con la app): `W-DEMO-01..04`; también `deno task demo:verificar` |
+| Los cuatro archivos de cada componente | `tests/vistas/component-contract.test.ts`, que nace con la app y lee `kit-tags.ts` |
+| La demo de la app con el armazón del kit | `tests/vistas/shared-demo.test.ts` (nace con la app): `W-DEMO-01..04`; también `deno task demo:verificar` |
 | El front no vendoriza controllers de DER | `tests/gobernanza/vendor-controllers.test.ts` (nace con la app): el detector de vendor del kit, vendorizado |
 
 ## El front no vendoriza controllers de DER
@@ -105,7 +105,7 @@ contexto del agente en `.tmp/trigger-tests.md` y se llama a
 `dsh-trigger <repo> --origen test-all --huella tests-<app>-<sha8>`; si sale **verde**, se marca el
 último verde en `.tmp/ultimo-verde.json`. Sin `--trigger` el gate no cambia en nada.
 
-El contexto lo arma `plantillaTestsDsh(ctx)` (`scripts/gate/plantilla-tests-dsh.ts`, una función pura:
+El contexto lo arma `plantillaTestsDsh(ctx)` (`scripts/gate/test-template-dsh.ts`, una función pura:
 la app la personaliza) y el **paso 0 del agente** es el triaje de refactor
 ([[transversales/iswc-full/base/is-webcomponents/agents/skills/iswc-foundation/TRIAJE-REFACTOR|TRIAJE-REFACTOR.md]]).
 Detalle: [[19-triggers-testall|19-triggers-testall.md]].
