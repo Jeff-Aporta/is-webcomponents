@@ -11,6 +11,9 @@
  * (localStorage → `<data-icons><set>/<n>.svg` → API de Iconify). Una app sin `initApp` puede poner
  * `data-icons="https://…/assets/iconify/"` directo en su `<html>`, junto a `data-theme`/`data-palette`.
  *
+ * Una elección guardada de una paleta de plugin que aún no se registró NO se borra: `initApp` aplica el defecto y
+ * `styles/palette-registry` la restaura en cuanto el plugin la registra.
+ *
  * Los valores iniciales solo aplican mientras el usuario no haya elegido. Lo que
  * elige (con `<iswc-theme-toggle>` / `<iswc-palette-selector>`) queda en la config
  * persistente de la app (`iswc:app-cfg`, ver `app-cfg.ts`) y gana en cada carga.
@@ -22,6 +25,7 @@
  * lo antes posible.
  */
 import { iswcKey, readIswc, removeIswc, writeIswc } from './iswc-storage.js';
+import { existe } from '@jeff-aporta/iswc-base/styles/paletas-catalogo.js';
 import type { AppCfg, PaletaApp, TemaApp, ValorCfgApp, EstadoInitApp, IconosApp, OpcionesInitApp } from './schemas.ts';
 
 
@@ -45,11 +49,9 @@ const NOMBRE_CFG = 'app-cfg';
 export const APP_CFG_KEY = iswcKey(NOMBRE_CFG);
 const LEGADO = { theme: 'iswc-theme', palette: 'iswc-palette' } as const;
 const TEMAS: readonly TemaApp[] = ['light', 'dark'];
-/** Las 25 paletas del kit (mismo orden que src/styles/palettes.json; lo vigila palettes-contrast). */
-export const PALETAS: readonly PaletaApp[] = ['delfin', 'cardenal', 'iguana', 'rubi', 'esmeralda', 'zafiro', 'citrino', 'orquidea', 'turquesa', 'marte', 'granate', 'neptuno', 'peridoto', 'jade', 'aguamarina', 'amatista', 'menta', 'luna', 'jupiter', 'flamenco', 'lapislazuli', 'cobre', 'tanzanita', 'olivino', 'ambar'];
-
 export const esTema = (v: unknown): v is TemaApp => typeof v === 'string' && (TEMAS as readonly string[]).includes(v);
-export const esPaleta = (v: unknown): v is PaletaApp => typeof v === 'string' && (PALETAS as readonly string[]).includes(v);
+/** ¿Está en el catálogo único (una del kit o de un plugin ya registrado)? Sin lista fija: `styles/paletas-catalogo`. */
+export const esPaleta = (v: unknown): v is PaletaApp => existe(v);
 const esValor = (v: unknown): v is ValorCfgApp => typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean';
 
 function parsear(raw: string | null): AppCfg {

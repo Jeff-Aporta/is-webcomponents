@@ -367,6 +367,7 @@ su enlace y una línea de para qué sirve. Cero huérfanos (lo vigila `migrar-ag
 - [README](src/pages/README.md) — src/pages — las paginas de la galeria
 - [README](src/previews/README.md) — src/previews — las fichas de la galeria
 - [README](src/styles/README.md) — src/styles — los tokens y los estilos compartidos
+- [paletas-cfg](src/styles/paletas-cfg.md) — Configuración única de paletas (singleton): catálogo, elección, persistencia y aplicación; restauración tardía; sin listas fijas.
 - [README](src/utils/README.md) — src/utils — ayudas de la galeria
 - [README](src/utils/system/README.md) — src/utils/system — definiciones de sistema (toons, dev-only)
 - [README](src/vendor-distributions/README.md) — vendor-distributions/ — todo lo que un consumidor trae del kit por vendor, separado por perfil

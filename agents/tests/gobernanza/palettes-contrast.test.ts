@@ -34,9 +34,11 @@ test('palettes: las paletas del catalogo tienen valores unicos, familia valida y
   assert.equal(PALETTES[0].value, 'delfin');
 });
 
-test('palettes: core/app-init conoce las mismas paletas del catalogo (sin importar styles/)', async () => {
-  const { PALETAS } = await import('../../../src/core/app-init.ts');
-  assert.deepEqual([...PALETAS], PALETTES.map((p) => p.value));
+test('palettes: core/app-init reconoce las del kit sin lista fija (esPaleta lee palettes.json y el catalogo unico)', async () => {
+  const init = await import('../../../src/core/app-init.ts');
+  assert.equal((init as Record<string, unknown>).PALETAS, undefined, 'app-init ya no exporta una lista fija de paletas');
+  for (const p of PALETTES) assert.ok(init.esPaleta(p.value), `${p.value} debe ser paleta`);
+  assert.equal(init.esPaleta('no-existe-nadie'), false);
 });
 
 test('palettes: palettes.scss generado desde palettes.json', () => {

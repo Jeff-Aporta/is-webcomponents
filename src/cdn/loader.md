@@ -317,6 +317,8 @@ grises neutros**, p. ej. `crm-suspendida`: `{ "h": 0, "s": "0%", "b": "50%", "ti
 por defecto el `titulo` de la app), `origin`, `mood`. Cada consumidor define las suyas: el kit no trae paletas de estado. Una
 escala de peligro, de naranja a rojo, son cinco paletas `crm-peligro-1..5` con `h` de 35 a 0.
 
+**Configuración única**: el catálogo, la paleta por defecto, la elección del usuario y su restauración tardía viven en un solo módulo (`src/styles/palette-registry.ts`, ficha [paletas-cfg.md](../styles/paletas-cfg.md)). `esPaleta` de `core/app-init` = «está registrada», sin listas fijas.
+
 **Registro y selector**: `registrarPaletas` (`src/styles/palette-registry.ts`) escribe una `<style data-iswc-palettes-plugin>` con
 el bloque de semillas de cada paleta y avisa con el evento `iswc-palettes-change`. El `<iswc-palette-selector>` **lista también
 las del plugin** (agrupadas por `family`) y se redibuja solo al llegar nuevas; con una lista `palettes` propia las suma si lleva
