@@ -43,4 +43,7 @@ Los pines vigentes en el árbol son mayoritariamente `dc361a07…` y `2257d878�
 2. Pines del ui-kit al vigente `e6675216` (gate bajo `flock`):
    - `iswc-docs-kit` main `60271f6` (test:all verde), `iswc-data-kit` main `359314c3` (test:all verde), `DER` main `b9495386` (test:all verde antes de integrar un commit ajeno de docs, sin repetir el gate tras ese merge).
    - `muestralo-crm` (`front-crm` de `projs/crm`): rama `dsh/pal-pines-uikit` (sin push a main). `deno task health` verde; `deno task check` rojo por 5 tipos fuera de `schemas.ts` en `api-crm/src/channels/bot-inbox.ts`, ya rojo en main y ajeno al pin.
-   - Sin tocar todavía: `api-cocontable/docs`, `muestralo-full/docs`, `muestralo-api/docs` y `projs/crm-base/front-crm` (❌ abiertos).
+   - `muestralo-crm`: la rama `dsh/pal-pines-uikit` (`497d3d38`, sin push a main) arregla además el rojo de `check` (los 5 tipos de `api-crm/src/channels/bot-inbox.ts` pasan a `schemas.ts`). `check` y `health` en verde, y `api-crm` `test:all` en verde. `front-crm` `test:all` sigue con W-E2E-10 y W-E2E-12 rojos: salen idénticos en `origin/main` sin el pin (el arranque de la app no llega a `data-app-ready` en el VPS), así que no son del pin. `projs/crm-base/front-crm` es otro checkout del mismo repo `muestralo-crm`, ya cubierto por esa rama.
+   - `muestralo-full` main `f35af2f` y `muestralo-api` main `baa1397` (`test:all` verde). En `muestralo-full`, `npm test` queda con 2 rojos (censo del estándar y unidades de servicios) que salen igual en `origin/main`.
+   - `DER` main y ui-kit main: `test:all` completo repetido en verde tras los merges.
+   - Aparcado: `api-cocontable/docs` (fuera de foco).
