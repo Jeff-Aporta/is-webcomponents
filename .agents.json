@@ -1,4 +1,0 @@
-{
-  "excepciones": ["specs", "skills"],
-  "nota": "en la raíz solo quedan restos locales (specs/ está ignorado por .gitignore y skills/ es una carpeta vacía): lo versionado vive en agents/"
-}

@@ -1,8 +1,0 @@
-@use 'utils/inline-host';
-
-:host {
-  .bytes {
-    display: inline;
-    font-variant-numeric: tabular-nums;
-  }
-}

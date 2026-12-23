@@ -1,1 +1,0 @@
-async function o(t){let n=t.main,e=document.getElementById("t-manual");e&&document.getElementById("t-manual-btn")?.addEventListener("click",()=>{e.open=!e.open})}function i(){}export{o as mount,i as unmount};

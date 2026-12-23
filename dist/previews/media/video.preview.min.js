@@ -1,1 +1,0 @@
-async function c(o){let s=o.main,e=document.getElementById("v1"),t=document.getElementById("log");if(e&&t)for(let n of["iswc-play","iswc-pause","iswc-ended"])e.addEventListener(n,()=>{t.textContent=`eventos: ${n}`})}function i(){}export{c as mount,i as unmount};
