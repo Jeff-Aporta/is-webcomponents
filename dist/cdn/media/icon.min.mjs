@@ -9,4 +9,4 @@
  * cdn-install: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/is-cdn-install/SKILL.md
  * blob: https://github.com/Jeff-Aporta/is-webcomponents/blob/main/src/components/media/icon.js
  */
-import"../_chunks/chunk-JOKBY4ZV.mjs";import"../_chunks/chunk-GAA6BZQM.mjs";import"../_chunks/chunk-DVCGMOMG.mjs";import"../_chunks/chunk-XOXUWJWF.mjs";import"../_chunks/chunk-ZDW54QUG.mjs";import"../_chunks/chunk-IRBKFLCL.mjs";import"../_chunks/chunk-7FKORVLD.mjs";
+import"../_chunks/chunk-PWA7SCEF.mjs";import"../_chunks/chunk-GAA6BZQM.mjs";import"../_chunks/chunk-DVCGMOMG.mjs";import"../_chunks/chunk-A7NX2S2P.mjs";import"../_chunks/chunk-ZDW54QUG.mjs";import"../_chunks/chunk-IRBKFLCL.mjs";import"../_chunks/chunk-7FKORVLD.mjs";
