@@ -136,7 +136,7 @@ export function publicarBaseDeIconos(raiz: string, leer: (base: string) => Promi
   try {
     const base = new URL('../../src/assets/iconify/', raiz).href;
     if (!lista.includes(base)) lista.push(base);
-    ((g.__iswcIcons ??= { svg: new Map(), enVuelo: new Map(), avisados: new Set() }).indices ??= {})[base] ??= leer(base);
+    ((g.__iswcIcons ??= { svg: new Map(), enVuelo: new Map(), avisados: new Set() } as EstadoIconos).indices ??= {})[base] ??= leer(base);
   } catch { /* raíz rara: se ignora */ }
 }
 
