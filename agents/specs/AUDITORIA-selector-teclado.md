@@ -22,7 +22,7 @@ Plan: [PLAN-paletas-declarativas.md](PLAN-paletas-declarativas.md#fase-6--audito
 | AMEH: pines al kit `6fa80252` y ui-kit `6e5dd18`, bloque declarativo con 25 paletas explícitas | ✅ | `index.html` de AMEH; 21 tests de `python -m unittest discover -s tests` |
 | AMEH: foco en móvil y escritorio, consola limpia | ✅ | Playwright (vista contacto): móvil con foco en una opción, escritorio en el buscador, 25 paletas, 1 selector, sin errores |
 | AMEH publicado en GitHub Pages | ✅ | despliegue por push a main |
-| AMEH: checkout del VPS (`/root/work/transversales/ameh-electronics`) | ❌ | queda atrás de origin; hay que sincronizarlo (no afecta al sitio publicado) |
+| AMEH: checkout del VPS (`/root/work/transversales/ameh-electronics`) | ✅ | sincronizado el 2026-12-23 por fast-forward a `5faddfe` (árbol limpio, sin cambios locales ajenos) |
 
 ## Apps con el selector y pin del ui-kit sin la fase 4
 
@@ -37,9 +37,10 @@ El selector con teclado y táctil vive en `iswc-ui-kit@6e5dd18…` o posterior. 
 
 Los pines vigentes en el árbol son mayoritariamente `dc361a07…` y `2257d878…`, anteriores a la fase 4.
 
-## Reparaciones
+## Reparaciones (2026-12-23)
 
-Por cada ❌ un encargo `pal-08-reparar-<punto>`; los encola quien tenga el gestor (esta auditoría la hizo un relevo sin acceso a la cola):
-
-1. `pal-08-reparar-ameh-vps`: sincronizar el checkout de ameh-electronics en el VPS.
-2. `pal-08-reparar-pines-apps`: subir el pin del ui-kit en las apps de la lista anterior (cada una con su gate).
+1. AMEH en el VPS: hecho (fast-forward a `5faddfe`).
+2. Pines del ui-kit al vigente `e6675216` (gate bajo `flock`):
+   - `iswc-docs-kit` main `60271f6` (test:all verde), `iswc-data-kit` main `359314c3` (test:all verde), `DER` main `b9495386` (test:all verde antes de integrar un commit ajeno de docs, sin repetir el gate tras ese merge).
+   - `muestralo-crm` (`front-crm` de `projs/crm`): rama `dsh/pal-pines-uikit` (sin push a main). `deno task health` verde; `deno task check` rojo por 5 tipos fuera de `schemas.ts` en `api-crm/src/channels/bot-inbox.ts`, ya rojo en main y ajeno al pin.
+   - Sin tocar todavía: `api-cocontable/docs`, `muestralo-full/docs`, `muestralo-api/docs` y `projs/crm-base/front-crm` (❌ abiertos).
