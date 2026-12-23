@@ -43,7 +43,7 @@ quemadas: lista solo las que registran los plugins declarados.
 | 5 | `pal-06-ameh-pines` | ameh-electronics | Pines al ui-kit de la fase 4 y verificación móvil/escritorio | hecho (ameh-electronics `f7b5fa9`/merge `5faddfe`; ui-kit `6e5dd189`, kit `6fa80252`; Playwright: móvil foco en la lista, escritorio en el buscador, consola 0 errores; ver también su bloque declarativo con las 25 paletas) |
 | 6 | `pal-07-auditoria-teclado` | (solo lectura) | Auditoría de las fases 4 y 5; informe en `agents/specs/AUDITORIA-selector-teclado.md` | hecho (informe en main; 2 ❌: checkout VPS de AMEH y pines viejos de apps) |
 | 7 | `pal-10-perfil-nucleo` | iswc-base | Perfil por entidad (bg/card/title: hue, lum, sat, angle, to), degradados, `init` y variantes, unicidad | hecho (059bf9d069; init/variante en palettes.json de plugins, perfil derivado y comparado con el navegador) |
-| 8 | `pal-11-controles-angulo` | iswc-ui-kit | `iswc-angle-dial` e `iswc-color-range` genéricos | pendiente |
+| 8 | `pal-11-controles-angulo` | iswc-ui-kit | `iswc-angle-dial` e `iswc-color-range` genéricos | hecho (ui-kit 1fd78b24; e2e W-POL-01..05) |
 | 9 | `pal-12-selector-perfil` | iswc-ui-kit | Variantes agrupadas, `init` al elegir, panel «Ajustar» | pendiente |
 | 10 | `pal-13-paletas-nuevas` | iswc-ui-kit | 30 paletas base nuevas + variantes | pendiente |
 | 11 | `pal-14-auditoria-perfil` | (solo lectura) | Auditoría de las fases 7-10 | pendiente |

@@ -17,8 +17,9 @@
  */
 import { escucharCatalogo, estado, existe, listar, paletasDelKit, paletasRegistradas, registrarEnCatalogo, vaciarCatalogo, VALOR } from './paletas-catalogo.ts';
 import { escribirHoja, pintar } from './paletas-aplicar.ts';
+import { aplicarAjuste, ajustarPerfil as ajustarPerfilUsuario, perfilGuardado, perfilVigente } from './paletas-perfil-usuario.ts';
 import { eleccionGuardada, guardarEleccion, restaurar } from './paletas-eleccion.ts';
-import type { PaletaExterna } from './schemas.ts';
+import type { PaletaExterna, PerfilInit } from './schemas.ts';
 
 const EVENTO = 'iswc-palettes-change';
 
@@ -31,6 +32,8 @@ export function registrarPaletas(origen: string, lista: PaletaExterna[], reserva
   const values = registrarEnCatalogo(origen, lista, reservados);
   escribirHoja(e);
   restaurar(e);
+  const vigente = typeof document === 'undefined' ? '' : document.documentElement?.dataset?.palette;
+  if (vigente) aplicarAjuste(vigente);
   for (const fn of [...e.oyentes]) fn(values);
   if (typeof document !== 'undefined') document.dispatchEvent(new CustomEvent(EVENTO, { detail: { values } }));
   return values;
@@ -78,7 +81,23 @@ export function paletaDefecto(): string {
 export function cambiarPaleta(value: string, opts: { guardar?: boolean } = {}): void {
   if (!VALOR.test(value)) throw new TypeError(`cambiarPaleta: value inválido (${value})`);
   pintar(value);
+  aplicarAjuste(value);
   if (opts.guardar) guardarEleccion(value);
+}
+
+/** Perfil vigente de una paleta (ajuste del usuario o su `init`). */
+export function perfilDePaleta(value: string): PerfilInit | undefined {
+  return perfilVigente(value);
+}
+
+/** ¿Hay un ajuste del usuario guardado para esta paleta? */
+export function hayAjuste(value: string): boolean {
+  return perfilGuardado(value) !== undefined;
+}
+
+/** Guarda (o borra con `null`) el ajuste del usuario sobre la paleta y lo aplica en caliente. */
+export function ajustarPerfil(value: string, perfil: PerfilInit | null): void {
+  ajustarPerfilUsuario(value, perfil);
 }
 
 /** Solo pruebas: olvida todo. */

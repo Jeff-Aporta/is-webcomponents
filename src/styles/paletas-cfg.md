@@ -45,6 +45,13 @@ nunca se aplica ni rompe nada. `<iswc-prefs-clear>` borra la config y la app vue
 `escribirHoja` añade a la hoja de cada paleta el CSS de `perfilCss` (vacío si no hay ajustes) y, en una variante, toma las
 semillas de su base. Detalle de campos y reglas en `src/cdn/loader.md` ("Perfil de entidades").
 
+## Ajuste del usuario (`paletas-perfil-usuario.ts`)
+
+El panel «Ajustar» del selector guarda el perfil `bg`/`card`/`title` por paleta en `iswc:app-cfg` (`perfil-<value>`) con
+`ajustarPerfil(value, perfil | null)` (`null` restablece). Se aplica con una `<style data-iswc-perfil-usuario>` al final del
+<head>, se reaplica al cambiar de paleta (`cambiarPaleta`) y al registrarse un plugin. `perfilDePaleta(value)` devuelve el ajuste
+o el `init` de la paleta y `hayAjuste(value)` dice si hay uno guardado.
+
 ## Reglas para LLM
 
 - No crees listas de nombres de paletas en el código: pregunta al catálogo (`existePaleta`, `listarPaletas`).

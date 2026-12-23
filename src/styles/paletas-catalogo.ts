@@ -12,7 +12,7 @@
  */
 // @ts-ignore TS2823: el tsconfig no admite atributos de import (mismo caso que palette-build.ts); Deno y esbuild sí.
 import palettes from './palettes.json' with { type: 'json' };
-import type { PaletaExterna, EstadoPaletas, Semillas } from './schemas.ts';
+import type { PaletaExterna, EstadoPaletas, PerfilInit, Semillas } from './schemas.ts';
 
 const CLAVE_ESTADO = Symbol.for('iswc.palette-registry');
 export const VALOR = /^[a-z][a-z0-9-]*$/;
@@ -34,6 +34,18 @@ export function paletasDelKit(): string[] {
 export function estado(): EstadoPaletas {
   const g = globalThis as Record<symbol, EstadoPaletas | undefined>;
   return (g[CLAVE_ESTADO] ??= { paletas: new Map(), defecto: '', style: null, oyentes: new Set() });
+}
+
+/** Semillas (h/s/b…) de una paleta del catálogo, con la base si es variante; `undefined` si no existe. */
+export function semillasDe(value: string): Semillas | undefined {
+  const p = estado().paletas.get(value);
+  const base = p?.variante ? (estado().paletas.get(p.variante) ?? KIT_SEMILLAS.get(p.variante)) : undefined;
+  return (base ?? p ?? KIT_SEMILLAS.get(value)) as Semillas | undefined;
+}
+
+/** `init` de una paleta de plugin (Panda y perfil) o `undefined`. */
+export function initDe(value: string): PerfilInit | undefined {
+  return estado().paletas.get(value)?.init;
 }
 
 /** ¿Está `value` en el catálogo (una del kit o una registrada por un plugin)? */

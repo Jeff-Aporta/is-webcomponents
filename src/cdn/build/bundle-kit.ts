@@ -38,6 +38,7 @@ export const MODULOS_CONSUMIDOR: [string, string][] = [
   ['src/styles/palette-build.ts', 'styles/palette-build.min'],
   ['src/styles/palette-registry.ts', 'styles/palette-registry.min'],
   ['src/styles/paletas-catalogo.ts', 'styles/paletas-catalogo.min'],
+  ['src/styles/palette-perfil.ts', 'styles/palette-perfil.min'],
   ['src/previews/_kit/render.ts', 'previews/_kit/render.min'],
   ['src/previews/_kit/anatomia.ts', 'previews/_kit/anatomia.min'],
   ['src/cdn/collect-iswc-tags.ts', 'cdn/collect-iswc-tags.min'],
