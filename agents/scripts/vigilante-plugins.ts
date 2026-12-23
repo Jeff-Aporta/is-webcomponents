@@ -76,8 +76,9 @@ async function manifiestoDe(repo: string, sha: string, ruta: string): Promise<Ma
 }
 
 function headDe(repo: string, rama: string): string | null {
-  const j = ghJson(`repos/${repo}/commits/${encodeURIComponent(rama)}`) as { sha?: string } | null;
-  return j?.sha && /^[0-9a-f]{40}$/.test(j.sha) ? j.sha : null;
+  // La referencia, no el commit: el JSON de un commit con miles de archivos (un merge grande) pasa del buffer de `gh` y daba «no se pudo leer el HEAD».
+  const j = ghJson(`repos/${repo}/git/ref/heads/${rama}`) as { object?: { sha?: string } } | null;
+  return j?.object?.sha && /^[0-9a-f]{40}$/.test(j.object.sha) ? j.object.sha : null;
 }
 
 function modulosDe(m: Manifiesto): Record<string, string> | null {
