@@ -56,6 +56,7 @@ const aliasEnDist = (fuente, carpeta) => reescribirAlias(fuente, (ruta) => {
   const destino = comp ? `${comp[1]}/${comp[2]}.min.mjs`
     : ruta.startsWith('cdn/build/') ? `build/${ruta.slice('cdn/build/'.length)}`
     : ruta === 'cdn/asset-store.js' ? 'build/asset-store.js'
+    : ruta === 'styles/paletas-catalogo.js' ? 'styles/paletas-catalogo.min.mjs'
     : ruta;
   const rel = posix.relative(carpeta, destino);
   return rel.startsWith('.') ? rel : `./${rel}`;
