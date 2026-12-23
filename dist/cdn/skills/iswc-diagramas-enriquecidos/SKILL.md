@@ -237,6 +237,15 @@ deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcompone
 - **Escribe**: `<slug>.svg` en `--svg`, `<slug>.png` en `--png` (default igual a `--svg`), y el caché atómico por diagrama OK.
 - **Salida y errores típicos**: 0 ok · 1 si algún diagrama falló (`lote · N renderizados · M sin cambios · K fallidos`) · un editable inválido o una referencia `{ path, query }` sin resolver sale como `error` con su motivo; Chromium que no arranca se reintenta 5 veces.
 
+## Regla nueva: en documentación, diagramas estáticos
+
+En los `.md` de documentación los diagramas van como **SVG estático**, no como web component vivo: un bloque
+` ```iswc-figura ` con `{ "tipo", "src": "<ruta>/<id>.json", "alt" }` y, junto al json, `<id>.svg` y `<id>.png`. El render muestra el SVG
+perezoso con tres botones (SVG, PNG, Interactivo) que abren en pestaña nueva; el web component solo vive en el visor por URL
+(`?kind=<tipo>&src=<json>` del data-kit) o en demos. Los bloques vivos ` ```iswc-flowchart ` etc. siguen siendo la entrada: se convierten con
+`deno run -A agents/scripts/prerender-diagramas.ts --carpeta <dir>` de iswc-docs-kit (idempotente; `--solo-revisar` para el gate). Runbook:
+`agents/runbooks/prerender-diagramas.md` de iswc-docs-kit. Plan: `agents/specs/PLAN-diagramas-estaticos.md` de iswc-docs-kit.
+
 <!-- eco:inicio -->
 ## Los md que cubre esta skill
 
