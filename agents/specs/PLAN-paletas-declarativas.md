@@ -44,9 +44,9 @@ quemadas: lista solo las que registran los plugins declarados.
 | 6 | `pal-07-auditoria-teclado` | (solo lectura) | Auditoría de las fases 4 y 5; informe en `agents/specs/AUDITORIA-selector-teclado.md` | hecho (informe en main; 2 ❌: checkout VPS de AMEH y pines viejos de apps) |
 | 7 | `pal-10-perfil-nucleo` | iswc-base | Perfil por entidad (bg/card/title: hue, lum, sat, angle, to), degradados, `init` y variantes, unicidad | hecho (059bf9d069; init/variante en palettes.json de plugins, perfil derivado y comparado con el navegador) |
 | 8 | `pal-11-controles-angulo` | iswc-ui-kit | `iswc-angle-dial` e `iswc-color-range` genéricos | hecho (ui-kit 1fd78b24; e2e W-POL-01..05) |
-| 9 | `pal-12-selector-perfil` | iswc-ui-kit | Variantes agrupadas, `init` al elegir, panel «Ajustar» | pendiente |
-| 10 | `pal-13-paletas-nuevas` | iswc-ui-kit | 30 paletas base nuevas + variantes | pendiente |
-| 11 | `pal-14-auditoria-perfil` | (solo lectura) | Auditoría de las fases 7-10 | pendiente |
+| 9 | `pal-12-selector-perfil` | iswc-ui-kit | Variantes agrupadas, `init` al elegir, panel «Ajustar» | hecho (ui-kit 4db6a97d; kit 09870bbfab; e2e W-ADJ-01..04, gate completo verde) |
+| 10 | `pal-13-paletas-nuevas` | iswc-ui-kit | 30 paletas base nuevas + variantes | hecho salvo capturas por paleta (ui-kit e6675216 y kit a095db1a22; `src/palettes-uikit.json`: 30 bases y 7 variantes, cardenal con 3; W-PUK-01..05; gate completo verde). Pendiente: capturas claro/oscuro en la demo |
+| 11 | `pal-14-auditoria-perfil` | (solo lectura) | Auditoría de las fases 7-10 | hecho (informe en main; 2 ❌: capturas por paleta y con/sin perfil) |
 | 12 | `pal-15-cfg-singleton` | iswc-base (+ ui-kit) | Configuración de paletas única (singleton): catálogo kit + plugins, elección persistente, restauración tardía; sin listas fijas | hecho (b3374911b9) |
 | 13 | `pal-16-iconos-sin-404` | iswc-base | `<iswc-icon>` sin peticiones fallidas a carpetas de plugins que no publican íconos | pendiente |
 
