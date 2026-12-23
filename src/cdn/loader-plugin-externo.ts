@@ -202,12 +202,12 @@ export async function cargarPluginExterno(entrada: unknown, deps: PluginExternoD
           // La carpeta de íconos la DECLARA el manifiesto: sin ella el plugin no publica iconos y el núcleo no
           // pide nada a esa carpeta (cero 404).
           const iconos = manifiesto.iconos ? { iconos: manifiesto.iconos } : {};
-          const registro = await deps.loadPlugin({ app: manifiesto.app, repo: `${p.usuario}/${p.repo}`, sha: p.sha, prefijo: manifiesto.prefijo, ...registra, ...iconos, ...(p.host ? { host: p.host } : {}) });
+          const pluginInfo = await deps.loadPlugin({ app: manifiesto.app, repo: `${p.usuario}/${p.repo}`, sha: p.sha, prefijo: manifiesto.prefijo, ...registra, ...iconos, ...(p.host ? { host: p.host } : {}) });
           // El plugin queda REGISTRADO (sus tags ya están en el mapa de la app): se lo avisa al núcleo, que espera
           // aquí para que la DECLARACIÓN de la página mande sobre el registro del kit.
           deps.registro?.(clave, true);
           registrado = true;
-          return registro;
+          return pluginInfo;
         })();
         ent.componentes.catch(falla('componentes'));
       }

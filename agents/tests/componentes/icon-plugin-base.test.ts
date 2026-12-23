@@ -18,7 +18,7 @@ const { test, lista } = coleccionPruebas({ categoria: 'what' });
 
 const SHA = 'abcdef0123456789abcdef0123456789abcdef01';
 const RAIZ = `https://cdn.jsdelivr.net/gh/Jeff-Aporta/crm@${SHA}/dist/cdn/`;
-const CARPETA = `https://cdn.jsdelivr.net/gh/Jeff-Aporta/crm@${SHA}/src/assets/iconify/`;
+const ICONS_BASE = `https://cdn.jsdelivr.net/gh/Jeff-Aporta/crm@${SHA}/src/assets/iconify/`;
 
 /** Doble del loader: el import simulado "registra" un tag del plugin. */
 function apiDoble(): PluginLoaderApi {
@@ -32,44 +32,44 @@ function apiDoble(): PluginLoaderApi {
 
 /** Red simulada: cada URL pide 404 salvo la del índice y la del SVG que la base declara. */
 function redSimulada(indice: string[] | null) {
-  const pedidos: string[] = [];
+  const requests: string[] = [];
   const f = (async (entrada: string | URL) => {
     const url = String(entrada);
-    pedidos.push(url);
+    requests.push(url);
     if (url.endsWith('icons.json')) return indice ? Response.json(indice) : new Response('no', { status: 404 });
     if (url.endsWith('/mdi/home.svg')) return new Response('<svg xmlns="http://www.w3.org/2000/svg"><title>home</title></svg>');
     return new Response('no', { status: 404 });
   }) as typeof fetch;
-  return { f, pedidos };
+  return { f, requests };
 }
 
 /** Carga un plugin (declarando o no sus iconos) y devuelve lo que el cargador hizo. */
-async function cargar(iconos?: string): Promise<{ plugins: PluginInfo[], leidos: string[] }> {
+async function loadFixture(iconos?: string): Promise<{ plugins: PluginInfo[], readBases: string[] }> {
   const { cargarPlugin, reiniciarPlugins } = await import('../../../src/cdn/loader-plugin.ts');
   reiniciarPlugins();
   const plugins: PluginInfo[] = [];
-  const leidos: string[] = [];
+  const readBases: string[] = [];
   const api = apiDoble();
   const importar = (url: string): Promise<unknown> => {
     api.registerApp({ 'crm-chat': { href: `${url}#chat` } });
     return Promise.resolve({});
   };
-  const leerIndice = (base: string): Promise<string[] | null> => { leidos.push(base); return Promise.resolve(null); };
+  const readIndex = (base: string): Promise<string[] | null> => { readBases.push(base); return Promise.resolve(null); };
   await cargarPlugin(api, { routeHref: (h: string) => h }, plugins, {
     app: 'crm', repo: 'Jeff-Aporta/crm', sha: SHA, prefijo: 'crm-', ...(iconos ? { iconos } : {}),
-  }, importar, leerIndice);
-  return { plugins, leidos };
+  }, importar, readIndex);
+  return { plugins, readBases };
 }
 
 test('componentes/icon-plugin-base: un plugin sin declaracion de iconos no genera peticiones a su carpeta', async () => {
-  const { plugins, leidos } = await cargar();
+  const { plugins, readBases } = await loadFixture();
   const g = globalThis as { iswcIconBases?: string[] };
   try {
     assert.equal(plugins.length, 1, 'el plugin se cargo');
-    assert.deepEqual(leidos, [], 'no se lee ningun indice: el plugin no publica iconos');
+    assert.deepEqual(readBases, [], 'no se lee ningun indice: el plugin no publica iconos');
     assert.deepEqual(g.iswcIconBases ?? [], [], 'no se publica ninguna base de iconos');
     // Y al pedir un icono, nada se pide a la carpeta del plugin.
-    const { f, pedidos } = redSimulada(null);
+    const { f, requests } = redSimulada(null);
     const fetchOriginal = globalThis.fetch;
     globalThis.fetch = f;
     try {
@@ -83,7 +83,7 @@ test('componentes/icon-plugin-base: un plugin sin declaracion de iconos no gener
       } finally {
         console.warn = aviso;
       }
-      assert.deepEqual(pedidos.filter((u) => u.includes('/src/assets/iconify/')), [], 'cero peticiones a la carpeta del plugin');
+      assert.deepEqual(requests.filter((u) => u.includes('/src/assets/iconify/')), [], 'cero peticiones a la carpeta del plugin');
     } finally {
       globalThis.fetch = fetchOriginal;
     }
@@ -95,9 +95,9 @@ test('componentes/icon-plugin-base: un plugin sin declaracion de iconos no gener
 test('componentes/icon-plugin-base: un plugin que declara iconos publica su base y lee su indice una vez', async () => {
   const g = globalThis as { iswcIconBases?: string[] };
   try {
-    const { leidos } = await cargar('src/assets/iconify/');
-    assert.deepEqual(g.iswcIconBases, [CARPETA], 'la base declarada se publica');
-    assert.deepEqual(leidos, [CARPETA], 'su indice se lee una vez');
+    const { readBases } = await loadFixture('src/assets/iconify/');
+    assert.deepEqual(g.iswcIconBases, [ICONS_BASE], 'la base declarada se publica');
+    assert.deepEqual(readBases, [ICONS_BASE], 'su indice se lee una vez');
   } finally {
     delete g.iswcIconBases;
   }
@@ -106,8 +106,8 @@ test('componentes/icon-plugin-base: un plugin que declara iconos publica su base
 test('componentes/icon-plugin-base: un icono que la base declara se pide a esa base', async () => {
   const g = globalThis as { iswcIconBases?: string[] };
   try {
-    await cargar('src/assets/iconify/');
-    const { f, pedidos } = redSimulada(['mdi:home']);
+    await loadFixture('src/assets/iconify/');
+    const { f, requests } = redSimulada(['mdi:home']);
     const fetchOriginal = globalThis.fetch;
     globalThis.fetch = f;
     try {
@@ -116,8 +116,8 @@ test('componentes/icon-plugin-base: un icono que la base declara se pide a esa b
       clearPersistedIcons();
       const svg = await resolveIconRaw('mdi', 'home');
       assert.match(String(svg), /<title>home/);
-      assert.deepEqual(pedidos, [`${CARPETA}icons.json`, `${CARPETA}mdi/home.svg`], 'el indice y el SVG, de la base que lo declara');
-      assert.deepEqual(pedidos.filter((p) => p.includes('api.iconify.design')), [], 'no hace falta la API');
+      assert.deepEqual(requests, [`${ICONS_BASE}icons.json`, `${ICONS_BASE}mdi/home.svg`], 'el indice y el SVG, de la base que lo declara');
+      assert.deepEqual(requests.filter((p) => p.includes('api.iconify.design')), [], 'no hace falta la API');
     } finally {
       globalThis.fetch = fetchOriginal;
     }

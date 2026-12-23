@@ -104,18 +104,18 @@ async function cleanPage(): Promise<Page> {
 
 test('W-ICO-01 un plugin sin carpeta de iconos no genera peticiones a esa carpeta', async () => {
   const p = await cleanPage();
-  const pedidos: string[] = [];
+  const requests: string[] = [];
   const fallos: string[] = [];
   p.on('response', (r) => {
     const url = r.url();
-    if (url.includes('/plugin-sin-iconos/')) pedidos.push(`${r.status()} ${url}`);
+    if (url.includes('/plugin-sin-iconos/')) requests.push(`${r.status()} ${url}`);
     if (r.status() >= 400 && /iconify|icons\.json/.test(url)) fallos.push(`${r.status()} ${url}`);
   });
   await p.goto(`http://127.0.0.1:${server!.port}${PAGE}`, { waitUntil: 'load', timeout: 30000 });
   await p.waitForFunction(() => document.documentElement.dataset.appReady === '1', null, { timeout: 30000 });
   await sleep(1500);
-  const alPlugin = pedidos.filter((u) => /iconify|icons\.json/.test(u));
-  assert.deepEqual(alPlugin, [], 'el plugin sin carpeta de iconos no recibe ninguna peticion de iconos');
+  const toPlugin = requests.filter((u) => /iconify|icons\.json/.test(u));
+  assert.deepEqual(toPlugin, [], 'el plugin sin carpeta de iconos no recibe ninguna peticion de iconos');
   assert.deepEqual(fallos, [], 'ninguna peticion de iconos fallo');
   await p.close();
 });

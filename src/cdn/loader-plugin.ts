@@ -31,7 +31,7 @@ let registro: Promise<PluginRegistro[]> | null = null;
 
 const SHA40 = /^[0-9a-f]{40}$/;
 /** Carpeta de iconos declarada por el plugin: relativa a la raíz del repo, sin `..` ni barra inicial. */
-const CARPETA_ICONOS = /^[a-z0-9][a-z0-9._-]*(?:\/[a-z0-9][a-z0-9._-]*)*\/?$/i;
+const ICONS_FOLDER_RE = /^[a-z0-9][a-z0-9._-]*(?:\/[a-z0-9][a-z0-9._-]*)*\/?$/i;
 
 /**
  * Lee el registro del kit (`{ plugins: [...] }`): solo se queda lo que cumple el contrato (app, repo, SHA de 40 hex,
@@ -89,7 +89,7 @@ export function validarOpts(entrada: unknown): PluginOpts {
   }
   if (ruta !== undefined && typeof ruta !== 'string') throw new TypeError(`loadPlugin(${app}): ruta debe ser texto`);
   if (host !== undefined && (typeof host !== 'string' || !/^https?:\/\//i.test(host))) throw new TypeError(`loadPlugin(${app}): host debe ser una URL http(s)`);
-  if (iconos !== undefined && (typeof iconos !== 'string' || !CARPETA_ICONOS.test(iconos))) throw new TypeError(`loadPlugin(${app}): iconos debe ser una carpeta relativa a la raíz del repo (p. ej. src/assets/iconify/)`);
+  if (iconos !== undefined && (typeof iconos !== 'string' || !ICONS_FOLDER_RE.test(iconos))) throw new TypeError(`loadPlugin(${app}): iconos debe ser una carpeta relativa a la raíz del repo (p. ej. src/assets/iconify/)`);
   return { app, repo, sha: sha.toLowerCase(), prefijo, ...(tags ? { tags: [...tags] as string[] } : {}), ...(registra ? { registra: [...registra] as string[] } : {}), ...(ruta ? { ruta } : {}), ...(host ? { host } : {}), ...(iconos ? { iconos } : {}) };
 }
 
