@@ -448,7 +448,7 @@ export type LoteIconify = { width?: number; height?: number; left?: number; top?
  * módulo: SVG resueltos (`null` = falló, no se reintenta en la página), fetches en vuelo (uno por
  * ícono) e íconos ya avisados como «falta en local».
  */
-export type EstadoIconos = { svg: Map<string, string | null>; enVuelo: Map<string, Promise<string | null>>; avisados: Set<string>; };
+export type EstadoIconos = { svg: Map<string, string | null>; enVuelo: Map<string, Promise<string | null>>; avisados: Set<string>; /** `<base>icons.json` por base (una lectura por página; `null` si la base no lo publica). */ indices?: Record<string, Promise<string[] | null>>; };
 
 /** Formato persistido en localStorage (`iswc:icon:<set>:<nombre>`): `{ t: <ms de guardado>, s: <svg> }` (TTL 15 días). */
 const PersistidoSchema = z.object({ t: z.number(), s: z.string() });

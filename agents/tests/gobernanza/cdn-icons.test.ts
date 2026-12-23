@@ -87,7 +87,8 @@ test('gobernanza/cdn-icons', async () => {
     assert.deepEqual(fallos, [], `íconos que no resolvieron desde assets/iconify:\n  ${fallos.join('\n  ')}`);
     assert.deepEqual(fuera, [], `peticiones fuera de la carpeta publicada (cayeron a la API):\n  ${fuera.join('\n  ')}`);
     assert.equal(avisos.filter((a) => a.includes(loader.AVISO_FALTA_LOCAL)).length, 0, `avisos de «falta en local»: ${avisos.join(' | ')}`);
-    assert.equal(pedidos.length, refs.length, 'un fetch por ícono, a la carpeta publicada');
+    assert.equal(pedidos.filter((u) => u === `${BASE}icons.json`).length, 1, 'el índice de la base se lee una sola vez');
+    assert.equal(pedidos.filter((u) => u !== `${BASE}icons.json`).length, refs.length, 'un fetch por ícono, a la carpeta publicada');
   } finally {
     globalThis.fetch = fetchOriginal;
     console.warn = warnOriginal;

@@ -121,7 +121,7 @@ denoTest('P6 clearIswcStorage deja los íconos como en la primera carga', async 
   assertEquals(localStorage.getItem('otra:clave'), 'x', 'lo ajeno al kit no se toca');
   pedidos.length = 0;
   await resolveIconRaw('solar', 'sol');
-  assertEquals(pedidos.length, 2, 'vuelve a la red: web publicada (404) y luego la API');
+  assertEquals(pedidos.length, 3, 'vuelve a la red: índice de la web publicada (404), el SVG de la web publicada (404) y luego la API');
   console.warn = warnOriginal;
   localStorage.clear();
 });

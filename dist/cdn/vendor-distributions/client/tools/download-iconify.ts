@@ -49,6 +49,8 @@ export const DEFAULTS = {
 
 /** Carpeta de los SVG dentro de `salida` (la que publica la app: `initApp({ icons: { folder } })`). */
 export const CARPETA_SVG = 'iconify';
+/** Índice de los SVG de la carpeta (`["<set>:<nombre>", …]`): el icon-loader lo lee en vez de sondear la carpeta (cada sondeo fallido era un 404). */
+export const INDICE_ICONOS = 'icons.json';
 /** Íconos por petición en lote (la URL queda por debajo de ~2 KB). */
 const LOTE = 80;
 
@@ -121,6 +123,23 @@ async function enLotes<T>(items: T[], n: number, fn: (x: T) => Promise<void>): P
   await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => {
     while (i < items.length) await fn(items[i++]!);
   }));
+}
+
+/** Escribe `<dirSvg>/icons.json` con los ids `set:nombre` que hay en disco (ordenados y estables; solo reescribe si cambió). Devuelve el índice. */
+export function escribirIndice(dirSvg: string): string[] {
+  const indice: string[] = [];
+  if (existsSync(dirSvg)) {
+    for (const set of readdirSync(dirSvg).sort()) {
+      const d = join(dirSvg, set);
+      if (!statSync(d).isDirectory()) continue;
+      for (const n of readdirSync(d).sort()) if (n.endsWith('.svg')) indice.push(`${set}:${n.slice(0, -4)}`);
+    }
+  }
+  mkdirSync(dirSvg, { recursive: true });
+  const ruta = join(dirSvg, INDICE_ICONOS);
+  const texto = JSON.stringify(indice) + '\n';
+  if (!existsSync(ruta) || readFileSync(ruta, 'utf8') !== texto) writeFileSync(ruta, texto);
+  return indice;
 }
 
 /** Barre (más `extra`), descarga lo que falta a `<salida>/iconify/<set>/<n>.svg` y poda lo que nadie usa. */
@@ -228,6 +247,7 @@ export async function descargarIconos(opciones: OpcionesDescarga & { fetch?: typ
   const mapaViejo = join(salida, 'iconify.json');
   const rel = (p: string) => relative(raiz, p).split('\\').join('/');
   if (existsSync(mapaViejo)) { rmSync(mapaViejo); log(`${rel(mapaViejo)} retirado (sin mapa: <iswc-icon> usa data-icons)`); }
+  escribirIndice(dirSvg);
   const carpeta = rel(dirSvg);
   log(`${archivos.length} archivos · ${finales.size} íconos (${descargados.length} nuevos, ${existentes} ya estaban, ${podados.length} podados, ${inexistentes.length} inexistentes) → ${carpeta}/`);
   return { archivos: archivos.length, encontrados: finales.size, descargados, existentes, inexistentes, podados, avisos, carpeta };

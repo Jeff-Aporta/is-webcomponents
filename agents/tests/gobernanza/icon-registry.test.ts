@@ -72,7 +72,7 @@ denoTest('icon-registry: R1 data-icons → web publicada de la app', async () =>
   reiniciar(BASE);
   assertEquals(resolveIconBase(), BASE);
   assert((await resolveIconRaw('mdi', 'home'))?.includes('local-home'));
-  assertEquals(pedidos, [`${BASE}mdi/home.svg`]);
+  assertEquals(pedidos, [`${BASE}icons.json`, `${BASE}mdi/home.svg`], 'el índice de la base (una vez) y el SVG');
   assertEquals(await resolveIconSvg('mdi', 'home'), `${BASE}mdi/home.svg`);
   assertEquals(avisos, []);
 });
@@ -81,7 +81,7 @@ denoTest('icon-registry: R2 no publicado → API con UN aviso y un solo fetch en
   reiniciar(BASE);
   const rs = await Promise.all([1, 2, 3].map(() => resolveIconRaw('fluent', 'cat-24-regular')));
   for (const r of rs) assert(r?.includes('api:fluent/cat-24-regular.svg'));
-  assertEquals(pedidos, [`${BASE}fluent/cat-24-regular.svg`, 'https://api.iconify.design/fluent/cat-24-regular.svg']);
+  assertEquals(pedidos, [`${BASE}icons.json`, `${BASE}fluent/cat-24-regular.svg`, 'https://api.iconify.design/fluent/cat-24-regular.svg']);
   assertEquals(avisos, [`${AVISO_FALTA_LOCAL} fluent:cat-24-regular`]);
   assertEquals(AVISO_FALTA_LOCAL, '[iswc-icon] falta en local:');
   await resolveIconRaw('fluent', 'cat-24-regular');

@@ -8,6 +8,7 @@
 //   I5 poda los SVG que ya nadie usa.
 //   I6 un 429 se reintenta y no se confunde con «no existe»; un nombre que no existe se reporta.
 //   I7 sin red no rompe: conserva lo que hay en disco y avisa; `offline` no toca la red.
+//   I9 escribe `icons.json` junto a los SVG (índice por set, estable) y lo mantiene al podar: el icon-loader lo lee en vez de sondear.
 //   I8 un id escapado dentro de un string JSON (demo de una ficha) cuenta como usado: ni falta ni se poda.
 import { assert, assertEquals } from 'jsr:@std/assert@1';
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
@@ -76,7 +77,7 @@ const opciones = (raiz: string, f: typeof fetch) => ({ raiz, roots: ['src'], ext
 const enDisco = (raiz: string): Record<string, string[]> => {
   const d = join(raiz, 'assets/iconify');
   if (!existsSync(d)) return {};
-  return Object.fromEntries(readdirSync(d).sort().map((set) => [set, readdirSync(join(d, set)).map((n) => n.replace(/\.svg$/, '')).sort()]));
+  return Object.fromEntries(readdirSync(d).sort().filter((set) => set !== 'icons.json').map((set) => [set, readdirSync(join(d, set)).map((n) => n.replace(/\.svg$/, '')).sort()]));
 };
 const TODOS = { mdi: ['chevron-down', 'close', 'home'], tabler: ['heart'] };
 
@@ -134,6 +135,20 @@ denoTest('download-iconify: I8 un id escapado en un string JSON cuenta como usad
   await descargarIconos(opciones(raiz, apiFalsa().f));
   assert(demo.includes('\\"mdi:star\\"'), 'el fixture lleva el id escapado, como en los JSON de previews');
   assert(enDisco(raiz).mdi?.includes('star'), 'I8 mdi:star (escapado en JSON) sigue en disco');
+});
+
+denoTest('download-iconify: I9 icons.json indexa lo que hay en disco, estable, y sigue a la poda', async () => {
+  const raiz = app(BASE);
+  await descargarIconos(opciones(raiz, apiFalsa().f));
+  const ruta = join(raiz, 'assets/iconify/icons.json');
+  assertEquals(JSON.parse(Deno.readTextFileSync(ruta)), ['mdi:chevron-down', 'mdi:close', 'mdi:home', 'tabler:heart'], 'I9 el índice lista todo y solo lo que hay');
+  const antes = Deno.statSync(ruta).mtime;
+  await new Promise((r) => setTimeout(r, 20));
+  await descargarIconos(opciones(raiz, apiFalsa().f));
+  assertEquals(Deno.statSync(ruta).mtime?.getTime(), antes?.getTime(), 'I9 sin cambios no se reescribe');
+  writeFileSync(join(raiz, 'src/ap-boton.ts'), 'html`<span></span>`');
+  await descargarIconos(opciones(raiz, apiFalsa().f));
+  assertEquals(JSON.parse(Deno.readTextFileSync(ruta)), ['mdi:chevron-down', 'mdi:close', 'mdi:home'], 'I9 lo podado sale del índice');
 });
 
 denoTest('download-iconify: el kit sirve sus íconos en assets/iconify (sin mapa)', () => {

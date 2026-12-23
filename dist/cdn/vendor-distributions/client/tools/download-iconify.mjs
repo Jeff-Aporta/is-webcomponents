@@ -15,6 +15,7 @@ var DEFAULTS = {
   concurrencia: 8
 };
 var CARPETA_SVG = "iconify";
+var INDICE_ICONOS = "icons.json";
 var LOTE = 80;
 var RE_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*:[a-z0-9]+(?:[-_][a-z0-9]+)*$/;
 var RE_LITERAL = /(['"`])([a-z0-9]+(?:-[a-z0-9]+)*:[a-z0-9]+(?:[-_][a-z0-9]+)*)\\?\1/g;
@@ -71,6 +72,21 @@ async function enLotes(items, n, fn) {
   await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => {
     while (i < items.length) await fn(items[i++]);
   }));
+}
+function escribirIndice(dirSvg) {
+  const indice = [];
+  if (existsSync(dirSvg)) {
+    for (const set of readdirSync(dirSvg).sort()) {
+      const d = join(dirSvg, set);
+      if (!statSync(d).isDirectory()) continue;
+      for (const n of readdirSync(d).sort()) if (n.endsWith(".svg")) indice.push(`${set}:${n.slice(0, -4)}`);
+    }
+  }
+  mkdirSync(dirSvg, { recursive: true });
+  const ruta = join(dirSvg, INDICE_ICONOS);
+  const texto = JSON.stringify(indice) + "\n";
+  if (!existsSync(ruta) || readFileSync(ruta, "utf8") !== texto) writeFileSync(ruta, texto);
+  return indice;
 }
 async function descargarIconos(opciones) {
   const o = { ...DEFAULTS, ...Object.fromEntries(Object.entries(opciones).filter(([, v]) => v !== void 0)) };
@@ -169,6 +185,7 @@ async function descargarIconos(opciones) {
     rmSync(mapaViejo);
     log(`${rel(mapaViejo)} retirado (sin mapa: <iswc-icon> usa data-icons)`);
   }
+  escribirIndice(dirSvg);
   const carpeta = rel(dirSvg);
   log(`${archivos.length} archivos \xB7 ${finales.size} \xEDconos (${descargados.length} nuevos, ${existentes} ya estaban, ${podados.length} podados, ${inexistentes.length} inexistentes) \u2192 ${carpeta}/`);
   return { archivos: archivos.length, encontrados: finales.size, descargados, existentes, inexistentes, podados, avisos, carpeta };
@@ -188,8 +205,10 @@ if (import.meta.main) {
 export {
   CARPETA_SVG,
   DEFAULTS,
+  INDICE_ICONOS,
   descargarIconos,
   esIdIcono,
+  escribirIndice,
   extraerIconos,
   sinComentarios,
   svgDe

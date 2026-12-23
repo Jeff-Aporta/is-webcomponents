@@ -91,10 +91,10 @@ export function resolveIconBase(): string | null {
 }
 
 /**
- * Bases de iconos que se prueban, en orden: la DECLARADA (`<html data-icons>`), la del kit local y las que publica
+ * Bases de iconos que se consultan, en orden: la DECLARADA (`<html data-icons>`), la del kit local y las que publica
  * cada plugin cargado (`globalThis.iswcIconBases`, los publica el cargador al registrarlo). Hacen falta varias
- * porque cada plugin publica la suya y solo el primero que carga deja la suya puesta: sin la lista, los iconos del
- * segundo plugin darían 404 (y caerían a la API de Iconify).
+ * porque cada plugin publica la suya y solo el primero que carga deja la suya puesta. Cuál de ellas tiene el icono lo dice
+ * su índice (`indiceDeBase`): se pide a la que lo lista, sin probar las demás (cada prueba fallida era un 404 en consola).
  */
 export function resolveIconBases(): string[] {
   const g = globalThis as { iswcIconBases?: string[] };
@@ -179,10 +179,12 @@ async function traerSvg(url: string): Promise<string | null> {
 /** Local (web publicada) → API, con el aviso si el local no lo tenía. Persiste lo que llega. */
 async function cargar(prefix: string, name: string, key: string): Promise<string | null> {
   const bases = resolveIconBases();
+  // Índice de cada base (`<base>icons.json`: `["<set>:<nombre>", …]`): una sola lectura por base y página, compartida con el cargador de plugins; `null` si no lo publica (pin viejo).
   let local: string | null = null;
+  // Cada base con índice solo se pide si lista el ícono (sin sondeo, sin 404); las que no tienen índice (pines viejos) se sondean.
   for (const base of bases) {
-    local = await traerSvg(`${base}${encodeURIComponent(prefix)}/${encodeURIComponent(name)}.svg`);
-    if (local) break;
+    const ix = await ((estado.indices ??= {})[base] ??= traerJson<string[]>(`${base}icons.json`));
+    if ((!ix || ix.includes(key)) && (local = await traerSvg(`${base}${encodeURIComponent(prefix)}/${encodeURIComponent(name)}.svg`))) break;
   }
   if (bases.length && !local && !estado.avisados.has(key)) {
     estado.avisados.add(key);
@@ -230,6 +232,7 @@ export function clearRawCache(): void {
   estado.svg.clear();
   estado.enVuelo.clear();
   estado.avisados.clear();
+  estado.indices = {};
 }
 
 // ── Catálogo: API de Iconify (ninguna colección completa viaja en el repo) ─────────────────
@@ -267,7 +270,7 @@ async function conCatalogo<T>(clave: string, traer: () => Promise<T | null>, vac
 }
 
 /** JSON de la API o `null` (sin red, CORS, 404 o cuerpo inválido). Nunca lanza. */
-async function traerJson(url: string): Promise<unknown> {
+async function traerJson<T = unknown>(url: string): Promise<T | null> {
   try {
     const res = await fetch(url, { cache: 'default' });
     if (!res.ok) return null;

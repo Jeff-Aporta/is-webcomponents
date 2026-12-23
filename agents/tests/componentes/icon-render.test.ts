@@ -93,14 +93,15 @@ test('componentes/icon-render', async () => {
       assert.equal(loader.resolveIconBase(), 'https://iconos.example.test/icons/');
       reset();
       await loader.resolveIconRaw('render-test', 'b');
-      assert.deepEqual(pedidos.map((p) => p.url), ['https://iconos.example.test/icons/render-test/b.svg']);
-      assert.equal(pedidos[0].cache, 'default');
+      assert.deepEqual(pedidos.map((p) => p.url), ['https://iconos.example.test/icons/icons.json', 'https://iconos.example.test/icons/render-test/b.svg']);
+      assert.equal(pedidos[1].cache, 'default');
 
       // 3) Local sin el ícono → API, con UN aviso por ícono.
       localResponde = false;
       reset();
       await loader.resolveIconRaw('render-test', 'c');
       assert.deepEqual(pedidos.map((p) => p.url), [
+        'https://iconos.example.test/icons/icons.json',
         'https://iconos.example.test/icons/render-test/c.svg',
         'https://api.iconify.design/render-test/c.svg',
       ]);

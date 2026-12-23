@@ -18,6 +18,7 @@
  * Una página usa UNA versión por app: repetir la misma petición devuelve la misma promesa; otro SHA para la misma app
  * (o un prefijo ya tomado por otra) falla con un mensaje claro.
  */
+import type { EstadoIconos } from '../core/schemas.ts';
 import type { PluginActivo, PluginCtx, PluginImportar, PluginInfo, PluginLoaderApi, PluginOpts, PluginRegistro } from './schemas.ts';
 import { esUrlInmutable } from './build/asset-url.js';
 
@@ -129,20 +130,27 @@ async function importarLoader(ctx: PluginCtx, o: PluginOpts, importar: PluginImp
  * `<repo>/src/assets/iconify/` (regla R1). El resolutor de iconos prueba todas las bases publicadas: sin esto, los
  * iconos del segundo plugin darían 404 (solo el primero que carga deja la suya en `<html data-icons>`).
  */
-function publicarBaseDeIconos(raiz: string): void {
-  const g = globalThis as { iswcIconBases?: string[] };
+export function publicarBaseDeIconos(raiz: string, leer: (base: string) => Promise<string[] | null> = leerIndiceDeIconos): void {
+  const g = globalThis as { iswcIconBases?: string[]; __iswcIcons?: EstadoIconos };
   const lista = g.iswcIconBases ??= [];
   try {
     const base = new URL('../../src/assets/iconify/', raiz).href;
     if (!lista.includes(base)) lista.push(base);
+    ((g.__iswcIcons ??= { svg: new Map(), enVuelo: new Map(), avisados: new Set() }).indices ??= {})[base] ??= leer(base);
   } catch { /* raíz rara: se ignora */ }
+}
+
+/** Lector por defecto del índice `<base>icons.json` (solo en un navegador; fuera de él no hay consola que ensuciar). Nunca lanza. */
+function leerIndiceDeIconos(base: string): Promise<string[] | null> {
+  if (typeof document === 'undefined' || typeof fetch !== 'function') return Promise.resolve(null);
+  return fetch(`${base}icons.json`).then((r) => (r.ok ? r.json() : null)).then((j: unknown) => (Array.isArray(j) ? j as string[] : null)).catch(() => null);
 }
 
 /**
  * `loadPlugin`: lo que llama el núcleo. `plugins` es la lista viva del núcleo (la usa `getPlugins()` y el autoloader).
  * `importar` solo se inyecta en pruebas.
  */
-export function cargarPlugin(api: PluginLoaderApi, ctx: PluginCtx, plugins: PluginInfo[], entrada: unknown, importar: PluginImportar = (u) => import(/* @vite-ignore */ u)): Promise<PluginInfo> {
+export function cargarPlugin(api: PluginLoaderApi, ctx: PluginCtx, plugins: PluginInfo[], entrada: unknown, importar: PluginImportar = (u) => import(/* @vite-ignore */ u), leerIndice: (base: string) => Promise<string[] | null> = leerIndiceDeIconos): Promise<PluginInfo> {
   const o = validarOpts(entrada);
   const previo = activos.get(o.app);
   if (previo) {
@@ -170,7 +178,7 @@ export function cargarPlugin(api: PluginLoaderApi, ctx: PluginCtx, plugins: Plug
     if (!tags.length) throw new Error(`loadPlugin(${o.app}): ${loaderDe(o.prefijo)} no registró ningún tag ${o.prefijo}*`);
     const info: PluginInfo = { app: o.app, repo: o.repo, sha: o.sha, prefijo: o.prefijo, raiz, tags, alias: { [`@${o.app}/`]: raiz } };
     plugins.push(info);
-    publicarBaseDeIconos(raiz);
+    publicarBaseDeIconos(raiz, leerIndice);
     return info;
   })();
   activos.set(o.app, { opts: o, promesa });

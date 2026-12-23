@@ -25,7 +25,7 @@ Los iconos usan ids Iconify (`set:nombre`). El kit sirve en local SOLO los que u
 Orden en `src/core/icon-loader.ts` (`resolveIconRaw`):
 
 1. Memoria de la página y localStorage `iswc:icon:<set>:<nombre>` (TTL 15 días): sin fetch.
-2. Carpeta publicada `<html data-icons>` + `<set>/<nombre>.svg` (en las páginas del propio kit, `<kit>/assets/iconify/`).
+2. Carpeta publicada `<html data-icons>` + `<set>/<nombre>.svg` (en las páginas del propio kit, `<kit>/assets/iconify/`) y la de cada plugin cargado (`globalThis.iswcIconBases`). Cada base publica su índice `<base>icons.json` (`["<set>:<nombre>", …]`, lo escribe `deno task icons`): el cargador pide el SVG solo a la base que lo lista (sin sondear, sin 404) y sondea únicamente las bases sin índice (pines viejos).
 3. `https://api.iconify.design/<set>/<nombre>.svg`; si había base local, un aviso `[iswc-icon] falta en local: <set>:<nombre>`.
 
 ## S-I3 SVG inline y color
