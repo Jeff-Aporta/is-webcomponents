@@ -9,7 +9,7 @@ aliases: [e2e-paleta-plugin, paleta-plugin-e2e]
 > Encargo repetible: comprobar en el navegador que la configuración ÚNICA de paletas
 > (`src/styles/palette-registry.ts` + sus tres piezas) mantiene la elección de una paleta de
 > PLUGIN entre recargas, y que un plugin que registra tarde no borra esa elección.
-> Sirve para el kit (`is-webcomponents`) y para cualquier repo ISWC que tenga el loader.
+> Sirve para el kit (`iswc-base`) y para cualquier repo ISWC que tenga el loader.
 
 ## Rutas
 
