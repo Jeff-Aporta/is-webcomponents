@@ -265,7 +265,7 @@ test('gobernanza/contrato-rendimiento: manifiesto y paletas se piden en paralelo
     importar: (url) => Promise.resolve({}),
     loadPlugin: () => Promise.resolve({ app: 'crm', repo: 'Jeff-Aporta/crm', sha: SHA, prefijo: 'crm-', raiz: raizPlugin, tags: ['crm-chat'], alias: {} }),
   };
-  const carga = ext.cargarPluginExterno({ ...PETICION, tipo: 'paletas', paletas: ['*'] }, deps);
+  const carga = ext.cargarPluginExterno({ ...PETICION, paletas: ['*'] }, deps);
   await new Promise((r) => setTimeout(r, 10));
   assert.deepEqual(pedidos, [`${raizPlugin}plugin.json`], 'mientras el manifiesto no llega no se pide nada más');
   abrir();

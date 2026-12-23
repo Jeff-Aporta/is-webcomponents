@@ -1130,7 +1130,7 @@ export const iswcLoader: iswcLoaderShape = {
 
   /**
    * Plugin EXTERNO por usuario + repo + SHA (capa 2): rutas fijas `dist/cdn/plugin.json`, `<prefijo>Loader.min.mjs`,
-   * `palettes/<nombre>.json` (o la carpeta de `ruta`, para monorepos). `tipo`: `componentes` | `paletas` |
+   * `palettes.json` (o la carpeta de `ruta`, para monorepos). `tipo`: `componentes` |
    * `herramientas` | `todo` (por defecto). Caché por SHA (cache-first: un SHA no se revalida); el cierre del plugin se
    * precarga en paralelo con su loader y las paletas quedan en el `<iswc-palette-selector>`. Contrato en ./loader.md.
    */
