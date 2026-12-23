@@ -37,8 +37,8 @@ quemadas: lista solo las que registran los plugins declarados.
 | --- | --- | --- | --- | --- |
 | 0 | (orquestador) | is-webcomponents | Contrato en el loader, `construirApp`, `loader.md` y pruebas. Commit `b30b91b5` (main) | hecho |
 | 1 | `pal-01-uikit` | iswc-ui-kit | `src/palettes.json` con las 25 del kit, pin del kit al día, `pie.ts`, ficha `.md`, pruebas | hecho (`45f930a4`, sub-agente Claude) |
-| 2 | `pal-02-der-docs` | DER | `docs/index.html` con los SHA nuevos y `paletas` por entrada; consola limpia | pendiente |
-| 3 | `pal-03-auditoria` | (los tres, solo lectura) | Auditoría completa contra este contrato; informe en `agents/specs/AUDITORIA-paletas-declarativas.md` | pendiente |
+| 2 | `pal-02-der-docs` | DER | `docs/index.html` con los SHA nuevos y `paletas` por entrada; consola limpia | hecho (DER `4c89125a`, verificado con Playwright: 25 paletas, consola 0/0) |
+| 3 | `pal-03-auditoria` | (los tres, solo lectura) | Auditoría completa contra este contrato; informe en `agents/specs/AUDITORIA-paletas-declarativas.md` | con hallazgos (puntos 6 y 8 ❌: rastros del formato viejo; falta `pal-04-reparar-rastros`) |
 | 4 | `pal-05-selector-teclado` | iswc-ui-kit | Buscador sin autofocus en táctil (selector y paneles con buscador) + flechas con el selector cerrado | pendiente |
 | 5 | `pal-06-ameh-pines` | ameh-electronics | Pines al ui-kit de la fase 4 y verificación móvil/escritorio | pendiente |
 | 6 | `pal-07-auditoria-teclado` | (solo lectura) | Auditoría de las fases 4 y 5; informe en `agents/specs/AUDITORIA-selector-teclado.md` | pendiente |
@@ -47,6 +47,8 @@ quemadas: lista solo las que registran los plugins declarados.
 | 9 | `pal-12-selector-perfil` | iswc-ui-kit | Variantes agrupadas, `init` al elegir, panel «Ajustar» | pendiente |
 | 10 | `pal-13-paletas-nuevas` | iswc-ui-kit | 30 paletas base nuevas + variantes | pendiente |
 | 11 | `pal-14-auditoria-perfil` | (solo lectura) | Auditoría de las fases 7-10 | pendiente |
+| 12 | `pal-15-cfg-singleton` | is-webcomponents (+ ui-kit) | Configuración de paletas única (singleton): catálogo kit + plugins, elección persistente, restauración tardía; sin listas fijas | pendiente |
+| 13 | `pal-16-iconos-sin-404` | is-webcomponents | `<iswc-icon>` sin peticiones fallidas a carpetas de plugins que no publican íconos | pendiente |
 
 ## Fase 1 — iswc-ui-kit (`pal-01-uikit`)
 
@@ -239,3 +241,40 @@ Estado: ❌ no completado (inventario hecho; sin cambios de código). Criterios 
 - Mayor concentración: iswc-full/base/iswc-docs-kit, iswc-ui-kit (view/*), muestralo-cli, muestralo-crm/front-crm.
 - Pendiente: (1) quitar comentarios con script por repo, sin tocar .ts/.scss/.md; (2) quitar emisores en plantillas/generadores (create-iswc-app, construirApp, previews, docs); (3) revisar JS/CSS inline > ~15 líneas y moverlos a componente/hoja del kit; (4) build y gate por repo; (5) regla anotada en AGENTS.md/iswc-foundation; (6) inventario final en 0.
 - Bloqueo: repos compartidos con otros agentes en paralelo y dependencia pal-14-auditoria-perfil; el alcance excede un relevo, se reparte por repo en encargos hijos.
+
+## Avance real fases 4-11 (2026-12-22)
+
+Fases 4 a 11 (`pal-05`, `pal-06`, `pal-07`, `pal-10`, `pal-11`, `pal-12`, `pal-13`, `pal-14`): sin empezar en este relevo (solo se cerraron las fases 2 y 3). Siguen **pendientes**; no se archivan. Depende de ellas el reparador `pal-04-reparar-rastros` (sin encolar: la cola es manual).
+
+## Fase 12 — Configuración de paletas única (singleton) y modular (`pal-15-cfg-singleton`, va ANTES de la fase 7)
+
+Aprobado por el autor (22-dic-2026): «las palettas que llegan por pluggin deben funcionar siempre, por eso es que el json
+debe ser de cfg general, como si fuera un singleton … hay que refactorizar el sistema en ese aspecto, modularizar el
+diseño». Hoy hay varias fuentes de verdad: `PALETAS`/`esPaleta` fijos en `core/app-init.ts` (solo las 25 del kit),
+`palette-registry` (kit + plugins) y el selector. Consecuencia: una paleta de plugin (`crm-…`) se elige pero no se
+guarda en `iswc:app-cfg` y se pierde al recargar.
+
+Diseño:
+- **Un solo módulo de configuración de paletas** (singleton global vía `Symbol.for`, compartido entre bundles y SHA),
+  dueño de: catálogo (kit + cada plugin declarado, con su origen), paleta por defecto, elección del usuario y su
+  persistencia. API pequeña y tipada con Zod (registrar, listar, existe, elegir, porDefecto, escuchar).
+- `app-init` (`initApp`, `esPaleta`, `guardarAppCfg`), el loader, `palette-registry` y `iswc-palette-selector`
+  **consumen** ese módulo; desaparecen las listas fijas. `esPaleta` = «está registrada en el catálogo».
+- **Restauración tardía**: si la paleta guardada es de un plugin que aún no registró (carga asíncrona), queda
+  pendiente y se aplica en cuanto el plugin la registra (sin parpadeo al default ni borrar la elección).
+- Modular: catálogo, persistencia y aplicación al DOM en piezas separadas con su prueba; ficha `.md` del módulo
+  enlazada en AGENTS.md; `loader.md` y `palette-selector.md` actualizadas.
+
+Pruebas del QUÉ: elegir una paleta de plugin → recargar → sigue elegida (también si el plugin tarda en registrar);
+dos bundles/SHA distintos ven el mismo catálogo; `iswc-prefs-clear` vuelve al default; un nombre que nadie registra no
+se aplica ni rompe; sin regresión en las 25 del kit.
+
+## Fase 13 — Íconos sin 404 (`pal-16-iconos-sin-404`, depende de la fase 12)
+
+Hoy `<iswc-icon>` pide íconos locales a la carpeta `src/assets/iconify/` del plugin que lo cargó (p. ej.
+`iswc-data-kit@…/src/assets/iconify/mdi/dock-left.svg`), donde no existen, y luego cae a otra fuente: el ícono se ve
+pero la consola se llena de 404. Arreglo en el núcleo (`core/icon-loader.ts`, `components/media/icon.ts`): la base
+local solo se usa si el plugin la publica de verdad (su manifiesto/dist lo declara); si no, se va directo a la fuente
+que funciona (base del kit o API de Iconify) sin petición fallida. Revisar también los íconos que piden las vistas de
+los kits (p. ej. `heart-outline`, `message-text` en la vista admin-agentes del ui-kit). Prueba e2e: visor de DER y
+galería del kit con consola sin 404 de íconos.
