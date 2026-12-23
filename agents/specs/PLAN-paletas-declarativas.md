@@ -278,3 +278,9 @@ local solo se usa si el plugin la publica de verdad (su manifiesto/dist lo decla
 que funciona (base del kit o API de Iconify) sin petición fallida. Revisar también los íconos que piden las vistas de
 los kits (p. ej. `heart-outline`, `message-text` en la vista admin-agentes del ui-kit). Prueba e2e: visor de DER y
 galería del kit con consola sin 404 de íconos.
+
+## Avance html-sin-comentarios (22-dic-2026)
+- is-webcomponents: integrado (121d2537, dist 777953fe). Anclas del build como `<template data-iswc="precarga:inicio|fin">`; los apps con pin anterior siguen con `<!-- iswc:precarga:... -->` (única excepción documentada) hasta repinear a un kit con las anclas nuevas (repinear arrastra el cambio de paletas declarativas: W-PLAT-16 pide paletas publicadas).
+- muestralo-cli: integrado (3df6057), anclas m2 como template; gate rojo solo por `pin` (pines heterogéneos ya en main).
+- Pendiente: iswc-data-kit, iswc-ui-kit, iswc-docs-kit (ramas dsh/html-sin-comentarios, worktrees /root/relevo-claude/wt/hsc-*, gates en cola flock: /root/relevo-claude/hsc-done3.log) y front-crm (wt/hsc-muestralo-crm/front-crm, sin commitear).
+- html-sin-comentarios, actualización: gates con candado e2e.lock. iswc-data-kit: solo rojos heredados de main (`formato` por agents/tests/e2e/diagramas-pulido.test.ts y `pin` por pines heterogéneos bf4028d/7ff6601); la prueba html-sin-comentarios pasa. ui-kit, docs-kit y front-crm: gates en cola (/root/relevo-claude/hsc-done3.log). Esperan el arreglo de los rojos heredados para integrar. Inventario de HTML con JS/CSS inline de más de 15 líneas: /root/relevo-claude/html-inline-pesado.txt (174 HTML, sobre todo demos/vistas de los kits; pendiente moverlos a componentes del kit).
