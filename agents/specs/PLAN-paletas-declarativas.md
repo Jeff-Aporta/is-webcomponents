@@ -40,7 +40,7 @@ quemadas: lista solo las que registran los plugins declarados.
 | 2 | `pal-02-der-docs` | DER | `docs/index.html` con los SHA nuevos y `paletas` por entrada; consola limpia | hecho (DER `4c89125a`, verificado con Playwright: 25 paletas, consola 0/0) |
 | 3 | `pal-03-auditoria` | (los tres, solo lectura) | Auditoría completa contra este contrato; informe en `agents/specs/AUDITORIA-paletas-declarativas.md` | con hallazgos (puntos 6 y 8 ❌: rastros del formato viejo; falta `pal-04-reparar-rastros`) |
 | 4 | `pal-05-selector-teclado` | iswc-ui-kit | Buscador sin autofocus en táctil (selector y paneles con buscador) + flechas con el selector cerrado | hecho (ui-kit `8b455f90` + `6e5dd189`; e2e W-PSK-01..07 y test:all 336/336 + 243/243 en verde en el PC; de paso se quitó el pie duplicado de 53 páginas) |
-| 5 | `pal-06-ameh-pines` | ameh-electronics | Pines al ui-kit de la fase 4 y verificación móvil/escritorio | pendiente |
+| 5 | `pal-06-ameh-pines` | ameh-electronics | Pines al ui-kit de la fase 4 y verificación móvil/escritorio | hecho (ameh-electronics `f7b5fa9`/merge `5faddfe`; ui-kit `6e5dd189`, kit `6fa80252`; Playwright: móvil foco en la lista, escritorio en el buscador, consola 0 errores; ver también su bloque declarativo con las 25 paletas) |
 | 6 | `pal-07-auditoria-teclado` | (solo lectura) | Auditoría de las fases 4 y 5; informe en `agents/specs/AUDITORIA-selector-teclado.md` | pendiente |
 | 7 | `pal-10-perfil-nucleo` | iswc-base | Perfil por entidad (bg/card/title: hue, lum, sat, angle, to), degradados, `init` y variantes, unicidad | pendiente |
 | 8 | `pal-11-controles-angulo` | iswc-ui-kit | `iswc-angle-dial` e `iswc-color-range` genéricos | pendiente |
