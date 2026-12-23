@@ -1,0 +1,10 @@
+{
+  "schema": "iswc-plugin/v1",
+  "app": "demo-paletas",
+  "repo": "Jeff-Aporta/demo-paletas",
+  "prefijo": "demo-",
+  "titulo": "Demo de paletas",
+  "version": "1.0.0",
+  "kit": { "repo": "Jeff-Aporta/is-webcomponents", "sha": "0000000000000000000000000000000000000000" },
+  "tags": {}
+}
