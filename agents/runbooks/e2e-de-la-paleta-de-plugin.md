@@ -15,7 +15,7 @@ aliases: [e2e-paleta-plugin, paleta-plugin-e2e]
 
 | Qué | PC | VPS |
 | --- | --- | --- |
-| Kit (núcleo + loader) | `D:/VPS/transversales/iswc-full/base/is-webcomponents` | `/root/work/transversales/iswc-full/base/is-webcomponents` |
+| Kit (núcleo + loader) | `<raiz-local>\transversales\iswc-full\base\is-webcomponents` | `/root/work/transversales/iswc-full/base/is-webcomponents` |
 | Módulo único de paletas | `<kit>/src/styles/palette-registry.ts` (+ `paletas-catalogo.ts`, `paletas-eleccion.ts`, `paletas-aplicar.ts`) | el mismo |
 | Ficha del módulo | `<kit>/src/styles/paletas-cfg.md` | el mismo |
 | Pruebas del QUÉ | `<kit>/agents/tests/gobernanza/paletas-cfg.test.ts` (`W-CFG-01..06`) y `<kit>/agents/tests/navegador/paletas-plugin.test.ts` (`W-CFG-07..10`) | el mismo |
