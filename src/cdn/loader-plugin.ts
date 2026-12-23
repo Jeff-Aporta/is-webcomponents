@@ -18,7 +18,7 @@
  * Una página usa UNA versión por app: repetir la misma petición devuelve la misma promesa; otro SHA para la misma app
  * (o un prefijo ya tomado por otra) falla con un mensaje claro.
  */
-import type { EstadoIconos } from '../core/schemas.ts';
+import type { EstadoIconos } from '@jeff-aporta/iswc-base/core/schemas.ts';
 import type { PluginActivo, PluginCtx, PluginImportar, PluginInfo, PluginLoaderApi, PluginOpts, PluginRegistro } from './schemas.ts';
 import { esUrlInmutable } from './build/asset-url.js';
 
