@@ -165,7 +165,6 @@ export async function verificarContratoRendimiento(opts: OpcionesContrato): Prom
       }
       for (const lista of Object.values(deps)) for (const r of lista) rutas.add(r);
       for (const c of chunks) rutas.add(c);
-      for (const p of (manifiesto.paletas ?? []) as { ruta: string }[]) rutas.add(p.ruta);
       for (const h of (manifiesto.herramientas ?? []) as { ruta: string }[]) rutas.add(h.ruta);
       const inexistentes = [...rutas].filter((r) => r && !existsSync(join(salida, r))).sort();
       if (inexistentes.length) {

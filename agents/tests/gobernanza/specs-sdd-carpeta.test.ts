@@ -191,7 +191,7 @@ function lineaDe(texto, pos) {
   if (failures.length) {
     console.error(`specs-sdd-carpeta.test.ts: FAIL — ${failures.length}\n`);
     for (const f of failures) console.error(`  - ${f}`);
-    { const salida = 1; if (salida) throw new Error(`salida ${salida}`); return; }
+    { const salida = 1; if (salida) throw new Error(`salida ${salida}:\n${failures.join('\n')}`); return; }
   }
   
   console.log(

@@ -59,6 +59,15 @@
 import type { ColorMixSpec, IswcColorMixFamily, IswcColorVariant } from './schemas.ts';
 export const ISWC_COLOR_VARIANTS = ['paler', 'pale', 'strong', 'stronger', 'strongest'] as const;
 
+/**
+ * El target CSS de cada polo: ningun color quemado en el SCSS, asi que `white`/`black` se escriben como el
+ * neutral de la paleta llevado a luminosidad 1 / 0 (oklch relativo).
+ */
+export const ISWC_COLOR_MIX_TARGET_CSS = {
+  white: 'oklch(from var(--iswc-color-neutral) 1 0 0)',
+  black: 'oklch(from var(--iswc-color-neutral) 0 0 0)',
+} as const;
+
 /** Firma de una variante: target (white|black) y ratio (0-100). */
 
 /**
@@ -114,7 +123,7 @@ export function iswcColorTokenName(family: string, variant: IswcColorVariant): s
  */
 export function colorMixRule(family: IswcColorMixFamily, variant: IswcColorVariant): string {
   const mix = ISWC_COLOR_MIX[variant];
-  return `${iswcColorTokenName(family, variant)}: color-mix(in srgb, var(--iswc-color-${family}) ${mix.pct}%, ${mix.target});`;
+  return `${iswcColorTokenName(family, variant)}: color-mix(in srgb, var(--iswc-color-${family}) ${mix.pct}%, ${ISWC_COLOR_MIX_TARGET_CSS[mix.target]});`;
 }
 
 /**
@@ -149,7 +158,7 @@ export function colorMixVariantMap(family: IswcColorMixFamily): Record<IswcColor
   const out = {} as Record<IswcColorVariant, string>;
   for (const v of ISWC_COLOR_VARIANTS) {
     const mix = ISWC_COLOR_MIX[v];
-    out[v] = `color-mix(in srgb, var(--iswc-color-${family}) ${mix.pct}%, ${mix.target})`;
+    out[v] = `color-mix(in srgb, var(--iswc-color-${family}) ${mix.pct}%, ${ISWC_COLOR_MIX_TARGET_CSS[mix.target]})`;
   }
   return out;
 }

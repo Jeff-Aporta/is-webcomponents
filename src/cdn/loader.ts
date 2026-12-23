@@ -1191,7 +1191,7 @@ if (typeof document !== 'undefined') {
   queueMicrotask(() => void injectCdnStylesheet('is-base.min.css').catch(() => undefined));
   // Preferencias del usuario (tema, paleta, Panda en `iswc:app-cfg`): ganan sobre los defaults del HTML en TODA app,
   // llame o no a `initApp`. Solo si el usuario eligió algo; el botón de limpiar (`iswc-prefs-clear`) las borra.
-  void import('../core/app-init.js').then(({ leerAppCfg, initApp, esPaleta }) => {
+  void import('@jeff-aporta/iswc-base/core/app-init.js').then(({ leerAppCfg, initApp, esPaleta }) => {
     if (!Object.keys(leerAppCfg()).length) return;
     const root = document.documentElement;
     initApp({ theme: root.dataset.theme === 'dark' ? 'dark' : 'light', palette: esPaleta(root.dataset.palette) ? root.dataset.palette : undefined, panda: 'panda' in root.dataset });

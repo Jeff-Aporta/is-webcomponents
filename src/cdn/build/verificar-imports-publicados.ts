@@ -25,7 +25,7 @@ import type { Informe, RutaRota } from './verificar-imports-publicados.schemas.t
 
 const ALIAS = '@jeff-aporta/iswc-base/';
 /** URL del kit en jsDelivr: `<base>/dist/cdn/<ruta>`. */
-const URL_CDN = /https:\/\/cdn\.jsdelivr\.net\/gh\/[^/]+\/[^/@]+@[^/]+\/dist\/cdn\/([^"'\s)]+)/g;
+const URL_CDN = /https:\/\/cdn\.jsdelivr\.net\/gh\/[^/]+\/[^/@]+@[^/]+\/dist\/cdn\/([^"'`\s)]+)/g;
 /** Especificador con alias (el que el build reescribe a la URL del pin). */
 const IMPORT_ALIAS = /(?:\bfrom\s*|\bimport\s*\(?\s*|\bimport\s*)(["'])(@jeff-aporta\/iswc-base\/[^"'\n]+)\1/g;
 

@@ -18,7 +18,7 @@ Todos los comandos se corren dentro de un worktree del kit (nunca en el checkout
 
 | Qué | PC | VPS |
 |---|---|---|
-| Kit (repo `iswc-base`, carpeta `base/<repo-del-kit>` dentro de `iswc-full`) | `D:/VPS/transversales/iswc-full/base/<repo-del-kit>` | `/root/work/transversales/iswc-full/base/<repo-del-kit>` |
+| Kit (repo `iswc-base`, carpeta `base/<repo-del-kit>` dentro de `iswc-full`) | `<raiz-local>/transversales/iswc-full/base/<repo-del-kit>` | `/root/work/transversales/iswc-full/base/<repo-del-kit>` |
 | Clon dedicado del vigilante (solo lo toca el receptor) | no existe | `/root/dsh-agentes-trabajo/vigilante-catalogo` |
 | Log del vigilante | no existe | `/root/dsh-agentes-trabajo/vigilante-catalogo.log` |
 | Log del receptor | no existe | `/root/dsh-agentes-trabajo/gh-pull.log` |

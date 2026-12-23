@@ -192,7 +192,7 @@ const crm = await L.cargarPlugin({
   usuario: 'Jeff-Aporta',        // usuario u organización de GitHub (sin barras)
   repo: 'crm',                   // solo el nombre del repo
   sha: '<commit de 40 hex>',     // obligatorio; nunca main, rama ni SHA corto (TypeError con el campo)
-  tipo: 'todo',                  // 'componentes' | 'paletas' | 'herramientas' | 'todo' (por defecto)
+  tipo: 'todo',                  // 'componentes' | 'herramientas' | 'todo' (por defecto)
   tags: ['crm-chat'],            // opcional: cargar ya esos tags (solo con componentes)
   paletaDefecto: 'crm-peligro',    // opcional: paleta inicial de la app (solo si el usuario no eligió otra)
   ruta: 'front-crm/dist/cdn/',   // opcional: carpeta publicada dentro del repo (monorepos; por defecto `dist/cdn/`)
@@ -248,6 +248,7 @@ infiere la ruta sin leerla del manifiesto. Cada entrada dice cuáles registra; e
 paletas propias y lista solo esas. **Por defecto, lo mínimo**:
 
 | `paletas` en la entrada | Qué hace |
+| `tags: []` (con `paletas`) | entrada de solo paletas: no carga componentes ni herramientas |
 | --- | --- |
 | omitido o `[]` | ninguna: ni se baja `palettes.json` |
 | `["*"]` | todas las del plugin (modo dev, para revisarlas en el selector) |

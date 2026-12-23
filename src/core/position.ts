@@ -507,6 +507,10 @@ export function isVirtualElement(v: unknown): boolean {
  * escuchar Escape/fuera/scroll → cerrar y limpiar".
  */
 
+/** Popups con `scrollLock` abiertos a la vez y el `overflow` que tenia el documento antes del primero. */
+let bloqueosOverflow = 0;
+let overflowGlobalPrevio: string | null = null;
+
 /**
  * @param host  El componente dueño del popup. Se usa para saber qué es
  *              "dentro" (vía `composedPath`, que sí atraviesa el Shadow DOM:
@@ -526,7 +530,7 @@ export function createPopupDismiss(host: HTMLElement, opciones: PopupDismissOpci
   } = opciones;
   let enganchado = false;
   let raf = 0;
-  let overflowPrevio: string | null = null;
+  let bloqueaOverflow = false;
 
   const alPulsar = (e: KeyboardEvent) => {
     // Con capas apiladas (un select dentro de un dialog) Escape cierra solo la de arriba.
@@ -580,9 +584,13 @@ export function createPopupDismiss(host: HTMLElement, opciones: PopupDismissOpci
     document.removeEventListener('keydown', alTeclaScroll, true);
     cancelAnimationFrame(raf);
 
-    if (overflowPrevio !== null) {
-      document.documentElement.style.overflow = overflowPrevio;
-      overflowPrevio = null;
+    if (bloqueaOverflow) {
+      bloqueaOverflow = false;
+      // CONTADOR: el `overflow` del documento lo suelta el ULTIMO popup bloqueado, no el primero que se cierra.
+      if (--bloqueosOverflow === 0 && overflowGlobalPrevio !== null) {
+        document.documentElement.style.overflow = overflowGlobalPrevio;
+        overflowGlobalPrevio = null;
+      }
     }
   }
 
@@ -623,8 +631,11 @@ export function createPopupDismiss(host: HTMLElement, opciones: PopupDismissOpci
         document.addEventListener('keydown', alTeclaScroll, true);
       }
       if (scrollLock) {
-        overflowPrevio = document.documentElement.style.overflow;
-        document.documentElement.style.overflow = 'hidden';
+        if (bloqueosOverflow++ === 0) {
+          overflowGlobalPrevio = document.documentElement.style.overflow;
+          document.documentElement.style.overflow = 'hidden';
+        }
+        bloqueaOverflow = true;
       } else {
         // capture: el scroll de un contenedor interno no burbujea hasta
         // window; en fase de captura sí se ve.

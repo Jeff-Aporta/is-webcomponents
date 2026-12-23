@@ -56,7 +56,7 @@ async function refrescarPublicado(reg: Registro): Promise<string[]> {
     for (const [t, x] of Object.entries(previo.tags)) {
       if (x?.url?.startsWith(previo.kit.cdn)) tagsKit[t] = x.url.slice(previo.kit.cdn.length);
     }
-    const { construirCatalogo } = await import('../../src/cdn/build/catalogo.ts');
+    const { construirCatalogo } = await import('@jeff-aporta/iswc-base/cdn/build/catalogo.ts');
     const nuevo = construirCatalogo(reg as never, {
       repoKit: previo.kit.repo, shaKit: previo.kit.sha, cdnKit: previo.kit.cdn, cdnBase: 'https://cdn.jsdelivr.net/gh/',
       tagsKit, generado: new Date().toISOString().replace(/\.\d+Z$/, 'Z'),

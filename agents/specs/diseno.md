@@ -6,12 +6,14 @@ aliases: [diseno, DISENO, lineamientos]
 
 # Lineamientos de diseño ISWC
 
-Versión **canónica** de las reglas visuales del ecosistema: valen para el kit (`is-webcomponents`), sus plugins
+Versión **canónica** de las reglas visuales del ecosistema: valen para el kit (`iswc-base`), sus plugins
 (`iswc-ui-kit`, `iswc-data-kit`, `iswc-docs-kit`) y **toda app** sobre el kit. Una app las enlaza desde su
 `DISENO.md` (la plantilla de `create-iswc-app` ya lo trae) y solo añade lo suyo (sus tokens `--<app>-*`, que a su
 vez derivan de la paleta).
 
 Cada regla dice **qué** tiene que ser cierto para quien mira la pantalla, y qué guardián lo comprueba.
+
+Guardianes: `agents/tests/gobernanza/color-estandar.test.ts`, `agents/tests/gobernanza/colores-derivados.test.ts`, `agents/tests/gobernanza/coherencia-paleta.test.ts` y `agents/tests/gobernanza/movimiento-reducido.test.ts`.
 
 ## 1. Color: todo sale de la paleta
 

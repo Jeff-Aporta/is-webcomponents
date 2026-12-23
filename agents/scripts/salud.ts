@@ -25,7 +25,7 @@ import { migrarCooldownsJson } from "../plugins/iswc-salud/fns/cooldown.ts";
 import { correrConsistencia } from "../plugins/iswc-salud/fns/consistencia.ts";
 import type { TChequeo, TReportadorFalla, TResultadoChequeo } from "../plugins/iswc-salud/schemas.ts";
 import { ZSuiteConsistencia } from "../plugins/iswc-salud/schemas.ts";
-import type { TSqliteDb } from "../../src/vendor-distributions/shared/schemas.ts";
+import type { TSqliteDb } from "@jeff-aporta/iswc-base/vendor-distributions/shared/schemas.ts";
 
 // El motor SQLite lo pone el consumidor: el codigo compartido no importa `node:sqlite`.
 globalThis.__iswcAbrirSqlite = (rutaSqlite: string): TSqliteDb => new DatabaseSync(rutaSqlite);

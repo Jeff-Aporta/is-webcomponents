@@ -38,8 +38,8 @@ Servido en puerto libre, Chromium headless: consola 0 error / 0 aviso; `iswc-pal
 docs-kit sin `paletas`, ui-kit `["*"]`, regla del autor 22-dic).
 
 ## 6. Rastros del formato viejo ❌
-- `is-webcomponents/src/cdn/schemas.ts:258,303-306` — el esquema del manifiesto aún define la entrada `paletas` con ruta fija `palettes/<nombre>.json`.
-- `is-webcomponents/src/cdn/loader.ts:1133` — comentario de `tipo: 'paletas'` con `palettes/<nombre>.json`.
+- `iswc-base/src/cdn/schemas.ts:258,303-306` — el esquema del manifiesto aún define la entrada `paletas` con ruta fija `palettes/<nombre>.json`.
+- `iswc-base/src/cdn/loader.ts:1133` — comentario de `tipo: 'paletas'` con `palettes/<nombre>.json`.
 - Pruebas `loader-plugin-externo.test.ts` y `contrato-rendimiento.test.ts` siguen llamando con `tipo: 'paletas'` (compatibilidad de la API programática; decidir si se conserva).
 - `iswc-ui-kit/agents/specs/iswc/kit/SKILL.md:189,194` — documenta `tipo: 'paletas'` y `…/dist/cdn/palettes/<nombre>.json`.
 - `projs/avatar/_iswc/entregables/apps/cuestralo-v2/` (`README.md:23,66`, `scripts/build/publicar-plugin.ts:12,82,113`) — publica una paleta por archivo en `palettes/<nombre>.json`.
