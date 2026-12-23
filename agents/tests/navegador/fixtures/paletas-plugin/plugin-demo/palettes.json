@@ -1,0 +1,24 @@
+[
+  {
+    "value": "demo-peligro",
+    "label": "Peligro",
+    "family": "Demo de paletas",
+    "origin": "naranja de aviso",
+    "mood": "Naranja de aviso; paleta de un plugin de prueba.",
+    "h": 35,
+    "s": "95%",
+    "b": "52%",
+    "tint": 0.6
+  },
+  {
+    "value": "demo-brisa",
+    "label": "Brisa",
+    "family": "Demo de paletas",
+    "origin": "azul suave",
+    "mood": "Azul suave; paleta de un plugin de prueba.",
+    "h": 200,
+    "s": "70%",
+    "b": "58%",
+    "tint": 0.9
+  }
+]

@@ -38,7 +38,13 @@ function mundo(memoria: Map<string, string> = new Map()) {
     createElement: () => ({ dataset: {}, isConnected: true, textContent: '', remove() {} }),
     dispatchEvent: () => true,
   };
-  G.localStorage = { getItem: (k: string) => memoria.get(k) ?? null, setItem: (k: string, v: string) => void memoria.set(k, v), removeItem: (k: string) => void memoria.delete(k), key: (i: number) => [...memoria.keys()][i] ?? null, get length() { return memoria.size; } };
+  // El `localStorage` de Deno es un accessor (getter) que IGNORA la asignación: el almacén en memoria se instala
+  // redefiniendo la propiedad (así lo hacen las demás pruebas del kit: `app-init.test.ts`, `icon-localstorage.test.ts`).
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    writable: true,
+    value: { getItem: (k: string) => memoria.get(k) ?? null, setItem: (k: string, v: string) => void memoria.set(k, v), removeItem: (k: string) => void memoria.delete(k), key: (i: number) => [...memoria.keys()][i] ?? null, get length() { return memoria.size; } },
+  });
   return { dataset, memoria };
 }
 

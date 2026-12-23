@@ -47,7 +47,7 @@ quemadas: lista solo las que registran los plugins declarados.
 | 9 | `pal-12-selector-perfil` | iswc-ui-kit | Variantes agrupadas, `init` al elegir, panel «Ajustar» | hecho (ui-kit 4db6a97d; kit 09870bbfab; e2e W-ADJ-01..04, gate completo verde) |
 | 10 | `pal-13-paletas-nuevas` | iswc-ui-kit | 30 paletas base nuevas + variantes | hecho (ui-kit e6675216 y kit a095db1a22; `src/palettes-uikit.json`: 30 bases y 7 variantes, cardenal con 3; W-PUK-01..05; gate completo verde). Capturas: ui-kit 4caf9edd (`agents/evidencias/paletas/`) |
 | 11 | `pal-14-auditoria-perfil` | (solo lectura) | Auditoría de las fases 7-10 | hecho (informe en main; ❌ cerrados con las capturas de pal-17, ui-kit 4caf9edd) |
-| 12 | `pal-15-cfg-singleton` | iswc-base (+ ui-kit) | Configuración de paletas única (singleton): catálogo kit + plugins, elección persistente, restauración tardía; sin listas fijas | hecho (b3374911b9) |
+| 12 | `pal-15-cfg-singleton` | iswc-base (+ ui-kit) | Configuración de paletas única (singleton): catálogo kit + plugins, elección persistente, restauración tardía; sin listas fijas | hecho (95b5629d82; e2e `f754d2adce`) |
 | 13 | `pal-16-iconos-sin-404` | iswc-base | `<iswc-icon>` sin peticiones fallidas a carpetas de plugins que no publican íconos | pendiente |
 
 ## Fase 1 — iswc-ui-kit (`pal-01-uikit`)
@@ -268,6 +268,16 @@ Diseño:
 Pruebas del QUÉ: elegir una paleta de plugin → recargar → sigue elegida (también si el plugin tarda en registrar);
 dos bundles/SHA distintos ven el mismo catálogo; `iswc-prefs-clear` vuelve al default; un nombre que nadie registra no
 se aplica ni rompe; sin regresión en las 25 del kit.
+
+Estado (2026-12-23): la fase está hecha en el kit (`95b5629d82` el módulo único y sus tres piezas —`paletas-catalogo`,
+`paletas-eleccion`, `paletas-aplicar`— orquestadas por `palette-registry`; `d41c9e9d79` el fix del build que publica
+`app-init` con el catálogo). Pruebas del QUÉ en el kit: `W-CFG-01..06` (`agents/tests/gobernanza/paletas-cfg.test.ts`)
+y e2e en el navegador `W-CFG-07..10` (`agents/tests/navegador/paletas-plugin.test.ts`, `f754d2adce`): la página de
+prueba declara el plugin `demo-paletas`, elige una de sus paletas y, tras recargar, sigue elegida; con `?tardio=1` el
+plugin registra tarde y la elección guardada no se borra. `bedb721b00` arregla el almacén en memoria de esas pruebas
+(el `localStorage` de Deno ignora la asignación: ahora se instala redefiniendo la propiedad). El selector del ui-kit
+consume el módulo desde su pin (`a095db1a22`, que ya incluye la fase 12) y su ficha (`palette-selector.md`) documenta
+la configuración única; el ui-kit no necesitó cambios.
 
 ## Fase 13 — Íconos sin 404 (`pal-16-iconos-sin-404`, depende de la fase 12)
 
