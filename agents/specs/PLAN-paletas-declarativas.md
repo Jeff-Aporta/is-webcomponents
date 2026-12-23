@@ -48,7 +48,7 @@ quemadas: lista solo las que registran los plugins declarados.
 | 10 | `pal-13-paletas-nuevas` | iswc-ui-kit | 30 paletas base nuevas + variantes | hecho (ui-kit e6675216 y kit a095db1a22; `src/palettes-uikit.json`: 30 bases y 7 variantes, cardenal con 3; W-PUK-01..05; gate completo verde). Capturas: ui-kit 4caf9edd (`agents/evidencias/paletas/`) |
 | 11 | `pal-14-auditoria-perfil` | (solo lectura) | Auditoría de las fases 7-10 | hecho (informe en main; ❌ cerrados con las capturas de pal-17, ui-kit 4caf9edd) |
 | 12 | `pal-15-cfg-singleton` | iswc-base (+ ui-kit) | Configuración de paletas única (singleton): catálogo kit + plugins, elección persistente, restauración tardía; sin listas fijas | hecho (95b5629d82; e2e `f754d2adce`) |
-| 13 | `pal-16-iconos-sin-404` | iswc-base | `<iswc-icon>` sin peticiones fallidas a carpetas de plugins que no publican íconos | pendiente |
+| 13 | `pal-16-iconos-sin-404` | iswc-base | `<iswc-icon>` sin peticiones fallidas a carpetas de plugins que no publican íconos | hecho (`ce363f156b`) |
 
 ## Fase 1 — iswc-ui-kit (`pal-01-uikit`)
 
@@ -288,6 +288,16 @@ local solo se usa si el plugin la publica de verdad (su manifiesto/dist lo decla
 que funciona (base del kit o API de Iconify) sin petición fallida. Revisar también los íconos que piden las vistas de
 los kits (p. ej. `heart-outline`, `message-text` en la vista admin-agentes del ui-kit). Prueba e2e: visor de DER y
 galería del kit con consola sin 404 de íconos.
+
+**Hecho (`ce363f156b`)**: la base de iconos de un plugin la DECLARA su manifiesto (`iconos`, relativa a la raíz del
+repo) y `construirApp` la escribe solo si la app publica `src/assets/iconify/icons.json`. Sin declaración el plugin no
+recibe NI UNA petición a su carpeta; con ella, el índice `<base>icons.json` se lee una vez y cada ícono se pide solo a
+la base que lo lista (una base sin índice no se toca). Pruebas: `icon-plugin-base` (WHAT: plugin sin carpeta → cero
+peticiones), `icon-indice`, `icon-registry`, `icon-render`, `icon-localstorage` y el e2e de navegador `W-ICO-01/02`
+(fixture con un plugin sin iconos: cero peticiones y el ícono se sigue viendo). Verificado en local: visor DER y
+galería del kit, consola sin 404 de íconos. Pendiente en OTROS repos: el ui-kit publica `heart-outline` y
+`message-text` (los lista su índice), pero hasta que se reconstruya con el kit nuevo su manifiesto no declara `iconos`
+y sus íconos locales salen de la API (200, sin 404); el DER repinea el kit para tomar el cambio.
 
 ## Avance html-sin-comentarios (22-dic-2026)
 - iswc-base: integrado (121d2537, dist 777953fe). Anclas del build como `<template data-iswc="precarga:inicio|fin">`; los apps con pin anterior siguen con `<!-- iswc:precarga:... -->` (única excepción documentada) hasta repinear a un kit con las anclas nuevas (repinear arrastra el cambio de paletas declarativas: W-PLAT-16 pide paletas publicadas).
