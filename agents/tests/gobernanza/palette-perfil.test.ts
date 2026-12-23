@@ -65,4 +65,26 @@ test('W-PERF-06 esquema init estricto', () => {
   assert.ok(!PerfilInitSchema.safeParse({ otro: 1 }).success);
 });
 
+test('W-PERF-07 el registro escribe el perfil de init y la variante reutiliza las semillas de su base', async () => {
+  const G = globalThis as Record<string, unknown>;
+  const hojas: { textContent: string; dataset: Record<string, string>; isConnected: boolean }[] = [];
+  G.document = {
+    documentElement: { dataset: {} }, dispatchEvent() {},
+    createElement: () => { const h = { textContent: '', dataset: {}, isConnected: true, remove() {} }; hojas.push(h); return h; },
+    head: { appendChild() {} },
+  };
+  G.CustomEvent = class { constructor(public type: string, public init?: unknown) {} };
+  const reg = await import('../../../src/styles/palette-registry.ts?perfil');
+  reg.reiniciarPaletas();
+  const base = { value: 'zz-base', label: 'B', family: 'x', origin: '', mood: '', h: 120, s: '50%', b: '40%' };
+  reg.registrarPaletas('a/b', [base, { ...base, value: 'zz-var', h: 0, variante: 'zz-base', init: { panda: true, bg: { lum: 30, to: { hue: 40 } } } }]);
+  const css = hojas.at(-1)!.textContent;
+  assert.match(css, /\[data-palette="zz-base"\]\{--iswc-brand-h:120/);
+  assert.match(css, /\[data-palette="zz-var"\]\{--iswc-brand-h:120/, 'la variante usa las semillas de la base');
+  assert.match(css, /\[data-palette="zz-var"\]\[data-theme="dark"\]\[data-panda\]\{--iswc-bg-page:/);
+  assert.match(css, /linear-gradient/);
+  assert.ok(!/zz-base"\]\[data-theme/.test(css), 'la base sin init no emite perfil');
+  reg.reiniciarPaletas();
+});
+
 export default lista();

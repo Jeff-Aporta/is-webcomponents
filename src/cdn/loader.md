@@ -254,6 +254,27 @@ paletas propias y lista solo esas. **Por defecto, lo mínimo**:
 | `["*"]` | todas las del plugin (modo dev, para revisarlas en el selector) |
 | `["crm-peligro", …]` | solo esas; un nombre que el plugin no publica falla (`no publica la paleta X`) |
 
+### Perfil de entidades: `init` y `variante` (`palette-perfil.ts`)
+
+Una paleta del `palettes.json` de un plugin puede traer, además de las semillas `h/s/b`, un `init`: Panda y el perfil de tres
+entidades, `bg` (fondo de página), `card` (superficies) y `title` (texto de títulos). Todo es opcional y **los defectos dan el
+CSS de hoy**: sin ajustes no se emite nada.
+
+| Campo | Rango | Qué hace |
+| --- | --- | --- |
+| `hue` | -180..180 | rota el tono respecto al de la marca |
+| `lum` | -100..100 | brillo RELATIVO al tema: «+» en `bg`/`card` aleja del texto (más claro en light, más oscuro en dark); en `title` acerca al máximo contraste. A ±100 llega a blanco o negro |
+| `sat` | 0..100 | solo `bg` y `card`; 100 = color de hoy, 0 = gris |
+| `angle` | 0..360 | dirección del degradado |
+| `to` | `{hue,lum,sat}` | color final del degradado: variación del color de la propia entidad; si no cambia nada no se emite `linear-gradient` |
+| `panda` (en `init`) | boolean | la paleta arranca con la página invertida |
+
+Reglas fijas del derivador: `card` siempre más clara que `bg`, contraste AA (4.5) del título y del texto sobre `bg`/`card` en el
+inicio y el fin del degradado (se corrige `lum`), y todo sale por variables `--iswc-*` en la hoja de la paleta (light, dark y
+Panda). `variante: "<base>"` hace que una paleta reutilice las semillas de su base y solo cambie el `init`.
+**Unicidad:** dos bases distintas deben diferir en ΔE2000 ≥ 20 o, con saturación > 25 %, en tono ≥ 18°; lo cercano es variante.
+Las pruebas `W-PERF-*` cubren la derivación y `W-PERFNAV-*` la compara con el navegador real.
+
 ```html
 <script type="application/json" data-iswc-plugin>
   [

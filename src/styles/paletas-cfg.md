@@ -40,6 +40,11 @@ Si la paleta guardada es de un plugin que todavía no registró (carga asíncron
 ni pisar** la elección guardada; en cuanto el plugin la registra, `registrar` la restaura. Un nombre que nadie registra
 nunca se aplica ni rompe nada. `<iswc-prefs-clear>` borra la config y la app vuelve a su defecto.
 
+## Perfil (`init`, `variante`)
+
+`escribirHoja` añade a la hoja de cada paleta el CSS de `perfilCss` (vacío si no hay ajustes) y, en una variante, toma las
+semillas de su base. Detalle de campos y reglas en `src/cdn/loader.md` ("Perfil de entidades").
+
 ## Reglas para LLM
 
 - No crees listas de nombres de paletas en el código: pregunta al catálogo (`existePaleta`, `listarPaletas`).

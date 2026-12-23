@@ -7,9 +7,11 @@
  * `[data-palette]`; aquí solo se escribe el bloque de semillas (valores validados con regex en el catálogo).
  */
 import type { PaletaExterna, EstadoPaletas } from './schemas.ts';
+import { perfilCss } from './palette-perfil.ts';
 
 /** Bloque de semillas de una paleta (mismos nombres que `palettes.scss`). */
-function semillasCss(p: PaletaExterna): string {
+function semillasCss(p: PaletaExterna, base?: PaletaExterna): string {
+  p = base ? { ...p, h: base.h, s: base.s, b: base.b, contrastH: base.contrastH, contrastS: base.contrastS, contrastL: base.contrastL, tint: base.tint, fontTint: base.fontTint } : p;
   const tint = p.tint ?? 1;
   const lineas = [
     `--iswc-brand-h:${p.h}`,
@@ -24,6 +26,15 @@ function semillasCss(p: PaletaExterna): string {
   return `[data-palette="${p.value}"]{${lineas.join(';')}}`;
 }
 
+/** Semillas + perfil (`init`); una variante reutiliza las semillas de su base si está registrada. */
+function bloque(p: PaletaExterna, e: EstadoPaletas): string {
+  const base = p.variante ? e.paletas.get(p.variante) : undefined;
+  const css = semillasCss(p, base);
+  const perfil = perfilCss(p.value, base ?? p, p.init);
+  return perfil ? `${css}
+${perfil}` : css;
+}
+
 /** Reescribe la hoja con todas las paletas externas (una sola `<style>` en el <head>). */
 export function escribirHoja(e: EstadoPaletas): void {
   if (typeof document === 'undefined') return;
@@ -32,7 +43,7 @@ export function escribirHoja(e: EstadoPaletas): void {
     e.style.dataset.iswcPalettesPlugin = '';
     document.head.appendChild(e.style);
   }
-  e.style.textContent = [...e.paletas.values()].map(semillasCss).join('\n');
+  e.style.textContent = [...e.paletas.values()].map((p) => bloque(p, e)).join('\n');
 }
 
 /** Pone `data-palette` en el <html> si cambia. */

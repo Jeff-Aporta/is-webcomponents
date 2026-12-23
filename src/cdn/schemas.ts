@@ -6,6 +6,7 @@
  */
 
 import { z } from 'zod';
+import { PerfilInitSchema } from '@jeff-aporta/iswc-base/styles/schemas.ts';
 import type { CatalogoPlugin, CatalogoVista, Catalogo } from '@jeff-aporta/iswc-base/cdn/build/catalogo.schemas.ts';
 
 /**
@@ -338,6 +339,10 @@ export const PaletaPluginSchema = z.object({
   /** Multiplicador del tinte: 0 = superficies en gris neutro; 1 = tintadas; más de 1, más tinte (el kit llega a 1.2). */
   tint: z.number().min(0).max(2).optional(),
   fontTint: z.number().min(0).max(2).optional(),
+  /** Configuración inicial: Panda y perfil de entidades (bg/card/title). Sin `init` la paleta es solo semillas. */
+  init: PerfilInitSchema.optional(),
+  /** `value` de la paleta base de la que esta es variante (mismas semillas; solo cambia `init`). */
+  variante: z.string().regex(/^[a-z][a-z0-9-]*$/).optional(),
 });
 export type PaletaPlugin = z.infer<typeof PaletaPluginSchema>;
 
