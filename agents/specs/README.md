@@ -43,6 +43,7 @@ Planes fechados de una sesión viven en `docs/superpowers/` (si existen). Al cer
 | Plan | [[PLAN-paletas-declarativas|PLAN-paletas-declarativas.md]] | Paletas declarativas: contrato en el loader, reparto por fases y estado real |
 | Reporte | [[AUDITORIA-paletas-declarativas|AUDITORIA-paletas-declarativas.md]] | Auditoría de las paletas declarativas (fase 3): qué quedó cumplido y qué no |
 | Reporte | [[AUDITORIA-selector-teclado|AUDITORIA-selector-teclado.md]] | Auditoría del selector de paletas, teclado y táctil (fase 6) |
+| Reporte | [[AUDITORIA-perfil-paletas|AUDITORIA-perfil-paletas.md]] | Auditoría del perfil de paletas y las 30 paletas nuevas (fases 7 a 10) |
 | Plan | [[plan-editors|plan-editors.md]] | Los 16 `<is-X-editor>` del dominio de diagramas: las 13 decisiones ya cerradas, el contrato canónico, los gates por nivel y el reparto de ficheros (pendiente de la luz verde del autor) |
 | Plan | [[plan-ecosistema-plugins|plan-ecosistema-plugins.md]] | El ecosistema como plugins de `iswc-base`: auditoría de redundancia, catálogo aglomerado y gateway (2026-12-11) |
 | Plan | [[transversales/iswc-full/base/is-webcomponents/agents/specs/cdn|cdn.md]] (F3/F7, el plan vive aqui) | Carga modular perezosa del kit, alias `@jeff-aporta/iswc-base`, loader en capas y retiro de `iswc-graficas` (2026-11-04) |
