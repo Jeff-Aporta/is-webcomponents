@@ -28,14 +28,14 @@ const REPO = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 // Modo Live Server: la raíz servida es la carpeta padre del repo y el kit vive en /<carpeta-del-repo>/.
 const SERVE_ROOT = process.env.SERVE_ROOT || dirname(REPO);
 const APP_PATH = `/${basename(REPO)}`;
-const PAGINA = `${APP_PATH}/agents/tests/navegador/fixtures/paletas-plugin/index.html`;
+const PAGE = `${APP_PATH}/agents/tests/navegador/fixtures/paletas-plugin/index.html`;
 /** El módulo único de configuración de paletas, publicado por el kit. */
-const MODULO = `${APP_PATH}/dist/cdn/styles/palette-registry.min.mjs`;
+const MODULE = `${APP_PATH}/dist/cdn/styles/palette-registry.min.mjs`;
 /** `core/app-init` publicado: la config de la app (`iswc:app-cfg`). */
 const APP_INIT = `${APP_PATH}/dist/cdn/core/app-init.min.mjs`;
 
 /** Puerto libre que asigna el SO (listen(0)); `serve.mjs` no acepta 0. */
-async function puertoLibre(): Promise<number> {
+async function freePort(): Promise<number> {
   const { default: net } = await import('node:net');
   return await new Promise<number>((resolve, reject) => {
     const srv = net.createServer();
@@ -49,9 +49,9 @@ async function puertoLibre(): Promise<number> {
 
 /** Arranca `agents/scripts/serve.mjs` (el dev server real) en un puerto libre. */
 async function startDevServer(env: Record<string, string> = {}): Promise<{ proc: ReturnType<typeof spawn>; port: number }> {
-  let salida = '';
-  for (let intento = 0; intento < 4; intento++) {
-    const port = await puertoLibre();
+  let output = '';
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const port = await freePort();
     const proc = spawn(Deno.execPath(), ['run', '-A', '--no-check', 'agents/scripts/serve.mjs', String(port)], {
       cwd: REPO,
       env: { ...process.env, ...env },
@@ -59,27 +59,27 @@ async function startDevServer(env: Record<string, string> = {}): Promise<{ proc:
     });
     const ready = await new Promise<boolean>((resolve) => {
       const t = setTimeout(() => resolve(false), 30000);
-      const leer = (chunk: Buffer) => {
+      const readChunk = (chunk: Buffer) => {
         const s = chunk.toString();
-        salida += s;
+        output += s;
         if (s.includes('ISWC en http://')) { clearTimeout(t); resolve(true); }
       };
-      proc.stdout.on('data', leer);
-      proc.stderr.on('data', (chunk: Buffer) => { salida += chunk.toString(); });
-      proc.once('error', (e: Error) => { salida += String(e); clearTimeout(t); resolve(false); });
+      proc.stdout.on('data', readChunk);
+      proc.stderr.on('data', (chunk: Buffer) => { output += chunk.toString(); });
+      proc.once('error', (e: Error) => { output += String(e); clearTimeout(t); resolve(false); });
       proc.once('exit', () => { clearTimeout(t); resolve(false); });
     });
     if (ready) return { proc, port };
     proc.kill();
   }
-  throw new Error(`agents/scripts/serve.mjs no arrancó tras 4 intentos:\n${salida.slice(-2000)}`);
+  throw new Error(`agents/scripts/serve.mjs no arrancó tras 4 intentos:\n${output.slice(-2000)}`);
 }
 
 /** Mata el servidor del test y espera a que se muera (si no, queda escuchando). */
-async function matarServidor(proc: { kill: (senal?: string) => void; once?: (evento: string, cb: () => void) => void } | undefined | null): Promise<void> {
+async function killServer(proc: { kill: (senal?: string) => void; once?: (evento: string, cb: () => void) => void } | undefined | null): Promise<void> {
   if (!proc) return;
   try { proc.kill('SIGTERM'); } catch { /* ya estaba muerto */ }
-  const salio = await new Promise<boolean>((res) => {
+  const exited = await new Promise<boolean>((res) => {
     const t = setTimeout(() => res(false), 1500);
     try {
       proc.once?.('exit', () => { clearTimeout(t); res(true); });
@@ -88,7 +88,7 @@ async function matarServidor(proc: { kill: (senal?: string) => void; once?: (eve
       res(true);
     }
   });
-  if (!salio) { try { proc.kill('SIGKILL'); } catch { /* nada que hacer */ } }
+  if (!exited) { try { proc.kill('SIGKILL'); } catch { /* nada que hacer */ } }
 }
 
 let server: { proc: ReturnType<typeof spawn>; port: number } | null = null;
@@ -101,84 +101,84 @@ before(async () => {
 
 after(async () => {
   await browser?.close();
-  await matarServidor(server?.proc);
+  await killServer(server?.proc);
   await sleep(200);
 });
 
 /** Una página nueva con su propio almacenamiento (cada prueba arranca limpio). */
-async function paginaLimpia(): Promise<Page> {
+async function cleanPage(): Promise<Page> {
   const ctx = await browser!.newContext();
   return await ctx.newPage();
 }
 
 /** Espera a que la página terminó de cargar el plugin. */
-async function esperarListo(p: Page): Promise<void> {
+async function waitReady(p: Page): Promise<void> {
   await p.waitForFunction(() => document.documentElement.dataset.appReady === '1', null, { timeout: 30000 });
 }
 
 test('W-CFG-07 el catálogo de la página tiene las paletas del kit y las del plugin', async () => {
-  const p = await paginaLimpia();
-  await p.goto(`http://127.0.0.1:${server!.port}${PAGINA}`, { waitUntil: 'load', timeout: 30000 });
-  await esperarListo(p);
-  const catalogo = await p.evaluate(async (modulo: string) => {
-    const m = await import(modulo);
+  const p = await cleanPage();
+  await p.goto(`http://127.0.0.1:${server!.port}${PAGE}`, { waitUntil: 'load', timeout: 30000 });
+  await waitReady(p);
+  const catalog = await p.evaluate(async (moduleUrl: string) => {
+    const m = await import(moduleUrl);
     return m.listarPaletas();
-  }, `http://127.0.0.1:${server!.port}${MODULO}`);
-  assert.ok(catalogo.includes('delfin'), 'el catálogo tiene las paletas del kit');
-  assert.ok(catalogo.includes('demo-peligro'), 'el catálogo tiene las paletas del plugin');
-  assert.ok(catalogo.includes('demo-brisa'), 'el catálogo tiene las paletas del plugin');
+  }, `http://127.0.0.1:${server!.port}${MODULE}`);
+  assert.ok(catalog.includes('delfin'), 'el catálogo tiene las paletas del kit');
+  assert.ok(catalog.includes('demo-peligro'), 'el catálogo tiene las paletas del plugin');
+  assert.ok(catalog.includes('demo-brisa'), 'el catálogo tiene las paletas del plugin');
   await p.close();
 });
 
 test('W-CFG-08 elegir una paleta de plugin la guarda y tras recargar sigue elegida', async () => {
-  const p = await paginaLimpia();
-  const url = `http://127.0.0.1:${server!.port}${PAGINA}`;
+  const p = await cleanPage();
+  const url = `http://127.0.0.1:${server!.port}${PAGE}`;
   await p.goto(url, { waitUntil: 'load', timeout: 30000 });
-  await esperarListo(p);
-  const modulo = `http://127.0.0.1:${server!.port}${MODULO}`;
-  const elegida = await p.evaluate(async (mod: string) => {
+  await waitReady(p);
+  const moduleUrl = `http://127.0.0.1:${server!.port}${MODULE}`;
+  const chosen = await p.evaluate(async (mod: string) => {
     const m = await import(mod);
     m.cambiarPaleta('demo-peligro', { guardar: true });
-    return { dato: document.documentElement.dataset.palette, cfg: localStorage.getItem('iswc:app-cfg') };
-  }, modulo);
-  assert.equal(elegida.dato, 'demo-peligro', 'la paleta elegida se aplica al <html>');
-  assert.match(elegida.cfg ?? '', /demo-peligro/, 'la elección queda guardada en `iswc:app-cfg`');
+    return { attr: document.documentElement.dataset.palette, cfg: localStorage.getItem('iswc:app-cfg') };
+  }, moduleUrl);
+  assert.equal(chosen.attr, 'demo-peligro', 'la paleta elegida se aplica al <html>');
+  assert.match(chosen.cfg ?? '', /demo-peligro/, 'la elección queda guardada en `iswc:app-cfg`');
   await p.reload({ waitUntil: 'load' });
-  await esperarListo(p);
-  const trasRecarga = await p.evaluate(() => document.documentElement.dataset.palette);
-  assert.equal(trasRecarga, 'demo-peligro', 'tras recargar sigue la paleta elegida');
+  await waitReady(p);
+  const afterReload = await p.evaluate(() => document.documentElement.dataset.palette);
+  assert.equal(afterReload, 'demo-peligro', 'tras recargar sigue la paleta elegida');
   await p.close();
 });
 
 test('W-CFG-09 si el plugin registra tarde, la elección guardada no se borra y se aplica al registrar', async () => {
-  const p = await paginaLimpia();
-  const url = `http://127.0.0.1:${server!.port}${PAGINA}?tardio=1`;
+  const p = await cleanPage();
+  const url = `http://127.0.0.1:${server!.port}${PAGE}?tardio=1`;
   await p.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
   // Antes de que el plugin registre: la elección guardada sigue ahí (no la pisa el defecto).
   await p.evaluate(() => localStorage.setItem('iswc:app-cfg', JSON.stringify({ palette: 'demo-peligro' })));
   await p.reload({ waitUntil: 'domcontentloaded', timeout: 30000 });
-  const pendiente = await p.evaluate(() => ({
+  const pending = await p.evaluate(() => ({
     cfg: localStorage.getItem('iswc:app-cfg'),
-    dato: document.documentElement.dataset.palette,
+    attr: document.documentElement.dataset.palette,
   }));
-  assert.match(pendiente.cfg ?? '', /demo-peligro/, 'la elección guardada no se borra mientras el plugin no registra');
-  await esperarListo(p);
-  const aplicada = await p.evaluate(() => document.documentElement.dataset.palette);
-  assert.equal(aplicada, 'demo-peligro', 'al registrar el plugin se aplica la elección guardada');
+  assert.match(pending.cfg ?? '', /demo-peligro/, 'la elección guardada no se borra mientras el plugin no registra');
+  await waitReady(p);
+  const applied = await p.evaluate(() => document.documentElement.dataset.palette);
+  assert.equal(applied, 'demo-peligro', 'al registrar el plugin se aplica la elección guardada');
   await p.close();
 });
 
 test('W-CFG-10 borrar la config (iswc-prefs-clear) devuelve la página a la paleta por defecto', async () => {
-  const p = await paginaLimpia();
-  const url = `http://127.0.0.1:${server!.port}${PAGINA}`;
+  const p = await cleanPage();
+  const url = `http://127.0.0.1:${server!.port}${PAGE}`;
   await p.goto(url, { waitUntil: 'load', timeout: 30000 });
-  await esperarListo(p);
-  const modulo = `http://127.0.0.1:${server!.port}${MODULO}`;
+  await waitReady(p);
+  const moduleUrl = `http://127.0.0.1:${server!.port}${MODULE}`;
   const appInit = `http://127.0.0.1:${server!.port}${APP_INIT}`;
   await p.evaluate(async (mod: string) => {
     const m = await import(mod);
     m.cambiarPaleta('demo-peligro', { guardar: true });
-  }, modulo);
+  }, moduleUrl);
   await p.evaluate(async (mod: string) => {
     const m = await import(mod);
     m.borrarAppCfg();
@@ -186,9 +186,9 @@ test('W-CFG-10 borrar la config (iswc-prefs-clear) devuelve la página a la pale
   const cfg = await p.evaluate(() => localStorage.getItem('iswc:app-cfg'));
   assert.equal(cfg, null, 'la config queda vacía');
   await p.reload({ waitUntil: 'load' });
-  await esperarListo(p);
-  const trasBorrar = await p.evaluate(() => document.documentElement.dataset.palette);
-  assert.equal(trasBorrar, 'delfin', 'sin elección guardada vuelve la paleta por defecto');
+  await waitReady(p);
+  const afterClear = await p.evaluate(() => document.documentElement.dataset.palette);
+  assert.equal(afterClear, 'delfin', 'sin elección guardada vuelve la paleta por defecto');
   await p.close();
 });
 
