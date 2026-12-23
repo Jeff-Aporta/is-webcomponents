@@ -1,7 +1,7 @@
 # PLAN — Paletas declarativas (un `palettes.json` por plugin)
 
 Plan maestro de los encargos `pal-*` de la cola 4399. **Manda sobre los briefs**: si algo choca, gana este plan. Se
-edita aquí (en el PC `D:/VPS/transversales/iswc-full/base/is-webcomponents/agents/specs/`, en el VPS
+edita aquí (en el PC `<raiz-local>/transversales/iswc-full/base/is-webcomponents/agents/specs/`, en el VPS
 `/root/work/transversales/iswc-full/base/is-webcomponents/agents/specs/`) y cada encargo marca su fase en la tabla
 de estado al cerrar.
 
@@ -25,7 +25,7 @@ quemadas: lista solo las que registran los plugins declarados.
    | `["a", "b"]` | solo esas; un nombre inexistente falla con `no publica la paleta X` |
    `null` NO es un valor válido.
 3. **Prefijo contra colisiones**: el `value` de cada paleta empieza por el `prefijo` del plugin (`crm-peligro` en el
-   plugin `crm-`). Excepción: las 25 del kit (`is-webcomponents/src/styles/palettes.json`) se republican **tal cual**
+   plugin `crm-`). Excepción: las 25 del kit (`iswc-base/src/styles/palettes.json`) se republican **tal cual**
    (mismas semillas) y conservan su nombre sin prefijo (`delfin`…); con otras semillas, `ya es del kit`.
 4. **El núcleo se encarga solo**: al registrar paletas enlaza `palettes.min.css`; con bloque declarativo enciende el
    autoloader (`observar()`, uno por página). La página no escribe JS propio.
@@ -35,28 +35,28 @@ quemadas: lista solo las que registran los plugins declarados.
 
 | Fase | Encargo | Repo | Qué | Estado |
 | --- | --- | --- | --- | --- |
-| 0 | (orquestador) | is-webcomponents | Contrato en el loader, `construirApp`, `loader.md` y pruebas. Commit `b30b91b5` (main) | hecho |
+| 0 | (orquestador) | iswc-base | Contrato en el loader, `construirApp`, `loader.md` y pruebas. Commit `b30b91b5` (main) | hecho |
 | 1 | `pal-01-uikit` | iswc-ui-kit | `src/palettes.json` con las 25 del kit, pin del kit al día, `pie.ts`, ficha `.md`, pruebas | hecho (`45f930a4`, sub-agente Claude) |
 | 2 | `pal-02-der-docs` | DER | `docs/index.html` con los SHA nuevos y `paletas` por entrada; consola limpia | hecho (DER `4c89125a`, verificado con Playwright: 25 paletas, consola 0/0) |
 | 3 | `pal-03-auditoria` | (los tres, solo lectura) | Auditoría completa contra este contrato; informe en `agents/specs/AUDITORIA-paletas-declarativas.md` | con hallazgos (puntos 6 y 8 ❌: rastros del formato viejo; falta `pal-04-reparar-rastros`) |
 | 4 | `pal-05-selector-teclado` | iswc-ui-kit | Buscador sin autofocus en táctil (selector y paneles con buscador) + flechas con el selector cerrado | pendiente |
 | 5 | `pal-06-ameh-pines` | ameh-electronics | Pines al ui-kit de la fase 4 y verificación móvil/escritorio | pendiente |
 | 6 | `pal-07-auditoria-teclado` | (solo lectura) | Auditoría de las fases 4 y 5; informe en `agents/specs/AUDITORIA-selector-teclado.md` | pendiente |
-| 7 | `pal-10-perfil-nucleo` | is-webcomponents | Perfil por entidad (bg/card/title: hue, lum, sat, angle, to), degradados, `init` y variantes, unicidad | pendiente |
+| 7 | `pal-10-perfil-nucleo` | iswc-base | Perfil por entidad (bg/card/title: hue, lum, sat, angle, to), degradados, `init` y variantes, unicidad | pendiente |
 | 8 | `pal-11-controles-angulo` | iswc-ui-kit | `iswc-angle-dial` e `iswc-color-range` genéricos | pendiente |
 | 9 | `pal-12-selector-perfil` | iswc-ui-kit | Variantes agrupadas, `init` al elegir, panel «Ajustar» | pendiente |
 | 10 | `pal-13-paletas-nuevas` | iswc-ui-kit | 30 paletas base nuevas + variantes | pendiente |
 | 11 | `pal-14-auditoria-perfil` | (solo lectura) | Auditoría de las fases 7-10 | pendiente |
-| 12 | `pal-15-cfg-singleton` | is-webcomponents (+ ui-kit) | Configuración de paletas única (singleton): catálogo kit + plugins, elección persistente, restauración tardía; sin listas fijas | pendiente |
-| 13 | `pal-16-iconos-sin-404` | is-webcomponents | `<iswc-icon>` sin peticiones fallidas a carpetas de plugins que no publican íconos | pendiente |
+| 12 | `pal-15-cfg-singleton` | iswc-base (+ ui-kit) | Configuración de paletas única (singleton): catálogo kit + plugins, elección persistente, restauración tardía; sin listas fijas | pendiente |
+| 13 | `pal-16-iconos-sin-404` | iswc-base | `<iswc-icon>` sin peticiones fallidas a carpetas de plugins que no publican íconos | pendiente |
 
 ## Fase 1 — iswc-ui-kit (`pal-01-uikit`)
 
-Repo `D:/VPS/transversales/iswc-full/base/iswc-ui-kit` (Jeff-Aporta/iswc-ui-kit). Ya hecho por el orquestador
+Repo `<raiz-local>/transversales/iswc-full/base/iswc-ui-kit` (Jeff-Aporta/iswc-ui-kit). Ya hecho por el orquestador
 (commit `406da6fa`): el selector no trae paletas quemadas; existe `agents/scripts/vendor/vendor-paletas.mjs` y
 `src/palettes/<value>.json` (formato VIEJO, un archivo por paleta). Falta:
 
-1. **Pin del kit**: `deno task pin` al último commit de `main` de is-webcomponents que incluya `b30b91b5` (comprobar con
+1. **Pin del kit**: `deno task pin` al último commit de `main` de iswc-base que incluya `b30b91b5` (comprobar con
    `git merge-base --is-ancestor`). Así `construirApp` del pin copia `src/palettes.json` → `dist/cdn/palettes.json`.
 2. **Archivo único**: `vendor-paletas.mjs` escribe las 25 paletas del kit (orden del kit, copia exacta de cada objeto)
    en `src/palettes.json` (array, 2 espacios). Borrar `src/palettes/` entera. La LIB no tiene paletas propias: el array
@@ -74,12 +74,12 @@ Repo `D:/VPS/transversales/iswc-full/base/iswc-ui-kit` (Jeff-Aporta/iswc-ui-kit)
 
 ## Fase 2 — DER docs (`pal-02-der-docs`, depende de la fase 1)
 
-Repo `D:/VPS/transversales/der` (Jeff-Aporta/DER). En la copia de trabajo hay cambios del orquestador SIN commitear que
+Repo `<raiz-local>/transversales/der` (Jeff-Aporta/DER). En la copia de trabajo hay cambios del orquestador SIN commitear que
 se conservan: `docs/index.html` (lista indentada, bloque de plugins en 7 líneas por entrada, script module mínimo) y
 `agents/scripts/docs/docs-plugins.ts` (escribe la lista indentada). `.serena/project.yml` NO es de este plan: no tocar.
 
 1. `docs/index.html`:
-   - `<script type="module" src>` del loader al mismo SHA de is-webcomponents que pinó la fase 1.
+   - `<script type="module" src>` del loader al mismo SHA de iswc-base que pinó la fase 1.
    - Entrada `iswc-ui-kit`: `sha` = commit de la fase 1; `"paletas"` = los 25 `value` del kit en una línea.
    - Entradas `iswc-data-kit` e `iswc-docs-kit`: `"paletas": []`.
    - Cada entrada en exactamente 7 líneas: `{`, usuario, repo, sha, tags, paletas, `}`. Sin `tipo`.
@@ -94,7 +94,7 @@ se conservan: `docs/index.html` (lista indentada, bloque de plugins en 7 líneas
 
 ## Fase 3 — Auditoría (`pal-03-auditoria`, depende de la fase 2, solo lectura)
 
-No arregla nada: verifica y deja `agents/specs/AUDITORIA-paletas-declarativas.md` en is-webcomponents (este es el único
+No arregla nada: verifica y deja `agents/specs/AUDITORIA-paletas-declarativas.md` en iswc-base (este es el único
 archivo que escribe y commitea). Para cada punto: ✅/❌, evidencia (comando y salida corta) y, si es ❌, qué falta.
 
 1. Contrato del loader (punto 2 y 3) con pruebas reales: `deno task test -- --sin-cooldown --solo=loader-plugin-externo,loader-fase-declarativa,contrato-rendimiento,construir-app` en verde.
@@ -104,7 +104,7 @@ archivo que escribe y commitea). Para cada punto: ✅/❌, evidencia (comando y 
 5. DER docs por los pines del CDN: consola limpia, 25 paletas, cada entrada en 7 líneas, sin JS propio.
 6. Rastros del formato viejo: `grep -rn "palettes/<nombre>\|palettes/[a-z-]*\.json\|plugin.json → paletas"` en los tres
    repos (fuera de `dist/` viejos y del historial): lista lo que quede.
-7. Consumidores que migrar: `grep -rln "data-iswc-plugin\|cargarPlugin(" D:/VPS --include=*.html --include=*.ts`
+7. Consumidores que migrar: `grep -rln "data-iswc-plugin\|cargarPlugin(" <raiz-local> --include=*.html --include=*.ts`
    (o `/root/work` en el VPS) y para cada uno si usa `tipo: 'paletas'` o espera las paletas por defecto. Va como
    lista de pendientes (no se migra en este plan).
 8. Fichas coherentes: `src/cdn/loader.md` (kit) y `palette-selector.md` (ui-kit) dicen lo mismo que este contrato.
@@ -141,7 +141,7 @@ Fichas `.md` de cada componente tocado con la regla. Build, gate completo, commi
 
 ## Fase 5 — AMEH (`pal-06-ameh-pines`, depende de la fase 4)
 
-Repo `/root/work/transversales/ameh-electronics` (en el PC, `D:/Dev/fratelli-shop`). Mover el pin del ui-kit (y del kit
+Repo `/root/work/transversales/ameh-electronics` (en el PC, `<raiz-local>/fratelli-shop`). Mover el pin del ui-kit (y del kit
 si hace falta) al commit de la fase 4, con el bloque declarativo y `paletas` explícitas según el contrato. Verificar con
 Playwright en móvil y escritorio (las mismas comprobaciones de foco de la fase 4 sobre su selector) y consola limpia.
 Commit, push y despliegue según el AGENTS.md del repo.
@@ -280,6 +280,6 @@ los kits (p. ej. `heart-outline`, `message-text` en la vista admin-agentes del u
 galería del kit con consola sin 404 de íconos.
 
 ## Avance html-sin-comentarios (22-dic-2026)
-- is-webcomponents: integrado (121d2537, dist 777953fe). Anclas del build como `<template data-iswc="precarga:inicio|fin">`; los apps con pin anterior siguen con `<!-- iswc:precarga:... -->` (única excepción documentada) hasta repinear a un kit con las anclas nuevas (repinear arrastra el cambio de paletas declarativas: W-PLAT-16 pide paletas publicadas).
+- iswc-base: integrado (121d2537, dist 777953fe). Anclas del build como `<template data-iswc="precarga:inicio|fin">`; los apps con pin anterior siguen con `<!-- iswc:precarga:... -->` (única excepción documentada) hasta repinear a un kit con las anclas nuevas (repinear arrastra el cambio de paletas declarativas: W-PLAT-16 pide paletas publicadas).
 - muestralo-cli: integrado (3df6057), anclas m2 como template; gate rojo solo por `pin` (pines heterogéneos ya en main).
 - Pendiente: iswc-data-kit, iswc-ui-kit, iswc-docs-kit (ramas dsh/html-sin-comentarios, worktrees /root/relevo-claude/wt/hsc-*, gates en cola flock: /root/relevo-claude/hsc-done3.log) y front-crm (wt/hsc-muestralo-crm/front-crm, sin commitear).

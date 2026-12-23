@@ -124,3 +124,6 @@ export type PaletaExterna = z.infer<typeof PaletaExternaSchema>;
 
 /** Estado compartido en `globalThis` (selector y loader son bundles distintos). */
 export type EstadoPaletas = { paletas: Map<string, PaletaExterna>; defecto: string; style: HTMLStyleElement | null; oyentes: Set<(values: string[]) => void>; };
+
+/** Semillas de una paleta (lo que la define): las claves de `SEMILLAS` de palette-registry.ts. */
+export type Semillas = Partial<Record<'h' | 's' | 'b' | 'contrastH' | 'contrastS' | 'contrastL' | 'tint' | 'fontTint', string | number>>;

@@ -40,7 +40,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { assertColorMixContract, ISWC_COLOR_VARIANTS, ISWC_COLOR_MIX, ISWC_COLOR_MIX_FAMILIES, ISWC_COLOR_FAMILIES, iswcColorTokenName, colorMixRule, colorMixFamilyBlock, brandVariantRule, brandFamilyBlock, ISWC_BRAND_LIGHTNESS } from '../../../src/styles/color-tokens.ts';
+import { assertColorMixContract, ISWC_COLOR_VARIANTS, ISWC_COLOR_MIX, ISWC_COLOR_MIX_TARGET_CSS, ISWC_COLOR_MIX_FAMILIES, ISWC_COLOR_FAMILIES, iswcColorTokenName, colorMixRule, colorMixFamilyBlock, brandVariantRule, brandFamilyBlock, ISWC_BRAND_LIGHTNESS } from '../../../src/styles/color-tokens.ts';
 import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
 
 const { test, lista } = coleccionPruebas({ categoria: 'how' });
@@ -188,7 +188,7 @@ test('W24: las 6 familias usan los targets white/black del helper', () => {
       const mix = ISWC_COLOR_MIX[variant];
       const value = extractToken(isBase, iswcColorTokenName(family, variant));
       assert.ok(
-        value.includes(`, ${mix.target})`),
+        value.endsWith(`, ${ISWC_COLOR_MIX_TARGET_CSS[mix.target]})`),
         `${iswcColorTokenName(family, variant)} debe mezclar contra ${mix.target}; valor actual: ${value}`,
       );
     }
@@ -203,7 +203,7 @@ test('W24: las ratios son monotonas (paler < pale, strong > stronger > strongest
     const pct: number[] = [];
     for (const variant of ISWC_COLOR_VARIANTS) {
       const v = extractToken(isBase, iswcColorTokenName(family, variant));
-      const m = v.match(/(\d+(?:\.\d+)?)%\s*,\s*([a-z]+)\)/i);
+      const m = v.match(/(\d+(?:\.\d+)?)%\s*,\s*(.+)\)$/i);
       assert.ok(m, `${iswcColorTokenName(family, variant)} firma invalida: ${v}`);
       pct.push(parseFloat(m[1]));
     }
@@ -238,7 +238,7 @@ test('W24: las 6 familias usan ratios IDENTICOS entre si (helper unifica)', () =
     perFamily[family] = [];
     for (const variant of ISWC_COLOR_VARIANTS) {
       const v = extractToken(isBase, iswcColorTokenName(family, variant));
-      const m = v.match(/(\d+(?:\.\d+)?)%\s*,\s*([a-z]+)\)/i);
+      const m = v.match(/(\d+(?:\.\d+)?)%\s*,\s*(.+)\)$/i);
       assert.ok(m);
       perFamily[family].push(parseFloat(m[1]));
     }

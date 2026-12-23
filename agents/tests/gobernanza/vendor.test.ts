@@ -492,7 +492,7 @@ denoTest('vendor: V17 el hook del kit estampa @vendor <ISO> <repo>@main <ruta> e
   assertEquals(estampar(`<!-- @vendor viejo -->\n# x\n`, 'a.md', c), `<!-- @vendor ${c} -->\n# x\n`, 'reemplaza la anterior');
   assertEquals(estampar('// @doc https://x\nexport const a = 1;\n', 'a.ts', c), `// @vendor ${c}\n// @doc https://x\nexport const a = 1;\n`);
   assertEquals(estampar('body{}\n', 'a.css', c), `/* @vendor ${c} */\nbody{}\n`);
-  assertEquals(estampar('<p>x</p>\n', 'a.html', c), `<!-- @vendor ${c} -->\n<p>x</p>\n`);
+  assertEquals(estampar('<p>x</p>\n', 'a.html', c), null, 'los .html fuente no llevan comentarios: no se estampan');
   assertEquals(estampar('{ "a": 1 }\n', 'a.json', c), `{\n  "$vendor": "${c}",\n  "a": 1\n}\n`);
   assertEquals(estampar('{ "a": 1 }\n', 'skills/k/templates/deno.json', c), null, 'los .json de templates/ no se estampan');
   assertEquals(estampar('x', 'a.scss', c), null);
