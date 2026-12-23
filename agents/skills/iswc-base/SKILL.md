@@ -537,6 +537,7 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | `<iswc-loading>` | Indicador de carga en línea: spinner y texto opcional. | [feedback/loading.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/loading.md) |
 | `<iswc-empty-state>` | Lo que se ve cuando una lista o un panel no tiene datos, está cargando o falló: ícono, título, texto y una acción opcional. | [feedback/empty-state.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/empty-state.md) |
 | `<iswc-palette-selector>` | Dejar que el usuario elija la paleta (y Panda) de la app o de un contenedor. | [feedback/palette-selector.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/palette-selector.md) |
+| `<iswc-palette-adjust>` | Ajustar la paleta activa (tono, saturación, brillo) con controles en vivo. | [feedback/palette-adjust.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/palette-adjust.md) |
 | `<iswc-offline-indicator>` | El estado de conexión de la app (en línea, caída o forzado) y el aviso del riesgo de perder información cuando no hay conexión. | [offline-indicator.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/offline/offline-indicator.md) |
 
 ### helpers
@@ -606,6 +607,8 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | `<iswc-date-range-picker>` | Captura, selección y validación de valores compatibles con formularios. | [forms/date-range-picker.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/date-range-picker.md) |
 | `<iswc-time-clock>` | Captura, selección y validación de valores compatibles con formularios. | [forms/time-clock.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/time-clock.md) |
 | `<iswc-time-range-dial>` | Franja horaria (inicio → fin) sobre un reloj circular de 24 h, con la duración en el centro. | [forms/time-range-dial.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/time-range-dial.md) |
+| `<iswc-angle-dial>` | Elegir un ángulo (0 a 360 grados) arrastrando sobre un dial circular. | [forms/angle-dial.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/angle-dial.md) |
+| `<iswc-color-range>` | Elegir un rango de color sobre una barra con dos extremos. | [forms/color-range.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/color-range.md) |
 | `<iswc-digital-clock>` | Captura, selección y validación de valores compatibles con formularios. | [forms/digital-clock.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/digital-clock.md) |
 | `<iswc-date-field>` | Captura, selección y validación de valores compatibles con formularios. | [forms/date-field.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/date-field.md) |
 | `<iswc-time-field>` | Captura, selección y validación de valores compatibles con formularios. | [forms/time-field.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/time-field.md) |

@@ -138,6 +138,7 @@ Skill general: [SKILL.md](SKILL.md) · Runtime sin tag: [tools/runtime.md](tools
 | [feedback/loading.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/loading.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-loading>` |
 | [feedback/empty-state.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/empty-state.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-empty-state>` |
 | [feedback/palette-selector.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/palette-selector.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-palette-selector>` |
+| [feedback/palette-adjust.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/palette-adjust.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-palette-adjust>` |
 | [offline/offline-indicator.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/offline/offline-indicator.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-offline-indicator>` |
 
 ### helpers
@@ -207,6 +208,8 @@ Skill general: [SKILL.md](SKILL.md) · Runtime sin tag: [tools/runtime.md](tools
 | [forms/date-range-picker.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/date-range-picker.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-date-range-picker>` |
 | [forms/time-clock.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/time-clock.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-time-clock>` |
 | [forms/time-range-dial.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/time-range-dial.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-time-range-dial>` |
+| [forms/angle-dial.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/angle-dial.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-angle-dial>` |
+| [forms/color-range.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/color-range.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-color-range>` |
 | [forms/digital-clock.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/digital-clock.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-digital-clock>` |
 | [forms/date-field.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/date-field.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-date-field>` |
 | [forms/time-field.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/time-field.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-time-field>` |
