@@ -16,7 +16,14 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
 
-const { test, lista } = coleccionPruebas({ categoria: 'what' });
+const { test: probar, lista } = coleccionPruebas({ categoria: 'what' });
+// Los casos pisan `document` y `localStorage` globales: si el motor los corre a la vez, uno lee el mundo de otro (W-CFG-02 daba `delfin`). Van en fila.
+let fila: Promise<unknown> = Promise.resolve();
+const test = ((nombre: string, fn: () => Promise<void> | void) => probar(nombre, () => {
+  const p = fila.then(fn);
+  fila = p.catch(() => {});
+  return p;
+})) as typeof probar;
 const RAIZ = join(import.meta.dirname ?? '.', '..', '..', '..');
 const G = globalThis as Record<string, unknown>;
 
