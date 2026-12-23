@@ -1047,3 +1047,9 @@ export type TextosUrlCorta = Partial<Record<EstadoUrlCorta, TextoUrlCorta>>;
 
 /** Opciones de la utilidad. */
 export type OpcionesUrlCorta = { /* URL base del server de la app (la que resuelve los enlaces cortos: `<server>/url/<código>`). Si no se declara, se toma de `data-url-server` del `<html>`. */ server?: string; /** Cabeceras extra al preguntar al server (p. ej. `authorization`). */ headers?: Record<string, string>; /** `credentials` de la petición al server (por defecto `omit`). */ credentials?: RequestCredentials; /** Dónde se pinta el estado cuando el enlace no se puede seguir (por defecto, el `<body>`). */ contenedor?: HTMLElement; /** Textos del estado, por estado (si faltan, los del kit, traducidos). */ textos?: TextosUrlCorta; };
+
+/** Opciones del confeti. */
+export type OpcionesConfeti = { /* Número de piezas (90). */ piezas?: number; /* Duración en ms (1900). */ duracion?: number; /* Colores CSS de las piezas. */ colores?: string[] };
+
+/** Tipos de brillo: barrido en diagonal o sombrilla angular (cónico). */
+export type TipoBrillo = 'diagonal' | 'sombrilla';
