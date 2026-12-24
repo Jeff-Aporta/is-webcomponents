@@ -35,16 +35,14 @@ Con ese error no se registraba NINGUNA paleta del plugin (ni las 25 del kit que 
 declarase `"paletas": ["*"]` —el visor del DER entre ellos— veía el selector vacío. El pin del ui-kit en el visor del
 DER (`fcc6fc9c`, anterior a la fase 10) enmascaraba el fallo: servía las 25 del kit, que sí pueden republicarse tal cual.
 
-**El arreglo** (ui-kit `7dbcbbe8` y `2cc59e65`):
+**El arreglo** (ui-kit `08f86f89`, con `dist/cdn/palettes.json` republicado):
 
 - las 37 propias pasan a `iswu-*` (el prefijo del plugin); las 7 variantes siguen apuntando a su base del kit
   (cardenal, delfin, esmeralda, amatista, ambar);
 - `src/palettes.json` se regenera (25 del kit + 37 propias) y `dist/cdn/palettes.json` se publica con su hash;
-- W-PUK-06 (nueva): las propias empiezan por el prefijo del manifiesto — el fallo vuelve a estar en el gate, no en el
-  navegador;
-- `vendor:paletas` avisa antes de publicar si alguna paleta propia no cumple el prefijo.
+- W-PUK-06 (nueva): las propias empiezan por el prefijo del manifiesto (el que declara `dist/cdn/plugin.json`) — el
+  fallo vuelve a estar en el gate, no en el navegador.
 
 **Evidencia**: con el catálogo arreglado, el loader registra 62 paletas (37 con `init`, 7 variantes, 55 bases) y el
 selector del visor del DER lista 55 (25 del kit + 30 bases, con las 7 variantes agrupadas bajo su base); elegir una
 paleta nueva aplica su perfil y la elección sigue tras recargar.
-
