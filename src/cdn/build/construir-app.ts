@@ -230,9 +230,9 @@ function baseDelHtml(raiz: string, archivo: string, html: string): string {
  */
 function publicar(origen: string, destino: string): void {
   mkdirSync(destino, { recursive: true });
-  for (const nombre of readdirSync(origen)) {
-    const de = join(origen, nombre);
-    const a = join(destino, nombre);
+  for (const name of readdirSync(origen)) {
+    const de = join(origen, name);
+    const a = join(destino, name);
     if (statSync(de).isDirectory()) publicar(de, a);
     else {
       mkdirSync(dirname(a), { recursive: true });
@@ -250,23 +250,23 @@ function publicar(origen: string, destino: string): void {
  */
 function purgarChunks(final: string, nuevos: Set<string>, umbral: number): string[] {
   if (!umbral) return [];
-  const carpeta = join(final, CARPETA_CHUNKS);
-  if (!existsSync(carpeta)) return [];
+  const folder = join(final, CARPETA_CHUNKS);
+  if (!existsSync(folder)) return [];
   const fuera: string[] = [];
-  for (const nombre of readdirSync(carpeta)) {
-    const rel = `${CARPETA_CHUNKS}/${nombre}`;
+  for (const name of readdirSync(folder)) {
+    const rel = `${CARPETA_CHUNKS}/${name}`;
     if (nuevos.has(rel)) continue;
-    const archivo = join(carpeta, nombre);
-    if (!statSync(archivo).isFile()) continue;
-    if (statSync(archivo).mtimeMs >= umbral) continue;
-    rmSync(archivo, { force: true });
+    const file = join(folder, name);
+    if (!statSync(file).isFile()) continue;
+    if (statSync(file).mtimeMs >= umbral) continue;
+    rmSync(file, { force: true });
     fuera.push(rel);
   }
   return fuera.sort();
 }
 
 /** Cuándo empezó el build anterior (0 si no hay sello): el umbral para purgar los chunks de hace dos generaciones. */
-function inicioDelBuildAnterior(final: string): number {
+function startOfPreviousBuild(final: string): number {
   const sello = join(final, 'build-stamp.json');
   if (!existsSync(sello)) return 0;
   try {
@@ -278,10 +278,10 @@ function inicioDelBuildAnterior(final: string): number {
 }
 
 /** Escribe un fichero sin que nadie lo lea a medias: se escribe aparte y se renombra encima. */
-function escribirAtomicamente(archivo: string, texto: string): void {
-  const temporal = `${archivo}.tmp-publicar`;
+function escribirAtomicamente(file: string, texto: string): void {
+  const temporal = `${file}.tmp-publicar`;
   writeFileSync(temporal, texto);
-  renameSync(temporal, archivo);
+  renameSync(temporal, file);
 }
 
 /**
@@ -318,7 +318,7 @@ async function construirEn(opts: ConstruirAppOpts, raiz: string, PUBLICADO: stri
   /** Cuándo empezó ESTE build: el sello (`build-stamp.json`) lo guarda y el siguiente lo usa de umbral. */
   const inicioBuild = Date.now();
   /** Cuándo empezó el build ANTERIOR (0 si no hay): los chunks más viejos que eso son de hace dos generaciones. */
-  const inicioPrevio = inicioDelBuildAnterior(PUBLICADO);
+  const inicioPrevio = startOfPreviousBuild(PUBLICADO);
 
   // 1. Entradas. Raíces (las que carga el navegador): las fuentes de `tags`, las `app` de cada página y los módulos que
   // los HTML citan fuera del bloque. Solo ellas entran al build con splitting: si cada archivo fuese entrada, cada
@@ -643,8 +643,8 @@ async function construirEn(opts: ConstruirAppOpts, raiz: string, PUBLICADO: stri
       if (!esRelativa(u)) return u;
       const rel = barras(relative(PUBLICADO, resolve(baseDir, u.split(/[?#]/)[0]!)));
       if (rel.startsWith('..') || isAbsolute(rel)) return u;
-      const nuevo = join(OUT, rel);
-      if (!existsSync(nuevo) || !statSync(nuevo).isFile()) return u;
+      const newFile = join(OUT, rel);
+      if (!existsSync(newFile) || !statSync(newFile).isFile()) return u;
       const limpio = sinSelloUrl(u);
       return hashes[rel] ? withAssetHash(limpio, hashes[rel]!) : limpio;
     };
