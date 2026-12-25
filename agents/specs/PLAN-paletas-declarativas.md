@@ -238,6 +238,21 @@ Pendiente: el perfil escribe `--iswc-title`, que el kit todavía no consume (el 
 `--iswc-heading-color`, del ui-kit): el ajuste de la pestaña «Títulos» cambia la variable pero aún no se ve en la
 página. Decidir el nombre y el consumo en el kit.
 
+**Verificado en el consumidor** (el visor del DER, `docs/index.html`, con el `dist/cdn/` del ui-kit servido como
+`host` alterno: el mismo camino de carga que el CDN —manifiesto → entrada → fragmentos— sin depender de la
+publicación): los tres tags llegan (`iswc-palette-adjust`, `iswc-angle-dial`, `iswc-color-range`); el botón lleva
+etiqueta, ícono y nombre accesible; el editor muestra sus 7 controles; mover el brillo repinta `--iswc-bg-page`; el
+ajuste se guarda en `iswc:app-cfg` (`perfil-<paleta>`), sobrevive a la recarga y «Restablecer a la paleta» lo borra
+y devuelve el color de la paleta.
+
+**Orden de publicación** (el `init` de las 25 paletas del kit vive en el núcleo, así que va en este orden):
+1. el núcleo (este repo), con `palettes.json` y `initDe` corregidos;
+2. el ui-kit, con el pin del kit al commit ya publicado del núcleo (entonces `vendor:paletas` trae el `init` de las 25
+   y el `dist/cdn/palettes.json` publica 62 entradas **con** `init`);
+3. el consumidor, con el pin del ui-kit al commit ya publicado del plugin.
+
+Cada paso espera a que el anterior esté en GitHub: un pin a un SHA sin publicar da 404 en el CDN.
+
 ## Fase 10 — 30 paletas nuevas (`pal-13-paletas-nuevas`, depende de las fases 1 y 7)
 En `iswc-ui-kit/src/palettes.json` (prefijo **del plugin**: `iswu-`, el que declara `plugin.json`): **30 paletas base nuevas**, cada una con nombre propio y un
 `init` pensado para que se vea bien (panda, perfil y degradados donde luzcan), todas distintas entre sí y de las 25
