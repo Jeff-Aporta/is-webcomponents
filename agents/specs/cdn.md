@@ -246,7 +246,7 @@ También como CLI: `deno run -A <url>/construir-app.ts --config=build.json [--wa
 |---|---|---|
 | `raiz`, `prefijo` | — | carpeta de la app; el prefijo nombra el registrador `<prefijo>Loader.min.mjs` |
 | `entradas` | `['src/js', 'view']` | carpetas cuyos `.ts` se publican como `.min.mjs` (`src/js/x.ts` → `js/x.min.mjs`) |
-| `salida` | `dist/cdn` | carpeta de salida (se borra y se rehace) |
+| `salida` | `dist/cdn` | carpeta de salida (se publica de golpe, sin borrarla: ver el paso 8) |
 | `pin` · `cdn` · `repo` | SHA de `src/js/iswc.ts` · jsDelivr al pin | de dónde salen alias, loader, `deps.json` y lote |
 | `planos` | — | entradas IIFE (`boot.ts` → `<salida>/boot.js`) |
 | `define` · `externos` | — · `zod` siempre | constantes de esbuild; especificadores que resuelve el import map |
@@ -285,6 +285,13 @@ Qué hace, en orden:
    bloqueantes, loader `.min.mjs` y registrador. Fuera del bloque solo pone o quita el `?v=` de las referencias a
    `<salida>`; `<base href>` se respeta (una base absoluta = la raíz de la app). Un import map fuera del bloque es error.
    Idempotente: sin cambios, ni el HTML ni `<salida>` cambian (salvo `build-stamp.json`).
+8. **Publicación atómica.** El build compila en una carpeta aparte del **mismo disco** (`<salida>/../.tmp-construir-app`)
+   y al final se publica: primero los ficheros nuevos (copia + renombrado: nadie los lee a medias), después los HTML y
+   al final los chunks de hace dos generaciones. `<salida>` **no se borra**: una página abierta durante la compilación
+   sigue pidiendo sus ficheros (cero 404) y lo que este build no vuelve, se queda. Solo se van los chunks que este
+   build no publicó y que son de hace dos generaciones (los del build anterior se quedan: su página abierta los pide);
+   el umbral es el inicio del build anterior, que deja `build-stamp.json` (`inicio`). Si la compilación falla,
+   `<salida>` queda **idéntico**: nada se publica.
 
 **Manifiesto de plugin (`plugin.json`).** Con `plugin: { app, repo, titulo?, version?, paletas?, herramientas? }` el build
 publica además el contrato `iswc-plugin/v1`: `tags` (entradas, con `?v=` en origen mutable), **`deps`** (el cierre de
