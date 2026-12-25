@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-23T09:29:02.155Z",
-  "count": 38,
+  "generatedAt": "2026-12-25T04:02:10.729Z",
+  "count": 39,
   "modules": [
     {
       "file": "animar.ts",
@@ -44,24 +44,35 @@
       ]
     },
     {
+      "file": "attrs-basics.ts",
+      "id": "attrs-basics",
+      "path": "src/core/attrs-basics.ts",
+      "summary": "Módulo compartido `attrs-basics.ts`.",
+      "bytes": 1369,
+      "exports": [
+        "styleAttrNames",
+        "setStringAttr"
+      ]
+    },
+    {
       "file": "attrs.ts",
       "id": "attrs",
       "path": "src/core/attrs.ts",
       "summary": "Módulo compartido `attrs.ts`.",
-      "bytes": 17361,
+      "bytes": 16829,
       "exports": [
         "isCssColorValue",
         "syncStyleAttr",
         "syncStyleAttrs",
         "syncPresentStyleAttrs",
-        "styleAttrNames",
         "describeStyleAttrs",
         "applyToneRamp",
         "withStyleAttrs",
-        "setStringAttr",
         "setOptionalAttr",
         "getNumberAttr",
-        "INTENT_VALUES"
+        "INTENT_VALUES",
+        "INTENT",
+        "DEFAULT_INTENT"
       ]
     },
     {
@@ -213,7 +224,7 @@
       "id": "icon-loader",
       "path": "src/core/icon-loader.ts",
       "summary": "Módulo compartido `icon-loader.ts`.",
-      "bytes": 20060,
+      "bytes": 20317,
       "exports": [
         "iconApiUrl",
         "AVISO_FALTA_LOCAL",
@@ -253,7 +264,7 @@
       "id": "iswc-element",
       "path": "src/core/iswc-element.ts",
       "summary": "Módulo compartido `iswc-element.ts`.",
-      "bytes": 21749,
+      "bytes": 21756,
       "exports": [
         "soportaHojasAdoptadas",
         "textoHojasBase",

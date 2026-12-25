@@ -10,6 +10,10 @@
  * para uso explícito (p.ej. `<iswc-button>` usa `syncPresentStyleAttrs`
  * para re-aplicar roles finos encima de la rampa).
  */
+// Los dos ayudantes minimos viven en `attrs-basics.ts` (para que un componente que solo necesita esto
+// no arrastre el modulo entero en su cierre). Cada consumidor importa del archivo de origen (sin re-exports).
+import { styleAttrNames } from './attrs-basics.ts';
+
 /** Una entrada del mapa: la custom property, o la property con condicion. */
 
 /** Nombres CSS con los que un consumidor puede pintar de verdad. */
@@ -77,13 +81,6 @@ export function syncPresentStyleAttrs(el: HTMLElement, map: StyleAttrMap): void 
   for (const [attr, def] of Object.entries(map || {})) {
     if (el.hasAttribute(attr)) syncStyleAttr(el, attr, def);
   }
-}
-
-/**
- * Nombres de atributo del mapa, para concatenarlos a `observedAttributes`.
- */
-export function styleAttrNames(map: StyleAttrMap): string[] {
-  return Object.keys(map || {});
 }
 
 /**
@@ -191,24 +188,6 @@ export function withStyleAttrs<T extends Constructor>(Base: T) {
  * Booleanos: no hay helper. `this.toggleAttribute('x', !!v)` ya es una línea
  * y añadir una función encima sólo alarga la pila de llamadas.
  */
-/**
- * Atributo de texto: `null`, `undefined` y `''` QUITAN el atributo.
- *
- * Es la semántica correcta cuando "vacío" y "ausente" significan lo mismo
- * para el componente (`label`, `placeholder`, `icon`, `href`…): así el CSS
- * puede usar `:not([label])` sin tener que contemplar `label=""`.
- *
- *   set label(v) { setStringAttr(this, 'label', v); }
- *
- * @param {Element} el
- * @param {string} attr
- * @param {*} value
- */
-export function setStringAttr(el: Element, attr: string, value: unknown) {
-  if (value == null || value === '') el.removeAttribute(attr);
-  else el.setAttribute(attr, String(value));
-}
-
 /**
  * Atributo opcional: sólo `null` y `undefined` quitan el atributo; el string
  * vacío SE CONSERVA (`x=""`).
