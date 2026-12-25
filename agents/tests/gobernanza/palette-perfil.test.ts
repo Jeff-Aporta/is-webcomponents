@@ -106,13 +106,13 @@ test('W-PERF-08 las 25 paletas del kit traen init explicito y no cambian el colo
     // El init por defecto NO cambia el color: el mismo color que sin perfil, en los cuatro casos.
     const sem = { h: p.h, s: p.s, b: p.b, tint: p.tint, fontTint: p.fontTint };
     for (const [t, panda] of CASOS) {
-      const con = derivarPerfil(sem, init, t, panda);
-      const sin = derivarPerfil(sem, undefined, t, panda);
-      assert.deepEqual(con.bg.inicio, sin.bg.inicio, `${p.value} bg ${t} panda=${panda}`);
-      assert.deepEqual(con.bg.fin, sin.bg.fin, `${p.value} bg fin ${t} panda=${panda}`);
-      assert.deepEqual(con.card.inicio, sin.card.inicio, `${p.value} card ${t} panda=${panda}`);
-      assert.deepEqual(con.title.inicio, sin.title.inicio, `${p.value} title ${t} panda=${panda}`);
-      assert.deepEqual(con.texto, sin.texto, `${p.value} texto ${t} panda=${panda}`);
+      const withInit = derivarPerfil(sem, init, t, panda);
+      const withoutInit = derivarPerfil(sem, undefined, t, panda);
+      assert.deepEqual(withInit.bg.inicio, withoutInit.bg.inicio, `${p.value} bg ${t} panda=${panda}`);
+      assert.deepEqual(withInit.bg.fin, withoutInit.bg.fin, `${p.value} bg fin ${t} panda=${panda}`);
+      assert.deepEqual(withInit.card.inicio, withoutInit.card.inicio, `${p.value} card ${t} panda=${panda}`);
+      assert.deepEqual(withInit.title.inicio, withoutInit.title.inicio, `${p.value} title ${t} panda=${panda}`);
+      assert.deepEqual(withInit.texto, withoutInit.texto, `${p.value} texto ${t} panda=${panda}`);
     }
   }
 });
