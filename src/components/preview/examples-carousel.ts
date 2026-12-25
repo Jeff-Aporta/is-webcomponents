@@ -58,7 +58,7 @@
  *                                  Se emite al cambiar de tab de categoria.
  */
 import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
-import { setStringAttr } from '@jeff-aporta/iswc-base/core/attrs.js';
+import { setStringAttr } from '@jeff-aporta/iswc-base/core/attrs-basics.js';
 // W19 reuso: cada bloque de UI del carrusel se monta con un componente del kit.
 // Los tags se piden al loader (static deps): el núcleo no importa plugins.
 import type { ExampleSpec, ExamplesCarouselEventos } from './schemas.ts';

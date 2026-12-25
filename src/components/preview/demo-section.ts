@@ -36,7 +36,7 @@
  *
  * CSS Parts: ::part(head) ::part(card)
  */
-import { setStringAttr } from '@jeff-aporta/iswc-base/core/attrs.js';
+import { setStringAttr } from '@jeff-aporta/iswc-base/core/attrs-basics.js';
 import { IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
 import css from 'iswc:css';
 import type { DemoSectionAs } from './schemas.ts';

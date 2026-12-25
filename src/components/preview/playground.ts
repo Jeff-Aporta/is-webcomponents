@@ -18,7 +18,7 @@
  *   style: / attr:style → style.cssText
  */
 import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
-import { setStringAttr } from '@jeff-aporta/iswc-base/core/attrs.js';
+import { setStringAttr } from '@jeff-aporta/iswc-base/core/attrs-basics.js';
 // Los componentes que usa la plantilla (iswc-preview-controls, iswc-code, iswc-details) viven en la LIB
 // iswc-ui: el núcleo no importa plugins, los pide por tag (static deps) y los trae el loader.
 import css from 'iswc:css';

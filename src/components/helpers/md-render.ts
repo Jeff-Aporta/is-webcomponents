@@ -1,6 +1,7 @@
 // @contexto INDICE.md · src/components/helpers/md-render.md
 import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
-import { setOptionalAttr, setStringAttr } from '@jeff-aporta/iswc-base/core/attrs.js';
+import { setOptionalAttr } from '@jeff-aporta/iswc-base/core/attrs.js';
+import { setStringAttr } from '@jeff-aporta/iswc-base/core/attrs-basics.js';
 import {
   bodyPreviewHtml,
   bodyToEditorHtml,
