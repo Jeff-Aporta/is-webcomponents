@@ -29,9 +29,13 @@
  *   7. HTML: entre `<template data-iswc="precarga:inicio"></template>` y `<template data-iswc="precarga:fin"></template>`, import map (alias y `zod` del pin),
  *      `modulepreload` del cierre del kit y del de la app, hojas base del kit sin bloquear, loader y registrador. Fuera del
  *      bloque solo pone o quita el `?v=` de las referencias a `<salida>`. Idempotente.
+ *   8. Publicación ATÓMICA: el build se compila en una carpeta aparte del mismo disco (`<salida>/../.tmp-construir-app`),
+ *      y al final se copia a `<salida>`: primero los ficheros nuevos, después los HTML y al final se quitan los chunks de
+ *      hace dos generaciones. `<salida>` NO se borra: una página abierta durante la compilación sigue pidiendo sus
+ *      ficheros (cero 404) y, si el build falla, `<salida>` queda como estaba.
  * Sigue siendo de cada app: sus entradas y vistas, el SCSS (`build:scss`), sus íconos, su despliegue y sus tests.
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, watch, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, watch, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { execSync } from 'node:child_process';
 import process from 'node:process';
@@ -220,10 +224,88 @@ function baseDelHtml(raiz: string, archivo: string, html: string): string {
   return resolve(dirname(archivo), base);
 }
 
-/** Construye la app. Ver la cabecera: entradas → bundle → hojas → lote → `?v=` → deps y registrador → HTML. */
+/**
+ * Copia el contenido de `origen` en `destino` (archivos y carpetas). NO borra lo que ya está en `destino`: lo que
+ * este build no vuelve, se queda (una página abierta durante la compilación sigue pidiendo sus ficheros).
+ */
+function publicar(origen: string, destino: string): void {
+  mkdirSync(destino, { recursive: true });
+  for (const nombre of readdirSync(origen)) {
+    const de = join(origen, nombre);
+    const a = join(destino, nombre);
+    if (statSync(de).isDirectory()) publicar(de, a);
+    else {
+      mkdirSync(dirname(a), { recursive: true });
+      // Copia + renombrado: quien lee durante la publicación ve el fichero viejo o el nuevo, nunca a medias.
+      const temporal = `${a}.tmp-publicar`;
+      copyFileSync(de, temporal);
+      renameSync(temporal, a);
+    }
+  }
+}
+
+/**
+ * Se van los chunks que este build NO publicó y que son de hace DOS generaciones: los del build anterior se quedan
+ * (una página abierta durante la compilación los pide) y los más viejos, no. `umbral` es el inicio del build anterior.
+ */
+function purgarChunks(final: string, nuevos: Set<string>, umbral: number): string[] {
+  if (!umbral) return [];
+  const carpeta = join(final, CARPETA_CHUNKS);
+  if (!existsSync(carpeta)) return [];
+  const fuera: string[] = [];
+  for (const nombre of readdirSync(carpeta)) {
+    const rel = `${CARPETA_CHUNKS}/${nombre}`;
+    if (nuevos.has(rel)) continue;
+    const archivo = join(carpeta, nombre);
+    if (!statSync(archivo).isFile()) continue;
+    if (statSync(archivo).mtimeMs >= umbral) continue;
+    rmSync(archivo, { force: true });
+    fuera.push(rel);
+  }
+  return fuera.sort();
+}
+
+/** Cuándo empezó el build anterior (0 si no hay sello): el umbral para purgar los chunks de hace dos generaciones. */
+function inicioDelBuildAnterior(final: string): number {
+  const sello = join(final, 'build-stamp.json');
+  if (!existsSync(sello)) return 0;
+  try {
+    const j = JSON.parse(readFileSync(sello, 'utf8')) as { inicio?: unknown };
+    return typeof j.inicio === 'number' ? j.inicio : 0;
+  } catch {
+    return 0;
+  }
+}
+
+/** Escribe un fichero sin que nadie lo lea a medias: se escribe aparte y se renombra encima. */
+function escribirAtomicamente(archivo: string, texto: string): void {
+  const temporal = `${archivo}.tmp-publicar`;
+  writeFileSync(temporal, texto);
+  renameSync(temporal, archivo);
+}
+
+/**
+ * Construye la app. Ver la cabecera: entradas → bundle → hojas → lote → `?v=` → deps y registrador → HTML → publicación.
+ *
+ * El build compila en `WORK` (una carpeta aparte del MISMO disco) y solo al final se publica en `PUBLICADO`:
+ * primero los ficheros nuevos, después los HTML y al final los chunks de hace dos generaciones. Así una página
+ * abierta durante la compilación no recibe ningún 404 y, si el build falla, `dist/` queda como estaba.
+ */
 export async function construirApp(opts: ConstruirAppOpts): Promise<InformeBuild> {
   const raiz = resolve(opts.raiz);
-  const OUT = join(raiz, opts.salida ?? join('dist', 'cdn'));
+  const PUBLICADO = join(raiz, opts.salida ?? join('dist', 'cdn'));
+  const WORK = join(dirname(PUBLICADO), '.tmp-construir-app');
+  rmSync(WORK, { recursive: true, force: true });
+  try {
+    return await construirEn(opts, raiz, PUBLICADO, WORK);
+  } finally {
+    rmSync(WORK, { recursive: true, force: true });
+  }
+}
+
+/** El build en la carpeta de trabajo `WORK`: al final se publica en `PUBLICADO` (nada de `PUBLICADO` hasta entonces). */
+async function construirEn(opts: ConstruirAppOpts, raiz: string, PUBLICADO: string, WORK: string): Promise<InformeBuild> {
+  const OUT = WORK;
   const staging = join(raiz, opts.staging ?? '.tmp-scss');
   const pin = opts.pin ?? pinDeLaApp(raiz);
   if (!pin) throw new Error('construirApp: falta `pin` (ni src/js/iswc.ts declara un SHA de 40 hex)');
@@ -233,6 +315,10 @@ export async function construirApp(opts: ConstruirAppOpts): Promise<InformeBuild
   const mutable = opts.origenMutable ?? !esUrlInmutable(String(deno.iswc?.host ?? ''));
   const externos = [...new Set(['zod', ...(opts.externos ?? [])])];
   const define = opts.define ?? {};
+  /** Cuándo empezó ESTE build: el sello (`build-stamp.json`) lo guarda y el siguiente lo usa de umbral. */
+  const inicioBuild = Date.now();
+  /** Cuándo empezó el build ANTERIOR (0 si no hay): los chunks más viejos que eso son de hace dos generaciones. */
+  const inicioPrevio = inicioDelBuildAnterior(PUBLICADO);
 
   // 1. Entradas. Raíces (las que carga el navegador): las fuentes de `tags`, las `app` de cada página y los módulos que
   // los HTML citan fuera del bloque. Solo ellas entran al build con splitting: si cada archivo fuese entrada, cada
@@ -252,7 +338,7 @@ export async function construirApp(opts: ConstruirAppOpts): Promise<InformeBuild
     const texto = readFileSync(archivo, 'utf8');
     const baseDir = baseDelHtml(raiz, archivo, texto);
     for (const u of urlsDelHtml(texto)) {
-      const rel = barras(relative(OUT, resolve(baseDir, u.split(/[?#]/)[0]!)));
+      const rel = barras(relative(PUBLICADO, resolve(baseDir, u.split(/[?#]/)[0]!)));
       const f = fuentePorSalida.get(rel);
       if (f) raices.add(f);
     }
@@ -485,7 +571,7 @@ export async function construirApp(opts: ConstruirAppOpts): Promise<InformeBuild
     archivos.push(ASSET_HASHES_NAME);
   }
   writeFileSync(join(OUT, 'build-stamp.json'), JSON.stringify({
-    build: new Date().toISOString().replace(/\.\d+Z$/, 'Z'), lastbuild: Date.now(), gitCommit: git(raiz, 'rev-parse HEAD'), gitBranch: git(raiz, 'rev-parse --abbrev-ref HEAD'), kit: pin,
+    build: new Date().toISOString().replace(/\.\d+Z$/, 'Z'), lastbuild: Date.now(), inicio: inicioBuild, gitCommit: git(raiz, 'rev-parse HEAD'), gitBranch: git(raiz, 'rev-parse --abbrev-ref HEAD'), kit: pin,
   }));
   archivos.push('build-stamp.json');
 
@@ -493,6 +579,7 @@ export async function construirApp(opts: ConstruirAppOpts): Promise<InformeBuild
   const salidas = new Map(Object.entries(metafile.outputs).map(([p, o]) => [barras(relative(OUT, resolve(raiz, p))), o]));
   const cierre = (rel: string) => cierreDe(metafile, rel, raiz, OUT);
   const tocados: string[] = [];
+  const htmlPendiente: { archivo: string; texto: string }[] = [];
   for (const pagina of paginas) {
     const archivo = join(raiz, pagina.archivo);
     const texto = readFileSync(archivo, 'utf8');
@@ -503,7 +590,7 @@ export async function construirApp(opts: ConstruirAppOpts): Promise<InformeBuild
     if (/<script[^>]*type\s*=\s*["']importmap["']/i.test(fuera)) throw new Error(`construirApp: ${pagina.archivo} trae un import map fuera del bloque (lo escribe el conversor)`);
     const baseDir = baseDelHtml(raiz, archivo, texto);
     const url = (rel: string) => {
-      const r2 = barras(relative(baseDir, join(OUT, rel)));
+      const r2 = barras(relative(baseDir, join(PUBLICADO, rel)));
       return r2.startsWith('.') ? r2 : `./${r2}`;
     };
     // Cierre de la app (entradas + chunks) y lo del kit que esos módulos importan por alias.
@@ -554,17 +641,25 @@ export async function construirApp(opts: ConstruirAppOpts): Promise<InformeBuild
     // Fuera del bloque: `?v=` en las referencias a <salida> (o se quita si no toca).
     const sellar = (u: string) => {
       if (!esRelativa(u)) return u;
-      const abs = resolve(baseDir, u.split(/[?#]/)[0]!);
-      const rel = barras(relative(OUT, abs));
-      if (rel.startsWith('..') || isAbsolute(rel) || !existsSync(abs) || !statSync(abs).isFile()) return u;
+      const rel = barras(relative(PUBLICADO, resolve(baseDir, u.split(/[?#]/)[0]!)));
+      if (rel.startsWith('..') || isAbsolute(rel)) return u;
+      const nuevo = join(OUT, rel);
+      if (!existsSync(nuevo) || !statSync(nuevo).isFile()) return u;
       const limpio = sinSelloUrl(u);
       return hashes[rel] ? withAssetHash(limpio, hashes[rel]!) : limpio;
     };
     const nuevo = reescribirUrlsHtml(texto.slice(0, ini), sellar) + bloque + reescribirUrlsHtml(texto.slice(fin + MARCA_FIN.length), sellar);
     if (nuevo === texto) continue;
-    writeFileSync(archivo, nuevo);
+    htmlPendiente.push({ archivo: pagina.archivo, texto: nuevo });
     tocados.push(pagina.archivo);
   }
+
+  // 8. Publicación: primero los ficheros nuevos, después los HTML y al final los chunks de hace dos generaciones.
+  //    `<salida>` NO se borra: lo que no vuelve en este build se queda (una página abierta durante la compilación
+  //    sigue pidiendo sus ficheros). Solo se van los chunks que ya no pide nadie y son de hace dos generaciones.
+  publicar(WORK, PUBLICADO);
+  for (const h of htmlPendiente) escribirAtomicamente(join(raiz, h.archivo), h.texto);
+  const chunksAntiguos = purgarChunks(PUBLICADO, new Set(archivos.filter((a) => a.startsWith(`${CARPETA_CHUNKS}/`))), inicioPrevio);
 
   const informe: InformeBuild = {
     entradas: entradas.length + sueltas.length + planos.size,
@@ -572,6 +667,7 @@ export async function construirApp(opts: ConstruirAppOpts): Promise<InformeBuild
     bytes,
     archivos: archivos.sort(),
     html: tocados,
+    chunksAntiguos,
     tags: [...Object.keys(pubTag), ...enLote].sort(),
     tagsSinMd: Object.entries(tags).filter(([, f]) => !existsSync(join(raiz, f).replace(/\.ts$/, '.md'))).map(([t]) => t).sort(),
     origenMutable: mutable,
