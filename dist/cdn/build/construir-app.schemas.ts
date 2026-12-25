@@ -121,6 +121,8 @@ export const InformeBuildSchema = z.object({
   archivos: z.array(z.string()),
   /** HTML reescritos (relativos a `raiz`); vacío si ya estaban al día. */
   html: z.array(z.string()),
+  /** Chunks que se fueron por viejos (de hace dos generaciones); los del build anterior se quedan. */
+  chunksAntiguos: z.array(z.string()).optional(),
   /** Tags registrados (de la app y del lote). */
   tags: z.array(z.string()),
   /** Tags de la app sin `.md` hermano. */

@@ -9,6 +9,8 @@
  *      (host publicado + carpeta de íconos) declarada UNA vez en `<html data-icons="…">`; la escribe
  *      `initApp({ icons: { host, folder } })` o el registrador de la app (`deno.json` → `iswc.host`).
  *      Sin `data-icons`, las páginas del propio kit servidas en su mismo origen usan `<kit>/dist/cdn/assets/iconify/`.
+ *      Cada base publica su índice `<base>icons.json` (`["<set>:<nombre>", …]`): el SVG se pide SOLO a las bases
+ *      que lo listan. Una base sin índice (o que no lista el ícono) no se toca: ni una petición fallida.
  *   3. API de Iconify (`https://api.iconify.design/<set>/<nombre>.svg`). Si había `<base>` y el ícono no
  *      estaba ahí, UN aviso por ícono: `[iswc-icon] falta en local: <set>:<nombre>` (lo detecta el e2e y
  *      corre `deno task icons`).
@@ -179,12 +181,15 @@ async function traerSvg(url: string): Promise<string | null> {
 /** Local (web publicada) → API, con el aviso si el local no lo tenía. Persiste lo que llega. */
 async function cargar(prefix: string, name: string, key: string): Promise<string | null> {
   const bases = resolveIconBases();
-  // Índice de cada base (`<base>icons.json`: `["<set>:<nombre>", …]`): una sola lectura por base y página, compartida con el cargador de plugins; `null` si no lo publica (pin viejo).
+  // Índice de cada base (`<base>icons.json`: `["<set>:<nombre>", …]`): una sola lectura por base y página, compartida con el cargador de plugins.
   let local: string | null = null;
-  // Cada base con índice solo se pide si lista el ícono (sin sondeo, sin 404); las que no tienen índice (pines viejos) se sondean.
+  // Una base SIN índice no publica iconos: no se le pide NADA (ni un SVG): cero 404. Con índice, solo se pide el
+  // ícono que la base lista (sin sondeo: cero 404 también).
   for (const base of bases) {
     const ix = await ((estado.indices ??= {})[base] ??= traerJson<string[]>(`${base}icons.json`));
-    if ((!ix || ix.includes(key)) && (local = await traerSvg(`${base}${encodeURIComponent(prefix)}/${encodeURIComponent(name)}.svg`))) break;
+    if (!ix || !ix.includes(key)) continue;
+    local = await traerSvg(`${base}${encodeURIComponent(prefix)}/${encodeURIComponent(name)}.svg`);
+    if (local) break;
   }
   if (bases.length && !local && !estado.avisados.has(key)) {
     estado.avisados.add(key);
