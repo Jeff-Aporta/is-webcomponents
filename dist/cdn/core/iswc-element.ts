@@ -27,7 +27,7 @@
  */
 import textoBase from 'iswc:css/host-base';
 import textoScroll from 'iswc:css/scrollbars';
-import { styleAttrNames } from './attrs.js';
+import { styleAttrNames } from './attrs-basics.ts';
 import { routeThroughLoader } from '../build/asset-url.js';
 import type { StyleAttrMap, ConstructorConTag, IswcElementStatics, LoaderDeps } from './schemas.ts';
 

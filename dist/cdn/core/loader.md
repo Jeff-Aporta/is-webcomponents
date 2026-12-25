@@ -309,9 +309,15 @@ Las pruebas `W-PERF-*` cubren la derivación y `W-PERFNAV-*` la compara con el n
   "deps": { "crm-chat": ["_chunks/chunk-AAAA.mjs"] },   // el cierre de CADA tag (array vacío si no tiene)
   "chunks": ["_chunks/chunk-AAAA.mjs"],                  // TODOS los chunks (una ráfaga, no una cascada)
   "hashes": { "crmLoader.min.mjs": "1dj4v0" },          // hash de contenido de lo que se publica
+  "iconos": "src/assets/iconify/",                      // la carpeta de iconos que publica (opcional)
   "herramientas": [ { "nombre": "exportar", "ruta": "js/tools/exportar.min.mjs" } ]
 }
 ```
+
+La carpeta de iconos (`iconos`) es **opcional** y va **relativa a la raíz del repo** (`src/assets/iconify/`): sin ella el
+plugin no publica iconos y el núcleo no pide NADA a esa carpeta (ni su índice ni un SVG: cero 404). Con ella, el índice
+`<base>icons.json` se lee una vez y cada ícono se pide solo a la base que lo lista. `construirApp` la escribe sola cuando
+la app publica `src/assets/iconify/icons.json`.
 
 `construirApp({ …, plugin: { app, repo, titulo?, version?, paletas?, herramientas? } })` lo escribe y copia
 `src/palettes.json` (archivo configurable con `plugin.paletas`) a `dist/cdn/palettes.json`, con su hash (no se declara en el

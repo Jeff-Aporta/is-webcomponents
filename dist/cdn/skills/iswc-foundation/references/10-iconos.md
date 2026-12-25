@@ -105,8 +105,9 @@ await descargarIconos({ raiz: new URL('..', import.meta.url), roots: ['index.htm
 4. **Poda** los SVG que ya nadie usa. Un `assets/iconify.json` viejo (del mapa) se retira.
 5. **Indexa**: escribe `assets/iconify/icons.json` (`["<set>:<nombre>", …]`, ordenado y estable) con lo que quedó en disco.
    `icon-loader` lo lee (`<base>icons.json`, una vez por base) y pide cada ícono a la base que lo lista, sin sondear las demás:
-   antes cada sondeo fallido de una base de plugin dejaba un 404 en consola. `loader-plugin` lo pide al publicar la base de cada
-   plugin (`globalThis.iswcIconBases`). Una base sin índice (pin viejo) se sigue sondeando, solo ella. Se commitea con los SVG.
+   antes cada sondeo fallido de una base de plugin dejaba un 404 en consola. Una base **sin índice** no publica iconos: no se le
+   pide nada. Un plugin publica su carpeta cuando su manifiesto declara `iconos` (`construirApp` lo escribe solo si la app
+   publica `src/assets/iconify/icons.json`); sin declaración, el núcleo no pide nada a esa carpeta. Se commitea con los SVG.
 
 Sin red no rompe el build: conserva lo que hay en disco, no poda y avisa.
 
