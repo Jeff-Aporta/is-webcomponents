@@ -43,6 +43,8 @@ DER (`fcc6fc9c`, anterior a la fase 10) enmascaraba el fallo: servía las 25 del
 - W-PUK-06 (nueva): las propias empiezan por el prefijo del manifiesto (el que declara `dist/cdn/plugin.json`) — el
   fallo vuelve a estar en el gate, no en el navegador.
 
-**Evidencia**: con el catálogo arreglado, el loader registra 62 paletas (37 con `init`, 7 variantes, 55 bases) y el
-selector del visor del DER lista 55 (25 del kit + 30 bases, con las 7 variantes agrupadas bajo su base); elegir una
-paleta nueva aplica su perfil y la elección sigue tras recargar.
+**Evidencia** (24-dic-2026, `pal-17`): el `dist/cdn/palettes.json` que sirve el pin del visor (`dce44355`, ui-kit)
+trae **62 entradas, 37 con `init`** (las 25 del kit copiadas tal cual + las 37 propias). Con Playwright sobre el
+visor del DER servido en local (`docs/`): el selector lista **55 opciones** (25 del kit + 30 bases; las 7 variantes
+agrupadas bajo su base), elegir `iswu-neon-menta` la aplica (`data-palette` del `<html>` y `iswc:app-cfg`) y **tras
+recargar sigue elegida** (0 errores de página). El loader registra 62 paletas (37 con `init`, 7 variantes, 55 bases).
