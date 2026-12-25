@@ -45,6 +45,10 @@ nunca se aplica ni rompe nada. `<iswc-prefs-clear>` borra la config y la app vue
 `escribirHoja` añade a la hoja de cada paleta el CSS de `perfilCss` (vacío si no hay ajustes) y, en una variante, toma las
 semillas de su base. Detalle de campos y reglas en `src/cdn/loader.md` ("Perfil de entidades").
 
+Las **25 paletas del kit** (`palettes.json`) también traen `init` explícito, con los valores por defecto (`hue: 0`, `lum: 0`,
+`sat: 100`, `angle: 180`): el mismo color que sin perfil, así que no cambian nada, pero el editor «Ajustar» y el selector
+parten del JSON. `initDe(value)` lo lee cuando la paleta no es de ningún plugin (el `init` del plugin manda sobre el del kit).
+
 ## Ajuste del usuario (`paletas-perfil-usuario.ts`)
 
 El panel «Ajustar» del selector guarda el perfil `bg`/`card`/`title` por paleta en `iswc:app-cfg` (`perfil-<value>`) con

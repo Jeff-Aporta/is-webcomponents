@@ -8,13 +8,17 @@
  *   W-PERF-04  lum relativo: +100 en bg llega a blanco en light y a negro en dark
  *   W-PERF-05  regla de unicidad: ΔE2000 ≥ 20 o tono ≥ 18° con saturación > 25
  *   W-PERF-06  el esquema `init` rechaza campos fuera de rango o desconocidos
+ *   W-PERF-08  las 25 paletas del kit traen `init` explícito (valores por defecto) y no cambian el color
+ *   W-PERF-09  el `init` del kit se lee cuando la paleta no es de ningún plugin
+ *   W-PERF-10  el texto de página sigue al fondo del perfil
  */
 import assert from 'node:assert/strict';
 import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
 import { contraste, deltaE2000, diferenciaDeTono, luminancia } from '../../../src/styles/palette-color.ts';
-import type { Srgb01 } from '../../../src/styles/schemas.ts';
+import type { PerfilInit, Srgb01 } from '../../../src/styles/schemas.ts';
 import { derivarPerfil, perfilCss, sonDistintas } from '../../../src/styles/palette-perfil.ts';
 import { PerfilInitSchema } from '../../../src/styles/schemas.ts';
+import paletas from '../../../src/styles/palettes.json' with { type: 'json' };
 
 const { test, lista } = coleccionPruebas({ categoria: 'what' });
 const SEM = { h: 210, s: '60%', b: '45%' };
@@ -86,6 +90,49 @@ test('W-PERF-07 el registro escribe el perfil de init y la variante reutiliza la
   assert.match(css, /linear-gradient/);
   assert.ok(!/zz-base"\]\[data-theme/.test(css), 'la base sin init no emite perfil');
   reg.reiniciarPaletas();
+});
+
+test('W-PERF-08 las 25 paletas del kit traen init explicito y no cambian el color', () => {
+  assert.equal(paletas.length, 25, 'el kit tiene 25 paletas');
+  for (const p of paletas as ({ value: string; h: number; s: string; b: string; tint?: number; fontTint?: number; init?: PerfilInit })[]) {
+    const init = p.init;
+    assert.ok(init, `${p.value} sin init`);
+    assert.ok(init.bg && init.card && init.title, `${p.value} sin las tres entidades`);
+    assert.equal(init.bg.hue, 0, `${p.value} bg.hue`);
+    assert.equal(init.bg.lum, 0, `${p.value} bg.lum`);
+    assert.equal(init.bg.sat, 100, `${p.value} bg.sat`);
+    assert.equal(init.card.lum, 0, `${p.value} card.lum`);
+    assert.equal(init.title.lum, 0, `${p.value} title.lum`);
+    // El init por defecto NO cambia el color: el mismo color que sin perfil, en los cuatro casos.
+    const sem = { h: p.h, s: p.s, b: p.b, tint: p.tint, fontTint: p.fontTint };
+    for (const [t, panda] of CASOS) {
+      const con = derivarPerfil(sem, init, t, panda);
+      const sin = derivarPerfil(sem, undefined, t, panda);
+      assert.deepEqual(con.bg.inicio, sin.bg.inicio, `${p.value} bg ${t} panda=${panda}`);
+      assert.deepEqual(con.bg.fin, sin.bg.fin, `${p.value} bg fin ${t} panda=${panda}`);
+      assert.deepEqual(con.card.inicio, sin.card.inicio, `${p.value} card ${t} panda=${panda}`);
+      assert.deepEqual(con.title.inicio, sin.title.inicio, `${p.value} title ${t} panda=${panda}`);
+      assert.deepEqual(con.texto, sin.texto, `${p.value} texto ${t} panda=${panda}`);
+    }
+  }
+});
+
+test('W-PERF-09 el init del kit se lee cuando la paleta no es de ningun plugin', async () => {
+  const cat = await import('../../../src/styles/paletas-catalogo.ts?init');
+  const delKit = cat.initDe('delfin');
+  assert.ok(delKit, 'delfin sin init');
+  assert.ok(delKit.bg && delKit.card && delKit.title, 'el init del kit no trae las tres entidades');
+  assert.equal(cat.initDe('no-existe-esta'), undefined, 'una paleta que nadie registra no trae init');
+  // El perfil guardado manda sobre el init del kit (el ajuste del usuario).
+  assert.equal(cat.initDe('delfin')?.bg?.lum, 0, 'el init del kit trae el valor por defecto');
+});
+
+test('W-PERF-10 el texto de pagina sigue al fondo del perfil', () => {
+  // Con el fondo al extremo el texto de pagina se aclara con el negro y se oscurece con el blanco (los cuatro casos).
+  const css = perfilCss('x', SEM, { bg: { lum: -100 } });
+  assert.match(css, /--iswc-text-page:#ffffff/, 'el texto de pagina no se aclara con el fondo negro');
+  assert.match(css, /--iswc-text-page:#000000/, 'el texto de pagina no se oscurece con el fondo blanco');
+  assert.match(css, /--iswc-bg-page:#000000/, 'el fondo no llega al extremo');
 });
 
 export default lista();
