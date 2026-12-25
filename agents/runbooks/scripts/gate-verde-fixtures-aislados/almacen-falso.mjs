@@ -24,7 +24,8 @@
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const argv = process.argv.slice(2);
 const arg = (n) => argv.find((a) => a.startsWith(`--${n}=`))?.slice(n.length + 3);
@@ -80,11 +81,13 @@ function codigoDe(dir, acc = []) {
 
 // EL AISLAMIENTO GLOBAL: la entrada de los procesos hijo (o cualquier ayudante) aísla el almacén
 // antes de que se importe el archivo de pruebas.
+// El propio detector se excluye: menciona el nombre del aislamiento al buscarlo.
+const esteScript = fileURLToPath(import.meta.url);
 for (const abs of codigoDe(repo)) {
-  if (abs.endsWith('.test.ts')) continue;
+  if (abs.endsWith('.test.ts') || resolve(abs) === esteScript) continue;
   let txt;
   try { txt = readFileSync(abs, 'utf8'); } catch { continue; }
-  if (txt.includes('aislarAlmacenes(') || txt.includes('aislarAlmacenes()')) {
+  if (txt.includes('isolateStores()')) {
     out.aislamiento_global = relative(repo, abs).replaceAll('\\', '/');
     break;
   }

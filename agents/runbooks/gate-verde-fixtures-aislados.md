@@ -111,12 +111,12 @@ de la máquina (un SQLite en `DENO_DIR/location_data`): el estado se comparte co
 otras pruebas, y el rojo sale cuando el otro proceso ya escribió.
 
 **En el kit el aislamiento es GLOBAL** (no por archivo): la entrada de cada proceso hijo
-(`agents/scripts/prueba-hijo.ts`) llama a `aislarAlmacenes()`
-(`agents/tests/_shared/almacen-falso.ts`), que sustituye `localStorage` y `sessionStorage` por
+(`agents/scripts/prueba-hijo.ts`) llama a `isolateStores()`
+(`agents/tests/_shared/storage-fake.ts`), que sustituye `localStorage` y `sessionStorage` por
 almacenes **en memoria** antes de importar el archivo de pruebas. Así ninguna prueba ve lo que
 escribió otra (ni otra corrida): el rojo que aparecía antes —`icon-indice (a)`: «el icono del
 segundo plugin» encontraba el `iswc:icon:mdi:home` que había dejado `icon-plugin-base`— desaparece.
-El guardián `agents/tests/gobernanza/almacen-aislado.test.ts` avisa si se quita el aislamiento.
+El guardián `agents/tests/gobernanza/storage-isolated.test.ts` avisa si se quita el aislamiento.
 
 ```bash
 node agents/runbooks/scripts/gate-verde-fixtures-aislados/almacen-falso.mjs --repo=.

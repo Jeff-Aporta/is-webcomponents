@@ -1,11 +1,11 @@
 // @contexto INDICE.md · agents/tests/README.md
 /**
- * almacen-falso.ts — el almacén EN MEMORIA de las pruebas, AISLADO por proceso.
+ * storage-fake.ts — el almacén EN MEMORIA de las pruebas, AISLADO por proceso.
  *
  * QUÉ HACE:
- *   - `storageEnMemoria()`: un `Storage` de mentira (`getItem`, `setItem`, `removeItem`, `clear`,
+ *   - `inMemoryStorage()`: un `Storage` de mentira (`getItem`, `setItem`, `removeItem`, `clear`,
  *     `key` y `length`), con las reglas del `Storage` de verdad (los valores son cadenas).
- *   - `aislarAlmacenes()`: sustituye `localStorage` y `sessionStorage` por SI de verdad
+ *   - `isolateStores()`: sustituye `localStorage` y `sessionStorage` por SI de verdad
  *     (`Object.defineProperty`), NO por asignación.
  *
  * POR QUÉ EXISTE (el rojo que lo mourió):
@@ -16,31 +16,31 @@
  *   mismo nombre y falla por un dato ajeno (rojo intermitente: «el icono del segundo plugin»).
  *
  * DÓNDE SE USA: `agents/scripts/prueba-hijo.ts` (la entrada de CADA proceso hijo de pruebas)
- *   llama a `aislarAlmacenes()` ANTES de importar el archivo de pruebas: cada archivo se queda
+ *   llama a `isolateStores()` ANTES de importar el archivo de pruebas: cada archivo se queda
  *   con su almacén y ninguno ve el estado de otro.
  */
 
 /** Almacén en memoria con la interfaz de `Storage`. */
-export function storageEnMemoria(): Storage {
-  const datos = new Map<string, string>();
+export function inMemoryStorage(): Storage {
+  const entries = new Map<string, string>();
   return {
     get length(): number {
-      return datos.size;
+      return entries.size;
     },
-    key(indice: number): string | null {
-      return [...datos.keys()][indice] ?? null;
+    key(index: number): string | null {
+      return [...entries.keys()][index] ?? null;
     },
-    getItem(clave: string): string | null {
-      return datos.get(clave) ?? null;
+    getItem(key: string): string | null {
+      return entries.get(key) ?? null;
     },
-    setItem(clave: string, valor: string): void {
-      datos.set(clave, String(valor));
+    setItem(key: string, value: string): void {
+      entries.set(key, String(value));
     },
-    removeItem(clave: string): void {
-      datos.delete(clave);
+    removeItem(key: string): void {
+      entries.delete(key);
     },
     clear(): void {
-      datos.clear();
+      entries.clear();
     },
   };
 }
@@ -49,10 +49,10 @@ export function storageEnMemoria(): Storage {
  * Sustituye `localStorage` y `sessionStorage` por almacenes EN MEMORIA.
  * Es idempotente: si ya están sustituidos (una prueba que define su propio doble), no se tocan.
  */
-export function aislarAlmacenes(): void {
-  for (const nombre of ['localStorage', 'sessionStorage'] as const) {
-    const actual = Object.getOwnPropertyDescriptor(globalThis, nombre);
-    if (actual && !actual.get && !actual.set) continue; // ya es un dato (doble de la prueba)
-    Object.defineProperty(globalThis, nombre, { value: storageEnMemoria(), configurable: true, writable: true });
+export function isolateStores(): void {
+  for (const name of ['localStorage', 'sessionStorage'] as const) {
+    const current = Object.getOwnPropertyDescriptor(globalThis, name);
+    if (current && !current.get && !current.set) continue; // ya es un dato (doble de la prueba)
+    Object.defineProperty(globalThis, name, { value: inMemoryStorage(), configurable: true, writable: true });
   }
 }
