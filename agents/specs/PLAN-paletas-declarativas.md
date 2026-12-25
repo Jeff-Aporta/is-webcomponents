@@ -45,8 +45,8 @@ quemadas: lista solo las que registran los plugins declarados.
 | 7 | `pal-10-perfil-nucleo` | iswc-base | Perfil por entidad (bg/card/title: hue, lum, sat, angle, to), degradados, `init` y variantes, unicidad | hecho (059bf9d069; init/variante en palettes.json de plugins, perfil derivado y comparado con el navegador) |
 | 8 | `pal-11-controles-angulo` | iswc-ui-kit | `iswc-angle-dial` e `iswc-color-range` genéricos | hecho (ui-kit 1fd78b24; e2e W-POL-01..05) |
 | 9 | `pal-12-selector-perfil` | iswc-ui-kit | Variantes agrupadas, `init` al elegir, panel «Ajustar» | hecho (ui-kit 4db6a97d; kit 09870bbfab; e2e W-ADJ-01..04, gate completo verde) |
-| 10 | `pal-13-paletas-nuevas` | iswc-ui-kit | 30 paletas base nuevas + variantes | hecho (ui-kit e6675216 y kit a095db1a22; `src/palettes-uikit.json`: 30 bases y 7 variantes, cardenal con 3; W-PUK-01..05; gate completo verde). Capturas: ui-kit 4caf9edd (`agents/evidencias/paletas/`) |
-| 11 | `pal-14-auditoria-perfil` | (solo lectura) | Auditoría de las fases 7-10 | hecho (informe en main; ❌ cerrados con las capturas de pal-17, ui-kit 4caf9edd) |
+| 10 | `pal-13-paletas-nuevas` | iswc-ui-kit | 30 paletas base nuevas + variantes | hecho (ui-kit e6675216 y kit a095db1a22; `src/palettes-uikit.json`: 30 bases y 7 variantes, cardenal con 3; W-PUK-01..05; gate completo verde). Capturas: ui-kit 4caf9edd (`agents/evidencias/paletas/`). El prefijo de las 37 propias lo corrigió `pal-17` (`iswu-*`, ui-kit `08f86f89`): con `uikit-*` el loader rechazaba el archivo entero y el selector salía vacío |
+| 11 | `pal-14-auditoria-perfil` | (solo lectura) | Auditoría de las fases 7-10 | hecho (informe en main; ❌ cerrados con las capturas de pal-17, ui-kit 4caf9edd). La auditoría del 24-dic encontró otro ❌ (el prefijo de las propias no era el del plugin) y lo cerró `pal-17` (ui-kit `08f86f89`, DER repineado a `54bb88ee`: el `palettes.json` del pin sirve 62 entradas, 37 con `init`, y el selector lista 55 bases con las 7 variantes agrupadas) |
 | 12 | `pal-15-cfg-singleton` | iswc-base (+ ui-kit) | Configuración de paletas única (singleton): catálogo kit + plugins, elección persistente, restauración tardía; sin listas fijas | hecho (95b5629d82; e2e `f754d2adce`) |
 | 13 | `pal-16-iconos-sin-404` | iswc-base | `<iswc-icon>` sin peticiones fallidas a carpetas de plugins que no publican íconos | hecho (`ce363f156b`) |
 
@@ -179,7 +179,7 @@ Defectos = el aspecto de hoy (`colorized`): ningún modificador cambia el CSS ac
 
 **Configuración inicial por paleta** (en `palettes.json` del plugin, validada con Zod en el kit):
 ```json
-{ "value": "uikit-cardenal", "h": 350, "s": 70, "b": 45,
+{ "value": "iswu-cardenal", "h": 350, "s": 70, "b": 45,
   "init": { "panda": true,
             "bg":    { "lum": 10, "sat": 60, "angle": 135, "to": { "hue": 20, "lum": -5 } },
             "card":  { "lum": 15 },
@@ -188,7 +188,7 @@ Defectos = el aspecto de hoy (`colorized`): ningún modificador cambia el CSS ac
 Al elegir la paleta se aplican su `panda` y su perfil (lo que el usuario haya ajustado a mano para esa paleta persiste
 por encima, con un «restablecer»).
 
-**Variantes, no duplicados:** una entrada puede ser `{ "value": "uikit-cardenal-noche", "variante": "uikit-cardenal",
+**Variantes, no duplicados:** una entrada puede ser `{ "value": "iswu-cardenal-noche", "variante": "iswu-cardenal",
 "label": "Cardenal · noche", "init": {…} }`: reutiliza las semillas y el CSS de la base y solo cambia `init`. **Dos
 paletas base no pueden ser equivalentes**: la prueba exige distancia mínima entre bases (ΔE2000 ≥ 20 del color principal,
 o, entre colores con saturación > 25, diferencia de tono ≥ 18 °). Lo cercano se modela como variante.
@@ -221,11 +221,16 @@ dark el mismo valor de `lum` va en sentido contrario; recargar conserva; teclado
 
 ## Fase 10 — 30 paletas nuevas (`pal-13-paletas-nuevas`, depende de las fases 1 y 7)
 
-En `iswc-ui-kit/src/palettes.json` (prefijo `uikit-`): **30 paletas base nuevas**, cada una con nombre propio y un
+En `iswc-ui-kit/src/palettes.json` (prefijo **del plugin**: `iswu-`, el que declara `plugin.json`): **30 paletas base nuevas**, cada una con nombre propio y un
 `init` pensado para que se vea bien (panda, perfil y degradados donde luzcan), todas distintas entre sí y de las 25
 actuales según la regla de unicidad (si un color queda cerca de uno existente, va como variante). Además, variantes de las
 paletas que lo merezcan (cardenal incluida). Las pruebas de la fase 7 deben pasar con el catálogo completo; capturas de
 cada paleta en claro y oscuro en la demo.
+
+**El prefijo manda** (contrato, punto 3): el `value` de cada paleta empieza por el `prefijo` del plugin. El loader
+rechaza el archivo entero si alguna no lo cumple («la paleta X debe empezar por iswu-»), así que con un prefijo que no
+sea el del plugin no se registra NINGUNA: el selector sale vacío en cualquier consumidor que declare
+`"paletas": ["*"]`. Por eso las 37 propias se llaman `iswu-*` (`pal-17`, ui-kit `08f86f89`) y no `uikit-*`.
 
 ## Fase 11 — Auditoría (`pal-14-auditoria-perfil`, depende de las fases 9 y 10, solo lectura)
 
