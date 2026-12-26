@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
-import { PALETTES, checkSurfaceContrast, SURFACE_MIX, SURFACE_PAIRS, BG2FONT_UMBRAL, BG2FONT_CROMA, bg2fontRgb, resolvePalette } from '../../../src/styles/palette-build.ts';
+import { PALETTES, checkSurfaceContrast, SURFACE_MIX, SURFACE_PAIRS, BG2FONT_UMBRAL, BG2FONT_CROMA, bg2fontRgb, resolvePalette, contrastRatio, familyText } from '../../../src/styles/palette-build.ts';
 
 const { test, lista } = coleccionPruebas({ categoria: 'what' });
 const root = join(import.meta.dirname ?? '.', '..', '..', '..');
@@ -31,6 +31,27 @@ test('superficies: contraste AA con cualquier marca sobria, de casi negra a casi
   assert.deepEqual(failures.slice(0, 5).map((f) => `${f.palette} ${f.modo} ${f.superficie} ${f.fg} ${f.ratio}<${f.min}`), []);
 });
 
+test('superficies: el texto de cada familia contrasta sobre el fondo y sobre su propio tinte', () => {
+  const css = leer('src/styles/is-base.scss') + leer('src/styles/palettes.scss');
+  const named: Record<string, string> = { crimson: '#dc143c' };
+  const families = ['success', 'warning', 'danger', 'info'].flatMap((name) =>
+    [...css.matchAll(new RegExp(`--iswc-color-${name}: ([^;]+);`, 'g'))].map((m) => ({ name, hex: named[m[1]!] ?? m[1]! })));
+  assert.ok(families.length >= 4, 'las cuatro familias tienen su semilla');
+  const failures: string[] = [];
+  for (const palette of PALETTES) for (const theme of ['light', 'dark'] as const) {
+    const set = resolvePalette(palette, theme);
+    for (const { name, hex } of families) {
+      const color = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
+      const text = familyText(set.bg, color);
+      for (const base of [set.bg, set['bg-elev']]) for (const tint of [0, 0.18]) {
+        const ratio = contrastRatio(text, base.map((v, i) => v * (1 - tint) + color[i]! * tint) as [number, number, number]);
+        if (!(ratio >= 4.5)) failures.push(`${palette.value} ${theme} ${name} tinte ${tint}: ${ratio.toFixed(2)}`);
+      }
+    }
+  }
+  assert.deepEqual(failures.slice(0, 6), []);
+});
+
 test('superficies: el mixin SCSS espeja SURFACE_MIX y bg2font', () => {
   const mixins = leer('src/styles/_mixins.scss');
   const bloque = mixins.slice(mixins.indexOf('@mixin superficie'), mixins.indexOf('@mixin papel'));
@@ -38,6 +59,7 @@ test('superficies: el mixin SCSS espeja SURFACE_MIX y bg2font', () => {
   assert.equal(pct('text-soft'), SURFACE_MIX.soft);
   assert.equal(pct('text-dim'), SURFACE_MIX.dim);
   assert.equal(pct('brand-text'), SURFACE_MIX.brand);
+  assert.ok(bloque.includes(`--iswc-#{$family}-text: color-mix(in oklab, var(--iswc-color-#{$family}) ${SURFACE_MIX.family * 100}%, var(--iswc-surface-text))`), 'las familias salen del fondo');
   assert.match(bloque, /--iswc-surface-text: #\{bg2font\(var\(--iswc-surface-bg\)\)\}/);
   assert.match(mixins, new RegExp(`--iswc-bg2font-umbral, ${BG2FONT_UMBRAL}`));
   assert.match(leer('src/styles/is-base.scss'), new RegExp(`--iswc-bg2font-umbral: ${BG2FONT_UMBRAL};`));

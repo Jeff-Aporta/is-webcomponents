@@ -370,8 +370,8 @@ function mixOklab(a: Rgb, p: number, b: Rgb): Rgb {
 
 /** Umbral por defecto de `--iswc-bg2font-umbral` (is-base). */
 export const BG2FONT_UMBRAL = 0.65;
-/** Porcentajes de `@mixin superficie` (_mixins.scss): texto suave, tenue y el de marca. */
-export const SURFACE_MIX = { soft: 0.72, dim: 0.68, brand: 0.45 } as const;
+/** Porcentajes de `@mixin superficie` (_mixins.scss): texto suave, tenue, el de marca y el de cada familia (éxito, aviso, peligro, info). */
+export const SURFACE_MIX = { soft: 0.72, dim: 0.68, brand: 0.45, family: 0.5 } as const;
 
 /** Peso del croma en el corte de `bg2font` (un color saturado se ve más oscuro que su L). */
 export const BG2FONT_CROMA = 0.5;
@@ -388,6 +388,11 @@ export function bg2fontRgb(bg: Rgb): Rgb {
 export function surfaceTexts(bg: Rgb, brand: Rgb): Record<SurfaceText, Rgb> {
   const t = bg2fontRgb(bg);
   return { text: t, 'text-soft': mixOklab(t, SURFACE_MIX.soft, bg), 'text-dim': mixOklab(t, SURFACE_MIX.dim, bg), 'brand-text': mixOklab(brand, SURFACE_MIX.brand, t) };
+}
+
+/** El texto de una familia semántica sobre un fondo (`--iswc-success-text` y compañía). */
+export function familyText(bg: Rgb, family: Rgb): Rgb {
+  return mixOklab(family, SURFACE_MIX.family, bg2fontRgb(bg));
 }
 
 /** Mínimos del contrato de superficies: [texto, mínimo]. */
