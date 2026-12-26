@@ -469,7 +469,9 @@ test('gobernanza/loader-plugin-externo: api — se revalida por ETag, nunca forc
     const { fetchJson: _sin, ...deps } = mundo().deps;
     await m.cargarPluginExterno({ api: API }, deps);
     await m.cargarPluginExterno(PETICION, deps);
-  } finally { g.fetch = original; }
+  } finally {
+    g.fetch = original;
+  }
   assert.equal(modos[`${API}plugin.json`], 'no-cache');
   assert.equal(modos[`${raizDe(SHA)}plugin.json`], 'force-cache');
 });
@@ -496,7 +498,9 @@ test('gobernanza/loader-plugin-externo: api — con 404, JSON roto o API caida l
       assert.equal(m.paletasExternas().length, 0, `${que}: ninguna paleta a medias`);
       assert.ok(m.listarPaletas().includes('delfin'), `${que}: siguen las del kit`);
     }
-  } finally { g.fetch = original; }
+  } finally {
+    g.fetch = original;
+  }
 });
 
 test('gobernanza/loader-plugin-externo: api — loadPlugin importa el registrador desde la direccion', async () => {
