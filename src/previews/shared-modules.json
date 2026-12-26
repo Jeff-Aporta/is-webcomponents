@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T14:30:51.681Z",
+  "generatedAt": "2026-12-26T15:12:42.699Z",
   "count": 39,
   "modules": [
     {
@@ -150,7 +150,7 @@
       "id": "color",
       "path": "src/core/color.ts",
       "summary": "Módulo compartido `color.ts`.",
-      "bytes": 6513,
+      "bytes": 8940,
       "exports": [
         "normalizeTkHue",
         "SERIE_HUES",
@@ -159,6 +159,9 @@
         "tkHueToHex",
         "resolveTkHue",
         "pastelColor",
+        "colorContrast",
+        "flattenColors",
+        "legibleInk",
         "contrastFontColor",
         "bg2fontColor"
       ]
