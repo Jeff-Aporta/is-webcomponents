@@ -65,8 +65,13 @@
   @return #{'color-mix(in oklab, #{$color} 45%, var(--iswc-surface-text, var(--iswc-text)))'};
 }
 
+/// El fondo sólido de un color: baja su luminosidad cuando su letra es blanca.
+@function fondo-solido($color) {
+  @return #{'oklch(from #{$color} calc(l * (1 - 0.25 * clamp(0, round(calc((var(--iswc-bg2font-umbral, 0.65) + c * 0.5 - l) * 1000), 1), 1))) c h)'};
+}
+
 @mixin relleno($color) {
-  --_relleno: #{'oklch(from #{$color} calc(l * (1 - 0.25 * clamp(0, round(calc((var(--iswc-bg2font-umbral, 0.65) + c * 0.5 - l) * 1000), 1), 1))) c h)'};
+  --_relleno: #{fondo-solido($color)};
   background: var(--_relleno);
   color: #{bg2font($color)};
 }
@@ -120,46 +125,41 @@
 //   fondo saturado. Se usa dentro de `:host([color="X"])`.
 @mixin tones($family) {
   --_tone: var(--iswc-color-#{$family});
-  --_tone-strong: var(--iswc-color-#{$family}-strong);
-  --_tone-stronger: var(--iswc-color-#{$family}-stronger);
-  --_tone-strongest: var(--iswc-color-#{$family}-stronger);
+  --_tone-strong: #{fondo-solido(var(--_tone))};
+  --_tone-stronger: color-mix(in oklab, var(--_tone-strong) 90%, black);
+  --_tone-strongest: color-mix(in oklab, var(--_tone-strong) 82%, black);
   --_tone-paler: var(--iswc-color-#{$family}-paler);
   --_tone-pale: var(--iswc-color-#{$family}-pale);
   --_tone-text: var(--iswc-#{$family}-text, var(--_tone-stronger));
   --_tone-soft: color-mix(in srgb, var(--_tone) 18%, transparent);
   --_tone-soft-active: color-mix(in srgb, var(--_tone) 28%, transparent);
-  --_tone-on: #{bg2font(var(--_tone-strong))};
+  --_tone-on: #{bg2font(var(--_tone))};
 }
 
-// brand: `_tone-stronger` y `_tone-strongest` llevan fallback a dodgerblue
-// por si la paleta se desactiva (palettes.css ausente) y no se pueden
-// derivar las rampa de hsl(from ...). W24 phase.
 @mixin brand-tones {
   --_tone: var(--iswc-color-brand);
-  --_tone-strong: var(--iswc-color-brand-strong);
-  --_tone-stronger: var(--iswc-color-brand-stronger, color-mix(in srgb, dodgerblue 86%, oklch(from var(--iswc-color-neutral) 0 0 0)));
-  --_tone-strongest: var(--iswc-color-brand-strongest, color-mix(in srgb, dodgerblue 74%, oklch(from var(--iswc-color-neutral) 0 0 0)));
+  --_tone-strong: #{fondo-solido(var(--_tone))};
+  --_tone-stronger: color-mix(in oklab, var(--_tone-strong) 90%, black);
+  --_tone-strongest: color-mix(in oklab, var(--_tone-strong) 82%, black);
   --_tone-paler: var(--iswc-color-brand-paler);
   --_tone-pale: var(--iswc-color-brand-pale);
   --_tone-text: var(--iswc-brand-text, var(--_tone-stronger));
   --_tone-soft: color-mix(in srgb, var(--_tone) 18%, transparent);
   --_tone-soft-active: color-mix(in srgb, var(--_tone) 28%, transparent);
-  --_tone-on: #{bg2font(var(--_tone-strong))};
+  --_tone-on: #{bg2font(var(--_tone))};
 }
 
-// info: `_tone-strongest` cae a `stronger` (la rampa info solo tiene 4
-// escalones canonicos + paler/pale, no deepest).
 @mixin info-tones {
   --_tone: var(--iswc-color-info);
-  --_tone-strong: var(--iswc-color-info-strong);
-  --_tone-stronger: var(--iswc-color-info-stronger);
-  --_tone-strongest: var(--iswc-color-info-strongest, var(--iswc-color-info-stronger));
+  --_tone-strong: #{fondo-solido(var(--_tone))};
+  --_tone-stronger: color-mix(in oklab, var(--_tone-strong) 90%, black);
+  --_tone-strongest: color-mix(in oklab, var(--_tone-strong) 82%, black);
   --_tone-paler: var(--iswc-color-info-paler);
   --_tone-pale: var(--iswc-color-info-pale);
   --_tone-text: var(--iswc-info-text, var(--_tone-stronger));
   --_tone-soft: color-mix(in srgb, var(--_tone) 18%, transparent);
   --_tone-soft-active: color-mix(in srgb, var(--_tone) 28%, transparent);
-  --_tone-on: #{bg2font(var(--_tone-strong))};
+  --_tone-on: #{bg2font(var(--_tone))};
 }
 
 // neutral: `_tone-text` es el propio tono (no control-text) para que el
