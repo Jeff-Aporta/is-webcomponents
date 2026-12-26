@@ -8,6 +8,8 @@
  *
  *   `lum`: «+» en bg/card ALEJA del texto (más claro en light, más oscuro en dark); en title «+» ACERCA al máximo
  *   contraste (más oscuro en light, más claro en dark). A ±100 llega a blanco o negro.
+ *   En una superficie CLARA el croma acompaña a `lum`: al oscurecerla gana color (si no, queda un gris sucio) y al
+ *   aclararla se desatura. Lo neutro sigue neutro y `sat` escala el resultado.
  *
  * Los defectos son el CSS de hoy: un perfil vacío NO emite nada (`perfilCss` devuelve ''). Reglas fijas del derivador:
  *   - card al menos un tono más claro que bg (en el juego de superficies del tema; si los valores lo violan, se corrige);
@@ -23,6 +25,9 @@ import type { AjusteColor, EntidadDerivada, Pareja, PerfilDerivado, PerfilInit, 
 const AA = 4.5;
 const BLANCO: Srgb01 = { r: 1, g: 1, b: 1 };
 const NEGRO: Srgb01 = { r: 0, g: 0, b: 0 };
+/** Croma que gana una superficie clara por cada punto de L que se oscurece, y croma desde el que cuenta como color. */
+const CROMA_POR_SOMBRA = 0.45;
+const CROMA_CON_COLOR = 0.006;
 const ok = (l: number, c: number, h: number): Srgb01 => oklchARgb({ l, c, h });
 
 const pct = (v: string | number | undefined, defecto: number): number => (v === undefined ? defecto : typeof v === 'number' ? v : Number.parseFloat(v) / 100);
@@ -49,22 +54,25 @@ function bases(sem: Semillas): { slBg: Srgb01; slElev: Srgb01; slText: Srgb01; s
 /**
  * Aplica un ajuste a un color. `haciaClaro`: el sentido de `lum` «+» (true = hacia el blanco). `lum` mueve L una
  * fracción del camino hacia el extremo (a +100 llega al extremo; a −100, al contrario); `sat` escala el croma; `hue` rota.
+ * `clara`: el color es una superficie clara y su croma acompaña a `lum`.
  */
-function ajustar(c: Srgb01, a: AjusteColor | PerfilSuperficie, haciaClaro: boolean): Srgb01 {
+function ajustar(c: Srgb01, a: AjusteColor | PerfilSuperficie, haciaClaro: boolean, clara = false): Srgb01 {
   const o = rgbAOklch(c);
   const lum = a.lum ?? 0;
   const objetivo = (lum >= 0) === haciaClaro ? 1 : 0;
   const t = Math.abs(lum) / 100;
   const l = o.l + (objetivo - o.l) * t;
-  const chroma = o.c * ((a.sat ?? 100) / 100) * (1 - t * (lum !== 0 && (l <= 0.001 || l >= 0.999) ? 1 : 0));
+  const color = Math.min(1, o.c / CROMA_CON_COLOR);
+  const base = !clara ? o.c : l < o.l ? o.c + (o.l - l) * CROMA_POR_SOMBRA * color * (l / o.l) : o.c * (1 - t);
+  const chroma = base * ((a.sat ?? 100) / 100) * (1 - t * (lum !== 0 && (l <= 0.001 || l >= 0.999) ? 1 : 0));
   return oklchARgb({ l, c: chroma, h: o.h + (a.hue ?? 0) } satisfies Oklch);
 }
 
 
-function entidad(base: Srgb01, p: PerfilSuperficie | undefined, haciaClaro: boolean): Pareja {
-  const inicio = ajustar(base, p ?? {}, haciaClaro);
+function entidad(base: Srgb01, p: PerfilSuperficie | undefined, haciaClaro: boolean, clara = false): Pareja {
+  const inicio = ajustar(base, p ?? {}, haciaClaro, clara);
   // `to`: variación del color de la propia entidad (ya ajustado); sin `to` el fin es el inicio.
-  const fin = p?.to ? ajustar(inicio, p.to, haciaClaro) : inicio;
+  const fin = p?.to ? ajustar(inicio, p.to, haciaClaro, clara) : inicio;
   return { inicio, fin };
 }
 
@@ -103,15 +111,15 @@ export function derivarPerfil(sem: Semillas, init: PerfilInit | undefined, tema:
   const textoCard = claroTema ? b.slText : b.sdText;
 
   // bg/card: «+» aleja del texto = hacia el blanco en light, hacia el negro en dark.
-  const bg = entidad(baseBg, init?.bg, claroPagina);
-  const card = entidad(baseCard, init?.card, claroTema);
+  const bg = entidad(baseBg, init?.bg, claroPagina, claroPagina);
+  const card = entidad(baseCard, init?.card, claroTema, claroTema);
   // Regla: card al menos un tono más claro que el bg del MISMO juego (el del tema). Se corrige subiendo card.
-  const bgTema = panda ? entidad(claroTema ? b.slBg : b.sdBg, init?.bg, claroTema) : bg;
+  const bgTema = panda ? entidad(claroTema ? b.slBg : b.sdBg, init?.bg, claroTema, claroTema) : bg;
   const minimo = (p: Pareja, q: Pareja) => Math.min(luminancia(p.inicio), luminancia(p.fin)) >= Math.max(luminancia(q.inicio), luminancia(q.fin)) + 0.004;
   if (!minimo(card, bgTema)) {
     const sube = (x: Srgb01) => minimo({ inicio: x, fin: card.fin === card.inicio ? x : card.fin }, bgTema);
     card.inicio = empujar(card.inicio, true, sube);
-    if (card.fin === entidad(baseCard, init?.card, claroTema).inicio) card.fin = card.inicio;
+    if (card.fin === entidad(baseCard, init?.card, claroTema, claroTema).inicio) card.fin = card.inicio;
     else card.fin = empujar(card.fin, true, (x) => luminancia(x) >= Math.max(luminancia(bgTema.inicio), luminancia(bgTema.fin)) + 0.004);
   }
 

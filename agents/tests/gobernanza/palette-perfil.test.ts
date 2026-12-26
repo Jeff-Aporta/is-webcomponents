@@ -12,10 +12,11 @@
  *   W-PERF-08  las 25 paletas del kit traen `init` explícito (valores por defecto) y no cambian el color
  *   W-PERF-09  el `init` del kit se lee cuando la paleta no es de ningún plugin
  *   W-PERF-10  el texto de página sigue al fondo del perfil
+ *   W-PERF-15  un fondo claro oscurecido gana color, uno aclarado lo pierde y lo neutro sigue neutro
  */
 import assert from 'node:assert/strict';
 import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
-import { contraste, deltaE2000, diferenciaDeTono, luminancia } from '../../../src/styles/palette-color.ts';
+import { contraste, deltaE2000, diferenciaDeTono, luminancia, rgbAOklch } from '../../../src/styles/palette-color.ts';
 import { hslToRgb } from '../../../src/styles/palette-build.ts';
 import type { PerfilInit, Srgb01 } from '../../../src/styles/schemas.ts';
 import { derivarPerfil, perfilCss, sonDistintas } from '../../../src/styles/palette-perfil.ts';
@@ -58,6 +59,18 @@ test('W-PERF-04 lum relativo al tema: +100 llega al extremo', () => {
   const d = derivarPerfil(SEM, { bg: { lum: 100 } }, 'dark', false).bg.inicio;
   assert.ok(l.every((v) => v >= 250), `light ${l}`);
   assert.ok(d.every((v) => v <= 5), `dark ${d}`);
+});
+
+test('W-PERF-15 un fondo claro oscurecido gana color y uno aclarado lo pierde', () => {
+  const croma = (sem: typeof SEM, lum: number, tema: 'light' | 'dark', panda: boolean) => rgbAOklch(rgb(derivarPerfil(sem, { bg: { lum } }, tema, panda).bg.inicio)).c;
+  for (const sem of [SEM, { h: 140, s: '15%', b: '12%' }, { h: 40, s: '42%', b: '14%' }]) {
+    for (const [tema, panda] of [['light', false], ['dark', true]] as const) {
+      assert.ok(croma(sem, -12, tema, panda) >= 0.035, `oscurecido con color ${sem.h} ${tema}`);
+      assert.ok(croma(sem, -24, tema, panda) > croma(sem, -12, tema, panda), `más oscuro, más color ${sem.h} ${tema}`);
+      assert.ok(croma(sem, 40, tema, panda) < croma(sem, 0, tema, panda), `aclarado, más suave ${sem.h} ${tema}`);
+    }
+  }
+  assert.ok(croma({ h: 0, s: '0%', b: '50%' }, -24, 'light', false) < 0.004, 'lo neutro sigue neutro');
 });
 
 test('W-PERF-05 unicidad de bases', () => {
