@@ -38,7 +38,7 @@ function ratio(el: Element): number {
 }
 
 const FENCE = '`'.repeat(3);
-const TEXT = ['# Titulo', '', 'Un parrafo con [enlace](https://example.com), `codigo` y <kbd>Ctrl</kbd>.', '', '| Plato | Precio |', '| --- | --- |', '| Sopa | [doce](https://example.com) |', '', '> [!WARNING]', '> Cuidado con esto.', '', FENCE + 'js', 'const total = 12;', FENCE].join('\n');
+const TEXT = ['# Titulo', '', 'Un parrafo con [enlace](https://example.com), `codigo` y <kbd>Ctrl</kbd>.', '', '| Plato | Precio |', '| --- | --- |', '| Sopa | [doce](https://example.com) |', '', '> [!WARNING]', '> Cuidado con esto.', '', FENCE + 'js', 'const amount = 12;', FENCE].join('\n');
 
 /** Pinta la escena en un modo y devuelve lo que no se lee. */
 async function scene(theme: string, panda: boolean): Promise<true | string> {
@@ -52,7 +52,7 @@ async function scene(theme: string, panda: boolean): Promise<true | string> {
   await new Promise((done) => setTimeout(done, 1200));
   const all = readable(document).filter((el) => el.id !== 'ancla');
   const seen = all.map((el) => el.textContent!).join(' ');
-  for (const must of ['Texto del panel', 'Sopa', 'Titulo', 'total', 'Ctrl', 'Cuidado']) {
+  for (const must of ['Texto del panel', 'Sopa', 'Titulo', 'amount', 'Ctrl', 'Cuidado']) {
     if (!seen.includes(must)) return `no se pinto «${must}»: ${seen.slice(0, 200)}`;
   }
   const bad = all.map((el) => ({ el, k: ratio(el) })).filter(({ k }) => k < 4.5);
