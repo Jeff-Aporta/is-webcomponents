@@ -403,7 +403,11 @@ async function enPagina<T>(baseURI: string, fn: () => T | Promise<T>): Promise<T
   const g = globalThis as Record<string, unknown>;
   const original = g.document;
   g.document = { baseURI };
-  try { return await fn(); } finally { g.document = original; }
+  try {
+    return await fn();
+  } finally {
+    g.document = original;
+  }
 }
 
 /** Raíz con bloques declarativos `<script data-iswc-plugin>`. */
@@ -502,7 +506,11 @@ test('gobernanza/loader-plugin-externo: api — loadPlugin importa el registrado
   const registro: Record<string, { href: string }> = {};
   const api = { registerApp: () => undefined, getAppComponents: () => ({ ...registro }), load: () => Promise.resolve() };
   const opts = { app: 'crm', repo: API, sha: '', host: API, prefijo: 'crm-' };
-  const info = await cargarPlugin(api, { routeHref: (h) => h }, [], opts, (u) => { importados.push(u); registro['crm-chat'] = { href: u }; return Promise.resolve({}); });
+  const info = await cargarPlugin(api, { routeHref: (h) => h }, [], opts, (u) => {
+    importados.push(u);
+    registro['crm-chat'] = { href: u };
+    return Promise.resolve({});
+  });
   assert.deepEqual(importados, [`${API}crmLoader.min.mjs`]);
   assert.deepEqual(info.tags, ['crm-chat']);
   assert.throws(() => validarOpts({ ...opts, host: undefined }), /repo/, 'sin host sigue exigiendo dueño/repo');
