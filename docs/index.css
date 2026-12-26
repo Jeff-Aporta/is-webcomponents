@@ -1,0 +1,10 @@
+body { margin: 0 auto; padding: 2em 1.25em 4em; max-width: 60em; background: var(--iswc-bg); color: var(--iswc-text);
+       font: 1em/1.6 var(--iswc-sans); }
+h1 { font-size: 1.6em; margin: 0 0 .25em; }
+h2 { font-size: 1.15em; margin: 2em 0 .5em; border-bottom: 0.0625em solid var(--iswc-border); padding-bottom: .3em; }
+p.sub { color: var(--iswc-text-dim); margin: 0 0 1.5em; }
+ul { padding-left: 1.1em; }
+li { margin: .3em 0; }
+a { color: inherit; }
+code { background: var(--iswc-code-bg); padding: .1em .35em; border-radius: .3em; font-size: .9em; }
+.vacio { color: var(--iswc-text-dim); }

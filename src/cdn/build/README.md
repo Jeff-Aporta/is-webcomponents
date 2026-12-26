@@ -7,6 +7,7 @@ generador de bundles, el resolutor de alias y el sellador de assets.
 
 - `construir-app.ts` — el conversor: de una app (HTML + JS) a una app que se sirve sola, con su
   registrador, sus hojas y su `build-stamp.json`.
+- `precarga-boot.ts` — la precarga de cada página, que `construir-app.ts` deja al final de `boot.js`: el HTML queda corto.
 - `contrato-rendimiento.ts` — el guardián del contrato de rendimiento (src/cdn/loader.md §CONTRATO de
   rendimiento): mira lo publicado (`dist/cdn/`) y los HTML de la app y devuelve los incumplimientos (sin
   hash, sin precarga, con cascadas, rutas que no existen). Lo usan el kit y cualquier app.

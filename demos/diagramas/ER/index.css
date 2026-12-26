@@ -1,0 +1,24 @@
+html, body { margin: 0; padding: 0; min-height: 100vh; background: var(--iswc-bg); color: var(--iswc-text); font-family: var(--iswc-sans); }
+body { display: grid; place-items: center; padding: 2.5em 1.25em; }
+main { max-width: 47.5em; width: 100%; }
+h1 { font-size: 1.375em; font-weight: 700; margin: 0 0 0.375em 0; }
+p.lead { color: var(--iswc-text-soft); margin: 0 0 1.5em 0; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.875em; }
+.card {
+  background: var(--iswc-bg-soft); border: 0.0625em solid var(--iswc-border); border-radius: 0.625em;
+  padding: 1.125em; display: grid; gap: 0.375em; text-decoration: none; color: inherit;
+  transition: border-color 0.15s ease;
+}
+.card:hover { border-color: var(--iswc-accent, var(--iswc-color-info)); }
+.card h2 { font-size: 0.9375em; margin: 0; }
+.card p { font-size: 0.75em; color: var(--iswc-text-soft); margin: 0; }
+.card .tag {
+  display: inline-block; font-size: 0.625em; text-transform: uppercase;
+  background: var(--iswc-code-bg); padding: 0.125em 0.375em; border-radius: 0.25em;
+  color: var(--iswc-text-soft); width: max-content;
+}
+.meta {
+  margin-top: 1.75em; padding-top: 1.125em; border-top: 0.0625em solid var(--iswc-border-soft);
+  font-size: 0.75em; color: var(--iswc-text-soft);
+}
+code { background: var(--iswc-code-bg); padding: 0.0625em 0.3125em; border-radius: 0.1875em; font: 0.75em ui-monospace, Menlo, Consolas, monospace; }

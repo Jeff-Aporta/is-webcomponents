@@ -14,7 +14,6 @@
   <link rel="icon" href="https://cdn.jsdelivr.net/gh/__REPO__@__SHA__/dist/assets/favicon.svg" type="image/svg+xml">
   <template data-iswc="precarga:inicio"></template>
   <template data-iswc="precarga:fin"></template>
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/__REPO__@__SHA__/dist/cdn/core/loader.min.mjs">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/__REPO__@__SHA__/dist/cdn/preview/doc-demo-host.min.mjs">
   <script type="module">
     const kit = 'https://cdn.jsdelivr.net/gh/__REPO__@__SHA__/dist/cdn/';
@@ -31,12 +30,6 @@
   </script>
 </head>
 <body>
-  <iswc-doc-demo
-    brand="__TITULO__"
-    brand-icon="mdi:package-variant-closed"
-    brand-href="./"
-    sheets-cache="__PREFIJO__-gallery-sheets"
-    storage-key-nav="__PREFIJO__-gallery-nav"
-  ></iswc-doc-demo>
+  <iswc-doc-demo brand="__TITULO__" brand-icon="mdi:package-variant-closed" brand-href="./" sheets-cache="__PREFIJO__-gallery-sheets" storage-key-nav="__PREFIJO__-gallery-nav"></iswc-doc-demo>
 </body>
 </html>

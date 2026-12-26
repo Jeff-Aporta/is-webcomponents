@@ -279,11 +279,12 @@ Qué hace, en orden:
    cierres dentro el registrador pesaba 19,6 KB; sin ellos, 11,6 KB (+5,8 KB de `deps` al interactuar).
    `asset-hashes.json` y `build-stamp.json`.
 7. **HTML.** Entre `<template data-iswc="precarga:inicio"></template>` y `<template data-iswc="precarga:fin"></template>`: import map (alias y `zod` del pin, más
-   `importMap`), `<meta name="iswc-precargado">`, `modulepreload` del cierre del loader, del de los `kit` de la página
-   (sin los del lote) y de lo que la app importa del kit por alias, el lote, el cierre propio (`app`), `preload as=fetch`
-   de las `.css` hermanas que los componentes piden por red (no las de `iswc:css`), `is-base`/`palettes` no
-   bloqueantes, loader `.min.mjs` y registrador. Fuera del bloque solo pone o quita el `?v=` de las referencias a
-   `<salida>`; `<base href>` se respeta (una base absoluta = la raíz de la app). Un import map fuera del bloque es error.
+   `importMap`), `<meta name="iswc-precargado">`, loader `.min.mjs` y registrador. **La precarga va en `<salida>/boot.js`**
+   (`precarga-boot.ts`), que mira qué página es y pone sus `<link>`: `modulepreload` del cierre del loader, del de los
+   `kit` de la página (sin los del lote) y de lo que la app importa del kit por alias, el lote y el cierre propio
+   (`app`); `preload as=fetch` de las `.css` hermanas que los componentes piden por red (no las de `iswc:css`), e
+   `is-base`/`palettes` no bloqueantes. Si la página no carga `boot.js`, el bloque lo añade. Así una página cabe en 40
+   líneas. Fuera del bloque solo pone o quita el `?v=` de las referencias a `<salida>`; `<base href>` se respeta (una base absoluta = la raíz de la app). Un import map fuera del bloque es error.
    Idempotente: sin cambios, ni el HTML ni `<salida>` cambian (salvo `build-stamp.json`).
 8. **Publicación atómica.** El build compila en una carpeta aparte del **mismo disco** (`<salida>/../.tmp-construir-app`)
    y al final se publica: primero los ficheros nuevos (copia + renombrado: nadie los lee a medias), después los HTML y

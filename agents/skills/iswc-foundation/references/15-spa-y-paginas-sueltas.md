@@ -150,24 +150,21 @@ Reglas duras:
 2. `load()` solo con lo necesario: nunca la lista del kit entero (`KIT_TAGS` + todas las vistas).
 3. Sin `<link rel="stylesheet">` a `is-base.min.css` ni a `palettes.min.css`: el loader los pone.
 4. Sin imports estáticos de componentes ni `L.load('iswc-x')` sueltos: el loader resuelve los tags.
-5. El bloque `<!-- iswc:precarga:inicio/fin -->` lo escribe `deno task build`: no se edita a mano.
+5. El bloque `precarga:inicio`/`precarga:fin` lo escribe `deno task build`: no se edita a mano.
 6. La lista `tags` del bloque declarativo debe ser COMPLETA (incluidos los tags que solo aparecen dentro de un
    shadow): `observar()` no los ve.
 7. Pines por SHA publicado (40 hex), nunca `@main`.
 8. La marca `data-app-ready` y su watchdog se conservan: el gate la mira.
 
-Página local (la que se construye con `construirApp`): el bloque de precarga ya trae loader, registrador, paleta y
-hojas base, así que el arranque de la app es:
+Página local (la que se construye con `construirApp`): el bloque trae loader y registrador, `boot.js` pone la precarga y las
+hojas base, y el arranque es un módulo de la app, el mismo en todas sus páginas:
 
 ```html
-<script type="module">
-  const L = globalThis.iswcLoader;
-  const { KIT_TAGS, tagsArranque } = await import('./dist/cdn/js/kit-tags.min.mjs');
-  await L.cargarDeclarativos();
-  await L.load(...KIT_TAGS, ...tagsArranque());
-  await L.observar();
-</script>
+<script type="module" src="./dist/cdn/js/arranque.min.mjs"></script>
 ```
+
+`arranque.ts` pide `KIT_TAGS` y `tagsArranque()` (o los tags de la vista que diga `<html data-vista>`), después de
+`cargarDeclarativos()` y antes de `observar()`.
 
 Excepción: una página que usa **un solo** componente y lo importa directamente (los demos del kit) no necesita el
 loader: con el loader serían dos peticiones para lo mismo.

@@ -16,23 +16,7 @@
 <link rel="stylesheet" href="./dist/cdn/styles/app.css">
 <template data-iswc="precarga:inicio"></template>
 <template data-iswc="precarga:fin"></template>
-<script type="module">
-  const L = globalThis.iswcLoader;
-  const listo = () => document.documentElement.setAttribute('data-app-ready', '');
-  const watchdog = setTimeout(() => { console.warn('[__PREFIJO__] el arranque excedió 6 s; se revela la página'); listo(); }, 6000);
-  try {
-    if (!L) throw new Error('falta iswcLoader');
-    const { KIT_TAGS, tagsArranque } = await import('./dist/cdn/js/kit-tags.min.mjs');
-    await L.cargarDeclarativos();
-    await L.load(...KIT_TAGS, ...tagsArranque());
-    await L.observar();
-  } catch (e) {
-    console.warn('[__PREFIJO__] arranque', e);
-  } finally {
-    clearTimeout(watchdog);
-    listo();
-  }
-</script>
+<script type="module" src="./dist/cdn/js/arranque.min.mjs"></script>
 </head>
 <body>
   <noscript>JavaScript requerido.</noscript>

@@ -7,7 +7,7 @@
  * (`cdn`), y comprueba:
  *   A1 `.min.mjs` por entrada, `_chunks/` propios, `boot.js` IIFE, registrador `xxLoader.min.mjs` y `deps.json` con
  *      cierres válidos (cada ruta existe; el de `xx-a` incluye su entrada y el chunk común).
- *   A2 HTML: import map (alias y `zod` del pin) → `modulepreload` (kit y app) → hojas base no bloqueantes → loader →
+ *   A2 `boot.js` precarga lo de cada página (módulos del kit y de la app, y hojas base); HTML corto: import map → loader →
  *      registrador, en ese orden y dentro de las marcas.
  *   A3 `?v=` ausente sobre pin (`origenMutable: false`) y presente en origen mutable (registrador y entradas en el HTML;
  *      nunca dentro de un `.mjs` ni en un chunk).
@@ -22,6 +22,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { dirname, join, relative } from 'node:path';
 import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
 import { construirApp } from '../../../src/cdn/build/construir-app.ts';
+import { leerPrecarga } from '../../../src/cdn/build/precarga-boot.ts';
 import type { ConstruirAppOpts } from '../../../src/cdn/build/construir-app.schemas.ts';
 import { type PluginInfo, type PluginLoaderApi } from '../../../src/cdn/schemas.ts';
 import { cerrarChromium, lanzarChromium } from '../_shared/navegador.ts';
@@ -200,9 +201,6 @@ test('gobernanza/construir-app: A1–A5 conversor sobre una app de fixture', asy
   };
   const orden = [
     pos('<script type="importmap">'),
-    pos(`<link rel="modulepreload" href="${cdn}core/loader.min.mjs">`),
-    pos('<link rel="modulepreload" href="../../dist/cdn/js/components/xx/xx-a.min.mjs">'),
-    pos(`<link rel="preload" as="style" href="${cdn}is-base.min.css"`),
     pos(`<script type="module" src="${cdn}core/loader.min.mjs"></script>`),
     pos('<script type="module" src="../../dist/cdn/xxLoader.min.mjs"></script>'),
   ];
@@ -210,15 +208,42 @@ test('gobernanza/construir-app: A1–A5 conversor sobre una app de fixture', asy
   const mapa = JSON.parse(bloque.match(/<script type="importmap">(.*?)<\/script>/)![1]!);
   assert.equal(mapa.imports['@jeff-aporta/iswc-base/'], cdn);
   assert.equal(mapa.imports.zod, `${cdn}lib/zod.min.mjs`);
-  assert.ok(bloque.includes(`${cdn}${'media/icon.min.mjs'}`), 'A2 sin el cierre de iswc-icon');
-  assert.ok(bloque.includes(`${cdn}core/iswc-element.min.mjs`), 'A2 sin lo que la app importa del kit por alias');
-  assert.ok(!bloque.includes('as="fetch"'), 'A2 precarga .css de un componente con iswc:css');
+  assert.ok(!/modulepreload|rel="preload"/.test(htmlPin), 'A2 la precarga sigue escrita en el HTML');
+  assert.ok(htmlPin.trimEnd().split('\n').length <= 40, 'A2 la página pasa de 40 líneas');
+  const precarga = leerPrecarga(readFileSync(join(DIST, 'boot.js'), 'utf8'))[VISTA]!;
+  assert.ok(precarga.modulos.includes(`${cdn}core/loader.min.mjs`), 'A2 sin el loader');
+  assert.ok(precarga.modulos.includes('~js/components/xx/xx-a.min.mjs'), 'A2 sin la entrada de la app');
+  assert.ok(precarga.modulos.includes(`${cdn}media/icon.min.mjs`), 'A2 sin el cierre de iswc-icon');
+  assert.ok(precarga.modulos.includes(`${cdn}core/iswc-element.min.mjs`), 'A2 sin lo que la app importa del kit por alias');
+  assert.deepEqual(precarga.hojas, [`${cdn}is-base.min.css`, `${cdn}palettes.min.css`], 'A2 hojas base');
+  assert.deepEqual(precarga.datos, [], 'A2 precarga .css de un componente con iswc:css');
+
+  // A2 `boot.js` en el navegador: pone los `<link>` de SU página, y en otra no pone nada.
+  const enlaces = (ruta: string): { rel: string; href: string }[] => {
+    const puestos: Record<string, string>[] = [];
+    const documento = {
+      currentScript: { src: 'https://app.test/sub/dist/cdn/boot.js?v=1' },
+      documentElement: { dataset: {} },
+      createElement: () => ({ setAttribute(k: string, v: string) { (this as unknown as Record<string, string>)[k] = v; } }),
+      createDocumentFragment: () => ({ appendChild: (l: Record<string, string>) => puestos.push(l) }),
+      head: { appendChild: () => {} },
+    };
+    new Function('document', 'location', readFileSync(join(DIST, 'boot.js'), 'utf8'))(documento, { pathname: ruta });
+    return puestos as unknown as { rel: string; href: string }[];
+  };
+  const carpeta = VISTA.replace(/index\.html$/, '');
+  assert.equal(enlaces(`/sub/${VISTA}`).length, precarga.modulos.length + 2, 'A2 boot.js no pone la precarga de la página');
+  assert.deepEqual(enlaces(`/sub/${carpeta}`).map((l) => l.href), enlaces(`/sub/${VISTA}`).map((l) => l.href), 'A2 la carpeta no equivale a su index.html');
+  assert.ok(enlaces(`/sub/${VISTA}`).some((l) => l.rel === 'modulepreload' && l.href === 'https://app.test/sub/dist/cdn/js/components/xx/xx-a.min.mjs'), 'A2 la ruta de la app no sale de la carpeta de boot.js');
+  assert.equal(enlaces('/sub/otra/').length, 0, 'A2 una página sin precarga recibe la de otra');
 
   // A3 (origen mutable): ?v= en el registrador y en el HTML; nunca dentro de un .mjs ni en un chunk
   await construirApp(opciones(cdn, true));
   const htmlMut = readFileSync(join(APP, VISTA), 'utf8');
   assert.match(htmlMut, /src="\.\.\/\.\.\/dist\/cdn\/xxLoader\.min\.mjs\?v=[0-9a-z]+"/, 'A3 registrador sin ?v=');
-  assert.match(htmlMut, /href="\.\.\/\.\.\/dist\/cdn\/js\/components\/xx\/xx-a\.min\.mjs\?v=[0-9a-z]+"/, 'A3 entrada sin ?v=');
+  const modulosMut = leerPrecarga(readFileSync(join(DIST, 'boot.js'), 'utf8'))[VISTA]!.modulos;
+  assert.ok(modulosMut.some((m) => /^~js\/components\/xx\/xx-a\.min\.mjs\?v=[0-9a-z]+$/.test(m)), 'A3 entrada sin ?v=');
+  assert.ok(!modulosMut.some((m) => /_chunks\/.*\?v=/.test(m)), 'A3 chunk con ?v= en la precarga');
   assert.match(htmlMut, /src="\.\.\/\.\.\/dist\/cdn\/boot\.js\?v=[0-9a-z]+"/, 'A3 boot.js fuera del bloque sin ?v=');
   assert.ok(!/_chunks\/[^"]+\?v=/.test(htmlMut), 'A3 chunk con ?v=');
   assert.match(readFileSync(join(DIST, 'xxLoader.min.mjs'), 'utf8'), /xx-a\.min\.mjs\?v=/, 'A3 el registrador no sella');

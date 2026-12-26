@@ -20,13 +20,14 @@
  *   manifiesto-precarga   el manifiesto no declara el cierre (`deps`) de todos sus tags ni sus chunks.
  *   manifiesto-rutas      el manifiesto apunta a algo que no está publicado.
  *   html-marcas           el HTML no tiene el bloque `iswc:precarga` (lo escribe `construirApp`).
- *   html-precarga         el bloque no precarga el cierre del kit ni el de la app.
+ *   html-precarga         ni el bloque ni el `boot.js` que carga la página precargan el cierre del kit y el de la app.
  *   html-sello            en origen mutable, una referencia a lo publicado va sin `?v=` (o con un hash que no es el suyo).
  *   html-cascada          un módulo de la app se carga por `<script>` sin `modulepreload` previo (un nivel de red de más).
  */
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import type { Incumplimiento, OpcionesContrato } from './contrato-rendimiento.schemas.js';
+import { BOOT, leerPrecarga, urlDePrecarga } from './precarga-boot.js';
 
 const MARCA_INICIO = '<template data-iswc="precarga:inicio"></template>';
 const MARCA_FIN = '<template data-iswc="precarga:fin"></template>';
@@ -176,6 +177,8 @@ export async function verificarContratoRendimiento(opts: OpcionesContrato): Prom
   // ── HTML: precarga, sello y cascadas ─────────────────────────────────────────────────────────────────────────────
   const mapaHashes = (leerJson(join(salida, ASSET_HASHES)) as { files?: Record<string, string> } | null)?.files ?? {};
   const paginas = (opts.html ?? htmlsDeLaApp(raiz).map((f) => barras(relative(raiz, f))));
+  const boot = join(salida, BOOT);
+  const precargaBoot = existsSync(boot) ? leerPrecarga(readFileSync(boot, 'utf8')) : {};
   for (const pagina of paginas) {
     const archivo = join(raiz, pagina);
     if (!existsSync(archivo)) {
@@ -198,8 +201,11 @@ export async function verificarContratoRendimiento(opts: OpcionesContrato): Prom
       ? raiz
       : resolve(dirname(archivo), baseHref);
 
-    // H1 — el bloque precarga el cierre del kit y el de la app.
-    const preloads = [...bloque.matchAll(/<link\s[^>]*rel=["']modulepreload["'][^>]*href=["']([^"']+)["']/gi)].map((m) => m[1]!);
+    // H1 — la página precarga el cierre del kit y el de la app: en su bloque o en el `boot.js` que carga.
+    const cargaBoot = [...texto.matchAll(/<script\s[^>]*src=["']([^"']+)["']/gi)].some((m) => esRelativa(m[1]!) && resolve(base, sinQuery(m[1]!)) === boot);
+    const carpetaBoot = `${barras(relative(base, salida)) || '.'}/`;
+    const deBoot = ((cargaBoot && precargaBoot[barras(relative(raiz, archivo))]?.modulos) || []).map((ref) => urlDePrecarga(ref, carpetaBoot));
+    const preloads = [...deBoot, ...[...bloque.matchAll(/<link\s[^>]*rel=["']modulepreload["'][^>]*href=["']([^"']+)["']/gi)].map((m) => m[1]!)];
     const delKit = preloads.some((h) => /core\/loader\.min\.mjs(\?|$)/.test(h));
     const deLaApp = preloads.some((h) => {
       if (!esRelativa(h)) return false;
@@ -208,16 +214,16 @@ export async function verificarContratoRendimiento(opts: OpcionesContrato): Prom
     // Si la app no tiene cierre propio (ni tags ni chunks), no hay nada que precargar.
     const hayCierrePropio = Object.keys(tagsDeLaApp(manifiesto)).length > 0 || hayChunks;
     if (!delKit) {
-      anota('html-precarga', `${pagina}: el bloque no precarga el loader del kit (core/loader.min.mjs): el arranque pide el kit por red`);
+      anota('html-precarga', `${pagina}: no precarga el loader del kit (core/loader.min.mjs): el arranque pide el kit por red`);
     }
     if (hayCierrePropio && !deLaApp) {
-      anota('html-precarga', `${pagina}: el bloque no precarga el cierre de la app (modulepreload a sus módulos): cascada al arrancar`);
+      anota('html-precarga', `${pagina}: no precarga el cierre de la app (modulepreload a sus módulos): cascada al arrancar`);
     }
 
     // H2 — cascada: un módulo de la app cargado por <script> sin modulepreload previo.
     const scripts = [...texto.matchAll(/<script\s[^>]*type=["']module["'][^>]*src=["']([^"']+)["']/gi)].map((m) => m[1]!);
     const precargadas = new Set(
-      [...texto.matchAll(/<link\s[^>]*rel=["']modulepreload["'][^>]*href=["']([^"']+)["']/gi)].map((m) => m[1]!)
+      [...deBoot, ...[...texto.matchAll(/<link\s[^>]*rel=["']modulepreload["'][^>]*href=["']([^"']+)["']/gi)].map((m) => m[1]!)]
         .filter((h) => esRelativa(h))
         .map((h) => barras(resolve(base, sinQuery(h)))),
     );
@@ -233,7 +239,7 @@ export async function verificarContratoRendimiento(opts: OpcionesContrato): Prom
 
     // H3 — sello: en origen mutable, cada referencia a lo publicado lleva su ?v= (y los chunks, no).
     if (opts.mutable) {
-      const vistos = new Set<string>();
+      const vistos = new Set<string>(deBoot);
       for (const m of texto.matchAll(URLS_HTML[0]!)) vistos.add(m[2]!);
       for (const m of texto.matchAll(URLS_HTML[1]!)) vistos.add(m[2]!);
       for (const url of vistos) {

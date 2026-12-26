@@ -16,6 +16,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { dirname, join } from 'node:path';
 import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
 import { resumenContrato, verificarContratoRendimiento } from '../../../src/cdn/build/contrato-rendimiento.ts';
+import { guionPrecarga } from '../../../src/cdn/build/precarga-boot.ts';
 import type { Incumplimiento } from '../../../src/cdn/build/contrato-rendimiento.schemas.ts';
 import { type PluginExternoDeps } from '../../../src/cdn/schemas.ts';
 
@@ -148,6 +149,24 @@ test('gobernanza/contrato-rendimiento: sin bloque de precarga el guardián falla
   writeFileSync(join(APP, 'index.html'), html);
   const fallos = await verificarContratoRendimiento(opciones(true));
   assert.ok(reglas(fallos).includes('html-marcas'), `no se vio el bloque que falta:\n${resumenContrato(fallos)}`);
+});
+
+/** La misma app con la precarga en `boot.js` (lo que escribe `construirApp`) y no en el HTML. */
+function precargaEnBoot(conGuion = true): void {
+  const pagina = join(APP, 'index.html');
+  const html = readFileSync(pagina, 'utf8');
+  const modulos = [...html.matchAll(/<link rel="modulepreload" href="([^"]+)">\n/g)].map((m) => m[1]!.replace('./dist/cdn/', '~'));
+  writeFileSync(join(APP, 'dist', 'cdn', 'boot.js'), guionPrecarga({ 'index.html': { modulos, datos: [], hojas: [] } }, '../../'));
+  writeFileSync(pagina, html.replace(/<link rel="modulepreload"[^\n]*\n/g, '').replace('<template data-iswc="precarga:inicio">', `${conGuion ? '<script src="./dist/cdn/boot.js"></script>\n' : ''}<template data-iswc="precarga:inicio">`));
+}
+
+test('gobernanza/contrato-rendimiento: la precarga en boot.js cuenta, y sin cargar boot.js no', async () => {
+  appDeEjemplo(true);
+  precargaEnBoot();
+  assert.deepEqual(await verificarContratoRendimiento(opciones(true)), []);
+  appDeEjemplo(true);
+  precargaEnBoot(false);
+  assert.ok(reglas(await verificarContratoRendimiento(opciones(true))).includes('html-precarga'), 'nadie carga la precarga y pasa');
 });
 
 test('gobernanza/contrato-rendimiento: una cascada (script sin modulepreload) el guardián la ve', async () => {

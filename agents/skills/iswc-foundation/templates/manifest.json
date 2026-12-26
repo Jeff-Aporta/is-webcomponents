@@ -44,6 +44,7 @@
     "specs/iswc/demo-componente.md",
     "specs/iswc/nueva-vista.md",
     "specs/iswc/nuevo-componente.md",
+    "src/js/arranque.ts",
     "src/js/base/componente.ts",
     "src/js/base/props-registro.ts",
     "src/js/base/zod.ts",
@@ -69,6 +70,7 @@
     "src/utils/iswc-css-vacio.ts",
     "tsconfig.json",
     "view/demo/components/__PREFIJO__-galeria.ts",
+    "view/demo/demo.scss",
     "view/demo/index.html",
     "view/demo/manifest.json",
     "view/hola/README.md",
@@ -81,6 +83,7 @@
     "view/hola/components/__PREFIJO__-hola.scss",
     "view/hola/components/__PREFIJO__-hola.ts",
     "view/hola/components/all.ts",
+    "view/hola/demo/demo.scss",
     "view/hola/demo/index.html",
     "view/hola/index.html",
     "view/hola/utils/bienvenida.ts"

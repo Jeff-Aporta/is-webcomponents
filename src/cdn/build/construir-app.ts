@@ -27,8 +27,9 @@
  *      (`registerApp({ tag: { href, type: 'module' } })`, `deps` compactos en `<prefijo>Loader.deps.json` que pide con la
  *      primera interacción y pasa con `configure({ deps })`, y `<html data-icons>` desde `deno.json` → `iswc.host`).
  *   7. HTML: entre `<template data-iswc="precarga:inicio"></template>` y `<template data-iswc="precarga:fin"></template>`, import map (alias y `zod` del pin),
- *      `modulepreload` del cierre del kit y del de la app, hojas base del kit sin bloquear, loader y registrador. Fuera del
- *      bloque solo pone o quita el `?v=` de las referencias a `<salida>`. Idempotente.
+ *      loader y registrador (y `boot.js`, si la página no lo trae). El `modulepreload` del cierre del kit y del de la app
+ *      y las hojas base van en `<salida>/boot.js`, que los pone según la página (`precarga-boot.ts`). Fuera del bloque
+ *      solo pone o quita el `?v=` de las referencias a `<salida>`. Idempotente.
  *   8. Publicación ATÓMICA: el build se compila en una carpeta aparte del mismo disco (`<salida>/../.tmp-construir-app`),
  *      y al final se copia a `<salida>`: primero los ficheros nuevos, después los HTML y al final se quitan los chunks de
  *      hace dos generaciones. `<salida>` NO se borra: una página abierta durante la compilación sigue pidiendo sus
@@ -49,6 +50,8 @@ import { cierreDe, conVersiones, depsJson, unirDeps } from './graph.js';
 import { ASSET_HASHES_NAME, esChunk, hashFile, hashesJson, mjsReferenciadosEn, sinSelloUrl, stampDirectory } from './stamp-hashes.js';
 import { esUrlInmutable, withAssetHash } from './asset-url.js';
 import { construirLoteKit } from './lote-kit.js';
+import { BOOT, guionPrecarga } from './precarga-boot.js';
+import type { PrecargaPaginas } from './precarga-boot.schemas.js';
 
 const REPO_KIT = 'Jeff-Aporta/is-webcomponents';
 const MARCA_INICIO = '<template data-iswc="precarga:inicio"></template>';
@@ -180,12 +183,6 @@ function iconos(host: unknown): string[] {
   const base = new URL('assets/iconify/', host.endsWith('/') ? host : `${host}/`).href;
   return [`{const h=document.documentElement,p=${JSON.stringify(base)};if(!h.dataset.icons)h.dataset.icons=location.origin===new URL(p).origin?p:new URL("../../assets/iconify/",raiz).href;}`];
 }
-
-/** Hoja del kit que no bloquea: `preload` que pasa a `stylesheet` al llegar, con `<noscript>` de respaldo. */
-const hojaNoBloqueante = (href: string) => [
-  `<link rel="preload" as="style" href="${href}" onload="this.onload=null;this.rel='stylesheet'">`,
-  `<noscript><link rel="stylesheet" href="${href}"></noscript>`,
-];
 
 /** Páginas por defecto: `index.html` y los `view/**\/*.html` que llevan las marcas. */
 function paginasPorDefecto(raiz: string): PaginaApp[] {
@@ -580,6 +577,8 @@ async function construirEn(opts: ConstruirAppOpts, raiz: string, PUBLICADO: stri
   const cierre = (rel: string) => cierreDe(metafile, rel, raiz, OUT);
   const tocados: string[] = [];
   const htmlPendiente: { archivo: string; texto: string }[] = [];
+  const precargaPaginas: PrecargaPaginas = {};
+  const escribirHtml: (() => void)[] = [];
   for (const pagina of paginas) {
     const archivo = join(raiz, pagina.archivo);
     const texto = readFileSync(archivo, 'utf8');
@@ -622,22 +621,28 @@ async function construirEn(opts: ConstruirAppOpts, raiz: string, PUBLICADO: stri
     });
     const zod = `${cdn}lib/zod.min.mjs`;
     const mapa = { imports: { [ALIAS_KIT]: cdn, zod, ...(opts.aliases ?? {}), ...(opts.importMap ?? {}) } };
-    const lineas = [
+    // La precarga va en `boot.js`; en la página quedan el import map, el cargador y el registrador.
+    precargaPaginas[barras(relative(raiz, archivo))] = {
+      modulos: [
+        ...[...kit].sort().map((m) => `${cdn}${m}`),
+        ...(kit.has('lib/zod.min.mjs') ? [] : [zod]),
+        ...(opts.precargas ?? []),
+        ...(loteRel ? [`~${conV(loteRel)}`] : []),
+        ...[...app].sort().map((m) => `~${conV(m)}`),
+      ],
+      datos: hojas.sort().map((m) => `~${m.replace(/\.min\.mjs$/, '.css')}`),
+      hojas: [`${cdn}is-base.min.css`, `${cdn}palettes.min.css`],
+    };
+    const fueraDelBloque = texto.slice(0, ini) + texto.slice(fin);
+    const yaTraeBoot = urlsDelHtml(fueraDelBloque).some((u) => resolve(baseDir, u.split(/[?#]/)[0]!) === join(PUBLICADO, BOOT));
+    const lineas = () => [
       `<script type="importmap">${JSON.stringify(mapa)}</script>`,
       ...(/^[0-9a-f]{40}$/.test(pin) ? [`<meta name="iswc-precargado" content="${pin}">`] : []),
-      ...[...kit].sort().map((m) => `<link rel="modulepreload" href="${cdn}${m}">`),
-      ...(kit.has('lib/zod.min.mjs') ? [] : [`<link rel="modulepreload" href="${zod}">`]),
-      ...(opts.precargas ?? []).map((h) => `<link rel="modulepreload" href="${h}">`),
-      ...(loteRel ? [`<link rel="modulepreload" href="${url(conV(loteRel))}">`] : []),
-      ...[...app].sort().map((m) => `<link rel="modulepreload" href="${url(conV(m))}">`),
-      ...hojas.sort().map((m) => `<link rel="preload" as="fetch" crossorigin href="${url(m.replace(/\.min\.mjs$/, '.css'))}">`),
-      ...hojaNoBloqueante(`${cdn}is-base.min.css`),
-      ...hojaNoBloqueante(`${cdn}palettes.min.css`),
+      ...(yaTraeBoot ? [] : [`<script src="${url(conV(BOOT))}"></script>`]),
       `<script type="module" src="${cdn}core/loader.min.mjs"></script>`,
       `<script type="module" src="${url(conV(registrador))}"></script>`,
     ];
     const sangria = texto.slice(texto.lastIndexOf('\n', ini) + 1, ini).match(/^[ \t]*/)?.[0] ?? '';
-    const bloque = [MARCA_INICIO, ...lineas, MARCA_FIN].join(`\n${sangria}`);
     // Fuera del bloque: `?v=` en las referencias a <salida> (o se quita si no toca).
     const sellar = (u: string) => {
       if (!esRelativa(u)) return u;
@@ -648,11 +653,28 @@ async function construirEn(opts: ConstruirAppOpts, raiz: string, PUBLICADO: stri
       const limpio = sinSelloUrl(u);
       return hashes[rel] ? withAssetHash(limpio, hashes[rel]!) : limpio;
     };
-    const nuevo = reescribirUrlsHtml(texto.slice(0, ini), sellar) + bloque + reescribirUrlsHtml(texto.slice(fin + MARCA_FIN.length), sellar);
-    if (nuevo === texto) continue;
-    htmlPendiente.push({ archivo: pagina.archivo, texto: nuevo });
-    tocados.push(pagina.archivo);
+    // Al final: el sello de `boot.js` depende de la precarga de TODAS las páginas.
+    escribirHtml.push(() => {
+      const bloque = [MARCA_INICIO, ...lineas(), MARCA_FIN].join(`\n${sangria}`);
+      const nuevo = reescribirUrlsHtml(texto.slice(0, ini), sellar) + bloque + reescribirUrlsHtml(texto.slice(fin + MARCA_FIN.length), sellar);
+      if (nuevo === texto) return;
+      htmlPendiente.push({ archivo: pagina.archivo, texto: nuevo });
+      tocados.push(pagina.archivo);
+    });
   }
+  if (paginas.length) {
+    const boot = join(OUT, BOOT);
+    const propio = existsSync(boot) ? readFileSync(boot, 'utf8') : '';
+    const guion = guionPrecarga(precargaPaginas, `${barras(relative(PUBLICADO, raiz))}/`);
+    writeFileSync(boot, `${propio.trimEnd()}${guion}`);
+    bytes += guion.length;
+    if (!archivos.includes(BOOT)) archivos.push(BOOT);
+    if (mutable) {
+      hashes[BOOT] = await hashFile(boot, BOOT);
+      writeFileSync(join(OUT, ASSET_HASHES_NAME), hashesJson(hashes));
+    }
+  }
+  for (const escribir of escribirHtml) escribir();
 
   // 8. Publicación: primero los ficheros nuevos, después los HTML y al final los chunks de hace dos generaciones.
   //    `<salida>` NO se borra: lo que no vuelve en este build se queda (una página abierta durante la compilación

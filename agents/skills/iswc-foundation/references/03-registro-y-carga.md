@@ -31,51 +31,33 @@ Implementado en las plantillas (`index.html`, `view/<v>/index.html`, `view/<v>/d
 es la referencia que copian las apps existentes al re-pinear (F5b).
 
 ```html
-<script type="importmap">                                            <!-- 0) antes de cualquier módulo -->
-{ "imports": { "@jeff-aporta/iswc-base/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@<sha40>/dist/cdn/" } }
-</script>
-<script src="./dist/cdn/boot.js"></script>                         <!-- tema antes de pintar -->
+<html lang="es" data-theme="dark" data-palette="delfin" data-vista="<v>">   <!-- sin data-vista: la app entera -->
+<script src="./dist/cdn/boot.js"></script>                         <!-- tema antes de pintar, y la precarga de la página -->
 <link rel="stylesheet" href="./dist/cdn/styles/app.css">
-<template data-iswc="precarga:inicio"></template>                                        <!-- 1) lo escribe `deno task build` -->
+<template data-iswc="precarga:inicio"></template>                  <!-- lo escribe `deno task build` -->
+<script type="importmap">{ "imports": { "@jeff-aporta/iswc-base/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@<sha40>/dist/cdn/" } }</script>
 <meta name="iswc-precargado" content="<sha40>">                     <!-- el loader no pide deps de lo precargado -->
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@<sha40>/dist/cdn/core/loader.min.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@<sha40>/dist/cdn/_chunks/chunk-….mjs">
-<!-- … un modulepreload por ruta de deps.json → tags[tag] de cada tag de SHELL_CRITICO … -->
-<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@<sha40>/dist/cdn/is-base.min.css" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@<sha40>/dist/cdn/is-base.min.css"></noscript>
-<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@<sha40>/dist/cdn/palettes.min.css" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@<sha40>/dist/cdn/palettes.min.css"></noscript>
-<template data-iswc="precarga:fin"></template>
 <script type="module" src="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@<sha40>/dist/cdn/core/loader.min.mjs"></script>
 <script type="module" src="./dist/cdn/<prefijo>Loader.min.mjs"></script>  <!-- registerApp: tag → { href: URL?v=, type: 'module' } -->
-<script type="module">
-  const L = globalThis.iswcLoader;
-  const listo = () => document.documentElement.setAttribute('data-app-ready', '');
-  const watchdog = setTimeout(listo, 6000);
-  try {
-    const { KIT_TAGS, tagsArranque } = await import('./dist/cdn/js/kit-tags.js');
-    await L.cargarDeclarativos();                        // plugins declarados (los hay o no)
-    await L.load(...KIT_TAGS, ...tagsArranque());       // vista aislada: ...VIEW_TAGS.<v>
-    await L.observar();                                  // el autoloader ve el resto del DOM
-  } finally { clearTimeout(watchdog); listo(); }
-</script>
+<template data-iswc="precarga:fin"></template>
+<script type="module" src="./dist/cdn/js/arranque.min.mjs"></script>
 ```
+
+- **Página corta**: 40 líneas como mucho, sin comentarios, sin `<style>` y sin scripts en línea. El arranque es
+  `src/js/arranque.ts`, uno para todas las páginas: carga los tags de la app (o los de la vista de `data-vista`), llama a
+  `observar()` y marca `data-app-ready`. Lo propio de una página va en su `.scss` hermano.
 
 - **Import map**: el alias `@jeff-aporta/iswc-base/` al pin; lo usan los componentes de la app
   (`import { define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs'`), que el build deja con el especificador
   tal cual. Es la misma entrada de `deno.json` (typecheck). `deno task pin` mueve las dos.
-- **Precarga**: `src/utils/build.ts` reescribe el bloque entre `<template data-iswc="precarga:inicio"></template>` y
-  `<template data-iswc="precarga:fin"></template>` de cada HTML con el loader, el cierre de `SHELL_CRITICO` (`src/js/kit-tags.ts`) sacado
-  de `src/vendor/iswc-base/deps.json` (lo vendorizan `deno task vendor:ISWC` y `deno task pin --nuevo=…`, unido desde
-  el índice + `deps/<cat>.json` del kit), la marca `iswc-precargado` con el pin (el loader no pide `deps` para lo que
-  ya está precargado) y las hojas base no bloqueantes (`preload as=style` → `stylesheet`; un `<link rel=stylesheet>`
-  en `<head>` frena los módulos que siguen). Sobre pin SHA todo es inmutable: sin `?v=`. Idempotente.
+- **Precarga**: `construirApp` deja en `dist/cdn/boot.js` los `<link>` de cada página: el loader, el cierre de
+  `SHELL_CRITICO` (`src/js/kit-tags.ts`) y el de su `app`, y las hojas base sin bloquear. `boot.js` es síncrono: los pone
+  antes de que el navegador llegue al loader. La marca `iswc-precargado` lleva el pin (el loader no pide `deps` para lo
+  que ya está precargado). Sobre pin SHA todo es inmutable: sin `?v=`. Idempotente.
 - **Orden**: el `<script type="module">` del loader va ANTES del registrador (los módulos se ejecutan en orden de
   documento y el registrador necesita `globalThis.iswcLoader`).
-- **Sin cascadas**: el `import('./dist/cdn/js/kit-tags.min.mjs')` del arranque es un módulo de la app: si la página lo
-  precarga, ese `import()` no es un nivel de red. Se precarga poniendo `src/js/kit-tags.ts` en el `app` de la página
-  (`src/utils/build.ts`): el build lo mete en el build con splitting y emite su `modulepreload` en el bloque.
-  Igual con cualquier otro módulo que el HTML importe con `import()`.
+- **Sin cascadas**: todo módulo de la app que cargue la página va en su `app` (`src/utils/build.ts`), empezando por
+  `src/js/arranque.ts`: el build lo mete en el splitting y `boot.js` precarga su cierre.
 - `data-app-ready` es la marca común de «arranque terminado» (las pruebas e2e la esperan; `app.scss`
   oculta el body hasta entonces). El watchdog revela la página a los 6 s aunque algo falle.
 - Variante progresiva (apps grandes): revelar cuando el shell está **definido** (`await Promise.all(shell.map((t) =>

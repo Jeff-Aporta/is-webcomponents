@@ -141,7 +141,8 @@ cumplir. Contrato canónico (las siete reglas R1..R7 y el ejemplo del manifiesto
 | Qué | Cómo lo cumple la app |
 | --- | --- |
 | `construirApp` | Se llama con TODO: `tags`, `html` (una entrada por página con su `kit` y su `app`), `planos` (el `boot.ts`) y `plugin` si la app se publica como plugin |
-| Bloque `iswc:precarga` | Lo escribe el build entre `<template data-iswc="precarga:inicio"></template>` y `<template data-iswc="precarga:fin"></template>`: no se edita a mano |
+| Bloque `iswc:precarga` | Lo escribe el build entre `<template data-iswc="precarga:inicio"></template>` y `<template data-iswc="precarga:fin"></template>`: no se edita a mano. La precarga de cada página está en `boot.js` |
+| HTML corto | 40 líneas como mucho por página, sin `<style>` ni scripts en línea: el arranque es `src/js/arranque.ts` y lo propio de la página, su `.scss` hermano |
 | `?v=` | No se escribe a mano: lo pone el build (solo en origen mutable) |
 | Primer pintado | No depende de JS: el splash o `boot.js` (IIFE) pinta tema y paleta antes; `data-app-ready` marca el final |
 | Paleta de marca | Se publica como paleta de plugin: un solo `src/palettes.json` (array; `plugin.paletas` cambia la ruta). La página la pide con `paletas` en su entrada. Llega al `<iswc-palette-selector>` del consumidor y se cachea como el resto |

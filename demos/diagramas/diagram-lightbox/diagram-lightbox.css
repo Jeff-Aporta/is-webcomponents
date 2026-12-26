@@ -1,0 +1,12 @@
+html, body { margin: 0; padding: 0; min-height: 100vh; background: var(--iswc-bg); color: var(--iswc-text); font-family: var(--iswc-sans); }
+body { display: grid; grid-template-rows: auto 1fr auto; }
+header { padding: 1em 1.25em; border-bottom: 0.0625em solid var(--iswc-border); background: var(--iswc-bg-soft); }
+header h1 { font-size: 1em; font-weight: 700; margin: 0; }
+header p { font-size: 0.75em; color: var(--iswc-text-soft); margin: 0.25em 0 0 0; }
+main { display: grid; place-items: center; gap: 1em; padding: 1.5em; }
+.controls { display: flex; gap: 0.75em; flex-wrap: wrap; }
+button { background: var(--iswc-bg-elev); color: var(--iswc-text); border: 0.0625em solid var(--iswc-border); border-radius: 0.375em; padding: 0.5em 0.875em; font: inherit; cursor: pointer; }
+button:hover { background: var(--iswc-control-bg-hover); }
+.preview { max-width: 35em; padding: 0.75em; border: 0.0625em solid var(--iswc-border); border-radius: 0.5em; background: var(--iswc-bg-soft); }
+.preview h3 { margin: 0 0 0.5em 0; font-size: 0.8125em; color: var(--iswc-text-soft); text-transform: uppercase; letter-spacing: 0.06em; }
+iswd-diagram-lightbox:not(:defined) { visibility: hidden; }

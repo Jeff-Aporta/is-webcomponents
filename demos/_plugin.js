@@ -23,7 +23,8 @@ export async function cargarPlugin(tags, opciones = {}) {
   const { aviso = true } = opciones;
   const pedidos = [...new Set([...tags, 'iswc-callout'])];
   for (const tag of pedidos) await L.load(tag);
-  const info = [...L.getPlugins()].find((p) => p.tags.some((t) => pedidos.includes(t)));
+  // El origen es el del tag de la demo, no el del aviso (`iswc-callout`), que puede venir de otro plugin.
+  const info = [...L.getPlugins()].find((p) => p.tags.some((t) => tags.includes(t)));
   if (!aviso || !info) return info ?? null;
   const avisoEl = document.createElement('iswc-callout');
   avisoEl.setAttribute('color', 'info');
