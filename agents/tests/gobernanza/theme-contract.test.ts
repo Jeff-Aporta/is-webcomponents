@@ -107,7 +107,7 @@ for (const t of REMOVED_FIELD_TOKENS) {
 // 9. Delfín = hsl(210 42% 56%), un azul sobrio (R5: las semillas van desaturadas). El brand no se escribe a mano.
 const cp = palettes.slice(palettes.indexOf('[data-palette="delfin"]'), palettes.indexOf('[data-palette="cardenal"]'));
 check(/--iswc-brand-h:\s*210/.test(cp), 'delfin --iswc-brand-h debe ser 210');
-check(/--iswc-brand-s:\s*100%/.test(cp), 'delfin --iswc-brand-s debe ser 42%');
+check(/--iswc-brand-s:\s*42%/.test(cp), 'delfin --iswc-brand-s debe ser 42%');
 check(/--iswc-brand-b:\s*56%/.test(cp), 'delfin --iswc-brand-b debe ser 56%');
 check(!/--iswc-color-brand:\s*(?:dodgerblue|#[0-9a-f]{3,8})/i.test(cp), 'delfin no debe fijar --iswc-color-brand a mano');
 check(/--iswc-color-brand:\s*hsl\(calc\(var\(--iswc-brand-h\)/.test(palettes), 'el brand se deriva de h, s y b');
