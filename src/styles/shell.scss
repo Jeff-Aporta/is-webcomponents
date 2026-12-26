@@ -96,7 +96,7 @@ iswc-doc-demo { display: contents; }
   & .shell-brand__icon {
     flex: 0 0 auto;
     font-size: 1.3em;
-    color: var(--iswc-accent);
+    color: var(--iswc-brand-text);
   }
 
   & .shell-brand__text {
@@ -245,7 +245,7 @@ iswc-doc-demo { display: contents; }
 
   /* Activo = paneles compactados (pressed). */
   & .shell-tool-btn[aria-pressed="true"] {
-    color: var(--iswc-accent);
+    color: var(--iswc-brand-text);
   }
 
   @media (max-width: 640px) {

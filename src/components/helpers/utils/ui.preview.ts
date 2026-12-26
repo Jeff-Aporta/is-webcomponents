@@ -73,7 +73,7 @@ export async function mount(ctx: PreviewMountContext): Promise<void> {
           :host { display: block; }
           .box {
             padding: 0.85rem 1rem;
-            border-radius: 8px;
+            border-radius: var(--iswc-radius);
             border: 1px solid var(--iswc-border);
             background: var(--iswc-bg);
             color: var(--iswc-text);

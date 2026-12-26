@@ -481,8 +481,8 @@ function applyBlock(selector: string, set: 'sl' | 'sd', scheme: 'light' | 'dark'
     lines.push(
       '  --iswc-shadow: 0 0.0625em 0 rgb(0 0 0 / 4%), 0 0.5em 1.5em color-mix(in srgb, var(--iswc-color-brand) calc(var(--iswc-tint) * 6%), rgb(0 0 0 / 6%));',
       '  --iswc-brand-text: color-mix(in srgb, var(--iswc-color-brand) 45%, black);',
-      '  --iswc-brand-soft: var(--iswc-color-brand-paler);',
-      '  --iswc-brand-soft-active: var(--iswc-color-brand-pale);',
+      '  --iswc-brand-soft: color-mix(in srgb, var(--iswc-color-brand) 18%, transparent);',
+      '  --iswc-brand-soft-active: color-mix(in srgb, var(--iswc-color-brand) 28%, transparent);',
       '  --iswc-contrast-text: color-mix(in srgb, var(--iswc-color-contrast) 45%, black);',
     );
   } else {

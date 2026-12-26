@@ -141,7 +141,7 @@ const buildDemoHtml = (variant: string): string => {
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.75rem; }
     .tile {
       border: 1px solid var(--iswc-border);
-      border-radius: 0.65rem;
+      border-radius: var(--iswc-radius);
       padding: 0.85rem 1rem;
       background: var(--iswc-bg-elev);
     }
@@ -154,7 +154,7 @@ const buildDemoHtml = (variant: string): string => {
     pre.code {
       background: var(--iswc-code-bg, #0f1318);
       border: 1px solid var(--iswc-border);
-      border-radius: 0.4rem;
+      border-radius: var(--iswc-radius-sm);
       padding: 0.5rem 0.65rem;
       font-family: ui-monospace, Consolas, monospace;
       font-size: 0.8rem;
@@ -178,7 +178,7 @@ ${moduleBoot}
         <iswc-theme-toggle id="theme"></iswc-theme-toggle>
         <label class="row" style="gap:0.35rem">
           <span>Paleta</span>
-          <select id="palette" style="background:transparent;color:inherit;border:1px solid var(--iswc-border);border-radius:0.4rem;padding:0.25rem 0.5rem">
+          <select id="palette" style="background:transparent;color:inherit;border:1px solid var(--iswc-border);border-radius:var(--iswc-radius-sm);padding:0.25rem 0.5rem">
             <option value="delfin">Delfín</option>
             <option value="cardenal">Cardenal</option>
             <option value="iguana">Iguana</option>
