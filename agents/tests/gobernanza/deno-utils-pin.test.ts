@@ -52,6 +52,9 @@ test('gobernanza/deno-utils-pin: P1 el pin del módulo compartido queda declarad
 
 test('gobernanza/deno-utils-pin: P2 no hay copia del módulo en este repo (se consume por CDN)', () => {
   assert(!existsSync(join(RAIZ, 'vendor')), 'el repo no tiene carpeta `vendor/`: el módulo se consume por CDN');
+  // La app sembrada tampoco lo copia: aquí ya no hay de dónde y crear una app fallaría.
+  const siembra = readFileSync(join(RAIZ, 'agents/skills/iswc-foundation/templates/agents/scripts/vendor/vendor-iswc-tools.mjs'), 'utf8');
+  assert(!siembra.includes('vendor/deno-utils'), 'la plantilla de apps pide una carpeta que el kit ya no tiene');
   // Los tipos los declaramos nosotros (el módulo es JS remoto): sin ellos el typecheck estricto no resolvería.
   assert(existsSync(TIPOS), 'faltan las declaraciones de tipos del módulo');
   const tipos = readFileSync(TIPOS, 'utf8');

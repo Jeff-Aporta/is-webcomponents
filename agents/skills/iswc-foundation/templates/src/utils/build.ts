@@ -3,7 +3,7 @@
 /**
  * build.ts — `deno task build` (después de `build:scss`): el conversor del kit `construirApp`, al MISMO SHA que el pin
  * (`deno task pin` mueve esta URL con el resto). `src/js/**` y `view/**` → `dist/cdn/*.min.mjs` con splitting, `boot.ts`
- * en IIFE, `?v=`, `deps.json`, registrador `__PREFIJO__Loader.min.mjs` la precarga de cada página (en `boot.js`) y su bloque `iswc:precarga`.
+ * en IIFE, `?v=`, `deps.json`, registrador `__PREFIJO__Loader.min.mjs` y la precarga de cada página (en `boot.js`) y su bloque `iswc:precarga`.
  * `plugin` publica `dist/cdn/plugin.json` (`iswc-plugin/v1`) y copia `src/palettes/*.json` a `dist/cdn/palettes/`: otra app
  * carga esta con `iswcLoader.cargarPlugin({ usuario, repo, sha })` (rutas fijas; ver references/15-spa-y-paginas-sueltas.md §3).
  * Guía: skills/iswc-foundation/references/02-deno-y-build.md del kit.
