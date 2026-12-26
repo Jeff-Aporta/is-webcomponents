@@ -124,7 +124,7 @@ Tres archivos. Copiarlos tal cual (cambia `<p>` por el prefijo de tu app) y la d
 
 ```html
 <!doctype html>
-<html lang="es" data-theme="dark" data-palette="delfin">
+<html lang="es" data-theme="dark" data-palette="delfin" data-vista="demo">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -133,30 +133,19 @@ Tres archivos. Copiarlos tal cual (cambia `<p>` por el prefijo de tu app) y la d
 <script src="../../dist/cdn/boot.js"></script>
 <template data-iswc="precarga:inicio"></template>
 <template data-iswc="precarga:fin"></template>
-<style>
-  /* La fuente la define la app (NO la paleta): mismo token que el resto de la app. */
-  :root { --iswc-font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-</style>
+<link rel="stylesheet" href="../../dist/cdn/view/demo/demo.css">
 </head>
 <body>
-  <!-- La MISMA demo que la del kit (iswc-base/index.html): shell <iswc-doc-demo> + galería compartida.
-       La app no pinta nav, ni layout, ni playground: solo aporta su catálogo (view/demo/manifest.json). -->
-  <iswc-doc-demo
-    brand="Mi App"
-    brand-icon="mdi:apps-box"
-    brand-href="../../"
-    sheets-cache="miapp-sheets"
-    storage-key-nav="miapp-nav"
-  ></iswc-doc-demo>
-  <script type="module">
-    const { montarDemoCompartida } = await import('@jeff-aporta/iswc-base/preview/demo-compartida.min.mjs');
-    await montarDemoCompartida({ manifest: new URL('./manifest.json', location.href) });
-  </script>
-  <!-- La galería compartida marca `data-app-ready` al montar; el watchdog revela la página si falla. -->
-  <script>setTimeout(function () { document.documentElement.setAttribute('data-app-ready', ''); }, 6000);</script>
+  <iswc-doc-demo brand="Mi App" brand-icon="mdi:apps-box" brand-href="../../" sheets-cache="miapp-sheets" storage-key-nav="miapp-nav"></iswc-doc-demo>
+  <script type="module" src="../../dist/cdn/view/demo/components/miapp-galeria.min.mjs"></script>
+  <script type="module" src="../../dist/cdn/js/arranque.min.mjs"></script>
 </body>
 </html>
 ```
+
+`miapp-galeria.ts` llama a `montarDemoCompartida({ manifest: new URL('./manifest.json', location.href) })` de
+`@jeff-aporta/iswc-base/preview/demo-compartida.min.mjs`; la galería marca `data-app-ready` al montar, y `arranque.ts` revela
+la página a los 6 s si falla. `view/demo/demo.scss` lleva la fuente de la app (la define la página, no la paleta).
 
 **`view/demo/manifest.json`**
 

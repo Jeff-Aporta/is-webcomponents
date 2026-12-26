@@ -538,7 +538,7 @@ if (!/^https?:\/\/\S+$/.test(host)) {
 }
 MARCAS.__HOST__ = host.endsWith("/") ? host : `${host}/`;
 var marcar = (s) => s.replace(/__(APP_ID|APP|REPO_LIB|PREFIJO|CLASE|TITULO|SHA|REPO|PUERTO|HOST)__/g, (m) => MARCAS[m] ?? m);
-var EXCLUIDOS_LIB = ["view/hola/", "view/demo/components/", "src/js/components/", "agents/tests/e2e/", "agents/tests/vistas/bienvenida.test.ts"];
+var EXCLUIDOS_LIB = ["view/hola/", "view/demo/components/", "view/demo/demo.scss", "src/js/arranque.ts", "src/js/components/", "agents/tests/e2e/", "agents/tests/vistas/bienvenida.test.ts"];
 async function plantilla(rel) {
   return await leer(new URL(`../${rel}/manifest.json`, AQUI));
 }

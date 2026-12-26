@@ -154,9 +154,9 @@ const marcar = (s: string) => s.replace(/__(APP_ID|APP|REPO_LIB|PREFIJO|CLASE|TI
 
 /**
  * Ficheros de `templates/` (las de la APP) que NO aplican a una LIB: la vista de ejemplo, el componente
- * transversal de ejemplo, las pruebas e2e de la app y la prueba de la vista `hola`.
+ * transversal de ejemplo, el arranque de la app (la galería de la lib tiene el suyo), las pruebas e2e y la de la vista `hola`.
  */
-const EXCLUIDOS_LIB = ['view/hola/', 'view/demo/components/', 'src/js/components/', 'agents/tests/e2e/', 'agents/tests/vistas/bienvenida.test.ts'];
+const EXCLUIDOS_LIB = ['view/hola/', 'view/demo/components/', 'view/demo/demo.scss', 'src/js/arranque.ts', 'src/js/components/', 'agents/tests/e2e/', 'agents/tests/vistas/bienvenida.test.ts'];
 
 /** Capas de plantillas: la de la app (heredada) y la de la lib (sobrescribe). */
 async function plantilla(rel: string): Promise<string> {

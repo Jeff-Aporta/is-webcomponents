@@ -404,7 +404,7 @@ puede correrlo sobre su `dist/cdn/`.
 | # | Regla | Cómo se cumple | Cómo se comprueba |
 | --- | --- | --- | --- |
 | R1 | **Un build, un conversor** | `construirApp` (el del kit, desde el pin): `.min.mjs`, splitting en `_chunks/chunk-<hash>.mjs`, `deps.json`, registrador `<prefijo>Loader.min.mjs` y el bloque `iswc:precarga` de cada HTML | el registrador y `deps.json` existen |
-| R2 | **Precarga cerrada** (sin cascadas) | el HTML precarga el cierre del shell crítico (kit y app) con `modulepreload`; el manifiesto declara el cierre de cada tag (`deps`) y la lista de chunks (`chunks`) | `html-precarga`, `manifiesto-precarga` |
+| R2 | **Precarga cerrada** (sin cascadas) | la página precarga el cierre del shell crítico (kit y app) con `modulepreload`, que pone `boot.js`; el manifiesto declara el cierre de cada tag (`deps`) y la lista de chunks (`chunks`) | `html-precarga`, `manifiesto-precarga` |
 | R3 | **Hash de contenido** | `?v=<hash>` en origen mutable (`asset-hashes.json`); los chunks llevan el hash en el nombre y NUNCA llevan `?v=`; ningún `.mjs` lleva `?v=` dentro | `html-sello`, `manifiesto-hashes` |
 | R4 | **Caché inmutable por SHA** | sobre un SHA de 40 hex la URL no cambia: `cache-first` (`force-cache`), nunca se revalida; en origen mutable, `?v=` | `manifiesto-hashes` + el `fetch` con `force-cache` |
 | R5 | **Sin cascadas al cargar un plugin** | `cargarPlugin` pide el manifiesto, precarga el cierre del plugin (entradas y chunks) **en paralelo** con la importación de su loader, pide las paletas **en paralelo** y pasa el cierre al loader (`configure({ deps })`) | precarga antes de importar; paletas en paralelo |
@@ -471,7 +471,7 @@ Todo lo que se pide una vez por `usuario/repo@sha` queda en la caché de la pág
 - `src/utils/build.ts` llama a `construirApp` del kit (desde la URL del pin) con **todo**: `tags`, `html` (una entrada por
   página con su `kit` y su `app`), `planos` (el `boot.ts`), y `plugin` si la app se publica como plugin.
 - Cada HTML tiene las marcas `<template data-iswc="precarga:inicio"></template>` / `<template data-iswc="precarga:fin"></template>`: el bloque lo escribe el build,
-  no se edita a mano.
+  no se edita a mano. Dentro solo van el import map, el loader y el registrador; la precarga de la página está en `boot.js`.
 - El primer pintado no depende de JS (splash o `boot.js` IIFE); `?v=` no se escribe a mano (lo pone el build).
 - La paleta de marca de la app se publica como **paleta de plugin** (en `src/palettes.json`, con el prefijo de la app): se
   cachea igual que el resto y llega al `<iswc-palette-selector>` del consumidor.
