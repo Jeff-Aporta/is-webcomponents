@@ -46,6 +46,9 @@ Guardianes: `agents/tests/gobernanza/color-estandar.test.ts`, `agents/tests/gobe
   `--iswc-control-text`. En `custom` la app fija `--iswc-surface-bg` y el kit calcula el texto.
 - Card, dialog, drawer, dropdown, tooltip, popover, carousel, details y las barras y el pie del app-shell ya son
   superficie en el kit. Un contenedor propio con fondo propio declara la suya.
+- En un SVG la letra sale de la forma que tiene debajo: `legibleInk(tinta, flattenColors(fondo, ...capas))` de
+  `core/color`; `contrastFontColor(fondo)` da blanco u oscuro, siempre a 4.5:1 o más.
+- Última medida de esquinas, divisor y paletas: [informe visual](../evidencias/contraste-contexto/informe-visual.md).
 - Lo vigila `agents/tests/gobernanza/superficie-contexto.test.ts`: una regla que pinta `--iswc-bg`, `-soft`, `-elev` o
   `--iswc-code-bg` sin su contexto pone el gate en rojo; las excepciones van nombradas con su motivo. El contraste real lo mide
   `agents/tests/navegador/superficie-contraste.test.ts` en claro y oscuro, con y sin panda.
