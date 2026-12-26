@@ -48,9 +48,9 @@
   --iswc-text-page-soft: var(--iswc-text-soft);
   --iswc-text-page-dim: var(--iswc-text-dim);
   --iswc-control-text: #{bg2font(var(--iswc-control-bg))};
-  --iswc-brand-text: color-mix(in oklab, var(--iswc-color-brand) 45%, var(--iswc-surface-text));
+  --iswc-brand-text: color-mix(in oklab, var(--iswc-color-brand) 40%, var(--iswc-surface-text));
   @each $family in (success, warning, danger, info) {
-    --iswc-#{$family}-text: color-mix(in oklab, var(--iswc-color-#{$family}) 50%, var(--iswc-surface-text));
+    --iswc-#{$family}-text: color-mix(in oklab, var(--iswc-color-#{$family}) 42%, var(--iswc-surface-text));
   }
   color: var(--iswc-surface-text);
 }
@@ -62,7 +62,7 @@
 //   · `@include relleno($color)`: ese color como FONDO sólido con su letra. Si la letra sale blanca, el fondo baja
 //     su luminosidad hasta contrastar. Espejo JS: `SURFACE_MIX.brand` y `solidFill` (palette-build.ts).
 @function tinta($color) {
-  @return #{'color-mix(in oklab, #{$color} 45%, var(--iswc-surface-text, var(--iswc-text)))'};
+  @return #{'color-mix(in oklab, #{$color} 40%, var(--iswc-surface-text, var(--iswc-text)))'};
 }
 
 /// El fondo sólido de un color: baja su luminosidad cuando su letra es blanca.
@@ -207,14 +207,14 @@
 // Tonos mezclados con el FONDO y el TEXTO del tema (10-dic-2026): pastel en claro y profundos en oscuro.
 //
 // El `_text` es texto sobre un fondo teñido con el color de familia: al 72% se quedaba
-// en 3.2:1 sobre el fondo claro (axe color-contrast). Al 45% el color de familia deja de
+// en 3.2:1 sobre el fondo claro (axe color-contrast). Al 40% el color de familia deja de
 // mandar y el texto del tema (oscuro en claro, claro en oscuro) lleva el contraste: >=4.5:1
 // en los dos temas. El texto se calcula sobre el propio fondo de la pieza, no sobre el del sitio:
 // en Panda la página y el papel tienen temas opuestos.
 @mixin tag-roles($family) {
   --_bg: color-mix(in srgb, var(--iswc-color-#{$family}) 16%, var(--iswc-bg, Canvas));
   --_border: color-mix(in srgb, var(--iswc-color-#{$family}) 55%, var(--iswc-bg, Canvas));
-  --_text: color-mix(in oklab, var(--iswc-color-#{$family}) 45%, #{bg2font(var(--_bg))});
+  --_text: color-mix(in oklab, var(--iswc-color-#{$family}) 40%, #{bg2font(var(--_bg))});
 }
 
 // Toast-item: `_bg` = `-paler` (mas suave que `-pale`), mismo `_text` que
@@ -222,7 +222,7 @@
 @mixin toast-roles($family) {
   --_bg: color-mix(in srgb, var(--iswc-color-#{$family}) 12%, var(--iswc-bg-elev, var(--iswc-bg, Canvas)));
   --_border: color-mix(in srgb, var(--iswc-color-#{$family}) 55%, var(--iswc-bg, Canvas));
-  --_text: color-mix(in oklab, var(--iswc-color-#{$family}) 45%, #{bg2font(var(--_bg))});
+  --_text: color-mix(in oklab, var(--iswc-color-#{$family}) 40%, #{bg2font(var(--_bg))});
   --_accent: var(--iswc-color-#{$family});
 }
 
