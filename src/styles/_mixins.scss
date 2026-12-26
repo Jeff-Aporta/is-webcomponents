@@ -126,8 +126,8 @@
 @mixin tones($family) {
   --_tone: var(--iswc-color-#{$family});
   --_tone-strong: #{fondo-solido(var(--_tone))};
-  --_tone-stronger: color-mix(in oklab, var(--_tone-strong) 90%, black);
-  --_tone-strongest: color-mix(in oklab, var(--_tone-strong) 82%, black);
+  --_tone-stronger: color-mix(in oklab, var(--_tone-strong) 90%, oklch(from var(--iswc-color-neutral) 0 0 0));
+  --_tone-strongest: color-mix(in oklab, var(--_tone-strong) 82%, oklch(from var(--iswc-color-neutral) 0 0 0));
   --_tone-paler: var(--iswc-color-#{$family}-paler);
   --_tone-pale: var(--iswc-color-#{$family}-pale);
   --_tone-text: var(--iswc-#{$family}-text, var(--_tone-stronger));
@@ -139,8 +139,8 @@
 @mixin brand-tones {
   --_tone: var(--iswc-color-brand);
   --_tone-strong: #{fondo-solido(var(--_tone))};
-  --_tone-stronger: color-mix(in oklab, var(--_tone-strong) 90%, black);
-  --_tone-strongest: color-mix(in oklab, var(--_tone-strong) 82%, black);
+  --_tone-stronger: color-mix(in oklab, var(--_tone-strong) 90%, oklch(from var(--iswc-color-neutral) 0 0 0));
+  --_tone-strongest: color-mix(in oklab, var(--_tone-strong) 82%, oklch(from var(--iswc-color-neutral) 0 0 0));
   --_tone-paler: var(--iswc-color-brand-paler);
   --_tone-pale: var(--iswc-color-brand-pale);
   --_tone-text: var(--iswc-brand-text, var(--_tone-stronger));
@@ -152,8 +152,8 @@
 @mixin info-tones {
   --_tone: var(--iswc-color-info);
   --_tone-strong: #{fondo-solido(var(--_tone))};
-  --_tone-stronger: color-mix(in oklab, var(--_tone-strong) 90%, black);
-  --_tone-strongest: color-mix(in oklab, var(--_tone-strong) 82%, black);
+  --_tone-stronger: color-mix(in oklab, var(--_tone-strong) 90%, oklch(from var(--iswc-color-neutral) 0 0 0));
+  --_tone-strongest: color-mix(in oklab, var(--_tone-strong) 82%, oklch(from var(--iswc-color-neutral) 0 0 0));
   --_tone-paler: var(--iswc-color-info-paler);
   --_tone-pale: var(--iswc-color-info-pale);
   --_tone-text: var(--iswc-info-text, var(--_tone-stronger));
