@@ -4,4 +4,4 @@
  * cdn-install: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/is-cdn-install/SKILL.md
  * source: https://github.com/Jeff-Aporta/is-webcomponents/blob/main/src/core/iswc-reactive.ts
  */
-import{a,b,c,d,e}from"../_chunks/chunk-6AUJ23DA.mjs";import"../_chunks/chunk-ABB7QZ5I.mjs";import"../_chunks/chunk-ZHMZHKPJ.mjs";import"../_chunks/chunk-ZDW54QUG.mjs";import"../_chunks/chunk-CLM3HEAJ.mjs";import"../_chunks/chunk-7FKORVLD.mjs";export{e as IswcReactive,b as prop,a as registrarPintor,c as state,d as watch};
+import{a,b,c,d,e}from"../_chunks/chunk-MDFYFMMC.mjs";import"../_chunks/chunk-ABB7QZ5I.mjs";import"../_chunks/chunk-RPFKXHYT.mjs";import"../_chunks/chunk-ZDW54QUG.mjs";import"../_chunks/chunk-CLM3HEAJ.mjs";import"../_chunks/chunk-7FKORVLD.mjs";export{e as IswcReactive,b as prop,a as registrarPintor,c as state,d as watch};
