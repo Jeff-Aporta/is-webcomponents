@@ -1,4 +1,4 @@
-// @contexto INDICE.md
+// @contexto INDICE.md · agents/tests/README.md
 // Página de prueba de la configuración ÚNICA de paletas (fase 12 del plan de paletas declarativas).
 // Declara el plugin de prueba `demo-paletas` (que publica `palettes.json` junto a su `plugin.json`) y lo carga por la
 // API del loader. Con `?tardio=1` el plugin registra TARDE: sirve para comprobar que la elección guardada de una

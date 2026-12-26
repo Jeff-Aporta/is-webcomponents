@@ -82,7 +82,9 @@ test('gobernanza/src-layout', async () => {
   const previewRoot = join(root, 'src', 'previews');
   const shell = join(previewRoot, '_shell.html');
   if (!existsSync(shell)) failures.push('falta src/previews/_shell.html (único HTML permitido)');
-  const shellBody = readFileSync(shell, 'utf8');
+  // La página y los scripts que carga de su carpeta.
+  const shellHtml = readFileSync(shell, 'utf8');
+  const shellBody = [shellHtml, ...[...shellHtml.matchAll(/src="\.\/(_[\w-]+\.js)"/g)].map((m) => readFileSync(join(previewRoot, m[1]!), 'utf8'))].join(' ');
   // _shell vive en src/previews/ (depth 1) → ../../scripts y ../../dist
   if (!/src=["']\.\.\/\.\.\/agents\/scripts\//.test(shellBody)) {
     failures.push('_shell.html: scripts debe ser ../../agents/scripts/');

@@ -1,4 +1,4 @@
-// @contexto INDICE.md
+// @contexto INDICE.md · agents/tests/README.md
 import '/src/components/actions/fab.js';
 
 const COLORES = ['brand', 'neutral', 'success', 'warning', 'danger'];

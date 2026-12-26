@@ -1,4 +1,4 @@
-// @contexto INDICE.md
+// @contexto INDICE.md · demos/README.md
 const { cargarDiagramas } = await import('../_plugin.js');
 await cargarDiagramas(['iswd-org-chart']);
 await customElements.whenDefined('iswd-org-chart');

@@ -1,4 +1,4 @@
-// @contexto INDICE.md
+// @contexto INDICE.md · demos/README.md
 // Cargamos la luz base y el diagrama de secuencia para tener payload.
 const { cargarDiagramas } = await import('../_plugin.js');
 await cargarDiagramas(['iswd-diagram-lightbox','iswd-sequence-diagram']);

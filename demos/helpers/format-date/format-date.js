@@ -1,5 +1,5 @@
-// @contexto INDICE.md
-await import('../../../dist/cdn/helpers/format-date.min.mjs?v=my49qf');
+// @contexto INDICE.md · demos/README.md
+await import('../../../dist/cdn/helpers/format-date.min.mjs?v=jffjo4');
 await customElements.whenDefined('iswc-format-date');
 
 const cases = [

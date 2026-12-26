@@ -1,4 +1,4 @@
-// @contexto INDICE.md
+// @contexto INDICE.md · demos/README.md
 const { cargarDiagramas } = await import('../_plugin.js');
 await cargarDiagramas(['iswd-gantt']);
 await customElements.whenDefined('iswd-gantt');

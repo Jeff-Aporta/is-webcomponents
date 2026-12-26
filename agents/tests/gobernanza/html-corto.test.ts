@@ -1,4 +1,4 @@
-// @contexto INDICE.md · agents/tests/gobernanza/README.md
+// @contexto INDICE.md · agents/tests/README.md
 /**
  * html-corto.test.ts — toda página HTML del repo cabe en 40 líneas y no lleva estilos en línea.
  *

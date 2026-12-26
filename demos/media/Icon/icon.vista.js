@@ -1,4 +1,4 @@
-// @contexto INDICE.md
+// @contexto INDICE.md · demos/README.md
 // El marcado de la página: se pone donde está este script, antes de seguir leyendo el HTML.
 document.currentScript.insertAdjacentHTML('beforebegin', `
 <section>

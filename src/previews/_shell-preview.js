@@ -1,4 +1,4 @@
-// @contexto INDICE.md
+// @contexto INDICE.md · src/previews/README.md
 import { loadPreview } from './registry.js';
 import { collectIsTags } from '../../src/cdn/collect-iswc-tags.js';
 

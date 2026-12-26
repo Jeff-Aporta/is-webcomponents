@@ -1,4 +1,4 @@
-// @contexto INDICE.md
+// @contexto INDICE.md · demos/README.md
 // El diagrama NO es del kit: lo publica la LIB `iswc-diagrams` (plugin con su SHA).
 const { cargarDiagramas } = await import('../_plugin.js');
 await cargarDiagramas(['iswd-venn-diagram']);

@@ -1,4 +1,4 @@
-// @contexto INDICE.md
+// @contexto INDICE.md · agents/tests/README.md
 import '/src/components/actions/copy-button.js';
 await customElements.whenDefined('iswc-copy-button');
 

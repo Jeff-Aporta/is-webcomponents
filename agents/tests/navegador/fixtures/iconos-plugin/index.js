@@ -1,4 +1,4 @@
-// @contexto INDICE.md
+// @contexto INDICE.md · agents/tests/README.md
 await import('../../../../../src/components/media/icon.ts');
 const { cargarPlugin } = await import('../../../../../src/cdn/loader-plugin.ts');
 const host = new URL('plugin-sin-iconos/', location.href).href;

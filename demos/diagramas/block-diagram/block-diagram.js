@@ -1,4 +1,4 @@
-// @contexto INDICE.md
+// @contexto INDICE.md · demos/README.md
 // Cargar el bundle pre-construido (compatible con cualquier servidor estático).
 const { cargarDiagramas } = await import('../_plugin.js');
 await cargarDiagramas(['iswd-block-diagram']);

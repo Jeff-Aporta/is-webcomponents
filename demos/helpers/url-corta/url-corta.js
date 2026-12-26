@@ -1,4 +1,4 @@
-// @contexto INDICE.md
+// @contexto INDICE.md · demos/README.md
 // ── El "server" de la app ───────────────────────────────────────────────────
 // La demo no tiene backend: se simula a sí misma. El server contesta con la
 // tabla de enlaces y, cuando el kit redirige por el server, la demo hace de
