@@ -371,7 +371,7 @@ function mixOklab(a: Rgb, p: number, b: Rgb): Rgb {
 /** Umbral por defecto de `--iswc-bg2font-umbral` (is-base). */
 export const BG2FONT_UMBRAL = 0.65;
 /** Porcentajes de `@mixin superficie` (_mixins.scss): texto suave, tenue y el de marca. */
-export const SURFACE_MIX = { soft: 0.72, dim: 0.64, brand: 0.55 } as const;
+export const SURFACE_MIX = { soft: 0.72, dim: 0.68, brand: 0.45 } as const;
 
 /** Peso del croma en el corte de `bg2font` (un color saturado se ve más oscuro que su L). */
 export const BG2FONT_CROMA = 0.5;

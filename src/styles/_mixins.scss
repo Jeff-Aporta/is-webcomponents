@@ -43,12 +43,12 @@
   --iswc-surface-text: #{bg2font(var(--iswc-surface-bg))};
   --iswc-text: var(--iswc-surface-text);
   --iswc-text-soft: color-mix(in oklab, var(--iswc-surface-text) 72%, var(--iswc-surface-bg));
-  --iswc-text-dim: color-mix(in oklab, var(--iswc-surface-text) 64%, var(--iswc-surface-bg));
+  --iswc-text-dim: color-mix(in oklab, var(--iswc-surface-text) 68%, var(--iswc-surface-bg));
   --iswc-text-page: var(--iswc-text);
   --iswc-text-page-soft: var(--iswc-text-soft);
   --iswc-text-page-dim: var(--iswc-text-dim);
   --iswc-control-text: #{bg2font(var(--iswc-control-bg))};
-  --iswc-brand-text: color-mix(in oklab, var(--iswc-color-brand) 55%, var(--iswc-surface-text));
+  --iswc-brand-text: color-mix(in oklab, var(--iswc-color-brand) 45%, var(--iswc-surface-text));
   color: var(--iswc-surface-text);
 }
 

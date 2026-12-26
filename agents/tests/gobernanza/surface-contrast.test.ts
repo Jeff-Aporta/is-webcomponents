@@ -4,6 +4,7 @@
  * en los 4 modos (dark, light, dark+panda, light+panda) para página, papel, papel elevado y barra.
  *   1. Contraste AA (≥ 4.5) de texto, suave, tenue y marca en todas las paletas × modos × superficies.
  *   2. El mixin SCSS usa los mismos porcentajes que la matemática JS (SURFACE_MIX) y bg2font.
+ *      Se cumple con CUALQUIER marca sobria, no solo con las del catálogo: las paletas de los plugins también cuentan.
  *   3. is-base aplica la superficie al body (con data-theme) y ofrece data-iswc-surface; papel la incluye.
  */
 import assert from 'node:assert/strict';
@@ -20,6 +21,14 @@ test('superficies: contraste AA en todas las paletas × 4 modos × página/papel
   const { checked, failures } = checkSurfaceContrast();
   assert.equal(checked, PALETTES.length * 4 * 4 * SURFACE_PAIRS.length);
   assert.deepEqual(failures.map((f) => `${f.palette} ${f.modo} ${f.superficie} ${f.fg} ${f.ratio}<${f.min}`), []);
+});
+
+test('superficies: contraste AA con cualquier marca sobria, de casi negra a casi blanca', () => {
+  const range = (from: number, to: number, step: number) => Array.from({ length: (to - from) / step + 1 }, (_, i) => from + i * step);
+  const grid = range(0, 330, 30).flatMap((h) => [10, 25, 42].flatMap((s) => range(10, 90, 5).map((b) => ({ ...PALETTES[0]!, value: `h${h}-s${s}-b${b}`, h, s: `${s}%`, b: `${b}%` }))));
+  const { checked, failures } = checkSurfaceContrast(grid);
+  assert.equal(checked, grid.length * 4 * 4 * SURFACE_PAIRS.length);
+  assert.deepEqual(failures.slice(0, 5).map((f) => `${f.palette} ${f.modo} ${f.superficie} ${f.fg} ${f.ratio}<${f.min}`), []);
 });
 
 test('superficies: el mixin SCSS espeja SURFACE_MIX y bg2font', () => {
