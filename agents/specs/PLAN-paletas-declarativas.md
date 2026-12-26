@@ -219,8 +219,41 @@ vista previa en vivo, persistencia por paleta, «restablecer a la paleta». Pin 
 elegir una paleta con `init` cambia panda y las variables; mover cada control cambia la variable correspondiente; en
 dark el mismo valor de `lum` va en sentido contrario; recargar conserva; teclado y táctil.
 
-## Fase 10 — 30 paletas nuevas (`pal-13-paletas-nuevas`, depende de las fases 1 y 7)
+### Avance de la fase 9 (26-dic-2026, encargo `pal-19`)
 
+El fallo real NO era del núcleo sino del **cierre de tags**: en un consumidor por CDN que pide solo
+`iswc-palette-selector`, el panel «Ajustar» se creaba pero sus controles (`<iswc-angle-dial>`,
+`<iswc-color-range>`) no llegaban: eran etiquetas huérfanas y no se podía mover nada («el ajuste de values de
+theme falla»). Arreglado en el ui-kit: el selector **importa** el editor y el editor importa sus dos controles, así
+que la entrada del selector arrastra el cierre entero (`plugin.json` → `deps` del selector: los chunks del editor
+y de los dos controles).
+
+Además: el botón «Ajustar» lleva etiqueta visible **e ícono** (y nombre accesible), el editor recibe el tema y el
+Panda **efectivos** (los del target, no los del documento: con Panda el fondo de página va invertido y el brillo
+del fondo se mide sobre ese fondo), y las 25 paletas del kit llevan `init` explícito (valores por defecto, sin
+cambio visual) para que Ajustar y el selector partan del JSON (`initDe` lo lee cuando la paleta no es de ningún
+plugin). El texto de página sigue al fondo del perfil (el núcleo lo deriva con el fondo nuevo y mantiene el AA).
+
+Pendiente: el perfil escribe `--iswc-title`, que el kit todavía no consume (el texto de los títulos del kit sale de
+`--iswc-heading-color`, del ui-kit): el ajuste de la pestaña «Títulos» cambia la variable pero aún no se ve en la
+página. Decidir el nombre y el consumo en el kit.
+
+**Verificado en el consumidor** (el visor del DER, `docs/index.html`, con el `dist/cdn/` del ui-kit servido como
+`host` alterno: el mismo camino de carga que el CDN —manifiesto → entrada → fragmentos— sin depender de la
+publicación): los tres tags llegan (`iswc-palette-adjust`, `iswc-angle-dial`, `iswc-color-range`); el botón lleva
+etiqueta, ícono y nombre accesible; el editor muestra sus 7 controles; mover el brillo repinta `--iswc-bg-page`; el
+ajuste se guarda en `iswc:app-cfg` (`perfil-<paleta>`), sobrevive a la recarga y «Restablecer a la paleta» lo borra
+y devuelve el color de la paleta.
+
+**Orden de publicación** (el `init` de las 25 paletas del kit vive en el núcleo, así que va en este orden):
+1. el núcleo (este repo), con `palettes.json` y `initDe` corregidos;
+2. el ui-kit, con el pin del kit al commit ya publicado del núcleo (entonces `vendor:paletas` trae el `init` de las 25
+   y el `dist/cdn/palettes.json` publica 62 entradas **con** `init`);
+3. el consumidor, con el pin del ui-kit al commit ya publicado del plugin.
+
+Cada paso espera a que el anterior esté en GitHub: un pin a un SHA sin publicar da 404 en el CDN.
+
+## Fase 10 — 30 paletas nuevas (`pal-13-paletas-nuevas`, depende de las fases 1 y 7)
 En `iswc-ui-kit/src/palettes.json` (prefijo **del plugin**: `iswu-`, el que declara `plugin.json`): **30 paletas base nuevas**, cada una con nombre propio y un
 `init` pensado para que se vea bien (panda, perfil y degradados donde luzcan), todas distintas entre sí y de las 25
 actuales según la regla de unicidad (si un color queda cerca de uno existente, va como variante). Además, variantes de las

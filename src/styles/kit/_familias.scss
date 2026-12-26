@@ -65,7 +65,7 @@
 
 @mixin wrap-lienzo-diagrama($vacio: '') {
   position: relative;
-  border-radius: 0.5em;
+  border-radius: var(--iswc-radius);
   overflow: hidden;
   background: transparent;
   border: 1px solid var(--iswc-border);

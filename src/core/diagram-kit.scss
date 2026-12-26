@@ -1,5 +1,7 @@
 @charset "UTF-8";
 @use 'kit' as *;
+@use 'mixins' as *;
+@use '../styles/mixins' as *;
 /**
  * Kit visual compartido por charts y diagramas.
  *
@@ -17,6 +19,7 @@
 
 /* ── Tooltip de vidrio ── */
 .dg-tooltip {
+  @include superficie(var(--iswc-bg-elev));
   position: absolute;
   z-index: 30;
   pointer-events: none;
@@ -24,7 +27,7 @@
   max-block-size: 60vh;
   overflow: auto;
   padding: 0.4em 0.65em;
-  border-radius: 0.625em;
+  border-radius: var(--iswc-radius);
   border: 1px solid var(--iswc-border);
   background: color-mix(in srgb, var(--iswc-bg-elev) 88%, transparent);
   backdrop-filter: blur(1.3333em) saturate(160%);
@@ -46,20 +49,21 @@
 .dg-tooltip__title { display: block; font-weight: 700; font-size: 0.75em; color: inherit; }
 .dg-tooltip__step { opacity: 0.7; margin-inline-end: 0.25em; }
 .dg-tooltip__desc { display: block; margin-block-start: 0.35em; line-height: 1.45; opacity: 0.92; white-space: normal; }
-.dg-tooltip__desc img { max-inline-size: 100%; block-size: auto; border-radius: .375em; margin: .25em 0; }
+.dg-tooltip__desc img { max-inline-size: 100%; block-size: auto; border-radius: var(--iswc-radius-sm); margin: .25em 0; }
 .dg-tooltip__row { display: flex; align-items: center; gap: 0.4em; opacity: 0.92; }
 .dg-tooltip__value { margin-inline-start: auto; padding-inline-start: 0.75em; font-variant-numeric: tabular-nums; font-weight: 600; opacity: 1; }
 .dg-swatch { inline-size: 0.6em; block-size: 0.6em; border-radius: 50%; flex: none; }
-.dg-swatch--square { border-radius: 0.2em; }
+.dg-swatch--square { border-radius: var(--iswc-radius-sm); }
 
 /* ── Chip de etiqueta (tortuga y anotaciones) ── */
 .dg-chip {
+  @include superficie(var(--iswc-bg-elev));
   display: inline-flex;
   align-items: center;
   gap: .6em;
   max-inline-size: 21em;
   padding: .3em .8em .3em .4em;
-  border-radius: .7em;
+  border-radius: var(--iswc-radius);
   border: 1px solid currentColor;
   background: color-mix(in srgb, var(--iswc-bg-elev) 94%, transparent);
   color: var(--iswc-text);
@@ -87,7 +91,7 @@
 .dg-legend-item[aria-pressed=false] .dg-legend-label { text-decoration: line-through; }
 
 /* ── Tipografía inline (markdown de las etiquetas) ── */
-.tk-inline-code { font-family: var(--iswc-mono); font-size: 0.88em; padding: 0.08em 0.32em; border-radius: .2841em; background: color-mix(in srgb, var(--iswc-accent) 12%, transparent); }
+.tk-inline-code { font-family: var(--iswc-mono); font-size: 0.88em; padding: 0.08em 0.32em; border-radius: var(--iswc-radius-sm); background: color-mix(in srgb, var(--iswc-accent) 12%, transparent); }
 .tk-inline-link { color: var(--iswc-brand-text); }
 .tk-inline-icon { inline-size: 0.95em; block-size: 0.95em; vertical-align: -0.12em; margin: 0 0.22em; }
 

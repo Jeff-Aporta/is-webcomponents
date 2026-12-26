@@ -17,8 +17,8 @@
   color: inherit;
   border: 0.0625em solid transparent;
   border-bottom: none;
-  border-top-left-radius: 0.5em;
-  border-top-right-radius: 0.5em;
+  border-top-left-radius: var(--iswc-radius);
+  border-top-right-radius: var(--iswc-radius);
   padding: 0.5em 0.85em;
   font: inherit;
   font-weight: 600;
@@ -81,7 +81,7 @@
   background: color-mix(in srgb, currentColor 5%, transparent);
   color: inherit;
   border: 0.0625em solid var(--pg-border);
-  border-radius: 0.5em;
+  border-radius: var(--iswc-radius);
   padding: 0.75em;
   resize: vertical;
   min-height: 14em;
@@ -104,7 +104,7 @@
 .drops__count { margin-left: auto; font-weight: 400; font-size: 0.85em; color: var(--iswc-text-soft, color-mix(in srgb, currentColor 70%, transparent)); }
 .drops__list { margin-top: 0.85em; display: flex; flex-direction: column; gap: 0.5em; }
 .drops__empty { margin: 0; font-size: 0.9em; color: var(--iswc-text-soft, color-mix(in srgb, currentColor 70%, transparent)); }
-.drop { border: 0.0625em solid var(--pg-border); border-radius: 0.5em; background: color-mix(in srgb, currentColor 3%, transparent); }
+.drop { border: 0.0625em solid var(--pg-border); border-radius: var(--iswc-radius); background: color-mix(in srgb, currentColor 3%, transparent); }
 .drop__summary { cursor: pointer; padding: 0.6em 0.85em; display: flex; align-items: center; justify-content: space-between; gap: 0.5em; font-weight: 500; font-size: 0.9em; list-style: none; user-select: none; }
 .drop__summary::-webkit-details-marker { display: none; }
 .drop__summary::before { content: "▸"; display: inline-block; margin-right: 0.4em; transition: transform 0.15s ease; font-size: 0.85em; color: var(--iswc-text-soft, color-mix(in srgb, currentColor 70%, transparent)); }
@@ -124,8 +124,8 @@
   color: inherit;
   border: none;
   border-top: 0.0625em solid var(--pg-border);
-  border-bottom-left-radius: 0.5em;
-  border-bottom-right-radius: 0.5em;
+  border-bottom-left-radius: var(--iswc-radius);
+  border-bottom-right-radius: var(--iswc-radius);
   padding: 0.6em 0.85em;
   resize: vertical;
   min-height: 4em;
@@ -147,7 +147,7 @@
   font-size: 0.85em;
   font-weight: 600;
   border: 0.0625em solid var(--pg-border);
-  border-radius: 0.5em;
+  border-radius: var(--iswc-radius);
   background: var(--pg-bg-elev);
   color: inherit;
   cursor: pointer;

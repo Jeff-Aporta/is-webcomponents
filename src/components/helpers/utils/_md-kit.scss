@@ -1,3 +1,4 @@
+@use '../../../styles/mixins' as *;
 /* Componentes del kit que montan los renders por defecto de md-lite
  * (<iswc-md-render> y la vista previa de <iswc-md-editor>).
  * Cada bloque viste el componente con la estética de la hoja y, mientras el tag
@@ -16,6 +17,7 @@
     > iswc-code:not(:defined) > pre.md-iswc-code { margin: 0; }
   }
   .md-copy {
+    @include superficie(var(--iswc-bg));
     position: absolute;
     inset-block-start: 0.35em;
     inset-inline-end: 0.35em;
@@ -35,7 +37,7 @@
   iswc-code.md-code--inline:not(:defined) {
     padding: 0.1em 0.4em;
     border: 1px solid color-mix(in srgb, var(--_brand) 20%, transparent);
-    border-radius: 0.35em;
+    border-radius: var(--iswc-radius-sm);
     background: color-mix(in srgb, var(--_brand) 9%, transparent);
     font-family: var(--iswc-font-mono, var(--iswc-mono, ui-monospace, SFMono-Regular, Consolas, monospace));
     font-size: 0.86em;
@@ -49,14 +51,16 @@
     margin: 0 0 1.15em;
 
     &::part(viewport) {
+      @include superficie(var(--iswc-bg));
       border: 1px solid var(--iswc-border);
-      border-radius: 0.6em;
+      border-radius: var(--iswc-radius);
       background: var(--iswc-bg);
     }
     &:not(:defined) {
+      @include superficie(var(--iswc-bg));
       overflow-x: auto;
       border: 1px solid var(--iswc-border);
-      border-radius: 0.6em;
+      border-radius: var(--iswc-radius);
       background: var(--iswc-bg);
     }
     /* El viewport del scroller no parte líneas; las celdas sí. */
@@ -85,7 +89,7 @@
       padding: 0.8em 1em 0.85em;
       border: 1px solid var(--iswc-callout-border);
       border-inline-start-width: .25em;
-      border-radius: 0.55em;
+      border-radius: var(--iswc-radius);
       background: var(--iswc-callout-bg);
       box-shadow: none;
       line-height: inherit;

@@ -1,4 +1,5 @@
 @charset "UTF-8";
+@use '../styles/mixins' as *;
 /**
  * Chrome de superficie flotante (menú/dropdown/palette/ventana), inyectado
  * vía adoptCss (ver adopt-css.js / scrollbars.css para el mismo mecanismo).
@@ -17,5 +18,5 @@
  * command-palette usa un radio mayor y una sombra más difusa).
  */
 @layer iswc.surface {
-.iswc-popover-panel { background: var(--iswc-bg-elev); border: 1px solid var(--iswc-border); border-radius: var(--iswc-popover-radius, var(--iswc-radius)); box-shadow: var(--iswc-popover-shadow, var(--iswc-shadow, 0 1.125em 2.75em oklch(from var(--iswc-color-neutral) 0 0 0 / 26%))); }
+.iswc-popover-panel { @include superficie(var(--iswc-bg-elev)); background: var(--iswc-bg-elev); border: 1px solid var(--iswc-border); border-radius: var(--iswc-popover-radius, var(--iswc-radius)); box-shadow: var(--iswc-popover-shadow, var(--iswc-shadow, 0 1.125em 2.75em oklch(from var(--iswc-color-neutral) 0 0 0 / 26%))); }
 }

@@ -23,6 +23,11 @@ const SEMILLAS = ['h', 's', 'b', 'contrastH', 'contrastS', 'contrastL', 'tint', 
 /** Las 25 paletas del kit (`palettes.json`) por `value`. */
 const KIT_SEMILLAS: ReadonlyMap<string, Semillas> = new Map((palettes as ({ value: string } & Semillas)[]).map((p) => [p.value, p]));
 
+/** `init` de las paletas del kit (`palettes.json`), por `value`: los valores por defecto de cada entidad. */
+const KIT_INIT: ReadonlyMap<string, PerfilInit> = new Map(
+  (palettes as ({ value: string; init?: PerfilInit })[]).filter((p) => p.init).map((p) => [p.value, p.init!]),
+);
+
 const PALETAS_KIT: ReadonlySet<string> = new Set(KIT_SEMILLAS.keys());
 
 /** `value` de las 25 paletas del kit (un plugin no puede redefinirlas, solo republicarlas tal cual). */
@@ -43,9 +48,9 @@ export function semillasDe(value: string): Semillas | undefined {
   return (base ?? p ?? KIT_SEMILLAS.get(value)) as Semillas | undefined;
 }
 
-/** `init` de una paleta de plugin (Panda y perfil) o `undefined`. */
+/** `init` de una paleta: el de su plugin o, si no lo trae, el del kit (los valores por defecto de `palettes.json`). */
 export function initDe(value: string): PerfilInit | undefined {
-  return estado().paletas.get(value)?.init;
+  return estado().paletas.get(value)?.init ?? KIT_INIT.get(value);
 }
 
 /** ¿Está `value` en el catálogo (una del kit o una registrada por un plugin)? */

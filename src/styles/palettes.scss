@@ -111,8 +111,8 @@
   --iswc-color-info-stronger: oklch(from var(--iswc-color-neutral) 0.4972 0.1334 251.6);
   --iswc-color-info-strongest: oklch(from var(--iswc-color-neutral) 0.4432 0.1167 251.2);
 
-  --iswc-radius: 0.5em;
-  --iswc-radius-sm: 0.25em;
+  --iswc-radius: 0.25em;
+  --iswc-radius-sm: 0.125em;
 }
 
 @supports (color: contrast-color(red)) {

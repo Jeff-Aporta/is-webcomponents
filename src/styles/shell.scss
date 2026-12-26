@@ -1,4 +1,5 @@
 @use 'kit' as *;
+@use 'mixins' as *;
 * { box-sizing: border-box; }
 
 html,
@@ -23,6 +24,7 @@ iswc-doc-demo { display: contents; }
 }
 
 .shell-bar {
+  @include superficie(var(--iswc-bg-elev));
   grid-area: header;
   position: sticky;
   inset-block-start: 0;
@@ -66,7 +68,7 @@ iswc-doc-demo { display: contents; }
     padding-block: 0.42em;
     padding-inline: 0.7em 0.85em;
     border: 1px solid transparent;
-    border-radius: 0.55em;
+    border-radius: var(--iswc-radius);
     background: transparent;
     color: var(--iswc-text);
     font: inherit;
@@ -117,7 +119,7 @@ iswc-doc-demo { display: contents; }
     padding-block: 0.45em;
     padding-inline: 0.8em;
     border: 0;
-    border-radius: 0.45em;
+    border-radius: var(--iswc-radius);
     background: var(--iswc-logo-bg);
     color: var(--iswc-logo-fg);
     font: inherit;
@@ -138,6 +140,7 @@ iswc-doc-demo { display: contents; }
   }
 
   & .brand-menu {
+    @include superficie(var(--iswc-bg-elev));
     position: absolute;
     inset-block-start: calc(100% + 0.4em);
     inset-inline-start: 0;
@@ -148,7 +151,7 @@ iswc-doc-demo { display: contents; }
     list-style: none;
     background: var(--iswc-bg-elev);
     border: 1px solid var(--iswc-border);
-    border-radius: 0.55em;
+    border-radius: var(--iswc-radius);
     box-shadow: var(--iswc-shadow);
 
     & [role="option"] {
@@ -156,7 +159,7 @@ iswc-doc-demo { display: contents; }
       align-items: center;
       gap: 0.55em;
       padding: 0.5em 0.7em;
-      border-radius: 0.4em;
+      border-radius: var(--iswc-radius-sm);
       color: var(--iswc-text);
       font-size: 0.875rem;
       font-weight: 600;
@@ -213,7 +216,7 @@ iswc-doc-demo { display: contents; }
   & button {
     min-block-size: 2.25em;
     border: 1px solid var(--iswc-control-border);
-    border-radius: 0.4em;
+    border-radius: var(--iswc-radius-sm);
     background: var(--iswc-control-bg);
     color: var(--iswc-control-text);
     font: inherit;
@@ -253,6 +256,7 @@ iswc-doc-demo { display: contents; }
 }
 
 .shell-nav {
+  @include superficie(var(--iswc-bg-elev));
   display: flex;
   flex-direction: column;
   gap: 1.1em;
@@ -332,7 +336,7 @@ iswc-doc-demo { display: contents; }
     padding-inline-end: 0.5em;
     margin-inline-start: 0.35em;
     border: 1px solid transparent;
-    border-radius: 0.35em;
+    border-radius: var(--iswc-radius-sm);
     background: transparent;
     color: var(--iswc-text);
     font: inherit;

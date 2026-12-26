@@ -1,4 +1,5 @@
 @use 'kit' as *;
+@use 'mixins' as *;
 /* =========================================================
    presentation.css — docs / playground de componentes IS.
    Dirección: panel técnico editorial. Tipografía propia,
@@ -32,6 +33,7 @@ a { color: var(--iswc-link); text-decoration: none; &:hover { text-decoration: u
 .page { inline-size: 100%; block-size: 100%; min-block-size: 0; --min: 10em; --max: 17.5em; --divider-width: 0.3125em; }
 
 .sidebar {
+  @include superficie(var(--iswc-bg-soft));
   align-self: stretch;
   block-size: 100%;
   min-block-size: 0;
@@ -50,6 +52,7 @@ a { color: var(--iswc-link); text-decoration: none; &:hover { text-decoration: u
 
   /* Título pegado arriba: el índice puede ser largo y se pierde la referencia. */
   h1 {
+    @include superficie(var(--iswc-bg-soft));
     position: sticky;
     inset-block-start: -1.375em;
     z-index: 1;
@@ -104,6 +107,7 @@ a { color: var(--iswc-link); text-decoration: none; &:hover { text-decoration: u
       transition: background 140ms ease, color 140ms ease, translate 140ms ease;
 
       &:hover {
+        @include superficie(var(--iswc-bg-elev));
         background: color-mix(in srgb, var(--iswc-bg-elev) 85%, transparent);
         color: var(--iswc-text);
         translate: 0.1875em 0;
@@ -177,6 +181,7 @@ iswc-main.main {
 /* --- Theme toggle --------------------------------------------------- */
 
 .theme-toggle {
+  @include superficie(var(--iswc-bg-elev));
   position: fixed;
   inset-block-start: 1em;
   inset-inline-end: 1em;
@@ -294,7 +299,7 @@ iswc-main.main {
 /* Bloques seguidos de una sección y avisos apilados: la misma separación breve que hay en horizontal. */
 iswc-demo-section > :not([slot]) + :not([slot]),
 iswc-callout + iswc-callout { margin-block-start: 0.75rem; }
-.demo-block { display: flex; flex-direction: column; gap: 0; margin: 0 0 1.75em; > .demo { margin-block-end: 0; border-radius: calc(var(--iswc-radius) + 2px); } }
+.demo-block { display: flex; flex-direction: column; gap: 0; margin: 0 0 1.75em; > .demo { margin-block-end: 0; border-radius: var(--iswc-radius); } }
 
 /* Enlace "Abrir editor en nueva pestana": aparece solo en demos de
    diagramas SVG (render.ts detecta el tag y lo agrega). Compacto,
@@ -320,13 +325,14 @@ iswc-callout + iswc-callout { margin-block-start: 0.75rem; }
 /* .demo-equiv: retirado de demos (equivHtml queda en JSON solo como dato opcional). */
 
 .demo {
+  @include superficie(var(--iswc-bg-elev));
   position: relative;
   display: flex;
   flex-direction: column;
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--iswc-bg-elev) 92%, oklch(from var(--iswc-color-neutral) 1 0 0)) 0%, var(--iswc-bg-elev) 100%);
   border: 1px solid var(--iswc-border);
-  border-radius: calc(var(--iswc-radius) + 2px);
+  border-radius: var(--iswc-radius);
   padding: 1.375em 1.5em;
   margin-block: 0.75em 1.75em;
   box-shadow:
@@ -552,6 +558,7 @@ iswc-dialog.iswc-view-sources {
 .vs-open { font-size: 0.8rem; color: var(--iswc-accent, var(--iswc-color-brand)); text-decoration: none; &:hover { text-decoration: underline; }; }
 .vs-body { display: flex; flex-direction: column; gap: 0; min-block-size: 0; flex: 1 1 auto; block-size: 100%; }
 .vs-path {
+  @include superficie(var(--iswc-bg-soft));
   display: block;
   margin: 0;
   padding: 0.45rem 0.85rem;
@@ -628,7 +635,7 @@ iswc-dialog.iswc-view-sources {
 }
 
 .demo-code-pop { position: relative; box-sizing: border-box; display: flex; flex-direction: column; inline-size: min(48rem, calc(100vw - 3rem)); max-block-size: min(70vh, 26rem); margin: 0; padding: 0; overflow: hidden; color: var(--iswc-text); }
-.demo-code-pop__bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem 0.75rem; padding-block: 0.5rem; padding-inline: 0.75rem 3rem; border-block-end: 1px solid var(--iswc-border-soft); background: var(--iswc-bg-soft); }
+.demo-code-pop__bar { @include superficie(var(--iswc-bg-soft)); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem 0.75rem; padding-block: 0.5rem; padding-inline: 0.75rem 3rem; border-block-end: 1px solid var(--iswc-border-soft); background: var(--iswc-bg-soft); }
 .demo-code-pop__meta { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-inline-end: auto; }
 /* Switch de nivel de minimalidad: component | category | all, con <iswc-tab-group>. */
 .demo-code-pop__level {
@@ -657,6 +664,7 @@ iswc-dialog.iswc-view-sources {
 
 /* Cuántos <script> emite cada nivel. Va en el slot `end` del <iswc-tab>. */
 .demo-code-pop__count {
+  @include superficie(var(--iswc-bg-elev));
   min-inline-size: 1.35em;
   padding-inline: 0.3em;
   border-radius: 999px;
@@ -670,7 +678,7 @@ iswc-dialog.iswc-view-sources {
   &:empty { display: none; }
 
   iswc-tab[aria-selected="true"] & {
-    color: var(--iswc-bg);
+    @include superficie(var(--iswc-brand, var(--iswc-accent)));
     background: var(--iswc-brand, var(--iswc-accent));
   }
 }
@@ -696,6 +704,7 @@ iswc-dialog.iswc-view-sources {
 }
 
 .demo-label {
+  @include superficie(var(--iswc-bg-soft));
   display: inline-flex;
   align-items: center;
   gap: 0.35em;
@@ -703,7 +712,7 @@ iswc-dialog.iswc-view-sources {
   padding: 0.2em 0.55em;
   border-radius: 999px;
   border: 1px solid color-mix(in srgb, var(--iswc-border) 80%, transparent);
-  background: color-mix(in srgb, var(--iswc-bg-soft) 70%, transparent);
+  background: color-mix(in srgb, var(--iswc-bg-soft) 70%, var(--iswc-bg));
   font-family: "JetBrains Mono", var(--iswc-mono);
   font-size: 0.68rem;
   font-weight: 600;
@@ -718,13 +727,14 @@ iswc-dialog.iswc-view-sources {
 .demo-caption { display: block; margin: 0 0 0.75em; font-size: 0.8rem; color: var(--iswc-text-dim); }
 .demo-locale-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 0.65rem; }
 .demo-locale-card {
+  @include superficie(var(--iswc-bg));
   display: flex;
   flex-direction: column;
   gap: 0.35em;
   padding: 0.7em 0.85em;
   border: 1px solid var(--iswc-border-soft);
   border-radius: var(--iswc-radius-sm);
-  background: color-mix(in srgb, var(--iswc-bg) 55%, transparent);
+  background: var(--iswc-bg);
   min-inline-size: 0;
 
   iswc-format-date,
@@ -744,13 +754,14 @@ iswc-dialog.iswc-view-sources {
 .format-grid__row { display: contents; @media (max-width: 38rem) { display: flex; flex-wrap: wrap; gap: 0.35rem 0.75rem; align-items: baseline; } }
 
 .format-grid__tag {
+  @include superficie(var(--iswc-bg-soft));
   align-self: center;
   justify-self: start;
   font-family: var(--iswc-mono);
   font-size: 0.78rem;
   letter-spacing: 0.01em;
   color: var(--iswc-text-soft);
-  background: color-mix(in srgb, var(--iswc-bg-soft) 70%, transparent);
+  background: color-mix(in srgb, var(--iswc-bg-soft) 70%, var(--iswc-bg));
   padding: 0.18em 0.55em;
   border-radius: 999px;
   border: 1px solid color-mix(in srgb, var(--iswc-border) 60%, transparent);
@@ -781,6 +792,7 @@ iswc-dialog.iswc-view-sources {
   gap: 0.75rem;
 
   .format-grid__row {
+    @include superficie(var(--iswc-bg-elev));
     display: grid;
     grid-template-rows: auto 1fr;
     align-content: space-between;
@@ -788,7 +800,7 @@ iswc-dialog.iswc-view-sources {
     padding: 0.85rem 1rem;
     border: 1px solid var(--iswc-border);
     border-radius: var(--iswc-radius);
-    background: color-mix(in srgb, var(--iswc-bg-elev) 70%, transparent);
+    background: color-mix(in srgb, var(--iswc-bg-elev) 70%, var(--iswc-bg));
     min-block-size: 4.5rem;
   }
 
@@ -834,12 +846,13 @@ iswc-dialog.iswc-view-sources {
     grid-column: 1;
   }
   > .demo-cell {
+    @include superficie(var(--iswc-bg));
     display: flex;
     align-items: center;
     justify-content: flex-start;
     min-block-size: 2.75em;
     padding: 0.5em 0.625em;
-    background: color-mix(in srgb, var(--iswc-bg) 55%, transparent);
+    background: var(--iswc-bg);
     border: 1px solid var(--iswc-border-soft);
     border-radius: var(--iswc-radius-sm);
   }
@@ -847,7 +860,7 @@ iswc-dialog.iswc-view-sources {
 
 /* --- Code blocks ---------------------------------------------------- */
 
-pre.code, code.code { font-family: "JetBrains Mono", var(--iswc-mono); font-size: 0.8rem; background: var(--iswc-code-bg); color: var(--iswc-code-text); border-radius: var(--iswc-radius-sm); border: 1px solid var(--iswc-border-soft); }
+pre.code, code.code { @include superficie(var(--iswc-code-bg)); font-family: "JetBrains Mono", var(--iswc-mono); font-size: 0.8rem; background: var(--iswc-code-bg); border-radius: var(--iswc-radius-sm); border: 1px solid var(--iswc-border-soft); }
 pre.code {
   padding: 0.875em 1em;
   max-block-size: 80vh;
@@ -887,6 +900,7 @@ code.code { padding: 0.15em 0.4em; font-size: 0.86em; }
 }
 
 table.ref {
+  @include superficie(var(--iswc-bg-elev));
   inline-size: 100%;
   border-collapse: separate;
   border-spacing: 0;
@@ -895,7 +909,7 @@ table.ref {
   overflow: hidden;
   border: 1px solid var(--iswc-border-soft);
   border-radius: var(--iswc-radius);
-  background: color-mix(in srgb, var(--iswc-bg-elev) 50%, transparent);
+  background: color-mix(in srgb, var(--iswc-bg-elev) 50%, var(--iswc-bg));
 
   th, td {
     text-align: left;
@@ -905,6 +919,7 @@ table.ref {
   }
   tr:last-child td { border-block-end: 0; }
   th {
+    @include superficie(var(--iswc-bg-soft));
     font-weight: 700;
     color: var(--iswc-text-soft);
     font-size: 0.72rem;
@@ -913,11 +928,12 @@ table.ref {
     background: color-mix(in srgb, var(--iswc-bg-soft) 80%, transparent);
   }
   td code {
+    @include superficie(var(--iswc-code-bg));
     font-family: "JetBrains Mono", var(--iswc-mono);
     font-size: 0.76rem;
     background: var(--iswc-code-bg);
     padding: 1px 0.375em;
-    border-radius: 0.25em;
+    border-radius: var(--iswc-radius-sm);
     color: var(--iswc-text);
     border: 1px solid var(--iswc-border-soft);
   }
@@ -1005,6 +1021,7 @@ table.ref {
 /* --- Anatomy diagram ----------------------------------------------- */
 
 .anatomy {
+  @include superficie(var(--iswc-bg-soft));
   position: relative;
   background:
     radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--iswc-accent) 8%, transparent), transparent 55%),
@@ -1062,6 +1079,7 @@ table.ref {
   }
 
   .stage {
+    @include superficie(var(--iswc-bg-soft));
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1077,6 +1095,7 @@ table.ref {
 }
 
 .controls {
+  @include superficie(var(--iswc-bg-elev));
   background: var(--iswc-bg-elev);
   border: 1px solid var(--iswc-border);
   border-radius: var(--iswc-radius);
@@ -1095,12 +1114,13 @@ table.ref {
   label { color: var(--iswc-text-soft); font-size: 0.8rem; font-weight: 500; }
   select,
   input[type="text"] {
+    @include superficie(var(--iswc-bg));
     inline-size: 100%;
     padding: 0.375em 0.5625em;
     background: var(--iswc-bg);
     color: var(--iswc-text);
     border: 1px solid var(--iswc-border);
-    border-radius: 0.375em;
+    border-radius: var(--iswc-radius-sm);
     font: inherit;
     font-size: 0.85rem;
   }
@@ -1110,6 +1130,7 @@ table.ref {
     gap: 0.5em;
   }
   .chip {
+    @include superficie(var(--iswc-bg));
     display: inline-flex;
     align-items: center;
     gap: 0.25em;
@@ -1126,7 +1147,7 @@ table.ref {
     &:has(input:checked) {
       background: var(--iswc-accent-bg);
       border-color: var(--iswc-accent);
-      color: var(--iswc-accent);
+      color: var(--iswc-brand-text);
     }
   }
 }
@@ -1134,8 +1155,8 @@ table.ref {
 /* --- Event log ----------------------------------------------------- */
 
 .log {
+  @include superficie(var(--iswc-code-bg));
   background: var(--iswc-code-bg);
-  color: var(--iswc-code-text);
   font-family: "JetBrains Mono", var(--iswc-mono);
   font-size: 0.78rem;
   border-radius: var(--iswc-radius-sm);
@@ -1156,6 +1177,7 @@ table.ref {
 /* --- Callout -------------------------------------------------------- */
 
 .callout {
+  @include superficie(var(--iswc-bg-soft));
   background: color-mix(in srgb, var(--iswc-accent) 7%, var(--iswc-bg-soft));
   border: 1px solid color-mix(in srgb, var(--iswc-accent) 32%, var(--iswc-border-soft));
   padding: 0.75em 1em;
@@ -1197,12 +1219,13 @@ table.ref {
 .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(13.75em, 1fr)); gap: 1em; margin-block: 0.875em 1.75em; > iswc-card { align-self: stretch; }; }
 .card-meta { font-size: 0.85rem; color: var(--iswc-text-soft); margin: 0.375em 0 0; line-height: 1.45; }
 .card-row-actions { display: flex; gap: 0.5em; flex-wrap: wrap; }
-.card-stage-h { block-size: auto; min-block-size: 0; border: 1px solid var(--iswc-border); border-radius: var(--iswc-radius); padding: 1.25em; margin-block: 0.75em 1.75em; background: var(--iswc-bg-soft); box-shadow: inset 0 1px 0 oklch(from var(--iswc-color-neutral) 1 0 0 / 3%); display: flex; align-items: flex-start; }
+.card-stage-h { @include superficie(var(--iswc-bg-soft)); block-size: auto; min-block-size: 0; border: 1px solid var(--iswc-border); border-radius: var(--iswc-radius); padding: 1.25em; margin-block: 0.75em 1.75em; background: var(--iswc-bg-soft); box-shadow: inset 0 1px 0 oklch(from var(--iswc-color-neutral) 1 0 0 / 3%); display: flex; align-items: flex-start; }
 .card-demo-img { display: block; inline-size: 100%; block-size: 8.25em; object-fit: cover; background: linear-gradient(135deg, color-mix(in srgb, var(--iswc-color-brand) 85%, oklch(from var(--iswc-color-neutral) 1 0 0)), var(--iswc-color-brand-stronger)); }
 
 /* --- Preview chrome (theme + palette; hidden when ?embed=1) ---------- */
 
 .preview-chrome {
+  @include superficie(var(--iswc-bg-elev));
   position: sticky;
   z-index: 20;
   /* 0.625em del borde real de iswc-main. Hay que descontar su padding en los dos
@@ -1263,6 +1286,7 @@ table.ref {
   color: var(--iswc-text-soft);
 
   select {
+    @include superficie(var(--iswc-bg-soft));
     appearance: none;
     margin: 0;
     padding-block: 0.3rem;

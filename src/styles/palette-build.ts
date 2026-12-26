@@ -540,8 +540,8 @@ export function palettesScss(list: PaletteConfig[] = PALETTES): string {
     '  --iswc-color-info-stronger: #1864ab;',
     '  --iswc-color-info-strongest: #145591;',
     '',
-    '  --iswc-radius: 0.5em;',
-    '  --iswc-radius-sm: 0.25em;',
+    '  --iswc-radius: 0.25em;',
+    '  --iswc-radius-sm: 0.125em;',
     '}',
   ].join('\n');
 

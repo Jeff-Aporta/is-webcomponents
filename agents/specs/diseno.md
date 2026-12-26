@@ -46,6 +46,10 @@ Guardianes: `agents/tests/gobernanza/color-estandar.test.ts`, `agents/tests/gobe
   `--iswc-control-text`. En `custom` la app fija `--iswc-surface-bg` y el kit calcula el texto.
 - Card, dialog, drawer, dropdown, tooltip, popover, carousel, details y las barras y el pie del app-shell ya son
   superficie en el kit. Un contenedor propio con fondo propio declara la suya.
+- Lo vigila `agents/tests/gobernanza/superficie-contexto.test.ts`: una regla que pinta `--iswc-bg`, `-soft`, `-elev` o
+  `--iswc-code-bg` sin su contexto pone el gate en rojo; las excepciones van nombradas con su motivo. El contraste real lo mide
+  `agents/tests/navegador/superficie-contraste.test.ts` en claro y oscuro, con y sin panda.
+- Las esquinas salen de `--iswc-radius` (0.25em) y `--iswc-radius-sm` (0.125em); solo círculos y píldoras llevan la suya.
 - El texto normal llega a 4.5:1 contra su fondo en las 25 paletas × 4 modos.
 - Guardianes: `surface-contrast` (kit: 1600 combinaciones y el caso delfín), `coherencia-paleta`
   (runbook [`coherencia-paleta-y-modo`](../runbooks/coherencia-paleta-y-modo.md)).

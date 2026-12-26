@@ -43,8 +43,8 @@
   --iswc-code-bg: oklch(from var(--iswc-color-neutral) 0.1848 0.012 254.1);
   --iswc-code-text: oklch(from var(--iswc-color-neutral) 0.8809 0.0093 258.3);
   --iswc-shadow: 0 0.0625em 0 oklch(from var(--iswc-color-neutral) 1 0 0 / 3%), 0 0.5em 1.5em oklch(from var(--iswc-color-neutral) 0 0 0 / 25%);
-  --iswc-radius: 0.625em;
-  --iswc-radius-sm: 0.375em;
+  --iswc-radius: 0.25em;
+  --iswc-radius-sm: 0.125em;
   /* Velo de lo modal (dialog basic, drawer, confirm, paleta, json-dialog). */
   --iswc-backdrop-color: oklch(from var(--iswc-color-neutral) 0 0 0 / 55%);
   --iswc-backdrop-blur: 0.25em;

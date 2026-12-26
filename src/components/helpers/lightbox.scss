@@ -1,4 +1,5 @@
 @use 'kit' as *;
+@use 'mixins' as *;
 /* El visor se pinta sobre los tokens del tema. Antes los fallbacks estaban
    fijos en oscuro (#0d1117 / #e6e8eb) y NADIE definia --lb-bg, asi que el
    presentador salia oscuro tambien en tema claro. Las vars siguen siendo el
@@ -61,6 +62,7 @@
 }
 
 .lb-bar {
+  @include superficie(var(--iswc-bg-soft));
   position: absolute;
   inset-block: 0 0;
   inset-inline: 0 0 auto;

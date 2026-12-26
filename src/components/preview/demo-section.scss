@@ -1,3 +1,4 @@
+@use 'mixins' as *;
 /* <iswc-demo-section> — Phase W32 wrapper.
    El header (title + lede) va arriba, fuera de la card. El contenido real
    (bloques `demo`, `code`, `callout`, `html`, `table`) vive dentro de la
@@ -37,15 +38,8 @@
 .card {
   position: relative;
   display: block;
-  background:
-    linear-gradient(135deg,
-      color-mix(in srgb, var(--iswc-accent) 7%, transparent) 0%,
-      transparent 42%),
-    linear-gradient(180deg,
-      color-mix(in srgb, var(--iswc-bg-elev) 88%, oklch(from var(--iswc-color-neutral) 1 0 0)) 0%,
-      color-mix(in srgb, var(--iswc-bg-elev) 96%, transparent) 100%);
   border: 1px solid color-mix(in srgb, var(--iswc-accent) 22%, var(--iswc-border));
-  border-radius: calc(var(--iswc-radius) + .25em);
+  border-radius: var(--iswc-radius);
   padding: clamp(1em, 2.2vw, 1.4em);
   margin: 0 0 1.75em;
   box-shadow:
@@ -53,11 +47,22 @@
     0 0 0 .0625em color-mix(in srgb, var(--iswc-accent) 6%, transparent),
     0 .75em 2.25em color-mix(in srgb, var(--iswc-accent) 8%, transparent),
     var(--iswc-shadow, 0 .5em 1.5em oklch(from var(--iswc-color-neutral) 0 0 0 / 18%));
-  color: inherit;
   overflow: visible;
   isolation: isolate;
   backdrop-filter: blur(.875em);
   -webkit-backdrop-filter: blur(.875em);
+}
+
+/* El fondo y la letra que sale de el van juntos: la variante plana no pinta fondo y sigue con la letra de la pagina. */
+:host(:not(.section--plain)) .card {
+  @include superficie(var(--iswc-bg-elev));
+  background:
+    linear-gradient(135deg,
+      color-mix(in srgb, var(--iswc-accent) 7%, transparent) 0%,
+      transparent 42%),
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--iswc-bg-elev) 88%, oklch(from var(--iswc-color-neutral) 1 0 0)) 0%,
+      color-mix(in srgb, var(--iswc-bg-elev) 96%, transparent) 100%);
 }
 
 .card::before { content: ""; position: absolute; inset: 0 0 auto; height: .125em; border-radius: inherit inherit 0 0; background: linear-gradient(90deg, var(--iswc-accent), color-mix(in srgb, var(--iswc-accent) 15%, transparent) 55%, transparent); pointer-events: none; opacity: 0.85; }
@@ -73,7 +78,19 @@
   -webkit-backdrop-filter: none;
 }
 
-:host(.section--plain) .card::before { display: none; }
+:host(.section--plain) /* El fondo y la letra que sale de el van juntos: la variante plana no pinta fondo y sigue con la letra de la pagina. */
+:host(:not(.section--plain)) .card {
+  @include superficie(var(--iswc-bg-elev));
+  background:
+    linear-gradient(135deg,
+      color-mix(in srgb, var(--iswc-accent) 7%, transparent) 0%,
+      transparent 42%),
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--iswc-bg-elev) 88%, oklch(from var(--iswc-color-neutral) 1 0 0)) 0%,
+      color-mix(in srgb, var(--iswc-bg-elev) 96%, transparent) 100%);
+}
+
+.card::before { display: none; }
 
 /* El primer y ultimo hijo dentro de la card: margen 0 para que no dupliquen
    el padding del contenedor. */
