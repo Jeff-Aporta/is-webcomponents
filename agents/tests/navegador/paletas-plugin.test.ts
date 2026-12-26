@@ -192,4 +192,26 @@ test('W-CFG-10 borrar la config (iswc-prefs-clear) devuelve la página a la pale
   await p.close();
 });
 
+/** La demo del plugin por dirección de API. */
+const API_DEMO = `${APP_PATH}/demos/helpers/plugin-api/plugin-api.html`;
+
+test('W-CFG-11 una página que declara la dirección de un API pinta la paleta que ese API publica', async () => {
+  const p = await cleanPage();
+  await p.goto(`http://127.0.0.1:${server!.port}${API_DEMO}`, { waitUntil: 'load', timeout: 30000 });
+  await waitReady(p);
+  assert.match(await p.locator('#estado').textContent() ?? '', /taller-cobre/);
+  assert.equal(await p.evaluate(() => document.documentElement.dataset.palette), 'taller-cobre', 'la paleta del API queda aplicada');
+  await p.close();
+});
+
+test('W-CFG-12 con el API caído la página sigue con la paleta del kit y lo dice', async () => {
+  const p = await cleanPage();
+  await p.route('**/plugin-api/api/cdn/**', (r) => r.abort());
+  await p.goto(`http://127.0.0.1:${server!.port}${API_DEMO}`, { waitUntil: 'load', timeout: 30000 });
+  await waitReady(p);
+  assert.match(await p.locator('#estado').textContent() ?? '', /sigue con las paletas del kit/);
+  assert.equal(await p.evaluate(() => document.documentElement.dataset.palette), 'delfin');
+  await p.close();
+});
+
 export default lista();

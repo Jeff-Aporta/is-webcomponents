@@ -1,0 +1,13 @@
+[
+  {
+    "value": "taller-cobre",
+    "label": "Cobre",
+    "family": "Taller de ejemplo",
+    "origin": "metal pulido",
+    "mood": "Cobre cálido; la sirve el API del ejemplo.",
+    "h": 22,
+    "s": "62%",
+    "b": "52%",
+    "tint": 0.6
+  }
+]

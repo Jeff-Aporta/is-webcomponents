@@ -17,6 +17,9 @@
  *   (g) forma declarativa: el HTML declara el plugin (`[data-iswc-plugin]`) y el loader lo carga al arrancar; una
  *       entrada rota no tumba la página.
  *
+ *   (h) por dirección de API (`{ api }`): relativa, https y http en localhost; http fuera y mezcla con `sha` se rechazan; con
+ *       404, JSON roto o API caída la página sigue con las paletas del kit.
+ *
  * Sin red: `fetchJson`, `importar` y `loadPlugin` son dobles inyectados.
  */
 import assert from 'node:assert/strict';
@@ -391,6 +394,120 @@ test('gobernanza/loader-plugin-externo: leerDeclarativos acepta un objeto o una 
   assert.equal(leidas.length, 3, 'el bloque vacío se salta; la lista se despliega');
   assert.deepEqual(leidas.map((l) => l.entrada), [{ usuario: 'Jeff-Aporta' }, { usuario: 'a' }, { usuario: 'b' }]);
   assert.equal(leidas[0].error, undefined);
+});
+
+const API = 'https://api.taller.co/api/cdn/';
+
+/** `document` mínimo con la dirección de la página: la base de un `api` relativo. */
+async function enPagina<T>(baseURI: string, fn: () => T | Promise<T>): Promise<T> {
+  const g = globalThis as Record<string, unknown>;
+  const original = g.document;
+  g.document = { baseURI };
+  try { return await fn(); } finally { g.document = original; }
+}
+
+/** Raíz con bloques declarativos `<script data-iswc-plugin>`. */
+const paginaCon = (...bloques: unknown[]) => ({
+  querySelectorAll: () => bloques.map((b) => ({ tagName: 'SCRIPT', textContent: JSON.stringify(b), getAttribute: () => null })),
+} as unknown as ParentNode);
+
+test('gobernanza/loader-plugin-externo: api — relativa a la pagina, https, o http solo en localhost', async () => {
+  const { validarPeticion, claveDeEntrada } = await modulos();
+  const esperado = (api: string) => ({ api, usuario: '', repo: api, host: api, sha: '', tipo: 'todo' });
+  await enPagina('https://taller.co/panel/index.html', () => {
+    assert.deepEqual(validarPeticion({ api: '/api/cdn/' }), esperado('https://taller.co/api/cdn/'));
+    assert.deepEqual(validarPeticion({ api: 'cdn' }), esperado('https://taller.co/panel/cdn/'), 'sin barra final se añade');
+    assert.equal(claveDeEntrada({ api: '/api/cdn' }), claveDeEntrada({ api: 'https://taller.co/api/cdn/' }), 'la clave es la dirección normalizada');
+  });
+  assert.deepEqual(validarPeticion({ api: API }), esperado(API));
+  assert.deepEqual(validarPeticion({ api: 'http://localhost:4300/api/cdn/' }), esperado('http://localhost:4300/api/cdn/'));
+  await enPagina('https://taller.co/', () => {
+    for (const mala of ['http://api.taller.co/api/cdn/', 'http://localhost.taller.co/', 'file:///C:/x/', 'data:text/plain,x', 'javascript:1']) {
+      assert.throws(() => validarPeticion({ api: mala }), /api: solo https/, `debio rechazar ${mala}`);
+      assert.equal(claveDeEntrada({ api: mala }), '', 'una entrada sin origen no se espera');
+    }
+  });
+  assert.throws(() => validarPeticion({ api: '' }), /api/);
+});
+
+test('gobernanza/loader-plugin-externo: api no se mezcla con usuario, repo, sha, host ni ruta', async () => {
+  const { validarPeticion } = await modulos();
+  assert.throws(() => validarPeticion({ api: API, sha: SHA }), /api no se mezcla con sha/);
+  assert.throws(() => validarPeticion({ api: API, ...PETICION }), /api no se mezcla con usuario, repo, sha/);
+  assert.throws(() => validarPeticion({ api: API, host: API }), /host/);
+  assert.throws(() => validarPeticion({ api: API, ruta: 'x/' }), /ruta/);
+});
+
+test('gobernanza/loader-plugin-externo: api — mismos archivos que un repo, una sola vez por direccion', async () => {
+  const m = await modulos();
+  const w: Mundo = mundo({});
+  w.respuestas[`${API}plugin.json`] = MANIFIESTO;
+  w.respuestas[`${API}palettes.json`] = [{ value: 'crm-peligro', ...PELIGRO }];
+  const info = await m.cargarPluginExterno({ api: API, tags: ['crm-chat'], paletas: ['*'] }, w.deps);
+  assert.deepEqual([info.api, info.raiz, info.sha, info.paletas], [API, API, '', ['crm-peligro']]);
+  assert.deepEqual(info.cargado, { componentes: true, paletas: true, herramientas: true });
+  assert.deepEqual([w.cargas[0]!.host, w.cargas[0]!.repo, w.cargas[0]!.sha], [API, API, ''], 'los componentes salen de la misma dirección');
+  assert.deepEqual(w.importados, [`${API}js/tools/exportar.min.mjs`]);
+  await m.cargarPluginExterno({ api: API.slice(0, -1), paletas: ['*'] }, w.deps);
+  assert.deepEqual(w.pedidos.toSorted(), [`${API}palettes.json`, `${API}plugin.json`], 'sin barra es la misma dirección: no se repite');
+});
+
+test('gobernanza/loader-plugin-externo: api — se revalida por ETag, nunca force-cache; el SHA sigue en force-cache', async () => {
+  const m = await modulos();
+  const g = globalThis as { fetch: typeof fetch };
+  const original = g.fetch;
+  const modos: Record<string, string | undefined> = {};
+  g.fetch = ((url: string, o?: RequestInit) => {
+    modos[url] = o?.cache;
+    return Promise.resolve(new Response(JSON.stringify(MANIFIESTO)));
+  }) as typeof fetch;
+  try {
+    const { fetchJson: _sin, ...deps } = mundo().deps;
+    await m.cargarPluginExterno({ api: API }, deps);
+    await m.cargarPluginExterno(PETICION, deps);
+  } finally { g.fetch = original; }
+  assert.equal(modos[`${API}plugin.json`], 'no-cache');
+  assert.equal(modos[`${raizDe(SHA)}plugin.json`], 'force-cache');
+});
+
+test('gobernanza/loader-plugin-externo: api — con 404, JSON roto o API caida la pagina sigue con las paletas del kit', async () => {
+  const m = await modulos();
+  const g = globalThis as { fetch: typeof fetch };
+  const original = g.fetch;
+  const casos: Array<[string, () => Promise<Response>, RegExp]> = [
+    ['404', () => Promise.resolve(new Response('no', { status: 404 })), /404/],
+    ['JSON roto', () => Promise.resolve(new Response('{ roto')), /plugin\.json/],
+    ['caida', () => Promise.reject(new TypeError('Failed to fetch')), /Failed to fetch/],
+  ];
+  const { fetchJson: _sin, ...deps } = mundo().deps;
+  try {
+    for (const [que, responder, patron] of casos) {
+      m.reiniciarExternos();
+      const avisos: Array<[string, boolean]> = [];
+      g.fetch = (() => responder()) as typeof fetch;
+      const r = await m.cargarDeclarativos({ ...deps, registro: (c, ok) => { avisos.push([c, ok]); } }, paginaCon({ api: API, paletas: ['*'] }));
+      assert.equal(r.cargados.length, 0, que);
+      assert.match(r.errores[0]!.error.message, patron, `${que}: el fallo queda en errores`);
+      assert.deepEqual(avisos, [[`${API}@`, false]], `${que}: se suelta la espera del registro`);
+      assert.equal(m.paletasExternas().length, 0, `${que}: ninguna paleta a medias`);
+      assert.ok(m.listarPaletas().includes('delfin'), `${que}: siguen las del kit`);
+    }
+  } finally { g.fetch = original; }
+});
+
+test('gobernanza/loader-plugin-externo: api — loadPlugin importa el registrador desde la direccion', async () => {
+  const { cargarPlugin, reiniciarPlugins, validarOpts } = await import('../../../src/cdn/loader-plugin.ts');
+  reiniciarPlugins();
+  const importados: string[] = [];
+  const registro: Record<string, { href: string }> = {};
+  const api = { registerApp: () => undefined, getAppComponents: () => ({ ...registro }), load: () => Promise.resolve() };
+  const opts = { app: 'crm', repo: API, sha: '', host: API, prefijo: 'crm-' };
+  const info = await cargarPlugin(api, { routeHref: (h) => h }, [], opts, (u) => { importados.push(u); registro['crm-chat'] = { href: u }; return Promise.resolve({}); });
+  assert.deepEqual(importados, [`${API}crmLoader.min.mjs`]);
+  assert.deepEqual(info.tags, ['crm-chat']);
+  assert.throws(() => validarOpts({ ...opts, host: undefined }), /repo/, 'sin host sigue exigiendo dueño/repo');
+  assert.throws(() => validarOpts({ ...opts, repo: 'a/b' }), /sha/, 'un repo sigue exigiendo SHA');
+  reiniciarPlugins();
 });
 
 export default lista();

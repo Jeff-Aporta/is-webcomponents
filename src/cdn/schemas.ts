@@ -303,7 +303,16 @@ export const PeticionExternaSchema = z.object({
    */
   ruta: z.string().regex(/^(?!\/)(?!.*\.\.)[\w./-]+$/, "ruta relativa al repo, sin «..» ni barra inicial").optional(),
 });
-export type PeticionExterna = z.infer<typeof PeticionExternaSchema>;
+/**
+ * Petición por DIRECCIÓN DE API: los mismos archivos, servidos por el API de la app (`<api>plugin.json`). El origen
+ * cambia, así que no hay SHA: excluye `usuario`, `repo`, `sha`, `host` y `ruta`.
+ */
+export const PeticionApiSchema = PeticionExternaSchema.omit({ usuario: true, repo: true, sha: true, host: true, ruta: true }).extend({
+  /** Raíz publicada: relativa a la página o absoluta (`https`, o `http` en localhost). */
+  api: z.string().min(1, "dirección del API"),
+});
+/** La petición ya validada. Con `api`, `repo` y `host` son la dirección absoluta y `usuario` y `sha` van vacíos. */
+export type PeticionExterna = z.infer<typeof PeticionExternaSchema> & { /** Dirección absoluta del API, con barra final. */ api?: string };
 
 const PREFIJO = /^[a-z][a-z0-9]*-$/;
 /** Ruta relativa y segura: sin `..`, sin esquema, sin barra inicial. */
@@ -366,7 +375,7 @@ export const ArchivoPaletasSchema = z.array(PaletaPluginSchema.extend({
 export type ArchivoPaletas = z.infer<typeof ArchivoPaletasSchema>;
 
 /** Resultado de `cargarPlugin`. */
-export type PluginExternoInfo = { usuario: string; repo: string; sha: string; /** `app` del manifiesto (el nombre estable). */ nombre: string; version: string | null; prefijo: string; /** Raíz publicada de `dist/cdn/` (con barra final). */ raiz: string; /** Lo que ya está cargado de este plugin en la página. */ cargado: { componentes: boolean; paletas: boolean; herramientas: boolean }; /** Tags registrados (componentes). */ tags: string[]; /** Valores de las paletas registradas en el selector. */ paletas: string[]; /** Módulos de herramientas cargados, por nombre. */ herramientas: Record<string, unknown>; manifiesto: ManifiestoExterno; };
+export type PluginExternoInfo = { /** Dirección del API, si vino de uno (`usuario` y `sha` van vacíos). */ api?: string; usuario: string; repo: string; sha: string; /** `app` del manifiesto (el nombre estable). */ nombre: string; version: string | null; prefijo: string; /** Raíz publicada de `dist/cdn/` (con barra final). */ raiz: string; /** Lo que ya está cargado de este plugin en la página. */ cargado: { componentes: boolean; paletas: boolean; herramientas: boolean }; /** Tags registrados (componentes). */ tags: string[]; /** Valores de las paletas registradas en el selector. */ paletas: string[]; /** Módulos de herramientas cargados, por nombre. */ herramientas: Record<string, unknown>; manifiesto: ManifiestoExterno; };
 
 /**
  * Una entrada declarativa leída del HTML: la petición (`{ usuario, repo, sha, … }`) o el error de lectura.
@@ -726,7 +735,7 @@ export const iswcLoaderSchema = z.object({
   }),
   /** Plugin externo por usuario + repo + SHA (capa 2): componentes, paletas y herramientas por rutas fijas de `dist/cdn/`. */
   cargarPlugin: z.function({
-    input: [PeticionExternaSchema],
+    input: [z.union([PeticionExternaSchema, PeticionApiSchema])],
     output: z.promise(z.custom<PluginExternoInfo>()),
   }),
   /** Forma declarativa: los plugins que declara el HTML (`[data-iswc-plugin]`); el núcleo los carga al arrancar. */

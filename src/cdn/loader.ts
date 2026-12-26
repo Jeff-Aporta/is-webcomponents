@@ -654,14 +654,6 @@ let cargaDeclarativa: Promise<DeclarativosResultado> | null = null;
 /** El observador del documento entero: uno por página (lo piden el arranque declarativo y la app). */
 let observadorDoc: Promise<AutoloadObserver> | null = null;
 
-/** Clave `usuario/repo@sha` de una entrada declarativa (lenient: la misma que usa la capa 2). */
-function claveDeclarada(entrada: unknown): string | null {
-  if (!entrada || typeof entrada !== 'object') return null;
-  const e = entrada as { usuario?: string; repo?: string; sha?: string };
-  if (!e.usuario || !e.repo || !e.sha) return null;
-  return `${e.usuario}/${e.repo}@${e.sha}`.toLowerCase();
-}
-
 /** ¿El plugin de esa clave ya está registrado (cargado) en esta página? */
 function yaRegistrado(clave: string): boolean {
   if (declaradosRegistrados.has(clave)) return true;
@@ -724,7 +716,7 @@ async function faseDeRegistro(): Promise<boolean> {
       const m = await pluginExterno();
       for (const { entrada, error } of m.leerDeclarativos()) {
         if (error) continue;
-        const clave = claveDeclarada(entrada);
+        const clave = m.claveDeEntrada(entrada);
         if (clave) esperaDe(clave);
       }
       void cargarDeclarativosUna().catch(() => undefined);
@@ -1132,9 +1124,10 @@ export const iswcLoader: iswcLoaderShape = {
    * Plugin EXTERNO por usuario + repo + SHA (capa 2): rutas fijas `dist/cdn/plugin.json`, `<prefijo>Loader.min.mjs`,
    * `palettes.json` (o la carpeta de `ruta`, para monorepos). `tipo`: `componentes` |
    * `herramientas` | `todo` (por defecto). Caché por SHA (cache-first: un SHA no se revalida); el cierre del plugin se
-   * precarga en paralelo con su loader y las paletas quedan en el `<iswc-palette-selector>`. Contrato en ./loader.md.
+   * precarga en paralelo con su loader y las paletas quedan en el `<iswc-palette-selector>`. Con `{ api }` los mismos
+   * archivos salen del API de la app y se revalidan por ETag. Contrato en ./loader.md.
    */
-  cargarPlugin(opts: { usuario: string; repo: string; sha: string; tipo?: TipoPlugin; tags?: string[]; paletas?: string[]; paletaDefecto?: string; host?: string; ruta?: string }): Promise<PluginExternoInfo> {
+  cargarPlugin(opts: { tipo?: TipoPlugin; tags?: string[]; paletas?: string[]; paletaDefecto?: string } & ({ usuario: string; repo: string; sha: string; host?: string; ruta?: string } | { api: string })): Promise<PluginExternoInfo> {
     // Las mismas deps que la carga declarativa (con el aviso de REGISTRO): así el núcleo sabe que el plugin quedó
     // registrado aunque la app lo pida a mano.
     return pluginExterno().then((m) => m.cargarPluginExterno(opts, depsExternos()));

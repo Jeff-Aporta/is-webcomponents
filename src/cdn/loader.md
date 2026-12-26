@@ -241,6 +241,36 @@ La misma carga, sin una línea de JS: la página **declara** el plugin en el HTM
   app lo vuelve a pedir recibe el mismo). La página entera es el `<script type="module" src=".../loader.min.mjs">` más el
   bloque JSON: sin script propio.
 
+### Por dirección de API (`{ api }`)
+
+Cuando la app sirve su propio front, el plugin se declara con la dirección de su API en lugar de usuario + repo + SHA. Los
+archivos y el resto de campos (`tipo`, `tags`, `paletas`, `paletaDefecto`) son los mismos; `cargarPlugin` y la forma declarativa
+aceptan lo mismo.
+
+```html
+<!-- Solo las paletas del cliente -->
+<script type="application/json" data-iswc-plugin>
+{ "api": "/api/cdn/", "tags": [], "paletas": ["*"] }
+</script>
+```
+
+```js
+// Componentes desde el API de otra app
+await L.cargarPlugin({ api: 'https://api.ejemplo.co/api/cdn/', tags: ['crm-chat'] });
+```
+
+| Regla | Detalle |
+| --- | --- |
+| Dirección | relativa a la página, o absoluta `https`; `http` solo en `localhost`, `127.0.0.1` y `[::1]` |
+| Excluye | `usuario`, `repo`, `sha`, `host` y `ruta`: mezclarlos es un `TypeError` |
+| Archivos | `<api>plugin.json`, `<api>palettes.json`, `<api><prefijo sin guion>Loader.min.mjs` y las herramientas declaradas |
+| Caché | una carga por dirección normalizada y página; al recargar se revalida con el `ETag` del API, nunca `force-cache` |
+| Fallo | la página sigue con las paletas del kit y el motivo queda en `errores` |
+| Resultado | trae `api`; `usuario` y `sha` van vacíos |
+| Iconos | no se piden: `iconos` es una carpeta del repo, fuera de lo que sirve el API |
+
+Un API en otro origen debe permitir CORS a la página. Ejemplo que funciona: `demos/helpers/plugin-api/plugin-api.html`.
+
 #### Paletas en la entrada (`paletas`)
 
 Cada plugin publica **un solo** `palettes.json` en la ruta fija (junto a `plugin.json`, como sus componentes): el loader

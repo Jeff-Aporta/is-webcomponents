@@ -77,8 +77,10 @@ export function validarOpts(entrada: unknown): PluginOpts {
   if (!esObj(entrada)) throw new TypeError('loadPlugin: falta { app, repo, sha, prefijo }');
   const { app, repo, sha, prefijo, tags, registra, ruta, host, iconos } = entrada;
   if (typeof app !== 'string' || !/^[a-z][a-z0-9-]*$/.test(app)) throw new TypeError(`loadPlugin: app inválida (${String(app)}): minúsculas, dígitos y guiones`);
-  if (typeof repo !== 'string' || !/^[\w.-]+\/[\w.-]+$/.test(repo)) throw new TypeError(`loadPlugin(${app}): repo debe ser dueño/repo`);
-  if (typeof sha !== 'string' || !/^[0-9a-f]{40}$/i.test(sha)) throw new TypeError(`loadPlugin(${app}): sha debe ser un commit de 40 hex (nunca main, rama ni SHA corto)`);
+  // Servido por el API de la app (capa `loader-plugin-externo`): la dirección hace de repo y no hay SHA.
+  const porApi = !!host && repo === host && sha === '';
+  if (typeof repo !== 'string' || (!porApi && !/^[\w.-]+\/[\w.-]+$/.test(repo))) throw new TypeError(`loadPlugin(${app}): repo debe ser dueño/repo`);
+  if (typeof sha !== 'string' || (!porApi && !/^[0-9a-f]{40}$/i.test(sha))) throw new TypeError(`loadPlugin(${app}): sha debe ser un commit de 40 hex (nunca main, rama ni SHA corto)`);
   if (typeof prefijo !== 'string' || !/^[a-z][a-z0-9]*-$/.test(prefijo)) throw new TypeError(`loadPlugin(${app}): prefijo con guion final (crm-, iswd-)`);
   if (prefijo === 'iswc-') throw new TypeError(`loadPlugin(${app}): iswc- es del kit; el plugin necesita su propio prefijo`);
   if (registra !== undefined && (!Array.isArray(registra) || !registra.length || registra.some((t) => typeof t !== 'string' || !t))) {

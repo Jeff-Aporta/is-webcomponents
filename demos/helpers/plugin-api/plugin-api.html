@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es" data-theme="light" data-palette="delfin">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Plugin por dirección de API · iswc-base</title>
+<meta name="description" content="Demo del cargador: la página declara la dirección de un API y el kit registra la paleta que ese API publica." />
+<link rel="stylesheet" href="../../../dist/cdn/is-base.min.css" />
+<link rel="stylesheet" href="../../../dist/cdn/palettes.min.css" />
+<style>
+  html, body { margin: 0; padding: 0; min-height: 100vh; }
+  body { font-family: var(--iswc-sans); display: grid; gap: 1.5em; padding: 1.5em; align-content: start; max-width: 60em; }
+  h1 { font-size: 1.25em; margin: 0 0 0.25em; }
+  p { font-size: 0.875em; margin: 0; }
+  section { background: var(--iswc-bg-elev, var(--iswc-bg-soft)); border: 0.0625em solid var(--iswc-border, var(--iswc-border-soft)); border-radius: 0.75em; padding: 1.25em; display: grid; gap: 0.75em; }
+  #muestra { block-size: 4em; border-radius: 0.5em; background: var(--iswc-brand); }
+  pre { font-size: 0.8125em; margin: 0; overflow-x: auto; }
+</style>
+<script type="application/json" data-iswc-plugin>
+{ "api": "api/cdn/", "tags": [], "paletas": ["*"], "paletaDefecto": "taller-cobre" }
+</script>
+<script type="module" src="../../../dist/cdn/core/loader.min.mjs"></script>
+</head>
+<body>
+<header>
+  <h1>Plugin por dirección de API</h1>
+  <p>La página declara una dirección y el cargador lee de ahí el manifiesto y las paletas, sin usuario, repo ni SHA.</p>
+</header>
+<section>
+  <div id="muestra"></div>
+  <p id="estado" role="status">Cargando la paleta del API…</p>
+  <pre>{ "api": "api/cdn/", "tags": [], "paletas": ["*"], "paletaDefecto": "taller-cobre" }</pre>
+</section>
+<script type="module">
+  const { cargados, errores } = await globalThis.iswcLoader.cargarDeclarativos();
+  document.getElementById('estado').textContent = errores.length
+    ? `El API no respondió y la página sigue con las paletas del kit: ${errores[0].error.message}`
+    : `Paletas registradas desde ${cargados[0].api}: ${cargados[0].paletas.join(', ')}`;
+  document.documentElement.dataset.appReady = '1';
+</script>
+</body>
+</html>

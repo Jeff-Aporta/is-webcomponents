@@ -1,0 +1,10 @@
+{
+  "schema": "iswc-plugin/v1",
+  "app": "taller",
+  "repo": "Jeff-Aporta/taller",
+  "prefijo": "taller-",
+  "titulo": "Taller de ejemplo",
+  "version": "1.0.0",
+  "kit": { "repo": "Jeff-Aporta/is-webcomponents", "sha": "0000000000000000000000000000000000000000" },
+  "tags": {}
+}

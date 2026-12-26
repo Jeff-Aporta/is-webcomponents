@@ -13,6 +13,9 @@
  *
  * La carpeta publicada es `dist/cdn/`; un monorepo la declara con `ruta` (`front-crm/dist/cdn/`).
  *
+ * O por DIRECCIÓN DE API (`{ api: '/api/cdn/' }`, en lugar de usuario + repo + SHA): los mismos archivos bajo esa
+ * dirección. Su contenido cambia, así que se revalida por ETag (`no-cache`), nunca `force-cache`.
+ *
  * Pasos: valida la petición (Zod, SHA de 40 hex), baja y valida el manifiesto (`iswc-plugin/v1`, mensaje con los campos que
  * fallan) y carga solo lo que pide `tipo` (`componentes` | `herramientas` | `todo` (las paletas las pide la clave `paletas`)). Caché por SHA: el
  * manifiesto, los componentes, cada paleta y cada herramienta se piden UNA vez por `usuario/repo@sha` y página; repetir
@@ -33,7 +36,7 @@
 import { z } from 'zod';
 import { fijarPaletaDefecto, PALETAS_KIT, registrarPaletas } from '@jeff-aporta/iswc-base/styles/palette-registry.js';
 import type { PaletaExterna } from '@jeff-aporta/iswc-base/styles/schemas.ts';
-import { ArchivoPaletasSchema, ManifiestoExternoSchema, PeticionExternaSchema, type ArchivoPaletas, type DeclarativosResultado, type EntradaCache, type EntradaDeclarativa, type ManifiestoExterno, type PeticionExterna, type PluginExternoDeps, type PluginExternoInfo, type PluginInfo } from './schemas.ts';
+import { ArchivoPaletasSchema, ManifiestoExternoSchema, PeticionApiSchema, PeticionExternaSchema, type ArchivoPaletas, type DeclarativosResultado, type EntradaCache, type EntradaDeclarativa, type ManifiestoExterno, type PeticionExterna, type PluginExternoDeps, type PluginExternoInfo, type PluginInfo } from './schemas.ts';
 import { esUrlInmutable } from './build/asset-url.js';
 
 const RUTA_FIJA = 'dist/cdn/';
@@ -56,9 +59,32 @@ function parsear<T extends z.ZodType>(esquema: T, valor: unknown, contexto: stri
   return r.data;
 }
 
+/** Lo que no convive con `api`: fija otro origen. */
+const EXCLUYE_API = ['usuario', 'repo', 'sha', 'host', 'ruta'] as const;
+
+/**
+ * Dirección absoluta del API, con barra final. Relativa: la de la página. Absoluta: solo `https`, o `http` en localhost
+ * (los componentes son código: no se importan por un canal que cualquiera en la red puede cambiar).
+ */
+export function direccionDeApi(api: string): string {
+  const absoluta = /^([a-z][a-z0-9+.-]*:|\/\/)/i.test(api.trim());
+  let u: URL;
+  try { u = new URL(api, globalThis.document?.baseURI ?? globalThis.location?.href); } catch { throw new TypeError(`cargarPlugin: api: dirección inválida (${api})`); }
+  const local = u.protocol === 'http:' && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(u.hostname);
+  if (absoluta && u.protocol !== 'https:' && !local) throw new TypeError(`cargarPlugin: api: solo https (o http en localhost), no ${api}`);
+  return conBarra(u.origin + u.pathname);
+}
+
 /** Valida la petición; lanza `TypeError` con el campo que falla. */
 export function validarPeticion(entrada: unknown): PeticionExterna {
-  if (!entrada || typeof entrada !== 'object' || Array.isArray(entrada)) throw new TypeError('cargarPlugin: falta { usuario, repo, sha }');
+  if (entrada && typeof entrada === 'object' && 'api' in entrada) {
+    const sobran = EXCLUYE_API.filter((k) => k in entrada);
+    if (sobran.length) throw new TypeError(`cargarPlugin: api no se mezcla con ${sobran.join(', ')}`);
+    const p = parsear(PeticionApiSchema, entrada, 'cargarPlugin');
+    const api = direccionDeApi(p.api);
+    return { ...p, api, usuario: '', repo: api, host: api, sha: '' };
+  }
+  if (!entrada || typeof entrada !== 'object' || Array.isArray(entrada)) throw new TypeError('cargarPlugin: falta { usuario, repo, sha } o { api }');
   const p = parsear(PeticionExternaSchema, entrada, 'cargarPlugin');
   return { ...p, sha: p.sha.toLowerCase() };
 }
@@ -73,10 +99,15 @@ export function raicesExternas(p: Pick<PeticionExterna, 'usuario' | 'repo' | 'sh
   ];
 }
 
+/** `usuario/repo` del plugin; con `api`, su dirección. */
+const repoDe = (p: PeticionExterna): string => p.api ?? `${p.usuario}/${p.repo}`;
+/** Cómo se nombra el plugin en los mensajes. */
+const quienEs = (p: PeticionExterna): string => p.api ?? `${repoDe(p)}@${p.sha.slice(0, 8)}`;
+
 const defectoFetch = async (url: string): Promise<unknown> => {
   // Un SHA de 40 hex es inmutable (`Cache-Control: immutable`): cache-first, nunca revalidar. Un origen mutable
-  // (Pages, localhost) se revalida normal. Misma regla que el loader del kit sobre su pin.
-  const r = await fetch(url, { cache: esUrlInmutable(url) ? 'force-cache' : 'default' });
+  // (un API, Pages, localhost) se revalida siempre con su ETag: sin cambios cuesta un 304.
+  const r = await fetch(url, { cache: esUrlInmutable(url) ? 'force-cache' : 'no-cache' });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return r.json();
 };
@@ -116,7 +147,7 @@ function cierreAbsoluto(m: ManifiestoExterno, raiz: string): Record<string, stri
 }
 
 async function bajarManifiesto(p: PeticionExterna, d: PluginExternoDeps): Promise<{ manifiesto: ManifiestoExterno; raiz: string }> {
-  const quien = `${p.usuario}/${p.repo}@${p.sha.slice(0, 8)}`;
+  const quien = quienEs(p);
   const pedir = d.fetchJson ?? defectoFetch;
   const ruta = conBarra((p.ruta ?? RUTA_FIJA).replace(/^\/+/, ''));
   let ultimo = '';
@@ -129,11 +160,12 @@ async function bajarManifiesto(p: PeticionExterna, d: PluginExternoDeps): Promis
       continue;
     }
     const manifiesto = parsear(ManifiestoExternoSchema, crudo, `cargarPlugin(${quien}): plugin.json no cumple iswc-plugin/v1`);
-    if (manifiesto.repo && manifiesto.repo.toLowerCase() !== `${p.usuario}/${p.repo}`.toLowerCase()) {
+    if (!p.api && manifiesto.repo && manifiesto.repo.toLowerCase() !== `${p.usuario}/${p.repo}`.toLowerCase()) {
       throw new Error(`cargarPlugin(${quien}): plugin.json declara el repo ${manifiesto.repo}, no ${p.usuario}/${p.repo}`);
     }
     return { manifiesto, raiz };
   }
+  if (p.api) throw new Error(`cargarPlugin(${quien}): no se pudo bajar plugin.json (${ultimo || 'sin respuesta'}); comprueba que el API responde`);
   throw new Error(`cargarPlugin(${quien}): no se pudo bajar ${ruta}plugin.json (${ultimo || 'sin respuesta'}); comprueba usuario, repo, SHA y que el repo sea público`);
 }
 
@@ -151,7 +183,7 @@ function normalizarPaleta(p: ArchivoPaletas[number], grupo: string): PaletaExter
 
 function info(p: PeticionExterna, e: { manifiesto: ManifiestoExterno; raiz: string }, parte: { componentes: PluginInfo | null | undefined; paletas: string[] | undefined; herramientas: Record<string, unknown> | undefined }): PluginExternoInfo {
   return {
-    usuario: p.usuario, repo: p.repo, sha: p.sha, nombre: e.manifiesto.app, version: e.manifiesto.version ?? null, prefijo: e.manifiesto.prefijo, raiz: e.raiz,
+    ...(p.api ? { api: p.api } : {}), usuario: p.usuario, repo: p.repo, sha: p.sha, nombre: e.manifiesto.app, version: e.manifiesto.version ?? null, prefijo: e.manifiesto.prefijo, raiz: e.raiz,
     cargado: { componentes: !!parte.componentes, paletas: !!parte.paletas, herramientas: !!parte.herramientas },
     tags: parte.componentes?.tags ?? [], paletas: parte.paletas ?? [], herramientas: parte.herramientas ?? {}, manifiesto: e.manifiesto,
   };
@@ -163,8 +195,8 @@ function info(p: PeticionExterna, e: { manifiesto: ManifiestoExterno; raiz: stri
  */
 export async function cargarPluginExterno(entrada: unknown, deps: PluginExternoDeps): Promise<PluginExternoInfo> {
   const p = validarPeticion(entrada);
-  const clave = `${p.usuario}/${p.repo}@${p.sha}`.toLowerCase();
-  const quien = `${p.usuario}/${p.repo}@${p.sha.slice(0, 8)}`;
+  const clave = `${repoDe(p)}@${p.sha}`.toLowerCase();
+  const quien = quienEs(p);
   let ent = cache.get(clave);
   if (!ent) {
     ent = { raiz: bajarManifiesto(p, deps) };
@@ -200,9 +232,9 @@ export async function cargarPluginExterno(entrada: unknown, deps: PluginExternoD
           // un plugin con prefijo propio (iswu-) también trae tags `iswc-*`, y avisa de que "no registró ningún tag".
           const registra = manifiesto.registra?.length ? { registra: manifiesto.registra } : {};
           // La carpeta de íconos la DECLARA el manifiesto: sin ella el plugin no publica iconos y el núcleo no
-          // pide nada a esa carpeta (cero 404).
-          const iconos = manifiesto.iconos ? { iconos: manifiesto.iconos } : {};
-          const pluginInfo = await deps.loadPlugin({ app: manifiesto.app, repo: `${p.usuario}/${p.repo}`, sha: p.sha, prefijo: manifiesto.prefijo, ...registra, ...iconos, ...(p.host ? { host: p.host } : {}) });
+          // pide nada a esa carpeta (cero 404). Un API solo sirve `dist/cdn/`, y esa carpeta queda fuera.
+          const iconos = manifiesto.iconos && !p.api ? { iconos: manifiesto.iconos } : {};
+          const pluginInfo = await deps.loadPlugin({ app: manifiesto.app, repo: repoDe(p), sha: p.sha, prefijo: manifiesto.prefijo, ...registra, ...iconos, ...(p.host ? { host: p.host } : {}) });
           // El plugin queda REGISTRADO (sus tags ya están en el mapa de la app): se lo avisa al núcleo, que espera
           // aquí para que la DECLARACIÓN de la página mande sobre el registro del kit.
           deps.registro?.(clave, true);
@@ -247,7 +279,7 @@ export async function cargarPluginExterno(entrada: unknown, deps: PluginExternoD
       // Una paleta solo declara semillas: la capa que las convierte en colores es la hoja del kit (`palettes.min.css`).
       deps.hojaPaletas?.();
       const grupo = manifiesto.titulo ?? manifiesto.app;
-      return registrarPaletas(`${p.usuario}/${p.repo}`.toLowerCase(), lista.map((t) => normalizarPaleta(t, grupo)), KIT);
+      return registrarPaletas(repoDe(p).toLowerCase(), lista.map((t) => normalizarPaleta(t, grupo)), KIT);
     })();
   }
   if (quiere('herramientas') && !ent.herramientas) {
@@ -270,8 +302,8 @@ export async function cargarPluginExterno(entrada: unknown, deps: PluginExternoD
     const faltan = p.tags.filter((t) => !componentes.tags.includes(t) && !(t in (manifiesto.tags ?? {})));
     if (faltan.length) throw new Error(`cargarPlugin(${quien}): el plugin no trae ${faltan.join(', ')}`);
     const registra = manifiesto.registra?.length ? { registra: manifiesto.registra } : {};
-    const iconos = manifiesto.iconos ? { iconos: manifiesto.iconos } : {};
-    await deps.loadPlugin({ app: manifiesto.app, repo: `${p.usuario}/${p.repo}`, sha: p.sha, prefijo: manifiesto.prefijo, tags: p.tags, ...registra, ...iconos, ...(p.host ? { host: p.host } : {}) });
+    const iconos = manifiesto.iconos && !p.api ? { iconos: manifiesto.iconos } : {};
+    await deps.loadPlugin({ app: manifiesto.app, repo: repoDe(p), sha: p.sha, prefijo: manifiesto.prefijo, tags: p.tags, ...registra, ...iconos, ...(p.host ? { host: p.host } : {}) });
   }
   if (p.paletaDefecto !== undefined) {
     if (!paletas?.includes(p.paletaDefecto) && !KIT.has(p.paletaDefecto)) throw new Error(`cargarPlugin(${quien}): paletaDefecto ${p.paletaDefecto} no es del kit ni de este plugin`);
@@ -284,13 +316,17 @@ export async function cargarPluginExterno(entrada: unknown, deps: PluginExternoD
 }
 
 /**
- * Clave `usuario/repo@sha` de una entrada CRUDA (sin validar): la misma que usa la caché por SHA. Es lenient a
- * propósito (una entrada con otro campo malo sigue teniendo usuario/repo/sha: el núcleo la espera igual).
+ * Clave `usuario/repo@sha` (o `<api>@`) de una entrada CRUDA (sin validar): la misma que usa la caché. Es lenient a
+ * propósito (una entrada con otro campo malo sigue teniendo usuario/repo/sha: el núcleo la espera igual). Vacía si no
+ * dice de dónde sale el plugin: nadie la espera.
  */
 export function claveDeEntrada(entrada: unknown): string {
   if (!entrada || typeof entrada !== 'object') return '';
-  const e = entrada as { usuario?: string; repo?: string; sha?: string };
-  return `${e.usuario ?? ''}/${e.repo ?? ''}@${e.sha ?? ''}`.toLowerCase();
+  const e = entrada as { api?: string; usuario?: string; repo?: string; sha?: string };
+  if (typeof e.api === 'string') {
+    try { return `${direccionDeApi(e.api)}@`.toLowerCase(); } catch { return ''; }
+  }
+  return e.usuario && e.repo && e.sha ? `${e.usuario}/${e.repo}@${e.sha}`.toLowerCase() : '';
 }
 
 /** Solo pruebas: olvida la caché por SHA. */
