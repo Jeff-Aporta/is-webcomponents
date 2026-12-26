@@ -18,7 +18,7 @@ function semillasCss(p: PaletaExterna, base?: PaletaExterna): string {
     `--iswc-brand-s:${p.s}`,
     `--iswc-brand-b:${p.b}`,
     `--iswc-contrast-h:${p.contrastH ?? p.h}`,
-    `--iswc-contrast-s:${p.contrastS ?? '80%'}`,
+    `--iswc-contrast-s:${p.contrastS ?? '38%'}`,
     `--iswc-contrast-l:${p.contrastL ?? '50%'}`,
     `--iswc-tint:${tint}`,
     `--iswc-font-tint:${p.fontTint ?? (tint === 0 ? 0 : 1)}`,

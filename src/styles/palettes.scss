@@ -10,7 +10,7 @@
  *
  * Cada [data-palette] SOLO declara semillas:
  *   --iswc-brand-h/s/b        main (botones, foco, acentos)
- *   --iswc-contrast-h/s/l     acento secundario mas vivo (camaleon: hsl(h 80% 50%))
+ *   --iswc-contrast-h/s/l     acento secundario mas vivo (camaleon: hsl(h 38% 50%))
  *   --iswc-tint               intensidad del tinte de superficies (0 = neutras)
  *   --iswc-font-tint          intensidad del tinte de los textos
  *   --iswc-on-brand           texto sobre el main: bg2font (blanco o negro según L de oklch)
@@ -125,206 +125,206 @@
 
 /* ─── Semillas por paleta ───────────────────────────────────────────── */
 
-/* Delfín · dodgerblue — Azul franco y confiable; la paleta por defecto del kit. */
+/* Delfín · dodgerblue, desaturado — Azul sereno y confiable; la paleta por defecto del kit. */
 :root,
 [data-palette="delfin"] {
   --iswc-brand-h: 210;
-  --iswc-brand-s: 100%;
+  --iswc-brand-s: 42%;
   --iswc-brand-b: 56%;
   --iswc-contrast-h: 210;
-  --iswc-contrast-s: 80%;
+  --iswc-contrast-s: 38%;
   --iswc-contrast-l: 50%;
   --iswc-tint: 0.8;
   --iswc-font-tint: 1;
 }
 
-/* Cardenal · rojo de marca #e03131 — Rojo de marca sobre superficies neutras, sobrio y directo. */
+/* Cardenal · rojo de marca #e03131, desaturado — Rojo empolvado sobre superficies neutras, sobrio y directo. */
 [data-palette="cardenal"] {
   --iswc-brand-h: 0;
-  --iswc-brand-s: 74%;
-  --iswc-brand-b: 54%;
+  --iswc-brand-s: 37%;
+  --iswc-brand-b: 59%;
   --iswc-contrast-h: 0;
-  --iswc-contrast-s: 80%;
+  --iswc-contrast-s: 38%;
   --iswc-contrast-l: 50%;
   --iswc-tint: 0;
   --iswc-font-tint: 0;
 }
 
-/* Iguana · yellowgreen — Verde lima de campo, superficies muy tintadas. */
+/* Iguana · yellowgreen, desaturado — Verde lima seco, de campo. */
 [data-palette="iguana"] {
   --iswc-brand-h: 80;
-  --iswc-brand-s: 61%;
-  --iswc-brand-b: 50%;
+  --iswc-brand-s: 35%;
+  --iswc-brand-b: 46%;
   --iswc-contrast-h: 80;
-  --iswc-contrast-s: 80%;
+  --iswc-contrast-s: 38%;
   --iswc-contrast-l: 50%;
   --iswc-tint: 1.2;
   --iswc-font-tint: 1;
 }
 
-/* Rubí · red rgb(200,0,0) — Rojo intenso y apasionado. */
+/* Rubí · red rgb(200,0,0), desaturado — Rojo vino, hondo y apagado. */
 [data-palette="rubi"] {
   --iswc-brand-h: 0;
-  --iswc-brand-s: 100%;
-  --iswc-brand-b: 39%;
+  --iswc-brand-s: 42%;
+  --iswc-brand-b: 36%;
   --iswc-contrast-h: 0;
-  --iswc-contrast-s: 80%;
+  --iswc-contrast-s: 38%;
   --iswc-contrast-l: 50%;
   --iswc-tint: 1;
   --iswc-font-tint: 1;
 }
 
-/* Esmeralda · green rgb(0,200,0) — Verde vivo, fresco y natural. */
+/* Esmeralda · green rgb(0,200,0), desaturado — Verde hoja, natural y templado. */
 [data-palette="esmeralda"] {
   --iswc-brand-h: 120;
-  --iswc-brand-s: 100%;
-  --iswc-brand-b: 34%;
+  --iswc-brand-s: 42%;
+  --iswc-brand-b: 35%;
   --iswc-contrast-h: 120;
-  --iswc-contrast-s: 80%;
+  --iswc-contrast-s: 38%;
   --iswc-contrast-l: 50%;
   --iswc-tint: 1;
   --iswc-font-tint: 1;
 }
 
-/* Zafiro · blue rgb(0,0,200) — Azul profundo y elegante. */
+/* Zafiro · blue rgb(0,0,200), desaturado — Azul violáceo, profundo y elegante. */
 [data-palette="zafiro"] {
   --iswc-brand-h: 240;
-  --iswc-brand-s: 100%;
+  --iswc-brand-s: 42%;
   --iswc-brand-b: 45%;
   --iswc-contrast-h: 240;
-  --iswc-contrast-s: 80%;
+  --iswc-contrast-s: 38%;
   --iswc-contrast-l: 50%;
   --iswc-tint: 1;
   --iswc-font-tint: 1;
 }
 
-/* Citrino · yellow rgb(200,200,0) — Amarillo solar y optimista. */
+/* Citrino · yellow rgb(200,200,0), desaturado — Amarillo pajizo, claro y seco. */
 [data-palette="citrino"] {
   --iswc-brand-h: 60;
-  --iswc-brand-s: 100%;
-  --iswc-brand-b: 39%;
+  --iswc-brand-s: 42%;
+  --iswc-brand-b: 53%;
   --iswc-contrast-h: 60;
-  --iswc-contrast-s: 80%;
+  --iswc-contrast-s: 38%;
   --iswc-contrast-l: 50%;
   --iswc-tint: 1;
   --iswc-font-tint: 1;
 }
 
-/* Orquídea · magenta rgb(200,0,200) — Magenta floral, creativo y audaz. */
+/* Orquídea · magenta rgb(200,0,200), desaturado — Magenta floral, apagado y con carácter. */
 [data-palette="orquidea"] {
   --iswc-brand-h: 300;
-  --iswc-brand-s: 100%;
+  --iswc-brand-s: 42%;
   --iswc-brand-b: 40%;
   --iswc-contrast-h: 300;
-  --iswc-contrast-s: 80%;
+  --iswc-contrast-s: 38%;
   --iswc-contrast-l: 50%;
   --iswc-tint: 1;
   --iswc-font-tint: 1;
 }
 
-/* Turquesa · cyan rgb(0,200,200) — Cian tropical y limpio; la de Avatar. */
+/* Turquesa · cyan rgb(0,200,200), desaturado — Cian de mar calmo, limpio; la de Avatar. */
 [data-palette="turquesa"] {
   --iswc-brand-h: 180;
-  --iswc-brand-s: 100%;
-  --iswc-brand-b: 34%;
+  --iswc-brand-s: 42%;
+  --iswc-brand-b: 45%;
   --iswc-contrast-h: 180;
-  --iswc-contrast-s: 80%;
+  --iswc-contrast-s: 38%;
   --iswc-contrast-l: 50%;
   --iswc-tint: 1;
   --iswc-font-tint: 1;
 }
 
-/* Marte · tomato rgb(219,48,0) — Rojo anaranjado, enérgico como el planeta rojo. */
+/* Marte · tomato rgb(219,48,0), desaturado — Terracota, como el polvo del planeta rojo. */
 [data-palette="marte"] {
   --iswc-brand-h: 13;
-  --iswc-brand-s: 100%;
-  --iswc-brand-b: 43%;
+  --iswc-brand-s: 42%;
+  --iswc-brand-b: 45%;
   --iswc-contrast-h: 13;
-  --iswc-contrast-s: 80%;
+  --iswc-contrast-s: 38%;
   --iswc-contrast-l: 50%;
   --iswc-tint: 1;
   --iswc-font-tint: 1;
 }
 
-/* Granate · crimson rgb(200,40,80) — Carmesí profundo, serio y cálido. */
+/* Granate · crimson rgb(200,40,80), desaturado — Carmesí apagado, serio y cálido. */
 [data-palette="granate"] {
   --iswc-brand-h: 345;
-  --iswc-brand-s: 67%;
+  --iswc-brand-s: 36%;
   --iswc-brand-b: 47%;
   --iswc-contrast-h: 345;
-  --iswc-contrast-s: 80%;
+  --iswc-contrast-s: 38%;
   --iswc-contrast-l: 50%;
   --iswc-tint: 1;
   --iswc-font-tint: 1;
 }
 
-/* Neptuno · skyGreen rgb(15,146,216) — Azul cielo marino, sereno. */
+/* Neptuno · skyGreen rgb(15,146,216), desaturado — Azul petróleo, sereno. */
 [data-palette="neptuno"] {
-  --iswc-brand-h: 201;
-  --iswc-brand-s: 87%;
-  --iswc-brand-b: 45%;
-  --iswc-contrast-h: 201;
-  --iswc-contrast-s: 80%;
+  --iswc-brand-h: 202;
+  --iswc-brand-s: 40%;
+  --iswc-brand-b: 36%;
+  --iswc-contrast-h: 202;
+  --iswc-contrast-s: 38%;
   --iswc-contrast-l: 50%;
   --iswc-tint: 1;
   --iswc-font-tint: 1;
 }
 
-/* Peridoto · lemonGreen rgb(132,233,16) — Verde limón eléctrico y juvenil. */
+/* Peridoto · lemonGreen rgb(132,233,16), desaturado — Verde claro de brote, joven y suave. */
 [data-palette="peridoto"] {
   --iswc-brand-h: 88;
-  --iswc-brand-s: 87%;
-  --iswc-brand-b: 42%;
+  --iswc-brand-s: 40%;
+  --iswc-brand-b: 70%;
   --iswc-contrast-h: 88;
-  --iswc-contrast-s: 80%;
+  --iswc-contrast-s: 38%;
   --iswc-contrast-l: 50%;
   --iswc-tint: 1;
   --iswc-font-tint: 1;
 }
 
-/* Jade · militaryGreen rgb(26,128,0) — Verde bosque, firme y tranquilo. */
+/* Jade · militaryGreen rgb(26,128,0), desaturado — Verde bosque, oscuro y firme. */
 [data-palette="jade"] {
   --iswc-brand-h: 108;
-  --iswc-brand-s: 100%;
-  --iswc-brand-b: 28%;
+  --iswc-brand-s: 42%;
+  --iswc-brand-b: 25%;
   --iswc-contrast-h: 108;
-  --iswc-contrast-s: 80%;
+  --iswc-contrast-s: 38%;
   --iswc-contrast-l: 50%;
   --iswc-tint: 1;
   --iswc-font-tint: 1;
 }
 
-/* Aguamarina · aquaBlue rgb(30,168,202) — Azul agua cristalina. */
+/* Aguamarina · aquaBlue rgb(30,168,202), desaturado — Azul agua, velado y fresco. */
 [data-palette="aguamarina"] {
   --iswc-brand-h: 192;
-  --iswc-brand-s: 74%;
+  --iswc-brand-s: 37%;
   --iswc-brand-b: 42%;
   --iswc-contrast-h: 192;
-  --iswc-contrast-s: 80%;
+  --iswc-contrast-s: 38%;
   --iswc-contrast-l: 50%;
   --iswc-tint: 1;
   --iswc-font-tint: 1;
 }
 
-/* Amatista · purple rgb(128,0,128) — Púrpura profundo y místico. */
+/* Amatista · purple rgb(128,0,128), desaturado — Púrpura oscuro y místico. */
 [data-palette="amatista"] {
   --iswc-brand-h: 300;
-  --iswc-brand-s: 100%;
-  --iswc-brand-b: 28%;
+  --iswc-brand-s: 42%;
+  --iswc-brand-b: 26%;
   --iswc-contrast-h: 300;
-  --iswc-contrast-s: 80%;
+  --iswc-contrast-s: 38%;
   --iswc-contrast-l: 50%;
   --iswc-tint: 1;
   --iswc-font-tint: 1;
 }
 
-/* Menta · springGreen rgb(19,200,132) — Verde menta, fresco y amable. */
+/* Menta · springGreen rgb(19,200,132), desaturado — Verde pino con un punto de menta. */
 [data-palette="menta"] {
-  --iswc-brand-h: 156;
-  --iswc-brand-s: 83%;
+  --iswc-brand-h: 158;
+  --iswc-brand-s: 39%;
   --iswc-brand-b: 35%;
-  --iswc-contrast-h: 156;
-  --iswc-contrast-s: 80%;
+  --iswc-contrast-h: 158;
+  --iswc-contrast-s: 38%;
   --iswc-contrast-l: 50%;
   --iswc-tint: 1;
   --iswc-font-tint: 1;
@@ -342,85 +342,85 @@
   --iswc-font-tint: 1;
 }
 
-/* Júpiter · orange rgb(200,128,0) — Naranja terroso como las bandas de Júpiter. */
+/* Júpiter · orange rgb(200,128,0), desaturado — Ocre terroso como las bandas de Júpiter. */
 [data-palette="jupiter"] {
   --iswc-brand-h: 38;
-  --iswc-brand-s: 100%;
+  --iswc-brand-s: 42%;
   --iswc-brand-b: 38%;
   --iswc-contrast-h: 38;
-  --iswc-contrast-s: 80%;
+  --iswc-contrast-s: 38%;
   --iswc-contrast-l: 50%;
   --iswc-tint: 1;
   --iswc-font-tint: 1;
 }
 
-/* Flamenco · pink rgb(255,128,200) — Rosa vibrante y festivo. */
+/* Flamenco · pink rgb(255,128,200), desaturado — Rosa seco, amable y festivo. */
 [data-palette="flamenco"] {
   --iswc-brand-h: 325;
-  --iswc-brand-s: 80%;
-  --iswc-brand-b: 46%;
+  --iswc-brand-s: 38%;
+  --iswc-brand-b: 55%;
   --iswc-contrast-h: 325;
-  --iswc-contrast-s: 80%;
+  --iswc-contrast-s: 38%;
   --iswc-contrast-l: 50%;
   --iswc-tint: 1;
   --iswc-font-tint: 1;
 }
 
-/* Lapislázuli · navy rgb(0,52,163) — Azul marino noble. */
+/* Lapislázuli · navy rgb(0,52,163), desaturado — Azul marino, noble y oscuro. */
 [data-palette="lapislazuli"] {
   --iswc-brand-h: 221;
-  --iswc-brand-s: 100%;
-  --iswc-brand-b: 36%;
+  --iswc-brand-s: 42%;
+  --iswc-brand-b: 25%;
   --iswc-contrast-h: 221;
-  --iswc-contrast-s: 80%;
+  --iswc-contrast-s: 38%;
   --iswc-contrast-l: 50%;
   --iswc-tint: 1;
   --iswc-font-tint: 1;
 }
 
-/* Cobre · brown rgb(143,52,0) — Marrón cobrizo, artesanal. */
+/* Cobre · brown rgb(143,52,0), desaturado — Marrón cobrizo, artesanal. */
 [data-palette="cobre"] {
   --iswc-brand-h: 22;
-  --iswc-brand-s: 100%;
-  --iswc-brand-b: 32%;
+  --iswc-brand-s: 42%;
+  --iswc-brand-b: 31%;
   --iswc-contrast-h: 22;
-  --iswc-contrast-s: 80%;
+  --iswc-contrast-s: 38%;
   --iswc-contrast-l: 50%;
   --iswc-tint: 1;
   --iswc-font-tint: 1;
 }
 
-/* Tanzanita · violet rgb(128,43,200) — Violeta azulado, sofisticado. */
+/* Tanzanita · violet rgb(128,43,200), desaturado — Violeta suave, sofisticado. */
 [data-palette="tanzanita"] {
   --iswc-brand-h: 272;
-  --iswc-brand-s: 65%;
-  --iswc-brand-b: 48%;
+  --iswc-brand-s: 35%;
+  --iswc-brand-b: 55%;
   --iswc-contrast-h: 272;
-  --iswc-contrast-s: 80%;
+  --iswc-contrast-s: 38%;
   --iswc-contrast-l: 50%;
   --iswc-tint: 1;
   --iswc-font-tint: 1;
 }
 
-/* Olivino · olive rgb(128,150,0) — Verde oliva, mediterráneo y sereno. */
+/* Olivino · olive rgb(128,150,0), desaturado — Verde oliva, mediterráneo y sereno. */
 [data-palette="olivino"] {
   --iswc-brand-h: 68;
-  --iswc-brand-s: 100%;
-  --iswc-brand-b: 29%;
+  --iswc-brand-s: 42%;
+  --iswc-brand-b: 30%;
   --iswc-contrast-h: 68;
-  --iswc-contrast-s: 80%;
+  --iswc-contrast-s: 38%;
   --iswc-contrast-l: 50%;
   --iswc-tint: 1;
   --iswc-font-tint: 1;
 }
 
-/* Ámbar · amber rgb(255,191,0) — Ámbar dorado y cálido. */
+/* Ámbar · amber rgb(255,191,0), desaturado — Dorado de miel, cálido. */
 [data-palette="ambar"] {
-  --iswc-brand-h: 45;
-  --iswc-brand-s: 100%;
-  --iswc-brand-b: 45%;
-  --iswc-contrast-h: 45;
-  --iswc-contrast-s: 80%;
+  --iswc-brand-h: 43;
+  --iswc-brand-s: 42%;
+  --iswc-brand-b: 51%;
+  --iswc-contrast-h: 43;
+  --iswc-contrast-s: 38%;
   --iswc-contrast-l: 50%;
   --iswc-tint: 1;
   --iswc-font-tint: 1;

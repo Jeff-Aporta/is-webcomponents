@@ -7,6 +7,7 @@
  *   W-PERF-03  `to` igual al inicio no emite linear-gradient; distinto sí, con su ángulo
  *   W-PERF-04  lum relativo: +100 en bg llega a blanco en light y a negro en dark
  *   W-PERF-05  regla de unicidad: ΔE2000 ≥ 20 o tono ≥ 18° con saturación > 25
+ *   W-PERF-14  las 25 del kit: ΔE2000 ≥ 12 entre sí y saturación hasta 50 %
  *   W-PERF-06  el esquema `init` rechaza campos fuera de rango o desconocidos
  *   W-PERF-08  las 25 paletas del kit traen `init` explícito (valores por defecto) y no cambian el color
  *   W-PERF-09  el `init` del kit se lee cuando la paleta no es de ningún plugin
@@ -15,6 +16,7 @@
 import assert from 'node:assert/strict';
 import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
 import { contraste, deltaE2000, diferenciaDeTono, luminancia } from '../../../src/styles/palette-color.ts';
+import { hslToRgb } from '../../../src/styles/palette-build.ts';
 import type { PerfilInit, Srgb01 } from '../../../src/styles/schemas.ts';
 import { derivarPerfil, perfilCss, sonDistintas } from '../../../src/styles/palette-perfil.ts';
 import { PerfilInitSchema } from '../../../src/styles/schemas.ts';
@@ -61,6 +63,14 @@ test('W-PERF-04 lum relativo al tema: +100 llega al extremo', () => {
 test('W-PERF-05 unicidad de bases', () => {
   assert.equal(sonDistintas({ h: 210, s: '60%', b: '45%' }, { h: 215, s: '60%', b: '45%' }), false);
   assert.equal(sonDistintas({ h: 210, s: '60%', b: '45%' }, { h: 20, s: '70%', b: '50%' }), true);
+});
+
+test('W-PERF-14 las 25 del kit son sobrias y se distinguen entre sí (ΔE2000 ≥ 12 en el color principal)', () => {
+  const main = paletas.map((p) => ({ value: p.value, rgb: rgb(hslToRgb(p.h, parseFloat(p.s) / 100, parseFloat(p.b) / 100)) }));
+  const close = main.flatMap((a, i) => main.slice(i + 1).filter((b) => deltaE2000(a.rgb, b.rgb) < 12).map((b) => `${a.value} ~ ${b.value}`));
+  assert.equal(main.length, 25);
+  assert.deepEqual(close, []);
+  assert.deepEqual(paletas.filter((p) => parseFloat(p.s) > 50).map((p) => p.value), [], 'saturación hasta 50 %');
 });
 
 test('W-PERF-06 esquema init estricto', () => {

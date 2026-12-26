@@ -52,7 +52,7 @@ export function paletteSeeds(p: PaletteSeedInput): Required<Pick<PaletteConfig, 
     s: p.s,
     b: p.b,
     contrastH: p.contrastH ?? p.h,
-    contrastS: p.contrastS ?? '80%',
+    contrastS: p.contrastS ?? '38%',
     contrastL: p.contrastL ?? '50%',
     tint,
     fontTint: p.fontTint ?? (tint === 0 ? 0 : 1),
@@ -507,7 +507,7 @@ export function palettesScss(list: PaletteConfig[] = PALETTES): string {
  *
  * Cada [data-palette] SOLO declara semillas:
  *   --iswc-brand-h/s/b        main (botones, foco, acentos)
- *   --iswc-contrast-h/s/l     acento secundario mas vivo (camaleon: hsl(h 80% 50%))
+ *   --iswc-contrast-h/s/l     acento secundario mas vivo (camaleon: hsl(h 38% 50%))
  *   --iswc-tint               intensidad del tinte de superficies (0 = neutras)
  *   --iswc-font-tint          intensidad del tinte de los textos
  *   --iswc-on-brand           texto sobre el main: bg2font (blanco o negro según L de oklch)
