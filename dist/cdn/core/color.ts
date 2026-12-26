@@ -68,10 +68,8 @@ export function resolveTkHue(raw: { hue?: unknown }, fallback?: number): number 
 
 // ── tk-color ──
 /**
- * Contraste de fuente por luminancia OKLCH — todo en JS (sin CSS), para que el
- * flujo lo resuelva antes de pintar. Equivale a:
- *   oklch(from C calc((sign(0.75 - l) + 1) / 2 * 100%) 0 h / 1)
- * es decir: fuente clara si la L (OKLCH) del fondo < 0.75; oscura en caso contrario.
+ * Contraste de fuente por contraste WCAG — todo en JS (sin CSS), para que el
+ * flujo lo resuelva antes de pintar. Ningún fondo opaco queda por debajo de 4.5:1.
  *
  * Alias público: `bg2fontColor` (mismo contrato).
  */
@@ -79,7 +77,7 @@ function clamp01(n: number): number {
   return n < 0 ? 0 : n > 1 ? 1 : n;
 }
 
-/** Cualquier color CSS soportado → `{r,g,b}` sRGB 0..1. Soporta #hex y hsl()/hsla(). */
+/** Cualquier color CSS soportado → `{r,g,b}` sRGB 0..1. Soporta #hex, rgb()/rgba() y hsl()/hsla(). */
 function toRgb(color: string | null | undefined): Rgb | null {
   const c = String(color || '').trim();
 
@@ -90,6 +88,9 @@ function toRgb(color: string | null | undefined): Rgb | null {
   if (/^[0-9a-f]{6}$/i.test(hex)) {
     return { r: parseInt(hex.slice(0, 2), 16) / 255, g: parseInt(hex.slice(2, 4), 16) / 255, b: parseInt(hex.slice(4, 6), 16) / 255 };
   }
+
+  const rgb = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i.exec(c);
+  if (rgb) return { r: clamp01(Number(rgb[1]) / 255), g: clamp01(Number(rgb[2]) / 255), b: clamp01(Number(rgb[3]) / 255) };
 
   const hsl = /hsla?\(\s*([\d.]+)[,\s]+([\d.]+)%[,\s]+([\d.]+)%/i.exec(c);
   if (hsl) {
@@ -138,19 +139,64 @@ function oklchLightness(color: string | null | undefined): number {
   return 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
 }
 
-/** Umbral OKLCH por defecto: por debajo → texto claro; por encima → oscuro. */
-const BG2FONT_L_THRESHOLD = 0.75;
+/** Opacidad de un color CSS (`rgba()`, `hsla()` o la forma con `/`); 1 si no la lleva y 0 si no pinta nada. */
+function alphaOf(color: string): number {
+  if (/^(none|transparent)?$/i.test(color.trim())) return 0;
+  const m = /(?:\/\s*|^(?:rgba|hsla)\([^,]+,[^,]+,[^,]+,\s*)([\d.]+)(%?)\s*\)$/i.exec(color.trim());
+  return m ? clamp01(Number(m[1]) / (m[2] ? 100 : 1)) : 1;
+}
+
+const toHex = (c: Rgb): string => `#${[c.r, c.g, c.b].map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('')}`;
+const mixRgb = (a: Rgb, b: Rgb, t: number): Rgb => ({ r: a.r * t + b.r * (1 - t), g: a.g * t + b.g * (1 - t), b: a.b * t + b.b * (1 - t) });
+const luminance = (c: Rgb): number => 0.2126 * srgbToLinear(c.r) + 0.7152 * srgbToLinear(c.g) + 0.0722 * srgbToLinear(c.b);
+const ratioRgb = (a: Rgb, b: Rgb): number => {
+  const x = luminance(a);
+  const y = luminance(b);
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+};
+
+/** Contraste WCAG entre dos colores opacos (1 a 21). Un color que no se sabe leer cuenta como gris medio. */
+export function colorContrast(a: string, b: string): number {
+  const gray: Rgb = { r: 0.5, g: 0.5, b: 0.5 };
+  return ratioRgb(toRgb(a) ?? gray, toRgb(b) ?? gray);
+}
+
+/** Fondo que se ve al apilar `layers` (de abajo arriba, con su opacidad) sobre `base`. */
+export function flattenColors(base: string, ...layers: string[]): string {
+  let out = toRgb(base) ?? { r: 1, g: 1, b: 1 };
+  for (const layer of layers) {
+    const c = toRgb(layer);
+    if (c) out = mixRgb(c, out, alphaOf(layer));
+  }
+  return toHex(out);
+}
+
+/** `ink` si contrasta con el fondo opaco `bg`; si no, el mismo tono acercado a blanco o negro hasta llegar a `min`. */
+export function legibleInk(ink: string, bg: string, min: number = 4.5): string {
+  const from = toRgb(ink);
+  const back = toRgb(bg);
+  if (!from || !back) return ink;
+  if (alphaOf(ink) === 1 && ratioRgb(from, back) >= min) return ink;
+  const pole: Rgb = luminance(back) > 0.179 ? { r: 0, g: 0, b: 0 } : { r: 1, g: 1, b: 1 };
+  for (let t = 0.9; t > 0; t -= 0.1) {
+    const hex = toHex(mixRgb(from, pole, t));
+    if (colorContrast(hex, bg) >= min) return hex;
+  }
+  return toHex(pole);
+}
 
 /**
- * Color de fuente legible sobre `bg` (OKLCH L vs umbral).
+ * Color de fuente legible sobre `bg`: el de más contraste WCAG entre `light` y `dark`, llevado a
+ * blanco o negro puros si ninguno llega a 4.5:1. Con `threshold` decide solo la L de OKLCH.
  * Alias canónico del kit: `bg2fontColor`.
  */
 export function contrastFontColor(
   bg: string,
   light: string = '#ffffff',
   dark: string = '#0b1f33',
-  threshold: number = BG2FONT_L_THRESHOLD,
+  threshold?: number,
 ): string {
+  if (threshold == null) return legibleInk(colorContrast(light, bg) >= colorContrast(dark, bg) ? light : dark, bg);
   return oklchLightness(bg) < threshold ? light : dark;
 }
 
