@@ -39,6 +39,9 @@ componentes y textos siguen el tema. El usuario elige ambas con `<iswc-palette-s
 (persisten en `iswc:app-cfg` → `palette`, `panda`); `initApp({ palette, panda })`
 fija los valores iniciales.
 
+**Un color propio del componente** se escribe con `color: tinta($color)` y se usa de fondo sólido con
+`@include relleno($color)`: los dos contrastan con cualquier paleta.
+
 **Superficies: el color de letra sale del fondo.** Cada superficie calcula su texto
 con `bg2font` (oklch: blanco o negro según la luminosidad de SU fondo), y los suaves y
 tenues se mezclan con ese fondo. Así contrasta en dark, light y panda sin CSS de la app.

@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
-import { PALETTES, checkSurfaceContrast, SURFACE_MIX, SURFACE_PAIRS, BG2FONT_UMBRAL, BG2FONT_CROMA, bg2fontRgb, resolvePalette, contrastRatio, familyText } from '../../../src/styles/palette-build.ts';
+import { PALETTES, checkSurfaceContrast, SURFACE_MIX, SURFACE_PAIRS, BG2FONT_UMBRAL, BG2FONT_CROMA, bg2fontRgb, resolvePalette, contrastRatio, familyText, solidFill, FILL_DARKEN, hslToRgb } from '../../../src/styles/palette-build.ts';
 
 const { test, lista } = coleccionPruebas({ categoria: 'what' });
 const root = join(import.meta.dirname ?? '.', '..', '..', '..');
@@ -50,6 +50,20 @@ test('superficies: el texto de cada familia contrasta sobre el fondo y sobre su 
     }
   }
   assert.deepEqual(failures.slice(0, 6), []);
+});
+
+test('relleno: la letra contrasta sobre cualquier color, de cualquier tono, viveza y claridad', () => {
+  const failures: string[] = [];
+  for (let h = 0; h < 360; h += 10) for (let s = 0; s <= 100; s += 10) for (let l = 4; l <= 96; l += 2) {
+    const { fill, text } = solidFill(hslToRgb(h, s, l));
+    const ratio = contrastRatio(fill, text);
+    if (!(ratio >= 4.5)) failures.push(`hsl(${h} ${s}% ${l}%): ${ratio.toFixed(2)}`);
+  }
+  assert.deepEqual([failures.length, failures.slice(0, 6)], [0, []]);
+  const mixins = leer('src/styles/_mixins.scss');
+  const formula = `calc(l * (1 - ${FILL_DARKEN} * clamp(0, round(calc((var(--iswc-bg2font-umbral, ${BG2FONT_UMBRAL}) + c * ${BG2FONT_CROMA} - l) * 1000), 1), 1))) c h)`;
+  assert.ok(mixins.includes(formula), 'el mixin espeja solidFill');
+  assert.ok(mixins.includes(`color-mix(in oklab, #{$color} ${SURFACE_MIX.brand * 100}%, var(--iswc-surface-text`), 'tinta espeja la mezcla de la marca');
 });
 
 test('superficies: el mixin SCSS espeja SURFACE_MIX y bg2font', () => {

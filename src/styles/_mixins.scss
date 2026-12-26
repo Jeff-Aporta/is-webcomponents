@@ -55,6 +55,22 @@
   color: var(--iswc-surface-text);
 }
 
+// ─── tinta y relleno ──────────────────────────────────────────────────────
+//   Para un color propio del componente (su acento, el estado de una fila). Un color de marca o de familia no
+//   se escribe tal cual como letra ni se tapa con una letra fija: no contrasta en todas las paletas.
+//   · `tinta($color)`: ese color como LETRA o icono sobre la superficie donde está.
+//   · `@include relleno($color)`: ese color como FONDO sólido con su letra. Si la letra sale blanca, el fondo baja
+//     su luminosidad hasta contrastar. Espejo JS: `SURFACE_MIX.brand` y `solidFill` (palette-build.ts).
+@function tinta($color) {
+  @return #{'color-mix(in oklab, #{$color} 45%, var(--iswc-surface-text, var(--iswc-text)))'};
+}
+
+@mixin relleno($color) {
+  --_relleno: #{'oklch(from #{$color} calc(l * (1 - 0.25 * clamp(0, round(calc((var(--iswc-bg2font-umbral, 0.65) + c * 0.5 - l) * 1000), 1), 1))) c h)'};
+  background: var(--_relleno);
+  color: #{bg2font($color)};
+}
+
 // ─── papel ────────────────────────────────────────────────────────────────
 //   Restaura el contexto del tema real en una superficie: con data-panda la página va
 //   invertida y todo lo que hay dentro del papel se ajusta solo. Va en el `:host`.

@@ -51,6 +51,8 @@ con el **mismo color** (no cambia nada visible). Sus guardianes:
 - **`palettes.scss` no se edita a mano**: se regenera con `gen-palettes.mjs` (el generador ya escribe derivado).
 - **La fórmula de texto es una sola**: `bg2font($bg)` = `oklch(from $bg clamp(0, round(calc((var(--iswc-bg2font-umbral, 0.65) + c * 0.5 - l) * 1000), 1), 1) 0 0)`.
   Nadie escribe otra; los `--_tone-on` y `--iswc-chart-on-N` la usan. Su espejo JS es `bg2fontRgb` (`palette-build.ts`).
+- **Un color como letra o como fondo sólido**: `color: tinta($color)` y `@include relleno($color)` (`@use 'mixins' as *`).
+  Nunca `color: var(--iswc-accent)` ni un fondo de marca con letra fija: no contrastan en todas las paletas.
 - Un rojo del guardián es un color quemado nuevo: se convierte, no se añade excepción.
 - Si el encargo dice «no commit», no se commitea.
 

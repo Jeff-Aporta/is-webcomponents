@@ -395,6 +395,16 @@ export function familyText(bg: Rgb, family: Rgb): Rgb {
   return mixOklab(family, SURFACE_MIX.family, bg2fontRgb(bg));
 }
 
+/** Cuánto baja la luminosidad de un fondo sólido con letra blanca (`@mixin relleno`). */
+export const FILL_DARKEN = 0.25;
+
+/** `@mixin relleno`: el fondo sólido de un color y la letra que lleva encima. */
+export function solidFill(color: Rgb): { fill: Rgb; text: Rgb } {
+  const text = bg2fontRgb(color);
+  const [l, a, b] = rgbToOklab(color);
+  return { fill: oklabToRgb([l * (1 - (text[0] ? FILL_DARKEN : 0)), a, b]), text };
+}
+
 /** Mínimos del contrato de superficies: [texto, mínimo]. */
 export const SURFACE_PAIRS: [SurfaceText, number][] = [['text', 4.5], ['text-soft', 4.5], ['text-dim', 4.5], ['brand-text', 4.5]];
 
