@@ -44,14 +44,14 @@ test(`gobernanza/html-corto: las páginas del repo caben en ${TOPE} líneas`, ()
   assert.deepEqual(fallos, [], `\n${fallos.join('\n')}`);
 });
 
-/** Los archivos de al lado que carga una página (`./x.css`, `./x.js`), relativos a la raíz. */
+/** Los archivos de al lado que carga una página (`./x.css`, `./x.js`), relativos a la raíz. Lo de `dist/` lo hace el build de cada app. */
 const vecinos = (ruta: string, texto: string): string[] => [...texto.matchAll(/\s(?:src|href)="\.\/([^"?#]+\.(?:js|css))(?:\?[^"]*)?"/g)].map((m) => join(dirname(ruta), m[1]!).replaceAll('\\', '/'));
 
 test('gobernanza/html-corto: lo que carga cada página está en git (un .gitignore no se lo come)', () => {
   assert.deepEqual(vecinos('a/b.html', '<link href="./b.css?v=1"><script src="./b.js"></script><a href="./otra/"></a>'), ['a/b.css', 'a/b.js']);
   const versionados = new Set(execFileSync('git', ['ls-files'], { cwd: RAIZ, encoding: 'utf8' }).split('\n'));
   const paginas = [...versionados].filter((f) => f.endsWith('.html') && !/(^|\/)(dist|vendor|node_modules)\//.test(f));
-  const faltan = paginas.flatMap((f) => vecinos(f, readFileSync(join(RAIZ, f), 'utf8')).filter((v) => !versionados.has(v)).map((v) => `${f} → ${v}`));
+  const faltan = paginas.flatMap((f) => vecinos(f, readFileSync(join(RAIZ, f), 'utf8')).filter((v) => !v.includes('dist/') && !versionados.has(v)).map((v) => `${f} → ${v}`));
   assert.deepEqual(faltan, [], `\n${faltan.join('\n')}`);
 });
 
