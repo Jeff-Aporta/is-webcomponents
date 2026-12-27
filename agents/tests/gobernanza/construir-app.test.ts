@@ -255,6 +255,20 @@ test('gobernanza/construir-app: A1–A5 conversor sobre una app de fixture', asy
   const conV = Object.entries(arbol(DIST)).filter(([f, txt]) => f.endsWith('.mjs') && f !== 'xxLoader.min.mjs' && /\?v=/.test(txt)).map(([f]) => f);
   assert.deepEqual(conV, [], 'A3 .mjs con ?v= dentro');
 
+  // A3b un guion propio de la página lleva los mismos sellos que su HTML, y el suyo cambia con su texto.
+  const guionPropio = join(APP, dirname(VISTA), 'propio.js');
+  writeFileSync(guionPropio, "await import('../../dist/cdn/xxLoader.min.mjs?v=viejo');\n");
+  writeFileSync(join(APP, VISTA), htmlMut.replace('</head>', '<script type="module" src="./propio.js"></script>\n</head>'));
+  await construirApp(opciones(cdn, true));
+  const conGuion = readFileSync(join(APP, VISTA), 'utf8');
+  const selloHtml = conGuion.match(/xxLoader\.min\.mjs\?v=([0-9a-z]+)/)?.[1];
+  assert.ok(selloHtml, 'A3b el HTML no sella el registrador');
+  assert.equal(readFileSync(guionPropio, 'utf8'), `await import('../../dist/cdn/xxLoader.min.mjs?v=${selloHtml}');\n`, 'A3b el guion pide otro sello que el HTML');
+  assert.match(conGuion, /src="\.\/propio\.js\?v=[0-9a-z]+"/, 'A3b el guion de la página va sin sello');
+  assert.deepEqual((await construirApp(opciones(cdn, true))).html, [], 'A3b no es idempotente');
+  rmSync(guionPropio);
+  writeFileSync(join(APP, VISTA), htmlMut);
+
   // A4 idempotencia
   const antes = arbol(DIST);
   const inf2 = await construirApp(opciones(cdn, true));

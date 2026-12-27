@@ -29,7 +29,8 @@
  *   7. HTML: entre `<template data-iswc="precarga:inicio"></template>` y `<template data-iswc="precarga:fin"></template>`, import map (alias y `zod` del pin),
  *      loader y registrador (y `boot.js`, si la página no lo trae). El `modulepreload` del cierre del kit y del de la app
  *      y las hojas base van en `<salida>/boot.js`, que los pone según la página (`precarga-boot.ts`). Fuera del bloque
- *      solo pone o quita el `?v=` de las referencias a `<salida>`. Idempotente.
+ *      solo pone o quita el `?v=` de las referencias a `<salida>`, también dentro de los guiones propios de la página
+ *      (`./index.js` a su lado): si uno pidiera otro `?v=` que el HTML, el módulo se cargaría dos veces. Idempotente.
  *   8. Publicación ATÓMICA: el build se compila en una carpeta aparte del mismo disco (`<salida>/../.tmp-construir-app`),
  *      y al final se copia a `<salida>`: primero los ficheros nuevos, después los HTML y al final se quitan los chunks de
  *      hace dos generaciones. `<salida>` NO se borra: una página abierta durante la compilación sigue pidiendo sus
@@ -49,6 +50,7 @@ import { CARPETA_CHUNKS, EXT_MODULO } from './bundle-kit.js';
 import { cierreDe, conVersiones, depsJson, unirDeps } from './graph.js';
 import { ASSET_HASHES_NAME, esChunk, hashFile, hashesJson, mjsReferenciadosEn, sinSelloUrl, stampDirectory } from './stamp-hashes.js';
 import { esUrlInmutable, withAssetHash } from './asset-url.js';
+import { hashBase } from './hash.js';
 import { construirLoteKit } from './lote-kit.js';
 import { BOOT, guionPrecarga } from './precarga-boot.js';
 import type { PrecargaPaginas } from './precarga-boot.schemas.js';
@@ -653,10 +655,22 @@ async function construirEn(opts: ConstruirAppOpts, raiz: string, PUBLICADO: stri
       const limpio = sinSelloUrl(u);
       return hashes[rel] ? withAssetHash(limpio, hashes[rel]!) : limpio;
     };
+    // Los `./guion.js` y `./hoja.css` de la página: por dentro llevan los mismos sellos que el HTML, y el suyo sale de su texto.
+    const sellarPropio = (u: string) => {
+      const limpio = sinSelloUrl(u);
+      const ext = limpio.match(/^\.\/[^/?#]+\.(js|css)$/)?.[1];
+      const propio = resolve(baseDir, limpio);
+      if (!ext || !existsSync(propio)) return sellar(u);
+      const antes = readFileSync(propio, 'utf8');
+      const ahora = ext === 'js' ? reescribirUrlsHtml(antes, sellar) : antes;
+      const rel = barras(relative(raiz, propio));
+      if (ahora !== antes && !htmlPendiente.some((h) => h.archivo === rel)) htmlPendiente.push({ archivo: rel, texto: ahora });
+      return mutable ? withAssetHash(limpio, hashBase(ahora)) : limpio;
+    };
     // Al final: el sello de `boot.js` depende de la precarga de TODAS las páginas.
     escribirHtml.push(() => {
       const bloque = [MARCA_INICIO, ...lineas(), MARCA_FIN].join(`\n${sangria}`);
-      const nuevo = reescribirUrlsHtml(texto.slice(0, ini), sellar) + bloque + reescribirUrlsHtml(texto.slice(fin + MARCA_FIN.length), sellar);
+      const nuevo = reescribirUrlsHtml(texto.slice(0, ini), sellarPropio) + bloque + reescribirUrlsHtml(texto.slice(fin + MARCA_FIN.length), sellarPropio);
       if (nuevo === texto) return;
       htmlPendiente.push({ archivo: pagina.archivo, texto: nuevo });
       tocados.push(pagina.archivo);
