@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T00:46:35.939Z",
+  "generatedAt": "2026-12-27T09:56:33.973Z",
   "count": 39,
   "modules": [
     {
@@ -30,7 +30,7 @@
       "id": "app-init",
       "path": "src/core/app-init.ts",
       "summary": "Módulo compartido `app-init.ts`.",
-      "bytes": 7043,
+      "bytes": 7224,
       "exports": [
         "APP_CFG_KEY",
         "esTema",
@@ -497,7 +497,7 @@
       "id": "schemas",
       "path": "src/core/schemas.ts",
       "summary": "Módulo compartido `schemas.ts`.",
-      "bytes": 48381,
+      "bytes": 48449,
       "exports": [
         "ZRutaControllers",
         "ZOpControllers",

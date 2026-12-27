@@ -130,7 +130,9 @@ export function initApp(opts: OpcionesInitApp = {}): EstadoInitApp {
   const cfg = leerAppCfg();
   const theme: TemaApp = cfg.theme ?? opts.theme ?? 'light';
   const paletaUsuario = esPaleta(cfg.palette) ? cfg.palette : null;
-  const palette: PaletaApp = paletaUsuario ?? opts.palette ?? 'delfin';
+  // Una paleta propia de la app (la marca de un plugin que aún no se registró) no está en la lista del kit: se respeta.
+  const own = root.dataset.palette;
+  const palette = paletaUsuario ?? opts.palette ?? (own && !esPaleta(own) ? own : 'delfin');
   const panda = typeof cfg.panda === 'boolean' ? cfg.panda : (opts.panda ?? false);
   root.dataset.theme = theme;
   root.dataset.palette = palette;
