@@ -20,16 +20,45 @@
  * Valor y validez se sincronizan en el SETTER (lo que lee el consumidor no espera al pintado) y otra vez tras cada
  * pintado, cuando el control nativo ya tiene el valor nuevo.
  *
+ * BORRADOR (apagado por defecto): con `draft="<clave>"` lo escrito se guarda en cada cambio del usuario y vuelve al
+ * montar el control, asi un formulario que se cierra sin querer no pierde nada. `draft-area`: `session` (defecto, muere
+ * con la pestana) o `local`. `draft-ttl`: minutos que vive (defecto, un dia). Al aplicar o enviar, el consumidor llama
+ * `clearDraft()`; al reabrir un control que nunca se desmonto, `restoreDraft()`. Una contrasena no se guarda nunca.
+ *
  * El chrome (etiqueta, ayuda y texto de error) NO vive aqui: esta en `core/iswc-form-chrome.ts`, que solo cargan los
  * controles que lo usan (`IswcFormChrome`).
  */
 import { IswcReactive, prop, state } from './iswc-reactive.js';
-import type { DefProp, ControlNativo, Validez, ValorFormulario } from './schemas.ts';
+import { listIswcKeys, readIswc, removeIswc, writeIswc } from './iswc-storage.js';
+import type { AreaIswc, DefProp, ControlNativo, Validez, ValorFormulario } from './schemas.ts';
 
 /** Banderas de la validez nativa que se copian al host. */
 const BANDERAS: readonly (keyof ValidityStateFlags)[] = [
   'badInput', 'patternMismatch', 'rangeOverflow', 'rangeUnderflow', 'stepMismatch', 'tooLong', 'tooShort', 'typeMismatch', 'valueMissing',
 ];
+
+const PREFIJO_BORRADOR = 'draft:';
+const TTL_BORRADOR_MIN = 24 * 60;
+
+/** Texto de un borrador vigente; `null` si no hay, caduco o no se entiende (y entonces se borra). */
+function leerBorrador(nombre: string, area: AreaIswc): string | null {
+  const crudo = readIswc(nombre, area);
+  if (crudo === null) return null;
+  try {
+    const b = JSON.parse(crudo) as { v?: unknown; hasta?: unknown };
+    if (typeof b.v === 'string' && typeof b.hasta === 'number' && b.hasta > Date.now()) return b.v;
+  } catch { /* no es un borrador */ }
+  removeIswc(nombre, area);
+  return null;
+}
+
+/** Areas donde ya se barrieron los borradores caducos en esta pagina. */
+const barridas = new Set<AreaIswc>();
+function barrerCaducos(area: AreaIswc): void {
+  if (barridas.has(area)) return;
+  barridas.add(area);
+  for (const k of listIswcKeys(area)) if (k.startsWith(`iswc:${PREFIJO_BORRADOR}`)) leerBorrador(k, area);
+}
 
 export class IswcFormControl extends IswcReactive {
   static formAssociated = true;
@@ -40,6 +69,12 @@ export class IswcFormControl extends IswcReactive {
   @prop({ type: 'bool' }) accessor disabled = false;
   @prop({ type: 'bool' }) accessor required = false;
   @prop({ type: 'bool' }) accessor readonly = false;
+  /** Clave del borrador. Vacia = sin borrador. */
+  @prop() accessor draft = '';
+  /** Donde vive el borrador. */
+  @prop({ attr: 'draft-area', enum: ['session', 'local'] }) accessor draftArea: AreaIswc = 'session';
+  /** Minutos que vive el borrador desde la ultima tecla. */
+  @prop({ attr: 'draft-ttl', type: 'num' }) accessor draftTtl: number | null = null;
   /** El usuario ya interactuó (cambio, salida tras editar, `reportValidity` o `invalid` nativo). */
   @state() accessor interactuado = false;
 
@@ -55,6 +90,45 @@ export class IswcFormControl extends IswcReactive {
       if (!this.#comprobando) this.interactuado = true;
       this.emit('iswc-invalid', { message: this.validationMessage });
     });
+    const guardar = (e: Event): void => { if (e.target === this) this.#guardarBorrador(); };
+    this.addEventListener('iswc-input', guardar);
+    this.addEventListener('iswc-change', guardar);
+  }
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    if (this.draft) this.restoreDraft();
+  }
+
+  /** Nombre del borrador, o '' si no se guarda: sin clave, o una contrasena. */
+  get #borrador(): string {
+    return this.draft && this.getAttribute('type') !== 'password' ? PREFIJO_BORRADOR + this.draft : '';
+  }
+
+  #guardarBorrador(): void {
+    const nombre = this.#borrador;
+    const v = (this as unknown as { value?: unknown }).value;
+    if (!nombre || typeof v !== 'string') return;
+    const minutos = this.draftTtl && this.draftTtl > 0 ? this.draftTtl : TTL_BORRADOR_MIN;
+    if (v) writeIswc(nombre, JSON.stringify({ v, hasta: Date.now() + minutos * 60_000 }), this.draftArea);
+    else removeIswc(nombre, this.draftArea);
+  }
+
+  /** Pone en el control lo que quedo a medias. `true` si habia algo; avisa con `iswc-draft-restore`. */
+  restoreDraft(): boolean {
+    const nombre = this.#borrador;
+    if (!nombre || !('value' in this)) return false;
+    barrerCaducos(this.draftArea);
+    const v = leerBorrador(nombre, this.draftArea);
+    if (v === null) return false;
+    (this as unknown as { value: string }).value = v;
+    this.emit('iswc-draft-restore', { value: v });
+    return true;
+  }
+
+  /** Olvida el borrador (se aplico o se envio). El valor del control no cambia. */
+  clearDraft(): void {
+    if (this.#borrador) removeIswc(this.#borrador, this.draftArea);
   }
 
   /** `true` si está deshabilitado por sí mismo o por un `<fieldset disabled>` / `<form>` ancestro. */
@@ -176,6 +250,7 @@ export class IswcFormControl extends IswcReactive {
 
   formResetCallback(): void {
     this.interactuado = false;
+    this.clearDraft();
     this.restablecer();
     this.sincronizarFormulario();
   }

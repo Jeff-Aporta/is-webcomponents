@@ -324,6 +324,58 @@ const nuevo = <T extends HTMLElement>(tag: string): T => {
     return true;
   },
 
+  async 'borrador: apagado por defecto; con clave vuelve al montar, caduca y muere al limpiarlo'() {
+    // La pagina de prueba no tiene origen, asi que no tiene almacen: uno en memoria.
+    for (const area of ['localStorage', 'sessionStorage']) {
+      const m = new Map<string, string>();
+      Object.defineProperty(globalThis, area, { configurable: true, value: {
+        get length() { return m.size; }, key: (i: number) => [...m.keys()][i] ?? null, getItem: (k: string) => m.get(k) ?? null,
+        setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k), toJSON: () => [...m],
+      } });
+    }
+    const crear = (atributos: Record<string, string>): F8Form => {
+      const el = document.createElement('f8-form') as F8Form;
+      for (const [k, v] of Object.entries(atributos)) el.setAttribute(k, v);
+      document.body.append(el);
+      return el;
+    };
+    const escribir = (el: F8Form, v: string): void => { el.value = v; el.emit('iswc-input', { value: v }); };
+    const sinClave = crear({});
+    escribir(sinClave, 'nada');
+    sinClave.remove();
+    if (sessionStorage.length) return fallo('guardó sin pedirlo', sessionStorage);
+
+    const uno = crear({ draft: 'pedir:c1' });
+    escribir(uno, 'más corto');
+    uno.remove();
+    const otro = crear({ draft: 'pedir:c2' });
+    if (otro.value) return fallo('trajo el borrador de otra clave', otro.value);
+    otro.remove();
+    const vuelve = crear({ draft: 'pedir:c1' });
+    if (vuelve.value !== 'más corto') return fallo('no volvió', vuelve.value);
+    vuelve.value = '';
+    if (!vuelve.restoreDraft() || vuelve.value !== 'más corto') return fallo('restoreDraft', vuelve.value);
+    vuelve.clearDraft();
+    vuelve.remove();
+    if (crear({ draft: 'pedir:c1' }).value) return 'clearDraft no lo olvidó';
+
+    const corto = crear({ draft: 'corto', 'draft-ttl': '0.0005', 'draft-area': 'local' });
+    escribir(corto, 'x');
+    if (localStorage.getItem('iswc:draft:corto') === null) return 'no lo guardó en local';
+    await new Promise((r) => setTimeout(r, 60));
+    if (crear({ draft: 'corto', 'draft-area': 'local' }).value) return 'no caducó';
+    if (localStorage.getItem('iswc:draft:corto') !== null) return 'el caducado no se borró';
+
+    escribir(crear({ draft: 'clave', type: 'password' }), 'secreta');
+    if (JSON.stringify(sessionStorage).includes('secreta')) return 'guardó una contraseña';
+    const vaciado = crear({ draft: 'v' });
+    escribir(vaciado, 'a');
+    escribir(vaciado, '');
+    if (sessionStorage.getItem('iswc:draft:v') !== null) return 'vaciar el campo no borró el borrador';
+    document.querySelectorAll('f8-form').forEach((x) => x.remove());
+    return true;
+  },
+
   async 'capas: inert, Escape solo arriba, foco devuelto'() {
     const fuera = document.createElement('button');
     fuera.textContent = 'fuera';
