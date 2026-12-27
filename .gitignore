@@ -9,6 +9,8 @@ Thumbs.db
 # (incluido `src/styles/` y `src/core/`) cae en esta regla — son artefactos
 # del pipeline y no se versionan.
 src/**/*.css
+# La hoja de la plantilla de vistas previas es fuente (la carga `_shell.html`).
+!src/previews/_shell.css
 
 # JS compilado al lado de su fuente en `src/cdn/build/` (artefacto de una corrida de
 # pruebas). No se versiona y, si queda viejo, SOMBREA al .ts que Deno resolvería
