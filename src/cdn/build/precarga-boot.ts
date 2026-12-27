@@ -6,11 +6,14 @@
  * datos al final de `boot.js`, que es síncrono y va en la cabecera: al ejecutarse mira qué página es y pone sus `<link>`
  * antes de que el navegador llegue al cargador.
  *
+ * Cada dirección se escribe UNA vez en una tabla y cada página lleva sus posiciones: las páginas de una app comparten
+ * casi todo su cierre, y repetirlo hacía crecer con el número de páginas un script que bloquea el pintado.
+ *
  *   guionPrecarga(paginas)    el texto que se añade a `boot.js`.
  *   leerPrecarga(boot)        lo contrario: los datos que lleva un `boot.js` publicado (lo usa el guardián del contrato).
  *   urlDePrecarga(ref, base)  la URL de una referencia (`~ruta` = relativa a la carpeta de `boot.js`).
  */
-import { ZPrecargaPaginas, type PrecargaPaginas } from './precarga-boot.schemas.js';
+import { ZPrecargaTabla, type PrecargaPagina, type PrecargaPaginas, type PrecargaTabla } from './precarga-boot.schemas.js';
 
 export const BOOT = 'boot.js';
 const INICIO = '/*iswc:precarga*/';
@@ -22,29 +25,41 @@ export function urlDePrecarga(ref: string, base: string): string {
 }
 
 /** Lo que corre en el navegador. Sin dependencias ni sintaxis nueva: se inserta como texto en un script clásico. */
-const EJECUTOR = `function(paginas,raiz){
+const EJECUTOR = `function(tabla,raiz){
 var guion=document.currentScript;if(!guion||!guion.src)return;
 var base=new URL(raiz,guion.src).pathname,ruta=location.pathname;
 ruta=ruta.indexOf(base)===0?ruta.slice(base.length):ruta;
 if(!ruta||ruta.slice(-1)==='/')ruta+='index.html';
-var p=paginas[ruta]||paginas[ruta+'.html']||paginas[ruta+'/index.html'];if(!p)return;
+var g=tabla.paginas,p=g[ruta]||g[ruta+'.html']||g[ruta+'/index.html'];if(!p)return;
 var lote=document.createDocumentFragment();
-function pon(ref,atributos){
+function pon(n,atributos){
+var ref=tabla.refs[n];
 var l=document.createElement('link');
 for(var k in atributos)l.setAttribute(k,atributos[k]);
 l.href=ref.charAt(0)==='~'?new URL(ref.slice(1),guion.src).href:ref;
 lote.appendChild(l);
 }
-p.modulos.forEach(function(r){pon(r,{rel:'modulepreload'})});
-p.datos.forEach(function(r){pon(r,{rel:'preload',as:'fetch',crossorigin:''})});
-p.hojas.forEach(function(r){pon(r,{rel:'stylesheet'})});
+p[0].forEach(function(r){pon(r,{rel:'modulepreload'})});
+p[1].forEach(function(r){pon(r,{rel:'preload',as:'fetch',crossorigin:''})});
+p[2].forEach(function(r){pon(r,{rel:'stylesheet'})});
 document.head.appendChild(lote);
 }`.replaceAll('\n', '');
+
+/** Las páginas con cada dirección escrita una sola vez. */
+function enTabla(paginas: PrecargaPaginas): PrecargaTabla {
+  const lugar = new Map<string, number>();
+  const pos = (refs: string[]): number[] => [...new Set(refs)].map((ref) => {
+    if (!lugar.has(ref)) lugar.set(ref, lugar.size);
+    return lugar.get(ref)!;
+  });
+  const indices = Object.fromEntries(Object.entries(paginas).map(([ruta, p]) => [ruta, [pos(p.modulos), pos(p.datos), pos(p.hojas)] as [number[], number[], number[]]]));
+  return { refs: [...lugar.keys()], paginas: indices };
+}
 
 /** El texto que se añade a `boot.js`. `raiz` es la ruta de la carpeta de `boot.js` a la raíz de la app (`../../`). */
 export function guionPrecarga(paginas: PrecargaPaginas, raiz: string): string {
   // `<` escapado: el texto puede acabar dentro de un <script>.
-  const datos = JSON.stringify(paginas).replaceAll('<', '\\u003c');
+  const datos = JSON.stringify(enTabla(paginas)).replaceAll('<', '\\u003c');
   return `\n;(${EJECUTOR})(${INICIO}${datos}${FIN},${JSON.stringify(raiz)});\n`;
 }
 
@@ -53,5 +68,7 @@ export function leerPrecarga(boot: string): PrecargaPaginas {
   const ini = boot.lastIndexOf(INICIO);
   const fin = boot.indexOf(FIN, ini);
   if (ini < 0 || fin < 0) return {};
-  return ZPrecargaPaginas.parse(JSON.parse(boot.slice(ini + INICIO.length, fin)));
+  const { refs, paginas } = ZPrecargaTabla.parse(JSON.parse(boot.slice(ini + INICIO.length, fin)));
+  const de = (pos: number[]): string[] => pos.map((n) => refs[n]!);
+  return Object.fromEntries(Object.entries(paginas).map(([ruta, [modulos, datos, hojas]]): [string, PrecargaPagina] => [ruta, { modulos: de(modulos), datos: de(datos), hojas: de(hojas) }]));
 }

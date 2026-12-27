@@ -22,7 +22,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { dirname, join, relative } from 'node:path';
 import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
 import { construirApp } from '../../../src/cdn/build/construir-app.ts';
-import { leerPrecarga } from '../../../src/cdn/build/precarga-boot.ts';
+import { guionPrecarga, leerPrecarga } from '../../../src/cdn/build/precarga-boot.ts';
 import type { ConstruirAppOpts } from '../../../src/cdn/build/construir-app.schemas.ts';
 import { type PluginInfo, type PluginLoaderApi } from '../../../src/cdn/schemas.ts';
 import { cerrarChromium, lanzarChromium } from '../_shared/navegador.ts';
@@ -217,6 +217,11 @@ test('gobernanza/construir-app: A1–A5 conversor sobre una app de fixture', asy
   assert.ok(precarga.modulos.includes(`${cdn}core/iswc-element.min.mjs`), 'A2 sin lo que la app importa del kit por alias');
   assert.deepEqual(precarga.hojas, [`${cdn}is-base.min.css`, `${cdn}palettes.min.css`], 'A2 hojas base');
   assert.deepEqual(precarga.datos, [], 'A2 precarga .css de un componente con iswc:css');
+  // Cada dirección va una sola vez en `boot.js`, aunque la pidan muchas páginas.
+  const comun = { modulos: ['~js/comun.min.mjs'], datos: [], hojas: [`${cdn}is-base.min.css`] };
+  const varias = guionPrecarga({ 'a.html': comun, 'b.html': comun }, '../../');
+  assert.equal(varias.split('comun.min.mjs').length - 1, 1, 'A2 la dirección se repite por página');
+  assert.deepEqual(leerPrecarga(varias), { 'a.html': comun, 'b.html': comun }, 'A2 la tabla no devuelve la precarga de cada página');
 
   // A2 `boot.js` en el navegador: pone los `<link>` de SU página, y en otra no pone nada.
   const enlaces = (ruta: string): { rel: string; href: string }[] => {

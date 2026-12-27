@@ -15,3 +15,10 @@ export type PrecargaPagina = z.infer<typeof ZPrecargaPagina>;
 /** Por ruta del HTML relativa a la raíz de la app. */
 export const ZPrecargaPaginas = z.record(z.string(), ZPrecargaPagina);
 export type PrecargaPaginas = z.infer<typeof ZPrecargaPaginas>;
+
+/** Como se escribe en `boot.js`: cada dirección una vez y, por página, las posiciones de `modulos`, `datos` y `hojas`. */
+export const ZPrecargaTabla = z.object({
+  refs: z.array(z.string()),
+  paginas: z.record(z.string(), z.tuple([z.array(z.number()), z.array(z.number()), z.array(z.number())])),
+});
+export type PrecargaTabla = z.infer<typeof ZPrecargaTabla>;
