@@ -140,7 +140,7 @@ test('gobernanza/construir-app: A1–A5 conversor sobre una app de fixture', asy
     assert.ok(existsSync(join(DIST, f)), `A1 falta dist/cdn/${f}`);
   }
   assert.ok(inf.chunks > 0 && readdirSync(join(DIST, '_chunks')).length === inf.chunks, 'A1 sin _chunks/ propios');
-  assert.ok(!readFileSync(join(DIST, 'boot.js'), 'utf8').includes('import'), 'A1 boot.js no es IIFE');
+  assert.doesNotMatch(readFileSync(join(DIST, 'boot.js'), 'utf8'), /(?:import|export)/, 'A1 boot.js no es IIFE');
   const deps = JSON.parse(readFileSync(join(DIST, 'deps.json'), 'utf8'));
   for (const [tag, cierre] of Object.entries(deps.tags as Record<string, string[]>)) {
     for (const r of cierre) assert.ok(existsSync(join(DIST, r)), `A1 ${tag}: ${r} no existe`);
@@ -229,6 +229,7 @@ test('gobernanza/construir-app: A1–A5 conversor sobre una app de fixture', asy
     const documento = {
       currentScript: { src: 'https://app.test/sub/dist/cdn/boot.js?v=1' },
       documentElement: { dataset: {} },
+      querySelector: () => ({ nextSibling: {} }),
       createElement: () => ({ setAttribute(k: string, v: string) { (this as unknown as Record<string, string>)[k] = v; } }),
       createDocumentFragment: () => ({ appendChild: (l: Record<string, string>) => puestos.push(l) }),
       head: { appendChild: () => {} },

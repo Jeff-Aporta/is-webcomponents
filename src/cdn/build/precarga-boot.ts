@@ -6,6 +6,9 @@
  * datos al final de `boot.js`, que es síncrono y va en la cabecera: al ejecutarse mira qué página es y pone sus `<link>`
  * antes de que el navegador llegue al cargador.
  *
+ * Los módulos se precargan cuando el import map ya está procesado, vaya `boot.js` antes o después: precargado sin mapa,
+ * un `import 'zod'` falla, el navegador recuerda ese fallo y la página se queda en blanco (con la caché caliente, siempre).
+ *
  * Cada dirección se escribe UNA vez en una tabla y cada página lleva sus posiciones: las páginas de una app comparten
  * casi todo su cierre, y repetirlo hacía crecer con el número de páginas un script que bloquea el pintado.
  *
@@ -24,14 +27,17 @@ export function urlDePrecarga(ref: string, base: string): string {
   return ref.startsWith('~') ? `${base}${ref.slice(1)}` : ref;
 }
 
-/** Lo que corre en el navegador. Sin dependencias ni sintaxis nueva: se inserta como texto en un script clásico. */
+/**
+ * Lo que corre en el navegador. Sin dependencias ni sintaxis nueva: se inserta como texto en un script clásico.
+ * El mapa cuenta cuando ya tiene algo detrás: recién insertado aún no está procesado.
+ */
 const EJECUTOR = `function(tabla,raiz){
 var guion=document.currentScript;if(!guion||!guion.src)return;
 var base=new URL(raiz,guion.src).pathname,ruta=location.pathname;
 ruta=ruta.indexOf(base)===0?ruta.slice(base.length):ruta;
 if(!ruta||ruta.slice(-1)==='/')ruta+='index.html';
 var g=tabla.paginas,p=g[ruta]||g[ruta+'.html']||g[ruta+'/index.html'];if(!p)return;
-var lote=document.createDocumentFragment();
+var lote;
 function pon(n,atributos){
 var ref=tabla.refs[n];
 var l=document.createElement('link');
@@ -39,10 +45,16 @@ for(var k in atributos)l.setAttribute(k,atributos[k]);
 l.href=ref.charAt(0)==='~'?new URL(ref.slice(1),guion.src).href:ref;
 lote.appendChild(l);
 }
-p[0].forEach(function(r){pon(r,{rel:'modulepreload'})});
+function poner(rellenar){lote=document.createDocumentFragment();rellenar();document.head.appendChild(lote);}
+function modulos(){poner(function(){p[0].forEach(function(r){pon(r,{rel:'modulepreload'})})});}
+function hayMapa(){var m=document.querySelector('script[type="importmap"]');return !!(m&&m.nextSibling);}
+poner(function(){
 p[1].forEach(function(r){pon(r,{rel:'preload',as:'fetch',crossorigin:''})});
 p[2].forEach(function(r){pon(r,{rel:'stylesheet'})});
-document.head.appendChild(lote);
+});
+if(hayMapa())return modulos();
+var vigia=new MutationObserver(function(){if(hayMapa()){vigia.disconnect();modulos();}});
+vigia.observe(document.head,{childList:true});
 }`.replaceAll('\n', '');
 
 /** Las páginas con cada dirección escrita una sola vez. */
