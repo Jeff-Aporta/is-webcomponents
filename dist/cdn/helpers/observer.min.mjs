@@ -9,4 +9,4 @@
  * cdn-install: https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/is-cdn-install/SKILL.md
  * blob: https://github.com/Jeff-Aporta/is-webcomponents/blob/main/src/components/helpers/observer.js
  */
-import{a}from"../_chunks/chunk-UGURANHK.mjs";import"../_chunks/chunk-ZGUKEL4P.mjs";import"../_chunks/chunk-ZDW54QUG.mjs";import"../_chunks/chunk-CLM3HEAJ.mjs";import"../_chunks/chunk-7FKORVLD.mjs";export{a as createObserverElement};
+import{a}from"../_chunks/chunk-RPPQ2LAH.mjs";import"../_chunks/chunk-ESRCMJFF.mjs";import"../_chunks/chunk-ZDW54QUG.mjs";import"../_chunks/chunk-CLM3HEAJ.mjs";import"../_chunks/chunk-7FKORVLD.mjs";export{a as createObserverElement};

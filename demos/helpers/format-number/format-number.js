@@ -1,5 +1,5 @@
 // @contexto INDICE.md · demos/README.md
-await import('../../../dist/cdn/helpers/format-number.min.mjs?v=hde1fg');
+await import('../../../dist/cdn/helpers/format-number.min.mjs?v=a78eax');
 await customElements.whenDefined('iswc-format-number');
 
 const cases = [

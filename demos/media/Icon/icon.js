@@ -1,5 +1,5 @@
 // @contexto INDICE.md · demos/README.md
-await import('../../../dist/cdn/media/icon.min.mjs?v=vily40');
+await import('../../../dist/cdn/media/icon.min.mjs?v=qzk4oj');
 await customElements.whenDefined('iswc-icon');
 
 await new Promise((r) => setTimeout(r, 300));
