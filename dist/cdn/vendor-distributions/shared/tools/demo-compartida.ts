@@ -50,6 +50,14 @@ function leer(ruta: string): string | null {
   }
 }
 
+/** La página con sus guiones de al lado (`./index.js`): el arranque de la demo puede vivir ahí y no en el HTML. */
+function leerPagina(ruta: string): string | null {
+  const html = leer(ruta);
+  if (html === null) return null;
+  const guiones = [...html.matchAll(/<script[^>]*\ssrc="\.\/([^"/?#]+\.js)(?:\?[^"]*)?"/g)].map((m) => leer(resolve(dirname(ruta), m[1]!)) ?? '');
+  return [html, ...guiones].join('\n');
+}
+
 /** Tags del registro de la app (`APP_TAGS` + `VIEW_TAGS`). Importa el módulo; si no puede, lo deduce del registrador. */
 export async function tagsRegistrados(raiz: string, rutaRegistro: string): Promise<{ tags: string[]; como: string }> {
   const absoluta = resolve(raiz, rutaRegistro);
@@ -141,7 +149,7 @@ export async function verificarDemoCompartida(opciones: OpcionesVerificarDemo): 
   let demoHtml: string | null = null;
   let demoRel = '';
   for (const ruta of candidatos) {
-    const texto = leer(ruta);
+    const texto = leerPagina(ruta);
     if (texto === null) continue;
     if (esRedireccion(texto)) continue; // Compatibility shim: the real demo is another page.
     demoHtml = texto;
