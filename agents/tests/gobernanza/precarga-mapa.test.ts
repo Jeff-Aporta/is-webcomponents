@@ -1,4 +1,4 @@
-// @contexto INDICE.md · src/cdn/build/README.md
+// @contexto INDICE.md · agents/tests/README.md
 /**
  * La precarga de `boot.js` y el import map de la página (`src/cdn/build/precarga-boot.ts`).
  *
