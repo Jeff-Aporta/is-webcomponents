@@ -34,7 +34,7 @@ export type OpcionesInitApp = { /** Tema inicial: aplica solo mientras el usuari
 /** Dónde publica la app sus íconos (`deno task icons` los baja a `<folder>` del repo). */
 export type IconosApp = { /** Sitio publicado de la app, URL absoluta http(s): `deno.json` → `iswc.host` (p. ej. `https://mi-app.azurestaticapps.net/`). */ host: string; /** Carpeta de los SVG relativa a `host`. Default `assets/iconify/`. */ folder?: string; };
 
-export type EstadoInitApp = { theme: TemaApp; palette: PaletaApp; panda: boolean; /** Base absoluta de los íconos locales (`data-icons`), o `null` si la app no la declaró. */ icons: string | null; /** De dónde salió cada valor: la config guardada del usuario o la inicial de la app. */ origen: { theme: 'usuario' | 'default'; palette: 'usuario' | 'default'; panda: 'usuario' | 'default' }; };
+export type EstadoInitApp = { theme: TemaApp; /** La aplicada: una del catálogo o la propia que declara el HTML. */ palette: string; panda: boolean; /** Base absoluta de los íconos locales (`data-icons`), o `null` si la app no la declaró. */ icons: string | null; /** De dónde salió cada valor: la config guardada del usuario o la inicial de la app. */ origen: { theme: 'usuario' | 'default'; palette: 'usuario' | 'default'; panda: 'usuario' | 'default' }; };
 
 /**
  * attrs.ts — Zod schemas para los tipos extraídos de este módulo.

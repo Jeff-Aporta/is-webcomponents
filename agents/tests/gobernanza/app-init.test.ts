@@ -12,6 +12,7 @@
  *   A7 borrar la config devuelve la app a sus valores iniciales
  *   A8 `icons: { host, folder? }` deja `<html data-icons>` como URL ABSOLUTA (host publicado + carpeta);
  *      un host relativo lanza; sin `icons` no se toca un `data-icons` que ya traiga la página
+ *   A10 una paleta propia declarada en el HTML y aún sin registrar se respeta; una elección borrada no se queda pegada
  *   A9 la config vive bajo el prefijo `iswc:` (`iswc:app-cfg`)
  */
 import assert from 'node:assert/strict';
@@ -98,6 +99,19 @@ test('A8 icons: base absoluta en data-icons, una sola declaración', () => {
 
 test('A9 la config de la app vive en iswc:app-cfg', () => {
   assert.equal(APP_CFG_KEY, 'iswc:app-cfg');
+});
+
+test('A10 la paleta propia sin registrar se respeta', () => {
+  const e = entorno();
+  e.dataset.palette = 'marca-inventada';
+  const r = initApp({ theme: 'light', root: e.root });
+  assert.deepEqual([e.dataset.palette, r.palette, r.origen.palette], ['marca-inventada', 'marca-inventada', 'default']);
+  const f = entorno({ [APP_CFG_KEY]: JSON.stringify({ palette: 'iguana' }) });
+  initApp({ root: f.root });
+  assert.equal(f.dataset.palette, 'iguana');
+  borrarAppCfg();
+  initApp({ root: f.root });
+  assert.equal(f.dataset.palette, 'delfin', 'lo elegido y borrado no queda como inicial');
 });
 
 export default lista();

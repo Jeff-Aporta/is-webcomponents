@@ -38,7 +38,8 @@ catálogo.
 
 Si la paleta guardada es de un plugin que todavía no registró (carga asíncrona), `initApp` aplica el defecto **sin borrar
 ni pisar** la elección guardada; en cuanto el plugin la registra, `registrar` la restaura. Un nombre que nadie registra
-nunca se aplica ni rompe nada. `<iswc-prefs-clear>` borra la config y la app vuelve a su defecto.
+nunca se aplica ni rompe nada. Si es la página la que declara una paleta propia (`<html data-palette>`) aún sin registrar, `initApp`
+la deja puesta. `<iswc-prefs-clear>` borra la config y la app vuelve a su defecto.
 
 ## Perfil (`init`, `variante`)
 
