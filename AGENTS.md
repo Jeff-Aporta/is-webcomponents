@@ -174,6 +174,7 @@ su enlace y una línea de para qué sirve. Cero huérfanos (lo vigila `migrar-ag
 - [preparar-nucleo-para-plugins](agents/runbooks/preparar-nucleo-para-plugins.md) — Preparar iswc-base para repartirse en plugins (protocolo 17): que el núcleo deje de importar los dominios que se van, que los pida por tag (static deps) y que el loader sepa de qué plugin sale cada tag (registro del kit).
 - [sembrar-salud-api](agents/runbooks/sembrar-salud-api.md) — Runbook para dar de alta los chequeos de salud (contexto consistencia) de una API que ya esta en funcionamiento: sembrar la carpeta agents/salud/ con su suite, migrar los cooldowns del JSON legacy al SQLite de logs, correr el runner de consistencia y comprobar el estado. Pasos numerados, un comando por accion, verificacion y que hacer si falla.
 - [tour-deploy](agents/runbooks/tour-deploy.md) — El tour que se corre antes y despues de cada push a main: que comprueba (bundles criticos, catalogo de demos y consola del navegador), que se hace cuando sale en rojo y los antipatrones que lo rompen.
+- [usar-efectos-fx](agents/runbooks/usar-efectos-fx.md) — Usar los efectos fx y la memoria de forma desde una app: cuándo conviene cada uno y cómo se activa.
 
 ## Especificaciones
 
@@ -369,6 +370,7 @@ su enlace y una línea de para qué sirve. Cero huérfanos (lo vigila `migrar-ag
 - [playground](src/components/preview/playground.md) — tag: iswc-playground
 - [slots-pg](src/components/preview/slots-pg.md) — tag: iswc-slots-pg
 - [README](src/core/README.md) — src/core — el nucleo del kit
+- [fx](src/core/fx.md) — Los efectos de atención y de esqueleto del núcleo.
 - [README](src/pages/README.md) — src/pages — las paginas de la galeria
 - [README](src/previews/README.md) — src/previews — las fichas de la galeria
 - [README](src/styles/README.md) — src/styles — los tokens y los estilos compartidos

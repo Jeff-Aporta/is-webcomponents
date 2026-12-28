@@ -130,7 +130,6 @@ Documentación de cabecera preservada desde fuente:
 
 ## Dependencias y componentes relacionados
 
-- [`../_shared/adopt-css.js`](../_shared/adopt-css.js)
 
 Tags del módulo: `<iswc-format-number>`.
 

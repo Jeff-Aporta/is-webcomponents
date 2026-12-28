@@ -117,7 +117,6 @@ No es form-associated.
 
 ## Dependencias y componentes relacionados
 
-- [`../_shared/adopt-css.js`](../_shared/adopt-css.js)
 
 
 ## Accesibilidad

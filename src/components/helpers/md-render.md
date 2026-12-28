@@ -172,10 +172,10 @@ idempotente: un tag ya definido o en vuelo no se vuelve a pedir.
 
 ## Dependencias y componentes relacionados
 
-- [`./md-lite.js`](./utils/md-lite.js) — vía `prompt-md` (MD → HTML + fences).
-- [`./md-hydrate.js`](./utils/md-hydrate.js) — carga perezosa de los componentes de la hoja.
-- [`./md-iswc-fences.js`](./utils/md-iswc-fences.js) — mapa `iswc-*` → tag.
-- [`../_shared/prompt-md.js`](./utils/prompt-md.js)
+- `./md-lite.js` — vía `prompt-md` (MD → HTML + fences).
+- [`./md-hydrate.js`](utils/md-hydrate.ts) — carga perezosa de los componentes de la hoja.
+- `./md-iswc-fences.js` — mapa `iswc-*` → tag.
+- [`../_shared/prompt-md.js`](utils/prompt-md.ts)
 
 ## Accesibilidad
 

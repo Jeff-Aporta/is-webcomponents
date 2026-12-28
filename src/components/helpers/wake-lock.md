@@ -113,7 +113,6 @@ Re-adquiere al volver a visible. Suelta en `disconnectedCallback`.
 
 ## Dependencias y componentes relacionados
 
-- [`../_shared/adopt-css.js`](../_shared/adopt-css.js)
 
 
 ## Accesibilidad

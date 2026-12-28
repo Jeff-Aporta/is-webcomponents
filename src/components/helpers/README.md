@@ -42,5 +42,5 @@ Ayudantes: formato, observadores y utilidades sin interfaz propia.
 
 ## Documentos relacionados
 
-- [INDICE.md](../../../../INDICE.md) — el indice de todos los documentos del kit.
-- [agents/specs/constitution.md](../../../../agents/specs/constitution.md) — lo que no se negocia.
+- [INDICE.md](../../../AGENTS.md) — el indice de todos los documentos del kit.
+- [agents/specs/constitution.md](../../../agents/specs/constitution.md) — lo que no se negocia.

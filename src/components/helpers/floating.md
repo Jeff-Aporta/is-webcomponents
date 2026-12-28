@@ -175,10 +175,7 @@ No declara integración form-associated.
 
 ## Dependencias y componentes relacionados
 
-- [`../_shared/position.js`](../../core/position.js) — `computePosition`, `PLACEMENTS`, `isVirtualElement`.
-- [`../_shared/adopt-css.js`](../_shared/adopt-css.js)
-- [`../_shared/define.js`](../_shared/define.js)
-- [`../_shared/emit.js`](../_shared/emit.js)
+- `../_shared/position.js` — `computePosition`, `PLACEMENTS`, `isVirtualElement`.
 - Consumidores: `<iswc-popover>`, `<iswc-tooltip>`.
 
 Tags del módulo: `<iswc-floating>`.

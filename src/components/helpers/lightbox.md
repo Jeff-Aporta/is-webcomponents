@@ -206,8 +206,7 @@ Documentación de cabecera preservada desde fuente:
 
 ## Dependencias y componentes relacionados
 
-- [`../_shared/adopt-css.js`](../_shared/adopt-css.js)
-- [`../media/icon.js`](../media/icon.js)
+- [`../media/icon.js`](../media/icon.ts)
 
 Tags del módulo: `<iswc-lightbox>`.
 

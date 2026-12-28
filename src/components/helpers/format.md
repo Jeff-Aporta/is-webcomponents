@@ -124,7 +124,6 @@ Los alias históricos reutilizan esta clase vía `createFormatElement(tipo)`.
 
 ## Dependencias y componentes relacionados
 
-- [`../_shared/adopt-css.js`](../_shared/adopt-css.js)
 - Alias: `format-date.js`, `format-number.js`, `format-bytes.js`, `relative-time.js`
 
 ## Accesibilidad

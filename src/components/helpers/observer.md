@@ -139,7 +139,6 @@ Una instancia de observer por elemento; `disconnect()` en `disconnectedCallback`
 
 ## Dependencias y componentes relacionados
 
-- [`../_shared/adopt-css.js`](../_shared/adopt-css.js)
 - Alias: `intersection-observer.js`, `mutation-observer.js`, `resize-observer.js`
 
 ## Accesibilidad

@@ -197,8 +197,7 @@ Documentación de cabecera preservada desde fuente:
 
 ## Dependencias y componentes relacionados
 
-- [`../_shared/adopt-css.js`](../_shared/adopt-css.js)
-- [`./floating.js`](./floating.js) (interno)
+- [`./floating.js`](floating.ts) (interno)
 
 Tags del módulo: `<iswc-popover>`.
 

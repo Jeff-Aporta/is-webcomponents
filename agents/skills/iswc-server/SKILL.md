@@ -171,7 +171,7 @@ el loader trae el plugin y sus tags.
 Que documentos hay que leer cuando el encargo es de este dominio. La lista sale de
 `agents/scripts/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
 
-- **En este repo**: [agents/specs/urls-cortas/spec.md](../../agents/specs/urls-cortas/spec.md) · [agents/skills/iswc-foundation/references/05-zod-y-tipos.md](../../agents/skills/iswc-foundation/references/05-zod-y-tipos.md) · [agents/skills/iswc-foundation/references/06-pines-y-vendor.md](../../agents/skills/iswc-foundation/references/06-pines-y-vendor.md) · [agents/skills/iswc-foundation/references/07-pruebas-y-gate.md](../../agents/skills/iswc-foundation/references/07-pruebas-y-gate.md) · [agents/skills/iswc-foundation/references/12-jueces.md](../../agents/skills/iswc-foundation/references/12-jueces.md)
+- **En este repo**: [agents/specs/urls-cortas/spec.md](../../specs/urls-cortas/spec.md) · [agents/skills/iswc-foundation/references/05-zod-y-tipos.md](../iswc-foundation/references/05-zod-y-tipos.md) · [agents/skills/iswc-foundation/references/06-pines-y-vendor.md](../iswc-foundation/references/06-pines-y-vendor.md) · [agents/skills/iswc-foundation/references/07-pruebas-y-gate.md](../iswc-foundation/references/07-pruebas-y-gate.md) · [agents/skills/iswc-foundation/references/12-jueces.md](../iswc-foundation/references/12-jueces.md)
 - **En el repo de ISWC Docs Kit (visor de APIs)**: [LLM-CDN.md](https://raw.githubusercontent.com/Jeff-Aporta/iswc-docs-kit/main/LLM-CDN.md)
 - Sus referencias propias se vendorizan al consumidor: no viven en este repo.
 <!-- eco:fin -->
