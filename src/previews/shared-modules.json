@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-28T17:25:18.719Z",
-  "count": 40,
+  "generatedAt": "2026-12-28T20:55:56.467Z",
+  "count": 42,
   "modules": [
     {
       "file": "animar.ts",
@@ -223,13 +223,35 @@
       ]
     },
     {
+      "file": "forma.ts",
+      "id": "forma",
+      "path": "src/core/forma.ts",
+      "summary": "Módulo compartido `forma.ts`.",
+      "bytes": 1703,
+      "exports": [
+        "SHAPE_MAX",
+        "rememberShape",
+        "shapeOf"
+      ]
+    },
+    {
+      "file": "fx.schemas.ts",
+      "id": "fx.schemas",
+      "path": "src/core/fx.schemas.ts",
+      "summary": "Módulo compartido `fx.schemas.ts`.",
+      "bytes": 558,
+      "exports": [
+        "FxTonoSchema",
+        "FxEfectoSchema"
+      ]
+    },
+    {
       "file": "fx.ts",
       "id": "fx",
       "path": "src/core/fx.ts",
       "summary": "Módulo compartido `fx.ts`.",
-      "bytes": 3196,
+      "bytes": 2929,
       "exports": [
-        "FX_CSS",
         "fxSheet",
         "useFx",
         "setFx"
@@ -335,7 +357,7 @@
       "id": "iswc-storage",
       "path": "src/core/iswc-storage.ts",
       "summary": "Módulo compartido `iswc-storage.ts`.",
-      "bytes": 7742,
+      "bytes": 6133,
       "exports": [
         "ISWC_PREFIX",
         "iswcKey",
@@ -345,10 +367,8 @@
         "listIswcKeys",
         "registerMemoryCache",
         "clearIswcStorage",
-        "SHAPE_MAX",
-        "SHAPE_PREFIX",
-        "rememberShape",
-        "shapeOf"
+        "nombreMigrado",
+        "migrateIswcStorage"
       ]
     },
     {

@@ -12,15 +12,7 @@
  * `useFx` adopta UNA hoja compartida (`adoptedStyleSheets`): una sola copia en memoria para todos los componentes.
  */
 import css from 'iswc:css';
-
-/** El CSS de la familia de efectos (el mismo de `fx.min.css`). */
-export const FX_CSS: string = css;
-
-/** Tono de un efecto: sale de la paleta activa. */
-export type FxTono = 'danger' | 'warning' | 'success' | 'info' | 'brand' | 'off';
-
-/** Nombre de efecto de `iswc-fx-<nombre>`. */
-export type FxEfecto = 'pulse' | 'radar' | 'run' | 'breathe' | 'shimmer' | 'flash' | 'pop' | 'skeleton';
+import type { FxEfecto, FxTono } from './fx.schemas.ts';
 
 let hoja: CSSStyleSheet | null | undefined;
 let giroRegistrado = false;
@@ -39,7 +31,7 @@ export function fxSheet(): CSSStyleSheet | null {
   if (hoja !== undefined) return hoja;
   try {
     const nueva = new CSSStyleSheet();
-    nueva.replaceSync(FX_CSS);
+    nueva.replaceSync(css);
     hoja = nueva;
   } catch {
     hoja = null;
@@ -64,7 +56,7 @@ export function useFx(root: ShadowRoot | Document): boolean {
     if (donde.querySelector('style[data-iswc-fx]')) return false;
     const estilo = document.createElement('style');
     estilo.dataset.iswcFx = '';
-    estilo.textContent = FX_CSS;
+    estilo.textContent = css;
     (root instanceof Document ? root.head : root).append(estilo);
     return true;
   } catch {
