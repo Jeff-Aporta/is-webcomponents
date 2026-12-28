@@ -49,12 +49,18 @@ test('navegador/fx: el esqueleto es el mismo gris medio en claro, oscuro y panda
         img.src = `data:image/png;base64,${b64}`;
         await img.decode();
         const lienzo = document.createElement('canvas');
-        lienzo.width = img.width; lienzo.height = img.height;
+        lienzo.width = img.width;
+        lienzo.height = img.height;
         const ctx = lienzo.getContext('2d', { willReadFrequently: true })!;
         ctx.drawImage(img, 0, 0);
         const d = ctx.getImageData(0, 0, img.width, img.height).data;
-        let min = 255; let max = 0;
-        for (let i = 0; i < d.length; i += 4) for (let c = 0; c < 3; c++) { min = Math.min(min, d[i + c]!); max = Math.max(max, d[i + c]!); }
+        let min = 255;
+        let max = 0;
+        for (let i = 0; i < d.length; i += 1) {
+          if (i % 4 === 3) continue;
+          min = Math.min(min, d[i]!);
+          max = Math.max(max, d[i]!);
+        }
         return { min, max };
       }, png);
     }

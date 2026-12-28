@@ -1,5 +1,5 @@
 // @contexto INDICE.md · agents/tests/README.md
-// memoria-de-forma.test.ts — QUÉ guarda `rememberShape` / `shapeOf` (src/core/iswc-storage.ts).
+// memoria-de-forma.test.ts — QUÉ guarda `rememberShape` / `shapeOf` (src/core/forma.ts).
 //   F1 guarda un entero de 0 a 200 bajo `iswc:shape:<app>:<empresa>:<vista>` y lo devuelve.
 //   F2 lo que no encaja (fracción, negativo, > 200, NaN, texto) no se guarda y `shapeOf` devuelve el valor por defecto.
 //   F3 con basura ya guardada (texto, JSON, número fuera de rango, con espacios) `shapeOf` usa el valor por defecto y no lanza.
@@ -33,7 +33,8 @@ const llaves = (s: Storage) => Array.from({ length: s.length }, (_, i) => s.key(
 
 const local = storageEnMemoria({ ajena: '1' });
 instalar(local);
-const { rememberShape, shapeOf, clearIswcStorage, SHAPE_MAX } = await import('../../../src/core/iswc-storage.ts');
+const { clearIswcStorage } = await import('../../../src/core/iswc-storage.ts');
+const { rememberShape, shapeOf, SHAPE_MAX } = await import('../../../src/core/forma.ts');
 const CLAVE = 'crm:empresa-1:mesas';
 
 denoTest('forma: F1 guarda un entero de 0 a 200 con el prefijo iswc:shape: y lo devuelve', () => {

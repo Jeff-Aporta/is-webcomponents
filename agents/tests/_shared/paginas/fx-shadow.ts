@@ -1,7 +1,7 @@
 // @contexto INDICE.md · agents/tests/README.md
 // fx-shadow.ts — los efectos `iswc-fx-*` DENTRO de un shadow (Edge headless), con `useFx` y la hoja compartida.
 // Lo corre agents/tests/navegador/fx-shadow.test.ts. También publica `__montarEsqueleto(modo, panda)` para medir píxeles.
-import { FX_CSS, useFx } from '@jeff-aporta/iswc-base/core/fx.js';
+import { fxSheet, useFx } from '@jeff-aporta/iswc-base/core/fx.js';
 
 type Caso = () => Promise<true | string>;
 
@@ -38,7 +38,7 @@ const casos: Record<string, Caso> = {
     if (sa.length !== 1 || sa[0] !== sb[0]) return 'no comparten la misma hoja';
     if (useFx(a.host.shadowRoot!)) return 'useFx repetido debería devolver false';
     if (a.host.shadowRoot!.adoptedStyleSheets.length !== 1) return 'se duplicó la hoja';
-    if (!FX_CSS.includes('iswc-fx-skeleton')) return 'FX_CSS sin esqueleto';
+    if (![...fxSheet()!.cssRules].some((r) => r.cssText.includes('iswc-fx-skeleton'))) return 'la hoja sin esqueleto';
     return true;
   },
   'cada efecto anima dentro del shadow': async () => {

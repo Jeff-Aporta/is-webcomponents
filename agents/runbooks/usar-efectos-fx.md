@@ -17,7 +17,7 @@ Un comando por paso; si la verificación no coincide, PARA y reporta.
    `<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@<sha40>/dist/cdn/core/fx.min.css">`.
 3. **Dentro de un shadow**: `import { useFx } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@<sha40>/dist/cdn/core/fx.min.mjs'` y `useFx(this.shadowRoot)`.
 4. **Esqueleto sin saltos**: al pintar la vista, `shapeOf('<app>:<empresa>:<vista>', porDefecto)` cuántos esqueletos; al llegar los datos,
-   `rememberShape(clave, n)`. Módulo: `.../dist/cdn/core/iswc-storage.min.mjs`. Marca `aria-busy="true"` en el contenedor y `aria-hidden="true"` en cada caja.
+   `rememberShape(clave, n)`. Módulo: `.../dist/cdn/core/forma.min.mjs`. Marca `aria-busy="true"` en el contenedor y `aria-hidden="true"` en cada caja.
 5. **Verifica**: `curl -sI <url-de-fx.min.css>` da 200; abre la página, comprueba que la caja se ve gris uniforme en claro y oscuro y
    que `localStorage` solo guarda `iswc:shape:*` con un entero.
 

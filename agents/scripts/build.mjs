@@ -370,11 +370,9 @@ console.log(`  ${'palettes'.padEnd(18)} css ${String(palettesStat.size).padStart
 // Sin esto jsDelivr sirve 404 y no hay tokens ni tema. Canónico: core/.
 await copyFile(baseOut, join(dist, 'is-base.min.css'));
 await copyFile(palettesOut, join(dist, 'palettes.min.css'));
-await copyFile(fxOut, join(dist, 'fx.min.css'));
 
 // Manifiesto del plugin de efectos (`iswc-plugin/v1`): sin tags (no define elementos), con las hojas y módulos que carga una app.
-await mkdir(join(dist, 'fx'), { recursive: true });
-await writeJson(join(dist, 'fx', 'plugin.json'), {
+await writeJson(join(coreDist, 'fx.plugin.json'), {
   schema: 'iswc-plugin/v1',
   app: 'iswc-fx',
   repo: 'Jeff-Aporta/is-webcomponents',
@@ -385,8 +383,8 @@ await writeJson(join(dist, 'fx', 'plugin.json'), {
   tags: {},
   efectos: ['pulse', 'radar', 'run', 'breathe', 'shimmer', 'flash', 'pop', 'skeleton'],
   tonos: ['danger', 'warning', 'success', 'info', 'brand', 'off'],
-  hojas: { fx: '../core/fx.min.css' },
-  modulos: { fx: '../core/fx.min.mjs', storage: '../core/iswc-storage.min.mjs' },
+  hojas: { fx: 'fx.min.css' },
+  modulos: { fx: 'fx.min.mjs', forma: 'forma.min.mjs' },
   demo: '../../demos/fx/fx.html',
 });
 

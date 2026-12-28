@@ -26,7 +26,8 @@ el acceso al CDN. Si algo lo usan mas de un componente y no es un componente, vi
   (3,7 KB). `attrs.ts` los reexporta: la API publica no cambia.
 - `color.ts`, `code.ts`, `code-highlight.ts` — color y resaltado de codigo.
 - `icon-loader.ts` — la carga de iconos.
-- `iswc-storage.ts` — el almacen con prefijo `iswc:` (llaves de la app) y la memoria de forma de una vista (`rememberShape`, `shapeOf`: un entero 0..200, nunca datos).
+- `iswc-storage.ts` — el almacen con prefijo `iswc:` (llaves de la app).
+- `forma.ts` — la memoria de forma de una vista (`rememberShape`, `shapeOf`: un entero 0..200 bajo `iswc:shape:*`, nunca datos) para reservar esqueletos.
 - `fx.ts` — los efectos `iswc-fx-*` (pulse, radar, run, breathe, shimmer, flash, pop y esqueleto) y `useFx(shadowRoot)`. Ficha: [[transversales/iswc-full/base/is-webcomponents/src/core/fx|src/core/fx.md]].
 - `url-corta.ts` — los enlaces cortos (`#u-<código>`) que publica el acortador del server de la app:
   al abrir la app se detecta el fragmento, se pregunta al server (`initUrlCorta`) y se lleva al

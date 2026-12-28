@@ -61,10 +61,10 @@ useFx(this.shadowRoot);   // una hoja compartida (adoptedStyleSheets): una sola 
 ## La memoria de forma
 
 Para que nada salte al cargar, una vista recuerda CUÁNTAS cajas tenía (nunca qué había en ellas) y pinta esa cantidad de esqueletos.
-Vive en `core/iswc-storage.ts`:
+Vive en `core/forma.ts` (aparte de `iswc-storage` para no engordar la base de componentes):
 
 ```ts
-import { rememberShape, shapeOf } from '@jeff-aporta/iswc-base/core/iswc-storage.js';
+import { rememberShape, shapeOf } from '@jeff-aporta/iswc-base/core/forma.js';
 const n = shapeOf('crm:<empresa>:mesas', 6);     // lo guardado, o 6
 // … al llegar la respuesta real:
 rememberShape('crm:<empresa>:mesas', mesas.length);
@@ -80,4 +80,4 @@ rememberShape('crm:<empresa>:mesas', mesas.length);
 - `agents/tests/navegador/fx-shadow.test.ts` — dentro de un shadow, en claro, oscuro y panda: cada efecto anima, los tonos salen de la
   paleta y el esqueleto es el mismo gris medio (píxeles reales); con menos movimiento queda quieto.
 - `agents/tests/gobernanza/memoria-de-forma.test.ts` — el entero 0..200, la basura, el almacenamiento bloqueado y la limpieza.
-- Demo: `demos/fx/fx.html`. Runbook de consumo: [[transversales/iswc-full/base/is-webcomponents/agents/runbooks/usar-efectos-fx|usar-efectos-fx.md]].
+- Demo: `demos/fx/fx.html`. Manifiesto del plugin (`iswc-plugin/v1`): `core/fx.plugin.json`. Runbook de consumo: [[transversales/iswc-full/base/is-webcomponents/agents/runbooks/usar-efectos-fx|usar-efectos-fx.md]].

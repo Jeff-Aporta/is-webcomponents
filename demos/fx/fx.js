@@ -1,6 +1,6 @@
 // @contexto INDICE.md · demos/README.md
 import { useFx, setFx } from '../../dist/cdn/core/fx.min.mjs';
-import { rememberShape, shapeOf } from '../../dist/cdn/core/iswc-storage.min.mjs';
+import { rememberShape, shapeOf } from '../../dist/cdn/core/forma.min.mjs';
 
 const EFECTOS = ['pulse', 'radar', 'run', 'breathe', 'shimmer', 'flash', 'pop', 'skeleton'];
 const TONOS = ['danger', 'warning', 'success', 'info', 'brand'];

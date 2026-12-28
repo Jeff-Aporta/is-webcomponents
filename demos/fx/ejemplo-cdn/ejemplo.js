@@ -1,10 +1,11 @@
+// @contexto INDICE.md · demos/README.md
 const SHA = new URLSearchParams(location.search).get('sha');
 if (!/^[0-9a-f]{40}$/.test(SHA ?? '')) throw new Error('Falta ?sha=<40 hex>: el SHA del kit va fijado en la URL');
 const BASE = `https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@${SHA}/dist/cdn/core/`;
 
 const hoja = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: `${BASE}fx.min.css` });
 document.head.append(hoja);
-const { rememberShape, shapeOf } = await import(`${BASE}iswc-storage.min.mjs`);
+const { rememberShape, shapeOf } = await import(`${BASE}forma.min.mjs`);
 const { setFx } = await import(`${BASE}fx.min.mjs`);
 
 const CLAVE = 'ejemplo:demo:mesas';
