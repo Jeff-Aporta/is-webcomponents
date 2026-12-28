@@ -4,7 +4,7 @@
 import { define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
 import { IswcReactive, prop, state, watch } from '@jeff-aporta/iswc-base/core/iswc-reactive.js';
 import { html, render, repetir, svg } from '@jeff-aporta/iswc-base/core/plantilla.js';
-import { IswcFormControl } from '@jeff-aporta/iswc-base/core/iswc-form-control.js';
+import { IswcFormChrome } from '@jeff-aporta/iswc-base/core/iswc-form-chrome.js';
 import { PropsElement } from '@jeff-aporta/iswc-base/core/props-element.js';
 import { formato, registrarTerminos, resolverLocale } from '@jeff-aporta/iswc-base/core/localize.js';
 import { abrirCapaModal, cerrarCapaModal, createPopupDismiss } from '@jeff-aporta/iswc-base/core/position.js';
@@ -51,7 +51,7 @@ class F8Dos extends BaseF8 {
 }
 define(F8Dos);
 
-class F8Form extends IswcFormControl {
+class F8Form extends IswcFormChrome {
   static override tag = 'f8-form';
   @prop({ reflect: false, vacio: true }) accessor value = '';
   override valorFormulario() { return this.value || null; }

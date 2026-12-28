@@ -16,7 +16,10 @@ el acceso al CDN. Si algo lo usan mas de un componente y no es un componente, vi
 - `iswc-reactive.ts` — `IswcReactive`: `@prop`, `@state`, `@watch` y `render()` con el `html` de
   `core/plantilla.ts`.
 - `iswc-form-control.ts` — `IswcFormControl`: los controles de formulario (form-associated cuando
-  hace falta, `FormControlValue`). Borrador opcional y apagado por defecto: `draft`, `draft-area` (`session`|`local`), `draft-ttl` (minutos), `clearDraft()` y `restoreDraft()`.
+  hace falta, `FormControlValue`).
+- `iswc-form-chrome.ts` — `IswcFormChrome`: lo anterior con etiqueta, ayuda, texto de error y un borrador opcional, apagado por
+  defecto: `draft`, `draft-area` (`session`|`local`), `draft-ttl` (minutos), `clearDraft()` y `restoreDraft()`. Va aparte para que
+  no lo pague la base que descargan todos los componentes.
 
 ## Utilidades
 
