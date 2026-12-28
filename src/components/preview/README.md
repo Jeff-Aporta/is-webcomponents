@@ -31,5 +31,5 @@ Galeria: los componentes que la propia galeria usa para mostrar los demas.
 
 ## Documentos relacionados
 
-- [INDICE.md](../../../AGENTS.md) — el indice de todos los documentos del kit.
+- [AGENTS.md](../../../AGENTS.md) — el indice de todos los documentos del kit.
 - [agents/specs/constitution.md](../../../agents/specs/constitution.md) — lo que no se negocia.
