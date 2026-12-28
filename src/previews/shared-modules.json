@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T20:55:56.467Z",
+  "generatedAt": "2026-12-28T21:25:15.709Z",
   "count": 42,
   "modules": [
     {
@@ -323,7 +323,7 @@
       "id": "iswc-form-chrome",
       "path": "src/core/iswc-form-chrome.ts",
       "summary": "Módulo compartido `iswc-form-chrome.ts`.",
-      "bytes": 1821,
+      "bytes": 5514,
       "exports": [
         "IswcFormChrome extends IswcFormControl"
       ]
@@ -333,7 +333,7 @@
       "id": "iswc-form-control",
       "path": "src/core/iswc-form-control.ts",
       "summary": "Módulo compartido `iswc-form-control.ts`.",
-      "bytes": 12187,
+      "bytes": 8650,
       "exports": [
         "IswcFormControl extends IswcReactive \r\n  static formAssociated"
       ]
