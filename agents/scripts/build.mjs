@@ -355,6 +355,11 @@ await bundleCss(baseIn, baseOut);
 const baseStat = await stat(baseOut);
 console.log(`  ${'is-base'.padEnd(18)} css ${String(baseStat.size).padStart(6)}`);
 
+// Biblioteca de efectos suelta (`iswc-fx-*`): la misma fuente (`styles/_efectos.scss`) que is-base y `core/fx.min.mjs`.
+const fxOut = join(coreDist, 'fx.min.css');
+await bundleCss(join(cssRoot, 'core', 'fx.css'), fxOut);
+console.log(`  ${'fx'.padEnd(18)} css ${String((await stat(fxOut)).size).padStart(6)}`);
+
 const palettesIn = join(cssRoot, 'styles', 'palettes.css');
 const palettesOut = join(coreDist, 'palettes.min.css');
 await bundleCss(palettesIn, palettesOut);
@@ -365,6 +370,25 @@ console.log(`  ${'palettes'.padEnd(18)} css ${String(palettesStat.size).padStart
 // Sin esto jsDelivr sirve 404 y no hay tokens ni tema. Canónico: core/.
 await copyFile(baseOut, join(dist, 'is-base.min.css'));
 await copyFile(palettesOut, join(dist, 'palettes.min.css'));
+await copyFile(fxOut, join(dist, 'fx.min.css'));
+
+// Manifiesto del plugin de efectos (`iswc-plugin/v1`): sin tags (no define elementos), con las hojas y módulos que carga una app.
+await mkdir(join(dist, 'fx'), { recursive: true });
+await writeJson(join(dist, 'fx', 'plugin.json'), {
+  schema: 'iswc-plugin/v1',
+  app: 'iswc-fx',
+  repo: 'Jeff-Aporta/is-webcomponents',
+  prefijo: 'iswc-fx-',
+  titulo: 'Efectos de atención y de esqueleto',
+  version: '1.0.0',
+  kit: { repo: 'Jeff-Aporta/is-webcomponents', sha: shaDelBuild() },
+  tags: {},
+  efectos: ['pulse', 'radar', 'run', 'breathe', 'shimmer', 'flash', 'pop', 'skeleton'],
+  tonos: ['danger', 'warning', 'success', 'info', 'brand', 'off'],
+  hojas: { fx: '../core/fx.min.css' },
+  modulos: { fx: '../core/fx.min.mjs', storage: '../core/iswc-storage.min.mjs' },
+  demo: '../../demos/fx/fx.html',
+});
 
 // ── iswc-doc-demo companions (boot ESM + host module + page CSS) ──
 // Fuera del build único: doc-demo-host usa top-level await (es2022) y ninguno define componentes del kit

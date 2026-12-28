@@ -1,0 +1,111 @@
+// _efectos.scss — LA FAMILIA DE EFECTOS DE MOVIMIENTO del kit: UNA sola fuente para todo.
+//   La traen `is-base` (página), `fx.min.css` (biblioteca suelta) y `core/fx.ts` (`useFx`, dentro de un shadow).
+//
+//   iswc-fx-pulse     TITILA hacia un color: hay prisa (algo se pasó de tiempo o está fallando).
+//   iswc-fx-radar     SONDA: un aro que se abre; invita a mirar o a tocar (o dice que algo está vivo).
+//   iswc-fx-run       RECORRE el borde: algo está en marcha.
+//   iswc-fx-breathe   RESPIRA: se espera una respuesta.
+//   iswc-fx-shimmer   BRILLO que pasa: está cargando (un fondo con vida).
+//   iswc-fx-flash     DESTELLO, una vez: mira este.
+//   iswc-fx-pop       REBOTE, una vez: acaba de llegar (o se abre).
+//   iswc-fx-skeleton  ESQUELETO: la caja conserva su tamaño y todo lo suyo se vuelve un gris medio que respira.
+//   tono: iswc-fx-danger · -warning · -success · -info · -brand · -off (salen de la paleta activa)
+//
+// Ajustes por variable, en el propio elemento o en un ancestro:
+//   --iswc-fx-speed  duración de un ciclo          --iswc-fx-times  repeticiones de flash y pop (`infinite` en una demo)
+//   --iswc-fx-dir    dirección de pop              --iswc-fx-hue / --iswc-fx-sat  destino del pulso (grados / saturación)
+//   --iswc-fx-color  color del aro, del destello y del borde que corre
+//
+// Con «menos movimiento» en el sistema nada parpadea ni se desplaza: titilar y respirar quedan fijos, el aro del radar y del
+// destello quedan quietos (la información no depende del movimiento), el esqueleto queda quieto a opacidad .6, y el brillo, el
+// rebote y el borde que corre se paran. Solo se animan `opacity`, `filter`, `box-shadow`, `scale`, `translate` o un
+// pseudo-elemento; nunca nada que recalcule la página.
+
+$_danger: var(--iswc-color-danger, oklch(from var(--iswc-color-neutral) 0.6256 0.1933 23));
+$_warning: var(--iswc-color-warning, oklch(from var(--iswc-color-neutral) 0.7686 0.1647 70.1));
+$_success: var(--iswc-color-success, oklch(from var(--iswc-color-neutral) 0.7227 0.192 149.6));
+$_info: var(--iswc-color-info, oklch(from var(--iswc-color-neutral) 0.6231 0.188 259.8));
+$_brand: var(--iswc-color-brand, oklch(from var(--iswc-color-neutral) 0.6231 0.188 259.8));
+$_dim: var(--iswc-text-dim, oklch(from var(--iswc-color-neutral) 0.5999 0 0));
+
+/// `run` anima `--giro`: hay que registrarla en la PÁGINA (en un shadow no se puede; `useFx` lo hace por JS).
+@mixin registro {
+  @property --giro { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+}
+
+/// Las animaciones, los efectos y los tonos. Una vez por hoja (la de la página o la de cada shadow).
+@mixin todo {
+  @keyframes iswc-fx-pulse {
+    0%, 100% { filter: none; }
+    50% { filter: sepia(1) saturate(var(--_fx-sat)) hue-rotate(calc(var(--_fx-hue) - 38deg)) brightness(0.95); }
+  }
+  @keyframes iswc-fx-radar {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--_fx-color) 70%, transparent); }
+    100% { box-shadow: 0 0 0 0.9em transparent; }
+  }
+  @keyframes iswc-fx-run { to { --giro: 360deg; } }
+  @keyframes iswc-fx-breathe { 50% { opacity: 0.4; } }
+  @keyframes iswc-fx-shimmer { to { background-position: -200% 0; } }
+  @keyframes iswc-fx-flash {
+    0%, 45% { box-shadow: 0 0 0 0.2em var(--_fx-color); }
+    100% { box-shadow: 0 0 0 0.2em transparent; }
+  }
+  @keyframes iswc-fx-pop { from { opacity: 0; scale: 0.92; translate: 0 0.4em; } }
+  @keyframes iswc-fx-skeleton { 50% { opacity: 0.4; } }
+
+  .iswc-fx-pulse, .iswc-fx-radar, .iswc-fx-run, .iswc-fx-breathe, .iswc-fx-shimmer, .iswc-fx-flash, .iswc-fx-pop {
+    --_fx-hue: var(--iswc-fx-hue, 0deg);
+    --_fx-sat: var(--iswc-fx-sat, 4);
+    --_fx-color: var(--iswc-fx-color, #{$_danger});
+  }
+  .iswc-fx-run, .iswc-fx-flash { --_fx-color: var(--iswc-fx-color, #{$_brand}); }
+
+  .iswc-fx-pulse { animation: iswc-fx-pulse var(--iswc-fx-speed, 1.4s) ease-in-out infinite; }
+  .iswc-fx-radar { animation: iswc-fx-radar var(--iswc-fx-speed, 1.8s) ease-out infinite; border-radius: inherit; }
+  .iswc-fx-pulse.iswc-fx-radar {
+    animation: iswc-fx-pulse var(--iswc-fx-speed, 1.4s) ease-in-out infinite, iswc-fx-radar var(--iswc-fx-speed, 1.8s) ease-out infinite;
+  }
+  .iswc-fx-breathe { animation: iswc-fx-breathe var(--iswc-fx-speed, 1.4s) ease-in-out infinite; }
+  .iswc-fx-shimmer {
+    background-image: linear-gradient(100deg, transparent 40%, color-mix(in srgb, var(--iswc-text, currentColor) 14%, transparent) 50%, transparent 60%);
+    background-size: 200% 100%;
+    animation: iswc-fx-shimmer var(--iswc-fx-speed, 1.6s) linear infinite;
+  }
+  .iswc-fx-flash { animation: iswc-fx-flash var(--iswc-fx-speed, 1.8s) ease-out var(--iswc-fx-times, 1); }
+  .iswc-fx-pop { animation: iswc-fx-pop var(--iswc-fx-speed, 0.9s) cubic-bezier(0.2, 1.4, 0.4, 1) var(--iswc-fx-times, 1) var(--iswc-fx-dir, normal); }
+  .iswc-fx-run { position: relative; }
+  .iswc-fx-run::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    padding: 2px;
+    border-radius: inherit;
+    background: conic-gradient(from var(--giro, 0deg), transparent 70%, var(--_fx-color));
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    animation: iswc-fx-run var(--iswc-fx-speed, 2.4s) linear infinite;
+    pointer-events: none;
+  }
+  // El esqueleto: `invert(.5)` lleva cualquier color a un gris medio (#808080), así que sirve en claro, en oscuro y con
+  // cualquier paleta. Texto, fondo y borde se igualan: la caja conserva su tamaño y el contenido no se lee.
+  .iswc-fx-skeleton {
+    filter: invert(0.5);
+    animation: iswc-fx-skeleton var(--iswc-fx-speed, 1.4s) ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  .iswc-fx-danger { --iswc-fx-hue: 0deg; --iswc-fx-sat: 4; --iswc-fx-color: #{$_danger}; }
+  .iswc-fx-warning { --iswc-fx-hue: 30deg; --iswc-fx-sat: 4; --iswc-fx-color: #{$_warning}; }
+  .iswc-fx-success { --iswc-fx-hue: 130deg; --iswc-fx-sat: 3; --iswc-fx-color: #{$_success}; }
+  .iswc-fx-info { --iswc-fx-hue: 210deg; --iswc-fx-sat: 3; --iswc-fx-color: #{$_info}; }
+  .iswc-fx-brand { --iswc-fx-hue: 38deg; --iswc-fx-sat: 4; --iswc-fx-color: #{$_brand}; }
+  .iswc-fx-off { --iswc-fx-sat: 0; --iswc-fx-color: #{$_dim}; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .iswc-fx-pulse { animation: none; filter: sepia(1) saturate(var(--_fx-sat)) hue-rotate(calc(var(--_fx-hue) - 38deg)) brightness(0.95); }
+    .iswc-fx-breathe { animation: none; opacity: 0.7; }
+    .iswc-fx-radar, .iswc-fx-flash { animation: none; box-shadow: 0 0 0 0.2em color-mix(in srgb, var(--_fx-color) 45%, transparent); }
+    .iswc-fx-pulse.iswc-fx-radar { animation: none; }
+    .iswc-fx-skeleton { animation: none; opacity: 0.6; }
+    .iswc-fx-shimmer, .iswc-fx-pop, .iswc-fx-run::after { animation: none; }
+  }
+}
