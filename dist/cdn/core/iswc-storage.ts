@@ -7,6 +7,8 @@
  *   writeIswc('cdn-ref', ref, 'session')   // sessionStorage['iswc:cdn-ref']
  *   listIswcKeys()                         // ['iswc:app-cfg', 'iswc:root', 'iswc:icon:mdi:home', …]
  *   clearIswcStorage()                     // borra todas las `iswc:` (local y session) y vacía las cachés en memoria
+ *   rememberShape('app:emp:mesas', 12)     // forma de una vista (un entero 0..200), nunca datos: iswc:shape:app:emp:mesas
+ *   shapeOf('app:emp:mesas', 6)            // 12, o 6 si no hay nada, hay basura o el storage está bloqueado
  *   registerMemoryCache(() => cache.clear())
  *
  * Es el ÚNICO módulo del kit que llama a `setItem` (guardián `meta/iswc-storage.test.ts`): así
@@ -90,6 +92,32 @@ export function clearIswcStorage(): LimpiezaIswc {
     try { vaciar(); memorias++; } catch { /* una caché rota no frena la limpieza */ }
   }
   return { local, session, memorias };
+}
+
+/** Tope de la memoria de forma: cuántas cajas, filas o mesas se guardan como máximo. */
+export const SHAPE_MAX = 200;
+/** Prefijo de la memoria de forma: `iswc:shape:<app>:<empresa>:<vista>`. */
+export const SHAPE_PREFIX = 'shape:';
+
+const esForma = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= SHAPE_MAX;
+
+/**
+ * Memoria de FORMA de una vista: cuántas filas o mesas tenía la última vez, para reservar ese hueco con esqueletos
+ * y que nada salte al cargar. Guarda UN entero de 0 a 200 y nunca datos (ni nombres, ni montos, ni estados).
+ * `clave` = `<app>:<empresa>:<vista>`. `false` si el entero no encaja o no hay storage. Como cuelga de `iswc:`,
+ * `clearIswcStorage()` (y `<iswc-prefs-clear>`) la borra sin nada más.
+ */
+export function rememberShape(clave: string, n: number): boolean {
+  if (!clave || !esForma(n)) return false;
+  return writeIswc(SHAPE_PREFIX + clave, String(n));
+}
+
+/** La forma guardada de una vista, o `porDefecto` si no hay, no encaja (basura, fuera de 0..200) o el storage está bloqueado. */
+export function shapeOf(clave: string, porDefecto: number): number {
+  const crudo = clave ? readIswc(SHAPE_PREFIX + clave) : null;
+  if (crudo === null || !/^\d{1,3}$/.test(crudo)) return porDefecto;
+  const n = Number(crudo);
+  return esForma(n) ? n : porDefecto;
 }
 
 /** Llaves enteras del formato viejo → nombre nuevo. */

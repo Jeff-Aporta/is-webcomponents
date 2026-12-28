@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-27T17:00:56.615Z",
-  "count": 39,
+  "generatedAt": "2026-12-28T17:25:18.719Z",
+  "count": 40,
   "modules": [
     {
       "file": "animar.ts",
@@ -223,6 +223,19 @@
       ]
     },
     {
+      "file": "fx.ts",
+      "id": "fx",
+      "path": "src/core/fx.ts",
+      "summary": "Módulo compartido `fx.ts`.",
+      "bytes": 3196,
+      "exports": [
+        "FX_CSS",
+        "fxSheet",
+        "useFx",
+        "setFx"
+      ]
+    },
+    {
       "file": "icon-loader.ts",
       "id": "icon-loader",
       "path": "src/core/icon-loader.ts",
@@ -322,7 +335,7 @@
       "id": "iswc-storage",
       "path": "src/core/iswc-storage.ts",
       "summary": "Módulo compartido `iswc-storage.ts`.",
-      "bytes": 6133,
+      "bytes": 7742,
       "exports": [
         "ISWC_PREFIX",
         "iswcKey",
@@ -332,8 +345,10 @@
         "listIswcKeys",
         "registerMemoryCache",
         "clearIswcStorage",
-        "nombreMigrado",
-        "migrateIswcStorage"
+        "SHAPE_MAX",
+        "SHAPE_PREFIX",
+        "rememberShape",
+        "shapeOf"
       ]
     },
     {
