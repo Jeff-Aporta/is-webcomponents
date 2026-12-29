@@ -6,7 +6,7 @@ aliases: [inventario]
 
 # Inventario de componentes ISWC
 
-Antes de crear una pieza, búscala aquí: kit base y plugins, 454 en total. Se genera con
+Antes de crear una pieza, búscala aquí: kit base y plugins, 461 en total. Se genera con
 `node agents/scripts/inventario.mjs [carpeta de los repos]`; no lo edites a mano. Cómo se usa cada una está en su ficha.
 
 ## Jeff-Aporta/is-webcomponents (22)
@@ -96,7 +96,7 @@ Sin descripción propia (piezas internas o de una app):
 - `m2-vista-pedido`
 - `m2-vista-reserva`
 
-## Jeff-Aporta/iswc-ui-kit (184)
+## Jeff-Aporta/iswc-ui-kit (191)
 
 | Pieza | Para qué | Ficha |
 | --- | --- | --- |
@@ -283,10 +283,17 @@ Sin descripción propia (piezas internas o de una app):
 
 Sin descripción propia (piezas internas o de una app):
 
+- `iswc-adaptive-menu`
 - `iswc-angle-dial`
 - `iswc-btn-ref`
 - `iswc-color-range`
+- `iswc-file-explorer`
 - `iswc-palette-adjust`
+- `iswc-shortcut-bar`
+- `iswc-shortcut-editor`
+- `iswc-split-button`
+- `iswc-sticky-board`
+- `iswc-sticky-note`
 
 ## Jeff-Aporta/iswc-data-kit (64)
 
