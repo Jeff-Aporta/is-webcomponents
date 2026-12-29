@@ -1,4 +1,4 @@
-// @contexto INDICE.md · agents/skills/iswc-base/inventario.md
+// @contexto INDICE.md · agents/scripts/README.md
 /**
  * Escribe `agents/skills/iswc-base/inventario.md`: todas las piezas del kit base y de los plugins del registro.
  *
