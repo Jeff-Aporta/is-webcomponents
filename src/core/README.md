@@ -15,6 +15,10 @@ el acceso al CDN. Si algo lo usan mas de un componente y no es un componente, vi
   da la API comun (`connected`, `disconnected`, `render`).
 - `iswc-reactive.ts` — `IswcReactive`: `@prop`, `@state`, `@watch` y `render()` con el `html` de
   `core/plantilla.ts`.
+- `props-element.ts` — `PropsElement`: `props` validadas con un esquema; cada una es tambien un atributo.
+- `componente.ts` — `Componente`: `props` sin esquema ni atributos, para los componentes de plugins y apps. Trae su
+  `html` (devuelve un fragmento) y los avisos de props y atributos sin declarar (`registrarClaves`,
+  `instalarVigilanciaAtributos`). Los plugins y las apps la importan de aqui: no llevan copia.
 - `iswc-form-control.ts` — `IswcFormControl`: los controles de formulario (form-associated cuando
   hace falta, `FormControlValue`).
 - `iswc-form-chrome.ts` — `IswcFormChrome`: lo anterior con etiqueta, ayuda, texto de error y un borrador opcional, apagado por
@@ -24,7 +28,7 @@ el acceso al CDN. Si algo lo usan mas de un componente y no es un componente, vi
 ## Utilidades
 
 - `dom.ts`, `attrs.ts` — el DOM y los atributos. `attrs.ts` lleva la lista de colores CSS y las rampas de
-  tono; los dos ayudantes minimos (`styleAttrNames`, `setStringAttr`) viven aparte en `attrs-basics.ts`
+  tono; los ayudantes minimos (`styleAttrNames`, `setStringAttr`, `igualesPorContenido`) viven aparte en `attrs-basics.ts`
   para que un componente que solo los necesita (como `iswc-icon`) no los arrastre enteros en su cierre
   (3,7 KB). `attrs.ts` los reexporta: la API publica no cambia.
 - `color.ts`, `code.ts`, `code-highlight.ts` — color y resaltado de codigo.
