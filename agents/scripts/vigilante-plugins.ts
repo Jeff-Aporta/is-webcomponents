@@ -16,11 +16,12 @@
  *      queda completo sin que nadie lo recuerde.
  *   3. Sube el `sha` del plugin al HEAD de su rama, copia del `plugin.json` los tags (altas y BAJAS) y los módulos, y
  *      sube el pin de los consumidores que viven en el kit (p. ej. `deno.json` → iswc-ui-kit@<sha>).
- *   4. Regenera el catálogo (`catalogo-ecosistema.ts`) y, con `--push`, hace commit (Jeff-Aporta) y push a main.
+ *   4. Regenera el catálogo (`catalogo-ecosistema.ts`) y el inventario de la skill (`inventario.mjs`) y, con `--push`, hace commit (Jeff-Aporta) y push a main.
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { update as actualizarInventario } from './inventario.mjs';
 import {
   construir, escribir, leerArchivoRemoto, leerRegistro, NOMBRE_REPO_KIT, problemas, RAIZ, REGISTRO, REPO_KIT, rutaDe, SALIDA_JSON, SALIDA_MD,
   type Plugin, type Registro,
@@ -191,8 +192,9 @@ if (import.meta.main) {
   writeFileSync(REGISTRO, JSON.stringify(reg, null, 2) + '\n');
   const publicados = await refrescarPublicado(reg);
   escribir(await construir());
+  actualizarInventario();
   if (!push) { console.log(`registro y catálogo al día (${resumen.join(', ') || 'catálogo reparado'}); sin --push no hay commit`); Deno.exit(0); }
-  const archivos = ['agents/scripts/plugins.json', 'deno.json', ...publicados, 'agents/skills/iswc-base/SKILL.md', 'AGENTS.md', SALIDA_JSON.slice(RAIZ.length + 1), SALIDA_MD.slice(RAIZ.length + 1)].map((f) => f.replace(/\\/g, '/'));
+  const archivos = ['agents/scripts/plugins.json', 'deno.json', ...publicados, 'agents/skills/iswc-base/SKILL.md', 'agents/skills/iswc-base/inventario.md', 'AGENTS.md', SALIDA_JSON.slice(RAIZ.length + 1), SALIDA_MD.slice(RAIZ.length + 1)].map((f) => f.replace(/\\/g, '/'));
   git('add', '--', ...archivos);
   if (!git('diff', '--cached', '--name-only')) { console.log('sin cambios que subir'); Deno.exit(0); }
   const msg = `chore(pines): ${resumen.join(', ') || 'catálogo reparado'} al HEAD y catálogo del ecosistema regenerado ${MARCA}`;
