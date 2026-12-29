@@ -6,7 +6,7 @@ aliases: [inventario]
 
 # Inventario de componentes ISWC
 
-Antes de crear una pieza, búscala aquí: kit base y plugins, 453 en total. Se genera con
+Antes de crear una pieza, búscala aquí: kit base y plugins, 454 en total. Se genera con
 `node agents/scripts/inventario.mjs [carpeta de los repos]`; no lo edites a mano. Cómo se usa cada una está en su ficha.
 
 ## Jeff-Aporta/is-webcomponents (22)
@@ -288,7 +288,7 @@ Sin descripción propia (piezas internas o de una app):
 - `iswc-color-range`
 - `iswc-palette-adjust`
 
-## Jeff-Aporta/iswc-data-kit (63)
+## Jeff-Aporta/iswc-data-kit (64)
 
 | Pieza | Para qué | Ficha |
 | --- | --- | --- |
@@ -355,6 +355,10 @@ Sin descripción propia (piezas internas o de una app):
 | `iswd-use-case-diagram` | Diagrama de casos de uso UML en SVG con actores, casos y relaciones, sin Mermaid. | [ficha](https://raw.githubusercontent.com/Jeff-Aporta/iswc-data-kit/main/src/js/components/iswd/vistas/iswd-use-case-diagram.md) |
 | `iswd-venn-diagram` | Diagrama de Venn de dos o tres conjuntos en SVG con sus intersecciones, sin Mermaid. | [ficha](https://raw.githubusercontent.com/Jeff-Aporta/iswc-data-kit/main/src/js/components/iswd/vistas/iswd-venn-diagram.md) |
 | `iswdt-panel` | Shell de la vista `panel`: indicadores, tabla y metadatos con los componentes de la LIB. | [ficha](https://raw.githubusercontent.com/Jeff-Aporta/iswc-data-kit/main/src/js/components/iswdt/panel/iswdt-panel.md) |
+
+Sin descripción propia (piezas internas o de una app):
+
+- `iswc-db-explorer`
 
 ## Jeff-Aporta/iswc-docs-kit (26)
 
