@@ -411,7 +411,7 @@
       "app": "cola-agentes",
       "repo": "Jeff-Aporta/cola-agentes",
       "prefijo": "cola-",
-      "sha": "256d492ff48b50a4f019835f778f31910b4d93ea",
+      "sha": "c95f6a59382621d51e894e49e408fcbc971078e3",
       "ruta": "dist/cdn/",
       "nucleo": false,
       "tags": [
@@ -4347,11 +4347,11 @@
       "repo": "Jeff-Aporta/cola-agentes",
       "app": "cola-agentes",
       "prefijo": "cola-",
-      "sha": "256d492ff48b50a4f019835f778f31910b4d93ea",
+      "sha": "c95f6a59382621d51e894e49e408fcbc971078e3",
       "resumen": "El panel del 4399 (la cola de agentes) como **componente del plugin `cola-agentes`**: control, franja horaria, encolado, llaves, nodos, cola y API. La vista…",
-      "ficha": "https://github.com/Jeff-Aporta/cola-agentes/blob/256d492ff48b50a4f019835f778f31910b4d93ea/src/js/components/queue/panel/queue-panel.md",
+      "ficha": "https://github.com/Jeff-Aporta/cola-agentes/blob/c95f6a59382621d51e894e49e408fcbc971078e3/src/js/components/queue/panel/queue-panel.md",
       "modulo": "dist/cdn/js/components/queue/panel/queue-panel.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"cola-agentes\",\"sha\":\"256d492ff48b50a4f019835f778f31910b4d93ea\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"cola-agentes\",\"sha\":\"c95f6a59382621d51e894e49e408fcbc971078e3\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "av-abierto",
