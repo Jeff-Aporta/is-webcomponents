@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T00:37:52.447Z",
+  "generatedAt": "2026-12-29T06:07:53.774Z",
   "count": 42,
   "modules": [
     {
@@ -239,7 +239,7 @@
       "id": "fx.schemas",
       "path": "src/core/fx.schemas.ts",
       "summary": "Módulo compartido `fx.schemas.ts`.",
-      "bytes": 544,
+      "bytes": 557,
       "exports": []
     },
     {

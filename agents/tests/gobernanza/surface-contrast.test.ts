@@ -92,7 +92,8 @@ test('bg2font: blanco o negro según L y croma, nunca gris (caso delfín)', () =
   const blanco = [255, 255, 255], negro = [0, 0, 0];
   const delfin = PALETTES.find((p) => p.value === 'delfin')!;
   // La marca de delfín tiene L ≈ 0.649 (pegada al umbral): con la fórmula vieja salía gris oklch(0.51 0 0).
-  assert.deepEqual(bg2fontRgb(resolvePalette(delfin, 'dark').brand), blanco, 'delfín: blanco sobre su marca');
+  assert.deepEqual(bg2fontRgb(resolvePalette(delfin, 'light').brand), blanco, 'delfín en claro: blanco sobre su marca');
+  assert.deepEqual(bg2fontRgb(resolvePalette(delfin, 'dark').brand), negro, 'delfín en oscuro: la marca se aclara para despegarse del fondo y lleva negro');
   assert.deepEqual(bg2fontRgb([90, 40, 220]), blanco, 'violeta saturado de tono medio: blanco');
   assert.deepEqual(bg2fontRgb([255, 236, 140]), negro, 'amarillo claro: negro');
   assert.deepEqual(bg2fontRgb([128, 128, 128]), blanco, 'gris medio (L≈0.6): blanco');
