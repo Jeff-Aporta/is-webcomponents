@@ -1,6 +1,6 @@
 // @contexto INDICE.md · src/styles/README.md
 import palettes from './palettes.json' with { type: 'json' };
-import { brandRampRules, brandFamilyBlock, ISWC_COLOR_VARIANTS } from './color-tokens.ts';
+import { BRAND_CROMA, BRAND_CSS, BRAND_L, BRAND_SEED_CSS, brandRampRules, brandFamilyBlock, ISWC_COLOR_VARIANTS } from './color-tokens.ts';
 import type { IswcColorVariant, ContrastFailure, PaletteConfig, PaletteFamily, PaletteSeedInput, ResolvedSurfaces, Rgb, SurfaceFailure, SurfaceRecipe, SurfaceText } from './schemas.ts';
 import { chartDerive } from './chart-tokens.ts';
 
@@ -102,12 +102,14 @@ export const SURFACE_DARK: SurfaceRecipe[] = [
 
 function recipeCss(r: SurfaceRecipe): string {
   const knob = r.tint === 'font' ? '--iswc-font-tint' : '--iswc-tint';
-  return `color-mix(in srgb, var(--iswc-color-${r.from}) calc(var(${knob}) * ${r.pct}%), ${derivadoCss(r.base)})`;
+  // Las superficies se tiñen con la semilla: el main cambia de luminosidad con el tema y ellas no.
+  return `color-mix(in srgb, var(--iswc-color-${r.from === 'brand' ? 'seed' : r.from}) calc(var(${knob}) * ${r.pct}%), ${derivadoCss(r.base)})`;
 }
 
 /** Derivadas de marca que un nodo con h/s/b recalcula (applyBrandVars las pinta en JS). */
 export const BRAND_DERIVE: Record<string, string> = {
-  '--iswc-color-brand': 'hsl(calc(var(--iswc-brand-h) * 1deg) var(--iswc-brand-s) var(--iswc-brand-b))',
+  '--iswc-color-seed': BRAND_SEED_CSS,
+  '--iswc-color-brand': BRAND_CSS,
   '--iswc-color-brand-paler': RAMP.paler,
   '--iswc-color-brand-pale': RAMP.pale,
   '--iswc-color-brand-strong': RAMP.strong,
@@ -258,27 +260,45 @@ function oklchL([r, g, b]: Rgb): number {
 }
 
 /** Tono de `--iswc-color-brand-strong`: el fondo de los controles filled. */
-const brandStrongOf = (h: number, s: string, b: string): Rgb => hslToRgb(h, pct(s), pct(b) * 0.88);
+const brandStrongOf = (brand: Rgb): Rgb => {
+  const [h, s, l] = rgbToHsl(brand);
+  return hslToRgb(h, s, l * 0.88);
+};
+
+/** El main de una paleta en un tema: su semilla con la luminosidad dentro de lo que contrasta (espejo de `BRAND_CSS`). */
+export function brandOf(p: PaletteSeedInput, theme: 'light' | 'dark'): Rgb {
+  const seed = hslToRgb(p.h, pct(p.s), pct(p.b));
+  const [l, a, b] = rgbToOklab(seed);
+  if (theme === 'light') return l <= BRAND_L.light ? seed : oklabToRgb([BRAND_L.light, a, b]);
+  const c = Math.hypot(a, b);
+  const vivid = Math.max(c, Math.min(c * BRAND_CROMA.sube, BRAND_CROMA.max));
+  const kept = Math.max(l, BRAND_L.dark, BRAND_L.letra + vivid * 0.5);
+  if (kept === l) return seed;
+  const up = Math.min(1, Math.max(0, (BRAND_L.dark - l) * BRAND_CROMA.tramo));
+  const k = c ? (c + up * (vivid - c)) / c : 1;
+  return oklabToRgb([kept, a * k, b * k]);
+}
+
+const contrastOn = (bg: Rgb): '#000' | '#fff' => (contrastRatio([0, 0, 0], bg) >= contrastRatio([255, 255, 255], bg) ? '#000' : '#fff');
 
 /** Texto sobre la marca: el de MAS contraste (el que usa `contrast-color()` en los navegadores nuevos). */
-export function onBrandOf(p: PaletteSeedInput): string {
-  const brand = hslToRgb(p.h, pct(p.s), pct(p.b));
-  return contrastRatio([0, 0, 0], brand) >= contrastRatio([255, 255, 255], brand) ? '#000' : '#fff';
+export function onBrandOf(p: PaletteSeedInput, theme: 'light' | 'dark' = 'dark'): string {
+  return contrastOn(brandOf(p, theme));
 }
 
 /** Texto sobre la marca oscura (`brand-strong`): el de mas contraste. */
-export function onBrandStrongOf(p: PaletteSeedInput): string {
-  const strong = brandStrongOf(p.h, p.s, p.b);
-  return contrastRatio([0, 0, 0], strong) >= contrastRatio([255, 255, 255], strong) ? '#000' : '#fff';
+export function onBrandStrongOf(p: PaletteSeedInput, theme: 'light' | 'dark' = 'dark'): string {
+  return contrastOn(brandStrongOf(brandOf(p, theme)));
 }
 
 /** Colores resueltos de una paleta en un juego de superficies ('light' = sl, 'dark' = sd). */
 export function resolvePalette(p: PaletteConfig, set: 'light' | 'dark'): ResolvedSurfaces {
   const s = paletteSeeds(p);
-  const brand = hslToRgb(s.h, pct(s.s), pct(s.b));
+  const brand = brandOf(s, set);
+  const seed = hslToRgb(s.h, pct(s.s), pct(s.b));
   const bright = hslToRgb(s.h, pct(s.s) * 1.6, 0.7);
   const contrast = hslToRgb(s.contrastH, pct(s.contrastS), pct(s.contrastL));
-  const src = { brand, bright };
+  const src = { brand: seed, bright };
   const out: ResolvedSurfaces = { brand, bright, contrast };
   for (const r of set === 'light' ? SURFACE_LIGHT : SURFACE_DARK) {
     const k = r.tint === 'font' ? s.fontTint : s.tint;
@@ -294,11 +314,12 @@ export function resolvePalette(p: PaletteConfig, set: 'light' | 'dark'): Resolve
     out['contrast-text'] = mix(contrast, 0.45, [0, 0, 0]);
   }
   void bl;
-  const ob = onBrandOf(p);
+  const ob = onBrandOf(p, set);
   out['on-brand'] = ob === '#fff' ? [255, 255, 255] : [0, 0, 0];
-  const obs = onBrandStrongOf(p);
+  const obs = onBrandStrongOf(p, set);
   out['on-brand-strong'] = obs === '#fff' ? [255, 255, 255] : [0, 0, 0];
-  out['brand-strong'] = brandStrongOf(s.h, s.s, s.b);
+  out['brand-strong'] = brandStrongOf(brand);
+  out['brand-fill'] = solidFill(brand).fill;
   return out;
 }
 
@@ -318,6 +339,10 @@ export const CONTRAST_PAIRS: [string, string, number][] = [
   ['brand-text', 'bg', 4.5],
   ['contrast-text', 'bg', 4.5],
   ['on-brand', 'brand', 4.5],
+  // El main se tiene que despegar del fondo: si no, el botón principal parece secundario.
+  ['brand', 'bg', 3],
+  ['brand', 'bg-elev', 3],
+  ['brand-fill', 'bg', 3],
   ['on-brand-strong', 'brand-strong', 4.5],
 ];
 
@@ -543,7 +568,7 @@ export function palettesScss(list: PaletteConfig[] = PALETTES): string {
     ':root,',
     '[data-palette] {',
     ...familyLines,
-    ...Object.entries(BRAND_DERIVE).filter(([k]) => !k.startsWith('--iswc-color-brand')).map(([k, v]) => `  ${k}: ${v};`),
+    ...Object.entries(BRAND_DERIVE).filter(([k]) => !k.startsWith('--iswc-color-brand') && k !== '--iswc-color-seed').map(([k, v]) => `  ${k}: ${v};`),
     '  /* Tono en el que estan pintados los SVG. La paleta solo mueve --iswc-brand-h. */',
     '  --iswc-logo-h: 210;',
     ...Object.entries(SURFACE_DERIVE).map(([k, v]) => `  ${k}: ${v};`),

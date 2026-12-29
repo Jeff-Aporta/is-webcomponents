@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
 import { MARCA_VIEJA, traeMarcaEjemplo } from './_identidad.mjs';
-import { PALETTES, DEFAULT_PALETTE, palettesScss, checkPaletteContrast, PALETTE_FAMILIES } from '../../../src/styles/palette-build.ts';
+import { PALETTES, DEFAULT_PALETTE, palettesScss, checkPaletteContrast, PALETTE_FAMILIES, brandOf, contrastRatio, solidFill } from '../../../src/styles/palette-build.ts';
 
 const { test, lista } = coleccionPruebas({ categoria: 'what' });
 const root = join(import.meta.dirname ?? '.', '..', '..', '..');
@@ -48,9 +48,21 @@ test('palettes: palettes.scss generado desde palettes.json', () => {
 
 test('palettes: contraste AA en todas las paletas × claro/oscuro × panda', () => {
   const { checked, failures } = checkPaletteContrast();
-  // 15 pares del contrato: el de `on-brand` ahora mira la MARCA y hay otro para `brand-strong`.
-  assert.equal(checked, TOTAL * 2 * 15);
+  // 18 pares del contrato: textos, letra sobre la marca y, desde diciembre de 2026, la marca y su relleno contra el fondo.
+  assert.equal(checked, TOTAL * 2 * 18);
   assert.deepEqual(failures.map((f) => `${f.palette} ${f.theme}${f.panda ? '+panda' : ''} ${f.fg}/${f.bg} ${f.ratio}<${f.min}`), []);
+});
+
+test('palettes: el main se despega del fondo con cualquier semilla, tambien la de la marca de una empresa', () => {
+  const marcas = [{ h: 39, s: '89%', b: '52%' }, { h: 178, s: '69%', b: '33%' }, { h: 0, s: '0%', b: '4%' }, { h: 60, s: '100%', b: '90%' }, { h: 240, s: '100%', b: '50%' }];
+  const flojas: string[] = [];
+  for (const p of [...PALETTES, ...marcas]) {
+    for (const [theme, bg, min] of [['dark', [21, 26, 32], 4.5], ['light', [255, 255, 255], 3]] as const) {
+      const ratio = contrastRatio(solidFill(brandOf(p, theme)).fill, [...bg]);
+      if (ratio < min) flojas.push(`${JSON.stringify(p).slice(0, 60)} ${theme} ${ratio.toFixed(1)}`);
+    }
+  }
+  assert.deepEqual(flojas, []);
 });
 
 test('palettes: sin nombres de marca en el catálogo de paletas', () => {

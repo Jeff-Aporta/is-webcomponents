@@ -258,11 +258,32 @@ export function brandRampRules(): string[] {
   return ISWC_COLOR_VARIANTS.map((v) => `  --iswc-color-brand-${v}: ${brandVariantRule(v)};`);
 }
 
+/** La semilla de la paleta tal cual: tiñe las superficies y es de donde sale el main. */
+export const BRAND_SEED_CSS = 'hsl(calc(var(--iswc-brand-h) * 1deg) var(--iswc-brand-s) var(--iswc-brand-b))';
+
+/**
+ * EL MAIN SIEMPRE SE DESPEGA DEL FONDO. Es la semilla con su tono y su croma, y con la luminosidad (L de oklch) dentro de lo que
+ * contrasta en cada tema: en oscuro no baja de `dark` (ni de `letra` + c/2, donde el relleno del botón pasa a llevar letra oscura en vez de
+ * oscurecerse) y en claro no pasa de `light`. Una semilla oscura (jade, lapislázuli) se perdía
+ * en el fondo oscuro y el botón principal parecía secundario. La que ya contrasta no cambia.
+ */
+export const BRAND_L = { dark: 0.74, light: 0.645, letra: 0.66 } as const;
+
+/** Al aclararse, un color se lava: su croma sube con lo que se aclara, hasta `max`. Un gris sigue gris y uno ya vivo no cambia. */
+export const BRAND_CROMA = { sube: 1.6, max: 0.17, tramo: 5 } as const;
+
+const vivo = `max(c, min(c * ${BRAND_CROMA.sube}, ${BRAND_CROMA.max}))`;
+const croma = `calc(c + clamp(0, (${BRAND_L.dark} - l) * ${BRAND_CROMA.tramo}, 1) * (${vivo} - c))`;
+
+/** El main en CSS: `light-dark()` elige según el tema del nodo, también en las muestras sueltas del selector. */
+export const BRAND_CSS = `light-dark(oklch(from var(--iswc-color-seed) min(l, ${BRAND_L.light}) c h), oklch(from var(--iswc-color-seed) max(l, ${BRAND_L.dark}, calc(${BRAND_L.letra} + ${vivo} * 0.5)) ${croma} h))`;
+
 /**
  * Bloque CSS completo (selector + base + 5 variantes) para la rampa brand.
  * Output:
  *   :root, [data-palette] {
- *     --iswc-color-brand: hsl(calc(var(--iswc-brand-h) * 1deg) var(--iswc-brand-s) var(--iswc-brand-b));
+ *     --iswc-color-seed: hsl(calc(var(--iswc-brand-h) * 1deg) var(--iswc-brand-s) var(--iswc-brand-b));
+ *     --iswc-color-brand: light-dark(…);
  *     --iswc-color-brand-paler: hsl(from var(--iswc-color-brand) h s 97%);
  *     --iswc-color-brand-pale: hsl(from var(--iswc-color-brand) h s 93%);
  *     --iswc-color-brand-strong: hsl(from var(--iswc-color-brand) h s calc(l * 0.88));
@@ -272,7 +293,8 @@ export function brandRampRules(): string[] {
  */
 export function brandFamilyBlock(selector: string): string {
   const lines = [
-    '  --iswc-color-brand: hsl(calc(var(--iswc-brand-h) * 1deg) var(--iswc-brand-s) var(--iswc-brand-b));',
+    `  --iswc-color-seed: ${BRAND_SEED_CSS};`,
+    `  --iswc-color-brand: ${BRAND_CSS};`,
     '  --iswc-brand: var(--iswc-color-brand);',
     ...brandRampRules(),
   ];
