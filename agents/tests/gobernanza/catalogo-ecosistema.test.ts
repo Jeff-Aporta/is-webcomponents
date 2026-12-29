@@ -59,7 +59,7 @@ test('gobernanza/catalogo-ecosistema: E4 ningun tag esta en dos repos', () => {
 });
 
 test('gobernanza/catalogo-ecosistema: E5 ecosistema.md sale de ecosistema.json', () => {
-  assert.equal(readFileSync(SALIDA_MD, 'utf8'), aMarkdown(catalogo()) + '\n', 'ecosistema.md se editó a mano o quedó atrás: deno task catalogo:ecosistema');
+  assert.equal(readFileSync(SALIDA_MD, 'utf8').replaceAll('\r\n', '\n'), aMarkdown(catalogo()) + '\n', 'ecosistema.md se editó a mano o quedó atrás: deno task catalogo:ecosistema');
 });
 
 test('gobernanza/catalogo-ecosistema: E6 la skill y AGENTS.md enlazan el catalogo y escriben la regla', () => {
