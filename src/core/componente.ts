@@ -2,8 +2,8 @@
 /**
  * componente.ts — base de los componentes de plugin y de app que reciben `props` y rehacen su contenido al cambiar.
  *
- *   import { define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
- *   import { Componente, html } from '@jeff-aporta/iswc-base/core/componente.min.mjs';
+ *   import { define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
+ *   import { Componente, html } from '@jeff-aporta/iswc-base/core/componente.js';
  *   import css from 'iswc:css';
  *
  *   class MiPanel extends Componente<MiPanelProps> {
