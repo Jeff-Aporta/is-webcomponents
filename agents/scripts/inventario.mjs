@@ -2,8 +2,8 @@
 /**
  * Escribe `agents/skills/iswc-base/inventario.md`: todas las piezas del kit base y de los plugins del registro.
  *
- *   node agents/scripts/inventario.mjs [carpeta…]   lo regenera; las carpetas son donde están los repos
- *                                                   (por defecto, la vecina del kit y la de Muéstralo)
+ *   node agents/scripts/inventario.mjs [carpeta…]   lo regenera; cada carpeta es una donde hay repos de
+ *                                                   plugins descargados, y de ahí salen sus descripciones
  *   node agents/scripts/inventario.mjs --comprobar              falla si falta o sobra una pieza; no usa la red
  *
  * Qué piezas hay lo dicen `src/manifest.ts` (las del kit) y `agents/scripts/plugins.json` (las de los plugins).
@@ -69,7 +69,7 @@ function cards(dir, repo) {
     if (typeof card?.tag !== 'string' || found.has(card.tag)) continue;
     const md = file.replace(/\.json$/, '.md');
     const use = plain(card.description);
-    found.set(card.tag, { use, doc: docs.has(md) ? `https://github.com/${repo}/blob/main/${md}` : '' });
+    found.set(card.tag, { use, doc: docs.has(md) ? `https://raw.githubusercontent.com/${repo}/main/${md}` : '' });
   }
   return found;
 }
@@ -96,13 +96,13 @@ aliases: [inventario]
 # Inventario de componentes ISWC
 
 Antes de crear una pieza, búscala aquí: kit base y plugins, ${total} en total. Se genera con
-\`node agents/scripts/inventario.mjs\`; no lo edites a mano. Cómo se usa cada una está en su ficha.
+\`node agents/scripts/inventario.mjs [carpeta de los repos]\`; no lo edites a mano. Cómo se usa cada una está en su ficha.
 
 ${parts.join('\n')}`.trimEnd() + '\n';
 }
 
 /** Vuelve a escribir el inventario con lo que dicen hoy el manifest y el registro. Devuelve cuántas piezas lista. */
-export function update(folders = [join(ROOT, '..'), join(ROOT, '..', '..', '..', 'muestralo-full', 'base')]) {
+export function update(folders = []) {
   const groups = expected();
   writeFileSync(FILE, render(groups, folders, existsSync(FILE) ? readFileSync(FILE, 'utf8') : ''));
   return groups.reduce((n, g) => n + g.tags.length, 0);
@@ -114,6 +114,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     if (wrong.length) console.error(`Inventario desactualizado. Corre: node agents/scripts/inventario.mjs\n${wrong.join('\n')}`);
     process.exit(wrong.length ? 1 : 0);
   }
-  const folders = process.argv.slice(2);
-  console.log(`inventario: ${update(folders.length ? folders : undefined)} piezas`);
+  console.log(`inventario: ${update(process.argv.slice(2))} piezas`);
 }

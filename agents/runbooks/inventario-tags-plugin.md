@@ -47,7 +47,7 @@ disparadores:
   `helpers`), no la del plugin.
 - **Las APPS del ecosistema no entran**: el CRM (`muestralo-crm`) y la app de pedidos (`muestralo-cli`)
   publican tags (`crm-*`, `m2-*`) que enruta el gateway, no el inventario del kit.
-- **`agents/skills/iswc-base/inventario.md` se genera**: `node agents/scripts/inventario.mjs`. Lista todas las
+- **`agents/skills/iswc-base/inventario.md` se genera**: `node agents/scripts/inventario.mjs [carpeta de los repos]`. Lista todas las
   piezas, también las de las apps; lo regenera el vigilante al subir un pin y lo comprueba el gate.
 - **Las filas de la skill y del catálogo se escriben a mano**: el generador (`sync-skill-catalog.mjs`) las
   conserva si ya están, pero no sabe el nombre del fichero dentro del plugin.

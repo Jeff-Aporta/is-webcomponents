@@ -27,7 +27,8 @@ test('inventario: una pieza nueva, retirada o mudada de repo se nota', () => {
 });
 
 test('inventario: las fichas del kit base existen', () => {
-  const fichas = [...inventario.matchAll(/is-webcomponents\/blob\/main\/([^)]+)\)/g)].map((m) => m[1]!);
+  const base = `https://raw.githubusercontent.com/${expected()[0]!.repo}/main/`;
+  const fichas = [...inventario.matchAll(/\((https:[^)]+)\)/g)].map((m) => m[1]!).filter((u) => u.startsWith(base)).map((u) => u.slice(base.length));
   assert.ok(fichas.length > 0);
   assert.deepEqual(fichas.filter((f) => !existsSync(join(RAIZ, f))), []);
 });
