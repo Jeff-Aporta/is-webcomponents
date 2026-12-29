@@ -8,6 +8,7 @@
 //   I5 poda los SVG que ya nadie usa.
 //   I6 un 429 se reintenta y no se confunde con «no existe»; un nombre que no existe se reporta.
 //   I7 sin red no rompe: conserva lo que hay en disco y avisa; `offline` no toca la red.
+//   I10 una API que acepta la conexión y no contesta (o corta a medias) vence y se reintenta: el build no se cuelga.
 //   I9 escribe `icons.json` junto a los SVG (índice por set, estable) y lo mantiene al podar: el icon-loader lo lee en vez de sondear.
 //   I8 un id escapado dentro de un string JSON (demo de una ficha) cuenta como usado: ni falta ni se poda.
 import { assert, assertEquals } from 'jsr:@std/assert@1';
@@ -127,6 +128,29 @@ denoTest('download-iconify: I7 sin red conserva lo que hay y avisa; offline no t
   const muda = apiFalsa();
   await descargarIconos({ ...opciones(raiz, muda.f), offline: true });
   assertEquals(muda.pedidos, [], 'I7 offline: cero pedidos');
+});
+
+denoTest('download-iconify: I10 una API que no contesta vence, se avisa y se conserva lo que hay', async () => {
+  const raiz = app(BASE);
+  await descargarIconos(opciones(raiz, apiFalsa().f));
+  let vencidas = 0;
+  /** Solo termina si quien pide pone un límite; si no, la prueba lo delata a los 2 s. */
+  const callada = (senal?: AbortSignal | null) => new Promise<never>((_, no) => {
+    const tope = setTimeout(() => no(new Error('nadie puso límite')), 2000);
+    senal?.addEventListener('abort', () => { clearTimeout(tope); vencidas++; no(senal.reason); });
+  });
+  const sinRespuesta = ((_u: unknown, init?: RequestInit) => callada(init?.signal)) as typeof fetch;
+  const r = await descargarIconos({ ...opciones(raiz, sinRespuesta), limiteMs: 20 });
+  assertEquals(vencidas, 4, 'I10 cada intento vence por su cuenta');
+  assert(r.avisos.some((a) => /inaccesible/.test(a)), 'I10 aviso');
+  assertEquals(enDisco(raiz), TODOS, 'I10 lo que hay en disco se conserva');
+
+  vencidas = 0;
+  const aMedias = ((_u: unknown, init?: RequestInit) => Promise.resolve(new Response(new ReadableStream({
+    async pull(c) { await callada(init?.signal).catch((e) => c.error(e)); },
+  })))) as typeof fetch;
+  await descargarIconos({ ...opciones(raiz, aMedias), limiteMs: 20 });
+  assertEquals(vencidas, 4, 'I10 el límite cubre también el cuerpo');
 });
 
 denoTest('download-iconify: I8 un id escapado en un string JSON cuenta como usado (no se poda)', async () => {
