@@ -30,7 +30,8 @@
 
 :root,
 [data-palette] {
-  --iswc-color-brand: hsl(calc(var(--iswc-brand-h) * 1deg) var(--iswc-brand-s) var(--iswc-brand-b));
+  --iswc-color-seed: hsl(calc(var(--iswc-brand-h) * 1deg) var(--iswc-brand-s) var(--iswc-brand-b));
+  --iswc-color-brand: light-dark(oklch(from var(--iswc-color-seed) min(l, 0.645) c h), oklch(from var(--iswc-color-seed) max(l, 0.74, calc(0.66 + max(c, min(c * 1.6, 0.17)) * 0.5)) calc(c + clamp(0, (0.74 - l) * 5, 1) * (max(c, min(c * 1.6, 0.17)) - c)) h));
   --iswc-brand: var(--iswc-color-brand);
   --iswc-color-brand-paler: hsl(from var(--iswc-color-brand) h s 97%);
   --iswc-color-brand-pale: hsl(from var(--iswc-color-brand) h s 93%);
@@ -76,28 +77,28 @@
   --iswc-sl-bg: color-mix(in srgb, var(--iswc-color-bright) calc(var(--iswc-tint) * 10%), oklch(from var(--iswc-color-neutral) 1 0 0));
   --iswc-sl-bg-soft: color-mix(in srgb, var(--iswc-color-bright) calc(var(--iswc-tint) * 16%), oklch(from var(--iswc-color-neutral) 0.9782 0.0034 247.9));
   --iswc-sl-bg-elev: color-mix(in srgb, var(--iswc-color-bright) calc(var(--iswc-tint) * 5%), oklch(from var(--iswc-color-neutral) 1 0 0));
-  --iswc-sl-border: color-mix(in srgb, var(--iswc-color-brand) calc(var(--iswc-tint) * 16%), oklch(from var(--iswc-color-neutral) 0.8758 0.0123 248));
-  --iswc-sl-border-soft: color-mix(in srgb, var(--iswc-color-brand) calc(var(--iswc-tint) * 10%), oklch(from var(--iswc-color-neutral) 0.9177 0.0063 255.5));
+  --iswc-sl-border: color-mix(in srgb, var(--iswc-color-seed) calc(var(--iswc-tint) * 16%), oklch(from var(--iswc-color-neutral) 0.8758 0.0123 248));
+  --iswc-sl-border-soft: color-mix(in srgb, var(--iswc-color-seed) calc(var(--iswc-tint) * 10%), oklch(from var(--iswc-color-neutral) 0.9177 0.0063 255.5));
   --iswc-sl-code-bg: color-mix(in srgb, var(--iswc-color-bright) calc(var(--iswc-tint) * 14%), oklch(from var(--iswc-color-neutral) 0.9782 0.0034 247.9));
   --iswc-sl-control-bg: color-mix(in srgb, var(--iswc-color-bright) calc(var(--iswc-tint) * 18%), oklch(from var(--iswc-color-neutral) 0.9632 0.0034 247.9));
   --iswc-sl-control-bg-hover: color-mix(in srgb, var(--iswc-color-bright) calc(var(--iswc-tint) * 24%), oklch(from var(--iswc-color-neutral) 0.9417 0.0052 247.9));
   --iswc-sl-control-bg-active: color-mix(in srgb, var(--iswc-color-bright) calc(var(--iswc-tint) * 30%), oklch(from var(--iswc-color-neutral) 0.9109 0.007 247.9));
-  --iswc-sl-control-border: color-mix(in srgb, var(--iswc-color-brand) calc(var(--iswc-tint) * 22%), oklch(from var(--iswc-color-neutral) 0.7692 0.0145 248));
-  --iswc-sl-text: color-mix(in srgb, var(--iswc-color-brand) calc(var(--iswc-font-tint) * 14%), oklch(from var(--iswc-color-neutral) 0.2542 0.0111 254));
-  --iswc-sl-text-soft: color-mix(in srgb, var(--iswc-color-brand) calc(var(--iswc-font-tint) * 14%), oklch(from var(--iswc-color-neutral) 0.4352 0.0195 254));
-  --iswc-sl-text-dim: color-mix(in srgb, var(--iswc-color-brand) calc(var(--iswc-font-tint) * 12%), oklch(from var(--iswc-color-neutral) 0.4959 0.0208 253.5));
-  --iswc-sl-control-text: color-mix(in srgb, var(--iswc-color-brand) calc(var(--iswc-font-tint) * 12%), oklch(from var(--iswc-color-neutral) 0.2621 0.0095 248.2));
-  --iswc-sl-code-text: color-mix(in srgb, var(--iswc-color-brand) calc(var(--iswc-font-tint) * 14%), oklch(from var(--iswc-color-neutral) 0.2542 0.0111 254));
-  --iswc-sd-bg: color-mix(in srgb, var(--iswc-color-brand) calc(var(--iswc-tint) * 12%), oklch(from var(--iswc-color-neutral) 0.1386 0.0077 255.5));
-  --iswc-sd-bg-soft: color-mix(in srgb, var(--iswc-color-brand) calc(var(--iswc-tint) * 15%), oklch(from var(--iswc-color-neutral) 0.1767 0.0114 260.6));
-  --iswc-sd-bg-elev: color-mix(in srgb, var(--iswc-color-brand) calc(var(--iswc-tint) * 18%), oklch(from var(--iswc-color-neutral) 0.2154 0.0141 253.1));
-  --iswc-sd-border: color-mix(in srgb, var(--iswc-color-brand) calc(var(--iswc-tint) * 24%), oklch(from var(--iswc-color-neutral) 0.2907 0.0169 255.7));
-  --iswc-sd-border-soft: color-mix(in srgb, var(--iswc-color-brand) calc(var(--iswc-tint) * 18%), oklch(from var(--iswc-color-neutral) 0.2416 0.0153 256.8));
-  --iswc-sd-code-bg: color-mix(in srgb, var(--iswc-color-brand) calc(var(--iswc-tint) * 10%), oklch(from var(--iswc-color-neutral) 0.154 0.0092 264.3));
-  --iswc-sd-control-bg: color-mix(in srgb, var(--iswc-color-brand) calc(var(--iswc-tint) * 16%), oklch(from var(--iswc-color-neutral) 0.2458 0.0153 256.8));
-  --iswc-sd-control-bg-hover: color-mix(in srgb, var(--iswc-color-brand) calc(var(--iswc-tint) * 20%), oklch(from var(--iswc-color-neutral) 0.2947 0.0169 255.7));
-  --iswc-sd-control-bg-active: color-mix(in srgb, var(--iswc-color-brand) calc(var(--iswc-tint) * 24%), oklch(from var(--iswc-color-neutral) 0.3417 0.0185 254.8));
-  --iswc-sd-control-border: color-mix(in srgb, var(--iswc-color-brand) calc(var(--iswc-tint) * 30%), oklch(from var(--iswc-color-neutral) 0.4678 0.0191 254));
+  --iswc-sl-control-border: color-mix(in srgb, var(--iswc-color-seed) calc(var(--iswc-tint) * 22%), oklch(from var(--iswc-color-neutral) 0.7692 0.0145 248));
+  --iswc-sl-text: color-mix(in srgb, var(--iswc-color-seed) calc(var(--iswc-font-tint) * 14%), oklch(from var(--iswc-color-neutral) 0.2542 0.0111 254));
+  --iswc-sl-text-soft: color-mix(in srgb, var(--iswc-color-seed) calc(var(--iswc-font-tint) * 14%), oklch(from var(--iswc-color-neutral) 0.4352 0.0195 254));
+  --iswc-sl-text-dim: color-mix(in srgb, var(--iswc-color-seed) calc(var(--iswc-font-tint) * 12%), oklch(from var(--iswc-color-neutral) 0.4959 0.0208 253.5));
+  --iswc-sl-control-text: color-mix(in srgb, var(--iswc-color-seed) calc(var(--iswc-font-tint) * 12%), oklch(from var(--iswc-color-neutral) 0.2621 0.0095 248.2));
+  --iswc-sl-code-text: color-mix(in srgb, var(--iswc-color-seed) calc(var(--iswc-font-tint) * 14%), oklch(from var(--iswc-color-neutral) 0.2542 0.0111 254));
+  --iswc-sd-bg: color-mix(in srgb, var(--iswc-color-seed) calc(var(--iswc-tint) * 12%), oklch(from var(--iswc-color-neutral) 0.1386 0.0077 255.5));
+  --iswc-sd-bg-soft: color-mix(in srgb, var(--iswc-color-seed) calc(var(--iswc-tint) * 15%), oklch(from var(--iswc-color-neutral) 0.1767 0.0114 260.6));
+  --iswc-sd-bg-elev: color-mix(in srgb, var(--iswc-color-seed) calc(var(--iswc-tint) * 18%), oklch(from var(--iswc-color-neutral) 0.2154 0.0141 253.1));
+  --iswc-sd-border: color-mix(in srgb, var(--iswc-color-seed) calc(var(--iswc-tint) * 24%), oklch(from var(--iswc-color-neutral) 0.2907 0.0169 255.7));
+  --iswc-sd-border-soft: color-mix(in srgb, var(--iswc-color-seed) calc(var(--iswc-tint) * 18%), oklch(from var(--iswc-color-neutral) 0.2416 0.0153 256.8));
+  --iswc-sd-code-bg: color-mix(in srgb, var(--iswc-color-seed) calc(var(--iswc-tint) * 10%), oklch(from var(--iswc-color-neutral) 0.154 0.0092 264.3));
+  --iswc-sd-control-bg: color-mix(in srgb, var(--iswc-color-seed) calc(var(--iswc-tint) * 16%), oklch(from var(--iswc-color-neutral) 0.2458 0.0153 256.8));
+  --iswc-sd-control-bg-hover: color-mix(in srgb, var(--iswc-color-seed) calc(var(--iswc-tint) * 20%), oklch(from var(--iswc-color-neutral) 0.2947 0.0169 255.7));
+  --iswc-sd-control-bg-active: color-mix(in srgb, var(--iswc-color-seed) calc(var(--iswc-tint) * 24%), oklch(from var(--iswc-color-neutral) 0.3417 0.0185 254.8));
+  --iswc-sd-control-border: color-mix(in srgb, var(--iswc-color-seed) calc(var(--iswc-tint) * 30%), oklch(from var(--iswc-color-neutral) 0.4678 0.0191 254));
   --iswc-sd-text: color-mix(in srgb, var(--iswc-color-bright) calc(var(--iswc-font-tint) * 10%), oklch(from var(--iswc-color-neutral) 0.9484 0.0046 258.3));
   --iswc-sd-text-soft: color-mix(in srgb, var(--iswc-color-bright) calc(var(--iswc-font-tint) * 14%), oklch(from var(--iswc-color-neutral) 0.7707 0.0163 257.2));
   --iswc-sd-text-dim: color-mix(in srgb, var(--iswc-color-bright) calc(var(--iswc-font-tint) * 14%), oklch(from var(--iswc-color-neutral) 0.6985 0.0179 250.9));

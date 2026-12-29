@@ -296,7 +296,7 @@
             "}",
             "",
             "[data-palette] {",
-            "  --iswc-color-brand: hsl(calc(var(--iswc-brand-h) * 1deg) var(--iswc-brand-s) var(--iswc-brand-b));",
+            "  --iswc-color-seed: hsl(calc(var(--iswc-brand-h) * 1deg) var(--iswc-brand-s) var(--iswc-brand-b)); /* --iswc-color-brand sale de aquí, con la luminosidad que contrasta en cada tema */",
             "  --iswc-accent: var(--iswc-color-brand);",
             "  --iswc-accent-bg: rgb(from var(--iswc-accent) r g b / 12%);",
             "  --iswc-brand-soft: rgb(from var(--iswc-accent) r g b / 18%);",
