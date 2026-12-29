@@ -392,7 +392,7 @@ export function problemas(c: Catalogo, registro: Registro = leerRegistro(), pin:
     if (visto.has(x.tag)) out.push(`el tag ${x.tag} está en dos repos (${visto.get(x.tag)} y ${x.repo})`);
     visto.set(x.tag, x.repo);
   }
-  if (existsSync(SALIDA_MD) && readFileSync(SALIDA_MD, 'utf8') !== aMarkdown(c) + '\n') out.push('ecosistema.md no sale de ecosistema.json (regenera)');
+  if (existsSync(SALIDA_MD) && readFileSync(SALIDA_MD, 'utf8').replaceAll('\r\n', '\n') !== aMarkdown(c) + '\n') out.push('ecosistema.md no sale de ecosistema.json (regenera)');
   return out;
 }
 

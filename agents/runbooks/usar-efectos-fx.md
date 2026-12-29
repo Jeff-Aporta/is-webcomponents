@@ -1,36 +1,56 @@
 ---
-title: usar los efectos fx y la memoria de forma desde una app
-tags: [iswc-base, runbooks, efectos]
-aliases: [usar-efectos-fx]
+name: usar-efectos-fx
+description: "Usar desde una app los efectos iswc-fx-* (atención y esqueleto) y la memoria de forma, por CDN con el SHA fijado."
+disparadores:
+  - "efectos fx"
+  - "esqueleto de carga"
+  - "rememberShape"
+  - "shapeOf"
+  - "useFx"
 ---
 
-# Usar los efectos `iswc-fx-*` y la memoria de forma desde una app
+# Runbook: usar los efectos y la memoria de forma desde una app
 
-Para que cualquier app muestre atención o esqueleto con una línea y no salte al cargar. Referencia: `src/core/fx.md`.
-Un comando por paso; si la verificación no coincide, PARA y reporta.
+Mostrar atención o esqueleto con una línea, sin saltos al cargar. La referencia es `src/core/fx.md`; el ejemplo, `demos/fx/ejemplo-cdn/`.
+
+## Rutas
+
+`<BAUL>` es la carpeta de trabajo del PC (la carpeta `VPS` del disco `D:`).
+
+| PC | VPS |
+| --- | --- |
+| `<BAUL>/transversales/<repo de la app>` | `/root/work/transversales/<repo de la app>` |
+| `<BAUL>/transversales/iswc-full/base/is-webcomponents` | `/root/work/transversales/iswc-full/base/is-webcomponents` |
+
+Los pasos se corren en la app. La segunda es el kit que publica los efectos.
 
 ## Pasos
 
-1. **Fija el SHA.** Toma el HEAD de `main` del kit: `git ls-remote https://github.com/Jeff-Aporta/is-webcomponents refs/heads/main`.
-   Nunca `@main` en producción: el SHA va en cada URL.
-2. **En la página**, enlaza la hoja (o deja que `is-base` la traiga, ya lleva los efectos):
-   `<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@<sha40>/dist/cdn/core/fx.min.css">`.
-3. **Dentro de un shadow**: `import { useFx } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@<sha40>/dist/cdn/core/fx.min.mjs'` y `useFx(this.shadowRoot)`.
-4. **Esqueleto sin saltos**: al pintar la vista, `shapeOf('<app>:<empresa>:<vista>', porDefecto)` cuántos esqueletos; al llegar los datos,
-   `rememberShape(clave, n)`. Módulo: `.../dist/cdn/core/forma.min.mjs`. Marca `aria-busy="true"` en el contenedor y `aria-hidden="true"` en cada caja.
-5. **Verifica**: `curl -sI <url-de-fx.min.css>` da 200; abre la página, comprueba que la caja se ve gris uniforme en claro y oscuro y
-   que `localStorage` solo guarda `iswc:shape:*` con un entero.
+1. Ejecuta: `git ls-remote https://github.com/Jeff-Aporta/is-webcomponents refs/heads/main`
+   - Verifica: da un SHA de 40 caracteres: va en cada dirección, nunca `main`.
+   - Si falla: sin red no sigas: no inventes un SHA.
+2. Ejecuta: `curl -sI https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@<sha40>/dist/cdn/core/fx.min.css`
+   - Verifica: 200.
+   - Si falla: 404: ese commit no tiene `dist/`; usa el commit de `dist` más reciente.
+3. Ejecuta: enlaza esa hoja en la página, si no carga ya `is-base`
+   - Verifica: un elemento con `iswc-fx-pulse` se anima.
+   - Si falla: con «menos movimiento» activado queda quieto a propósito.
+4. Ejecuta: dentro de un componente, `import { useFx } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@<sha40>/dist/cdn/core/fx.min.mjs'` y `useFx(this.shadowRoot)`
+   - Verifica: el efecto se ve también dentro.
+   - Si falla: si `run` no gira, falta esa llamada.
+5. Ejecuta: al pintar, `shapeOf('<app>:<empresa>:<vista>', porDefecto)` dice cuántas cajas mostrar; al llegar los datos, `rememberShape(clave, n)` (de `forma.min.mjs`)
+   - Verifica: al recargar salen tantas cajas como filas había, y `localStorage` solo guarda un número en `iswc:shape:*`.
+   - Si falla: si salta, la clave no es la misma en las dos llamadas.
+6. Ejecuta: pon `aria-busy="true"` en el contenedor y `aria-hidden="true"` en cada caja
+   - Verifica: se ven bien en claro y en oscuro.
+   - Si falla: usa las clases del kit, no colores propios.
 
-## Si falla
+## Informe
 
-- La hoja da 404: el SHA no es de un commit que ya tenga `dist/` (usa el SHA del commit de dist, no el del código).
-- `run` no gira dentro de un shadow: falta `useFx` (registra `--giro` en la página).
-- Quieres otro ritmo: `--iswc-fx-speed` en el elemento. Con «menos movimiento» todo queda quieto a propósito.
-
-## Ejemplo
-
-`demos/fx/ejemplo-cdn/` carga todo solo por CDN (el SHA va en la URL: `?sha=<sha40>`).
-
-## Limpieza
-
-Nada que limpiar: no deja temporales.
+```
+RUNBOOK: usar-efectos-fx
+NODO: <PC|VPS>
+PASOS: <n ok>/6
+RESULTADO: <OK|FALLO>
+DETALLE: <vista> · <efectos> · <SHA>
+```
