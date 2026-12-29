@@ -12,6 +12,7 @@
  * `PropsElement` no usa `render()`: `pintar()` sigue siendo síncrono (un `props = …` se ve pintado en la línea
  * siguiente) y hereda `t()` y `estado()`.
  */
+import { igualesPorContenido } from './attrs-basics.ts';
 import { upgradeProperties } from './iswc-element.js';
 import { IswcReactive } from './iswc-reactive.js';
 import type { EsquemaProps } from './schemas.ts';
@@ -21,17 +22,6 @@ const aKebab = (clave: string): string => clave.replace(/[A-Z]/g, (c) => `-${c.t
 /** Atributos observados de un componente: las claves de sus props iniciales que no son funciones. */
 export function atributosDe(inicial: object): string[] {
   return Object.entries(inicial).filter(([, v]) => typeof v !== 'function').map(([k]) => aKebab(k));
-}
-
-/** Igualdad superficial; arrays y objetos se comparan por contenido para que un refresco idéntico no repinte. */
-function iguales(a: unknown, b: unknown): boolean {
-  if (Object.is(a, b)) return true;
-  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
-  try {
-    return JSON.stringify(a) === JSON.stringify(b);
-  } catch {
-    return false;
-  }
 }
 
 /** Valor de un atributo según el tipo del valor inicial de esa clave. */
@@ -86,7 +76,7 @@ export abstract class PropsElement<P extends object> extends IswcReactive {
     const previos = this.#props;
     const siguientes: P = { ...previos, ...cambios };
     const claves = Object.keys(siguientes) as (keyof P)[];
-    if (claves.every((k) => iguales(previos[k], siguientes[k]))) return;
+    if (claves.every((k) => igualesPorContenido(previos[k], siguientes[k]))) return;
     this.#props = siguientes;
     if (this.mounted && this.isConnected) this.pintar(previos);
   }

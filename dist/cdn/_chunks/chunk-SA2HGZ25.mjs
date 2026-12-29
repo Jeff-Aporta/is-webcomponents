@@ -1,0 +1,1 @@
+function r(t){return Object.keys(t||{})}function o(t,e,n){n==null||n===""?t.removeAttribute(e):t.setAttribute(e,String(n))}function i(t,e){if(Object.is(t,e))return!0;if(typeof t!="object"||typeof e!="object"||t===null||e===null)return!1;try{return JSON.stringify(t)===JSON.stringify(e)}catch{return!1}}export{r as a,o as b,i as c};

@@ -45,6 +45,7 @@ export const DEFAULTS = {
   offline: false,
   api: 'https://api.iconify.design/',
   concurrencia: 8,
+  limiteMs: 20_000,
 };
 
 /** Carpeta de los SVG dentro de `salida` (la que publica la app: `initApp({ icons: { folder } })`). */
@@ -105,12 +106,15 @@ export function svgDe(datos: IconifyJson, nombre: string): string | null {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${+(w / h).toFixed(4)}em" height="1em" viewBox="${l} ${t} ${w} ${h}">${i.body}</svg>`;
 }
 
-/** GET con reintentos ante 429/5xx/red; `null` si la API no contestó algo útil. 404 se devuelve tal cual. */
-async function pedir(f: typeof fetch, url: string, intentos = 4): Promise<Response | null> {
+/**
+ * GET con reintentos ante 429/5xx/red; `null` si la API no contestó algo útil. 404 se devuelve tal cual.
+ * Cada intento vence a los `limiteMs`, cuerpo incluido: una conexión abierta que no contesta colgaba el build.
+ */
+async function pedir(f: typeof fetch, url: string, limiteMs: number, intentos = 4): Promise<Response | null> {
   for (let k = 0; k < intentos; k++) {
     try {
-      const r = await f(url);
-      if (r.ok || r.status === 404) return r;
+      const r = await f(url, { signal: AbortSignal.timeout(limiteMs) });
+      if (r.ok || r.status === 404) return new Response(await r.arrayBuffer(), { status: r.status, headers: r.headers });
       await r.body?.cancel();
     } catch { /* red: reintento */ }
     if (k < intentos - 1) await new Promise((res) => setTimeout(res, 400 * 2 ** k));
@@ -173,7 +177,7 @@ export async function descargarIconos(opciones: OpcionesDescarga & { fetch?: typ
   let colecciones: Set<string> | null = null;
   if (!o.offline) {
     try {
-      const r = await pedir(f, `${api}collections`);
+      const r = await pedir(f, `${api}collections`, o.limiteMs);
       if (!r?.ok) throw new Error(r ? `HTTP ${r.status}` : 'sin respuesta');
       colecciones = new Set(Object.keys(await r.json() as Record<string, unknown>));
     } catch (e) {
@@ -201,7 +205,7 @@ export async function descargarIconos(opciones: OpcionesDescarga & { fetch?: typ
     }
     const sueltos: [string, string][] = [];
     await enLotes(lotes, o.concurrencia, async ([set, nombres]) => {
-      const r = await pedir(f, `${api}${set}.json?icons=${nombres.join(',')}`);
+      const r = await pedir(f, `${api}${set}.json?icons=${nombres.join(',')}`, o.limiteMs);
       if (!r) return avisar(`${set}: la API no respondió (${nombres.length} íconos quedan pendientes)`);
       if (r.status === 404) return void inexistentes.push(...nombres.map((n) => `${set}:${n}` as IconId));
       const datos = await r.json() as IconifyJson;
@@ -213,7 +217,7 @@ export async function descargarIconos(opciones: OpcionesDescarga & { fetch?: typ
       }
     });
     await enLotes(sueltos, o.concurrencia, async ([set, n]) => {
-      const r = await pedir(f, `${api}${set}/${n}.svg`);
+      const r = await pedir(f, `${api}${set}/${n}.svg`, o.limiteMs);
       const svg = r?.ok ? await r.text() : '';
       if (svg.trimStart().startsWith('<svg')) guardar(set, n, svg);
       else if (r) inexistentes.push(`${set}:${n}` as IconId);

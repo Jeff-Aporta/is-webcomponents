@@ -12,7 +12,8 @@ var DEFAULTS = {
   podar: true,
   offline: false,
   api: "https://api.iconify.design/",
-  concurrencia: 8
+  concurrencia: 8,
+  limiteMs: 2e4
 };
 var CARPETA_SVG = "iconify";
 var INDICE_ICONOS = "icons.json";
@@ -55,11 +56,11 @@ function svgDe(datos, nombre) {
   const t = i.top ?? datos.top ?? 0;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${+(w / h).toFixed(4)}em" height="1em" viewBox="${l} ${t} ${w} ${h}">${i.body}</svg>`;
 }
-async function pedir(f, url, intentos = 4) {
+async function pedir(f, url, limiteMs, intentos = 4) {
   for (let k = 0; k < intentos; k++) {
     try {
-      const r = await f(url);
-      if (r.ok || r.status === 404) return r;
+      const r = await f(url, { signal: AbortSignal.timeout(limiteMs) });
+      if (r.ok || r.status === 404) return new Response(await r.arrayBuffer(), { status: r.status, headers: r.headers });
       await r.body?.cancel();
     } catch {
     }
@@ -116,7 +117,7 @@ async function descargarIconos(opciones) {
   let colecciones = null;
   if (!o.offline) {
     try {
-      const r = await pedir(f, `${api}collections`);
+      const r = await pedir(f, `${api}collections`, o.limiteMs);
       if (!r?.ok) throw new Error(r ? `HTTP ${r.status}` : "sin respuesta");
       colecciones = new Set(Object.keys(await r.json()));
     } catch (e) {
@@ -140,7 +141,7 @@ async function descargarIconos(opciones) {
     }
     const sueltos = [];
     await enLotes(lotes, o.concurrencia, async ([set, nombres]) => {
-      const r = await pedir(f, `${api}${set}.json?icons=${nombres.join(",")}`);
+      const r = await pedir(f, `${api}${set}.json?icons=${nombres.join(",")}`, o.limiteMs);
       if (!r) return avisar(`${set}: la API no respondi\xF3 (${nombres.length} \xEDconos quedan pendientes)`);
       if (r.status === 404) return void inexistentes.push(...nombres.map((n) => `${set}:${n}`));
       const datos = await r.json();
@@ -152,7 +153,7 @@ async function descargarIconos(opciones) {
       }
     });
     await enLotes(sueltos, o.concurrencia, async ([set, n]) => {
-      const r = await pedir(f, `${api}${set}/${n}.svg`);
+      const r = await pedir(f, `${api}${set}/${n}.svg`, o.limiteMs);
       const svg = r?.ok ? await r.text() : "";
       if (svg.trimStart().startsWith("<svg")) guardar(set, n, svg);
       else if (r) inexistentes.push(`${set}:${n}`);

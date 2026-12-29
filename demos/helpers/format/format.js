@@ -1,5 +1,5 @@
 // @contexto INDICE.md · demos/README.md
-await import('../../../dist/cdn/helpers/format.min.mjs?v=uun1mh');
+await import('../../../dist/cdn/helpers/format.min.mjs?v=qi6xnl');
 await customElements.whenDefined('iswc-format');
 
 const main = document.querySelector('main');

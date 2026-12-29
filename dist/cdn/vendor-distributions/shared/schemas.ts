@@ -392,6 +392,8 @@ export const OpcionesDescargaSchema = z.object({
   api: z.string().url().optional(),
   /** Descargas en paralelo. */
   concurrencia: z.number().int().positive().optional(),
+  /** Lo que se espera cada respuesta, con su cuerpo (ms). */
+  limiteMs: z.number().int().positive().optional(),
   /** Silencio en consola. */
   silencioso: z.boolean().optional(),
 });
