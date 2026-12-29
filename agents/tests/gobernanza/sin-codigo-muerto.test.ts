@@ -28,6 +28,7 @@ export const EXCEPCIONES_ARCHIVO: [string, string][] = [
   ['src/cdn/build/', 'herramientas publicadas en dist/cdn/build/ para consumidores'],
   ['src/core/iswc-element.ts', 'molde público de componentes'],
   ['src/core/props-element.ts', 'molde público de componentes'],
+  ['src/core/componente.ts', 'molde público de componentes: la base con props de los plugins y las apps'],
   ['src/core/iswc-reactive.ts', 'molde público de componentes (F8: html, svg, repetir, render, @prop/@state/@watch)'],
   ['src/core/plantilla.ts', 'molde público: plantilla html de render() (F8)'],
   ['src/core/iswc-form-control.ts', 'molde público de los controles de formulario (F8)'],

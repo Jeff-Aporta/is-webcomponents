@@ -24,6 +24,7 @@
     "./core/code-highlight": "./dist/cdn/core/code-highlight.min.mjs",
     "./core/code": "./dist/cdn/core/code.min.mjs",
     "./core/color": "./dist/cdn/core/color.min.mjs",
+    "./core/componente": "./dist/cdn/core/componente.min.mjs",
     "./core/diagram-grid": "./dist/cdn/core/diagram-grid.min.mjs",
     "./core/doc-demo-estado": "./dist/cdn/core/doc-demo-estado.min.mjs",
     "./core/dom": "./dist/cdn/core/dom.min.mjs",

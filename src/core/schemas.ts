@@ -410,6 +410,9 @@ export type DiagramSide = z.infer<typeof DiagramSideSchema>;
  * dom-utils.schemas.ts — tipos de `core/dom.ts`.
  */
 
+/** Valor de un atributo de `crearNodo`; una función solo vale en `on<evento>`. */
+export type ValorAtributoNodo = string | number | boolean | null | undefined | ((ev: Event) => void);
+
 /** Hijo admitido por `crearNodo`: nodos, texto, o nada (`null`/`undefined`/`false` se omiten). */
 export type HijoNodo = Node | string | null | undefined | false;
 
@@ -825,6 +828,9 @@ export type ScrollMemoryOpts = z.infer<typeof ScrollMemoryOptsSchema>;
 
 /** Lo único que la base necesita del esquema Zod del componente. */
 export type EsquemaProps = { safeParse(valor: unknown): { success: true; data: unknown } | { success: false; error: unknown } };
+
+/** Lo que `registrarClaves` (core/componente.ts) necesita de un `z.object`: sus claves. */
+export type EsquemaConClaves = { shape: object };
 
 /**
  * tk-icon-inline.ts — Zod schemas para los tipos extraídos de este módulo.
