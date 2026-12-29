@@ -30,9 +30,9 @@ Los pasos se corren en un worktree propio de la primera, nunca en el checkout co
 1. Ejecuta: `deno task build` y `deno task bundle`
    - Verifica: los dos con código 0.
    - Si falla: sigue [gate-verde-iswc-base](gate-verde-iswc-base.md).
-2. Ejecuta: `deno task prepush`
+2. Ejecuta: en otra terminal, `deno run -A --no-check agents/scripts/serve.mjs 8491`; después, `deno task prepush`
    - Verifica: todas las líneas de resumen en verde y código 0.
-   - Si falla: no publiques: busca el 404 en «Fallos frecuentes».
+   - Si falla: no publiques: con `fetch failed` en todo, el servidor no está levantado en el puerto 8491. Con un 404, búscalo en «Fallos frecuentes».
 3. Ejecuta: `deno task build` y después `deno task test:all` (en el VPS, `turno-pesado deno task test:all`; en el PC, en el turno compartido)
    - Verifica: `typecheck`, `test` y `audit` en PASS, `rojos=0` y ninguna saltada.
    - Si falla: sigue [gate-verde-iswc-base](gate-verde-iswc-base.md). Las que salen como `cooldown` ya estaban verdes: no se fuerzan.
