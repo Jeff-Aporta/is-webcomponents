@@ -67,6 +67,8 @@ Skill general: [SKILL.md](SKILL.md) · Runtime sin tag: [tools/runtime.md](tools
 | [layout/page-header.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/page-header.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-page-header>` |
 | [layout/dock.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/dock.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-dock>` |
 | [layout/dock-item.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/dock-item.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-dock-item>` |
+| [layout/sticky-note.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/sticky-note.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-sticky-note>` |
+| [layout/sticky-board.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/sticky-board.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-sticky-board>` |
 | [layout/flex-layout.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/flex-layout.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-block-layout>` |
 | [layout/flex-layout.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/flex-layout.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-flex-layout>` |
 | [layout/grid-layout.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/grid-layout.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-grid-layout>` |
@@ -85,6 +87,7 @@ Skill general: [SKILL.md](SKILL.md) · Runtime sin tag: [tools/runtime.md](tools
 | [actions/check-icon-button.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/check-icon-button.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-check-icon-button>` |
 | [actions/dropdown.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/dropdown.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-dropdown>` |
 | [actions/dropdown-item.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/dropdown-item.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-dropdown-item>` |
+| [actions/split-button.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/split-button.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-split-button>` |
 | [actions/opciones.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/opciones.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-opciones>` |
 | [actions/opcion.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/opcion.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-opcion>` |
 | [actions/fab.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/fab.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-fab>` |
@@ -169,6 +172,9 @@ Skill general: [SKILL.md](SKILL.md) · Runtime sin tag: [tools/runtime.md](tools
 | [navigation/breadcrumb.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/breadcrumb.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-breadcrumb>` |
 | [navigation/pager.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/pager.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-pager>` |
 | [navigation/breadcrumb-item.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/breadcrumb-item.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-breadcrumb-item>` |
+| [navigation/shortcut-editor.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/shortcut-editor.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-shortcut-editor>` |
+| [navigation/shortcut-bar.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/shortcut-bar.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-shortcut-bar>` |
+| [navigation/adaptive-menu.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/adaptive-menu.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-adaptive-menu>` |
 | [navigation/app-nav.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/app-nav.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-app-nav>` |
 | [navigation/tab-group.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/tab-group.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-tab-group>` |
 | [navigation/tab.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/tab.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-tab>` |
@@ -272,6 +278,7 @@ Skill general: [SKILL.md](SKILL.md) · Runtime sin tag: [tools/runtime.md](tools
 | [data/kanban.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/kanban.md) · plugin `Jeff-Aporta/iswc-data-kit` | `<iswc-kanban>` |
 | [data/kanban-column.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/kanban-column.md) · plugin `Jeff-Aporta/iswc-data-kit` | `<iswc-kanban-column>` |
 | [data/kanban-card.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/kanban-card.md) · plugin `Jeff-Aporta/iswc-data-kit` | `<iswc-kanban-card>` |
+| [data/db-explorer.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/db-explorer.md) · plugin `Jeff-Aporta/iswc-data-kit` | `<iswc-db-explorer>` |
 | [data/pivot-table.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/pivot-table.md) · plugin `Jeff-Aporta/iswc-data-kit` | `<iswc-pivot-table>` |
 | [data/spreadsheet.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/spreadsheet.md) · plugin `Jeff-Aporta/iswc-data-kit` | `<iswc-spreadsheet>` |
 | [data/ag-grid.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/ag-grid.md) · plugin `Jeff-Aporta/iswc-data-kit` | `<iswc-ag-grid>` |
@@ -364,6 +371,7 @@ Skill general: [SKILL.md](SKILL.md) · Runtime sin tag: [tools/runtime.md](tools
 | [files/txt-view.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/files/txt-view.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-txt-view>` |
 | [files/txt-edit.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/files/txt-edit.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-txt-edit>` |
 | [files/csv-view.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/files/csv-view.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-csv-view>` |
+| [files/file-explorer.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/files/file-explorer.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-file-explorer>` |
 | [files/csv-edit.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/files/csv-edit.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-csv-edit>` |
 | [files/docx-view.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/files/docx-view.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-docx-view>` |
 | [files/pptx-view.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/files/pptx-view.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-pptx-view>` |
