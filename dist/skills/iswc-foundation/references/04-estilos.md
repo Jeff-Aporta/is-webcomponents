@@ -38,3 +38,32 @@ superficies y textos tintados por su tono. `data-panda` en el mismo nodo que
 componentes y textos siguen el tema. El usuario elige ambas con `<iswc-palette-selector>`
 (persisten en `iswc:app-cfg` → `palette`, `panda`); `initApp({ palette, panda })`
 fija los valores iniciales.
+
+**Un color propio del componente** se escribe con `color: tinta($color)` y se usa de fondo sólido con
+`@include relleno($color)`: los dos contrastan con cualquier paleta.
+
+**Superficies: el color de letra sale del fondo.** Cada superficie calcula su texto
+con `bg2font` (oklch: blanco o negro según la luminosidad de SU fondo), y los suaves y
+tenues se mezclan con ese fondo. Así contrasta en dark, light y panda sin CSS de la app.
+El kit lo trae de serie en el `body` (con `data-theme`: la página, `--iswc-bg-page`),
+en los componentes de papel (cards, diálogos, popovers: `@include papel`) y en la
+cabecera y el pie de `<iswc-app-shell>` (el pie va sobre la página). Para un bloque
+propio basta un atributo (solo pone tokens y `color`; el fondo lo pinta la app con
+`background: var(--iswc-surface-bg)`):
+
+| Atributo | Fondo del que sale el texto |
+|---|---|
+| `data-iswc-surface="page"` | `--iswc-bg-page` (secciones o pies sobre la página) |
+| `data-iswc-surface="paper"` | el papel (`@include papel`): tarjetas y paneles propios |
+| `data-iswc-surface="bar"` | `--iswc-bg` del tema (barras) |
+| `data-iswc-surface="custom"` | el que la app ponga en `--iswc-surface-bg` (p. ej. una foto con velo) |
+
+Deriva `--iswc-text`, `-soft`, `-dim`, `--iswc-text-page*`, `--iswc-control-text`
+(del fondo del control) y `--iswc-brand-text`. No remapees esos tokens a mano en la app.
+
+**Estándar de color.** Ningún color va quemado (hex, `rgb()`, `white`/`black`): todo sale de la
+paleta como variación `oklch(from var(--iswc-color-brand) …)` (o `hsl(from …)`, `rgb(from …)`)
+cambiando luz, croma, tono o alpha. Solo las semillas (`--iswc-color-<semantico>`, la marca y el
+contraste de cada paleta) son literales; las máscaras quedan fuera. El kit lo audita con
+`agents/scripts/colores-derivados.mjs` (prueba `colores-derivados`); una app hace lo mismo con
+sus tokens propios derivados de los del kit.

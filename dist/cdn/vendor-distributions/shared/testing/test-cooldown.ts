@@ -215,7 +215,9 @@ export function createTestCooldownSqlite(opts: TestCooldownOptions & { app?: str
 /**
  * Cooldown con la configuración estándar de los proyectos is-*:
  *   TEST_COOLDOWN_DB  ruta del SQLite de logs (default `<cwd>/.tmp/test-cooldown.sqlite`)
- *   TEST_COOLDOWN=0   o `--sin-cooldown` en argv: corre todo y no registra.
+ *
+ * REGLA DURA (autor, 2026-12-30): el cooldown no se salta JAMÁS, ni a mano ni un agente. `TEST_COOLDOWN=0` y `--sin-cooldown` no lo
+ * apagan: paran la corrida con un error. Para probar lo que acabas de cambiar, suelta SOLO esas pruebas (`until: -1`).
  *
  * Si `TEST_COOLDOWN_DB` apunta a un `.json`, se usa la memoria legacy en JSON (compatibilidad).
  * Si el consumidor no ha registrado el motor SQLite (`globalThis.__iswcAbrirSqlite`), se usa la
@@ -225,10 +227,10 @@ export function createTestCooldownSqlite(opts: TestCooldownOptions & { app?: str
  */
 export function testCooldownFromEnv(opts: Partial<TestCooldownOptions> = {}): TestCooldown {
     const dbPath = opts.dbPath ?? process.env.TEST_COOLDOWN_DB ?? join(process.cwd(), ".tmp", "test-cooldown.sqlite");
-    const base = {
-        disabled: process.env.TEST_COOLDOWN === "0" || process.argv.includes("--sin-cooldown"),
-        ...opts,
-    };
+    if (process.env.TEST_COOLDOWN === "0" || process.argv.includes("--sin-cooldown")) {
+        throw new Error("El cooldown no se salta jamás: quita --sin-cooldown o TEST_COOLDOWN=0. Lo que pasó en verde hace poco se pausa y ya volverá a probarse; para probar lo que acabas de cambiar, suelta solo esas pruebas (until: -1).");
+    }
+    const base = opts;
     if (dbPath.endsWith(".json")) return createTestCooldown({ ...base, dbPath });
     if (!hayDriverSqlite()) return createTestCooldown({ ...base, dbPath: join(process.cwd(), ".tmp", "test-cooldown.json") });
     const app = process.env.TEST_COOLDOWN_APP ?? basename(process.cwd());

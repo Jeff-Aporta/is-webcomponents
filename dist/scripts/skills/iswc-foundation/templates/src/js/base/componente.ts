@@ -27,6 +27,10 @@
  * vive en `core/`, `dominio/` o `view/<v>/utils/`; lo que sea estilo, en el `.scss` hermano.
  */
 import { IswcElement } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
+import { DEFAULT_INTENT, normalizeIntent } from '@jeff-aporta/iswc-base/core/attrs.min.mjs';
+// El tipo cerrado del catálogo sale del `.ts` del mismo pin (el `.min.mjs` llega sin tipos):
+// este import es solo de TIPO, así que el build lo borra y el navegador nunca lo pide.
+import type { INTENT_VALUES as CATALOGO_INTENT } from '@jeff-aporta/iswc-base/core/attrs.ts';
 import { revisarProps } from './props-registro.js';
 import { type Atributos, type Hijos } from '../consts/schemas.ts';
 
@@ -164,10 +168,19 @@ export class Componente<P extends object = Record<string, never>> extends IswcEl
   }
 }
 
-/** Notificación con el toaster del kit (`<iswc-toast>`); si no está montado, no hace nada. */
-export function avisar(mensaje: string, color: 'brand' | 'success' | 'warning' | 'danger' = 'brand'): void {
+/** Los tonos del catálogo de color del core ISWC (`brand`, `neutral`, `text`, `success`, `warning`, `danger`, `info`, `error`). */
+export type ColorCatalogo = (typeof CATALOGO_INTENT)[number];
+
+/**
+ * Notificación con el toaster del kit (`<iswc-toast>`); si no está montado, no hace nada.
+ *
+ * El color se normaliza con el catálogo del core (`normalizeIntent`): si llega un tono que no está en
+ * el catálogo, se pinta con el de por defecto del core (`DEFAULT_INTENT`).
+ */
+export function avisar(mensaje: string, color?: ColorCatalogo): void {
+  const tono = normalizeIntent(color ?? DEFAULT_INTENT);
   const t = document.querySelector('iswc-toast') as (HTMLElement & { create?(m: string, o?: object): unknown }) | null;
-  void t?.create?.(mensaje, { color });
+  void t?.create?.(mensaje, { color: tono });
 }
 
 // Aquí NO van formateadores de fecha/número/bytes: el kit trae iswc-format-date/-number/-bytes.

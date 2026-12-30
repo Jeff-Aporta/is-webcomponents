@@ -55,9 +55,9 @@ Todo repo de app publica su `dist/cdn/` **en la raíz del repo** (rutas fijas; u
 
 | Fichero | Origen |
 | --- | --- |
-| `dist/cdn/plugin.json` | `iswc-plugin/v1`: `app`, `repo`, `prefijo`, `version`, `loader`, `kit`, `tags`, `deps`, `chunks`, `hashes`, `paletas`, `herramientas` |
+| `dist/cdn/plugin.json` | `iswc-plugin/v1`: `app`, `repo`, `prefijo`, `version`, `loader`, `kit`, `tags`, `deps`, `chunks`, `hashes`, `herramientas` |
 | `dist/cdn/<prefijo>Loader.min.mjs` | registrador de los tags (siempre ese nombre) |
-| `dist/cdn/palettes/<nombre>.json` | una paleta por archivo, copiada de `src/palettes/<nombre>.json` (carpeta configurable con `plugin.paletas`) |
+| `dist/cdn/palettes.json` | todas las paletas del plugin en un archivo, copiado de `src/palettes.json` (ruta configurable con `plugin.paletas`; no se declara en el manifiesto) |
 | `dist/cdn/<ruta>` de cada herramienta | módulos ya construidos que declaras en `plugin.herramientas: [{ nombre, ruta }]` (el build falla si no existen) |
 
 `deps` se declara para TODOS los tags (array vacío si el tag no arrastra chunks), `chunks` es la lista completa de
@@ -120,6 +120,56 @@ Contrato: `src/cdn/loader.md` § «Forma declarativa».
 - En GitHub Pages hay que publicar los `.json` de las definiciones (solo los `.json`): Pages no sirve `view/` del
   repo. Ver `scripts/build/pages.mjs`.
 
+### 3.4 El arranque mínimo (el estándar de todas las páginas)
+
+Una página que consume el kit **no** lleva la lógica de arranque escrita a mano: la lleva el loader. El estándar son
+tres piezas y nada más:
+
+```html
+<!-- 1) Plugins externos declarados (uno o varios): el núcleo los carga solo al arrancar. -->
+<script type="application/json" data-iswc-plugin>
+[{ "usuario": "Jeff-Aporta", "repo": "iswc-ui-kit", "sha": "<40 hex>", "tipo": "componentes", "tags": ["iswc-button"] }]
+</script>
+
+<!-- 2) Arranque: tres llamadas y ya está. -->
+<script type="module">
+  const { iswcLoader: L } = await import('https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@<sha40>/dist/cdn/core/loader.min.mjs');
+  await Promise.all([L.loadPageStyles(['iswc-palettes-default']), L.cargarDeclarativos()]);
+  await L.observar();
+</script>
+```
+
+- `loadPageStyles(['iswc-palettes-default'])` → la paleta por defecto (el CSS base lo inyecta el núcleo solo).
+- `cargarDeclarativos()` → los plugins declarados en el bloque `data-iswc-plugin`.
+- `observar()` → el autoloader: ve los tags `iswc-*` que quedan en el DOM y los carga. **No cruza shadow roots**: los
+  tags que viven dentro de un shadow (los componentes propios de la app) se piden a mano con `L.load(...)`.
+
+Reglas duras:
+
+1. `observar()` siempre: es lo que carga lo que nadie pidió.
+2. `load()` solo con lo necesario: nunca la lista del kit entero (`KIT_TAGS` + todas las vistas).
+3. Sin `<link rel="stylesheet">` a `is-base.min.css` ni a `palettes.min.css`: el loader los pone.
+4. Sin imports estáticos de componentes ni `L.load('iswc-x')` sueltos: el loader resuelve los tags.
+5. El bloque `precarga:inicio`/`precarga:fin` lo escribe `deno task build`: no se edita a mano.
+6. La lista `tags` del bloque declarativo debe ser COMPLETA (incluidos los tags que solo aparecen dentro de un
+   shadow): `observar()` no los ve.
+7. Pines por SHA publicado (40 hex), nunca `@main`.
+8. La marca `data-app-ready` y su watchdog se conservan: el gate la mira.
+
+Página local (la que se construye con `construirApp`): el bloque trae loader y registrador, `boot.js` pone la precarga y las
+hojas base, y el arranque es un módulo de la app, el mismo en todas sus páginas:
+
+```html
+<script type="module" src="./dist/cdn/js/arranque.min.mjs"></script>
+```
+
+`arranque.ts` pide `KIT_TAGS` y `tagsArranque()` (o los tags de la vista que diga `<html data-vista>`), después de
+`cargarDeclarativos()` y antes de `observar()`.
+
+Excepción: una página que usa **un solo** componente y lo importa directamente (los demos del kit) no necesita el
+loader: con el loader serían dos peticiones para lo mismo.
+
+Contrato: `agents/tests/governanza/arranque-minimo.test.ts` lo vigila sobre las plantillas.
 ## 4. Deberes transversales de un SaaS
 
 - **Legal**: términos, política de datos (Ley 1581 de 2012 / habeas data), DPA (cliente = Responsable,

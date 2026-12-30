@@ -7,6 +7,8 @@ todas las apps iswc.
 
 ## Antes de tocar código
 
+0. [`DISENO.md`](DISENO.md): los lineamientos de diseño (color derivado de la paleta, texto por superficie,
+   Panda, movimiento reducido, `ratio` en imágenes, 375 px y OG). Todo cambio visual los cumple.
 1. [`specs/README.md`](specs/README.md) → [`specs/especificar-what.md`](specs/especificar-what.md).
    Componentes del kit disponibles: [`specs/iswc/kit/catalog.md`](specs/iswc/kit/catalog.md) (no reinventes ninguno).
 2. La spec fundación del área (`specs/foundation/NN-*.md`).

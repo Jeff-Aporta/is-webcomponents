@@ -11,6 +11,12 @@ Cómo usar **tokens `--iswc-*`** (tema, paletas, espaciado, radio,
 tipografía) en el CSS de un componente del kit, y cómo no abusar de
 los hex literales.
 
+> **Lineamientos de diseño** ([agents/specs/diseno.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/specs/diseno.md)): el color de un componente
+> solo deriva de la paleta (`oklch(from var(--iswc-color-brand) …)`, `color-mix()`; nada quemado,
+> lo vigila `colores-derivados.mjs`), el texto sale de su superficie (`@include papel` /
+> `superficie($bg)`, nunca un color de letra fijo) y toda animación respeta
+> `prefers-reduced-motion` (`movimiento-reducido.mjs`).
+
 ## 1. El prefijo `--iswc-*` es ley
 
 - **Canónico**: `--iswc-bg`, `--iswc-text`, `--iswc-border`,
@@ -40,6 +46,16 @@ Definidos en `src/styles/palettes.css`. Cada paleta sobrescribe:
 - `--iswc-color-brand-50` … `--iswc-color-brand-900`.
 - `--iswc-brand-soft`, `--iswc-brand-soft-active`, `--iswc-brand-text`.
 - Análogo para `success`, `warning`, `danger`, `info`, `neutral`.
+
+### Superficie (texto derivado del fondo)
+
+Un componente que pinta su propio fondo es una superficie: incluye
+`@include superficie(<su fondo>)` en el `:host` (o en la parte que lo pinta) y el
+texto, los suaves, los tenues, `--iswc-control-text` y `--iswc-brand-text` salen de
+ese fondo con `bg2font`. `@include papel` ya lo hace sobre `--iswc-paper-bg`. Expone
+`--iswc-surface-bg` y `--iswc-surface-text`. Los tokens se resuelven en el elemento que
+incluye el mixin: una parte interna con otro fondo vuelve a incluirlo. Contrato:
+`checkSurfaceContrast()` (palette-build.ts), prueba `surface-contrast`.
 
 ### Componente
 

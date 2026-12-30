@@ -87,6 +87,29 @@ Cada `.min.js` del CDN abre con un comentario que enlaza **la guía de ese compo
 Inventario completo (tags + APIs): [[transversales/iswc-full/base/is-webcomponents/agents/skills/iswc-base/catalog|catalog.md]] · Mapa intención→componente: [[transversales/iswc-full/base/is-webcomponents/agents/skills/iswc-base/reference|reference.md]] · Runtime sin tag: [[transversales/iswc-full/base/is-webcomponents/agents/skills/iswc-base/tools/runtime|tools/runtime.md]].
 App de referencia: apps consumidoras vanilla (`tk-*` sobre `iswc-*`), por ejemplo jagudeloe/frontend-webcomponents.
 
+<!-- catalogo-ecosistema:inicio -->
+## Catálogo del ecosistema: reutilizar por plugin, nunca redefinir
+
+Antes de crear **cualquier** componente, búscalo en el catálogo de TODO el ecosistema:
+[references/ecosistema.md](references/ecosistema.md). Trae el núcleo `iswc-*`, los plugins del kit (ui-kit, data-kit con los
+diagramas `iswd-*`, docs-kit) y los componentes de cada app que publica `dist/cdn/plugin.json` (`av-*`, `crm-*`,
+`m2-*`, `coco-*`, `cola-*`…). De cada tag da el repo, el prefijo, el SHA fijado, un resumen, la ficha `.md` y el bloque de carga.
+
+1. **Si ya existe, se reutiliza por el sistema de plugins, con su SHA fijado**: el bloque
+   `<script type="application/json" data-iswc-plugin>{usuario, repo, sha, tipo}</script>` o `iswcLoader.cargarPlugin(...)`.
+   Nunca se copia su código ni se crea un equivalente con otro prefijo (no se crea un `ame-link`, porque ya existe `av-link`).
+2. **Si no cubre el caso nuevo, se adapta en SU repo**: se vuelve genérico y transversal, se publica y las demás apps lo
+   consumen por plugin.
+3. **Crear, cambiar o borrar un componente obliga a actualizar el catálogo.** Lo hace solo el push: `avisar-vps.yml` →
+   `dsh-gh-pull` en el VPS → `agents/scripts/vigilante-plugins.ts` del kit sube el pin al HEAD, actualiza el registro
+   (`agents/scripts/plugins.json`) y regenera el catálogo. Una app nueva con `plugin.json` entra sola en su primer push.
+   A mano, en el kit: `deno task pin-update` y luego `deno task catalogo:ecosistema` (`deno task sync:pins` también lo regenera).
+4. El guardián `agents/tests/gobernanza/catalogo-ecosistema.test.ts` del kit falla si un tag publicado falta en el catálogo
+   o si este trae un SHA viejo.
+<!-- catalogo-ecosistema:fin -->
+
+Cómo operarlo paso a paso (regenerar, subir pines, auditar, reparar el vigilante): [runbook catalogo-ecosistema](../../runbooks/catalogo-ecosistema.md).
+
 ## Regla de reuso
 
 **Nada se reimplementa si el kit ya lo resuelve.** Antes de escribir HTML, CSS o JS
@@ -118,6 +141,16 @@ propios, muchos de dominio; los **generales** se marcan en su `.json` `iswc-prev
 `"reuso": { "candidato": "iswc-base", "motivo": "…", "propuesta": "iswc-…" }` (schema
 `ReusoCandidatoSchema` en `src/previews/_kit/schemas.ts`) para evaluarlos
 periódicamente y subirlos al kit.
+
+## Reglas de diseño (canónicas)
+
+Todo cambio visual del kit, de sus plugins o de una app cumple los **lineamientos de diseño**:
+[[transversales/iswc-full/base/is-webcomponents/agents/specs/diseno|agents/specs/diseno.md]]. En corto: color solo
+derivado de la paleta (`oklch(from …)`, `color-mix()`; nada quemado), texto por superficie con `bg2font`
+(`data-iswc-surface`, `@include papel`), Panda solo invierte la página, `prefers-reduced-motion` apaga lo
+decorativo, `ratio` en imágenes, paletas propias como plugin, 375 px sin scroll horizontal y OG completo.
+Guardianes: `colores-derivados`, `surface-contrast`, `movimiento-reducido` (kit) y `W-COLOR-05`, `W-MOV-01`,
+`media-carga`, `movimiento-reducido` (iswc-ui-kit).
 
 ## Reglas del autor (16-dic-2026, fase 6): con detector en el gate
 
@@ -185,12 +218,12 @@ Cualquier app de foundation (que publica `dist/cdn/plugin.json`) se consume sin 
 ```js
 const crm = await iswcLoader.cargarPlugin({
   usuario: 'Jeff-Aporta', repo: 'crm', sha: '<SHA de 40 hex>',   // nunca main, rama ni SHA corto
-  tipo: 'todo',                 // 'componentes' | 'paletas' | 'herramientas' | 'todo'
+  tipo: 'todo',                 // 'componentes' | 'herramientas' | 'todo' (las paletas las pide la clave paletas: ["*"] | [...])
   paletaDefecto: 'peligro-1',   // opcional; solo manda si el usuario no eligió otra
   // ruta: 'front-crm/dist/cdn/',  // opcional; monorepo (por defecto 'dist/cdn/')
 });
 // manifiesto  https://cdn.jsdelivr.net/gh/<usuario>/<repo>@<sha>/dist/cdn/plugin.json
-// paletas     …/dist/cdn/palettes/<nombre>.json   → quedan en <iswc-palette-selector>
+// paletas     …/dist/cdn/palettes.json   (UN archivo) → quedan en <iswc-palette-selector>
 ```
 
 Caché por SHA, manifiesto validado con Zod (error con el campo que falla). Paletas: `fijarPaletaDefecto(v)` y `cambiarPaleta(v)` de `styles/palette-registry.js`. Publicar el manifiesto y las paletas desde una app: [[15-spa-y-paginas-sueltas|iswc-foundation ref. 15 §3.1–3.2]]. Contrato completo: `src/cdn/loader.md` § «Plugins externos».
@@ -433,6 +466,8 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | `<iswc-page-header>` | Fila de arriba de una vista: ícono, título, subtítulo, un slot para los botones y otro para una ilustración decorativa a la derecha. | [layout/page-header.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/page-header.md) |
 | `<iswc-dock>` | Barra compacta de accesos frecuentes (navegación secundaria, launcher de | [layout/dock.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/dock.md) |
 | `<iswc-dock-item>` | Ítem de <iswc-dock>. | [layout/dock-item.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/dock-item.md) |
+| `<iswc-sticky-note>` | Una nota adhesiva: papel de color, texto, autor y cuándo. | [layout/sticky-note.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/sticky-note.md) |
+| `<iswc-sticky-board>` | Un tablero de notas adhesivas: agregar, ordenar, borrar y deshacer. | [layout/sticky-board.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/sticky-board.md) |
 | `<iswc-block-layout>` | El contenedor flexible: una pieza por función (grupo 19 del plan del ecosistema). | [flex-layout.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/flex-layout.md) |
 | `<iswc-flex-layout>` | El contenedor flexible: una pieza por función (grupo 19 del plan del ecosistema). | [flex-layout.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/flex-layout.md) |
 | `<iswc-grid-layout>` | El contenedor de rejilla: una pieza por función (grupo 19 del plan del ecosistema). | [grid-layout.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/grid-layout.md) |
@@ -451,6 +486,7 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | `<iswc-check-icon-button>` | Acciones, selección de comandos y menús interactivos. | [actions/check-icon-button.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/check-icon-button.md) |
 | `<iswc-dropdown>` | actions/dropdown.md | [actions/dropdown.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/dropdown.md) |
 | `<iswc-dropdown-item>` | actions/dropdown-item.md | [actions/dropdown-item.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/dropdown-item.md) |
+| `<iswc-split-button>` | Una acción principal y, pegado a ella, el menú con sus variantes. | [actions/split-button.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/split-button.md) |
 | `<iswc-opciones>` | Panel de opciones o de confirmación que se adapta a la pantalla: hoja inferior en móvil, desplegable anclado al disparador o modal centrado en escritorio. | [actions/opciones.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/opciones.md) |
 | `<iswc-opcion>` | Declaración de una opción del panel de <iswc-opciones>: valor, etiqueta, icono, tono y estado deshabilitado. | [actions/opcion.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/opcion.md) |
 | `<iswc-fab>` | Acciones, selección de comandos y menús interactivos. | [actions/fab.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/fab.md) |
@@ -504,6 +540,7 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | `<iswc-loading>` | Indicador de carga en línea: spinner y texto opcional. | [feedback/loading.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/loading.md) |
 | `<iswc-empty-state>` | Lo que se ve cuando una lista o un panel no tiene datos, está cargando o falló: ícono, título, texto y una acción opcional. | [feedback/empty-state.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/empty-state.md) |
 | `<iswc-palette-selector>` | Dejar que el usuario elija la paleta (y Panda) de la app o de un contenedor. | [feedback/palette-selector.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/palette-selector.md) |
+| `<iswc-palette-adjust>` | Editor del perfil de una paleta (fondo, tarjetas y títulos: tono, ángulo, brillo y saturación) con vista previa en vivo y «Restablecer»; vive dentro de `<iswc-palette-selector>` o suelto. | [feedback/palette-adjust.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/palette-adjust.md) |
 | `<iswc-offline-indicator>` | El estado de conexión de la app (en línea, caída o forzado) y el aviso del riesgo de perder información cuando no hay conexión. | [offline-indicator.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/offline/offline-indicator.md) |
 
 ### helpers
@@ -534,6 +571,9 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | `<iswc-breadcrumb>` | Orientación, movimiento entre vistas y navegación jerárquica o secuencial. | [navigation/breadcrumb.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/breadcrumb.md) |
 | `<iswc-pager>` | Paso a la página anterior y a la siguiente, cada lado con un rótulo pequeño («← Anterior», «Siguiente →») y el título de la otra página. | [navigation/pager.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/pager.md) |
 | `<iswc-breadcrumb-item>` | Orientación, movimiento entre vistas y navegación jerárquica o secuencial. | [navigation/breadcrumb-item.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/breadcrumb-item.md) |
+| `<iswc-shortcut-editor>` | Dos zonas, «En la barra» y «Sin fijar», para elegir y ordenar los accesos de [`<iswc-shortcut-bar>`](shortcut-bar.md). | [navigation/shortcut-editor.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/shortcut-editor.md) |
+| `<iswc-shortcut-bar>` | Una barra de accesos que se ordena, se recorta y se edita sola: lateral en pantallas anchas e inferior en el teléfono. | [navigation/shortcut-bar.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/shortcut-bar.md) |
+| `<iswc-adaptive-menu>` | Menú de navegación que se adapta al TIPO DE PUNTERO del dispositivo, no al ancho de la ventana: con ratón muestra una fila de enlaces y lleva los que no caben al desplegable «Más ▾»; con pantalla táctil muestra una fila que se desplaza con el dedo. | [navigation/adaptive-menu.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/adaptive-menu.md) |
 | `<iswc-app-nav>` | Pestañas de la barra de una app: una fila primaria y filas secundarias que dependen de ella (p. | [navigation/app-nav.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/app-nav.md) |
 | `<iswc-tab-group>` | Orientación, movimiento entre vistas y navegación jerárquica o secuencial. | [navigation/tab-group.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/tab-group.md) |
 | `<iswc-tab>` | Orientación, movimiento entre vistas y navegación jerárquica o secuencial. | [navigation/tab.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/tab.md) |
@@ -573,6 +613,8 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | `<iswc-date-range-picker>` | Captura, selección y validación de valores compatibles con formularios. | [forms/date-range-picker.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/date-range-picker.md) |
 | `<iswc-time-clock>` | Captura, selección y validación de valores compatibles con formularios. | [forms/time-clock.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/time-clock.md) |
 | `<iswc-time-range-dial>` | Franja horaria (inicio → fin) sobre un reloj circular de 24 h, con la duración en el centro. | [forms/time-range-dial.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/time-range-dial.md) |
+| `<iswc-angle-dial>` | Un ángulo o una dirección (0 a 360°, o −180 a 180) que se gira arrastrando sobre un anillo o con el teclado; la pista admite un degradado cónico. | [forms/angle-dial.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/angle-dial.md) |
+| `<iswc-color-range>` | Rango lineal cuya superficie muestra el color de cada punto (el centro es el color original), con el sentido invertible; para ajustar brillo, saturación o tono. | [forms/color-range.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/color-range.md) |
 | `<iswc-digital-clock>` | Captura, selección y validación de valores compatibles con formularios. | [forms/digital-clock.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/digital-clock.md) |
 | `<iswc-date-field>` | Captura, selección y validación de valores compatibles con formularios. | [forms/date-field.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/date-field.md) |
 | `<iswc-time-field>` | Captura, selección y validación de valores compatibles con formularios. | [forms/time-field.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/time-field.md) |
@@ -635,6 +677,7 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | `<iswc-kanban>` | Presentación, comparación, movimiento u organización de datos estructurados. | [data/kanban.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/kanban.md) |
 | `<iswc-kanban-column>` | Columna de <iswc-kanban>. | [data/kanban-column.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/kanban-column.md) |
 | `<iswc-kanban-card>` | Tarjeta de <iswc-kanban>. | [data/kanban-card.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/kanban-card.md) |
+| `<iswc-db-explorer>` | Una base de datos para mirarla: sus tablas, las filas de cada una, sus columnas y el diagrama que las une. | [data/db-explorer.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/db-explorer.md) |
 | `<iswc-pivot-table>` | - Cruzar dos dimensiones de un mismo conjunto de datos (ventas por vendedor × | [data/pivot-table.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/pivot-table.md) |
 | `<iswc-spreadsheet>` | - El usuario necesita calcular y dar formato como en Excel: presupuestos, cuadres, simuladores. | [data/spreadsheet.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/spreadsheet.md) |
 | `<iswc-ag-grid>` | Grillas densas con reorder/resize/pin/hide, filtros por columna, sidebar de columnas y estado | [data/ag-grid.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/ag-grid.md) |
@@ -740,6 +783,7 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | `<iswc-txt-view>` | Muestra un archivo de texto plano en monoespaciada, con saltos respetados y estado vacío o de error. | [files/txt-view.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/files/txt-view.md) |
 | `<iswc-txt-edit>` | Editor de texto plano con la misma carga que iswc-txt-view; publica cada cambio. | [files/txt-edit.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/files/txt-edit.md) |
 | `<iswc-csv-view>` | Muestra un CSV como tabla de solo lectura; la primera fila es el encabezado. | [files/csv-view.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/files/csv-view.md) |
+| `<iswc-file-explorer>` | Los archivos guardados, como en una carpeta: ver, buscar, abrir, descargar y borrar. | [files/file-explorer.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/files/file-explorer.md) |
 | `<iswc-csv-edit>` | Edita un CSV en una tabla: celdas editables, agregar o quitar la última fila o columna y exportar. | [files/csv-edit.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/files/csv-edit.md) |
 | `<iswc-docx-view>` | Previsualiza un documento Word (.docx) convertido a HTML con mammoth, cargado desde CDN la primera vez. | [files/docx-view.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/files/docx-view.md) |
 | `<iswc-pptx-view>` | Previsualiza una presentación (.pptx) como lista de diapositivas con su texto. | [files/pptx-view.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/files/pptx-view.md) |
@@ -796,7 +840,7 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 Que documentos hay que leer cuando el encargo es de este dominio. La lista sale de
 `agents/scripts/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
 
-- **En este repo**: [src/components/README.md](../../src/components/README.md) · [src/core/README.md](../../src/core/README.md) · [src/cdn/README.md](../../src/cdn/README.md) · [src/cdn/loader.md](../../src/cdn/loader.md) · [src/cdn/build/README.md](../../src/cdn/build/README.md) · [src/styles/README.md](../../src/styles/README.md) · [src/utils/README.md](../../src/utils/README.md) · [src/app/README.md](../../src/app/README.md) · [src/pages/README.md](../../src/pages/README.md) · [src/previews/README.md](../../src/previews/README.md) · [src/ai/README.md](../../src/ai/README.md) · [agents/skills/iswc-base/catalog.md](../../agents/skills/iswc-base/catalog.md) · [agents/skills/iswc-base/inventario.md](../../agents/skills/iswc-base/inventario.md) · [agents/skills/iswc-base/reference.md](../../agents/skills/iswc-base/reference.md) · [agents/skills/iswc-base/tools/build.md](../../agents/skills/iswc-base/tools/build.md) · [agents/skills/iswc-base/tools/local.md](../../agents/skills/iswc-base/tools/local.md) · [agents/skills/iswc-base/tools/migrate.md](../../agents/skills/iswc-base/tools/migrate.md) · [agents/skills/iswc-base/tools/runtime.md](../../agents/skills/iswc-base/tools/runtime.md) · [agents/specs/componentes.md](../../agents/specs/componentes.md) · [agents/specs/documentacion.md](../../agents/specs/documentacion.md) · [agents/specs/iconos.md](../../agents/specs/iconos.md) · [agents/specs/repo/spec.md](../../agents/specs/repo/spec.md)
-- **Las fichas de cada componente** (`src/components/<categoria>/<tag>.md`): las lista una a una el [catalogo](../../agents/skills/iswc-base/catalog.md).
+- **En este repo**: [src/components/README.md](../../../src/components/README.md) · [src/core/README.md](../../../src/core/README.md) · [src/cdn/README.md](../../../src/cdn/README.md) · [src/cdn/loader.md](../../../src/cdn/loader.md) · [src/cdn/build/README.md](../../../src/cdn/build/README.md) · [src/styles/README.md](../../../src/styles/README.md) · [src/utils/README.md](../../../src/utils/README.md) · [src/app/README.md](../../../src/app/README.md) · [src/pages/README.md](../../../src/pages/README.md) · [src/previews/README.md](../../../src/previews/README.md) · [src/ai/README.md](../../../src/ai/README.md) · [agents/skills/iswc-base/catalog.md](catalog.md) · [agents/skills/iswc-base/inventario.md](inventario.md) · [agents/skills/iswc-base/reference.md](reference.md) · [agents/skills/iswc-base/tools/build.md](tools/build.md) · [agents/skills/iswc-base/tools/local.md](tools/local.md) · [agents/skills/iswc-base/tools/migrate.md](tools/migrate.md) · [agents/skills/iswc-base/tools/runtime.md](tools/runtime.md) · [agents/specs/componentes.md](../../specs/componentes.md) · [agents/specs/documentacion.md](../../specs/documentacion.md) · [agents/specs/diseno.md](../../specs/diseno.md) · [agents/specs/iconos.md](../../specs/iconos.md) · [agents/specs/repo/spec.md](../../specs/repo/spec.md)
+- **Las fichas de cada componente** (`src/components/<categoria>/<tag>.md`): las lista una a una el [catalogo](catalog.md).
 - Cubre el kit entero: el catalogo de componentes, el loader y el runtime.
 <!-- eco:fin -->

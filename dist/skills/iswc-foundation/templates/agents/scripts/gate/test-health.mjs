@@ -4,7 +4,7 @@
 // Sistema comun del kit: recorre la carpeta, toma solo los *.test.ts, importa la lista que cada uno
 // exporta por defecto (`definirPruebas`) y corre las pruebas UNA POR UNA, con cooldown (x600: un
 // verde reciente no se repite; un rojo corre siempre). Un id repetido entre archivos aborta la corrida.
-//   deno task test:health [--solo=a,b] [--categoria=what|how] [--sin-cooldown]
+//   deno task test:health [--solo=a,b] [--categoria=what|how]
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import process from 'node:process';

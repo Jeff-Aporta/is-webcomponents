@@ -1,3 +1,4 @@
+@use '../../styles/mixins' as *;
 :host {
   display: block;
   width: 100%;
@@ -29,6 +30,7 @@
   &[layout="panel"] .stage-wrap { display: none; }
   &[layout="panel"] .body { grid-template-columns: 1fr; }
   .stage-wrap {
+    @include superficie(var(--iswc-bg-elev));
     border: 0.0625em solid var(--iswc-border, color-mix(in srgb, currentColor 16%, transparent));
     border-radius: var(--iswc-radius);
     background: var(--iswc-bg-elev, color-mix(in srgb, currentColor 4%, transparent));

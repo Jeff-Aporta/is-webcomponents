@@ -189,3 +189,12 @@ El aviso de version nueva es el evento `iswc:controllers-version` en `window` (d
 `version`, `anterior`, `modulos`) y la opcion `alCambiarVersion`.
 
 Spec: [[transversales/iswc-full/base/is-webcomponents/agents/specs/public-controllers/spec|agents/specs/public-controllers/spec.md]].
+
+---
+
+## `seleccion` — `core/seleccion.min.mjs`
+
+Elegir varios en cualquier lista, sin DOM propio: `seleccion(host, { items, idDe, modo?, acciones?, menu?, alCambiar? })` →
+`{ elegidos, elegir, quitar, alternar, todos, soltar, actualizar, desconectar }`. No se escriben gestos de selección propios.
+Ficha: [`core/seleccion.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/core/seleccion.md). La barra de
+lote es `<iswc-batch-bar>` (iswc-ui-kit).

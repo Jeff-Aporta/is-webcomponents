@@ -1,5 +1,6 @@
 @use 'kit' as *;
-:host { display: block; width: 100%; box-sizing: border-box; color: inherit; font-family: var(--iswc-sans); --pg-bg-elev: color-mix(in srgb, currentColor 4%, transparent); --pg-border: color-mix(in srgb, currentColor 16%, transparent); --pg-radius: 0.75em; }
+@use 'mixins' as *;
+:host { display: block; width: 100%; box-sizing: border-box; color: inherit; font-family: var(--iswc-sans); --pg-bg-elev: color-mix(in srgb, currentColor 4%, transparent); --pg-border: color-mix(in srgb, currentColor 16%, transparent); --pg-radius: var(--iswc-radius); }
 .root { display: flex; flex-direction: column; gap: 0.85em; }
 .head { display: flex; flex-direction: column; gap: 0.25em; }
 .title { margin: 0; font-size: 1.35em; font-weight: 700; letter-spacing: -0.01em; }
@@ -17,8 +18,8 @@
   color: inherit;
   border: 0.0625em solid transparent;
   border-bottom: none;
-  border-top-left-radius: 0.5em;
-  border-top-right-radius: 0.5em;
+  border-top-left-radius: var(--iswc-radius);
+  border-top-right-radius: var(--iswc-radius);
   padding: 0.5em 0.85em;
   font: inherit;
   font-weight: 600;
@@ -49,7 +50,7 @@
 }
 
 .tab[aria-selected="true"] .tab__badge,
-.tab[active] .tab__badge { background: var(--iswc-color-brand); color: white; }
+.tab[active] .tab__badge { @include relleno(var(--iswc-color-brand)); }
 
 /* ────────────────────────────── panels ──────────────────────────────── */
 
@@ -81,7 +82,7 @@
   background: color-mix(in srgb, currentColor 5%, transparent);
   color: inherit;
   border: 0.0625em solid var(--pg-border);
-  border-radius: 0.5em;
+  border-radius: var(--iswc-radius);
   padding: 0.75em;
   resize: vertical;
   min-height: 14em;
@@ -104,7 +105,7 @@
 .drops__count { margin-left: auto; font-weight: 400; font-size: 0.85em; color: var(--iswc-text-soft, color-mix(in srgb, currentColor 70%, transparent)); }
 .drops__list { margin-top: 0.85em; display: flex; flex-direction: column; gap: 0.5em; }
 .drops__empty { margin: 0; font-size: 0.9em; color: var(--iswc-text-soft, color-mix(in srgb, currentColor 70%, transparent)); }
-.drop { border: 0.0625em solid var(--pg-border); border-radius: 0.5em; background: color-mix(in srgb, currentColor 3%, transparent); }
+.drop { border: 0.0625em solid var(--pg-border); border-radius: var(--iswc-radius); background: color-mix(in srgb, currentColor 3%, transparent); }
 .drop__summary { cursor: pointer; padding: 0.6em 0.85em; display: flex; align-items: center; justify-content: space-between; gap: 0.5em; font-weight: 500; font-size: 0.9em; list-style: none; user-select: none; }
 .drop__summary::-webkit-details-marker { display: none; }
 .drop__summary::before { content: "▸"; display: inline-block; margin-right: 0.4em; transition: transform 0.15s ease; font-size: 0.85em; color: var(--iswc-text-soft, color-mix(in srgb, currentColor 70%, transparent)); }
@@ -124,8 +125,8 @@
   color: inherit;
   border: none;
   border-top: 0.0625em solid var(--pg-border);
-  border-bottom-left-radius: 0.5em;
-  border-bottom-right-radius: 0.5em;
+  border-bottom-left-radius: var(--iswc-radius);
+  border-bottom-right-radius: var(--iswc-radius);
   padding: 0.6em 0.85em;
   resize: vertical;
   min-height: 4em;
@@ -147,7 +148,7 @@
   font-size: 0.85em;
   font-weight: 600;
   border: 0.0625em solid var(--pg-border);
-  border-radius: 0.5em;
+  border-radius: var(--iswc-radius);
   background: var(--pg-bg-elev);
   color: inherit;
   cursor: pointer;

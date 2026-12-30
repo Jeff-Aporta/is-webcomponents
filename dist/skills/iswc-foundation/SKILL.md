@@ -14,6 +14,27 @@ Una app ISWC es una app estática (HTML + módulos ES servidos tal cual) hecha c
 Este estándar es el que siguen todas (ISW-TestPatyIA y las nuevas) para que se mantengan,
 actualicen y escalen igual, por cualquier agente en cualquier sesión.
 
+<!-- catalogo-ecosistema:inicio -->
+## Catálogo del ecosistema: reutilizar por plugin, nunca redefinir
+
+Antes de crear **cualquier** componente, búscalo en el catálogo de TODO el ecosistema:
+[references/ecosistema.md](../iswc-base/references/ecosistema.md). Trae el núcleo `iswc-*`, los plugins del kit (ui-kit, data-kit con los
+diagramas `iswd-*`, docs-kit) y los componentes de cada app que publica `dist/cdn/plugin.json` (`av-*`, `crm-*`,
+`m2-*`, `coco-*`, `cola-*`…). De cada tag da el repo, el prefijo, el SHA fijado, un resumen, la ficha `.md` y el bloque de carga.
+
+1. **Si ya existe, se reutiliza por el sistema de plugins, con su SHA fijado**: el bloque
+   `<script type="application/json" data-iswc-plugin>{usuario, repo, sha, tipo}</script>` o `iswcLoader.cargarPlugin(...)`.
+   Nunca se copia su código ni se crea un equivalente con otro prefijo (no se crea un `ame-link`, porque ya existe `av-link`).
+2. **Si no cubre el caso nuevo, se adapta en SU repo**: se vuelve genérico y transversal, se publica y las demás apps lo
+   consumen por plugin.
+3. **Crear, cambiar o borrar un componente obliga a actualizar el catálogo.** Lo hace solo el push: `avisar-vps.yml` →
+   `dsh-gh-pull` en el VPS → `agents/scripts/vigilante-plugins.ts` del kit sube el pin al HEAD, actualiza el registro
+   (`agents/scripts/plugins.json`) y regenera el catálogo. Una app nueva con `plugin.json` entra sola en su primer push.
+   A mano, en el kit: `deno task pin-update` y luego `deno task catalogo:ecosistema` (`deno task sync:pins` también lo regenera).
+4. El guardián `agents/tests/gobernanza/catalogo-ecosistema.test.ts` del kit falla si un tag publicado falta en el catálogo
+   o si este trae un SHA viejo. Esta app publica su `plugin.json`: sus tags tienen que estar en el catálogo.
+<!-- catalogo-ecosistema:fin -->
+
 ## 1. Crear una app: `create-iswc-app`
 
 Se ejecuta **directo desde la URL** (Deno no necesita descargar ni clonar nada) o desde un checkout
@@ -38,6 +59,7 @@ pin. Opciones: `--prefijo`, `--titulo`, `--puerto`, `--sha`, `--repo`. Detalle: 
 
 | # | Regla |
 | --- | --- |
+| 0 | **HTML sin comentarios** (`<!-- -->`, `/* */` en `<style>`, `//` en `<script>`) y con JS/CSS inline mínimo: la lógica va a un componente del kit; las anclas del build son `<template data-iswc>`. Test `html-sin-comentarios` |
 | 1 | **Deno** (`deno.json` con `imports` fijados); vanilla + Web Components. Cero React/MUI/JSX/Babel/bundler en runtime |
 | 2 | **Kit por CDN pineado**: un único SHA de 40 hex en toda la app. Nunca `@main`, `@latest`, SHA corto, GitHub Pages ni ramas en raw |
 | 3 | **Protocolo de pines del kit** (`deno task pin` / `pin --nuevo=<sha40\|ultimo>` / `vendor:ISWC`): vendor = pin |
@@ -63,6 +85,7 @@ pin. Opciones: `--prefijo`, `--titulo`, `--puerto`, `--sha`, `--repo`. Detalle: 
 | 23 | **Prefijo por app**: lo propio de una app lleva su prefijo (administralo-eats usa `admeats-*`; en `.dsh-agentes.json` → `prefijoApp`). Lo genérico se PROPONE para subir al kit (marca `reuso` en su `.json`) y el autor aprueba antes de hacerlo; una app nunca define `iswc-*` |
 | 24 | **Pines siempre al día**: todas las apps y los plugins apuntan al SHA más reciente de `main` de cada kit ISWC (`iswc-base`, iswc-ui-kit, iswc-data-kit, iswc-docs-kit). Vigila `dsh-agentes/herramientas/verificar-pines-iswc.mjs` (recorre `projs/` y `transversales/`, lee import maps, `deno.json`, HTML, `PINES.json` y `plugins.json`, compara con `git ls-remote`): un pin atrasado avisa y con más de 24 h atrasado el script central de pruebas pone ROJO. `--actualizar` sube el pin, corre el gate del repo y commitea con trailers |
 | 25 | **Dónde se prueba**: en servidores LOCALES. GitHub Pages solo sirve para pruebas de rendimiento y para buscar cuellos de botella (el fichero se llama `perf`/`rendimiento`/`bench`); una prueba que apunta a `*.github.io` es rojo |
+| 26 | **Lineamientos de diseño** (autor, 21-dic-2026): la app cumple [[transversales/iswc-full/base/is-webcomponents/agents/specs/diseno\|agents/specs/diseno.md]] y lo enlaza desde su `DISENO.md` (lo trae la plantilla): color solo derivado de la paleta, texto por superficie con `bg2font`, Panda solo en la página, `prefers-reduced-motion` respetado, `ratio` en imágenes, paletas propias como plugin, 375 px y OG. Guardianes: `colores-derivados.mjs` y `movimiento-reducido.mjs` del kit sobre la raíz de la app |
 
 ## 3. Mapa de referencias
 
@@ -118,10 +141,11 @@ cumplir. Contrato canónico (las siete reglas R1..R7 y el ejemplo del manifiesto
 | Qué | Cómo lo cumple la app |
 | --- | --- |
 | `construirApp` | Se llama con TODO: `tags`, `html` (una entrada por página con su `kit` y su `app`), `planos` (el `boot.ts`) y `plugin` si la app se publica como plugin |
-| Bloque `iswc:precarga` | Lo escribe el build entre `<!-- iswc:precarga:inicio -->` y `<!-- iswc:precarga:fin -->`: no se edita a mano |
+| Bloque `iswc:precarga` | Lo escribe el build entre `<template data-iswc="precarga:inicio"></template>` y `<template data-iswc="precarga:fin"></template>`: no se edita a mano. La precarga de cada página está en `boot.js` |
+| HTML corto | 40 líneas como mucho por página, sin `<style>` ni scripts en línea: el arranque es `src/js/arranque.ts` y lo propio de la página, su `.scss` hermano |
 | `?v=` | No se escribe a mano: lo pone el build (solo en origen mutable) |
 | Primer pintado | No depende de JS: el splash o `boot.js` (IIFE) pinta tema y paleta antes; `data-app-ready` marca el final |
-| Paleta de marca | Se publica como paleta de plugin: `src/palettes/<nombre>.json` + `plugin.paletas`. Llega al `<iswc-palette-selector>` del consumidor y se cachea como el resto |
+| Paleta de marca | Se publica como paleta de plugin: un solo `src/palettes.json` (array; `plugin.paletas` cambia la ruta). La página la pide con `paletas` en su entrada. Llega al `<iswc-palette-selector>` del consumidor y se cachea como el resto |
 | Manifiesto (`plugin.json`) | Publica `deps` (el cierre de CADA tag), `chunks` (la lista completa de `_chunks/`) y `hashes` (hash de contenido del registrador, de cada entrada, de cada chunk y de cada paleta) |
 | Guardián | `verificarContratoRendimiento` (el del kit) falla si falta un hash, falta la precarga o hay cascada. La app lo corre sobre su `dist/cdn/` |
 
@@ -168,7 +192,7 @@ deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcompone
 ```
 
 - **Qué hace y cuándo**: guardián del estándar: crea una app temporal con create-iswc-app y le corre el gate completo. Se usa en el kit (`deno task test:foundation`) tras cambiar plantillas o referencias; un consumidor no lo necesita.
-- **Entradas**: flags; sin `--sha` usa `origin/main` del checkout del kit (necesita git): online conviene pasar `--sha=<sha40 publicado>`. Env `TEST_COOLDOWN=0` dentro de la app temporal.
+- **Entradas**: flags; sin `--sha` usa `origin/main` del checkout del kit (necesita git): online conviene pasar `--sha=<sha40 publicado>`. La app temporal es nueva: sin memoria de cooldown, corre todo.
 - **Escribe**: una app en un directorio temporal (se borra salvo `--conservar`).
 - **Salida y errores típicos**: 0 verde · 1 si `templates/manifest.json` está desactualizado o el gate de la app falla · lanza si no puede leer `origin/main` sin `--sha`.
 
@@ -189,7 +213,7 @@ deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcompone
 Que documentos hay que leer cuando el encargo es de este dominio. La lista sale de
 `agents/scripts/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
 
-- **En este repo**: [agents/specs/app-shell/spec.md](../../agents/specs/app-shell/spec.md) · [agents/specs/galeria/spec.md](../../agents/specs/galeria/spec.md) · [agents/specs/galeria/preview-cdn.md](../../agents/specs/galeria/preview-cdn.md) · [agents/specs/documentacion.md](../../agents/specs/documentacion.md) · [agents/specs/repo/spec.md](../../agents/specs/repo/spec.md) · [agents/specs/typescript/spec.md](../../agents/specs/typescript/spec.md) · [agents/skills/iswc-foundation/references/01-estructura.md](../../agents/skills/iswc-foundation/references/01-estructura.md) · [agents/skills/iswc-foundation/references/02-deno-y-build.md](../../agents/skills/iswc-foundation/references/02-deno-y-build.md) · [agents/skills/iswc-foundation/references/03-registro-y-carga.md](../../agents/skills/iswc-foundation/references/03-registro-y-carga.md) · [agents/skills/iswc-foundation/references/04-estilos.md](../../agents/skills/iswc-foundation/references/04-estilos.md) · [agents/skills/iswc-foundation/references/05-zod-y-tipos.md](../../agents/skills/iswc-foundation/references/05-zod-y-tipos.md) · [agents/skills/iswc-foundation/references/06-pines-y-vendor.md](../../agents/skills/iswc-foundation/references/06-pines-y-vendor.md) · [agents/skills/iswc-foundation/references/07-pruebas-y-gate.md](../../agents/skills/iswc-foundation/references/07-pruebas-y-gate.md) · [agents/skills/iswc-foundation/references/08-sync-entregable.md](../../agents/skills/iswc-foundation/references/08-sync-entregable.md) · [agents/skills/iswc-foundation/references/09-alinear-app.md](../../agents/skills/iswc-foundation/references/09-alinear-app.md) · [agents/skills/iswc-foundation/references/10-iconos.md](../../agents/skills/iswc-foundation/references/10-iconos.md) · [agents/skills/iswc-foundation/references/11-stagehand.md](../../agents/skills/iswc-foundation/references/11-stagehand.md) · [agents/skills/iswc-foundation/references/12-jueces.md](../../agents/skills/iswc-foundation/references/12-jueces.md) · [agents/skills/iswc-foundation/references/13-crear-app.md](../../agents/skills/iswc-foundation/references/13-crear-app.md) · [agents/skills/iswc-foundation/references/14-herramientas-de-test.md](../../agents/skills/iswc-foundation/references/14-herramientas-de-test.md) · [agents/skills/iswc-foundation/references/15-spa-y-paginas-sueltas.md](../../agents/skills/iswc-foundation/references/15-spa-y-paginas-sueltas.md) · [agents/skills/iswc-foundation/references/16-patrones-de-producto.md](../../agents/skills/iswc-foundation/references/16-patrones-de-producto.md) · [agents/skills/iswc-foundation/references/17-demo-compartida.md](../../agents/skills/iswc-foundation/references/17-demo-compartida.md) · [agents/skills/iswc-foundation/references/17-protocolo-plugins.md](../../agents/skills/iswc-foundation/references/17-protocolo-plugins.md) · [agents/skills/iswc-foundation/references/19-triggers-testall.md](../../agents/skills/iswc-foundation/references/19-triggers-testall.md) · [agents/skills/iswc-foundation/TRIAJE-REFACTOR.md](../../agents/skills/iswc-foundation/TRIAJE-REFACTOR.md)
+- **En este repo**: [agents/specs/app-shell/spec.md](../../specs/app-shell/spec.md) · [agents/specs/galeria/spec.md](../../specs/galeria/spec.md) · [agents/specs/galeria/preview-cdn.md](../../specs/galeria/preview-cdn.md) · [agents/specs/documentacion.md](../../specs/documentacion.md) · [agents/specs/diseno.md](../../specs/diseno.md) · [agents/specs/repo/spec.md](../../specs/repo/spec.md) · [agents/specs/typescript/spec.md](../../specs/typescript/spec.md) · [agents/skills/iswc-foundation/references/01-estructura.md](references/01-estructura.md) · [agents/skills/iswc-foundation/references/02-deno-y-build.md](references/02-deno-y-build.md) · [agents/skills/iswc-foundation/references/03-registro-y-carga.md](references/03-registro-y-carga.md) · [agents/skills/iswc-foundation/references/04-estilos.md](references/04-estilos.md) · [agents/skills/iswc-foundation/references/05-zod-y-tipos.md](references/05-zod-y-tipos.md) · [agents/skills/iswc-foundation/references/06-pines-y-vendor.md](references/06-pines-y-vendor.md) · [agents/skills/iswc-foundation/references/07-pruebas-y-gate.md](references/07-pruebas-y-gate.md) · [agents/skills/iswc-foundation/references/08-sync-entregable.md](references/08-sync-entregable.md) · [agents/skills/iswc-foundation/references/09-alinear-app.md](references/09-alinear-app.md) · [agents/skills/iswc-foundation/references/10-iconos.md](references/10-iconos.md) · [agents/skills/iswc-foundation/references/12-jueces.md](references/12-jueces.md) · [agents/skills/iswc-foundation/references/13-crear-app.md](references/13-crear-app.md) · [agents/skills/iswc-foundation/references/14-herramientas-de-test.md](references/14-herramientas-de-test.md) · [agents/skills/iswc-foundation/references/15-spa-y-paginas-sueltas.md](references/15-spa-y-paginas-sueltas.md) · [agents/skills/iswc-foundation/references/16-patrones-de-producto.md](references/16-patrones-de-producto.md) · [agents/skills/iswc-foundation/references/17-demo-compartida.md](references/17-demo-compartida.md) · [agents/skills/iswc-foundation/references/17-protocolo-plugins.md](references/17-protocolo-plugins.md) · [agents/skills/iswc-foundation/references/19-triggers-testall.md](references/19-triggers-testall.md) · [agents/skills/iswc-foundation/TRIAJE-REFACTOR.md](TRIAJE-REFACTOR.md)
 - **En el repo de Muestralo**: [agents/specs/README.md](https://github.com/Jeff-Aporta/muestralo-v2/blob/main/agents/specs/README.md) · [specs/FOUNDATION.md](https://github.com/Jeff-Aporta/muestralo-v2/blob/main/specs/FOUNDATION.md) · [specs/foundation/80-demo-compartida.md](https://github.com/Jeff-Aporta/muestralo-v2/blob/main/specs/foundation/80-demo-compartida.md)
 - **En el repo de CRM**: [front-crm/specs/README.md](https://github.com/Jeff-Aporta/crm/blob/main/front-crm/specs/README.md) · [front-crm/specs/FOUNDATION.md](https://github.com/Jeff-Aporta/crm/blob/main/front-crm/specs/FOUNDATION.md) · [front-crm/specs/foundation/10-plataforma.md](https://github.com/Jeff-Aporta/crm/blob/main/front-crm/specs/foundation/10-plataforma.md)
 - Cubre la maqueta de una app: estructura, build, registro, tokens, pines, gate, demo compartida y el protocolo de plugins.

@@ -15,8 +15,8 @@
  */
 :host {
   --iswc-scrollbar-size-fallback: 0.5em;
-  --iswc-scrollbar-thumb-fallback: color-mix(in srgb, #59636e 65%, transparent);
-  --iswc-scrollbar-thumb-hover-fallback: color-mix(in srgb, #e03131 45%, #59636e);
+  --iswc-scrollbar-thumb-fallback: color-mix(in srgb, oklch(from var(--iswc-color-neutral) 0.4951 0.0215 250.8) 65%, transparent);
+  --iswc-scrollbar-thumb-hover-fallback: color-mix(in srgb, oklch(from var(--iswc-color-neutral) 0.5928 0.2106 26.5) 45%, oklch(from var(--iswc-color-neutral) 0.4951 0.0215 250.8));
   scrollbar-width: thin;
   scrollbar-color: var(--iswc-scrollbar-thumb, var(--iswc-scrollbar-thumb-fallback)) var(--iswc-scrollbar-track);
 }

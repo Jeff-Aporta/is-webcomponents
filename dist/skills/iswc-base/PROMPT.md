@@ -202,6 +202,8 @@ El repositorio contiene:
 
 Cuando exista una discrepancia entre una respuesta del LLM y el repositorio, prevalece siempre el repositorio.
 
+**Diseño**: todo lo visual cumple los lineamientos canónicos ([agents/specs/diseno.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/specs/diseno.md)): color solo derivado de la paleta (`oklch(from …)`, `color-mix()`; nada de hex), texto por superficie con `bg2font` (`data-iswc-surface`), Panda solo invierte la página, `prefers-reduced-motion` apaga lo decorativo, `ratio` en imágenes, paletas propias como plugin, 375 px sin scroll horizontal y OG completo.
+
 ---
 
 # Documentación (leer en este orden)

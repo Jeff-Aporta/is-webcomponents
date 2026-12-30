@@ -3,7 +3,7 @@
 /**
  * build.ts — `deno task build` (después de `build:scss`): el conversor del kit `construirApp`, al MISMO SHA que el pin
  * (`deno task pin` mueve esta URL con el resto). `src/js/**` y `view/**` → `dist/cdn/*.min.mjs` con splitting, `boot.ts`
- * en IIFE, `?v=`, `deps.json`, registrador `__PREFIJO__Loader.min.mjs` y bloque `iswc:precarga` de cada HTML.
+ * en IIFE, `?v=`, `deps.json`, registrador `__PREFIJO__Loader.min.mjs` y la precarga de cada página (en `boot.js`) y su bloque `iswc:precarga`.
  * `plugin` publica `dist/cdn/plugin.json` (`iswc-plugin/v1`) y copia `src/palettes/*.json` a `dist/cdn/palettes/`: otra app
  * carga esta con `iswcLoader.cargarPlugin({ usuario, repo, sha })` (rutas fijas; ver references/15-spa-y-paginas-sueltas.md §3).
  * Guía: skills/iswc-foundation/references/02-deno-y-build.md del kit.
@@ -14,9 +14,8 @@ import { construirApp, vigilarApp } from 'https://cdn.jsdelivr.net/gh/__REPO__@_
 import { KIT_TAGS, mapaRutas, PREFIJO, SHELL_CRITICO, tagsArranque, VIEW_TAGS } from '../js/kit-tags.ts';
 
 const fuente = (rel: string) => (rel.startsWith('js/') ? `src/${rel}` : rel).replace(/\.js$/, '.ts');
-// El módulo que el HTML importa al arrancar (`import('./dist/cdn/js/kit-tags.min.mjs')`). Si la página lo precarga
-// (aquí, con `app`), ese import() deja de ser un nivel de red: el módulo ya está en vuelo.
-const MODULO_ARRANQUE = 'src/js/kit-tags.ts';
+// El módulo que cada página carga al arrancar. Con `app`, `boot.js` lo precarga con todo su cierre: sin cascada.
+const MODULO_ARRANQUE = 'src/js/arranque.ts';
 const hola = { kit: [...SHELL_CRITICO], app: [...VIEW_TAGS.hola, MODULO_ARRANQUE] };
 const raiz = join(import.meta.dirname!, '..', '..');
 const version = (JSON.parse(Deno.readTextFileSync(join(raiz, 'deno.json'))) as { version?: string }).version ?? '0.1.0';

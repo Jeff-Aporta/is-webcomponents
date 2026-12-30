@@ -81,6 +81,8 @@ registrarTerminos('en', {
   seleccioneValoracion: 'Please select a rating',
   semana: 'Week',
   semanaPasada: 'Last week',
+  seleccionElegir: 'Select',
+  seleccionQuitar: 'Remove from selection',
   siguiente: 'Next',
   sinComandos: 'No commands to show.',
   sinResultados: 'No results',

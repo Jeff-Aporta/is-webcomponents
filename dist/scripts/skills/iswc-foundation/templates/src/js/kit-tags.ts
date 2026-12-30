@@ -40,6 +40,12 @@ export const VIEW_TAGS = {
   hola: ['__PREFIJO__-hola-mundo', '__PREFIJO__-hola'],
 } as const satisfies Record<string, readonly `__PREFIJO__-${string}`[]>;
 
+/**
+ * Vista con la que arranca la app (la que pinta el shell en el primer pintado). Las demás se cargan al navegar:
+ * el arranque mínimo NO baja el kit entero.
+ */
+export const VISTA_INICIAL: keyof typeof VIEW_TAGS = 'hola';
+
 export type AppTag = (typeof APP_TAGS)[number] | (typeof VIEW_TAGS)[keyof typeof VIEW_TAGS][number];
 export type Vista = keyof typeof VIEW_TAGS;
 
@@ -62,5 +68,5 @@ export function mapaRutas(): Record<string, string> {
   return mapa;
 }
 
-/** Tags que el shell pide al arrancar (transversales + todas las vistas). */
-export const tagsArranque = (): string[] => [...APP_TAGS, ...Object.values(VIEW_TAGS).flat()];
+/** Tags que el shell pide al arrancar: transversales + la vista inicial (las demás, al navegar). */
+export const tagsArranque = (): string[] => [...APP_TAGS, ...VIEW_TAGS[VISTA_INICIAL]];

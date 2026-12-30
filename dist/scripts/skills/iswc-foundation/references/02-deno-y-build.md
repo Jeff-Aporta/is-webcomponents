@@ -80,9 +80,9 @@ else await stop();
 - **`?v=`** solo en origen mutable (Pages, local) y nunca dentro de un `.mjs` ni en un chunk; `asset-hashes.json`.
 - **Registrador**: `L.registerApp({ tag: { href, type: 'module' } }, { installSheets: false })` y `<html data-icons>`; los
   cierres de cada tag (`<p>Loader.deps.json`) los pide con la primera interacción y los pasa con `configure({ deps })`.
-- **HTML**: el conversor escribe el bloque `<!-- iswc:precarga:inicio -->`…`<!-- iswc:precarga:fin -->` de cada página de
-  `html` (import map, precarga del kit y de la app, `is-base`/`palettes` sin bloquear, loader y registrador; ver 03) y
-  pone el `?v=` de las demás referencias a `dist/cdn/`. Idempotente.
+- **HTML**: el conversor escribe el bloque `<template data-iswc="precarga:inicio"></template>`…`<template data-iswc="precarga:fin"></template>` de cada página de
+  `html` (import map, loader y registrador; ver 03), deja en `dist/cdn/boot.js` la precarga de cada una (módulos del kit y de
+  la app, `is-base`/`palettes` sin bloquear) y pone el `?v=` de las demás referencias a `dist/cdn/`. Idempotente.
 
 ### Contrato de rendimiento (arranque y caché)
 
@@ -96,12 +96,12 @@ reglas R1..R7 y el ejemplo del manifiesto): [`src/cdn/loader.md`](https://raw.gi
   `deps` (el cierre de CADA tag), `chunks` (la lista completa de `_chunks/`) y `hashes` (hash de contenido del
   registrador, de cada entrada, de cada chunk y de cada paleta). Sin `hashes` el consumidor no puede invalidar la
   caché; sin `deps`/`chunks` descubre los módulos tag a tag (cascada).
-- **El `app` de cada página declara su cierre**: si el HTML importa un módulo de la app con `import()` (por ejemplo
-  `src/js/kit-tags.ts`), ese módulo va en el `app` de esa página en `html`; el build lo precarga con `modulepreload` y
+- **El `app` de cada página declara su cierre**: el módulo de la app que carga la página (`src/js/arranque.ts`) va en el
+  `app` de esa página en `html`; `boot.js` lo precarga con todo su cierre y
   no hay cascada:
 
   ```ts
-  html: [{ archivo: 'index.html', kit: [...SHELL_CRITICO], app: [...tagsArranque(), 'src/js/kit-tags.ts'] }],
+  html: [{ archivo: 'index.html', kit: [...SHELL_CRITICO], app: [...tagsArranque(), 'src/js/arranque.ts'] }],
   ```
 
 **Cómo se comprueba**: el guardián del kit (`src/cdn/build/contrato-rendimiento.ts`) mira lo publicado (`dist/cdn/`) y
@@ -138,8 +138,8 @@ cascada (`html-cascada`) o una referencia va sin `?v=` en origen mutable (`html-
    página con su `kit` (tags del kit que pinta al arrancar) y su `app` (tags y fuentes propias del arranque), y si hace
    falta `externos`/`importMap`/`precargas` (un vendor propio) o `lote` (armazón en un módulo).
 3. **HTML**: quitar el import map, el `<script>` del loader y el del registrador y poner en su lugar las marcas
-   `<!-- iswc:precarga:inicio -->` / `<!-- iswc:precarga:fin -->`; las referencias propias pasan a `.min.mjs`
-   (`dist/cdn/js/kit-tags.min.mjs`). Sin `?v=` a mano: lo pone el build.
+   `<template data-iswc="precarga:inicio"></template>` / `<template data-iswc="precarga:fin"></template>`; las referencias propias pasan a `.min.mjs`
+   (`dist/cdn/js/arranque.min.mjs`). Sin `?v=` a mano: lo pone el build.
 4. **Tests** que importan lo publicado: `dist/cdn/<ruta>.js` → `dist/cdn/<ruta>.min.mjs`; el registrador es
    `<p>Loader.min.mjs`.
 5. **`deno task build`** y revisar el informe (`[construirApp] N entradas + M chunks · KB · tags · HTML reescritos`).

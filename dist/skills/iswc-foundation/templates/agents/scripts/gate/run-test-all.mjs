@@ -11,7 +11,7 @@
 //   5. test:e2e    - agents/tests/e2e en navegador (Playwright); cooldown por prueba.
 //
 // Por defecto corre TODO y sale con el peor exit (todos los rojos de una vez); `--halt` corta en el
-// primer rojo. `TEST_COOLDOWN=0` o `--sin-cooldown` corren todo (diagnostico; el sync nunca los usa).
+// primer rojo. REGLA DURA: el cooldown no se salta jamas.
 //
 // `--trigger` (plan maestro «PLAN-TRIGGERS-AGENTES» §3.3): si el gate sale rojo, escribe el
 // contexto del agente en `.tmp/trigger-tests.md` y llama a

@@ -245,10 +245,10 @@ function createTestCooldownSqlite(opts) {
 }
 function testCooldownFromEnv(opts = {}) {
   const dbPath = opts.dbPath ?? process.env.TEST_COOLDOWN_DB ?? join(process.cwd(), ".tmp", "test-cooldown.sqlite");
-  const base = {
-    disabled: process.env.TEST_COOLDOWN === "0" || process.argv.includes("--sin-cooldown"),
-    ...opts
-  };
+  if (process.env.TEST_COOLDOWN === "0" || process.argv.includes("--sin-cooldown")) {
+    throw new Error("El cooldown no se salta jam\xE1s: quita --sin-cooldown o TEST_COOLDOWN=0. Lo que pas\xF3 en verde hace poco se pausa y ya volver\xE1 a probarse; para probar lo que acabas de cambiar, suelta solo esas pruebas (until: -1).");
+  }
+  const base = opts;
   if (dbPath.endsWith(".json")) return createTestCooldown({ ...base, dbPath });
   if (!hayDriverSqlite()) return createTestCooldown({ ...base, dbPath: join(process.cwd(), ".tmp", "test-cooldown.json") });
   const app2 = process.env.TEST_COOLDOWN_APP ?? basename(process.cwd());
@@ -269,7 +269,7 @@ var COOLDOWN = testCooldownFromEnv();
 var ID = testId("agents/skills/iswc-foundation/tools/probar-foundation.ts", "*");
 var enCooldown = COOLDOWN.check(ID);
 if (enCooldown.skip) {
-  console.log(`[cooldown] ~ probar-foundation (faltan ${formatMs(enCooldown.remainingMs)}); --sin-cooldown para forzar`);
+  console.log(`[cooldown] ~ probar-foundation (faltan ${formatMs(enCooldown.remainingMs)})`);
   Deno.exit(0);
 }
 var INICIO = Date.now();
@@ -312,7 +312,7 @@ var app = join2(tmp, "app-prueba");
 var code = await correr([Deno.execPath(), "run", "-A", join2(AQUI, "create-iswc-app.ts"), app, "--prefijo=prueba", "--titulo=App de prueba", ...pasar], AQUI);
 if (!code) code = await herramientaDeIconosLocal(app);
 if (!code) code = await correr([Deno.execPath(), "install"], app);
-if (!code) code = await correr([Deno.execPath(), "task", "test:all"], app, { TEST_COOLDOWN: "0" });
+if (!code) code = await correr([Deno.execPath(), "task", "test:all"], app);
 console.log(`
 [probar-foundation] ${code ? `ROJO (rc=${code})` : "VERDE"} \xB7 app en ${app}`);
 COOLDOWN.record(ID, Date.now() - INICIO, !code);

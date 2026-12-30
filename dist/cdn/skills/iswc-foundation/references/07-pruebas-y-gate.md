@@ -21,8 +21,9 @@ Sin IA de pago en las pruebas (ni Stagehand ni jueces LLM). El juez semántico l
 - Prueba: `{ nombre (id único, incluye su [W-*]), categoria: 'what'|'how', correr(ctx), timeoutMs?, nivel?: 'error'|'aviso', saltar? }`.
 - `ctx`: `expect(etiqueta, ok, detalle?)`, `eq(etiqueta, actual, esperado)`, `aviso`, `diag`, `saltar(motivo)`, `signal`.
 - Corren una por una; un id repetido aborta antes de correr; un archivo que no carga es rojo.
-- **Cooldown x1440** (un día por minuto, 2026-10-12): verde de 1 min → 24 h sin repetirse, 30 s → 12 h; rojo corre siempre. `TEST_COOLDOWN=0` o
-  `--sin-cooldown` solo para diagnóstico (nunca en el sync). Memoria en `.tmp/`. Varias instancias sobre el mismo
+- **Cooldown x1440** (un día por minuto, 2026-10-12): verde de 1 min → 24 h sin repetirse, 30 s → 12 h; rojo corre siempre.
+  **REGLA DURA, sin excepciones: el cooldown no se salta jamás** (ni una persona ni un agente). `TEST_COOLDOWN=0` y `--sin-cooldown` paran la corrida.
+  Lo que acabas de cambiar se suelta solo (`until: -1` en sus pruebas). Memoria en `.tmp/`. Varias instancias sobre el mismo
   JSON (el gate del sync y el runner como paso hijo) no se pisan: `record()` relee el archivo y fusiona solo su entrada.
   La escritura de ese JSON es **atómica** (temporal + renombrar) con el **módulo compartido** `deno-utils`
   (`escribirAtomico`, que el kit consume **por CDN con su pin por SHA**, en `src/vendor-distributions/shared/deno-utils.ts`):

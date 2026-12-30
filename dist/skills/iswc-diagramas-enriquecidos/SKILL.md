@@ -252,7 +252,7 @@ perezoso con tres botones (SVG, PNG, Interactivo) que abren en pestaña nueva; e
 Que documentos hay que leer cuando el encargo es de este dominio. La lista sale de
 `agents/scripts/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
 
-- **En este repo**: [agents/specs/diagramas/spec.md](../../agents/specs/diagramas/spec.md) · [src/components/helpers/utils/md-iswc-fences.md](../../src/components/helpers/utils/md-iswc-fences.md)
+- **En este repo**: [agents/specs/diagramas/spec.md](../../specs/diagramas/spec.md) · [src/components/helpers/utils/md-iswc-fences.md](../../../src/components/helpers/utils/md-iswc-fences.md)
 - **En el repo de ISWC Data Kit (datos y diagramas)**: [agents/specs/README.md](https://raw.githubusercontent.com/Jeff-Aporta/iswc-data-kit/main/agents/specs/README.md) · [src/js/diagrams/utils/vector-flow.md](https://raw.githubusercontent.com/Jeff-Aporta/iswc-data-kit/main/src/js/diagrams/utils/vector-flow.md) · [src/js/diagrams/utils/diagram-flow.md](https://raw.githubusercontent.com/Jeff-Aporta/iswc-data-kit/main/src/js/diagrams/utils/diagram-flow.md) · [src/js/diagrams/README.md](https://raw.githubusercontent.com/Jeff-Aporta/iswc-data-kit/main/src/js/diagrams/README.md)
 - La lib de datos y diagramas (iswc-data-kit, ex iswc-diagrams) es su repo: ahi estan las fichas de cada iswd-*.
 <!-- eco:fin -->

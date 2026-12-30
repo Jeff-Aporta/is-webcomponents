@@ -12,6 +12,10 @@ Si dos guías describen el mismo concepto con palabras distintas, la
 inferencia falla. Esta referencia fija tono, formato y convenciones
 visuales para que todas las fichas se lean igual.
 
+> El estilo visual del **componente** (no de su ficha) lo fijan los lineamientos de diseño:
+> [agents/specs/diseno.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/specs/diseno.md). La ficha de un componente con animación dice qué hace con
+> `prefers-reduced-motion`; la de una imagen, que lleva `ratio`.
+
 ## Tono
 
 - **Directo.** Decir lo que el componente **es**, no lo que **podría

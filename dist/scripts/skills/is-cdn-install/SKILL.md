@@ -232,7 +232,7 @@ No inventar props/eventos que no están en el MD.
 Si la app tiene componentes propios en TypeScript (estándar `iswc-foundation`), el bloque de instalación de sus HTML
 (import map, `modulepreload`, hojas base, loader y registrador) no se escribe a mano: lo escribe `construirApp`, que la
 app ejecuta desde el pin (`https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@<sha40>/dist/cdn/build/construir-app.ts`)
-entre las marcas `<!-- iswc:precarga:inicio -->` y `<!-- iswc:precarga:fin -->`. Guía:
+entre las marcas `<template data-iswc="precarga:inicio"></template>` y `<template data-iswc="precarga:fin"></template>`. Guía:
 [02-deno-y-build.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/skills/iswc-foundation/references/02-deno-y-build.md).
 
 ## Scripts online (Deno, siempre `@main` con `--reload`)
@@ -260,6 +260,6 @@ deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcompone
 Que documentos hay que leer cuando el encargo es de este dominio. La lista sale de
 `agents/scripts/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
 
-- **En este repo**: [agents/specs/cdn.md](../../agents/specs/cdn.md) · [src/cdn/loader.md](../../src/cdn/loader.md) · [src/cdn/README.md](../../src/cdn/README.md) · [src/cdn/build/README.md](../../src/cdn/build/README.md) · [agents/skills/is-cdn-install/reference.md](../../agents/skills/is-cdn-install/reference.md) · [agents/skills/iswc-foundation/references/06-pines-y-vendor.md](../../agents/skills/iswc-foundation/references/06-pines-y-vendor.md) · [agents/skills/iswc-foundation/references/02-deno-y-build.md](../../agents/skills/iswc-foundation/references/02-deno-y-build.md)
+- **En este repo**: [agents/specs/cdn.md](../../specs/cdn.md) · [src/cdn/loader.md](../../../src/cdn/loader.md) · [src/cdn/README.md](../../../src/cdn/README.md) · [src/cdn/build/README.md](../../../src/cdn/build/README.md) · [agents/skills/is-cdn-install/reference.md](reference.md) · [agents/skills/iswc-foundation/references/06-pines-y-vendor.md](../iswc-foundation/references/06-pines-y-vendor.md) · [agents/skills/iswc-foundation/references/02-deno-y-build.md](../iswc-foundation/references/02-deno-y-build.md)
 - Cubre la distribucion por CDN (jsDelivr / GitHub Pages), el pin por SHA y el bootstrap.
 <!-- eco:fin -->

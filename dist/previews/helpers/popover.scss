@@ -35,7 +35,7 @@
     background: var(--iswc-bg-elev);
     color: var(--iswc-text);
     border: 1px solid var(--iswc-border);
-    box-shadow: var(--iswc-shadow, 0 .5405em 1.6216em rgb(0 0 0 / 30%));
+    box-shadow: var(--iswc-shadow, 0 .5405em 1.6216em oklch(from var(--iswc-color-neutral) 0 0 0 / 30%));
     font-family: var(--iswc-font-family);
     font-size: 0.925em;
     line-height: 1.45;
