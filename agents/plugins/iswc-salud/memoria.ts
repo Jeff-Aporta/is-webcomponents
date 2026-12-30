@@ -18,6 +18,9 @@ import { abrirAlmacen } from "./fns/almacen.ts";
 import { crearCooldown, migrarCooldownsJson } from "./fns/cooldown.ts";
 import type { TAlmacenSalud, TCooldownContexto } from "./schemas.ts";
 
+/** ¿Este archivo cubre el cambio (`COOLDOWN_SUELTA`)? Para los corredores que no son los del kit. */
+export { sueltaCooldown } from "../../../src/vendor-distributions/shared/testing/test-cooldown.ts";
+
 const carpeta = (): string => process.env["COOLDOWN_DIR"] ?? join(homedir(), ".cooldown");
 
 /** El almacén del proyecto. Trae una vez lo que hubiera en el JSON de antes (`~/.cooldown/<app>.json`). */
@@ -28,11 +31,11 @@ export async function abrirMemoria(app: string): Promise<TAlmacenSalud> {
 }
 
 /** El cooldown del proyecto con la forma que piden los corredores del kit. Se abre al primer uso. */
-export function memoriaDe(app: string): TestCooldown {
+export function memoriaDe(app: string): TestCooldown & Required<Pick<TestCooldown, "corrida">> {
     let abierta: Promise<TAlmacenSalud> | null = null;
     const almacen = (): Promise<TAlmacenSalud> => abierta ??= abrirMemoria(app);
     const cool = async (): Promise<TCooldownContexto> => crearCooldown(await almacen(), { app, contexto: "e2e" });
-    const memoria: TestCooldown = {
+    const memoria: TestCooldown & Required<Pick<TestCooldown, "corrida">> = {
         async check(id) {
             const c = await (await cool()).check(id);
             return c.skip ? { skip: true, until: c.until, remainingMs: c.remainingMs } : { skip: false };
@@ -70,7 +73,7 @@ export function memoriaDe(app: string): TestCooldown {
 }
 
 /** Deja la memoria del proyecto puesta para los corredores de este proceso. */
-export function usarMemoria(app: string): TestCooldown {
+export function usarMemoria(app: string): ReturnType<typeof memoriaDe> {
     const memoria = memoriaDe(app);
     globalThis.__iswcCooldown = () => memoria;
     return memoria;
