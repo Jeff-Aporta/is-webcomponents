@@ -11,7 +11,7 @@
   "imports": {
     "@jeff-aporta/iswc-base/": "https://cdn.jsdelivr.net/gh/__REPO__@__SHA__/dist/cdn/",
     "@iswc/salud/": "https://cdn.jsdelivr.net/gh/__REPO__@__SHA__/agents/plugins/iswc-salud/",
-    "@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@752fd041ba5636ed2513901edd4d67b83b292350/",
+    "@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@c0f12ed82e18fa1b2fcf37c4084bcd862ded6906/",
     "@Jeff-Aporta/wc-base/": "https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/de72fa6916b42d91ee3e8bfecfbcbeb67c97114d/src/vendor-distributions/shared/",
     "kysely": "npm:kysely@0.28.17",
     "iswc:css": "./src/utils/iswc-css-vacio.ts",
@@ -23,7 +23,9 @@
     "sass": "npm:sass@^1.105.0",
     "@std/http/file-server": "jsr:@std/http@1/file-server",
     "@iswc/component-schemas": "https://raw.githubusercontent.com/__REPO__/__SHA__/src/previews/_kit/schemas.ts",
-    "@iswc/loader-schemas": "https://raw.githubusercontent.com/__REPO__/__SHA__/src/cdn/schemas.ts"
+    "@iswc/loader-schemas": "https://raw.githubusercontent.com/__REPO__/__SHA__/src/cdn/schemas.ts",
+    "@jeff-aporta/iswc-base/styles/schemas.ts": "https://raw.githubusercontent.com/__REPO__/__SHA__/src/styles/schemas.ts",
+    "@jeff-aporta/iswc-base/cdn/build/catalogo.schemas.ts": "https://raw.githubusercontent.com/__REPO__/__SHA__/src/cdn/build/catalogo.schemas.ts"
   },
   "tasks": {
     "build:scss": "deno run -A agents/scripts/build/build-scss.mjs",
