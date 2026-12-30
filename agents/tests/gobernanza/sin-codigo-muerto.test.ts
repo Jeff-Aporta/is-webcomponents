@@ -33,6 +33,8 @@ export const EXCEPCIONES_ARCHIVO: [string, string][] = [
   ['src/core/plantilla.ts', 'molde público: plantilla html de render() (F8)'],
   ['src/core/iswc-form-control.ts', 'molde público de los controles de formulario (F8)'],
   ['src/core/localize.ts', 'API pública de idioma del kit (F8: registrarTerminos, formato, resolverLocale/Dir)'],
+  ['src/core/seleccion.ts', 'API pública del kit: seleccion(), la importan las apps y los catálogos de los plugins'],
+  ['src/core/seleccion.schemas.ts', 'contratos públicos de seleccion() (acciones y menú): los importan los catálogos'],
   ['src/core/i18n/', 'diccionarios por idioma: localize.ts los carga con import()'],
   ['src/core/attrs.ts', 'atributos públicos del molde'],
   ['src/core/app-init.ts', 'lo pinean las apps (DER docs, Avatar)'],

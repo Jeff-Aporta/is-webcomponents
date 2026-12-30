@@ -35,6 +35,8 @@ el acceso al CDN. Si algo lo usan mas de un componente y no es un componente, vi
 - `icon-loader.ts` — la carga de iconos.
 - `iswc-storage.ts` — el almacen con prefijo `iswc:` (llaves de la app).
 - `forma.ts` — la memoria de forma de una vista (`rememberShape`, `shapeOf`: un entero 0..200 bajo `iswc:shape:*`, nunca datos) para reservar esqueletos.
+- `seleccion.ts` — `seleccion(host, …)`: elegir varios en cualquier lista (ctrl/mayús+clic, pulsación larga, clic derecho,
+  teclado), por id y sin DOM propio; esquema en `seleccion.schemas.ts`. Ficha: [seleccion.md](seleccion.md).
 - `fx.ts` — los efectos `iswc-fx-*` (pulse, radar, run, breathe, shimmer, flash, pop y esqueleto) y `useFx(shadowRoot)`. Ficha: [[transversales/iswc-full/base/is-webcomponents/src/core/fx|src/core/fx.md]].
 - `url-corta.ts` — los enlaces cortos (`#u-<código>`) que publica el acortador del server de la app:
   al abrir la app se detecta el fragmento, se pregunta al server (`initUrlCorta`) y se lleva al
