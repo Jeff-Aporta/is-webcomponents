@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
 import { MARCA_VIEJA, traeMarcaEjemplo } from './_identidad.mjs';
-import { PALETTES, DEFAULT_PALETTE, palettesScss, checkPaletteContrast, PALETTE_FAMILIES, brandOf, contrastRatio, solidFill } from '../../../src/styles/palette-build.ts';
+import { PALETTES, DEFAULT_PALETTE, palettesScss, checkPaletteContrast, PALETTE_FAMILIES, brandOf, brandFillOf, contrastRatio, hslToRgb, solidFill, toHex } from '../../../src/styles/palette-build.ts';
 
 const { test, lista } = coleccionPruebas({ categoria: 'what' });
 const root = join(import.meta.dirname ?? '.', '..', '..', '..');
@@ -48,21 +48,54 @@ test('palettes: palettes.scss generado desde palettes.json', () => {
 
 test('palettes: contraste AA en todas las paletas × claro/oscuro × panda', () => {
   const { checked, failures } = checkPaletteContrast();
-  // 18 pares del contrato: textos, letra sobre la marca y, desde diciembre de 2026, la marca y su relleno contra el fondo.
-  assert.equal(checked, TOTAL * 2 * 18);
+  // 17 pares en claro y 18 en oscuro (allí el relleno también se despega del fondo). 18 pares del contrato: textos, letra sobre la marca y, desde diciembre de 2026, la marca y su relleno contra el fondo.
+  assert.equal(checked, TOTAL * (17 + 18));
   assert.deepEqual(failures.map((f) => `${f.palette} ${f.theme}${f.panda ? '+panda' : ''} ${f.fg}/${f.bg} ${f.ratio}<${f.min}`), []);
 });
 
-test('palettes: el main se despega del fondo con cualquier semilla, tambien la de la marca de una empresa', () => {
-  const marcas = [{ h: 39, s: '89%', b: '52%' }, { h: 178, s: '69%', b: '33%' }, { h: 0, s: '0%', b: '4%' }, { h: 60, s: '100%', b: '90%' }, { h: 240, s: '100%', b: '50%' }];
-  const flojas: string[] = [];
-  for (const p of [...PALETTES, ...marcas]) {
-    for (const [theme, bg, min] of [['dark', [21, 26, 32], 4.5], ['light', [255, 255, 255], 3]] as const) {
-      const ratio = contrastRatio(solidFill(brandOf(p, theme)).fill, [...bg]);
-      if (ratio < min) flojas.push(`${JSON.stringify(p).slice(0, 60)} ${theme} ${ratio.toFixed(1)}`);
+/** Luminosidad oklch (0–1) de un color sRGB. */
+function lightness(rgb: readonly number[]): number {
+  const [r, g, b] = rgb.map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)) as [number, number, number];
+  return 0.2104542553 * Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
+    + 0.793617785 * Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
+    - 0.0040720468 * Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+}
+
+const BRANDS = [{ h: 39, s: '89%', b: '52%' }, { h: 20, s: '88%', b: '40%' }, { h: 178, s: '69%', b: '33%' }, { h: 0, s: '0%', b: '4%' }, { h: 60, s: '100%', b: '90%' }, { h: 240, s: '100%', b: '50%' }];
+
+test('palettes: cada paleta del kit declara cuánto puede cambiar el brillo de su marca', () => {
+  assert.deepEqual(catalogo.filter((p) => !(p as { brightness?: unknown }).brightness).map((p) => p.value), []);
+});
+
+test('palettes: con brightness 0 la marca y su botón son el color exacto, y la letra contrasta', () => {
+  const failures: string[] = [];
+  for (const p of [...PALETTES, ...BRANDS]) for (const theme of ['light', 'dark'] as const) {
+    const exact = { ...p, brightness: { darker: 0, lighter: 0 } };
+    const seed = hslToRgb(p.h, parseFloat(p.s) / 100, parseFloat(p.b) / 100);
+    for (const color of [brandOf(exact, theme), brandFillOf(exact, theme), solidFill(seed, 0).fill]) if (toHex(color) !== toHex(seed)) failures.push(`${JSON.stringify(p).slice(0, 50)} ${theme}: ${toHex(seed)} → ${toHex(color)}`);
+    const { fill, text } = solidFill(seed, 0);
+    if (contrastRatio(fill, text) < 4.5) failures.push(`${JSON.stringify(p).slice(0, 50)} letra`);
+  }
+  assert.deepEqual(failures, []);
+});
+
+test('palettes: la marca y su botón nunca se alejan más de lo que dice brightness', () => {
+  const failures: string[] = [];
+  for (const p of [...PALETTES, ...BRANDS]) for (const darker of [0, 4, 10, 25]) for (const lighter of [0, 4, 10, 25]) for (const theme of ['light', 'dark'] as const) {
+    const q = { ...p, brightness: { darker, lighter } };
+    const seed = lightness(hslToRgb(p.h, parseFloat(p.s) / 100, parseFloat(p.b) / 100));
+    for (const color of [brandOf(q, theme), brandFillOf(q, theme)]) {
+      const moved = (lightness(color) - seed) * 100;
+      if (moved < -darker - 0.6 || moved > lighter + 0.6) failures.push(`${JSON.stringify(p).slice(0, 50)} ${theme} -${darker}/+${lighter}: ${moved.toFixed(1)}`);
     }
   }
-  assert.deepEqual(flojas, []);
+  assert.deepEqual(failures.slice(0, 8), []);
+});
+
+test('palettes: un ámbar de marca llena el botón con su color exacto en claro y en oscuro', () => {
+  const amber = BRANDS[0]!;
+  const seed = toHex(hslToRgb(amber.h, 0.89, 0.52));
+  assert.deepEqual([toHex(brandFillOf(amber, 'light')), toHex(brandFillOf(amber, 'dark'))], [seed, seed]);
 });
 
 test('palettes: sin nombres de marca en el catálogo de paletas', () => {

@@ -215,13 +215,16 @@ export function assertColorMixContract(): void {
  * Brand NO usa color-mix() porque su base cambia con la paleta
  * (h/s/b vienen de `<html data-palette="...">`). Para preservar hue y
  * saturacion al oscurecer, la rampa se calcula con `hsl(from base ...)`
- * de dos formas:
+ * de tres formas:
  *
  *   - paler/pale: la L se FIJA al valor (97% / 93%). El "fondo pastel"
  *     del brand quiere llegar cerca del blanco sin perder el hue.
  *
- *   - strong/stronger/strongest: la L se MULTIPLICA por un factor
- *     descendente (0.88 → 0.72 → 0.56). Asi la escala es monotona
+ *   - strong: el fondo sólido de la marca (`--iswc-color-brand-fill`), que respeta el
+ *     `brightness` de la paleta.
+ *
+ *   - stronger/strongest: la L se MULTIPLICA por un factor
+ *     descendente (0.72 → 0.56). Asi la escala es monotona
  *     (mas oscuro cuanto menor factor) y respeta la L original del
  *     tono de marca.
  *
@@ -233,10 +236,10 @@ export function assertColorMixContract(): void {
  * La interfaz publica (los 6 tokens por familia) es IDENTICA a la de
  * color-mix; solo cambia la matematica del derivado.
  */
-export const ISWC_BRAND_LIGHTNESS: Record<IswcColorVariant, { mode: 'fixed' | 'factor'; value: string }> = {
+export const ISWC_BRAND_LIGHTNESS: Record<IswcColorVariant, { mode: 'fixed' | 'factor' | 'fill'; value: string }> = {
   paler: { mode: 'fixed', value: '97%' },
   pale: { mode: 'fixed', value: '93%' },
-  strong: { mode: 'factor', value: '0.88' },
+  strong: { mode: 'fill', value: 'var(--iswc-color-brand-fill)' },
   stronger: { mode: 'factor', value: '0.72' },
   strongest: { mode: 'factor', value: '0.56' },
 };
@@ -247,6 +250,7 @@ export const ISWC_BRAND_LIGHTNESS: Record<IswcColorVariant, { mode: 'fixed' | 'f
  */
 export function brandVariantRule(variant: IswcColorVariant): string {
   const param = ISWC_BRAND_LIGHTNESS[variant];
+  if (param.mode === 'fill') return param.value;
   const l = param.mode === 'fixed'
     ? param.value
     : `calc(l * ${param.value})`;
@@ -264,7 +268,7 @@ export const BRAND_SEED_CSS = 'hsl(calc(var(--iswc-brand-h) * 1deg) var(--iswc-b
 /**
  * EL MAIN SIEMPRE SE DESPEGA DEL FONDO. Es la semilla con su tono y su croma, y con la luminosidad (L de oklch) dentro de lo que
  * contrasta en cada tema: en oscuro no baja de `dark` (ni de `letra` + c/2, donde el relleno del botón pasa a llevar letra oscura en vez de
- * oscurecerse) y en claro no pasa de `light`. Una semilla oscura (jade, lapislázuli) se perdía
+ * oscurecerse) y en claro no pasa de `light`. Todo dentro del `brightness` de la paleta. Una semilla oscura (jade, lapislázuli) se perdía
  * en el fondo oscuro y el botón principal parecía secundario. La que ya contrasta no cambia.
  */
 export const BRAND_L = { dark: 0.74, light: 0.645, letra: 0.66 } as const;
@@ -272,11 +276,38 @@ export const BRAND_L = { dark: 0.74, light: 0.645, letra: 0.66 } as const;
 /** Al aclararse, un color se lava: su croma sube con lo que se aclara, hasta `max`. Un gris sigue gris y uno ya vivo no cambia. */
 export const BRAND_CROMA = { sube: 1.6, max: 0.17, tramo: 5 } as const;
 
-const vivo = `max(c, min(c * ${BRAND_CROMA.sube}, ${BRAND_CROMA.max}))`;
-const croma = `calc(c + clamp(0, (${BRAND_L.dark} - l) * ${BRAND_CROMA.tramo}, 1) * (${vivo} - c))`;
+/** Sin `brightness` en la paleta, la marca se mueve como mucho 10 puntos de luminosidad en cada sentido. */
+export const BRAND_BRIGHTNESS = { darker: 10, lighter: 10 } as const;
 
-/** El main en CSS: `light-dark()` elige según el tema del nodo, también en las muestras sueltas del selector. */
-export const BRAND_CSS = `light-dark(oklch(from var(--iswc-color-seed) min(l, ${BRAND_L.light}) c h), oklch(from var(--iswc-color-seed) max(l, ${BRAND_L.dark}, calc(${BRAND_L.letra} + ${vivo} * 0.5)) ${croma} h))`;
+/** La luminosidad de un fondo sólido con letra blanca: ahí el blanco contrasta 4.5 o más en cualquier tono. */
+export const FILL_L = 0.54;
+
+const darker = `var(--iswc-brand-darker, ${BRAND_BRIGHTNESS.darker / 100})`;
+const lighter = `var(--iswc-brand-lighter, ${BRAND_BRIGHTNESS.lighter / 100})`;
+const vivo = `max(c, min(c * ${BRAND_CROMA.sube}, ${BRAND_CROMA.max}))`;
+const croma = `calc(c + clamp(0, min(${BRAND_L.dark} - l, ${lighter}) * ${BRAND_CROMA.tramo}, 1) * (${vivo} - c))`;
+const lClara = `max(min(l, ${BRAND_L.light}), l - ${darker})`;
+
+/**
+ * El main en CSS: `light-dark()` elige según el tema del nodo, también en las muestras sueltas del selector. Nunca se
+ * aleja de la semilla más de lo que dice el `brightness` de la paleta: con 0 es la semilla exacta.
+ */
+export const BRAND_CSS = `light-dark(oklch(from var(--iswc-color-seed) ${lClara} calc(c * ${lClara} / max(l, 0.01)) h), oklch(from var(--iswc-color-seed) min(max(l, ${BRAND_L.dark}, calc(${BRAND_L.letra} + ${vivo} * 0.5)), l + ${lighter}) ${croma} h))`;
+
+/** `fondo-solido()` de _mixins.scss: el color como fondo, oscurecido solo si cabe en `margen`. */
+export function fillCss(color: string, margen: string): string {
+  const sobra = `max(0, l - ${FILL_L})`;
+  const blanca = 'clamp(0, round(calc((var(--iswc-bg2font-umbral, 0.65) + c * 0.5 - l) * 1000), 1), 1)';
+  const cabe = `clamp(0, round(calc((${margen} - ${sobra}) * 1000), 1) + 1, 1)`;
+  const baja = `${sobra} * ${blanca} * ${cabe}`;
+  return `oklch(from ${color} calc(l - ${baja}) calc(c * (1 - ${baja} / max(l, 0.01))) h)`;
+}
+
+/**
+ * El fondo sólido de la marca (botón lleno). En claro sale de la semilla y no del main: el main se oscurece para verse
+ * como línea o icono sobre blanco, y un botón no lo necesita. En oscuro sale del main, que ya se despega del fondo.
+ */
+export const BRAND_FILL_CSS = `light-dark(${fillCss('var(--iswc-color-seed)', darker)}, ${fillCss('var(--iswc-color-brand)', darker)})`;
 
 /**
  * Bloque CSS completo (selector + base + 5 variantes) para la rampa brand.
@@ -284,9 +315,10 @@ export const BRAND_CSS = `light-dark(oklch(from var(--iswc-color-seed) min(l, ${
  *   :root, [data-palette] {
  *     --iswc-color-seed: hsl(calc(var(--iswc-brand-h) * 1deg) var(--iswc-brand-s) var(--iswc-brand-b));
  *     --iswc-color-brand: light-dark(…);
+ *     --iswc-color-brand-fill: light-dark(…);
  *     --iswc-color-brand-paler: hsl(from var(--iswc-color-brand) h s 97%);
  *     --iswc-color-brand-pale: hsl(from var(--iswc-color-brand) h s 93%);
- *     --iswc-color-brand-strong: hsl(from var(--iswc-color-brand) h s calc(l * 0.88));
+ *     --iswc-color-brand-strong: var(--iswc-color-brand-fill);
  *     --iswc-color-brand-stronger: hsl(from var(--iswc-color-brand) h s calc(l * 0.72));
  *     --iswc-color-brand-strongest: hsl(from var(--iswc-color-brand) h s calc(l * 0.56));
  *   }
@@ -295,6 +327,7 @@ export function brandFamilyBlock(selector: string): string {
   const lines = [
     `  --iswc-color-seed: ${BRAND_SEED_CSS};`,
     `  --iswc-color-brand: ${BRAND_CSS};`,
+    `  --iswc-color-brand-fill: ${BRAND_FILL_CSS};`,
     '  --iswc-brand: var(--iswc-color-brand);',
     ...brandRampRules(),
   ];

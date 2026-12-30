@@ -369,7 +369,11 @@ guiones, empieza por el prefijo del plugin y no puede repetir una del kit (salvo
 ]
 ```
 
-Campos: `h` (0–360), `s` y `b` (`56%`), opcionales `contrastH/S/L`, `tint` y `fontTint` (0–2; **`tint: 0` = superficies en
+`brightness: { "darker": 10, "lighter": 10 }` es el tope de cambio de brillo de la marca, en puntos de luminosidad
+oklch (0–100): el kit usa solo lo que hace falta para que se lea y nunca lo supera. **Con `0` y `0` el color es exacto**
+y solo cambia la letra (blanca o negra). Sin el campo valen 10 y 10.
+
+Campos: `h` (0–360), `s` y `b` (`56%`), opcionales `brightness`, `contrastH/S/L`, `tint` y `fontTint` (0–2; **`tint: 0` = superficies en
 grises neutros**, p. ej. `crm-suspendida`: `{ "h": 0, "s": "0%", "b": "50%", "tint": 0 }`), `label`, `family` (grupo del selector;
 por defecto el `titulo` de la app), `origin`, `mood`. Cada consumidor define las suyas: el kit no trae paletas de estado. Una
 escala de peligro, de naranja a rojo, son cinco paletas `crm-peligro-1..5` con `h` de 35 a 0.

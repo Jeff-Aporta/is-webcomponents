@@ -176,7 +176,7 @@ function normalizarPaleta(p: ArchivoPaletas[number], grupo: string): PaletaExter
     h: p.h, s: p.s, b: p.b,
     ...(p.contrastH !== undefined ? { contrastH: p.contrastH } : {}), ...(p.contrastS ? { contrastS: p.contrastS } : {}),
     ...(p.contrastL ? { contrastL: p.contrastL } : {}), ...(p.tint !== undefined ? { tint: p.tint } : {}),
-    ...(p.fontTint !== undefined ? { fontTint: p.fontTint } : {}),
+    ...(p.fontTint !== undefined ? { fontTint: p.fontTint } : {}), ...(p.brightness ? { brightness: p.brightness } : {}),
     ...(p.init ? { init: p.init } : {}), ...(p.variante ? { variante: p.variante } : {}),
   };
 }

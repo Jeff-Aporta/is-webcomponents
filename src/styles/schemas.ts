@@ -33,6 +33,13 @@ export type IswcColorMixFamily = z.infer<typeof IswcColorMixFamilySchema>;
 const PaletteFamilySchema = z.enum(['rojos', 'calidos', 'verdes', 'azules', 'violetas', 'neutros']);
 export type PaletteFamily = z.infer<typeof PaletteFamilySchema>;
 
+/**
+ * Cuánto puede cambiar el brillo de la marca, en puntos de luminosidad oklch (0–100): `darker` hacia oscuro y `lighter`
+ * hacia claro. Es un tope sobre el color de la paleta, no una meta: solo se usa lo que hace falta. Con 0 el color es exacto.
+ */
+export const PaletteBrightnessSchema = z.object({ darker: z.number().min(0).max(100), lighter: z.number().min(0).max(100) }).strict();
+export type PaletteBrightness = z.infer<typeof PaletteBrightnessSchema>;
+
 const PaletteConfigSchema = z.object({
   value: z.string(),
   label: z.string(),
@@ -47,6 +54,7 @@ const PaletteConfigSchema = z.object({
   contrastL: z.string().optional(),
   tint: z.number().optional(),
   fontTint: z.number().optional(),
+  brightness: PaletteBrightnessSchema.optional(),
 });
 export type PaletteConfig = z.infer<typeof PaletteConfigSchema>;
 

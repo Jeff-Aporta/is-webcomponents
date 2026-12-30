@@ -59,21 +59,44 @@
 //   Para un color propio del componente (su acento, el estado de una fila). Un color de marca o de familia no
 //   se escribe tal cual como letra ni se tapa con una letra fija: no contrasta en todas las paletas.
 //   · `tinta($color)`: ese color como LETRA o icono sobre la superficie donde está.
-//   · `@include relleno($color)`: ese color como FONDO sólido con su letra. Si la letra sale blanca, el fondo baja
-//     su luminosidad hasta contrastar. Espejo JS: `SURFACE_MIX.brand` y `solidFill` (palette-build.ts).
+//   · `@include relleno($color)`: ese color como FONDO sólido con su letra. El color se conserva; solo se
+//     atenúa lo que permite la paleta (`brightness`). Espejo JS: `SURFACE_MIX.brand` y `solidFill` (palette-build.ts).
 @function tinta($color) {
   @return #{'color-mix(in oklab, #{$color} 40%, var(--iswc-surface-text, var(--iswc-text)))'};
 }
 
-/// El fondo sólido de un color: baja su luminosidad cuando su letra es blanca.
-@function fondo-solido($color) {
-  @return #{'oklch(from #{$color} calc(l * (1 - 0.25 * clamp(0, round(calc((var(--iswc-bg2font-umbral, 0.65) + c * 0.5 - l) * 1000), 1), 1))) c h)'};
+/// Cuánto puede oscurecerse un fondo sólido: lo dice la paleta (`brightness.darker` en palettes.json).
+$margen-relleno: 'var(--iswc-fill-darker, 0.1)';
+
+/// El fondo sólido de un color. Conserva el color; solo si le va la letra blanca y basta con oscurecerlo dentro de
+/// `$margen`, baja a luminosidad 0.54 con el croma en la misma proporción (se atenúa, no cambia de tono). Si el
+/// margen no alcanza (o es 0) el color queda exacto y es la letra la que se adapta (`letra-solida`).
+@function fondo-solido($color, $margen: $margen-relleno) {
+  $sobra: 'max(0, l - 0.54)';
+  $blanca: 'clamp(0, round(calc((var(--iswc-bg2font-umbral, 0.65) + c * 0.5 - l) * 1000), 1), 1)';
+  $cabe: 'clamp(0, round(calc((#{$margen} - #{$sobra}) * 1000), 1) + 1, 1)';
+  $baja: '#{$sobra} * #{$blanca} * #{$cabe}';
+  @return #{'oklch(from #{$color} calc(l - #{$baja}) calc(c * (1 - #{$baja} / max(l, 0.01))) h)'};
+}
+
+/// La letra de un fondo sólido: blanco o negro, el de MÁS contraste (luminancia WCAG), así siempre pasa de 4.5.
+@function letra-solida($fondo) {
+  $y: '0.2126 * r + 0.7152 * g + 0.0722 * b';
+  $k: 'clamp(0, round(calc((0.1791 - (#{$y})) * 100000), 1), 1)';
+  @return #{'color(from #{$fondo} srgb-linear #{$k} #{$k} #{$k})'};
+}
+
+/// El polo contrario a la letra: hacia ahí van hover y active, para que el contraste nunca baje.
+@function polo-solido($fondo) {
+  $y: '0.2126 * r + 0.7152 * g + 0.0722 * b';
+  $k: 'clamp(0, round(calc(((#{$y}) - 0.1791) * 100000), 1), 1)';
+  @return #{'color(from #{$fondo} srgb-linear #{$k} #{$k} #{$k})'};
 }
 
 @mixin relleno($color) {
   --_relleno: #{fondo-solido($color)};
   background: var(--_relleno);
-  color: #{bg2font($color)};
+  color: #{letra-solida(var(--_relleno))};
 }
 
 // ─── papel ────────────────────────────────────────────────────────────────
@@ -126,40 +149,40 @@
 @mixin tones($family) {
   --_tone: var(--iswc-color-#{$family});
   --_tone-strong: #{fondo-solido(var(--_tone))};
-  --_tone-stronger: color-mix(in oklab, var(--_tone-strong) 90%, oklch(from var(--iswc-color-neutral) 0 0 0));
-  --_tone-strongest: color-mix(in oklab, var(--_tone-strong) 82%, oklch(from var(--iswc-color-neutral) 0 0 0));
+  --_tone-stronger: color-mix(in oklab, var(--_tone-strong) 90%, #{polo-solido(var(--_tone-strong))});
+  --_tone-strongest: color-mix(in oklab, var(--_tone-strong) 82%, #{polo-solido(var(--_tone-strong))});
   --_tone-paler: var(--iswc-color-#{$family}-paler);
   --_tone-pale: var(--iswc-color-#{$family}-pale);
   --_tone-text: var(--iswc-#{$family}-text, var(--_tone-stronger));
   --_tone-soft: color-mix(in srgb, var(--_tone) 18%, transparent);
   --_tone-soft-active: color-mix(in srgb, var(--_tone) 28%, transparent);
-  --_tone-on: #{bg2font(var(--_tone))};
+  --_tone-on: #{letra-solida(var(--_tone-strong))};
 }
 
 @mixin brand-tones {
   --_tone: var(--iswc-color-brand);
-  --_tone-strong: #{fondo-solido(var(--_tone))};
-  --_tone-stronger: color-mix(in oklab, var(--_tone-strong) 90%, oklch(from var(--iswc-color-neutral) 0 0 0));
-  --_tone-strongest: color-mix(in oklab, var(--_tone-strong) 82%, oklch(from var(--iswc-color-neutral) 0 0 0));
+  --_tone-strong: var(--iswc-color-brand-fill, #{fondo-solido(var(--_tone))});
+  --_tone-stronger: color-mix(in oklab, var(--_tone-strong) 90%, #{polo-solido(var(--_tone-strong))});
+  --_tone-strongest: color-mix(in oklab, var(--_tone-strong) 82%, #{polo-solido(var(--_tone-strong))});
   --_tone-paler: var(--iswc-color-brand-paler);
   --_tone-pale: var(--iswc-color-brand-pale);
   --_tone-text: var(--iswc-brand-text, var(--_tone-stronger));
   --_tone-soft: color-mix(in srgb, var(--_tone) 18%, transparent);
   --_tone-soft-active: color-mix(in srgb, var(--_tone) 28%, transparent);
-  --_tone-on: #{bg2font(var(--_tone))};
+  --_tone-on: #{letra-solida(var(--_tone-strong))};
 }
 
 @mixin info-tones {
   --_tone: var(--iswc-color-info);
   --_tone-strong: #{fondo-solido(var(--_tone))};
-  --_tone-stronger: color-mix(in oklab, var(--_tone-strong) 90%, oklch(from var(--iswc-color-neutral) 0 0 0));
-  --_tone-strongest: color-mix(in oklab, var(--_tone-strong) 82%, oklch(from var(--iswc-color-neutral) 0 0 0));
+  --_tone-stronger: color-mix(in oklab, var(--_tone-strong) 90%, #{polo-solido(var(--_tone-strong))});
+  --_tone-strongest: color-mix(in oklab, var(--_tone-strong) 82%, #{polo-solido(var(--_tone-strong))});
   --_tone-paler: var(--iswc-color-info-paler);
   --_tone-pale: var(--iswc-color-info-pale);
   --_tone-text: var(--iswc-info-text, var(--_tone-stronger));
   --_tone-soft: color-mix(in srgb, var(--_tone) 18%, transparent);
   --_tone-soft-active: color-mix(in srgb, var(--_tone) 28%, transparent);
-  --_tone-on: #{bg2font(var(--_tone))};
+  --_tone-on: #{letra-solida(var(--_tone-strong))};
 }
 
 // neutral: `_tone-text` es el propio tono (no control-text) para que el
