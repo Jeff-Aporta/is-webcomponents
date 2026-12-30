@@ -1,7 +1,7 @@
 // @contexto INDICE.md · src/styles/README.md
 import palettes from './palettes.json' with { type: 'json' };
-import { BRAND_CROMA, BRAND_CSS, BRAND_L, BRAND_SEED_CSS, brandRampRules, brandFamilyBlock, ISWC_COLOR_VARIANTS } from './color-tokens.ts';
-import type { IswcColorVariant, ContrastFailure, PaletteConfig, PaletteFamily, PaletteSeedInput, ResolvedSurfaces, Rgb, SurfaceFailure, SurfaceRecipe, SurfaceText } from './schemas.ts';
+import { BRAND_BRIGHTNESS, BRAND_CROMA, BRAND_CSS, BRAND_FILL_CSS, FILL_L, BRAND_L, BRAND_SEED_CSS, brandRampRules, brandFamilyBlock, ISWC_COLOR_VARIANTS } from './color-tokens.ts';
+import type { IswcColorVariant, ContrastFailure, PaletteBrightness, PaletteConfig, PaletteFamily, PaletteSeedInput, ResolvedSurfaces, Rgb, SurfaceFailure, SurfaceRecipe, SurfaceText } from './schemas.ts';
 import { chartDerive } from './chart-tokens.ts';
 
 /**
@@ -45,7 +45,7 @@ const RAMP: Record<IswcColorVariant, string> = (() => {
 })();
 
 /** Semillas completas (con defaults) de una paleta. */
-export function paletteSeeds(p: PaletteSeedInput): Required<Pick<PaletteConfig, 'h' | 's' | 'b' | 'contrastH' | 'contrastS' | 'contrastL' | 'tint' | 'fontTint'>> {
+export function paletteSeeds(p: PaletteSeedInput): Required<Pick<PaletteConfig, 'h' | 's' | 'b' | 'contrastH' | 'contrastS' | 'contrastL' | 'tint' | 'fontTint' | 'brightness'>> {
   const tint = p.tint ?? 1;
   return {
     h: p.h,
@@ -56,7 +56,20 @@ export function paletteSeeds(p: PaletteSeedInput): Required<Pick<PaletteConfig, 
     contrastL: p.contrastL ?? '50%',
     tint,
     fontTint: p.fontTint ?? (tint === 0 ? 0 : 1),
+    brightness: p.brightness ?? { ...BRAND_BRIGHTNESS },
   };
+}
+
+/**
+ * El `brightness` de la paleta en CSS (0–1). `--iswc-fill-darker` es lo que queda para los rellenos hechos sobre el main,
+ * que en claro ya gastó parte del margen: entre los dos nunca pasan de lo que declara la paleta.
+ */
+function brightnessVars(p: PaletteSeedInput): Record<string, string> {
+  const { darker, lighter } = paletteSeeds(p).brightness;
+  const [l] = rgbToOklab(hslToRgb(p.h, pct(p.s), pct(p.b)));
+  const rest = Math.max(0, darker / 100 - Math.max(0, l - BRAND_L.light));
+  const n = (x: number) => String(Number(x.toFixed(4)));
+  return { '--iswc-brand-darker': n(darker / 100), '--iswc-brand-lighter': n(lighter / 100), '--iswc-fill-darker': n(rest) };
 }
 
 /**
@@ -110,6 +123,7 @@ function recipeCss(r: SurfaceRecipe): string {
 export const BRAND_DERIVE: Record<string, string> = {
   '--iswc-color-seed': BRAND_SEED_CSS,
   '--iswc-color-brand': BRAND_CSS,
+  '--iswc-color-brand-fill': BRAND_FILL_CSS,
   '--iswc-color-brand-paler': RAMP.paler,
   '--iswc-color-brand-pale': RAMP.pale,
   '--iswc-color-brand-strong': RAMP.strong,
@@ -158,6 +172,7 @@ export function seedCss(selector: string, p: PaletteSeedInput): string {
     `  --iswc-contrast-l: ${s.contrastL};`,
     `  --iswc-tint: ${s.tint};`,
     `  --iswc-font-tint: ${s.fontTint};`,
+    ...Object.entries(brightnessVars(p)).map(([k, v]) => `  ${k}: ${v};`),
   ];
   return `${selector} {\n${lines.join('\n')}\n}`;
 }
@@ -173,6 +188,7 @@ export function applyBrandVars(el: HTMLElement, p: PaletteSeedInput): void {
   el.style.setProperty('--iswc-contrast-l', s.contrastL);
   el.style.setProperty('--iswc-tint', String(s.tint));
   el.style.setProperty('--iswc-font-tint', String(s.fontTint));
+  for (const [k, v] of Object.entries(brightnessVars(p))) el.style.setProperty(k, v);
   for (const [k, v] of Object.entries(BRAND_DERIVE)) el.style.setProperty(k, v);
   for (const [k, v] of Object.entries(SURFACE_DERIVE)) el.style.setProperty(k, v);
 }
@@ -259,22 +275,27 @@ function oklchL([r, g, b]: Rgb): number {
   return 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
 }
 
-/** Tono de `--iswc-color-brand-strong`: el fondo de los controles filled. */
-const brandStrongOf = (brand: Rgb): Rgb => {
-  const [h, s, l] = rgbToHsl(brand);
-  return hslToRgb(h, s, l * 0.88);
-};
+/** `--iswc-color-brand-fill` (y `brand-strong`): el fondo de los controles filled. */
+export function brandFillOf(p: PaletteSeedInput, theme: 'light' | 'dark'): Rgb {
+  const base = theme === 'light' ? hslToRgb(p.h, pct(p.s), pct(p.b)) : brandOf(p, theme);
+  return solidFill(base, paletteSeeds(p).brightness.darker / 100).fill;
+}
 
-/** El main de una paleta en un tema: su semilla con la luminosidad dentro de lo que contrasta (espejo de `BRAND_CSS`). */
+/** El main de una paleta en un tema: su semilla con la luminosidad dentro de lo que contrasta y de su `brightness` (espejo de `BRAND_CSS`). */
 export function brandOf(p: PaletteSeedInput, theme: 'light' | 'dark'): Rgb {
   const seed = hslToRgb(p.h, pct(p.s), pct(p.b));
   const [l, a, b] = rgbToOklab(seed);
-  if (theme === 'light') return l <= BRAND_L.light ? seed : oklabToRgb([BRAND_L.light, a, b]);
+  const range: PaletteBrightness = paletteSeeds(p).brightness;
+  const lighter = range.lighter / 100;
+  if (theme === 'light') {
+    const kept = Math.max(Math.min(l, BRAND_L.light), l - range.darker / 100);
+    return kept === l ? seed : oklabToRgb([kept, a * kept / l, b * kept / l]);
+  }
   const c = Math.hypot(a, b);
   const vivid = Math.max(c, Math.min(c * BRAND_CROMA.sube, BRAND_CROMA.max));
-  const kept = Math.max(l, BRAND_L.dark, BRAND_L.letra + vivid * 0.5);
+  const kept = Math.min(Math.max(l, BRAND_L.dark, BRAND_L.letra + vivid * 0.5), l + lighter);
   if (kept === l) return seed;
-  const up = Math.min(1, Math.max(0, (BRAND_L.dark - l) * BRAND_CROMA.tramo));
+  const up = Math.min(1, Math.max(0, Math.min(BRAND_L.dark - l, lighter) * BRAND_CROMA.tramo));
   const k = c ? (c + up * (vivid - c)) / c : 1;
   return oklabToRgb([kept, a * k, b * k]);
 }
@@ -288,7 +309,7 @@ export function onBrandOf(p: PaletteSeedInput, theme: 'light' | 'dark' = 'dark')
 
 /** Texto sobre la marca oscura (`brand-strong`): el de mas contraste. */
 export function onBrandStrongOf(p: PaletteSeedInput, theme: 'light' | 'dark' = 'dark'): string {
-  return contrastOn(brandStrongOf(brandOf(p, theme)));
+  return contrastOn(brandFillOf(p, theme));
 }
 
 /** Colores resueltos de una paleta en un juego de superficies ('light' = sl, 'dark' = sd). */
@@ -318,8 +339,8 @@ export function resolvePalette(p: PaletteConfig, set: 'light' | 'dark'): Resolve
   out['on-brand'] = ob === '#fff' ? [255, 255, 255] : [0, 0, 0];
   const obs = onBrandStrongOf(p, set);
   out['on-brand-strong'] = obs === '#fff' ? [255, 255, 255] : [0, 0, 0];
-  out['brand-strong'] = brandStrongOf(brand);
-  out['brand-fill'] = solidFill(brand).fill;
+  out['brand-strong'] = brandFillOf(p, set);
+  out['brand-fill'] = brandFillOf(p, set);
   return out;
 }
 
@@ -342,7 +363,6 @@ export const CONTRAST_PAIRS: [string, string, number][] = [
   // El main se tiene que despegar del fondo: si no, el botón principal parece secundario.
   ['brand', 'bg', 3],
   ['brand', 'bg-elev', 3],
-  ['brand-fill', 'bg', 3],
   ['on-brand-strong', 'brand-strong', 4.5],
 ];
 
@@ -356,7 +376,9 @@ export function checkPaletteContrast(list: PaletteConfig[] = PALETTES): { checke
   for (const p of list) {
     for (const theme of ['light', 'dark'] as const) {
       const c = resolvePalette(p, theme);
-      for (const [fg, bg, min] of CONTRAST_PAIRS) {
+      // El botón lleno en claro es el color de la marca tal cual (se lee por su letra): solo en oscuro tiene que despegarse.
+      const pairs: [string, string, number][] = theme === 'dark' ? [...CONTRAST_PAIRS, ['brand-fill', 'bg', 3]] : CONTRAST_PAIRS;
+      for (const [fg, bg, min] of pairs) {
         checked++;
         const ratio = contrastRatio(c[fg], c[bg]);
         if (ratio < min) failures.push({ palette: p.value, theme, panda: false, fg, bg, ratio: Math.round(ratio * 100) / 100, min });
@@ -420,14 +442,18 @@ export function familyText(bg: Rgb, family: Rgb): Rgb {
   return mixOklab(family, SURFACE_MIX.family, bg2fontRgb(bg));
 }
 
-/** Cuánto baja la luminosidad de un fondo sólido con letra blanca (`@mixin relleno`). */
-export const FILL_DARKEN = 0.25;
-
-/** `@mixin relleno`: el fondo sólido de un color y la letra que lleva encima. */
-export function solidFill(color: Rgb): { fill: Rgb; text: Rgb } {
-  const text = bg2fontRgb(color);
+/**
+ * Un color como fondo sólido y su letra (`fondo-solido` y `letra-solida` de _mixins.scss). El color se conserva: solo si
+ * le va la letra blanca y basta con `margin` de luminosidad, se atenúa hasta `FILL_L` sin cambiar de tono. La letra es la
+ * de más contraste sobre el fondo que queda.
+ */
+export function solidFill(color: Rgb, margin: number = BRAND_BRIGHTNESS.darker / 100): { fill: Rgb; text: Rgb } {
   const [l, a, b] = rgbToOklab(color);
-  return { fill: oklabToRgb([l * (1 - (text[0] ? FILL_DARKEN : 0)), a, b]), text };
+  const excess = Math.max(0, l - FILL_L);
+  const fits = Math.round((margin - excess) * 1000) >= 0;
+  const dim = excess && fits && bg2fontRgb(color)[0] ? FILL_L / l : 1;
+  const fill: Rgb = dim === 1 ? color : oklabToRgb([l * dim, a * dim, b * dim]);
+  return { fill, text: luminance(fill) < 0.1791 ? [255, 255, 255] : [0, 0, 0] };
 }
 
 /** Mínimos del contrato de superficies: [texto, mínimo]. */
@@ -550,6 +576,7 @@ export function palettesScss(list: PaletteConfig[] = PALETTES): string {
  *   --iswc-contrast-h/s/l     acento secundario mas vivo (camaleon: hsl(h 38% 50%))
  *   --iswc-tint               intensidad del tinte de superficies (0 = neutras)
  *   --iswc-font-tint          intensidad del tinte de los textos
+ *   --iswc-brand-darker/lighter  cuánto puede cambiar el brillo de la marca (brightness; 0 = color exacto)
  *   --iswc-on-brand           texto sobre el main: bg2font (blanco o negro según L de oklch)
  *
  * La capa comun deriva la rampa brand, --iswc-color-contrast (+pale/strong),

@@ -273,9 +273,9 @@ test('W24: brandVariantRule del helper coincide con palettes.scss', () => {
   // este test lo caza.
   for (const variant of ISWC_COLOR_VARIANTS) {
     const token = iswcColorTokenName('brand', variant);
-    const re = new RegExp(`${token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*:\\s*(hsl\\([^;]+\\));`, 'i');
+    const re = new RegExp(`${token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*:\\s*((?:hsl|var)\\([^;]+\\));`, 'i');
     const m = palettes.match(re);
-    assert.ok(m, `palettes.scss debe declarar ${token} con valor hsl(...)`);
+    assert.ok(m, `palettes.scss debe declarar ${token} con el valor del helper`);
     const expected = brandVariantRule(variant);
     assert.equal(
       m[1].replace(/\s+/g, ' ').trim(),
@@ -285,12 +285,14 @@ test('W24: brandVariantRule del helper coincide con palettes.scss', () => {
   }
 });
 
-test('W24: brand usa fixed para paler/pale y factor para los 3 strong', () => {
+test('W24: brand usa fixed para paler/pale, el relleno para strong y factor para los otros dos', () => {
   for (const variant of ISWC_COLOR_VARIANTS) {
     const param = ISWC_BRAND_LIGHTNESS[variant];
     if (variant === 'paler' || variant === 'pale') {
       assert.equal(param.mode, 'fixed', `${variant} debe ser mode='fixed'`);
       assert.match(param.value, /^\d+%$/, `${variant} value debe ser N%`);
+    } else if (variant === 'strong') {
+      assert.equal(param.mode, 'fill', 'strong es el fondo sólido, que respeta el brightness de la paleta');
     } else {
       assert.equal(param.mode, 'factor', `${variant} debe ser mode='factor'`);
       assert.match(param.value, /^0\.\d+$/, `${variant} value debe ser 0.NN`);

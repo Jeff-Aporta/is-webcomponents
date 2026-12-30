@@ -10,8 +10,10 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
-import { PALETTES, checkSurfaceContrast, SURFACE_MIX, SURFACE_PAIRS, BG2FONT_UMBRAL, BG2FONT_CROMA, bg2fontRgb, resolvePalette, contrastRatio, familyText, solidFill, FILL_DARKEN, hslToRgb } from '../../../src/styles/palette-build.ts';
+import { PALETTES, checkSurfaceContrast, SURFACE_MIX, SURFACE_PAIRS, BG2FONT_UMBRAL, BG2FONT_CROMA, bg2fontRgb, resolvePalette, contrastRatio, familyText, solidFill, hslToRgb } from '../../../src/styles/palette-build.ts';
+import { fillCss } from '../../../src/styles/color-tokens.ts';
 
 const { test, lista } = coleccionPruebas({ categoria: 'what' });
 const root = join(import.meta.dirname ?? '.', '..', '..', '..');
@@ -61,9 +63,29 @@ test('relleno: la letra contrasta sobre cualquier color, de cualquier tono, vive
   }
   assert.deepEqual([failures.length, failures.slice(0, 6)], [0, []]);
   const mixins = leer('src/styles/_mixins.scss');
-  const formula = `calc(l * (1 - ${FILL_DARKEN} * clamp(0, round(calc((var(--iswc-bg2font-umbral, ${BG2FONT_UMBRAL}) + c * ${BG2FONT_CROMA} - l) * 1000), 1), 1))) c h)`;
-  assert.ok(mixins.includes(formula), 'el mixin espeja solidFill');
+  // El mixin compilado es el mismo CSS que el token del botón de marca.
+  const scss = "@use 'mixins' as m; a { b: m.fondo-solido(red, 0.1); }";
+  const code = `import * as sass from 'sass'; console.log(sass.compileString(${JSON.stringify(scss)}, { loadPaths: [${JSON.stringify(join(root, 'src', 'styles'))}] }).css);`;
+  const css = execFileSync(Deno.execPath(), ['eval', '--no-lock', code], { cwd: root, encoding: 'utf8' });
+  assert.ok(css.includes(fillCss('red', '0.1')), `el mixin espeja fillCss: ${css}`);
   assert.ok(mixins.includes(`color-mix(in oklab, #{$color} ${SURFACE_MIX.brand * 100}%, var(--iswc-surface-text`), 'tinta espeja la mezcla de la marca');
+});
+
+test('relleno: atenuar un color no le cambia el tono, y el que ya contrasta se queda igual', () => {
+  const linear = (v: number) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4);
+  const failures: string[] = [];
+  for (let h = 0; h < 360; h += 10) for (let s = 10; s <= 100; s += 10) for (let l = 10; l <= 90; l += 4) {
+    const color = hslToRgb(h, s, l);
+    const { fill } = solidFill(color);
+    // Atenuar es multiplicar los tres canales lineales por el mismo factor.
+    const strongest = color.indexOf(Math.max(...color));
+    const factor = linear(fill[strongest]!) / linear(color[strongest]!);
+    const drift = Math.max(...color.map((v, i) => Math.abs(linear(fill[i]!) - linear(v) * factor)));
+    if (drift > 0.002 || factor > 1.002) failures.push(`hsl(${h} ${s}% ${l}%): ${drift.toFixed(4)}`);
+  }
+  assert.deepEqual([failures.length, failures.slice(0, 6)], [0, []]);
+  const readable = hslToRgb(130, 40, 30);
+  assert.deepEqual(solidFill(readable).fill.map(Math.round), readable.map(Math.round));
 });
 
 test('superficies: el mixin SCSS espeja SURFACE_MIX y bg2font', () => {
