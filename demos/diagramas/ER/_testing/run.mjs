@@ -11,7 +11,8 @@ import { spawn } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { formatMs, testCooldownFromEnv, testId } from '../../../../src/vendor-distributions/shared/testing/test-cooldown.ts';
+import { usarMemoria } from '../../../../agents/plugins/iswc-salud/memoria.ts';
+import { formatMs, testId } from '../../../../src/vendor-distributions/shared/testing/test-cooldown.ts';
 import { runQueue } from '../../../../src/vendor-distributions/shared/testing/test-cooldown.ts';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
@@ -113,7 +114,7 @@ all.forEach((f) => console.log('   -', f.replace(repoRoot, '')));
 // Rojo a la primera: se reintenta de a uno (TEST_REINTENTOS, 1 por defecto), como deno-test.ts y pruebas.ts:
 // dos Chromium lanzados a la vez desde Deno en Windows pueden caer con "os error 6" sin que el demo esté mal.
 process.env.DEMOS_BASE_URL = `http://${HOST}:${PORT}`;
-const cooldown = testCooldownFromEnv();
+const cooldown = usarMemoria('iswc-base');
 const reintentos = Math.max(0, Number(process.env.TEST_REINTENTOS ?? 1) || 0);
 const relDe = (f) => relative(repoRoot, f).replace(/\\/g, '/');
 async function correrSuite(f) {

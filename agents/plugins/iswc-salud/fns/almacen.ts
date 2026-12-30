@@ -1,167 +1,140 @@
 // @contexto INDICE.md · agents/specs/testing.md
 /**
- * fns/almacen.ts — el SQLite de logs de tests (el almacén).
+ * fns/almacen.ts — los registros de pruebas de una app: corridas, chequeos, cooldowns y reconfirmaciones.
  *
- * UN solo fichero por app con las DOS tablas de contexto (`e2e` y `consistencia`) más las de soporte:
- * `salud_corridas`, `salud_chequeos`, `salud_cooldowns` y `salud_reconfirmaciones`. La columna
- * `contexto` filtra. Todo lo que se registra se purga a los 30 días (`DIAS_RETENCION`).
- *
- * El motor es `node:sqlite` (Node y Deno). El fichero se puede trackear en el repo de la app: es el
- * histórico de tests, no el estado de la app.
+ * Todo pasa por los controladores de DER: las tablas salen de la definición del plugin (`index.ts`) y aquí no se escribe SQL.
+ * Cambiar de motor es cambiar la base que se le da a `createServer`. Lo de más de 30 días se purga solo.
  */
-
-import type { TAlmacenSalud, TCooldown, Contexto, TCorrida, TFilaChequeo, TReconfirmacionFila } from "../schemas.ts";
-import { RETENCION_DEFECTO } from "../schemas.ts";
-import { abrirLogsSqlite, TABLAS_SALUD } from "../../../../src/vendor-distributions/shared/testing/salud-sqlite.ts";
+import { mkdirSync } from "node:fs";
+import { dirname } from "node:path";
+import { createServer } from "@Jeff-Aporta/DER/src/02-controllers/server/index.ts";
+import type { ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server/schemas.ts";
+import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
+import { ctrl, fila, filas, porPk } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
+import { saludPlugin } from "../index.ts";
+import type { Contexto, TCooldown, TCorrida, TFilaChequeo, TFilaSalud, TReconfirmacionFila, TResumenTiempos, TTablaSalud } from "../schemas.ts";
+import { DIAS_RETENCION } from "../schemas.ts";
 
 const MS_DIA = 86_400_000;
+const HOJA = 500;
+/** La columna de tiempo por la que se purga cada tabla. */
+const TIEMPO: Record<TTablaSalud, string> = { corridas: "fin", chequeos: "fin", cooldowns: "registrado", reconfirmaciones: "fin" };
 
+const numero = (v: unknown): number => Number(v ?? 0);
+const numeroONulo = (v: unknown): number | null => (v === null || v === undefined ? null : Number(v));
 const texto = (v: unknown): string | null => (typeof v === "string" ? v : null);
-const entero = (v: unknown): number => (typeof v === "number" ? v : Number(v ?? 0));
 
-/**
- * Abre (o crea) el SQLite de logs de una app y devuelve el almacén.
- * `rutaSqlite` es el fichero; `diasRetencion` governs la purga (30 por defecto).
- */
-export function abrirAlmacen(rutaSqlite: string, opciones: { diasRetencion?: number; ahora?: number } = {}): TAlmacenSalud {
-    const db = abrirLogsSqlite(rutaSqlite);
-    const dias = opciones.diasRetencion ?? RETENCION_DEFECTO;
+const comoCooldown = (f: TFilaSalud): TCooldown => ({
+    app: String(f["app"]),
+    contexto: String(f["contexto"]) as Contexto,
+    clave: String(f["clave"]),
+    duracionMs: numero(f["duracion_ms"]),
+    okAt: numeroONulo(f["ok_at"]),
+    until: numero(f["until"]),
+    failAt: numeroONulo(f["fail_at"]),
+});
 
-    const registrarCorrida = (corrida: TCorrida): number => {
-        db.prepare("INSERT INTO salud_corridas (app, contexto, suite, estado, inicio, fin, duracion_ms, detalle) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").run(
-            corrida.app,
-            corrida.contexto,
-            corrida.suite,
-            corrida.estado,
-            corrida.inicio,
-            corrida.fin,
-            corrida.duracionMs,
-            corrida.detalle ?? null,
-        );
-        return Number(db.prepare("SELECT last_insert_rowid() AS id").get()?.id ?? 0);
+const comoChequeo = (f: TFilaSalud): TFilaChequeo => ({
+    app: String(f["app"]),
+    contexto: String(f["contexto"]) as Contexto,
+    suite: String(f["suite"]),
+    caso: String(f["caso"]),
+    estado: String(f["estado"]) as TFilaChequeo["estado"],
+    inicio: numero(f["inicio"]),
+    fin: numero(f["fin"]),
+    duracionMs: numero(f["duracion_ms"]),
+    detalle: texto(f["detalle"]),
+    evidencia: texto(f["evidencia"]),
+    proxima: numeroONulo(f["proxima"]),
+});
+
+const suma = (l: readonly TFilaSalud[], campo: string): number => l.reduce((n, f) => n + numero(f[campo]), 0);
+const media = (l: readonly TFilaSalud[]): number | null => (l.length ? Math.round(suma(l, "duracion_ms") / l.length) : null);
+
+/** Abre (o crea) los registros de pruebas en `ruta`. */
+export async function abrirAlmacen(ruta: string, opciones: { diasRetencion?: number; ahora?: number } = {}) {
+    if (ruta !== ":memory:") mkdirSync(dirname(ruta), { recursive: true });
+    // Varios agentes a la vez sobre el mismo archivo: DER espera su turno para escribir.
+    const db = sqliteDatabase(ruta);
+    const salud = createServer(saludPlugin as ServerPluginDef, { db });
+    for (const c of salud.list) await c.seed();
+
+    const todas = async (tabla: TTablaSalud, where: TFilaSalud): Promise<TFilaSalud[]> => {
+        const out: TFilaSalud[] = [];
+        for (let page = 1;; page++) {
+            const hoja = await filas<TFilaSalud>(salud, tabla, { where, page, pageSize: HOJA });
+            out.push(...hoja);
+            if (hoja.length < HOJA) return out;
+        }
+    };
+    const alta = async (tabla: TTablaSalud, datos: TFilaSalud): Promise<number> => {
+        const c = ctrl(salud, tabla);
+        return numero(fila(await c.post(c.pojo(datos)))["id"]);
     };
 
-    const registrarChequeo = (chequeo: TFilaChequeo, corrida?: number): number => {
-        db.prepare("INSERT INTO salud_chequeos (corrida, app, contexto, suite, caso, estado, inicio, fin, duracion_ms, detalle, evidencia, proxima) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").run(
-            corrida ?? null,
-            chequeo.app,
-            chequeo.contexto,
-            chequeo.suite,
-            chequeo.caso,
-            chequeo.estado,
-            chequeo.inicio,
-            chequeo.fin,
-            chequeo.duracionMs,
-            chequeo.detalle ?? null,
-            chequeo.evidencia ?? null,
-            chequeo.proxima ?? null,
-        );
-        return Number(db.prepare("SELECT last_insert_rowid() AS id").get()?.id ?? 0);
-    };
-
-    const registrarReconfirmacion = (fila: TReconfirmacionFila): number => {
-        db.prepare("INSERT INTO salud_reconfirmaciones (app, caso, intento, inicio, fin, estado, detalle) VALUES (?, ?, ?, ?, ?, ?, ?)").run(
-            fila.app,
-            fila.caso,
-            fila.intento,
-            fila.inicio,
-            fila.fin,
-            fila.estado,
-            fila.detalle ?? null,
-        );
-        return Number(db.prepare("SELECT last_insert_rowid() AS id").get()?.id ?? 0);
-    };
-
-    const guardarCooldown = (cooldown: TCooldown): void => {
-        db.prepare("INSERT INTO salud_cooldowns (app, contexto, clave, duracion_ms, ok_at, until, fail_at, registrado) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (app, contexto, clave) DO UPDATE SET duracion_ms = excluded.duracion_ms, ok_at = excluded.ok_at, until = excluded.until, fail_at = excluded.fail_at, registrado = excluded.registrado").run(
-            cooldown.app,
-            cooldown.contexto,
-            cooldown.clave,
-            cooldown.duracionMs,
-            cooldown.okAt,
-            cooldown.until,
-            cooldown.failAt,
-            Date.now(),
-        );
-    };
-
-    const leerCooldown = (app: string, contexto: Contexto, clave: string): TCooldown | null => {
-        const fila = db.prepare("SELECT app, contexto, clave, duracion_ms, ok_at, until, fail_at FROM salud_cooldowns WHERE app = ? AND contexto = ? AND clave = ?").get(app, contexto, clave);
-        if (!fila) return null;
-        return {
-            app: String(fila.app),
-            contexto: String(fila.contexto) as Contexto,
-            clave: String(fila.clave),
-            duracionMs: entero(fila.duracion_ms),
-            okAt: fila.ok_at === null ? null : entero(fila.ok_at),
-            until: entero(fila.until),
-            failAt: fila.fail_at === null ? null : entero(fila.fail_at),
-        };
-    };
-
-    const cooldowns = (app: string, contexto: Contexto): TCooldown[] => {
-        const filas = db.prepare("SELECT app, contexto, clave, duracion_ms, ok_at, until, fail_at FROM salud_cooldowns WHERE app = ? AND contexto = ? ORDER BY clave").all(app, contexto);
-        return filas.map((f) => ({
-            app: String(f.app),
-            contexto: String(f.contexto) as Contexto,
-            clave: String(f.clave),
-            duracionMs: entero(f.duracion_ms),
-            okAt: f.ok_at === null ? null : entero(f.ok_at),
-            until: entero(f.until),
-            failAt: f.fail_at === null ? null : entero(f.fail_at),
-        }));
-    };
-
-    const filaChequeo = (f: Record<string, unknown>): TFilaChequeo => ({
-        app: String(f.app),
-        contexto: String(f.contexto) as Contexto,
-        suite: String(f.suite),
-        caso: String(f.caso),
-        estado: String(f.estado) as TFilaChequeo["estado"],
-        inicio: entero(f.inicio),
-        fin: entero(f.fin),
-        duracionMs: entero(f.duracion_ms),
-        detalle: texto(f.detalle),
-        evidencia: texto(f.evidencia),
-        proxima: f.proxima === null ? null : entero(f.proxima),
+    const registrarCorrida = (c: TCorrida): Promise<number> => alta("corridas", {
+        app: c.app, contexto: c.contexto, suite: c.suite, estado: c.estado, inicio: c.inicio, fin: c.fin, duracion_ms: c.duracionMs,
+        total: c.total ?? null, en_pausa: c.enPausa ?? null, rojos: c.rojos ?? null, ahorro_ms: c.ahorroMs ?? null, detalle: c.detalle ?? null,
     });
 
-    const ultimoChequeo = (app: string, contexto: Contexto, caso: string): TFilaChequeo | null => {
-        const f = db.prepare("SELECT app, contexto, suite, caso, estado, inicio, fin, duracion_ms, detalle, evidencia, proxima FROM salud_chequeos WHERE app = ? AND contexto = ? AND caso = ? ORDER BY fin DESC LIMIT 1").get(app, contexto, caso);
-        return f ? filaChequeo(f as Record<string, unknown>) : null;
+    const registrarChequeo = (c: TFilaChequeo, corrida?: number): Promise<number> => alta("chequeos", {
+        corrida: corrida ?? null, app: c.app, contexto: c.contexto, suite: c.suite, caso: c.caso, estado: c.estado, inicio: c.inicio, fin: c.fin,
+        duracion_ms: c.duracionMs, detalle: c.detalle ?? null, evidencia: c.evidencia ?? null, proxima: c.proxima ?? null,
+    });
+
+    const registrarReconfirmacion = (r: TReconfirmacionFila): Promise<number> => alta("reconfirmaciones", {
+        app: r.app, caso: r.caso, intento: r.intento, inicio: r.inicio, fin: r.fin, estado: r.estado, detalle: r.detalle ?? null,
+    });
+
+    const leerCooldown = async (app: string, contexto: Contexto, clave: string): Promise<TCooldown | null> => {
+        const f = await porPk<TFilaSalud>(salud, "cooldowns", { app, contexto, clave });
+        return f ? comoCooldown(f) : null;
     };
 
-    const historialChequeo = (app: string, contexto: Contexto, caso: string, limite = 50): TFilaChequeo[] => {
-        const filas = db.prepare("SELECT app, contexto, suite, caso, estado, inicio, fin, duracion_ms, detalle, evidencia, proxima FROM salud_chequeos WHERE app = ? AND contexto = ? AND caso = ? ORDER BY fin DESC LIMIT ?").all(app, contexto, caso, limite);
-        return filas.map((f) => filaChequeo(f as Record<string, unknown>));
+    const guardarCooldown = async (c: TCooldown): Promise<void> => {
+        const cool = ctrl(salud, "cooldowns");
+        const datos = cool.pojo({ app: c.app, contexto: c.contexto, clave: c.clave, duracion_ms: c.duracionMs, ok_at: c.okAt, until: c.until, fail_at: c.failAt, registrado: Date.now() });
+        const cambiar = async (): Promise<boolean> => (await leerCooldown(c.app, c.contexto, c.clave)) !== null && (await cool.put(datos)) !== null;
+        if (await cambiar()) return;
+        try {
+            await cool.post(datos);
+        } catch (e) {
+            // Otro proceso pudo crearla entre medias: entonces ya se puede cambiar.
+            if (!(await cambiar())) throw e;
+        }
     };
 
-    const purgar = (dias: number, ahora = Date.now()): number => {
-        const limite = ahora - dias * MS_DIA;
+    const cooldowns = async (app: string, contexto: Contexto): Promise<TCooldown[]> => (await todas("cooldowns", { app, contexto })).map(comoCooldown);
+
+    const historialChequeo = async (app: string, contexto: Contexto, caso: string, limite = 50): Promise<TFilaChequeo[]> =>
+        (await filas<TFilaSalud>(salud, "chequeos", { where: { app, contexto, caso }, orderBy: "-fin", page: 1, pageSize: limite })).map(comoChequeo);
+    const ultimoChequeo = async (app: string, contexto: Contexto, caso: string): Promise<TFilaChequeo | null> => (await historialChequeo(app, contexto, caso, 1))[0] ?? null;
+
+    /** Lo que tardan las vueltas de cada suite: las enteras (nada en pausa) contra las que pausaron algo. */
+    const tiempos = async (app: string): Promise<TResumenTiempos[]> => {
+        const vueltas = await todas("corridas", { app });
+        return [...new Set(vueltas.map((f) => String(f["suite"])))].map((suite) => {
+            const suyas = vueltas.filter((f) => f["suite"] === suite);
+            const enteras = suyas.filter((f) => !numero(f["en_pausa"]));
+            const conPausa = suyas.filter((f) => numero(f["en_pausa"]) > 0);
+            return { app, suite, enteras: enteras.length, conPausa: conPausa.length, mediaEnteraMs: media(enteras), mediaConPausaMs: media(conPausa), ahorroMs: suma(suyas, "ahorro_ms") };
+        });
+    };
+
+    const purgar = async (dias: number, ahora = Date.now()): Promise<number> => {
         let total = 0;
-        for (const tabla of Object.keys(TABLAS_SALUD)) {
-            const res = db.prepare(`DELETE FROM ${tabla} WHERE ${TABLAS_SALUD[tabla] ?? "fin"} < ?`).run(limite);
-            total += Number(res.changes ?? 0);
+        for (const tabla of Object.keys(TIEMPO) as TTablaSalud[]) {
+            const c = ctrl(salud, tabla);
+            const viejas = await todas(tabla, { [TIEMPO[tabla]]: { lt: ahora - dias * MS_DIA } });
+            for (const f of viejas) await c.delete(c.pojo(f));
+            total += viejas.length;
         }
         return total;
     };
 
-    const contar = (tabla: string): number => {
-        if (!Object.keys(TABLAS_SALUD).includes(tabla)) return 0;
-        return entero(db.prepare(`SELECT COUNT(*) AS n FROM ${tabla}`).get()?.n ?? 0);
-    };
+    const contar = async (tabla: TTablaSalud, where: TFilaSalud = {}): Promise<number> => (await todas(tabla, where)).length;
+    const cerrar = (): Promise<void> => db.kysely.destroy();
 
-    const contarContexto = (tabla: string, contexto: Contexto): number => {
-        if (!Object.keys(TABLAS_SALUD).includes(tabla)) return 0;
-        if (tabla === "salud_cooldowns") {
-            return entero(db.prepare(`SELECT COUNT(*) AS n FROM ${tabla} WHERE contexto = ?`).get(contexto)?.n ?? 0);
-        }
-        return entero(db.prepare(`SELECT COUNT(*) AS n FROM ${tabla} WHERE contexto = ?`).get(contexto)?.n ?? 0);
-    };
-
-    const cerrar = (): void => db.close();
-
-    purgar(dias, opciones.ahora ?? Date.now());
-
-    return { db, registrarCorrida, registrarChequeo, registrarReconfirmacion, guardarCooldown, leerCooldown, cooldowns, ultimoChequeo, historialChequeo, purgar, contar, contarContexto, cerrar };
+    await purgar(opciones.diasRetencion ?? DIAS_RETENCION, opciones.ahora ?? Date.now());
+    return { registrarCorrida, registrarChequeo, registrarReconfirmacion, guardarCooldown, leerCooldown, cooldowns, ultimoChequeo, historialChequeo, tiempos, purgar, contar, cerrar };
 }

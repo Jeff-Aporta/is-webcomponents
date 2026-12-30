@@ -53,7 +53,7 @@ Los pasos se corren en un worktree propio de la primera, nunca en el checkout co
    - Si falla: anota el nombre exacto de cada prueba roja y sigue en el paso 5.
 5. Ejecuta: busca el mensaje en «Rojos y su arreglo», corrige la causa y corre `deno task test -- --solo=<nombre>`
    - Verifica: la prueba sale verde y no como `cooldown`.
-   - Si falla: si sale como `cooldown`, fuerza SOLO esa, porque su código cambió: `node agents/runbooks/scripts/gate-verde-iswc-base/cooldown.mjs --repo=. --solo=<nombre>`. Si ya fallaba en main, mira la sección de abajo.
+   - Si falla: si sale como `cooldown`, suelta SOLO el archivo que cubre tu cambio: `COOLDOWN_SUELTA=<trozo de su ruta> deno task test`. Si ya fallaba en main, mira la sección de abajo.
 6. Ejecuta: repite el paso 4
    - Verifica: todo en verde.
    - Si falla: vuelve al paso 5 con el rojo que quede. Tras dos vueltas con el mismo, PARA e informa.

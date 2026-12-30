@@ -14,7 +14,7 @@
  *      despierta al admin de esa API.
  */
 import type { TChequeo, TOptsConsistencia, TResumenConsistencia, TSuiteConsistencia } from "../schemas.ts";
-import { crearCooldownSqlite } from "./cooldown.ts";
+import { crearCooldown } from "./cooldown.ts";
 
 const MS_MIN = 60_000;
 
@@ -31,13 +31,13 @@ export async function correrConsistencia(opts: TOptsConsistencia): Promise<TResu
     const dormir = opts.dormir ?? dormirReal;
     const def = opts.definicion;
     const suite = opts.suite ?? def.api;
-    const cd = crearCooldownSqlite(opts.almacen, { app: def.app, contexto: "consistencia", factor: 1, now: ahora });
+    const cd = crearCooldown(opts.almacen, { app: def.app, contexto: "consistencia", factor: 1, now: ahora });
     const resumen: TResumenConsistencia = { app: def.app, corridos: 0, omitidos: 0, verdes: 0, rojos: 0, reportados: 0 };
     const inicioCorrida = ahora();
 
     for (const chequeo of def.checks) {
         const clave = `${def.app}::${chequeo.caso}`;
-        if (cd.check(clave).skip) {
+        if ((await cd.check(clave)).skip) {
             resumen.omitidos += 1;
             continue;
         }
@@ -45,15 +45,15 @@ export async function correrConsistencia(opts: TOptsConsistencia): Promise<TResu
         resumen.corridos += 1;
         if (primer.ok) {
             resumen.verdes += 1;
-            cd.record(clave, intervaloMs(def, chequeo), true);
+            await cd.record(clave, intervaloMs(def, chequeo), true);
             continue;
         }
         resumen.rojos += 1;
-        cd.record(clave, intervaloMs(def, chequeo), false);
+        await cd.record(clave, intervaloMs(def, chequeo), false);
         const confirmado = await reconfirmar(opts, def, suite, chequeo, primer, ahora, dormir);
         if (confirmado.ok) {
             resumen.verdes += 1;
-            cd.record(clave, intervaloMs(def, chequeo), true);
+            await cd.record(clave, intervaloMs(def, chequeo), true);
             continue;
         }
         resumen.reportados += 1;
@@ -72,7 +72,7 @@ export async function correrConsistencia(opts: TOptsConsistencia): Promise<TResu
     }
 
     const fin = ahora();
-    opts.almacen.registrarCorrida({
+    await opts.almacen.registrarCorrida({
         app: def.app,
         contexto: "consistencia",
         suite,
@@ -115,7 +115,7 @@ async function ejecutarCaso(
     }
     const fin = ahora();
     const duracionMs = fin - inicio;
-    opts.almacen.registrarChequeo({
+    await opts.almacen.registrarChequeo({
         app: def.app,
         contexto: "consistencia",
         suite,
@@ -157,7 +157,7 @@ async function reconfirmar(
         await dormir(cadaMs);
         intentos += 1;
         const reintento = await ejecutarCaso(opts, def, suite, chequeo, ahora);
-        opts.almacen.registrarReconfirmacion({
+        await opts.almacen.registrarReconfirmacion({
             app: def.app,
             caso: chequeo.caso,
             intento: intentos,

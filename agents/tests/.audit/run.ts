@@ -1,6 +1,6 @@
 // @contexto INDICE.md · agents/tests/README.md
 // run.ts — `deno task test`: corre agents/tests/ con el sistema común del kit (el mismo de ISS e ISW):
-// definirPruebas, categoría what/how, cooldown por prueba (SQLite de logs: `.tmp/test-cooldown.sqlite`) y cada
+// definirPruebas, categoría what/how, cooldown por prueba (memoria del proyecto: `~/.cooldown/iswc-base.sqlite`, guardada con DER) y cada
 // archivo en su propio proceso. `agents/tests/e2e/` (navegador real con Playwright) va aparte:
 // `deno task test:e2e`.
 //
@@ -30,6 +30,7 @@ import process from 'node:process';
 import { codigoSalida, correrCarpeta, opcionesDeArgv, resumirReporte } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
 import { denoDirEscribible } from '../_shared/deno-dir.ts';
 import { npmCacheEscribible } from '../_shared/npm-cache.ts';
+import { usarMemoria } from '../../plugins/iswc-salud/memoria.ts';
 import { soltarCerrojo, tomarCerrojo } from '../../scripts/lock.mjs';
 
 const raiz = join(import.meta.dirname ?? '.', '..', '..', '..');
@@ -55,9 +56,10 @@ if (!cerrojo.ok) {
   process.exit(1);
 }
 process.on('exit', () => soltarCerrojo({ ruta: join(raiz, '.tmp', 'build.lock'), pid: cerrojo.pid }));
-// La entrada de cada proceso hijo: el envoltorio que registra el motor SQLite del kit
+// La entrada de cada proceso hijo: el envoltorio que aísla el almacén del proceso
 // (`agents/scripts/prueba-hijo.ts`). El codigo compartido no importa `node:sqlite`.
 process.env['ISWC_TEST_ENTRY'] = join(raiz, 'agents', 'scripts', 'prueba-hijo.ts');
+usarMemoria('iswc-base');
 const reporte = await correrCarpeta({
   carpeta: join(raiz, 'agents', 'tests'),
   excluir: ['e2e', '_shared'],

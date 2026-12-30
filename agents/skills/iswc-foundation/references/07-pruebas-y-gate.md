@@ -95,6 +95,10 @@ herramienta, la prueba se salta con su motivo.
 `build` → `check` → `pin` → `test:health` → `test:e2e`. Corre todo y sale con el peor código (resumen
 PASS/FAIL por paso); `test:all:halt` corta en el primer rojo. `gate-cooldown.mjs`: los pasos con
 entradas (build, check, pin) se repiten si cambió la huella de sus archivos aunque estén en cooldown.
+
+**REGLA DURA: el cooldown no se salta jamás.** Lo que cubre tu cambio se suelta con `COOLDOWN_SUELTA=<trozos de sus archivos>`.
+La memoria (cooldown y tiempos) es una por equipo y app, común a todos los agentes: la pone `agents/scripts/memoria.ts` con el
+plugin `iswc-salud`, por CDN y guardada con DER. La app no lleva SQL propio ni copia el plugin.
 Una app con backend añade su `preflight` (exit 2 = no se pudo probar) antes de la batería.
 
 ### `--trigger`: el gate sabe llamar al agente que lo arregla

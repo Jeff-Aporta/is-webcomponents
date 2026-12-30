@@ -65,6 +65,9 @@ reinicio y se puedan leer sin arrancar nada. Nombre recomendado: `agents/salud/l
 
 - Las tablas: `salud_corridas`, `salud_chequeos`, `salud_cooldowns`, `salud_reconfirmaciones`.
 - La columna `contexto` vale `e2e` o `consistencia`: los dos contextos comparten las mismas tablas.
+- Lo escribe el plugin `iswc-salud` del kit con DER, por CDN: la app no lleva SQL propio.
+- El cooldown y los tiempos de las pruebas no van aquí: son una memoria por equipo (`~/.cooldown/<app>.sqlite`, la pone
+  `agents/scripts/memoria.ts`) y se comparan con `deno task salud tiempos --app <app>`.
 - Retención: 30 días (la purga es manual: `deno task salud purgar`).
 
 ## Validar la suite (ligero)

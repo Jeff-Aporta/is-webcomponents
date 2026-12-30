@@ -110,7 +110,7 @@ deno task test:foundation    # comprueba que las skills siguen siendo ciertas
 
 Filtrar una suite: `deno task test -- --solo=<id>` (el id es el prefijo del
 nombre de la prueba). El cooldown es obligatorio: no se salta con
-`--sin-cooldown` (para repetir UNA prueba cuyo código cambió, usa `node agents/runbooks/scripts/gate-verde-iswc-base/cooldown.mjs --solo=<nombre>`, que pone el `until` a -1 en el SQLite de logs).
+`--sin-cooldown` (para volver a probar lo que cubre tu cambio, `COOLDOWN_SUELTA=<trozos de esos archivos> deno task test`). La memoria es una por equipo, `~/.cooldown/iswc-base.sqlite`, y `deno task salud tiempos --app iswc-base` compara cuánto tarda una vuelta entera y una con pausas.
 
 > **NO uses VS Code Live Server en este proyecto.** No transpila TypeScript ni
 > mapea specifiers `.js` -> `.ts`, asi que cualquier import de `*.ts` da 404 y la
