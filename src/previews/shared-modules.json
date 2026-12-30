@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-29T14:00:53.659Z",
-  "count": 43,
+  "generatedAt": "2026-12-30T18:03:30.156Z",
+  "count": 45,
   "modules": [
     {
       "file": "animar.ts",
@@ -555,6 +555,31 @@
         "ZClienteControllers",
         "ZModuloESM",
         "ZCacheControllers"
+      ]
+    },
+    {
+      "file": "seleccion.schemas.ts",
+      "id": "seleccion.schemas",
+      "path": "src/core/seleccion.schemas.ts",
+      "summary": "Módulo compartido `seleccion.schemas.ts`.",
+      "bytes": 3127,
+      "exports": [
+        "ModoSeleccionSchema",
+        "AccionSeleccionSchema",
+        "OpcionesSeleccionSchema"
+      ]
+    },
+    {
+      "file": "seleccion.ts",
+      "id": "seleccion",
+      "path": "src/core/seleccion.ts",
+      "summary": "Módulo compartido `seleccion.ts`.",
+      "bytes": 14361,
+      "exports": [
+        "PULSACION_MS",
+        "HOLGURA_PX",
+        "accionesPara",
+        "seleccion"
       ]
     },
     {

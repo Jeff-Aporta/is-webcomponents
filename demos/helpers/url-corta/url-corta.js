@@ -32,7 +32,7 @@ if (comoServer) {
   const destino = enlace && enlace.estado === 'activo' ? enlace.titulo : 'destino desconocido';
   location.replace(`${location.pathname}?destino=${encodeURIComponent(destino)}`);
 } else {
-  const { initUrlCorta } = await import('../../../dist/cdn/core/url-corta.min.mjs?v=3ijjq0');
+  const { initUrlCorta } = await import('../../../dist/cdn/core/url-corta.min.mjs?v=e28ux1');
   // El `<iswc-empty-state>` ya no es del kit: lo publica la LIB `iswc-ui` (protocolo 17), no el módulo local.
   // Si la LIB no llega (sin red), la demo sigue viva: el estado lo dibuja el propio modulo.
   try {
