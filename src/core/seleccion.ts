@@ -9,7 +9,7 @@
  */
 import { registrarTerminos, resolverLocale, termino } from './localize.js';
 import { OpcionesSeleccionSchema } from './seleccion.schemas.ts';
-import type { AccionMenuSeleccion, AccionSeleccion, OpcionesSeleccion } from './seleccion.schemas.ts';
+import type { AccionMenuSeleccion, AccionSeleccion, Marcable, OpcionesSeleccion, Seleccion } from './seleccion.schemas.ts';
 
 registrarTerminos('es', { seleccionElegir: 'Seleccionar', seleccionQuitar: 'Quitar de la selección' });
 
@@ -27,25 +27,10 @@ const EDITABLE = 'input,select,textarea,[contenteditable]:not([contenteditable="
 const CONSERVA = 'iswc-batch-bar,iswc-context-menu,iswc-dialog,iswc-drawer,dialog,[role="menu"],[role="dialog"],[data-seleccion-conserva]';
 const FOCUSEABLE = 'button,a[href],input,select,textarea,summary';
 
-export type Seleccion = {
-  /** Lo elegido, en el orden de la lista. */
-  readonly elegidos: string[];
-  elegir(id: string | string[]): void;
-  quitar(id: string | string[]): void;
-  alternar(id: string): void;
-  todos(): void;
-  soltar(): void;
-  /** Tras repintar: vuelve a marcar y suelta lo que ya no existe (con cambios en el DOM se llama solo). */
-  actualizar(): void;
-  desconectar(): void;
-};
-
 /** Las acciones extra que aplican con `n` elegidos. */
 export function accionesPara(acciones: AccionSeleccion[], n: number): AccionSeleccion[] {
   return acciones.filter((a) => n >= (a.minimo ?? 0) && n <= (a.maximo ?? Infinity));
 }
-
-type Marcable = Element & { estado?: (nombre: string, activo: boolean) => void };
 
 const casa = (n: unknown, selector: string): boolean => !!(n as Element)?.matches?.(selector);
 

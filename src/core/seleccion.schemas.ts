@@ -51,7 +51,11 @@ export const OpcionesSeleccionSchema = z.object({
 });
 export type OpcionesSeleccion = z.input<typeof OpcionesSeleccionSchema>;
 
-export type SeleccionEventos = {
-  'iswc-seleccion': { ids: string[] };
+export type SeleccionEventos = { 'iswc-seleccion': { ids: string[] }; 'iswc-seleccion-accion': { accion: string; ids: string[] } };
   'iswc-seleccion-accion': { accion: string; ids: string[] };
 };
+
+/** La selección viva: `elegidos` va en el orden de la lista; `actualizar` vuelve a marcar tras repintar y suelta lo que ya no existe. */
+export type Seleccion = { readonly elegidos: string[]; elegir(id: string | string[]): void; quitar(id: string | string[]): void; alternar(id: string): void; todos(): void; soltar(): void; actualizar(): void; desconectar(): void };
+/** Un elemento que puede llevar estados propios. */
+export type Marcable = Element & { estado?: (nombre: string, activo: boolean) => void };

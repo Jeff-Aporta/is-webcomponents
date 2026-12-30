@@ -234,6 +234,7 @@ const manifest: ComponentManifestItem[] = [
   { tag: 'iswc-heatmap', title: 'Heatmap', category: 'data-viz', plugin: { repo: 'Jeff-Aporta/iswc-data-kit', url: 'https://github.com/Jeff-Aporta/iswc-data-kit' } },
   { tag: 'iswc-maps', title: 'Maps', category: 'data-viz', plugin: { repo: 'Jeff-Aporta/iswc-data-kit', url: 'https://github.com/Jeff-Aporta/iswc-data-kit' } },
   { tag: 'iswc-map-marker', title: 'Map Marker', category: 'data-viz', plugin: { repo: 'Jeff-Aporta/iswc-data-kit', url: 'https://github.com/Jeff-Aporta/iswc-data-kit' } },
+  { tag: 'iswc-db-explorer', title: 'DB Explorer', category: 'data', plugin: { repo: 'Jeff-Aporta/iswc-data-kit', url: 'https://github.com/Jeff-Aporta/iswc-data-kit' } },
   { tag: 'iswc-command-palette', title: 'Command Palette', category: 'overlays', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
   { tag: 'iswc-txt-view', title: 'TXT View', category: 'files', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
   { tag: 'iswc-txt-edit', title: 'TXT Edit', category: 'files', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
@@ -326,6 +327,13 @@ const manifest: ComponentManifestItem[] = [
   { tag: 'iswc-reservation-form', title: 'Reservation Form', category: 'forms', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
   { tag: 'iswc-segment-picker', title: 'Segment Picker', category: 'data', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
   { tag: 'iswc-sync-queue', title: 'Sync Queue', category: 'data', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
+  { tag: 'iswc-adaptive-menu', title: 'Adaptive Menu', category: 'navigation', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
+  { tag: 'iswc-file-explorer', title: 'File Explorer', category: 'files', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
+  { tag: 'iswc-shortcut-bar', title: 'Shortcut Bar', category: 'navigation', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
+  { tag: 'iswc-shortcut-editor', title: 'Shortcut Editor', category: 'navigation', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
+  { tag: 'iswc-split-button', title: 'Split Button', category: 'actions', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
+  { tag: 'iswc-sticky-board', title: 'Sticky Board', category: 'layout', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
+  { tag: 'iswc-sticky-note', title: 'Sticky Note', category: 'layout', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
 ];
 
 export default manifest;
