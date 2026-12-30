@@ -10,7 +10,7 @@
       "rama": "main",
       "prefijo": "crm-",
       "privado": true,
-      "sha": "fb419dc967be07c02171876b05876cbf74a69963",
+      "sha": "ca17e327d2150a9850ae324f9c6c7c7c11e227f9",
       "tags": [
         "crm-acceso-telefono",
         "crm-ai-field",
@@ -404,7 +404,7 @@
       "repo": "Jeff-Aporta/iswc-ui-kit",
       "rama": "main",
       "prefijo": "iswu-",
-      "sha": "438fec81a911cd1910f0403d4d1d0eca1418142c",
+      "sha": "823b3f5a0bb3af81f1db69955e166662223dac12",
       "tags": [
         "iswc-adaptive-menu",
         "iswc-ai-chat-panel",
@@ -806,7 +806,7 @@
       "repo": "Jeff-Aporta/iswc-data-kit",
       "rama": "main",
       "prefijo": "iswdt-",
-      "sha": "e13b17edd5da80f472a2725b25015aa0b537c274",
+      "sha": "3256e386030766a9eed2c822ee8ae13171558f0c",
       "tags": [
         "iswc-ag-grid",
         "iswc-audit-trail",
