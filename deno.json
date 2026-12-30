@@ -4,7 +4,7 @@
   "compilerOptions": { "strict": true, "noImplicitOverride": true, "lib": ["dom", "dom.iterable", "esnext", "deno.ns"] },
   "unstable": ["sloppy-imports"],
   "imports": {
-  "@jeff-aporta/iswc-ui-kit/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/iswc-ui-kit@438fec81a911cd1910f0403d4d1d0eca1418142c/dist/cdn/",
+  "@jeff-aporta/iswc-ui-kit/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/iswc-ui-kit@823b3f5a0bb3af81f1db69955e166662223dac12/dist/cdn/",
   "@jeff-aporta/iswc-data-kit/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/iswc-data-kit@e13b17edd5da80f472a2725b25015aa0b537c274/dist/cdn/",
     "@jeff-aporta/iswc-base/": "./src/",
     "@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@66caa75281b8a268adc352b2d497fa8b52afc90b/",
