@@ -6,7 +6,7 @@ aliases: [inventario]
 
 # Inventario de componentes ISWC
 
-Antes de crear una pieza, búscala aquí: kit base y plugins, 507 en total. Se genera con
+Antes de crear una pieza, búscala aquí: kit base y plugins, 508 en total. Se genera con
 `node agents/scripts/inventario.mjs [carpeta de los repos]`; no lo edites a mano. Cómo se usa cada una está en su ficha.
 
 ## Jeff-Aporta/is-webcomponents (22)
@@ -36,7 +36,7 @@ Antes de crear una pieza, búscala aquí: kit base y plugins, 507 en total. Se g
 | `iswc-ui` | Utilidad IswcUi: html, adoptCss y define para apps consumidoras del kit. | [ficha](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/helpers/ui.md) |
 | `iswc-wake-lock` | Mantiene la pantalla encendida con Screen Wake Lock mientras `active` está puesto. | [ficha](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/helpers/wake-lock.md) |
 
-## Jeff-Aporta/muestralo-crm (71)
+## Jeff-Aporta/muestralo-crm (72)
 
 Repo privado: solo los nombres.
 
@@ -89,6 +89,7 @@ Repo privado: solo los nombres.
 - `crm-errors`
 - `crm-guides`
 - `crm-health`
+- `crm-infinity`
 - `crm-inline-image`
 - `crm-legal`
 - `crm-notificaciones`
