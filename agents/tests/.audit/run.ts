@@ -5,7 +5,6 @@
 // `deno task test:e2e`.
 //
 //   deno task test                          # con cooldown
-//   deno task test -- --sin-cooldown        # todo
 //   deno task test -- --categoria=what      # solo caja negra
 //   deno task test -- --solo=hash,vendor    # por id
 //

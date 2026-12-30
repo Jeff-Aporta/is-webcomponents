@@ -113,7 +113,7 @@ diagramas `iswd-*`, docs-kit) y los componentes de cada app que publica `dist/cd
 
 - `deno task build` -> `deno task bundle` -> `deno task test:all` (typecheck + test + audit) en verde.
 - `deno task prepush` (el tour) antes de cada push a `main` y `deno task postpush` despues: si el tour sale rojo, no se hace push. Ver `agents/runbooks/tour-deploy.md`.
-- `deno task test -- --solo=<id>` para filtrar; el cooldown es obligatorio (no se salta con `--sin-cooldown`).
+- `deno task test -- --solo=<id>` para filtrar; **REGLA DURA: el cooldown no se salta jamás**, ni una persona ni un agente (`--sin-cooldown` y `TEST_COOLDOWN=0` paran la corrida).
 - Un cambio de comportamiento entra con su spec y su guardian (`agents/specs/testing.md` S-T3).
 - Un cambio de SCSS se mide: `deno task css:equivalente` (0 archivos distintos).
 - `deno task indice` regenera `INDICE.md`; las cabeceras `@contexto` van al dia.

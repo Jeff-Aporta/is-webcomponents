@@ -39,7 +39,7 @@ Flujo: [[flujo-sdd|flujo-sdd.md]].
 ## C-4 Guardianes
 
 - Los tests viven en `agents/tests/*.test.mjs` y **se commitean**.
-- Gate local: `deno task test` (guardianes con cooldown; `-- --sin-cooldown` corre todo) y `deno task test:all` (typecheck + test + audit).
+- Gate local: `deno task test` (guardianes con cooldown, que no se salta jamás) y `deno task test:all` (typecheck + test + audit).
 - Ningún cambio de comportamiento entra sin spec y sin guardián que lo verifique. Detalle: [[testing|testing.md]].
 
 ## C-5 CDN

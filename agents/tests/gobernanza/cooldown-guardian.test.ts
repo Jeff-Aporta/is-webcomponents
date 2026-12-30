@@ -7,6 +7,7 @@
 //   C3 caja negra del runner estándar (`denoTest`): un archivo verde entra en cooldown y la siguiente corrida lo
 //      salta; uno rojo no entra y vuelve a correr; sin cooldown (`disabled`) corre todo y no registra nada.
 //   C4 rojo a la primera se reintenta de a uno: intermitente → verde con cooldown; persistente → rojo (until -1).
+//   C5 REGLA DURA: por la terminal o el entorno no se puede apagar; `--sin-cooldown` y `TEST_COOLDOWN=0` paran la corrida.
 import { assert, assertEquals } from 'jsr:@std/assert@1';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -187,5 +188,21 @@ for (const c of C4) {
     },
   });
 }
+
+denoTest({
+  name: 'cooldown C5 REGLA DURA: el cooldown no se salta jamás, ni con --sin-cooldown ni con TEST_COOLDOWN=0',
+  fn() {
+    const modulo = JSON.stringify(new URL('../../../src/vendor-distributions/shared/testing/test-cooldown.ts', import.meta.url).href);
+    const correrCon = (args: string[], env: Record<string, string>) => {
+      const codigo = `const { testCooldownFromEnv } = await import(${modulo}); testCooldownFromEnv({ dbPath: 'x.json' }); console.log('abierto');`;
+      const r = new Deno.Command(Deno.execPath(), { args: ['run', '-A', '--no-check', `data:text/typescript,${encodeURIComponent(codigo)}`, ...args], env }).outputSync();
+      return { codigo: r.code, texto: new TextDecoder().decode(r.stdout) + new TextDecoder().decode(r.stderr) };
+    };
+    assertEquals(correrCon([], { TEST_COOLDOWN: '' }).codigo, 0, 'sin nada raro, abre');
+    for (const r of [correrCon(['--sin-cooldown'], { TEST_COOLDOWN: '' }), correrCon([], { TEST_COOLDOWN: '0' })]) {
+      assert(r.codigo !== 0 && r.texto.includes('no se salta jamás'), r.texto.slice(0, 300));
+    }
+  },
+});
 
 export default lista();

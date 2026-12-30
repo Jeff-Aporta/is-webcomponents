@@ -124,7 +124,7 @@ contrato estricto, va como HOW fuerte en el spec y su guardián lo cita.
   (`deno-test.ts`, `pruebas.ts` o `test-cooldown.ts` directo); ninguna corre `deno test` suelto.
 - Ningún script del kit lanza `deno test`/`node --test` sin pasar por el cooldown.
 - Un archivo verde no se repite durante duración × 1440; uno rojo no entra en cooldown (queda `until: -1`) y corre
-  en la siguiente corrida; `--sin-cooldown`/`TEST_COOLDOWN=0` corre todo y no registra.
+  en la siguiente corrida; `--sin-cooldown`/`TEST_COOLDOWN=0` paran la corrida: el cooldown no se salta jamás.
 - Rojo a la primera: se reintenta una vez de a uno (`TEST_REINTENTOS`); si pasa, la corrida es verde y el archivo
   entra en cooldown. Así un fallo de infraestructura (dos Chromium lanzados a la vez desde Deno en Windows,
   `os error 6`) no tumba el gate, y un fallo real falla las dos veces.
@@ -145,8 +145,8 @@ Guardián: [`agents/tests/gobernanza/cooldown-guardian.test.ts`](../tests/gobern
 | Rojo intermitente → reintento verde; rojo persistente → rojo con `until: -1` | Implementado | C4 |
 | Una tarea compone una tarea inexistente | Implementado | C1 |
 | Las suites de `src/utils/testing/` (meta/domain/diagrams) entran al gate | Descartado | hoy se corren aparte (`run-all.ts`, con cooldown); 66 de sus casos están en rojo desde antes y no son parte del gate: migrarlas es una tarea propia |
-| El cooldown de una prueba cuyo archivo cambió se invalida solo | Descartado | decisión de Jeff: el cooldown es por tiempo; si hay que probarlo ya se pone `until: -1` a mano o `--sin-cooldown` |
-| `test:foundation` con id por SHA del pin | Descartado | el id fijo es predecible; un pin nuevo se prueba con `--sin-cooldown` |
+| El cooldown de una prueba cuyo archivo cambió se invalida solo | Descartado | decisión de Jeff: el cooldown es por tiempo; si hay que probarlo ya se pone `until: -1` a mano, solo en esas pruebas |
+| `test:foundation` con id por SHA del pin | Descartado | el id fijo es predecible; un pin nuevo se prueba soltando ese id (`until: -1`) |
 
 ## S-T8 Suites y comandos
 

@@ -17,7 +17,6 @@ Todas las pruebas del kit viven aquí y usan el sistema común que el kit public
 
 ```bash
 deno task test                         # con cooldown
-deno task test -- --sin-cooldown       # todo
 deno task test -- --categoria=what     # solo caja negra
 deno task test -- --solo=hash,vendor   # por id (subcadena)
 deno task test:e2e                     # navegador real (Playwright), aparte

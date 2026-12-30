@@ -307,7 +307,6 @@ for (const caso of [
             env: {
               ...process.env,
               DSH_TRIGGER_BIN: `${Deno.execPath()} run -A ${join(dir, 'stub.ts')}`,
-              TEST_COOLDOWN: '0',
             },
           },
         );
@@ -396,7 +395,6 @@ denoTest('trigger: T7 sin `--trigger` el gate se comporta EXACTAMENTE como antes
         env: {
           ...process.env,
           DSH_TRIGGER_BIN: `${Deno.execPath()} run -A ${join(dir, 'stub.ts')}`,
-          TEST_COOLDOWN: '0',
         },
       },
     );

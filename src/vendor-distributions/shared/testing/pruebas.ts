@@ -176,7 +176,7 @@ export async function correrPruebas(o: OpcionesCorrida): Promise<ReportePruebas>
   const t0 = Date.now();
   const log = o.log ?? ((l: string) => console.log(l));
   const importar = o.importar ?? ((url: string) => import(url));
-  // Sin `sinCooldown` manda el entorno (`TEST_COOLDOWN=0`, `--sin-cooldown`).
+  // `sinCooldown` es solo para las pruebas del propio corredor: por la terminal no se puede apagar (lo rechaza `testCooldownFromEnv`).
   const cooldown = testCooldownFromEnv({ ...(o.sinCooldown ? { disabled: true } : {}), ...(o.cooldownDb ? { dbPath: o.cooldownDb } : {}) });
   const envReintentos = process.env.TEST_REINTENTOS;
   const reintentos = Math.max(0, o.reintentos ?? (envReintentos ? Number(envReintentos) || 0 : 1));
@@ -383,14 +383,13 @@ export function resumirReporte(r: ReportePruebas): string {
   return lineas.join('\n');
 }
 
-/** `process.argv` -> opciones comunes (`--solo=a,b`, `--categoria=what`, `--sin-cooldown`). */
-export function opcionesDeArgv(argv: string[] = process.argv.slice(2)): Pick<OpcionesCorrida, 'solo' | 'categoria' | 'sinCooldown'> {
+/** `process.argv` -> opciones comunes (`--solo=a,b`, `--categoria=what`). */
+export function opcionesDeArgv(argv: string[] = process.argv.slice(2)): Pick<OpcionesCorrida, 'solo' | 'categoria'> {
   const valor = (k: string) => argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3);
   const cat = valor('categoria');
   return {
     solo: valor('solo')?.split(',').map((s) => s.trim()).filter(Boolean),
     ...(cat === 'what' || cat === 'how' ? { categoria: cat } : {}),
-    sinCooldown: argv.includes('--sin-cooldown'),
   };
 }
 

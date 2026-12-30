@@ -482,7 +482,7 @@ Guardianes:
 ### HOW-9. Plan de migración por lotes
 
 Igual que F2: un lote = una carpeta (o media), codemod + revisión a mano, gate parcial
-`deno task test -- --sin-cooldown --solo=<carpeta>` en verde antes del siguiente; gate completo al cierre de cada hito.
+`deno task test -- --solo=<carpeta>` en verde antes del siguiente; gate completo al cierre de cada hito.
 
 | Lote | Alcance | Codemod | A mano |
 |---|---|---|---|

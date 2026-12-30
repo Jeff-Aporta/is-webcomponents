@@ -69,7 +69,7 @@ Repo `<raiz-local>/transversales/iswc-full/base/iswc-ui-kit` (Jeff-Aporta/iswc-u
 5. **Pruebas** `agents/tests/feedback/palette-selector.test.ts`: W-PAL-03 pasa a «`src/palettes.json` es un array con
    las 25 del kit, copia exacta del `palettes.json` del kit al pin»; añadir W-PAL-05: tras el build, `dist/cdn/palettes.json`
    existe, `plugin.json` trae su hash en `hashes` y NO trae la clave `paletas`.
-6. `deno task build` y el gate (`deno task test:health --sin-cooldown` completo). Nada en rojo.
+6. `deno task build` y el gate (`deno task test:health` completo). Nada en rojo.
 7. Commit selectivo, push a `main`, SHA en el informe.
 
 ## Fase 2 — DER docs (`pal-02-der-docs`, depende de la fase 1)
@@ -97,7 +97,7 @@ se conservan: `docs/index.html` (lista indentada, bloque de plugins en 7 líneas
 No arregla nada: verifica y deja `agents/specs/AUDITORIA-paletas-declarativas.md` en iswc-base (este es el único
 archivo que escribe y commitea). Para cada punto: ✅/❌, evidencia (comando y salida corta) y, si es ❌, qué falta.
 
-1. Contrato del loader (punto 2 y 3) con pruebas reales: `deno task test -- --sin-cooldown --solo=loader-plugin-externo,loader-fase-declarativa,contrato-rendimiento,construir-app` en verde.
+1. Contrato del loader (punto 2 y 3) con pruebas reales: `deno task test -- --solo=loader-plugin-externo,loader-fase-declarativa,contrato-rendimiento,construir-app` en verde.
 2. `palettes.json` publicado del ui-kit por jsDelivr al SHA de la fase 1: array de 25, copia exacta del kit.
 3. `plugin.json` del ui-kit sin `paletas` y con hash de `palettes.json`.
 4. Sin paletas quemadas en `palette-selector.ts` (ni `PALETTES`, ni `paletteSeeds`, ni lista por defecto).

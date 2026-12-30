@@ -15,7 +15,7 @@ Pines auditados: kit `f2ff0553`, ui-kit `45f930a4`, DER `4c89125a` (main).
 | 8 | Fichas coherentes | ❌ (parcial) |
 
 ## 1. Contrato del loader ✅
-`deno task test -- --sin-cooldown --solo=loader-plugin-externo,loader-fase-declarativa,contrato-rendimiento,construir-app`
+`deno task test -- --solo=loader-plugin-externo,loader-fase-declarativa,contrato-rendimiento,construir-app`
 → `[pruebas] total=32 ok=31 rojos=1`. Los 31 verdes incluyen «la entrada elige sus paletas», «una paleta del kit se republica
 solo con sus mismas semillas» y «la forma declarativa basta». El único rojo es de ENTORNO, no del contrato:
 `componentes/token-vocabulary.test.ts: no carga: ENOENT .tmp-scss/src/styles/is-base.css` (el worktree no trae el SCSS
