@@ -6,7 +6,7 @@ aliases: [inventario]
 
 # Inventario de componentes ISWC
 
-Antes de crear una pieza, búscala aquí: kit base y plugins, 508 en total. Se genera con
+Antes de crear una pieza, búscala aquí: kit base y plugins, 513 en total. Se genera con
 `node agents/scripts/inventario.mjs [carpeta de los repos]`; no lo edites a mano. Cómo se usa cada una está en su ficha.
 
 ## Jeff-Aporta/is-webcomponents (22)
@@ -36,7 +36,7 @@ Antes de crear una pieza, búscala aquí: kit base y plugins, 508 en total. Se g
 | `iswc-ui` | Utilidad IswcUi: html, adoptCss y define para apps consumidoras del kit. | [ficha](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/helpers/ui.md) |
 | `iswc-wake-lock` | Mantiene la pantalla encendida con Screen Wake Lock mientras `active` está puesto. | [ficha](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/helpers/wake-lock.md) |
 
-## Jeff-Aporta/muestralo-crm (72)
+## Jeff-Aporta/muestralo-crm (77)
 
 Repo privado: solo los nombres.
 
@@ -44,6 +44,7 @@ Repo privado: solo los nombres.
 - `crm-ai-field`
 - `crm-app`
 - `crm-assistants`
+- `crm-bot-profile`
 - `crm-cart-view`
 - `crm-chat`
 - `crm-chat-adjuntos`
@@ -58,6 +59,7 @@ Repo privado: solo los nombres.
 - `crm-chat-contacto`
 - `crm-chat-conversacion`
 - `crm-chat-conversation`
+- `crm-chat-cost`
 - `crm-chat-draft`
 - `crm-chat-emojis`
 - `crm-chat-inbox`
@@ -81,6 +83,7 @@ Repo privado: solo los nombres.
 - `crm-company-look`
 - `crm-contactos`
 - `crm-contacts`
+- `crm-creator`
 - `crm-dashboard`
 - `crm-demo`
 - `crm-effects`
@@ -98,6 +101,7 @@ Repo privado: solo los nombres.
 - `crm-pagos`
 - `crm-pagos-cobros`
 - `crm-pagos-resumen`
+- `crm-pagos-saldo`
 - `crm-pagos-transacciones`
 - `crm-pagos-wompi`
 - `crm-payment-view`
@@ -105,6 +109,7 @@ Repo privado: solo los nombres.
 - `crm-payments-wompi`
 - `crm-phone-access`
 - `crm-queue`
+- `crm-rates`
 - `crm-resources`
 - `crm-reviews`
 - `crm-salud`
