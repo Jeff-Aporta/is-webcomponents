@@ -6,7 +6,7 @@ aliases: [inventario]
 
 # Inventario de componentes ISWC
 
-Antes de crear una pieza, búscala aquí: kit base y plugins, 461 en total. Se genera con
+Antes de crear una pieza, búscala aquí: kit base y plugins, 507 en total. Se genera con
 `node agents/scripts/inventario.mjs [carpeta de los repos]`; no lo edites a mano. Cómo se usa cada una está en su ficha.
 
 ## Jeff-Aporta/is-webcomponents (22)
@@ -36,34 +36,80 @@ Antes de crear una pieza, búscala aquí: kit base y plugins, 461 en total. Se g
 | `iswc-ui` | Utilidad IswcUi: html, adoptCss y define para apps consumidoras del kit. | [ficha](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/helpers/ui.md) |
 | `iswc-wake-lock` | Mantiene la pantalla encendida con Screen Wake Lock mientras `active` está puesto. | [ficha](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/helpers/wake-lock.md) |
 
-## Jeff-Aporta/muestralo-crm (25)
+## Jeff-Aporta/muestralo-crm (71)
 
 Repo privado: solo los nombres.
 
 - `crm-acceso-telefono`
+- `crm-ai-field`
 - `crm-app`
+- `crm-assistants`
+- `crm-cart-view`
 - `crm-chat`
 - `crm-chat-adjuntos`
+- `crm-chat-attachments`
 - `crm-chat-bandeja`
 - `crm-chat-borrador`
+- `crm-chat-buscar`
+- `crm-chat-carrito`
+- `crm-chat-composer`
 - `crm-chat-compositor`
+- `crm-chat-contact`
 - `crm-chat-contacto`
 - `crm-chat-conversacion`
+- `crm-chat-conversation`
+- `crm-chat-draft`
+- `crm-chat-emojis`
+- `crm-chat-inbox`
+- `crm-chat-map`
 - `crm-chat-mensaje`
+- `crm-chat-menu`
+- `crm-chat-message`
+- `crm-chat-mode`
 - `crm-chat-modo`
+- `crm-chat-notes`
 - `crm-chat-observaciones`
+- `crm-chat-observations`
+- `crm-chat-pedir-ia`
 - `crm-chat-presentador`
+- `crm-chat-presenter`
+- `crm-chat-recomendaciones`
+- `crm-chat-variaciones`
+- `crm-client-avatar`
+- `crm-company`
+- `crm-company-filter`
+- `crm-company-look`
 - `crm-contactos`
+- `crm-contacts`
 - `crm-dashboard`
 - `crm-demo`
+- `crm-effects`
 - `crm-empresa`
 - `crm-errores`
+- `crm-errors`
+- `crm-guides`
+- `crm-health`
+- `crm-inline-image`
 - `crm-legal`
 - `crm-notificaciones`
+- `crm-notifications`
+- `crm-order-pad`
+- `crm-pagos`
+- `crm-pagos-cobros`
+- `crm-pagos-resumen`
 - `crm-pagos-transacciones`
 - `crm-pagos-wompi`
-- `crm-reportar-error`
+- `crm-payment-view`
+- `crm-payments-transactions`
+- `crm-payments-wompi`
+- `crm-phone-access`
+- `crm-queue`
+- `crm-resources`
+- `crm-reviews`
 - `crm-salud`
+- `crm-spot-grid`
+- `crm-texture-editor`
+- `crm-tickets`
 - `crm-tiquetes`
 
 ## Jeff-Aporta/muestralo-cli (25)
