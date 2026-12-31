@@ -27,7 +27,6 @@ const raiz = mkdtempSync(join(tmpdir(), 'pruebas-'));
 // La memoria de pruebas es la del proyecto (SQLite, con DER): aquí, una temporal.
 const memoriaDir = join(raiz, 'memoria');
 mkdirSync(memoriaDir, { recursive: true });
-Deno.env.set('COOLDOWN_DIR', memoriaDir);
 /** Cada memoria es la de un app: un app nuevo es una memoria nueva (nada en pausa). */
 const memorias = new Map<string, ReturnType<typeof memoriaDe>>();
 const memoria = (app: string): ReturnType<typeof memoriaDe> => {
@@ -37,20 +36,32 @@ const memoria = (app: string): ReturnType<typeof memoriaDe> => {
   memorias.set(app, memory);
   return memory;
 };
-const correr = (modulos: Record<string, ListaPruebas | Error>, extra: Partial<Parameters<typeof correrPruebas>[0]> = {}, app = 'pruebas') =>
-  correrPruebas({
-    raiz,
-    archivos: Object.keys(modulos).map((n) => join(raiz, n)),
-    cooldown: memoria(app),
-    log: () => undefined,
-    importar: async (url) => {
-      const nombre = Object.keys(modulos).find((n) => url.endsWith(n))!;
-      const m = modulos[nombre];
-      if (m instanceof Error) throw m;
-      return { default: m };
-    },
-    ...extra,
-  });
+/**
+ * Corre con la memoria temporal. `COOLDOWN_DIR` se pone SOLO mientras corre la prueba: este archivo lo importa
+ * tambien el proceso que arma la lista de pruebas, y si el valor se filtrara ahi, movería la memoria del gate entero.
+ */
+const correr = async (modulos: Record<string, ListaPruebas | Error>, extra: Partial<Parameters<typeof correrPruebas>[0]> = {}, app = 'pruebas') => {
+  const previous = Deno.env.get('COOLDOWN_DIR');
+  Deno.env.set('COOLDOWN_DIR', memoriaDir);
+  try {
+    return await correrPruebas({
+      raiz,
+      archivos: Object.keys(modulos).map((n) => join(raiz, n)),
+      cooldown: memoria(app),
+      log: () => undefined,
+      importar: async (url) => {
+        const nombre = Object.keys(modulos).find((n) => url.endsWith(n))!;
+        const m = modulos[nombre];
+        if (m instanceof Error) throw m;
+        return { default: m };
+      },
+      ...extra,
+    });
+  } finally {
+    if (previous === undefined) Deno.env.delete('COOLDOWN_DIR');
+    else Deno.env.set('COOLDOWN_DIR', previous);
+  }
+};
 const dormir = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 test('P1 definirPruebas valida la lista', () => {
