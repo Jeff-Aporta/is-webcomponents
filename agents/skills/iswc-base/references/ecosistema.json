@@ -38,7 +38,7 @@
       "app": "crm",
       "repo": "Jeff-Aporta/muestralo-crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "ruta": "front-crm/dist/cdn/",
       "nucleo": false,
       "tags": [
@@ -854,847 +854,847 @@
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Entrar a la Suite con un código de un solo uso que llega por WhatsApp.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/src/js/components/crm/access/crm-phone-access.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/src/js/components/crm/access/crm-phone-access.md",
       "modulo": "front-crm/dist/cdn/js/components/crm/access/crm-phone-access.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-ai-field",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Un campo del formulario con «Sugerir»: la IA propone el texto del campo (dos propuestas) y quien lo usa decide; nada se guarda solo.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/src/js/components/crm/ai-field/crm-ai-field.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/src/js/components/crm/ai-field/crm-ai-field.md",
       "modulo": "front-crm/dist/cdn/js/components/crm/ai-field/crm-ai-field.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-app",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Armazón de la Suite: riel de iconos a la izquierda (vistas arriba; avisos, empresa y perfil abajo) y la vista a todo el alto; el acceso va en un desplegable (no hay pantalla de…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/src/js/components/crm/shell/crm-app.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/src/js/components/crm/shell/crm-app.md",
       "modulo": "front-crm/dist/cdn/js/components/crm/shell/crm-app.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-assistants",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Conectar asistentes externos (Claude, ChatGPT, Cursor o cualquiera que hable MCP) a los datos de la empresa: la dirección, dónde se pega y los que ya están conectados.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/company/components/crm-assistants.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/company/components/crm-assistants.md",
       "modulo": "front-crm/dist/cdn/view/company/components/crm-assistants.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-bot-profile",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Lo que la gente ve de un bot de Telegram (foto, nombre y textos), con una muestra de cómo se ve allá y su edición.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/company/components/crm-bot-profile.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/company/components/crm-bot-profile.md",
       "modulo": "front-crm/dist/cdn/view/company/components/crm-bot-profile.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-cart-view",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "El carrito que ve el cliente en la página pública del carrito: sus líneas, sus totales y su estado, refrescado solo y con los errores del API siempre como texto.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/cart-view/components/crm-cart-view.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/cart-view/components/crm-cart-view.md",
       "modulo": "front-crm/dist/cdn/view/cart-view/components/crm-cart-view.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-chat",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Chat completo de la Suite (bandeja + conversación) con el contacto, el carrito y las notas en cajones del kit, split arrastrable y eventos de ruta. SOLO modo agente (requiere…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/chat/components/presenter/crm-chat.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/chat/components/presenter/crm-chat.md",
       "modulo": "front-crm/dist/cdn/view/chat/components/presenter/crm-chat.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-chat-adjuntos",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Adjuntos del chat: pegar con Ctrl+V, arrastrar un archivo (al chat abierto o a una conversacion de la bandeja) y grabar notas de voz o de video. Funciona en modo \"cliente\" (sin…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/chat/components/message/crm-chat-attachments.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/chat/components/message/crm-chat-attachments.md",
       "modulo": "front-crm/dist/cdn/view/chat/components/message/crm-chat-attachments.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-chat-attachments",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Adjuntos del chat: pegar con Ctrl+V, arrastrar un archivo (al chat abierto o a una conversacion de la bandeja) y grabar notas de voz o de video. Funciona en modo \"cliente\" (sin…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/chat/components/message/crm-chat-attachments.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/chat/components/message/crm-chat-attachments.md",
       "modulo": "front-crm/dist/cdn/view/chat/components/message/crm-chat-attachments.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-chat-bandeja",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Bandeja compartida multiagente con filtros (Todos, empresas y Spam), búsqueda con semántica, contador de no leídos (crm_leidos), última frase con chulitos y avatares de…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/chat/components/inbox/crm-chat-inbox.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/chat/components/inbox/crm-chat-inbox.md",
       "modulo": "front-crm/dist/cdn/view/chat/components/inbox/crm-chat-inbox.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-chat-borrador",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "El globito de la propuesta del bot en modo manual, encima del compositor: texto recortado y tres botones de icono (enviar tal cual, editar, rechazar), con edicion y motivo de…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/chat/components/message/crm-chat-draft.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/chat/components/message/crm-chat-draft.md",
       "modulo": "front-crm/dist/cdn/view/chat/components/message/crm-chat-draft.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-chat-buscar",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Buscar en las conversaciones, en la abierta o en todas. Cada búsqueda muestra los 10 mensajes más parecidos con su certeza y la respuesta de la IA, que también consulta los…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/chat/components/contact/crm-chat-buscar.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/chat/components/contact/crm-chat-buscar.md",
       "modulo": "front-crm/dist/cdn/view/chat/components/contact/crm-chat-buscar.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-chat-carrito",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "El carrito de la conversación en su propio cajón del chat. El asesor ve el pedido, prepara cambios que se le proponen al cliente, atiende lo que el cliente pidió, manda el…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/chat/components/contact/crm-chat-carrito.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/chat/components/contact/crm-chat-carrito.md",
       "modulo": "front-crm/dist/cdn/view/chat/components/contact/crm-chat-carrito.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-chat-composer",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Compositor del chat: campo de texto, tira de adjuntos pendientes (con reintento si el envío falla), VISTA PREVIA de lo que se va a enviar, nota de voz en ogg/opus si el…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/chat/components/message/crm-chat-composer.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/chat/components/message/crm-chat-composer.md",
       "modulo": "front-crm/dist/cdn/view/chat/components/message/crm-chat-composer.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-chat-compositor",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Compositor del chat: campo de texto, tira de adjuntos pendientes (con reintento si el envío falla), VISTA PREVIA de lo que se va a enviar, nota de voz en ogg/opus si el…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/chat/components/message/crm-chat-composer.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/chat/components/message/crm-chat-composer.md",
       "modulo": "front-crm/dist/cdn/view/chat/components/message/crm-chat-composer.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-chat-contact",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Panel del contacto con todo el mapeo: número o bot que atiende, usuarios internos, cliente final, marca de SPAM, contacto de la Suite, cómo le ha ido (su carita) y el botón…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/chat/components/contact/crm-chat-contact.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/chat/components/contact/crm-chat-contact.md",
       "modulo": "front-crm/dist/cdn/view/chat/components/contact/crm-chat-contact.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-chat-contacto",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Panel del contacto con todo el mapeo: número o bot que atiende, usuarios internos, cliente final, marca de SPAM, contacto de la Suite, cómo le ha ido (su carita) y el botón…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/chat/components/contact/crm-chat-contact.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/chat/components/contact/crm-chat-contact.md",
       "modulo": "front-crm/dist/cdn/view/chat/components/contact/crm-chat-contact.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-chat-conversacion",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Una conversación completa: cabecera con presencia y el botón Manual, historial paginado con scroll infinito, mensajes, el globito de la propuesta del bot y compositor; en la…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/chat/components/contact/crm-chat-conversation.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/chat/components/contact/crm-chat-conversation.md",
       "modulo": "front-crm/dist/cdn/view/chat/components/contact/crm-chat-conversation.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-chat-conversation",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Una conversación completa: cabecera con presencia y el botón Manual, historial paginado con scroll infinito, mensajes, el globito de la propuesta del bot y compositor; en la…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/chat/components/contact/crm-chat-conversation.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/chat/components/contact/crm-chat-conversation.md",
       "modulo": "front-crm/dist/cdn/view/chat/components/contact/crm-chat-conversation.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-chat-cost",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "El aviso del compositor con lo que cuesta el próximo mensaje, o que no se puede enviar por falta de saldo.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/chat/components/message/crm-chat-cost.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/chat/components/message/crm-chat-cost.md",
       "modulo": "front-crm/dist/cdn/view/chat/components/message/crm-chat-cost.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-chat-draft",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "El globito de la propuesta del bot en modo manual, encima del compositor: texto recortado y tres botones de icono (enviar tal cual, editar, rechazar), con edicion y motivo de…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/chat/components/message/crm-chat-draft.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/chat/components/message/crm-chat-draft.md",
       "modulo": "front-crm/dist/cdn/view/chat/components/message/crm-chat-draft.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-chat-emojis",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Selector de emojis del chat, para escribir y para reaccionar a un mensaje. Se abre junto al elemento que lo pide y avisa con crm-chat-emoji.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/chat/components/message/crm-chat-emojis.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/chat/components/message/crm-chat-emojis.md",
       "modulo": "front-crm/dist/cdn/view/chat/components/message/crm-chat-emojis.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-chat-inbox",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Bandeja compartida multiagente con filtros (Todos, empresas y Spam), búsqueda con semántica, contador de no leídos (crm_leidos), última frase con chulitos y avatares de…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/chat/components/inbox/crm-chat-inbox.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/chat/components/inbox/crm-chat-inbox.md",
       "modulo": "front-crm/dist/cdn/view/chat/components/inbox/crm-chat-inbox.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-chat-map",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Mapa para elegir el punto que se manda por el chat, pulsando, pegando coordenadas o con la ubicación del equipo.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/chat/components/message/crm-chat-map.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/chat/components/message/crm-chat-map.md",
       "modulo": "front-crm/dist/cdn/view/chat/components/message/crm-chat-map.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-chat-mensaje",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Burbuja de un mensaje de cualquier tipo con autor y rol, cita, estado de entrega, adjuntos de verdad (miniatura, reproductor, transcripción con reintento), sticker que renueva…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/chat/components/message/crm-chat-message.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/chat/components/message/crm-chat-message.md",
       "modulo": "front-crm/dist/cdn/view/chat/components/message/crm-chat-message.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-chat-menu",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Menú contextual de un mensaje del chat. Se abre donde se hizo clic derecho y avisa de lo elegido; se recorre con las flechas.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/chat/components/message/crm-chat-menu.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/chat/components/message/crm-chat-menu.md",
       "modulo": "front-crm/dist/cdn/view/chat/components/message/crm-chat-menu.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-chat-message",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Burbuja de un mensaje de cualquier tipo con autor y rol, cita, estado de entrega, adjuntos de verdad (miniatura, reproductor, transcripción con reintento), sticker que renueva…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/chat/components/message/crm-chat-message.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/chat/components/message/crm-chat-message.md",
       "modulo": "front-crm/dist/cdn/view/chat/components/message/crm-chat-message.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-chat-mode",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Quién contesta a los clientes, el equipo o el sistema. El botón del pie de la bandeja dice el modo y abre el panel para elegir manual o automático, el horario del equipo y las…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/chat/components/inbox/crm-chat-mode.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/chat/components/inbox/crm-chat-mode.md",
       "modulo": "front-crm/dist/cdn/view/chat/components/inbox/crm-chat-mode.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-chat-modo",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Quién contesta a los clientes, el equipo o el sistema. El botón del pie de la bandeja dice el modo y abre el panel para elegir manual o automático, el horario del equipo y las…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/chat/components/inbox/crm-chat-mode.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/chat/components/inbox/crm-chat-mode.md",
       "modulo": "front-crm/dist/cdn/view/chat/components/inbox/crm-chat-mode.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-chat-notes",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Las notas del equipo sobre un cliente (preferencias, cuidados, pendientes e incidencias), que la IA tiene en cuenta al sugerir respuestas, y los reportes de su conversación, en…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/chat/components/contact/crm-chat-notes.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/chat/components/contact/crm-chat-notes.md",
       "modulo": "front-crm/dist/cdn/view/chat/components/contact/crm-chat-notes.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-chat-observaciones",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Los reportes de UNA conversación, dentro del cajón de notas del chat: reportar un mensaje o la conversacion, y el ciclo del auditor (tomar, avance, cerrar). SOLO modo agente…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/chat/components/contact/crm-chat-observations.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/chat/components/contact/crm-chat-observations.md",
       "modulo": "front-crm/dist/cdn/view/chat/components/contact/crm-chat-observations.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-chat-observations",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Los reportes de UNA conversación, dentro del cajón de notas del chat: reportar un mensaje o la conversacion, y el ciclo del auditor (tomar, avance, cerrar). SOLO modo agente…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/chat/components/contact/crm-chat-observations.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/chat/components/contact/crm-chat-observations.md",
       "modulo": "front-crm/dist/cdn/view/chat/components/contact/crm-chat-observations.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-chat-pedir-ia",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Desplegable para pedirle algo a la IA con palabras propias, con cinco solicitudes a un clic en el menú de su botón, que sirve el API. Lo usan «Otra versión» de una sugerencia y…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/chat/components/message/crm-chat-pedir-ia.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/chat/components/message/crm-chat-pedir-ia.md",
       "modulo": "front-crm/dist/cdn/view/chat/components/message/crm-chat-pedir-ia.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-chat-presentador",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Visor a pantalla completa de los adjuntos del chat (imagen con zoom y giro, video, audio con transcripcion y documentos PDF/Word/Excel/ZIP) con navegacion y estrategia movil.…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/chat/components/presenter/crm-chat-presenter.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/chat/components/presenter/crm-chat-presenter.md",
       "modulo": "front-crm/dist/cdn/view/chat/components/presenter/crm-chat-presenter.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-chat-presenter",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Visor a pantalla completa de los adjuntos del chat (imagen con zoom y giro, video, audio con transcripcion y documentos PDF/Word/Excel/ZIP) con navegacion y estrategia movil.…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/chat/components/presenter/crm-chat-presenter.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/chat/components/presenter/crm-chat-presenter.md",
       "modulo": "front-crm/dist/cdn/view/chat/components/presenter/crm-chat-presenter.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-chat-recomendaciones",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Las herramientas de IA del asesor encima del compositor (Respuesta y Mejorar). Cada una pide una sugerencia que aparece debajo; «Otra versión» la rehace con lo que pida el…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/chat/components/message/crm-chat-recomendaciones.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/chat/components/message/crm-chat-recomendaciones.md",
       "modulo": "front-crm/dist/cdn/view/chat/components/message/crm-chat-recomendaciones.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-chat-variaciones",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Ventana con cuatro formas de decir el mensaje que se está escribiendo. Se elige una y queda como sugerencia para aplicar o enviar; se pueden pedir otras cuatro con un cambio.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/chat/components/message/crm-chat-variaciones.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/chat/components/message/crm-chat-variaciones.md",
       "modulo": "front-crm/dist/cdn/view/chat/components/message/crm-chat-variaciones.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-client-avatar",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "La cara de un cliente, la misma en toda la app, con la red por la que escribe, la empresa a la que escribe con su logo y su etiqueta de SPAM.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/src/js/components/crm/media/crm-client-avatar.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/src/js/components/crm/media/crm-client-avatar.md",
       "modulo": "front-crm/dist/cdn/js/components/crm/media/crm-client-avatar.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-company",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Panel de administración de la empresa (ruta /empresa): números con su perfil de WhatsApp y su empresa, usuarios y roles, notificaciones por tipo y los ajustes administrativos…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/company/components/crm-company.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/company/components/crm-company.md",
       "modulo": "front-crm/dist/cdn/view/company/components/crm-company.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-company-filter",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "El filtro por empresa de todas las vistas de la Suite: «Todos», una pastilla por empresa con su logo y, si hace falta, las propias de la vista.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/src/js/components/crm/shell/crm-company-filter.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/src/js/components/crm/shell/crm-company-filter.md",
       "modulo": "front-crm/dist/cdn/js/components/crm/shell/crm-company-filter.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-company-look",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "El aspecto de una empresa, con la textura de su marca y las fuentes de sus títulos, textos y cifras, y una muestra en vivo.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/company/components/crm-company-look.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/company/components/crm-company-look.md",
       "modulo": "front-crm/dist/cdn/view/company/components/crm-company-look.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-contactos",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "La pestaña «Contactos» del Panel: las personas que escribieron, en filas, con la edición del nombre.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/dashboard/components/crm-contacts.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/dashboard/components/crm-contacts.md",
       "modulo": "front-crm/dist/cdn/view/dashboard/components/crm-contacts.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-contacts",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "La pestaña «Contactos» del Panel: las personas que escribieron, en filas, con la edición del nombre.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/dashboard/components/crm-contacts.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/dashboard/components/crm-contacts.md",
       "modulo": "front-crm/dist/cdn/view/dashboard/components/crm-contacts.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-creator",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "La configuración de una empresa que es un creador de contenido. Su estilo, contado en un chat con texto, notas de voz o archivos, y sus promociones con fecha de inicio y fin.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/company/components/crm-creator.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/company/components/crm-creator.md",
       "modulo": "front-crm/dist/cdn/view/company/components/crm-creator.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-dashboard",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Panel de metricas del negocio y resumenes diarios de las conversaciones.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/dashboard/components/crm-dashboard.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/dashboard/components/crm-dashboard.md",
       "modulo": "front-crm/dist/cdn/view/dashboard/components/crm-dashboard.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-demo",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Vista de demos de todos los componentes crm-* con una URL por componente (/demo/<componente>).",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/src/js/components/crm/shell/crm-demo.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/src/js/components/crm/shell/crm-demo.md",
       "modulo": "front-crm/dist/cdn/js/components/crm/shell/crm-demo.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-effects",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "La familia de efectos de movimiento de la Suite (iswc-fx-*): ocho efectos en cinco tonos, con su versión de menos movimiento.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/src/js/components/crm/media/crm-effects.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/src/js/components/crm/media/crm-effects.md",
       "modulo": "front-crm/dist/cdn/js/components/crm/media/crm-effects.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-empresa",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Panel de administración de la empresa (ruta /empresa): números con su perfil de WhatsApp y su empresa, usuarios y roles, notificaciones por tipo y los ajustes administrativos…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/company/components/crm-company.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/company/components/crm-company.md",
       "modulo": "front-crm/dist/cdn/view/company/components/crm-company.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-errores",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Errores reportados, dentro de la administración de la empresa: dos pestanas (la bandeja en tres secciones, «Por resolver», «Del sistema» y «Resueltos», y la salud de las…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/errors/components/crm-errors.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/errors/components/crm-errors.md",
       "modulo": "front-crm/dist/cdn/view/errors/components/crm-errors.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-errors",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Errores reportados, dentro de la administración de la empresa: dos pestanas (la bandeja en tres secciones, «Por resolver», «Del sistema» y «Resueltos», y la salud de las…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/errors/components/crm-errors.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/errors/components/crm-errors.md",
       "modulo": "front-crm/dist/cdn/view/errors/components/crm-errors.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-guides",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Las guías de la Suite: una cuadrícula de tarjetas y, al abrir una, su contenido (conectar asistentes, cobrar con Wompi y quién paga la comisión).",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/guides/components/crm-guides.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/guides/components/crm-guides.md",
       "modulo": "front-crm/dist/cdn/view/guides/components/crm-guides.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-health",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Vista «Salud de las rutas»: semaforo en tiempo real de los vigilantes del API (front, API publica, API con sesion, bot, tunel, bases SQLite y webhook de Meta), con latencia,…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/errors/components/crm-health.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/errors/components/crm-health.md",
       "modulo": "front-crm/dist/cdn/view/errors/components/crm-health.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-infinity",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Un infinito animado que dice que un canal no tiene límite de tiempo para escribirle al cliente.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/src/js/components/crm/media/crm-infinity.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/src/js/components/crm/media/crm-infinity.md",
       "modulo": "front-crm/dist/cdn/js/components/crm/media/crm-infinity.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-inline-image",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Una imagen dentro de un renglón de texto, cuadrada y del tamaño de la letra (1em), con carga diferida y su versión más liviana.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/src/js/components/crm/media/crm-inline-image.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/src/js/components/crm/media/crm-inline-image.md",
       "modulo": "front-crm/dist/cdn/js/components/crm/media/crm-inline-image.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-legal",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Páginas legales de la Suite (términos, privacidad, DPA y pagos) fuera del layout de la app, con pestañas y versión visible.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/legal/components/crm-legal.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/legal/components/crm-legal.md",
       "modulo": "front-crm/dist/cdn/view/legal/components/crm-legal.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-notificaciones",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "El panel de la campana, estilo Facebook: lista paginada de notificaciones con pestañas Todas y No leídas, lo visto se marca leído solo, y la configuración en el mismo panel…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/src/js/components/crm/access/crm-notifications.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/src/js/components/crm/access/crm-notifications.md",
       "modulo": "front-crm/dist/cdn/js/components/crm/access/crm-notifications.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-notifications",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "El panel de la campana, estilo Facebook: lista paginada de notificaciones con pestañas Todas y No leídas, lo visto se marca leído solo, y la configuración en el mismo panel…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/src/js/components/crm/access/crm-notifications.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/src/js/components/crm/access/crm-notifications.md",
       "modulo": "front-crm/dist/cdn/js/components/crm/access/crm-notifications.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-order-pad",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Tomar un pedido a mano: se busca un producto, se suma y se envía. No sabe de mesas ni de tiquetes.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/tickets/components/crm-order-pad.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/tickets/components/crm-order-pad.md",
       "modulo": "front-crm/dist/cdn/view/tickets/components/crm-order-pad.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-pagos",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "La vista ÚNICA de pagos de la Suite: cinco pestañas (Resumen, Cobros, Transacciones, Saldo y Configuración) con la pestaña activa en la URL (`?s=`). Reúne la configuración de…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/pagos/components/crm-pagos.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/pagos/components/crm-pagos.md",
       "modulo": "front-crm/dist/cdn/view/pagos/components/crm-pagos.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-pagos-cobros",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "La pestaña «Cobros» de la vista de Pagos: crear un enlace de pago (concepto, monto, vencimiento y un solo uso o varios), ver los enlaces que hay, copiarlos, ver su QR,…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/pagos/components/crm-pagos-cobros.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/pagos/components/crm-pagos-cobros.md",
       "modulo": "front-crm/dist/cdn/view/pagos/components/crm-pagos-cobros.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-pagos-resumen",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "La pestaña «Resumen» de la vista de Pagos: lo recaudado, los cobros pagados, la tasa de pago, el ticket promedio y lo pendiente, con la comparación con el periodo anterior, las…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/pagos/components/crm-pagos-resumen.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/pagos/components/crm-pagos-resumen.md",
       "modulo": "front-crm/dist/cdn/view/pagos/components/crm-pagos-resumen.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-pagos-saldo",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "La pestaña «Saldo» de Pagos. Cuánto hay para gastar en Meta, lo gratis que le queda a cada número, cuándo vuelve y qué cuesta cada cosa.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/pagos/components/crm-pagos-saldo.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/pagos/components/crm-pagos-saldo.md",
       "modulo": "front-crm/dist/cdn/view/pagos/components/crm-pagos-saldo.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-pagos-transacciones",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Transacciones de pago en vivo (Pagos > Transacciones): lista de los pagos de la empresa con el estado real, el medio con el que se pagó, el id de Wompi, las fechas, el dinero…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/pagos/components/crm-payments-transactions.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/pagos/components/crm-payments-transactions.md",
       "modulo": "front-crm/dist/cdn/view/pagos/components/crm-payments-transactions.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-pagos-wompi",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Configuración de pagos con Wompi (la pestaña de Configuración de la vista Pagos): las cuatro llaves propias del comercio (BYOK) enmascaradas y de una en una, validación contra…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/pagos/components/crm-payments-wompi.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/pagos/components/crm-payments-wompi.md",
       "modulo": "front-crm/dist/cdn/view/pagos/components/crm-payments-wompi.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-payment-view",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "El pago que ve el cliente en la página pública del pago: el monto, su estado, el QR y el botón de pagar, con los errores del API siempre como texto.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/payment-view/components/crm-payment-view.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/payment-view/components/crm-payment-view.md",
       "modulo": "front-crm/dist/cdn/view/payment-view/components/crm-payment-view.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-payments-transactions",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Transacciones de pago en vivo (Pagos > Transacciones): lista de los pagos de la empresa con el estado real, el medio con el que se pagó, el id de Wompi, las fechas, el dinero…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/pagos/components/crm-payments-transactions.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/pagos/components/crm-payments-transactions.md",
       "modulo": "front-crm/dist/cdn/view/pagos/components/crm-payments-transactions.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-payments-wompi",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Configuración de pagos con Wompi (la pestaña de Configuración de la vista Pagos): las cuatro llaves propias del comercio (BYOK) enmascaradas y de una en una, validación contra…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/pagos/components/crm-payments-wompi.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/pagos/components/crm-payments-wompi.md",
       "modulo": "front-crm/dist/cdn/view/pagos/components/crm-payments-wompi.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-phone-access",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Entrar a la Suite con un código de un solo uso que llega por WhatsApp.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/src/js/components/crm/access/crm-phone-access.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/src/js/components/crm/access/crm-phone-access.md",
       "modulo": "front-crm/dist/cdn/js/components/crm/access/crm-phone-access.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-queue",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Una cola de trabajo en acordeón, con el paso, el tiempo y el pago de cada fila, y páginas.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/tickets/components/crm-queue.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/tickets/components/crm-queue.md",
       "modulo": "front-crm/dist/cdn/view/tickets/components/crm-queue.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-rates",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Qué cuesta cada acción de WhatsApp, qué trae gratis y una calculadora que dice el total antes de gastar.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/src/js/components/crm/rates/crm-rates.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/src/js/components/crm/rates/crm-rates.md",
       "modulo": "front-crm/dist/cdn/js/components/crm/rates/crm-rates.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-resources",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Los archivos con los que se atiende a los clientes (menú en PDF, video de cómo pedir y los que sube la empresa), con qué son y cuándo conviene mandarlos.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/company/components/crm-resources.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/company/components/crm-resources.md",
       "modulo": "front-crm/dist/cdn/view/company/components/crm-resources.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-reviews",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Satisfacción de los clientes (0 a 100 %) y sus reseñas negativas, por páginas.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/dashboard/components/crm-reviews.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/dashboard/components/crm-reviews.md",
       "modulo": "front-crm/dist/cdn/view/dashboard/components/crm-reviews.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-salud",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Vista «Salud de las rutas»: semaforo en tiempo real de los vigilantes del API (front, API publica, API con sesion, bot, tunel, bases SQLite y webhook de Meta), con latencia,…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/errors/components/crm-health.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/errors/components/crm-health.md",
       "modulo": "front-crm/dist/cdn/view/errors/components/crm-health.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-spot-grid",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Los puestos de un negocio (mesas, habitaciones, sillas) en una rejilla numerada, con lo que necesita cada uno.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/tickets/components/crm-spot-grid.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/tickets/components/crm-spot-grid.md",
       "modulo": "front-crm/dist/cdn/view/tickets/components/crm-spot-grid.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-texture-editor",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "La textura propia de una empresa, con su degradado tono por tono, su forma, su patrón y el degradado de los títulos.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/company/components/crm-texture-editor.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/company/components/crm-texture-editor.md",
       "modulo": "front-crm/dist/cdn/view/company/components/crm-texture-editor.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-tickets",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Vista «Tiquetes»: las mesas del local arriba y debajo una sola cola con todos los tiquetes, cada uno con su tablero, sus cronómetros y sus acciones.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/tickets/components/crm-tickets.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/tickets/components/crm-tickets.md",
       "modulo": "front-crm/dist/cdn/view/tickets/components/crm-tickets.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "crm-tiquetes",
       "repo": "Jeff-Aporta/muestralo-crm",
       "app": "crm",
       "prefijo": "crm-",
-      "sha": "983a1f476a520d1f116aa79a82becfb06712f461",
+      "sha": "e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082",
       "resumen": "Vista «Tiquetes»: las mesas del local arriba y debajo una sola cola con todos los tiquetes, cada uno con su tablero, sus cronómetros y sus acciones.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/983a1f476a520d1f116aa79a82becfb06712f461/front-crm/view/tickets/components/crm-tickets.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-crm/blob/e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082/front-crm/view/tickets/components/crm-tickets.md",
       "modulo": "front-crm/dist/cdn/view/tickets/components/crm-tickets.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"983a1f476a520d1f116aa79a82becfb06712f461\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-crm\",\"sha\":\"e0d4eeb16e10d6a8b7fd3aebe72ada7a42752082\",\"tipo\":\"componentes\",\"ruta\":\"front-crm/dist/cdn/\"}</script>"
     },
     {
       "tag": "m2-app",
