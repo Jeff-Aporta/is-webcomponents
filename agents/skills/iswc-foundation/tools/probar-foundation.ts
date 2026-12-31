@@ -14,12 +14,13 @@
  */
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { formatMs, testCooldownFromEnv, testId } from '../../../../src/vendor-distributions/shared/testing/test-cooldown.ts';
+import { usarMemoria } from '../../../plugins/iswc-salud/memoria.ts';
+import { formatMs, testId } from '../../../../src/vendor-distributions/shared/testing/test-cooldown.ts';
 
 const AQUI = fileURLToPath(new URL('./', import.meta.url));
-const COOLDOWN = testCooldownFromEnv();
+const COOLDOWN = usarMemoria('iswc-base');
 const ID = testId('agents/skills/iswc-foundation/tools/probar-foundation.ts', '*');
-const enCooldown = COOLDOWN.check(ID);
+const enCooldown = await COOLDOWN.check(ID);
 if (enCooldown.skip) {
   console.log(`[cooldown] ~ probar-foundation (faltan ${formatMs(enCooldown.remainingMs)})`);
   Deno.exit(0);
@@ -64,17 +65,27 @@ async function herramientaDeIconosLocal(app: string): Promise<number> {
   return 0;
 }
 
+/** La memoria de pruebas también sale por URL al SHA del pin: se valida la del checkout mientras no esté publicada. */
+async function memoriaLocal(app: string): Promise<number> {
+  const ruta = join(app, 'deno.json');
+  const json = JSON.parse(await Deno.readTextFile(ruta));
+  json.imports['@iswc/salud/'] = new URL('../../../plugins/iswc-salud/', import.meta.url).href;
+  await Deno.writeTextFile(ruta, JSON.stringify(json, null, 2));
+  return 0;
+}
+
 if (await correr([Deno.execPath(), 'run', '-A', join(AQUI, 'manifest.ts'), '--check'], AQUI)) {
-  COOLDOWN.record(ID, Date.now() - INICIO, false);
+  await COOLDOWN.record(ID, Date.now() - INICIO, false);
   Deno.exit(1);
 }
 const tmp = await Deno.makeTempDir({ prefix: 'iswc-foundation-' });
 const app = join(tmp, 'app-prueba');
 let code = await correr([Deno.execPath(), 'run', '-A', join(AQUI, 'create-iswc-app.ts'), app, '--prefijo=prueba', '--titulo=App de prueba', ...pasar], AQUI);
 if (!code) code = await herramientaDeIconosLocal(app);
+if (!code) code = await memoriaLocal(app);
 if (!code) code = await correr([Deno.execPath(), 'install'], app);
 if (!code) code = await correr([Deno.execPath(), 'task', 'test:all'], app);
 console.log(`\n[probar-foundation] ${code ? `ROJO (rc=${code})` : 'VERDE'} · app en ${app}`);
-COOLDOWN.record(ID, Date.now() - INICIO, !code);
+await COOLDOWN.record(ID, Date.now() - INICIO, !code);
 if (!Deno.args.includes('--conservar') && !code) await Deno.remove(tmp, { recursive: true });
 Deno.exit(code);

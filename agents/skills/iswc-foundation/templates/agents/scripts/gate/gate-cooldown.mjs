@@ -3,7 +3,7 @@
 // agents/scripts/gate/gate-cooldown.mjs
 //
 // Pasos del gate (guardianes, vigilantes, build, tests) con el MISMO cooldown
-// que los tests (vendor iswc `test-cooldown.ts`, factor x600): un paso que
+// que los tests (vendor iswc `test-cooldown.ts`, factor x1440): un paso que
 // paso en verde hace poco no se repite. Un rojo corre siempre.
 //
 // Dos clases de paso:
@@ -13,16 +13,15 @@
 //     dejaria un artefacto viejo, que es justo lo que se copia al entregable.
 //
 // La huella vigente de cada paso verde vive en `.tmp/gate-huellas.json`; el
-// tiempo, en el JSON comun del cooldown (`TEST_COOLDOWN_DB`). REGLA DURA:
+// tiempo, en la memoria de pruebas de la app (`../memoria.ts`). REGLA DURA:
 // el cooldown no se salta jamas.
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 
-// El motor SQLite lo pone la app (el codigo compartido no importa `node:sqlite`).
-await import("../sqlite-driver.ts");
-const { testCooldownFromEnv, formatMs } = await import("../../../src/vendor/iswc-base/tools/test-cooldown.ts");
+import { formatMs } from "../../../src/vendor/iswc-base/tools/test-cooldown.ts";
+import { memoria } from "../memoria.ts";
 
 const IGNORAR = new Set(["node_modules", ".git", ".tmp", "dist", "coverage", ".cobertura"]);
 
@@ -47,22 +46,21 @@ export function huella(raiz, entradas) {
 
 /**
  * `crearGate({ raiz, log, err })` -> `paso({ id, label, cmd, args, env, entradas, cooldown, capturar })`.
- * Devuelve el exit code del paso (0 si verde o si se salto por cooldown).
+ * Promete el exit code del paso (0 si verde o si se salto por cooldown).
  * `cooldown: false` para pasos que ya aplican cooldown por dentro (runners de tests).
  * `capturar: true` ademas guarda la salida del paso en `paso.ultimaSalida` y en
  * `.tmp/gate-<id>.log` (lo usa el trigger del gate: `deno task test:all --trigger`).
  */
 export function crearGate({ raiz, log, err }) {
-  const cd = testCooldownFromEnv();
   const rutaHuellas = join(raiz, ".tmp", "gate-huellas.json");
   const leer = () => { try { return JSON.parse(readFileSync(rutaHuellas, "utf8")); } catch { return {}; } };
   const guardar = (o) => { mkdirSync(dirname(rutaHuellas), { recursive: true }); writeFileSync(rutaHuellas, JSON.stringify(o, null, 2) + "\n", "utf8"); };
 
-  const paso = function ({ id, label, cmd, args, env = {}, entradas, cooldown = true, capturar = false }) {
+  const paso = async function ({ id, label, cmd, args, env = {}, entradas, cooldown = true, capturar = false }) {
     const clave = `gate::${id}`;
     const h = entradas ? huella(raiz, entradas) : "";
     if (cooldown) {
-      const c = cd.check(clave);
+      const c = await memoria.check(clave);
       const huellaOk = (leer()[id] ?? "") === h;
       if (c.skip && huellaOk) {
         log(`STEP ${label}: SKIP por cooldown (verde hace poco; vuelve a correr en ${formatMs(c.remainingMs)})`);
@@ -91,7 +89,7 @@ export function crearGate({ raiz, log, err }) {
     const ms = Date.now() - t0;
     const code = r.status ?? 1;
     if (cooldown) {
-      cd.record(clave, ms, code === 0);
+      await memoria.record(clave, ms, code === 0);
       if (code === 0) { const o = leer(); o[id] = h; guardar(o); }
     }
     if (code === 0) log(`STEP ${label} OK (${ms}ms)`);

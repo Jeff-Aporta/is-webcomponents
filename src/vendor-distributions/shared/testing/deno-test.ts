@@ -21,7 +21,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import process from "node:process";
-import { formatMs, testConcurrency, testCooldownFromEnv, testId } from './test-cooldown.ts';
+import { formatMs, sueltaCooldown, testConcurrency, testCooldownFromEnv, testId } from './test-cooldown.ts';
 
 import type { DenoTestOptions } from "../schemas.ts";
 
@@ -54,8 +54,8 @@ export async function denoTest(files: string[], opts: DenoTestOptions = {}): Pro
 
     let correr: string[] = [];
     for (const f of files) {
-        const c = cooldown.check(idDe(f));
-        if (c.skip) console.log(`[cooldown] ~ ${rel(f)} (faltan ${formatMs(c.remainingMs)})`);
+        const c = await cooldown.check(idDe(f));
+        if (c.skip && !sueltaCooldown(rel(f))) console.log(`[cooldown] ~ ${rel(f)} (faltan ${formatMs(c.remainingMs)})`);
         else correr.push(f);
     }
     if (!correr.length) return 0;
@@ -76,6 +76,6 @@ export async function denoTest(files: string[], opts: DenoTestOptions = {}): Pro
         correr = correr.filter((f) => !resultado.get(f)!.ok);
     }
     // Solo el verde entra en cooldown; el rojo queda auditado (until -1) y vuelve a correr la próxima vez.
-    for (const [f, s] of resultado) cooldown.record(idDe(f), s.ms, s.ok);
+    for (const [f, s] of resultado) await cooldown.record(idDe(f), s.ms, s.ok);
     return correr.length ? (codigo || 1) : 0;
 }

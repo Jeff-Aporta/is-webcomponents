@@ -33,7 +33,7 @@ const SUITE: TSuiteConsistencia = {
 test("salud/consistencia: verde se omite en la vuelta siguiente; el rojo se reconfirma y se reporta", async () => {
     const dir = await Deno.makeTempDir({ prefix: "salud-consistencia-" });
     try {
-        const almacen = abrirAlmacen(join(dir, "logs.sqlite"));
+        const almacen = await abrirAlmacen(join(dir, "logs.sqlite"));
         let t = 1_000_000;
         const ahora = (): number => t;
         const dormir = async (ms: number): Promise<void> => {
@@ -51,7 +51,7 @@ test("salud/consistencia: verde se omite en la vuelta siguiente; el rojo se reco
         assertEquals(verde.corridos, 1, "C1 el caso se corre");
         assertEquals(verde.verdes, 1, "C1 el caso queda verde");
         assertEquals(verde.reportados, 0, "C1 no se reporta nada");
-        assertEquals(almacen.ultimoChequeo("app-demo", "consistencia", "cota-superada")?.estado, "verde", "C1 el resultado se registra");
+        assertEquals((await almacen.ultimoChequeo("app-demo", "consistencia", "cota-superada"))?.estado, "verde", "C1 el resultado se registra");
 
         const segunda = await correrConsistencia({
             definicion: SUITE,
@@ -86,7 +86,7 @@ test("salud/consistencia: verde se omite en la vuelta siguiente; el rojo se reco
         assertEquals(reportadas[0]?.admin, "admin-demo", "C3 el reporte lleva el admin de la API");
         assertEquals(reportadas[0]?.caso, "cota-superada", "C3 el reporte lleva el caso");
         assert((reportadas[0]?.intentos ?? 0) >= 2, "C2 hubo reconfirmaciones (mas de un intento)");
-        assertEquals(almacen.contar("salud_reconfirmaciones"), 2, "C2 cada reconfirmación queda registrada");
+        assertEquals(await almacen.contar("reconfirmaciones"), 2, "C2 cada reconfirmación queda registrada");
 
         // C4: si la reconfirmación pasa, no se reporta.
         t += 31 * 60_000;
@@ -105,7 +105,7 @@ test("salud/consistencia: verde se omite en la vuelta siguiente; el rojo se reco
             dormir,
         });
         assertEquals(pasan.reportados, 0, "C4 una reconfirmación en verde no reporta");
-        almacen.cerrar();
+        await almacen.cerrar();
     } finally {
         await Deno.remove(dir, { recursive: true });
     }

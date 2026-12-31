@@ -9,6 +9,7 @@
  * Sin archivos e2e todavía: verde con total 0 (la app recién creada no trae pruebas).
  */
 import { join } from 'node:path';
+import '../../memoria.ts';
 import { archivosDePrueba, codigoSalida, correrPruebas, opcionesDeArgv, resumirReporte } from '../../../../src/vendor/iswc-base/tools/pruebas.ts';
 import { asegurarServidor } from '../../../../src/vendor/iswc-base/tools/servidor-e2e.ts';
 
