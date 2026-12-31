@@ -127,8 +127,11 @@ contrato estricto, va como HOW fuerte en el spec y su guardián lo cita.
   en la siguiente corrida; `--sin-cooldown`/`TEST_COOLDOWN=0` paran la corrida: el cooldown no se salta jamás.
 - La memoria es una por equipo y proyecto (`~/.cooldown/<app>.sqlite`), común a todas las carpetas y agentes; la guarda el plugin
   `iswc-salud` con DER, sin SQL a mano. Solo el proceso que lanza las pruebas la abre; los hijos reciben qué está en pausa.
-- Cada vuelta queda apuntada con su duración, sus pausas y el tiempo ahorrado (`deno task salud tiempos --app <app>`).
-- Lo que cubre un cambio se suelta por archivo con `COOLDOWN_SUELTA`; nunca se suelta todo.
+- Cada vuelta queda apuntada con su duración, sus pausas y el tiempo ahorrado (`deno task salud tiempos --app <app>`);
+  `deno task salud resumen --app <app>` dice qué está en pausa, cuánto se ahorra, las 10 más lentas y las rojas de ahora.
+- La app lo toma por CDN (bloque de instalación en `07-pruebas-y-gate.md`): ni SQL en la app ni copias en `vendor/`.
+- Sin memoria no hay corredor: el corredor la abre con el nombre del repo (no hay camino sin memoria).
+- Lo que cubre un cambio se suelta solo: con cada verde se guarda la huella del archivo de la prueba; si el archivo cambia, la prueba corre.
 - Rojo a la primera: se reintenta una vez de a uno (`TEST_REINTENTOS`); si pasa, la corrida es verde y el archivo
   entra en cooldown. Así un fallo de infraestructura (dos Chromium lanzados a la vez desde Deno en Windows,
   `os error 6`) no tumba el gate, y un fallo real falla las dos veces.
@@ -137,7 +140,7 @@ contrato estricto, va como HOW fuerte en el spec y su guardián lo cita.
 exhaustivo usan `denoTest`; `test:demos` usa `runQueue` + `cooldown.run`; `test:foundation` registra la sonda completa
 con el id `agents/skills/iswc-foundation/tools/probar-foundation.ts::*`.
 
-Guardián: [`agents/tests/gobernanza/cooldown-guardian.test.ts`](../tests/gobernanza/cooldown-guardian.test.ts) (C1-C4).
+Guardián: [`agents/tests/gobernanza/cooldown-guardian.test.ts`](../tests/gobernanza/cooldown-guardian.test.ts) (C1-C6).
 
 ### Lluvia de casos (2026-10-13)
 
@@ -145,12 +148,12 @@ Guardián: [`agents/tests/gobernanza/cooldown-guardian.test.ts`](../tests/gobern
 |---|---|---|
 | Cada tarea `test*` entra al cooldown o compone otras | Implementado | C1 (encontró `test:foundation` fuera; ahora registra) |
 | Ningún script lanza `deno test` por fuera | Implementado | C2 (encontró `run-all.ts`, `exhaustive/run-all-tests.mjs`, `exhaustive/count.mjs` y `probes/diag-failures.mjs`: los dos primeros pasan por `denoTest`, los dos últimos eran código muerto y se borraron) |
-| Verde → cooldown; rojo → corre otra vez; sin cooldown → todo y sin registro | Implementado | C3 (caja negra con archivos temporales) |
+| Verde → cooldown; rojo → corre otra vez | Implementado | C3 (caja negra con archivos temporales; la memoria es el SQLite del proyecto) |
 | Rojo intermitente → reintento verde; rojo persistente → rojo con `until: -1` | Implementado | C4 |
 | Una tarea compone una tarea inexistente | Implementado | C1 |
 | Las suites de `src/utils/testing/` (meta/domain/diagrams) entran al gate | Descartado | hoy se corren aparte (`run-all.ts`, con cooldown); 66 de sus casos están en rojo desde antes y no son parte del gate: migrarlas es una tarea propia |
-| El cooldown de una prueba cuyo archivo cambió se invalida solo | Descartado | decisión de Jeff: el cooldown es por tiempo; si hay que probarlo ya se suelta con `COOLDOWN_SUELTA`, solo esos archivos |
-| `test:foundation` con id por SHA del pin | Descartado | el id fijo es predecible; un pin nuevo se prueba soltando ese archivo (`COOLDOWN_SUELTA`) |
+| El cooldown de una prueba cuyo archivo cambió se invalida solo | Implementado | el verde guarda la huella del archivo de la prueba; si el archivo cambia, la prueba corre (sin banderas ni tocar la memoria) |
+| `test:foundation` con id por SHA del pin | Descartado | el id fijo es predecible; un pin nuevo se prueba soltando el archivo que cambió (su huella) |
 
 ## S-T8 Suites y comandos
 
