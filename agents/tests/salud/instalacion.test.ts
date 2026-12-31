@@ -14,7 +14,7 @@ const KIT = new URL("../../../", import.meta.url);
 const BLOQUE = new URL("agents/skills/iswc-foundation/references/07-pruebas-y-gate.md", KIT);
 /** El plugin y el runner, tal como los baja el consumidor: por CDN con SHA. */
 const PLUGIN_CDN = "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@__SHA__/agents/plugins/iswc-salud/";
-const PRUEBAS_CDN = "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@__SHA__/dist/cdn/vendor-distributions/shared/testing/";
+const TESTING_CDN = "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@__SHA__/dist/cdn/vendor-distributions/shared/testing/";
 const DER_CDN = "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@c0f12ed82e18fa1b2fcf37c4084bcd862ded6906/";
 
 /** Los dos bloques del apartado de instalación: el del `deno.json` y el del guion de la memoria. */
@@ -33,7 +33,7 @@ test("salud/instalacion: el bloque de instalación cabe en 10 líneas y pinea to
     const lineas = [...json.split("\n"), ...ts.split("\n")].filter((l) => l.trim().length);
     assert(lineas.length <= 10, `I1 el bloque tiene ${lineas.length} líneas (deben ser menos de 10)`);
     assert(json.includes(PLUGIN_CDN), "I1 el plugin se baja por CDN con el SHA del kit");
-    assert(json.includes(PRUEBAS_CDN), "I1 el runner se baja por CDN con el SHA del kit");
+    assert(json.includes(TESTING_CDN), "I1 el runner se baja por CDN con el SHA del kit");
     assert(json.includes(DER_CDN), "I1 el DER va pineado por SHA");
     assert(/[0-9a-f]{40}\//.test(json), "I1 el pin del DER son 40 hex");
     assert(json.includes('"zod"') && json.includes('"kysely"'), "I1 el bloque declara lo que usa el plugin por debajo");
@@ -81,9 +81,9 @@ test("salud/instalacion: un repo vacío que solo copia el bloque corre con memor
                 env: { COOLDOWN_DIR: memoria },
                 clearEnv: false,
             }).output();
-            const salida = new TextDecoder().decode(r.stdout);
-            const fin = salida.split("FIN")[1];
-            if (!fin) throw new Error(`${salida}\n${new TextDecoder().decode(r.stderr)}`);
+            const output = new TextDecoder().decode(r.stdout);
+            const fin = output.split("FIN")[1];
+            if (!fin) throw new Error(`${output}\n${new TextDecoder().decode(r.stderr)}`);
             return JSON.parse(fin);
         };
         assertEquals(await correr(), [["I2 alfa", true, false]], "I2 la primera vuelta corre");
