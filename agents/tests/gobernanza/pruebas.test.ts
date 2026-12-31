@@ -50,8 +50,8 @@ const correr = async (modulos: Record<string, ListaPruebas | Error>, extra: Part
       cooldown: memoria(app),
       log: () => undefined,
       importar: async (url) => {
-        const nombre = Object.keys(modulos).find((n) => url.endsWith(n))!;
-        const m = modulos[nombre];
+        const fileName = Object.keys(modulos).find((n) => url.endsWith(n))!;
+        const m = modulos[fileName];
         if (m instanceof Error) throw m;
         return { default: m };
       },
