@@ -72,4 +72,18 @@ test('cooldown: P3 la memoria la guarda el plugin: el corredor no escribe JSON n
   }
 });
 
+test('cooldown: P4 ninguna prueba cambia COOLDOWN_DIR a nivel de modulo', () => {
+  // El runner importa TODOS los archivos de prueba para armar la lista: si uno de ellos cambia el entorno
+  // al importarse, mueve la memoria del gate entero (la pausa no se guarda donde debe).
+  const bad: string[] = [];
+  for (const p of files(join(KIT, 'agents', 'tests'))) {
+    if (!p.endsWith('.test.ts')) continue;
+    const rel = relative(KIT, p).replaceAll('\\', '/');
+    readFileSync(p, 'utf8').split('\n').forEach((line, i) => {
+      if (/^\S/.test(line) && /COOLDOWN_DIR/.test(line) && /env\.(set|delete)/.test(line)) bad.push(`${rel}:${i + 1}`);
+    });
+  }
+  assertEquals(bad, [], `COOLDOWN_DIR a nivel de modulo (mueve la memoria del gate):\n${bad.join('\n')}`);
+});
+
 export default lista();
