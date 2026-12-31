@@ -32,7 +32,7 @@ export const ESTADOS = ["verde", "rojo", "omitido", "pendiente"] as const;
 export const ZEstado = z.enum(ESTADOS);
 
 /** Días que vive un registro antes de purgarse. */
-export const DIAS_RETENCION = 30;
+export const RETENTION_DAYS = 30;
 
 /** Factor estándar de cooldown (mismo que el de los tests: 1 min de verde -> 24 h). */
 export const FACTOR_COOLDOWN = 1440;
@@ -149,6 +149,8 @@ export const ZCooldown = z.strictObject({
     okAt: z.number().int().nullable(),
     until: z.number().int(),
     failAt: z.number().int().nullable(),
+    /** La huella del archivo de la prueba con su verde (si cambió, la prueba corre). */
+    huella: z.string().nullable().optional(),
 });
 
 /** Cooldown validado. */
@@ -198,13 +200,31 @@ export type TTablaSalud = "corridas" | "chequeos" | "cooldowns" | "reconfirmacio
 export type TFilaSalud = Record<string, unknown>;
 
 /** El almacén de los registros de pruebas (`fns/almacen.ts`), sobre los controladores de DER. */
-export type TAlmacenSalud = Awaited<ReturnType<typeof import("./fns/almacen.ts").abrirAlmacen>>;
+export type TAlmacenSalud = Awaited<ReturnType<typeof import("./fns/almacen.ts").openStore>>;
 
 /** Decision de cooldown para una clave. */
 export type TDecisionCooldown = { skip: boolean; until: number; remainingMs: number };
 
 /** El cooldown de un contexto sobre el almacén. */
-export type TCooldownContexto = { check(clave: string): Promise<TDecisionCooldown>; record(clave: string, duracionMs: number, ok: boolean, factorCooldown?: number): Promise<void>; leer(clave: string): Promise<TCooldown | null> };
+export type TCooldownContexto = { /** ¿Está en pausa? Si la `huella` del archivo cambió, no: la prueba corre. */ check(clave: string, huella?: string): Promise<TDecisionCooldown>; /** Apunta la corrida: el verde fija el cooldown proporcional y guarda la `huella` del archivo. */ record(clave: string, duracionMs: number, ok: boolean, factorCooldown?: number, huella?: string): Promise<void>; read(clave: string): Promise<TCooldown | null> };
+
+/** Lo que resume la memoria de un repo: qué está en pausa, cuánto se ahorra y qué falla. */
+export const ZResumenRepo = z.strictObject({
+    app: z.string().min(1),
+    /** Pruebas en pausa ahora mismo. */
+    enPausa: z.number().int().nonnegative(),
+    /** Vueltas de prueba de hoy. */
+    corridasHoy: z.number().int().nonnegative(),
+    /** Minutos ahorrados por las pausas (suma de lo que habrían tardado). */
+    ahorroMin: z.number().int().nonnegative(),
+    /** Las 10 más lentas. */
+    masLentas: z.array(z.strictObject({ clave: z.string(), duracionMs: z.number().int().nonnegative() })),
+    /** Las rojas de ahora (la última corrida falló: corren siempre). */
+    rojas: z.array(z.strictObject({ clave: z.string(), failAt: z.number().int().nonnegative() })),
+});
+
+/** Resumen validado. */
+export type TResumenRepo = z.infer<typeof ZResumenRepo>;
 
 /** Cuántas entradas del JSON de antes se trajeron. */
 export type TResultadoMigracion = { importados: number; omitidos: number };

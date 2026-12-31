@@ -67,10 +67,11 @@ async function herramientaDeIconosLocal(app: string): Promise<number> {
 
 /** La memoria de pruebas también sale por URL al SHA del pin: se valida la del checkout mientras no esté publicada. */
 async function memoriaLocal(app: string): Promise<number> {
-  const ruta = join(app, 'deno.json');
-  const json = JSON.parse(await Deno.readTextFile(ruta));
+  const path = join(app, 'deno.json');
+  const json = JSON.parse(await Deno.readTextFile(path));
   json.imports['@iswc/salud/'] = new URL('../../../plugins/iswc-salud/', import.meta.url).href;
-  await Deno.writeTextFile(ruta, JSON.stringify(json, null, 2));
+  json.imports['@iswc/pruebas/'] = new URL('../../../src/vendor-distributions/shared/testing/', import.meta.url).href;
+  await Deno.writeTextFile(path, JSON.stringify(json, null, 2));
   return 0;
 }
 

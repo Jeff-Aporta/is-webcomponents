@@ -6,7 +6,7 @@
 //   C4 si la reconfirmación pasa, no se reporta nada.
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import { join } from "node:path";
-import { abrirAlmacen } from "../../plugins/iswc-salud/fns/almacen.ts";
+import { openStore } from "../../plugins/iswc-salud/fns/almacen.ts";
 import { correrConsistencia } from "../../plugins/iswc-salud/fns/consistencia.ts";
 import type { TFallaConfirmada, TSuiteConsistencia } from "../../plugins/iswc-salud/schemas.ts";
 import { coleccionPruebas } from "../../../src/vendor-distributions/shared/testing/pruebas.ts";
@@ -33,7 +33,7 @@ const SUITE: TSuiteConsistencia = {
 test("salud/consistencia: verde se omite en la vuelta siguiente; el rojo se reconfirma y se reporta", async () => {
     const dir = await Deno.makeTempDir({ prefix: "salud-consistencia-" });
     try {
-        const almacen = await abrirAlmacen(join(dir, "logs.sqlite"));
+        const almacen = await openStore(join(dir, "logs.sqlite"));
         let t = 1_000_000;
         const ahora = (): number => t;
         const dormir = async (ms: number): Promise<void> => {
@@ -51,7 +51,7 @@ test("salud/consistencia: verde se omite en la vuelta siguiente; el rojo se reco
         assertEquals(verde.corridos, 1, "C1 el caso se corre");
         assertEquals(verde.verdes, 1, "C1 el caso queda verde");
         assertEquals(verde.reportados, 0, "C1 no se reporta nada");
-        assertEquals((await almacen.ultimoChequeo("app-demo", "consistencia", "cota-superada"))?.estado, "verde", "C1 el resultado se registra");
+        assertEquals((await almacen.lastCheck("app-demo", "consistencia", "cota-superada"))?.estado, "verde", "C1 el resultado se registra");
 
         const segunda = await correrConsistencia({
             definicion: SUITE,
@@ -105,7 +105,7 @@ test("salud/consistencia: verde se omite en la vuelta siguiente; el rojo se reco
             dormir,
         });
         assertEquals(pasan.reportados, 0, "C4 una reconfirmación en verde no reporta");
-        await almacen.cerrar();
+        await almacen.close();
     } finally {
         await Deno.remove(dir, { recursive: true });
     }

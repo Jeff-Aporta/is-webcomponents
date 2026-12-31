@@ -80,6 +80,9 @@ const reporte = await correrCarpeta({
 // y el motivo quede a la vista en el reporte. Con Edge instalado se corren todas, igual.
 const SIN_EDGE = /Chromium distribution 'msedge' is not found|msedge' is not found/i;
 const MOTIVO_EDGE = 'no hay Edge en esta maquina (haria falta `npx playwright install msedge`)';
+// La MISMA razón (no hay Edge en la maquina) escrita por la propia prueba que lo detecta: si su motivo
+// no esta en la lista blanca de mas abajo, un salto de entorno sale como rojo y tumba el gate.
+const MOTIVO_EDGE_PROPIA = 'no hay navegador (Edge) en esta máquina';
 let saltadasPorEntorno = 0;
 for (const r of reporte.resultados) {
   if (r.ok || !r.error || !SIN_EDGE.test(r.error)) continue;
@@ -97,9 +100,10 @@ if (saltadasPorEntorno) {
 // Un salto es ROJO (PROFUNDA.md §7, encargo rescate-iswc): toda prueba saltada falla con su motivo, salvo la
 // lista blanca de ENTORNO (motivos de la maquina, no del codigo). Añadir un motivo exige documentarlo aqui.
 //   - sin Edge: la maquina no tiene `msedge` (ver arriba).
+//   - sin Edge, escrito por la propia prueba (`no hay navegador (Edge) en esta máquina`): la misma razón.
 //   (El modelo local de la prueba semantica NO es motivo de salto: la IA que corre local se instala en la
 //   maquina, en ~/.cache/huggingface/hub o en TEST_E5_MODEL_DIR. Sin el modelo la prueba es roja.)
-const MOTIVOS_DE_ENTORNO = [MOTIVO_EDGE];
+const MOTIVOS_DE_ENTORNO = [MOTIVO_EDGE, MOTIVO_EDGE_PROPIA];
 let saltadasRojas = 0;
 for (const r of reporte.resultados) {
   if (!r.saltada || MOTIVOS_DE_ENTORNO.some((m) => String(r.nombre).includes(`[SALTADA: ${m}`) || String(r.saltada).startsWith(m))) continue;

@@ -133,7 +133,9 @@ export function destinosDe(e: Enlace): string[] {
 function buscaPorNombre(raiz: string, nombre: string): string[] {
   const salida: string[] = [];
   // Carpetas que no son del repo: los worktrees, las caches y lo generado.
-  const fuera = new Set(['node_modules', '.git', 'dist', 'WT', 'worktrees', '.tmp']);
+  // `.worktrees` es la carpeta donde viven los worktrees de los encargos (dentro del repo): si se recorre,
+  // cada `.md` sale DOS veces (el del repo y el del worktree) y los guardianes de enlaces dejan de resolver.
+  const fuera = new Set(['node_modules', '.git', 'dist', 'WT', 'worktrees', '.worktrees', '.tmp']);
   const rec = (dir: string) => {
     let entradas;
     try {

@@ -12,6 +12,8 @@
  *             Muestra el último estado por contexto (corridas, casos, cooldowns).
  *   tiempos  --app <app>
  *             Cuánto tardan las pruebas del proyecto, enteras y con cooldown, y el tiempo ahorrado (`~/.cooldown/<app>.sqlite`).
+ *   resumen  --app <app>
+ *             Qué está en pausa, cuántas corridas hubo hoy, los minutos ahorrados, las 10 más lentas y las rojas de ahora.
  *   purgar   [--dias 30] [--sqlite <logs.sqlite>]
  *             Purga los registros con más de N días (retención: 30).
  *
@@ -21,8 +23,8 @@
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { abrirAlmacen } from "../plugins/iswc-salud/fns/almacen.ts";
-import { abrirMemoria } from "../plugins/iswc-salud/memoria.ts";
+import { openStore } from "../plugins/iswc-salud/fns/almacen.ts";
+import { openMemory, memoryDir } from "../plugins/iswc-salud/memoria.ts";
 import { migrarCooldownsJson } from "../plugins/iswc-salud/fns/cooldown.ts";
 import { correrConsistencia } from "../plugins/iswc-salud/fns/consistencia.ts";
 import type { TChequeo, TReportadorFalla, TResultadoChequeo } from "../plugins/iswc-salud/schemas.ts";
@@ -122,11 +124,11 @@ async function llaveDelDia(base: string): Promise<string> {
 }
 
 async function cmdMigrar(): Promise<number> {
-    const almacen = await abrirAlmacen(rutaSqlite());
-    const json = opcion("json") ?? join(RAIZ, ".tmp", "test-cooldown.json");
+    const almacen = await openStore(rutaSqlite());
     const app = opcion("app") ?? "app";
-    const res = await migrarCooldownsJson(almacen, { rutaJson: json, app });
-    await almacen.cerrar();
+    const json = opcion("json") ?? join(memoryDir(), `${app}.json`);
+    const res = await migrarCooldownsJson(almacen, { jsonPath: json, app });
+    await almacen.close();
     console.log(`[salud] migracion: ${res.importados} cooldowns importados, ${res.omitidos} omitidos (de ${json})`);
     return 0;
 }
@@ -139,7 +141,7 @@ async function cmdCorrer(): Promise<number> {
     }
     const crudo: unknown = JSON.parse(readFileSync(rutaSuite, "utf8"));
     const def = ZSuiteConsistencia.parse(crudo);
-    const almacen = await abrirAlmacen(rutaSqlite());
+    const almacen = await openStore(rutaSqlite());
     const baseUrl = opcion("reportar");
     const resumen = await correrConsistencia({
         definicion: def,
@@ -147,13 +149,13 @@ async function cmdCorrer(): Promise<number> {
         ejecutar: ejecutarChequeo,
         reportar: baseUrl ? reportarA(baseUrl) : undefined,
     });
-    await almacen.cerrar();
+    await almacen.close();
     console.log(`[salud] ${JSON.stringify(resumen)}`);
     return resumen.reportados > 0 ? 1 : 0;
 }
 
 async function cmdEstado(): Promise<number> {
-    const almacen = await abrirAlmacen(rutaSqlite());
+    const almacen = await openStore(rutaSqlite());
     const salida: Record<string, unknown> = {};
     for (const contexto of ["e2e", "consistencia"] as const) {
         salida[contexto] = {
@@ -162,7 +164,7 @@ async function cmdEstado(): Promise<number> {
             cooldowns: await almacen.contar("cooldowns", { contexto }),
         };
     }
-    await almacen.cerrar();
+    await almacen.close();
     console.log(JSON.stringify(salida, null, 2));
     return 0;
 }
@@ -175,20 +177,35 @@ async function cmdTiempos(): Promise<number> {
         console.error("[salud] falta --app <app>");
         return 2;
     }
-    const almacen = await abrirMemoria(app);
+    const almacen = await openMemory(app);
     const suites = await almacen.tiempos(app);
-    await almacen.cerrar();
+    await almacen.close();
     if (!suites.length) console.log(`[salud] ${app}: todavía no hay vueltas guardadas`);
     for (const f of suites) console.log(`${f.suite}: entera ${minutos(f.mediaEnteraMs)} (${f.enteras}) · con cooldown ${minutos(f.mediaConPausaMs)} (${f.conPausa}) · ahorrado ${minutos(f.ahorroMs)}`);
     return 0;
 }
 
+async function cmdResumen(): Promise<number> {
+    const app = opcion("app");
+    if (!app) {
+        console.error("[salud] falta --app <app>");
+        return 2;
+    }
+    const almacen = await openMemory(app);
+    const r = await almacen.resumen(app);
+    await almacen.close();
+    console.log(`[salud] ${r.app}: ${r.enPausa} en pausa · ${r.corridasHoy} corridas hoy · ${r.ahorroMin} min ahorrados`);
+    for (const l of r.masLentas) console.log(`  lenta: ${l.clave} (${minutos(l.duracionMs)})`);
+    for (const l of r.rojas) console.log(`  roja: ${l.clave}`);
+    return 0;
+}
+
 async function cmdPurgar(): Promise<number> {
     const dias = Number(opcion("dias", "30"));
-    const almacen = await abrirAlmacen(rutaSqlite());
-    const total = await almacen.purgar(Number.isFinite(dias) && dias > 0 ? dias : 30);
-    await almacen.cerrar();
-    console.log(`[salud] purga: ${total} registros con mas de ${dias} dias`);
+    const almacen = await openStore(rutaSqlite());
+    const count = await almacen.purgar(Number.isFinite(dias) && dias > 0 ? dias : 30);
+    await almacen.close();
+    console.log(`[salud] purga: ${count} registros con mas de ${dias} dias`);
     return 0;
 }
 
@@ -198,8 +215,9 @@ async function main(): Promise<number> {
     if (comando === "correr") return cmdCorrer();
     if (comando === "estado") return cmdEstado();
     if (comando === "tiempos") return cmdTiempos();
+    if (comando === "resumen") return cmdResumen();
     if (comando === "purgar") return cmdPurgar();
-    console.error("[salud] comandos: migrar | correr | estado | tiempos | purgar");
+    console.error("[salud] comandos: migrar | correr | estado | tiempos | resumen | purgar");
     return 2;
 }
 

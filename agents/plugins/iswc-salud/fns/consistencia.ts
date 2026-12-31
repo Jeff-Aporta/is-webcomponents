@@ -14,7 +14,7 @@
  *      despierta al admin de esa API.
  */
 import type { TChequeo, TOptsConsistencia, TResumenConsistencia, TSuiteConsistencia } from "../schemas.ts";
-import { crearCooldown } from "./cooldown.ts";
+import { createCooldown } from "./cooldown.ts";
 
 const MS_MIN = 60_000;
 
@@ -31,7 +31,7 @@ export async function correrConsistencia(opts: TOptsConsistencia): Promise<TResu
     const dormir = opts.dormir ?? dormirReal;
     const def = opts.definicion;
     const suite = opts.suite ?? def.api;
-    const cd = crearCooldown(opts.almacen, { app: def.app, contexto: "consistencia", factor: 1, now: ahora });
+    const cd = createCooldown(opts.almacen, { app: def.app, contexto: "consistencia", factor: 1, now: ahora });
     const resumen: TResumenConsistencia = { app: def.app, corridos: 0, omitidos: 0, verdes: 0, rojos: 0, reportados: 0 };
     const inicioCorrida = ahora();
 

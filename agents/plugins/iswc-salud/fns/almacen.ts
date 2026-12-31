@@ -12,26 +12,27 @@ import type { ServerPluginDef } from "@Jeff-Aporta/DER/src/02-controllers/server
 import { sqliteDatabase } from "@Jeff-Aporta/DER/src/02-controllers/server/sqlite.ts";
 import { ctrl, fila, filas, porPk } from "@Jeff-Aporta/DER/src/03-plugins/00-common/tablas.ts";
 import { saludPlugin } from "../index.ts";
-import type { Contexto, TCooldown, TCorrida, TFilaChequeo, TFilaSalud, TReconfirmacionFila, TResumenTiempos, TTablaSalud } from "../schemas.ts";
-import { DIAS_RETENCION } from "../schemas.ts";
+import type { Contexto, TCooldown, TCorrida, TFilaChequeo, TFilaSalud, TReconfirmacionFila, TResumenRepo, TResumenTiempos, TTablaSalud } from "../schemas.ts";
+import { RETENTION_DAYS } from "../schemas.ts";
 
 const MS_DIA = 86_400_000;
 const HOJA = 500;
 /** La columna de tiempo por la que se purga cada tabla. */
 const TIEMPO: Record<TTablaSalud, string> = { corridas: "fin", chequeos: "fin", cooldowns: "registrado", reconfirmaciones: "fin" };
 
-const numero = (v: unknown): number => Number(v ?? 0);
-const numeroONulo = (v: unknown): number | null => (v === null || v === undefined ? null : Number(v));
+const num = (v: unknown): number => Number(v ?? 0);
+const numOrNull = (v: unknown): number | null => (v === null || v === undefined ? null : Number(v));
 const texto = (v: unknown): string | null => (typeof v === "string" ? v : null);
 
 const comoCooldown = (f: TFilaSalud): TCooldown => ({
     app: String(f["app"]),
     contexto: String(f["contexto"]) as Contexto,
     clave: String(f["clave"]),
-    duracionMs: numero(f["duracion_ms"]),
-    okAt: numeroONulo(f["ok_at"]),
-    until: numero(f["until"]),
-    failAt: numeroONulo(f["fail_at"]),
+    duracionMs: num(f["duracion_ms"]),
+    okAt: numOrNull(f["ok_at"]),
+    until: num(f["until"]),
+    failAt: numOrNull(f["fail_at"]),
+    huella: texto(f["huella"]),
 });
 
 const comoChequeo = (f: TFilaSalud): TFilaChequeo => ({
@@ -40,36 +41,36 @@ const comoChequeo = (f: TFilaSalud): TFilaChequeo => ({
     suite: String(f["suite"]),
     caso: String(f["caso"]),
     estado: String(f["estado"]) as TFilaChequeo["estado"],
-    inicio: numero(f["inicio"]),
-    fin: numero(f["fin"]),
-    duracionMs: numero(f["duracion_ms"]),
+    inicio: num(f["inicio"]),
+    fin: num(f["fin"]),
+    duracionMs: num(f["duracion_ms"]),
     detalle: texto(f["detalle"]),
     evidencia: texto(f["evidencia"]),
-    proxima: numeroONulo(f["proxima"]),
+    proxima: numOrNull(f["proxima"]),
 });
 
-const suma = (l: readonly TFilaSalud[], campo: string): number => l.reduce((n, f) => n + numero(f[campo]), 0);
+const suma = (l: readonly TFilaSalud[], campo: string): number => l.reduce((n, f) => n + num(f[campo]), 0);
 const media = (l: readonly TFilaSalud[]): number | null => (l.length ? Math.round(suma(l, "duracion_ms") / l.length) : null);
 
 /** Abre (o crea) los registros de pruebas en `ruta`. */
-export async function abrirAlmacen(ruta: string, opciones: { diasRetencion?: number; ahora?: number } = {}) {
+export async function openStore(ruta: string, opciones: { diasRetencion?: number; ahora?: number } = {}) {
     if (ruta !== ":memory:") mkdirSync(dirname(ruta), { recursive: true });
     // Varios agentes a la vez sobre el mismo archivo: DER espera su turno para escribir.
     const db = sqliteDatabase(ruta);
     const salud = createServer(saludPlugin as ServerPluginDef, { db });
     for (const c of salud.list) await c.seed();
 
-    const todas = async (tabla: TTablaSalud, where: TFilaSalud): Promise<TFilaSalud[]> => {
+    const allRows = async (table: TTablaSalud, where: TFilaSalud): Promise<TFilaSalud[]> => {
         const out: TFilaSalud[] = [];
         for (let page = 1;; page++) {
-            const hoja = await filas<TFilaSalud>(salud, tabla, { where, page, pageSize: HOJA });
+            const hoja = await filas<TFilaSalud>(salud, table, { where, page, pageSize: HOJA });
             out.push(...hoja);
             if (hoja.length < HOJA) return out;
         }
     };
-    const alta = async (tabla: TTablaSalud, datos: TFilaSalud): Promise<number> => {
-        const c = ctrl(salud, tabla);
-        return numero(fila(await c.post(c.pojo(datos)))["id"]);
+    const alta = async (table: TTablaSalud, data: TFilaSalud): Promise<number> => {
+        const c = ctrl(salud, table);
+        return num(fila(await c.post(c.pojo(data)))["id"]);
     };
 
     const registrarCorrida = (c: TCorrida): Promise<number> => alta("corridas", {
@@ -86,55 +87,70 @@ export async function abrirAlmacen(ruta: string, opciones: { diasRetencion?: num
         app: r.app, caso: r.caso, intento: r.intento, inicio: r.inicio, fin: r.fin, estado: r.estado, detalle: r.detalle ?? null,
     });
 
-    const leerCooldown = async (app: string, contexto: Contexto, clave: string): Promise<TCooldown | null> => {
+    const readCooldown = async (app: string, contexto: Contexto, clave: string): Promise<TCooldown | null> => {
         const f = await porPk<TFilaSalud>(salud, "cooldowns", { app, contexto, clave });
         return f ? comoCooldown(f) : null;
     };
 
-    const guardarCooldown = async (c: TCooldown): Promise<void> => {
+    const saveCooldown = async (c: TCooldown): Promise<void> => {
         const cool = ctrl(salud, "cooldowns");
-        const datos = cool.pojo({ app: c.app, contexto: c.contexto, clave: c.clave, duracion_ms: c.duracionMs, ok_at: c.okAt, until: c.until, fail_at: c.failAt, registrado: Date.now() });
-        const cambiar = async (): Promise<boolean> => (await leerCooldown(c.app, c.contexto, c.clave)) !== null && (await cool.put(datos)) !== null;
+        const data = cool.pojo({ app: c.app, contexto: c.contexto, clave: c.clave, duracion_ms: c.duracionMs, ok_at: c.okAt, until: c.until, fail_at: c.failAt, registrado: Date.now(), huella: c.huella ?? null });
+        const cambiar = async (): Promise<boolean> => (await readCooldown(c.app, c.contexto, c.clave)) !== null && (await cool.put(data)) !== null;
         if (await cambiar()) return;
         try {
-            await cool.post(datos);
+            await cool.post(data);
         } catch (e) {
             // Otro proceso pudo crearla entre medias: entonces ya se puede cambiar.
             if (!(await cambiar())) throw e;
         }
     };
 
-    const cooldowns = async (app: string, contexto: Contexto): Promise<TCooldown[]> => (await todas("cooldowns", { app, contexto })).map(comoCooldown);
+    const cooldowns = async (app: string, contexto: Contexto): Promise<TCooldown[]> => (await allRows("cooldowns", { app, contexto })).map(comoCooldown);
+
+    /** Lo que resume la memoria del repo: qué está en pausa, cuánto se ahorra y qué está rojo. */
+    const resumen = async (app: string, opciones: { now?: number; top?: number } = {}): Promise<TResumenRepo> => {
+        const now = opciones.now ?? Date.now();
+        const top = opciones.top ?? 10;
+        const cools = await cooldowns(app, "e2e");
+        const enPausa = cools.filter((c) => c.until > now).length;
+        const masLentas = [...cools].sort((a, b) => b.duracionMs - a.duracionMs).slice(0, top).map((c) => ({ clave: c.clave, duracionMs: c.duracionMs }));
+        const rojas = cools.filter((c) => c.until <= 0).sort((a, b) => (b.failAt ?? 0) - (a.failAt ?? 0)).slice(0, top).map((c) => ({ clave: c.clave, failAt: c.failAt ?? 0 }));
+        const vueltas = await allRows("corridas", { app });
+        const since = now - MS_DIA;
+        const runsToday = vueltas.filter((f) => num(f["fin"]) >= since).length;
+        const ahorroMin = Math.round(suma(vueltas, "ahorro_ms") / 60_000);
+        return { app, enPausa, corridasHoy: runsToday, ahorroMin, masLentas, rojas };
+    };
 
     const historialChequeo = async (app: string, contexto: Contexto, caso: string, limite = 50): Promise<TFilaChequeo[]> =>
         (await filas<TFilaSalud>(salud, "chequeos", { where: { app, contexto, caso }, orderBy: "-fin", page: 1, pageSize: limite })).map(comoChequeo);
-    const ultimoChequeo = async (app: string, contexto: Contexto, caso: string): Promise<TFilaChequeo | null> => (await historialChequeo(app, contexto, caso, 1))[0] ?? null;
+    const lastCheck = async (app: string, contexto: Contexto, caso: string): Promise<TFilaChequeo | null> => (await historialChequeo(app, contexto, caso, 1))[0] ?? null;
 
     /** Lo que tardan las vueltas de cada suite: las enteras (nada en pausa) contra las que pausaron algo. */
     const tiempos = async (app: string): Promise<TResumenTiempos[]> => {
-        const vueltas = await todas("corridas", { app });
+        const vueltas = await allRows("corridas", { app });
         return [...new Set(vueltas.map((f) => String(f["suite"])))].map((suite) => {
             const suyas = vueltas.filter((f) => f["suite"] === suite);
-            const enteras = suyas.filter((f) => !numero(f["en_pausa"]));
-            const conPausa = suyas.filter((f) => numero(f["en_pausa"]) > 0);
-            return { app, suite, enteras: enteras.length, conPausa: conPausa.length, mediaEnteraMs: media(enteras), mediaConPausaMs: media(conPausa), ahorroMs: suma(suyas, "ahorro_ms") };
+            const enteras = suyas.filter((f) => !num(f["en_pausa"]));
+            const withPause = suyas.filter((f) => num(f["en_pausa"]) > 0);
+            return { app, suite, enteras: enteras.length, conPausa: withPause.length, mediaEnteraMs: media(enteras), mediaConPausaMs: media(withPause), ahorroMs: suma(suyas, "ahorro_ms") };
         });
     };
 
-    const purgar = async (dias: number, ahora = Date.now()): Promise<number> => {
-        let total = 0;
-        for (const tabla of Object.keys(TIEMPO) as TTablaSalud[]) {
-            const c = ctrl(salud, tabla);
-            const viejas = await todas(tabla, { [TIEMPO[tabla]]: { lt: ahora - dias * MS_DIA } });
+    const purgar = async (dias: number, now = Date.now()): Promise<number> => {
+        let count = 0;
+        for (const table of Object.keys(TIEMPO) as TTablaSalud[]) {
+            const c = ctrl(salud, table);
+            const viejas = await allRows(table, { [TIEMPO[table]]: { lt: now - dias * MS_DIA } });
             for (const f of viejas) await c.delete(c.pojo(f));
-            total += viejas.length;
+            count += viejas.length;
         }
-        return total;
+        return count;
     };
 
-    const contar = async (tabla: TTablaSalud, where: TFilaSalud = {}): Promise<number> => (await todas(tabla, where)).length;
-    const cerrar = (): Promise<void> => db.kysely.destroy();
+    const contar = async (table: TTablaSalud, where: TFilaSalud = {}): Promise<number> => (await allRows(table, where)).length;
+    const close = (): Promise<void> => db.kysely.destroy();
 
-    await purgar(opciones.diasRetencion ?? DIAS_RETENCION, opciones.ahora ?? Date.now());
-    return { registrarCorrida, registrarChequeo, registrarReconfirmacion, guardarCooldown, leerCooldown, cooldowns, ultimoChequeo, historialChequeo, tiempos, purgar, contar, cerrar };
+    await purgar(opciones.diasRetencion ?? RETENTION_DAYS, opciones.ahora ?? Date.now());
+    return { registrarCorrida, registrarChequeo, registrarReconfirmacion, saveCooldown, readCooldown, cooldowns, lastCheck, historialChequeo, tiempos, resumen, purgar, contar, close };
 }

@@ -1,0 +1,4 @@
+{
+  "gate": ["deno task typecheck", "deno task build", "deno task test:all"],
+  "nota": "Gate del kit: typecheck + build (regenera `dist/`, que es lo que se publica) + pruebas (el runner comun del kit, con la memoria de pruebas) + auditoria + demos visuales. El recorrido de navegador (Playwright) va aparte: `deno task test:all:e2e`."
+}

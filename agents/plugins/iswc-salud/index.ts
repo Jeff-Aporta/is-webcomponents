@@ -97,6 +97,8 @@ export const saludPlugin: PluginDef = {
                     until: { type: "int" },
                     fail_at: { type: "int" },
                     registrado: { type: "int" },
+                    /** La huella del archivo de la prueba: si cambia, su verde deja de valer. */
+                    huella: { type: "string", length: 80 },
                 },
             },
         },

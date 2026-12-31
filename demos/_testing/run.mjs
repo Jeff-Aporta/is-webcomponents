@@ -21,7 +21,7 @@ import { readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { usarMemoria } from '../../agents/plugins/iswc-salud/memoria.ts';
-import { formatMs, testId } from '../../src/vendor-distributions/shared/testing/test-cooldown.ts';
+import { formatMs, fileFingerprint, testId } from '../../src/vendor-distributions/shared/testing/test-cooldown.ts';
 import { runQueue } from '../../src/vendor-distributions/shared/testing/test-cooldown.ts';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
@@ -175,7 +175,7 @@ await runQueue(todas, async (f) => {
     const r = await cooldown.run(testId(relDe(f), '*'), async () => {
       console.log(`\n[demos-test] corriendo ${relDe(f)} ...`);
       await correrSuite(f);
-    });
+    }, fileFingerprint(f));
     if (r.skipped) console.log(`[cooldown] ~ ${relDe(f)} (faltan ${formatMs(r.remainingMs)})`);
   } catch {
     rojos.push(f);
@@ -189,7 +189,7 @@ for (let k = 0; k < reintentos && rojos.length; k++) {
       await cooldown.run(testId(relDe(f), '*'), async () => {
         console.log(`\n[demos-test] ↻ ${relDe(f)}: rojo a la primera, se reintenta de a uno`);
         await correrSuite(f);
-      });
+      }, fileFingerprint(f));
     } catch {
       rojos.push(f);
     }
