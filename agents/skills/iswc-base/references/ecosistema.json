@@ -453,7 +453,7 @@
       "app": "iswc-docs-kit",
       "repo": "Jeff-Aporta/iswc-docs-kit",
       "prefijo": "docs-",
-      "sha": "9a221e56fb8fcb70400229b70c804522a7403d68",
+      "sha": "865c7c75ead3c04a595aed958cf658e5bf12565e",
       "ruta": "dist/cdn/",
       "nucleo": false,
       "tags": [
@@ -4997,286 +4997,286 @@
       "repo": "Jeff-Aporta/iswc-docs-kit",
       "app": "iswc-docs-kit",
       "prefijo": "docs-",
-      "sha": "9a221e56fb8fcb70400229b70c804522a7403d68",
+      "sha": "865c7c75ead3c04a595aed958cf658e5bf12565e",
       "resumen": "Shell del visor en modo acordeón: tags, operaciones desplegables y pruebas. Se presenta con la vista completa.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/9a221e56fb8fcb70400229b70c804522a7403d68/src/js/components/docs/shell/docs-app.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/865c7c75ead3c04a595aed958cf658e5bf12565e/src/js/components/docs/shell/docs-app.md",
       "modulo": "dist/cdn/js/components/docs/docs-app.js",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"9a221e56fb8fcb70400229b70c804522a7403d68\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"865c7c75ead3c04a595aed958cf658e5bf12565e\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "docs-auth",
       "repo": "Jeff-Aporta/iswc-docs-kit",
       "app": "iswc-docs-kit",
       "prefijo": "docs-",
-      "sha": "9a221e56fb8fcb70400229b70c804522a7403d68",
+      "sha": "865c7c75ead3c04a595aed958cf658e5bf12565e",
       "resumen": "Sesión JWT: chip de estado, diálogo de login y pegado de token.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/9a221e56fb8fcb70400229b70c804522a7403d68/src/js/components/docs/session/docs-auth.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/865c7c75ead3c04a595aed958cf658e5bf12565e/src/js/components/docs/session/docs-auth.md",
       "modulo": "dist/cdn/js/components/docs/docs-auth.js",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"9a221e56fb8fcb70400229b70c804522a7403d68\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"865c7c75ead3c04a595aed958cf658e5bf12565e\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "docs-body",
       "repo": "Jeff-Aporta/iswc-docs-kit",
       "app": "iswc-docs-kit",
       "prefijo": "docs-",
-      "sha": "9a221e56fb8fcb70400229b70c804522a7403d68",
+      "sha": "865c7c75ead3c04a595aed958cf658e5bf12565e",
       "resumen": "Editor del cuerpo JSON de la petición.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/9a221e56fb8fcb70400229b70c804522a7403d68/src/js/components/docs/operation/docs-body.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/865c7c75ead3c04a595aed958cf658e5bf12565e/src/js/components/docs/operation/docs-body.md",
       "modulo": "dist/cdn/js/components/docs/docs-body.js",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"9a221e56fb8fcb70400229b70c804522a7403d68\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"865c7c75ead3c04a595aed958cf658e5bf12565e\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "docs-book",
       "repo": "Jeff-Aporta/iswc-docs-kit",
       "app": "iswc-docs-kit",
       "prefijo": "docs-",
-      "sha": "9a221e56fb8fcb70400229b70c804522a7403d68",
+      "sha": "865c7c75ead3c04a595aed958cf658e5bf12565e",
       "resumen": "El visor de documentación en markdown. Es el dueño de la lectura: el índice de hojas a la izquierda, la hoja en el centro y el índice de la hoja a la derecha.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/9a221e56fb8fcb70400229b70c804522a7403d68/src/js/components/docs/document/docs-book.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/865c7c75ead3c04a595aed958cf658e5bf12565e/src/js/components/docs/document/docs-book.md",
       "modulo": "dist/cdn/js/components/docs/docs-book.js",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"9a221e56fb8fcb70400229b70c804522a7403d68\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"865c7c75ead3c04a595aed958cf658e5bf12565e\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "docs-doc",
       "repo": "Jeff-Aporta/iswc-docs-kit",
       "app": "iswc-docs-kit",
       "prefijo": "docs-",
-      "sha": "9a221e56fb8fcb70400229b70c804522a7403d68",
+      "sha": "865c7c75ead3c04a595aed958cf658e5bf12565e",
       "resumen": "Prosa Markdown vía iswc-md-render (con HTML embebido del kit).",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/9a221e56fb8fcb70400229b70c804522a7403d68/src/js/components/docs/document/docs-doc.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/865c7c75ead3c04a595aed958cf658e5bf12565e/src/js/components/docs/document/docs-doc.md",
       "modulo": "dist/cdn/js/components/docs/docs-doc.js",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"9a221e56fb8fcb70400229b70c804522a7403d68\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"865c7c75ead3c04a595aed958cf658e5bf12565e\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "docs-doc-actions",
       "repo": "Jeff-Aporta/iswc-docs-kit",
       "app": "iswc-docs-kit",
       "prefijo": "docs-",
-      "sha": "9a221e56fb8fcb70400229b70c804522a7403d68",
+      "sha": "865c7c75ead3c04a595aed958cf658e5bf12565e",
       "resumen": "Pastilla de la cabecera: descarga + recarga.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/9a221e56fb8fcb70400229b70c804522a7403d68/src/js/components/docs/document/docs-doc-actions.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/865c7c75ead3c04a595aed958cf658e5bf12565e/src/js/components/docs/document/docs-doc-actions.md",
       "modulo": "dist/cdn/js/components/docs/docs-doc-actions.js",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"9a221e56fb8fcb70400229b70c804522a7403d68\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"865c7c75ead3c04a595aed958cf658e5bf12565e\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "docs-doc-reload",
       "repo": "Jeff-Aporta/iswc-docs-kit",
       "app": "iswc-docs-kit",
       "prefijo": "docs-",
-      "sha": "9a221e56fb8fcb70400229b70c804522a7403d68",
+      "sha": "865c7c75ead3c04a595aed958cf658e5bf12565e",
       "resumen": "Actualiza el JSON del documento desde la API. Solo icono; invalida el caché local de 24 h.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/9a221e56fb8fcb70400229b70c804522a7403d68/src/js/components/docs/document/docs-doc-reload.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/865c7c75ead3c04a595aed958cf658e5bf12565e/src/js/components/docs/document/docs-doc-reload.md",
       "modulo": "dist/cdn/js/components/docs/docs-doc-reload.js",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"9a221e56fb8fcb70400229b70c804522a7403d68\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"865c7c75ead3c04a595aed958cf658e5bf12565e\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "docs-driver-switch",
       "repo": "Jeff-Aporta/iswc-docs-kit",
       "app": "iswc-docs-kit",
       "prefijo": "docs-",
-      "sha": "9a221e56fb8fcb70400229b70c804522a7403d68",
+      "sha": "865c7c75ead3c04a595aed958cf658e5bf12565e",
       "resumen": "Selector de presentación (app / minidoc). No monta nada: emite docs-driver-change.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/9a221e56fb8fcb70400229b70c804522a7403d68/src/js/components/docs/shell/docs-driver-switch.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/865c7c75ead3c04a595aed958cf658e5bf12565e/src/js/components/docs/shell/docs-driver-switch.md",
       "modulo": "dist/cdn/js/components/docs/docs-driver-switch.js",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"9a221e56fb8fcb70400229b70c804522a7403d68\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"865c7c75ead3c04a595aed958cf658e5bf12565e\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "docs-export",
       "repo": "Jeff-Aporta/iswc-docs-kit",
       "app": "iswc-docs-kit",
       "prefijo": "docs-",
-      "sha": "9a221e56fb8fcb70400229b70c804522a7403d68",
+      "sha": "865c7c75ead3c04a595aed958cf658e5bf12565e",
       "resumen": "Descargas: documento JSON, Postman y colección IS.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/9a221e56fb8fcb70400229b70c804522a7403d68/src/js/components/docs/document/docs-export.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/865c7c75ead3c04a595aed958cf658e5bf12565e/src/js/components/docs/document/docs-export.md",
       "modulo": "dist/cdn/js/components/docs/docs-export.js",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"9a221e56fb8fcb70400229b70c804522a7403d68\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"865c7c75ead3c04a595aed958cf658e5bf12565e\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "docs-home",
       "repo": "Jeff-Aporta/iswc-docs-kit",
       "app": "iswc-docs-kit",
       "prefijo": "docs-",
-      "sha": "9a221e56fb8fcb70400229b70c804522a7403d68",
+      "sha": "865c7c75ead3c04a595aed958cf658e5bf12565e",
       "resumen": "Home del visor: info.description completa vía docs-doc.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/9a221e56fb8fcb70400229b70c804522a7403d68/src/js/components/docs/shell/docs-home.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/865c7c75ead3c04a595aed958cf658e5bf12565e/src/js/components/docs/shell/docs-home.md",
       "modulo": "dist/cdn/js/components/docs/docs-home.js",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"9a221e56fb8fcb70400229b70c804522a7403d68\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"865c7c75ead3c04a595aed958cf658e5bf12565e\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "docs-info",
       "repo": "Jeff-Aporta/iswc-docs-kit",
       "app": "iswc-docs-kit",
       "prefijo": "docs-",
-      "sha": "9a221e56fb8fcb70400229b70c804522a7403d68",
+      "sha": "865c7c75ead3c04a595aed958cf658e5bf12565e",
       "resumen": "Cabecera del documento en docs-app: título, versión y info.description.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/9a221e56fb8fcb70400229b70c804522a7403d68/src/js/components/docs/shell/docs-info.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/865c7c75ead3c04a595aed958cf658e5bf12565e/src/js/components/docs/shell/docs-info.md",
       "modulo": "dist/cdn/js/components/docs/docs-info.js",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"9a221e56fb8fcb70400229b70c804522a7403d68\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"865c7c75ead3c04a595aed958cf658e5bf12565e\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "docs-json",
       "repo": "Jeff-Aporta/iswc-docs-kit",
       "app": "iswc-docs-kit",
       "prefijo": "docs-",
-      "sha": "9a221e56fb8fcb70400229b70c804522a7403d68",
+      "sha": "865c7c75ead3c04a595aed958cf658e5bf12565e",
       "resumen": "Bloque JSON con resaltado y botón de copiar.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/9a221e56fb8fcb70400229b70c804522a7403d68/src/js/components/docs/document/docs-json.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/865c7c75ead3c04a595aed958cf658e5bf12565e/src/js/components/docs/document/docs-json.md",
       "modulo": "dist/cdn/js/components/docs/docs-json.js",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"9a221e56fb8fcb70400229b70c804522a7403d68\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"865c7c75ead3c04a595aed958cf658e5bf12565e\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "docs-layout",
       "repo": "Jeff-Aporta/iswc-docs-kit",
       "app": "iswc-docs-kit",
       "prefijo": "docs-",
-      "sha": "9a221e56fb8fcb70400229b70c804522a7403d68",
+      "sha": "865c7c75ead3c04a595aed958cf658e5bf12565e",
       "resumen": "Armazón de tres zonas del visor documental: índice a la izquierda, contenido al centro y panel técnico a la derecha. Cada lateral es un `iswc-split-panel` arrastrable y, cuando…",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/9a221e56fb8fcb70400229b70c804522a7403d68/src/js/components/docs/shell/docs-layout.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/865c7c75ead3c04a595aed958cf658e5bf12565e/src/js/components/docs/shell/docs-layout.md",
       "modulo": "dist/cdn/js/components/docs/docs-layout.js",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"9a221e56fb8fcb70400229b70c804522a7403d68\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"865c7c75ead3c04a595aed958cf658e5bf12565e\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "docs-method",
       "repo": "Jeff-Aporta/iswc-docs-kit",
       "app": "iswc-docs-kit",
       "prefijo": "docs-",
-      "sha": "9a221e56fb8fcb70400229b70c804522a7403d68",
+      "sha": "865c7c75ead3c04a595aed958cf658e5bf12565e",
       "resumen": "Chip del verbo HTTP. El ancho es fijo para que las rutas de una lista queden alineadas.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/9a221e56fb8fcb70400229b70c804522a7403d68/src/js/components/docs/operation/docs-method.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/865c7c75ead3c04a595aed958cf658e5bf12565e/src/js/components/docs/operation/docs-method.md",
       "modulo": "dist/cdn/js/components/docs/docs-method.js",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"9a221e56fb8fcb70400229b70c804522a7403d68\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"865c7c75ead3c04a595aed958cf658e5bf12565e\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "docs-minidoc",
       "repo": "Jeff-Aporta/iswc-docs-kit",
       "app": "iswc-docs-kit",
       "prefijo": "docs-",
-      "sha": "9a221e56fb8fcb70400229b70c804522a7403d68",
+      "sha": "865c7c75ead3c04a595aed958cf658e5bf12565e",
       "resumen": "Driver 2: shell de vistas (índice, operación, código). Se presenta con la vista completa.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/9a221e56fb8fcb70400229b70c804522a7403d68/src/js/components/docs/minidoc/docs-minidoc.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/865c7c75ead3c04a595aed958cf658e5bf12565e/src/js/components/docs/minidoc/docs-minidoc.md",
       "modulo": "dist/cdn/js/components/docs/docs-minidoc.js",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"9a221e56fb8fcb70400229b70c804522a7403d68\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"865c7c75ead3c04a595aed958cf658e5bf12565e\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "docs-minidoc-code",
       "repo": "Jeff-Aporta/iswc-docs-kit",
       "app": "iswc-docs-kit",
       "prefijo": "docs-",
-      "sha": "9a221e56fb8fcb70400229b70c804522a7403d68",
+      "sha": "865c7c75ead3c04a595aed958cf658e5bf12565e",
       "resumen": "La petición y la respuesta, como bloques copiables.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/9a221e56fb8fcb70400229b70c804522a7403d68/src/js/components/docs/minidoc/docs-minidoc-code.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/865c7c75ead3c04a595aed958cf658e5bf12565e/src/js/components/docs/minidoc/docs-minidoc-code.md",
       "modulo": "dist/cdn/js/components/docs/docs-minidoc-code.js",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"9a221e56fb8fcb70400229b70c804522a7403d68\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"865c7c75ead3c04a595aed958cf658e5bf12565e\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "docs-minidoc-view",
       "repo": "Jeff-Aporta/iswc-docs-kit",
       "app": "iswc-docs-kit",
       "prefijo": "docs-",
-      "sha": "9a221e56fb8fcb70400229b70c804522a7403d68",
+      "sha": "865c7c75ead3c04a595aed958cf658e5bf12565e",
       "resumen": "La operación entera como página de manual.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/9a221e56fb8fcb70400229b70c804522a7403d68/src/js/components/docs/minidoc/docs-minidoc-view.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/865c7c75ead3c04a595aed958cf658e5bf12565e/src/js/components/docs/minidoc/docs-minidoc-view.md",
       "modulo": "dist/cdn/js/components/docs/docs-minidoc-view.js",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"9a221e56fb8fcb70400229b70c804522a7403d68\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"865c7c75ead3c04a595aed958cf658e5bf12565e\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "docs-nav",
       "repo": "Jeff-Aporta/iswc-docs-kit",
       "app": "iswc-docs-kit",
       "prefijo": "docs-",
-      "sha": "9a221e56fb8fcb70400229b70c804522a7403d68",
+      "sha": "865c7c75ead3c04a595aed958cf658e5bf12565e",
       "resumen": "Barra superior del visor: marca, secciones, búsqueda y acciones (descargas, sesión, tema y selector de presentación). Es la pieza que traduce las acciones de la barra a los…",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/9a221e56fb8fcb70400229b70c804522a7403d68/src/js/components/docs/shell/docs-nav.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/865c7c75ead3c04a595aed958cf658e5bf12565e/src/js/components/docs/shell/docs-nav.md",
       "modulo": "dist/cdn/js/components/docs/docs-nav.js",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"9a221e56fb8fcb70400229b70c804522a7403d68\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"865c7c75ead3c04a595aed958cf658e5bf12565e\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "docs-operation",
       "repo": "Jeff-Aporta/iswc-docs-kit",
       "app": "iswc-docs-kit",
       "prefijo": "docs-",
-      "sha": "9a221e56fb8fcb70400229b70c804522a7403d68",
+      "sha": "865c7c75ead3c04a595aed958cf658e5bf12565e",
       "resumen": "Tarjeta desplegable de una operación. El cuerpo se monta al abrir, no al pintar la lista.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/9a221e56fb8fcb70400229b70c804522a7403d68/src/js/components/docs/operation/docs-operation.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/865c7c75ead3c04a595aed958cf658e5bf12565e/src/js/components/docs/operation/docs-operation.md",
       "modulo": "dist/cdn/js/components/docs/docs-operation.js",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"9a221e56fb8fcb70400229b70c804522a7403d68\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"865c7c75ead3c04a595aed958cf658e5bf12565e\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "docs-params",
       "repo": "Jeff-Aporta/iswc-docs-kit",
       "app": "iswc-docs-kit",
       "prefijo": "docs-",
-      "sha": "9a221e56fb8fcb70400229b70c804522a7403d68",
+      "sha": "865c7c75ead3c04a595aed958cf658e5bf12565e",
       "resumen": "Campos de parámetros. Es controlado: no guarda los valores, los emite en docs-param-change.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/9a221e56fb8fcb70400229b70c804522a7403d68/src/js/components/docs/operation/docs-params.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/865c7c75ead3c04a595aed958cf658e5bf12565e/src/js/components/docs/operation/docs-params.md",
       "modulo": "dist/cdn/js/components/docs/docs-params.js",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"9a221e56fb8fcb70400229b70c804522a7403d68\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"865c7c75ead3c04a595aed958cf658e5bf12565e\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "docs-path",
       "repo": "Jeff-Aporta/iswc-docs-kit",
       "app": "iswc-docs-kit",
       "prefijo": "docs-",
-      "sha": "9a221e56fb8fcb70400229b70c804522a7403d68",
+      "sha": "865c7c75ead3c04a595aed958cf658e5bf12565e",
       "resumen": "Ruta con los {parámetros} resaltados.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/9a221e56fb8fcb70400229b70c804522a7403d68/src/js/components/docs/operation/docs-path.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/865c7c75ead3c04a595aed958cf658e5bf12565e/src/js/components/docs/operation/docs-path.md",
       "modulo": "dist/cdn/js/components/docs/docs-path.js",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"9a221e56fb8fcb70400229b70c804522a7403d68\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"865c7c75ead3c04a595aed958cf658e5bf12565e\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "docs-responses",
       "repo": "Jeff-Aporta/iswc-docs-kit",
       "app": "iswc-docs-kit",
       "prefijo": "docs-",
-      "sha": "9a221e56fb8fcb70400229b70c804522a7403d68",
+      "sha": "865c7c75ead3c04a595aed958cf658e5bf12565e",
       "resumen": "Respuestas DECLARADAS (documentación, no el resultado de una llamada).",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/9a221e56fb8fcb70400229b70c804522a7403d68/src/js/components/docs/operation/docs-responses.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/865c7c75ead3c04a595aed958cf658e5bf12565e/src/js/components/docs/operation/docs-responses.md",
       "modulo": "dist/cdn/js/components/docs/docs-responses.js",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"9a221e56fb8fcb70400229b70c804522a7403d68\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"865c7c75ead3c04a595aed958cf658e5bf12565e\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "docs-server",
       "repo": "Jeff-Aporta/iswc-docs-kit",
       "app": "iswc-docs-kit",
       "prefijo": "docs-",
-      "sha": "9a221e56fb8fcb70400229b70c804522a7403d68",
+      "sha": "865c7c75ead3c04a595aed958cf658e5bf12565e",
       "resumen": "Selector del host contra el que se prueba. El campo es libre.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/9a221e56fb8fcb70400229b70c804522a7403d68/src/js/components/docs/session/docs-server.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/865c7c75ead3c04a595aed958cf658e5bf12565e/src/js/components/docs/session/docs-server.md",
       "modulo": "dist/cdn/js/components/docs/docs-server.js",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"9a221e56fb8fcb70400229b70c804522a7403d68\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"865c7c75ead3c04a595aed958cf658e5bf12565e\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "docs-tag-group",
       "repo": "Jeff-Aporta/iswc-docs-kit",
       "app": "iswc-docs-kit",
       "prefijo": "docs-",
-      "sha": "9a221e56fb8fcb70400229b70c804522a7403d68",
+      "sha": "865c7c75ead3c04a595aed958cf658e5bf12565e",
       "resumen": "Un tag con sus operaciones. Si declara x-isa-subgroups se reparten en subcarpetas con su orden.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/9a221e56fb8fcb70400229b70c804522a7403d68/src/js/components/docs/shell/docs-tag-group.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/865c7c75ead3c04a595aed958cf658e5bf12565e/src/js/components/docs/shell/docs-tag-group.md",
       "modulo": "dist/cdn/js/components/docs/docs-tag-group.js",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"9a221e56fb8fcb70400229b70c804522a7403d68\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"865c7c75ead3c04a595aed958cf658e5bf12565e\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "docs-try",
       "repo": "Jeff-Aporta/iswc-docs-kit",
       "app": "iswc-docs-kit",
       "prefijo": "docs-",
-      "sha": "9a221e56fb8fcb70400229b70c804522a7403d68",
+      "sha": "865c7c75ead3c04a595aed958cf658e5bf12565e",
       "resumen": "Arma la petición, la ejecuta y enseña la respuesta.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/9a221e56fb8fcb70400229b70c804522a7403d68/src/js/components/docs/operation/docs-try.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/865c7c75ead3c04a595aed958cf658e5bf12565e/src/js/components/docs/operation/docs-try.md",
       "modulo": "dist/cdn/js/components/docs/docs-try.js",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"9a221e56fb8fcb70400229b70c804522a7403d68\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"865c7c75ead3c04a595aed958cf658e5bf12565e\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "docs-viewer",
       "repo": "Jeff-Aporta/iswc-docs-kit",
       "app": "iswc-docs-kit",
       "prefijo": "docs-",
-      "sha": "9a221e56fb8fcb70400229b70c804522a7403d68",
+      "sha": "865c7c75ead3c04a595aed958cf658e5bf12565e",
       "resumen": "Envoltura que monta el driver elegido (la lista de endpoints o la minidoc) y deja cambiarlo en caliente. Es la pieza que hace de frontera entre el anfitrión y el driver: quien…",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/9a221e56fb8fcb70400229b70c804522a7403d68/src/js/components/docs/shell/docs-viewer.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-docs-kit/blob/865c7c75ead3c04a595aed958cf658e5bf12565e/src/js/components/docs/shell/docs-viewer.md",
       "modulo": "dist/cdn/js/components/docs/docs-viewer.js",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"9a221e56fb8fcb70400229b70c804522a7403d68\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-docs-kit\",\"sha\":\"865c7c75ead3c04a595aed958cf658e5bf12565e\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "cola-panel",
