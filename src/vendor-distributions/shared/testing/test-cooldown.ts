@@ -10,9 +10,9 @@
 // 13 ms -> 18.720 ms (casi inmediato). Solo el verde actualiza el cooldown: un
 // test en rojo guarda `until: -1` (queda auditado que falló y no aplica
 // cooldown) y corre siempre hasta que pase. Calibración WT-2026-10-07 (Jeff): antes era
-// 30 min por hora (x0,5); x60 (2026-10-07), x360, x600 (WT-2026-10-08) y x1440 (Jeff 2026-10-12: un dia por minuto; los lentos
+// 30 min por hora (x0,5); x60 (2026-10-07), x360, x1440 (WT-2026-10-08) y x1440 (Jeff 2026-10-12: un dia por minuto; los lentos
 // retrasaban los sync y el CI/CD): un verde es senal de que en un buen rato no hace falta repetirlo;
-// si un test cambio y hay que probarlo ya, se pone su `until` en -1 a mano.
+// no hay forma de soltar una prueba en pausa: espera a que venza.
 //
 // Transversal (Node y Deno): depende de `node:fs`/`node:path`/`node:process`
 // y del MÓDULO COMPARTIDO `deno-utils` (la escritura atómica vive allí, una sola

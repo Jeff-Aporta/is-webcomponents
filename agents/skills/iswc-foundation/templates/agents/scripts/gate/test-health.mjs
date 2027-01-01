@@ -2,7 +2,7 @@
 // @contexto INDICE.md · agents/skills/README.md
 // test-health.mjs — pruebas de salud: TODO `agents/tests/` menos `agents/tests/e2e` (eso lo corre test:e2e).
 // Sistema comun del kit: recorre la carpeta, toma solo los *.test.ts, importa la lista que cada uno
-// exporta por defecto (`definirPruebas`) y corre las pruebas UNA POR UNA, con cooldown (x600: un
+// exporta por defecto (`definirPruebas`) y corre las pruebas UNA POR UNA, con cooldown (x1440: un
 // verde reciente no se repite; un rojo corre siempre). Un id repetido entre archivos aborta la corrida.
 //   deno task test:health [--solo=a,b] [--categoria=what|how]
 import { mkdirSync, writeFileSync } from 'node:fs';
