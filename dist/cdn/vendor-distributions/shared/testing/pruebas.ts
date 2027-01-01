@@ -176,8 +176,7 @@ export async function correrPruebas(o: OpcionesCorrida): Promise<ReportePruebas>
   const t0 = Date.now();
   const log = o.log ?? ((l: string) => console.log(l));
   const importar = o.importar ?? ((url: string) => import(url));
-  // `sinCooldown` es solo para las pruebas del propio corredor: por la terminal no se puede apagar (lo rechaza `testCooldownFromEnv`).
-  const cooldown = testCooldownFromEnv({ ...(o.sinCooldown ? { disabled: true } : {}), ...(o.cooldownDb ? { dbPath: o.cooldownDb } : {}) });
+  const cooldown = testCooldownFromEnv(o.cooldownDb ? { dbPath: o.cooldownDb } : {});
   const envReintentos = process.env.TEST_REINTENTOS;
   const reintentos = Math.max(0, o.reintentos ?? (envReintentos ? Number(envReintentos) || 0 : 1));
   const grupos: Array<{ archivo: string; lista: ListaPruebas }> = [];
@@ -327,7 +326,7 @@ function correrAislado(o: OpcionesCorrida, archivo: string, log: (l: string) => 
   // El runner puede ser LOCAL (`file:`) o REMOTO (el kit por CDN, `https:`): con un URL remoto no hay
   // ruta en disco, asi que se relanza el propio URL.
   const hijo = import.meta.url.startsWith('file:') ? fileURLToPath(import.meta.url) : import.meta.url;
-  const opciones: OpcionesHijo = { archivo: join(o.raiz, archivo), raiz: o.raiz, solo: o.solo, categoria: o.categoria, sinCooldown: o.sinCooldown, cooldownDb: o.cooldownDb, reintentos: o.reintentos };
+  const opciones: OpcionesHijo = { archivo: join(o.raiz, archivo), raiz: o.raiz, solo: o.solo, categoria: o.categoria, cooldownDb: o.cooldownDb, reintentos: o.reintentos };
   const [cmd, ...flags] = o.aislar?.comando ?? [];
   if (!cmd) return Promise.reject(new Error('pruebas: `aislar.comando` vacío; se necesita el ejecutable (p. ej. ["node", "--import", "tsx"])'));
   return new Promise((resolver) => {

@@ -3,7 +3,7 @@
 //   C1 verde de 1 min -> 24 h de skip; a los 1441 min vuelve a correr.
 //   C2 un rojo guarda until -1 (auditado, sin cooldown) y se relanza.
 //   C3 la memoria persiste en el JSON.
-//   C4 `disabled` corre todo y no escribe.
+//   C4 no hay opción que lo apague: `disabled` no hace nada.
 //   C5 proporcional (x1440): 1 min -> 24 h, 1 s -> 24 min, 13 ms -> 18.720 ms.
 //   C6 varias instancias sobre el mismo JSON: record() fusiona sobre el archivo fresco, nunca pisa (gate + runner).
 //   C7 factorCooldown por prueba estira la ventana: x3 -> 1 min verde = 72 h (la entrada lo anota); el rojo no cambia.
@@ -50,10 +50,11 @@ denoTest('test-cooldown: verde de 1 min -> 24 h de skip (x1440); rojo corre siem
   assertEquals(rojo.okAt, null, 'C2 el rojo no tiene okAt');
   assert(typeof rojo.failAt === 'number', 'C2 el rojo registra failAt');
 
-  const offPath = join(dir, 'off.json');
-  const off = createTestCooldown({ dbPath: offPath, now, disabled: true });
-  await off.run(id, () => { t += MIN; });
-  assert(!off.check(id).skip && !existsSync(offPath), 'C4 disabled no se salta ni escribe');
+  const otroPath = join(dir, 'otro.json');
+  const conOpcionVieja = { dbPath: otroPath, now, disabled: true };
+  const otro = createTestCooldown(conOpcionVieja);
+  await otro.run(id, () => { t += MIN; });
+  assert(otro.check(id).skip && existsSync(otroPath), 'C4 no hay opción que lo apague: `disabled` ya no hace nada');
 
   assertEquals(COOLDOWN_FACTOR, 1440, 'C5 factor estándar x1440');
   assertEquals(cooldownMs(MIN), 24 * HORA, 'C5 1 min -> 24 h');

@@ -23,7 +23,7 @@ Sin IA de pago en las pruebas (ni Stagehand ni jueces LLM). El juez semántico l
 - Corren una por una; un id repetido aborta antes de correr; un archivo que no carga es rojo.
 - **Cooldown x1440** (un día por minuto, 2026-10-12): verde de 1 min → 24 h sin repetirse, 30 s → 12 h; rojo corre siempre.
   **REGLA DURA, sin excepciones: el cooldown no se salta jamás** (ni una persona ni un agente). `TEST_COOLDOWN=0` y `--sin-cooldown` paran la corrida.
-  Lo que acabas de cambiar se suelta solo (`until: -1` en sus pruebas). Memoria en `.tmp/`. Varias instancias sobre el mismo
+  No hay opción, variable ni script que lo apague o suelte una verde; una roja sí corre siempre. Memoria en `.tmp/`. Varias instancias sobre el mismo
   JSON (el gate del sync y el runner como paso hijo) no se pisan: `record()` relee el archivo y fusiona solo su entrada.
   La escritura de ese JSON es **atómica** (temporal + renombrar) con el **módulo compartido** `deno-utils`
   (`escribirAtomico`, que el kit consume **por CDN con su pin por SHA**, en `src/vendor-distributions/shared/deno-utils.ts`):

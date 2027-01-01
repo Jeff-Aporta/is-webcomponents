@@ -4,7 +4,7 @@
  *
  *   P1 definirPruebas rechaza ids vacios o repetidos, sin correr(), y categoria/nivel invalidos
  *   P2 correrPruebas: verde, rojo por expect, por excepcion y por timeout; nivel `aviso` no pone rojo
- *   P3 cooldown SIEMPRE, con el id de la prueba como llave; sinCooldown corre todo
+ *   P3 cooldown SIEMPRE, con el id de la prueba como llave; no hay opción que lo apague
  *   P3b `factorCooldown` en la prueba estira su ventana de cooldown (x3 = 72 h por minuto); valor invalido se rechaza
  *   P4 ids repetidos entre archivos: la corrida aborta con error antes de correr nada
  *   P5 orden secuencial, filtros `solo`/`categoria`, `saltar` (opcion y ctx.saltar), archivo que no carga = rojo
@@ -24,6 +24,9 @@ const { test, lista } = coleccionPruebas({ categoria: 'how' });
 
 const raiz = mkdtempSync(join(tmpdir(), 'pruebas-'));
 const db = join(raiz, 'cooldown.json');
+let memorias = 0;
+/** Memoria vacía para los casos que no miran el cooldown: nadie lo apaga, cada uno estrena la suya. */
+const memoriaNueva = () => join(raiz, `cooldown-${++memorias}.json`);
 const correr = (modulos: Record<string, ListaPruebas | Error>, extra: Partial<Parameters<typeof correrPruebas>[0]> = {}) =>
   correrPruebas({
     raiz,
@@ -59,7 +62,7 @@ test('P2 verde, rojos y aviso', async () => {
       { nombre: 'P2 rojo timeout', timeoutMs: 50, correr: () => dormir(500) },
       { nombre: 'P2 aviso', nivel: 'aviso', correr({ expect }) { expect('prod', false); } },
     ]),
-  }, { sinCooldown: true });
+  }, { cooldownDb: memoriaNueva() });
   const por = Object.fromEntries(r.resultados.map((x) => [x.nombre, x]));
   assert.equal(por['P2 verde'].ok, true);
   assert.match(String(por['P2 rojo expect'].error), /no \(detalle\)/);
@@ -79,8 +82,6 @@ test('P3 cooldown siempre, por id', async () => {
   const r2 = await correr(mod);
   assert.equal(n, 1, 'la verde se salta en la segunda corrida');
   assert.ok(r2.resultados[0].cooldown);
-  await correr(mod, { sinCooldown: true });
-  assert.equal(n, 2, 'sinCooldown corre todo');
 });
 
 test('P3b factorCooldown estira la ventana de la prueba', async () => {
@@ -103,7 +104,7 @@ test('P4 ids repetidos entre archivos abortan la corrida', async () => {
   await assert.rejects(() => correr({
     'x.test.ts': definirPruebas([{ nombre: 'P4 mismo id', correr() { corrio = true; } }]),
     'y.test.ts': definirPruebas([{ nombre: 'P4 mismo id', correr() { corrio = true; } }]),
-  }, { sinCooldown: true }), /ids de prueba repetidos[\s\S]*P4 mismo id[\s\S]*x\.test\.ts, y\.test\.ts/);
+  }, { cooldownDb: memoriaNueva() }), /ids de prueba repetidos[\s\S]*P4 mismo id[\s\S]*x\.test\.ts, y\.test\.ts/);
   assert.equal(corrio, false, 'no corre nada');
 });
 
@@ -118,12 +119,12 @@ test('P5 secuencial, filtros, saltar y carga fallida', async () => {
       { nombre: 'P5 se salta sola', categoria: 'what', correr({ saltar }) { saltar('sin entorno'); } },
     ]),
     'roto.test.ts': new Error('sintaxis'),
-  }, { sinCooldown: true, categoria: 'what' });
+  }, { cooldownDb: memoriaNueva(), categoria: 'what' });
   assert.deepEqual(orden, ['alfa', 'gamma'], 'una por una, en orden, solo what');
   assert.equal(r.resultados.find((x) => x.nombre === 'P5 saltada')?.saltada, 'motivo');
   assert.equal(r.resultados.find((x) => x.nombre === 'P5 se salta sola')?.saltada, 'sin entorno');
   assert.match(String(r.resultados.find((x) => x.nombre.startsWith('(carga)'))?.error), /sintaxis/);
-  const solo = await correr({ 'g.test.ts': definirPruebas([{ nombre: 'P5 uno-dos', correr() {} }, { nombre: 'P5 tres', correr() {} }]) }, { sinCooldown: true, solo: ['uno dos'] });
+  const solo = await correr({ 'g.test.ts': definirPruebas([{ nombre: 'P5 uno-dos', correr() {} }, { nombre: 'P5 tres', correr() {} }]) }, { cooldownDb: memoriaNueva(), solo: ['uno dos'] });
   assert.deepEqual(solo.resultados.map((x) => x.nombre), ['P5 uno-dos'], 'solo normaliza guiones');
 });
 
@@ -162,7 +163,7 @@ test('P8 coleccionPruebas: forma node:test sobre el formato comun', async () => 
   c.test('P8 timeout', () => dormir(500));
   c.test('P8 assert', () => { assert.equal(1, 2); });
   c.prueba({ nombre: 'P8 prueba cruda', correr({ expect }) { expect('cruda', false); } });
-  const r = await correr({ 'k.test.ts': c.lista() }, { sinCooldown: true });
+  const r = await correr({ 'k.test.ts': c.lista() }, { cooldownDb: memoriaNueva() });
   const por = Object.fromEntries(r.resultados.map((x) => [x.nombre, x]));
   assert.deepEqual(eventos, ['before', 'ok', 't.after', 'after']);
   assert.deepEqual(por['P8 ok'].diag, ['linea']);
@@ -172,7 +173,7 @@ test('P8 coleccionPruebas: forma node:test sobre el formato comun', async () => 
   assert.match(String(por['P8 assert'].error), /Expected values to be strictly equal/);
   assert.match(String(por['P8 prueba cruda'].error), /cruda/);
   let capturada: unknown;
-  await correr({ 's.test.ts': definirPruebas([{ nombre: 'P8 esSaltada', correr({ saltar }) { try { saltar('x'); } catch (e) { capturada = e; throw e; } } }]) }, { sinCooldown: true });
+  await correr({ 's.test.ts': definirPruebas([{ nombre: 'P8 esSaltada', correr({ saltar }) { try { saltar('x'); } catch (e) { capturada = e; throw e; } } }]) }, { cooldownDb: memoriaNueva() });
   assert.equal(esSaltada(capturada), true);
 });
 
@@ -207,7 +208,7 @@ test('P9 un rojo se reintenta una vez: intermitente queda verde con aviso; un fa
       { nombre: 'P9 intermitente', correr({ expect }) { llamadas++; expect('la segunda pasa', llamadas > 1); } },
       { nombre: 'P9 siempre rojo', correr({ expect }) { expect('nunca', false); } },
     ]),
-  }, { sinCooldown: true });
+  }, { cooldownDb: memoriaNueva() });
   const por = Object.fromEntries(r.resultados.map((x) => [x.nombre, x]));
   assert.equal(por['P9 intermitente'].ok, true, 'pasa al reintentar');
   assert.ok(por['P9 intermitente'].avisos.some((a) => a.startsWith('intermitente')), 'queda marcada como intermitente');
@@ -215,7 +216,7 @@ test('P9 un rojo se reintenta una vez: intermitente queda verde con aviso; un fa
   let otra = 0;
   const sin = await correr({
     's.test.ts': definirPruebas([{ nombre: 'P9 sin reintento', correr({ expect }) { otra++; expect('primera', otra > 1); } }]),
-  }, { sinCooldown: true, reintentos: 0 });
+  }, { cooldownDb: memoriaNueva(), reintentos: 0 });
   assert.equal(sin.resultados[0].ok, false, 'reintentos: 0 la deja roja a la primera');
 });
 

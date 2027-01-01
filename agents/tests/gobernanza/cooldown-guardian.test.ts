@@ -5,9 +5,10 @@
 //      ninguna corre `deno test` directo.
 //   C2 ningún script del kit lanza un runner de pruebas (`deno test`, `node --test`) sin pasar por el cooldown.
 //   C3 caja negra del runner estándar (`denoTest`): un archivo verde entra en cooldown y la siguiente corrida lo
-//      salta; uno rojo no entra y vuelve a correr; sin cooldown (`disabled`) corre todo y no registra nada.
+//      salta; uno rojo no entra y vuelve a correr.
 //   C4 rojo a la primera se reintenta de a uno: intermitente → verde con cooldown; persistente → rojo (until -1).
-//   C5 REGLA DURA: por la terminal o el entorno no se puede apagar; `--sin-cooldown` y `TEST_COOLDOWN=0` paran la corrida.
+//   C5 REGLA DURA: por la terminal o el entorno no se puede apagar; `--sin-cooldown` y `TEST_COOLDOWN=0` paran la corrida,
+//      y ni el corredor ni los scripts del kit tienen una opción que lo apague o que suelte pruebas verdes.
 import { assert, assertEquals } from 'jsr:@std/assert@1';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -97,8 +98,7 @@ denoTest('cooldown: C2 ningún script lanza pruebas sin pasar por el cooldown', 
 
 // C3 Casos del runner estándar, como datos: cada archivo, si corre en cada una de las dos corridas.
 const C3 = [
-  { caso: 'con cooldown', deshabilitado: false, corridas: { verde: [true, false], rojo: [true, true] }, registra: true },
-  { caso: 'sin cooldown', deshabilitado: true, corridas: { verde: [true, true], rojo: [true, true] }, registra: false },
+  { caso: 'con cooldown', corridas: { verde: [true, false], rojo: [true, true] } },
 ] as const;
 
 for (const c of C3) {
@@ -108,7 +108,7 @@ for (const c of C3) {
     sanitizeOps: false,
     async fn() {
       // Dentro del kit (.tmp/ está en .gitignore): el id de cooldown es la ruta relativa al cwd.
-      const dir = join(KIT, '.tmp', `cooldown-guardian-${Deno.pid}-${c.deshabilitado ? 'off' : 'on'}`);
+      const dir = join(KIT, '.tmp', `cooldown-guardian-${Deno.pid}-c3`);
       mkdirSync(dir, { recursive: true });
       try {
         const contador = join(dir, 'corridas.txt');
@@ -125,7 +125,7 @@ for (const c of C3) {
         const corridas: { verde: boolean; rojo: boolean }[] = [];
         for (let i = 0; i < 2; i++) {
           writeFileSync(contador, '');
-          const cooldown = createTestCooldown({ dbPath: db, disabled: c.deshabilitado });
+          const cooldown = createTestCooldown({ dbPath: db });
           const codigo = await correrDenoTest([verde, rojo], { args: ['-A', '--no-check'], cooldown, reintentos: 0 });
           assert(codigo !== 0, 'el rojo hace fallar la corrida');
           const lineas = readFileSync(contador, 'utf8').split('\n');
@@ -133,13 +133,10 @@ for (const c of C3) {
         }
         assertEquals(corridas.map((x) => x.verde), [...c.corridas.verde]);
         assertEquals(corridas.map((x) => x.rojo), [...c.corridas.rojo]);
-        assertEquals(existsSync(db), c.registra, 'solo registra con cooldown activo');
-        if (c.registra) {
-          const entradas = createTestCooldown({ dbPath: db }).entries();
-          const id = (f: string) => testId(relative(Deno.cwd(), f).replaceAll('\\', '/'), '*');
-          assert((entradas[id(verde)]?.until ?? 0) > Date.now(), JSON.stringify(entradas));
-          assertEquals(entradas[id(rojo)]?.until, -1, 'el rojo queda auditado con until -1');
-        }
+        const entradas = createTestCooldown({ dbPath: db }).entries();
+        const id = (f: string) => testId(relative(Deno.cwd(), f).replaceAll('\\', '/'), '*');
+        assert((entradas[id(verde)]?.until ?? 0) > Date.now(), JSON.stringify(entradas));
+        assertEquals(entradas[id(rojo)]?.until, -1, 'el rojo queda auditado con until -1');
       } finally {
         rmSync(dir, { recursive: true, force: true });
       }
@@ -203,6 +200,20 @@ denoTest({
       assert(r.codigo !== 0 && r.texto.includes('no se salta jamás'), r.texto.slice(0, 300));
     }
   },
+});
+
+denoTest('cooldown C5: nada del kit ofrece apagarlo ni soltar pruebas verdes', () => {
+  // Las plantillas se copian a todas las apps: una opción escrita ahí vuelve a nacer en cada una.
+  const OFRECE = /sinCooldown|opts\.disabled|COOLDOWN_SUELTA|TEST_COOLDOWN['"`]?\s*:\s*['"`]0|SET until = -1|sin-cooldown`? corren?|sin-cooldown\]|sin-cooldown para/;
+  const malos: string[] = [];
+  for (const raiz of ['src/vendor-distributions/shared/testing', 'agents/skills/iswc-foundation', 'agents/runbooks/scripts']) {
+    for (const p of archivos(join(KIT, raiz))) {
+      readFileSync(p, 'utf8').split('\n').forEach((linea, i) => {
+        if (OFRECE.test(linea)) malos.push(`${relative(KIT, p).replaceAll('\\', '/')}:${i + 1} ${linea.trim().slice(0, 120)}`);
+      });
+    }
+  }
+  assertEquals(malos, [], malos.join('\n'));
 });
 
 export default lista();
