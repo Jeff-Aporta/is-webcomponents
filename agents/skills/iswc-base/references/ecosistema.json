@@ -125,7 +125,7 @@
       "app": "muestralo-cli",
       "repo": "Jeff-Aporta/muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "ruta": "dist/cdn/",
       "nucleo": false,
       "tags": [
@@ -1719,473 +1719,473 @@
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "El shell de Muéstralo v2: el riel de iconos (o la barra de abajo en móvil), el chat, el carrito, el perfil y la pila de vistas y capas. Úsala como punto de entrada de la app.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/src/js/components/m2/m2-app.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/src/js/components/m2/m2-app.md",
       "modulo": "dist/cdn/js/components/m2/m2-app.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-booking",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "La cita: servicio, día y franja disponible, sin carrito. Úsala en los modos hotel, barbería y salón.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/src/js/components/m2/m2-booking.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/src/js/components/m2/m2-booking.md",
       "modulo": "dist/cdn/js/components/m2/m2-booking.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-booking-view",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "Shell de la vista de reserva: servicio, día, hora y la cita agendada. Úsala como shell de la vista `reserva`.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/view/booking/components/m2-booking-view.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/view/booking/components/m2-booking-view.md",
       "modulo": "dist/cdn/view/booking/components/m2-booking-view.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-boton-whatsapp",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "Botón que abre WhatsApp con un mensaje escrito (wa.me). Úsalo para el contacto de la empresa, el pago en efectivo y la reserva.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/src/js/components/m2/m2-whatsapp-button.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/src/js/components/m2/m2-whatsapp-button.md",
       "modulo": "dist/cdn/js/components/m2/m2-whatsapp-button.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-calificar",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "La invitación a calificar un pedido finalizado: una nota por producto consumido y siempre un «Omitir». Úsala al final del pedido.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/src/js/components/m2/m2-rating.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/src/js/components/m2/m2-rating.md",
       "modulo": "dist/cdn/js/components/m2/m2-rating.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-carrito",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "El carrito del cliente: líneas, cantidades, entrega y total. Úsala en los modos restaurante y tienda.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/src/js/components/m2/m2-cart.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/src/js/components/m2/m2-cart.md",
       "modulo": "dist/cdn/js/components/m2/m2-cart.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-cart",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "El carrito del cliente: líneas, cantidades, entrega y total. Úsala en los modos restaurante y tienda.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/src/js/components/m2/m2-cart.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/src/js/components/m2/m2-cart.md",
       "modulo": "dist/cdn/js/components/m2/m2-cart.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-cart-view",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "La vista única de lo que el cliente pide: arriba el carrito con su total, abajo el historial de pedidos.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/view/cart/components/m2-cart-view.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/view/cart/components/m2-cart-view.md",
       "modulo": "dist/cdn/view/cart/components/m2-cart-view.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-catalog",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "El catálogo: el promotorcador, el buscador, el carrusel de recomendados y las categorías en grilla de piezas. Úsala en la vista de catálogo de cualquier modo.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/src/js/components/m2/m2-catalog.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/src/js/components/m2/m2-catalog.md",
       "modulo": "dist/cdn/js/components/m2/m2-catalog.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-catalog-view",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "Shell de la vista de catálogo: pide los datos, guarda el carrito y reparte el trabajo entre las piezas. Úsala como shell de la vista `catalogo`.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/view/catalog/components/m2-catalog-view.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/view/catalog/components/m2-catalog-view.md",
       "modulo": "dist/cdn/view/catalog/components/m2-catalog-view.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-catalogo",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "El catálogo: el promotorcador, el buscador, el carrusel de recomendados y las categorías en grilla de piezas. Úsala en la vista de catálogo de cualquier modo.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/src/js/components/m2/m2-catalog.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/src/js/components/m2/m2-catalog.md",
       "modulo": "dist/cdn/js/components/m2/m2-catalog.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-chat",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "El panel del chat en la app (un cajón lateral): la conversación, el compositor y las notas de voz. Las burbujas son los componentes de chat del CRM, cargados como plugin.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/src/js/components/m2/m2-chat.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/src/js/components/m2/m2-chat.md",
       "modulo": "dist/cdn/js/components/m2/m2-chat.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-checkout",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "Datos del cliente, código OTP por WhatsApp y método de pago (con Wompi si la empresa lo ofrece). Úsala en la vista de checkout (pedido).",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/src/js/components/m2/m2-checkout.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/src/js/components/m2/m2-checkout.md",
       "modulo": "dist/cdn/js/components/m2/m2-checkout.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-checkout-view",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "Shell de la vista de pago: datos, OTP por WhatsApp, creación del pedido y el pago (incluido Wompi: checkout firmado, QR del link de un solo uso y estado en vivo). Úsala como…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/view/checkout/components/m2-checkout-view.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/view/checkout/components/m2-checkout-view.md",
       "modulo": "dist/cdn/view/checkout/components/m2-checkout-view.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-collection-view",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "La vista del cobro: el link de pago con QR (grande y copiable), los métodos de pago y el estado del pago.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/view/collection/components/m2-collection-view.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/view/collection/components/m2-collection-view.md",
       "modulo": "dist/cdn/view/collection/components/m2-collection-view.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-estado-pedido",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "La línea de tiempo del pedido, con los estados por los que pasa. Úsala en la vista de pedido (estado por referencia).",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/src/js/components/m2/m2-order-status.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/src/js/components/m2/m2-order-status.md",
       "modulo": "dist/cdn/js/components/m2/m2-order-status.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-fuera-servicio",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "La pantalla de una app suspendida o deshabilitada: «Fuera de servicio» con la marca y el contacto por WhatsApp. Úsala cuando el estado de la app no deja pedir.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/src/js/components/m2/m2-out-of-service.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/src/js/components/m2/m2-out-of-service.md",
       "modulo": "dist/cdn/js/components/m2/m2-out-of-service.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-hero",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "El promotorcador de la portada: la foto a todo el ancho con los textos (nombre, frase, precio y botón) encima, los puntos indicadores y las flechas grandes del escritorio.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/src/js/components/m2/m2-hero.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/src/js/components/m2/m2-hero.md",
       "modulo": "dist/cdn/js/components/m2/m2-hero.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-item-card",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "La pieza del catálogo: foto o marca, nombre, precio y el botón de agregar. Úsala en la grilla del catálogo.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/src/js/components/m2/m2-item-card.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/src/js/components/m2/m2-item-card.md",
       "modulo": "dist/cdn/js/components/m2/m2-item-card.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-item-detail",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "Ficha ampliada de un ítem (dialogo): foto, extras y cantidad. Úsala al tocar un producto del catálogo.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/src/js/components/m2/m2-item-detail.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/src/js/components/m2/m2-item-detail.md",
       "modulo": "dist/cdn/js/components/m2/m2-item-detail.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-item-detalle",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "Ficha ampliada de un ítem (dialogo): foto, extras y cantidad. Úsala al tocar un producto del catálogo.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/src/js/components/m2/m2-item-detail.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/src/js/components/m2/m2-item-detail.md",
       "modulo": "dist/cdn/js/components/m2/m2-item-detail.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-order-status",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "La línea de tiempo del pedido, con los estados por los que pasa. Úsala en la vista de pedido (estado por referencia).",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/src/js/components/m2/m2-order-status.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/src/js/components/m2/m2-order-status.md",
       "modulo": "dist/cdn/js/components/m2/m2-order-status.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-order-view",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "Shell del detalle de un pedido: el estado en vivo y la invitación a calificar. Úsala como la capa `/pedidos/<ref>`.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/view/order/components/m2-order-view.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/view/order/components/m2-order-view.md",
       "modulo": "dist/cdn/view/order/components/m2-order-view.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-out-of-service",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "La pantalla de una app suspendida o deshabilitada: «Fuera de servicio» con la marca y el contacto por WhatsApp. Úsala cuando el estado de la app no deja pedir.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/src/js/components/m2/m2-out-of-service.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/src/js/components/m2/m2-out-of-service.md",
       "modulo": "dist/cdn/js/components/m2/m2-out-of-service.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-pago",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "La pieza de pago: transferencia con banco y comprobante, tarjeta con el proveedor, efectivo por WhatsApp o Wompi (tarjeta, PSE y Nequi) con QR del link de pago. Úsala en el…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/src/js/components/m2/m2-payment.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/src/js/components/m2/m2-payment.md",
       "modulo": "dist/cdn/js/components/m2/m2-payment.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-payment",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "La pieza de pago: transferencia con banco y comprobante, tarjeta con el proveedor, efectivo por WhatsApp o Wompi (tarjeta, PSE y Nequi) con QR del link de pago. Úsala en el…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/src/js/components/m2/m2-payment.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/src/js/components/m2/m2-payment.md",
       "modulo": "dist/cdn/js/components/m2/m2-payment.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-payment-view",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "La vista de pago: el pago de Wompi mientras sigue pendiente y, cuando termina, el resultado con el pedido, la factura, el tiquete y el estado.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/view/payment/components/m2-payment-view.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/view/payment/components/m2-payment-view.md",
       "modulo": "dist/cdn/view/payment/components/m2-payment-view.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-perfil",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "El panel de perfil: iniciar sesión (con contraseña o con el enlace de acceso por WhatsApp), los datos del usuario (con el nombre primero), sus apps, el modo de tema y la…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/src/js/components/m2/m2-profile.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/src/js/components/m2/m2-profile.md",
       "modulo": "dist/cdn/js/components/m2/m2-profile.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-profile",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "El panel de perfil: iniciar sesión (con contraseña o con el enlace de acceso por WhatsApp), los datos del usuario (con el nombre primero), sus apps, el modo de tema y la…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/src/js/components/m2/m2-profile.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/src/js/components/m2/m2-profile.md",
       "modulo": "dist/cdn/js/components/m2/m2-profile.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-rating",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "La invitación a calificar un pedido finalizado: una nota por producto consumido y siempre un «Omitir». Úsala al final del pedido.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/src/js/components/m2/m2-rating.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/src/js/components/m2/m2-rating.md",
       "modulo": "dist/cdn/js/components/m2/m2-rating.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-recomendados",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "El carrusel «Recomendados para ti»: las tarjetas del catálogo en el carrusel del kit, con autoplay lento y pausable. Úsala arriba de las secciones del inicio.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/src/js/components/m2/m2-recommended.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/src/js/components/m2/m2-recommended.md",
       "modulo": "dist/cdn/js/components/m2/m2-recommended.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-recommended",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "El carrusel «Recomendados para ti»: las tarjetas del catálogo en el carrusel del kit, con autoplay lento y pausable. Úsala arriba de las secciones del inicio.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/src/js/components/m2/m2-recommended.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/src/js/components/m2/m2-recommended.md",
       "modulo": "dist/cdn/js/components/m2/m2-recommended.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-reserva",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "La cita: servicio, día y franja disponible, sin carrito. Úsala en los modos hotel, barbería y salón.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/src/js/components/m2/m2-booking.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/src/js/components/m2/m2-booking.md",
       "modulo": "dist/cdn/js/components/m2/m2-booking.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-seccion",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "Una sección del catálogo en grilla: su cabecera pegada (título, cuenta y «Ver más») y sus tarjetas. Úsala en el inicio y para la sección enfocada.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/src/js/components/m2/m2-section.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/src/js/components/m2/m2-section.md",
       "modulo": "dist/cdn/js/components/m2/m2-section.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-section",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "Una sección del catálogo en grilla: su cabecera pegada (título, cuenta y «Ver más») y sus tarjetas. Úsala en el inicio y para la sección enfocada.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/src/js/components/m2/m2-section.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/src/js/components/m2/m2-section.md",
       "modulo": "dist/cdn/js/components/m2/m2-section.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-vista-carrito",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "La vista única de lo que el cliente pide: arriba el carrito con su total, abajo el historial de pedidos.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/view/cart/components/m2-cart-view.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/view/cart/components/m2-cart-view.md",
       "modulo": "dist/cdn/view/cart/components/m2-cart-view.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-vista-catalogo",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "Shell de la vista de catálogo: pide los datos, guarda el carrito y reparte el trabajo entre las piezas. Úsala como shell de la vista `catalogo`.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/view/catalog/components/m2-catalog-view.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/view/catalog/components/m2-catalog-view.md",
       "modulo": "dist/cdn/view/catalog/components/m2-catalog-view.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-vista-checkout",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "Shell de la vista de pago: datos, OTP por WhatsApp, creación del pedido y el pago (incluido Wompi: checkout firmado, QR del link de un solo uso y estado en vivo). Úsala como…",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/view/checkout/components/m2-checkout-view.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/view/checkout/components/m2-checkout-view.md",
       "modulo": "dist/cdn/view/checkout/components/m2-checkout-view.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-vista-cobro",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "La vista del cobro: el link de pago con QR (grande y copiable), los métodos de pago y el estado del pago.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/view/collection/components/m2-collection-view.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/view/collection/components/m2-collection-view.md",
       "modulo": "dist/cdn/view/collection/components/m2-collection-view.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-vista-pago",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "La vista de pago: el pago de Wompi mientras sigue pendiente y, cuando termina, el resultado con el pedido, la factura, el tiquete y el estado.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/view/payment/components/m2-payment-view.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/view/payment/components/m2-payment-view.md",
       "modulo": "dist/cdn/view/payment/components/m2-payment-view.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-vista-pedido",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "Shell del detalle de un pedido: el estado en vivo y la invitación a calificar. Úsala como la capa `/pedidos/<ref>`.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/view/order/components/m2-order-view.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/view/order/components/m2-order-view.md",
       "modulo": "dist/cdn/view/order/components/m2-order-view.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-vista-reserva",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "Shell de la vista de reserva: servicio, día, hora y la cita agendada. Úsala como shell de la vista `reserva`.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/view/booking/components/m2-booking-view.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/view/booking/components/m2-booking-view.md",
       "modulo": "dist/cdn/view/booking/components/m2-booking-view.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "m2-whatsapp-button",
       "repo": "Jeff-Aporta/muestralo-cli",
       "app": "muestralo-cli",
       "prefijo": "m2-",
-      "sha": "85cc046b6914acd142a4164d16d7dd475bc6aed6",
+      "sha": "273d01611c5221e85f7d46e1bb7648878d1a98d2",
       "resumen": "Botón que abre WhatsApp con un mensaje escrito (wa.me). Úsalo para el contacto de la empresa, el pago en efectivo y la reserva.",
-      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/85cc046b6914acd142a4164d16d7dd475bc6aed6/src/js/components/m2/m2-whatsapp-button.md",
+      "ficha": "https://github.com/Jeff-Aporta/muestralo-cli/blob/273d01611c5221e85f7d46e1bb7648878d1a98d2/src/js/components/m2/m2-whatsapp-button.md",
       "modulo": "dist/cdn/js/components/m2/m2-whatsapp-button.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"85cc046b6914acd142a4164d16d7dd475bc6aed6\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"muestralo-cli\",\"sha\":\"273d01611c5221e85f7d46e1bb7648878d1a98d2\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-adaptive-menu",
