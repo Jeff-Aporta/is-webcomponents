@@ -25,6 +25,8 @@ export const AccionSeleccionSchema = z
 export type AccionSeleccion = z.infer<typeof AccionSeleccionSchema>;
 
 /** Una opción del menú del elemento (clic derecho): la primera es siempre `seleccionar` o `quitar`. */
+/** El menú del kit que se abre donde se pulsó. */
+export type MenuFlotante = HTMLElement & { openAt(x: number, y: number): void };
 export type AccionMenuSeleccion = Pick<AccionSeleccion, 'id' | 'titulo' | 'icono'>;
 
 /** Lo que recibe el `menu` del catálogo: él lo pinta con sus componentes y llama a `ejecutar`. */
