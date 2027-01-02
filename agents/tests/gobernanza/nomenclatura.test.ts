@@ -5,8 +5,7 @@
 //      archivos de `EXCEPCIONES` del codemod (este test, agents/specs/lessons.md, agents/specs/adr.md, el mapa ALIAS de pin-update y
 //      su prueba, las llaves de storage en producción que se migran en código y las migraciones históricas) y las
 //      listas de alias que enumeran los nombres del repo como alternativa (`iswc-base|is-webcomponents|iswc-root`).
-//   N2 ninguna `wc-base`/`wc-root` suelta (fuera de `iswc-base`), salvo la llave del import map que pide DER
-//      (`"@Jeff-Aporta/wc-base/": …`): es el nombre con el que DER importa, no uno nuestro.
+//   N2 ninguna `wc-base`/`wc-root` suelta (fuera de `iswc-base`).
 //   N3 `is-webcomponents` (nombre REAL del repo en GitHub hasta el rename) solo en el hueco del repo de una URL o slug
 //      (`Jeff-Aporta/is-webcomponents`, `jeff-aporta.github.io/is-webcomponents`, `is-webcomponents@<ref>`), en un
 //      campo `repo`, en una línea que declara `REPO_GITHUB` o en las mismas excepciones/listas de alias.
@@ -93,7 +92,7 @@ denoTest('nomenclatura: N1 ninguna aparición de iswc-root fuera de las excepcio
 });
 
 denoTest('nomenclatura: N2 ninguna wc-base/wc-root suelta', () => {
-  const malos = hallazgos(ARCHIVOS, /\bwc-(?:base|root)\b/, [/^\s*"@Jeff-Aporta\/wc-base\/":/]);
+  const malos = hallazgos(ARCHIVOS, /\bwc-(?:base|root)\b/);
   assertEquals(malos, [], `wc-base/wc-root sueltas:\n  ${malos.join('\n  ')}`);
 });
 

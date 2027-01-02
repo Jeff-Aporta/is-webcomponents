@@ -53,7 +53,6 @@ herramienta al crear la app) y las dos últimas en `agents/scripts/memoria.ts`.
 "@iswc/salud/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@__SHA__/agents/plugins/iswc-salud/",
 "@iswc/pruebas/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@__SHA__/dist/cdn/vendor-distributions/shared/testing/",
 "@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@c0f12ed82e18fa1b2fcf37c4084bcd862ded6906/",
-"@Jeff-Aporta/wc-base/": "https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/de72fa6916b42d91ee3e8bfecfbcbeb67c97114d/src/vendor-distributions/shared/",
 "zod": "npm:zod@4.4.3",
 "kysely": "npm:kysely@0.28.17"
 ```

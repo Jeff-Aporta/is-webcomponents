@@ -13,7 +13,6 @@
     "@iswc/salud/": "https://cdn.jsdelivr.net/gh/__REPO__@__SHA__/agents/plugins/iswc-salud/",
     "@iswc/pruebas/": "https://cdn.jsdelivr.net/gh/__REPO__@__SHA__/dist/cdn/vendor-distributions/shared/testing/",
     "@Jeff-Aporta/DER/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@c0f12ed82e18fa1b2fcf37c4084bcd862ded6906/",
-    "@Jeff-Aporta/wc-base/": "https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/de72fa6916b42d91ee3e8bfecfbcbeb67c97114d/src/vendor-distributions/shared/",
     "kysely": "npm:kysely@0.28.17",
     "iswc:css": "./src/utils/iswc-css-vacio.ts",
     "playwright": "npm:playwright@^1.62.1",
