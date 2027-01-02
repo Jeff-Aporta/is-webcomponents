@@ -195,6 +195,7 @@ Spec: [[transversales/iswc-full/base/is-webcomponents/agents/specs/public-contro
 ## `seleccion` — `core/seleccion.min.mjs`
 
 Elegir varios en cualquier lista, sin DOM propio: `seleccion(host, { items, idDe, modo?, acciones?, menu?, alCambiar? })` →
-`{ elegidos, elegir, quitar, alternar, todos, soltar, actualizar, desconectar }`. No se escriben gestos de selección propios.
+`{ elegidos, elegir, quitar, alternar, todos, soltar, actualizar, fijar, desconectar }`. Con `clic` se dice qué hace un clic normal, y una lista que
+ya lleva su estado va con `controlada`. El menú, con `menuSeleccion()` de `core/seleccion-menu.min.mjs`. No se escriben gestos de selección propios.
 Ficha: [`core/seleccion.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/core/seleccion.md). La barra de
 lote es `<iswc-batch-bar>` (iswc-ui-kit).

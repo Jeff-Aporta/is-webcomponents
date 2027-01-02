@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-02T08:05:49.658Z",
+  "generatedAt": "2027-01-02T08:46:43.441Z",
   "count": 46,
   "modules": [
     {
@@ -562,7 +562,7 @@
       "id": "seleccion-menu",
       "path": "src/core/seleccion-menu.ts",
       "summary": "Módulo compartido `seleccion-menu.ts`.",
-      "bytes": 1620,
+      "bytes": 1583,
       "exports": [
         "menuSeleccion"
       ]
@@ -572,7 +572,7 @@
       "id": "seleccion.schemas",
       "path": "src/core/seleccion.schemas.ts",
       "summary": "Módulo compartido `seleccion.schemas.ts`.",
-      "bytes": 4146,
+      "bytes": 4282,
       "exports": [
         "ModoSeleccionSchema",
         "ClicSeleccionSchema",
