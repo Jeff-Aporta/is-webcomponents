@@ -381,7 +381,7 @@
       "app": "iswc-data-kit",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "ruta": "dist/cdn/",
       "nucleo": false,
       "tags": [
@@ -4317,704 +4317,704 @@
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Data grid de alto nivel, vanilla, con el comportamiento de AG Grid: renderers declarativos, tiempo real, grupos de cabecera, filtros completos, rango de celdas, edición por…",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswdt/data/ag-grid.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswdt/data/ag-grid.md",
       "modulo": "dist/cdn/js/components/iswdt/data/ag-grid.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-audit-trail",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "La trazabilidad de los movimientos: quién los hizo, cuándo, qué cambió y desde qué local. Es un Web Component vanilla con Shadow DOM.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswdt/data/audit-trail.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswdt/data/audit-trail.md",
       "modulo": "dist/cdn/js/components/iswdt/data/audit-trail.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-bar-chart",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Wrapper tipado de `<iswc-chart>` con `type` fijo en `bar`. Misma API de configuración Chart.js (`config` / `<script type=\"application/json\">`); el atributo `type` no se cambia.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswd/charts/bar-chart.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswd/charts/bar-chart.md",
       "modulo": "dist/cdn/js/components/iswd/charts/bar-chart.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-bubble-chart",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Wrapper tipado de `<iswc-chart>` con `type` fijo en `bubble`. Misma API de configuración Chart.js (`config` / `<script type=\"application/json\">`); el atributo `type` no se cambia.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswd/charts/bubble-chart.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswd/charts/bubble-chart.md",
       "modulo": "dist/cdn/js/components/iswd/charts/bubble-chart.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-bulk-clone-progress",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Progreso de la clonación masiva entre locales con su historial y su estado, en un Web Component vanilla con Shadow DOM.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswdt/data/bulk-clone-progress.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswdt/data/bulk-clone-progress.md",
       "modulo": "dist/cdn/js/components/iswdt/data/bulk-clone-progress.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-chart",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Motor de gráficos en SVG, sin dependencias externas. La configuración usa el mismo esquema de Chart.js, así que un config existente funciona sin cambios.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswd/charts/chart.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswd/charts/chart.md",
       "modulo": "dist/cdn/js/components/iswd/charts/chart.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-data-grid",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Tabla de datos con la superficie de MUI X Data Grid: columnas tipadas, multi-orden, filtros con Y/O, quick filter, paginaciÃ³n, selecciÃ³n de filas y de rangos de celdas,…",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswdt/data/data-grid.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswdt/data/data-grid.md",
       "modulo": "dist/cdn/js/components/iswdt/data/data-grid.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-db-explorer",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Una base de datos para mirarla: sus tablas, las filas de cada una, sus columnas y el diagrama que las une. Solo lee.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswdt/data/db-explorer.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswdt/data/db-explorer.md",
       "modulo": "dist/cdn/js/components/iswdt/data/db-explorer.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-doughnut-chart",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Wrapper tipado de `<iswc-chart>` con `type` fijo en `doughnut`. Misma API de configuración Chart.js (`config` / `<script type=\"application/json\">`); el atributo `type` no se…",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswd/charts/doughnut-chart.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswd/charts/doughnut-chart.md",
       "modulo": "dist/cdn/js/components/iswd/charts/doughnut-chart.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-export-bar",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "La barra que exporta el conjunto filtrado a CSV y a Excel y avisa del estado de la descarga. Es un Web Component vanilla con Shadow DOM.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswdt/data/export-bar.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswdt/data/export-bar.md",
       "modulo": "dist/cdn/js/components/iswdt/data/export-bar.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-funnel-chart",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Wrapper tipado de `<iswc-chart>` con `type` fijo en `funnel`. Misma API de configuración Chart.js (`config` / `<script type=\"application/json\">`); el atributo `type` no se cambia.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswd/charts/funnel-chart.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswd/charts/funnel-chart.md",
       "modulo": "dist/cdn/js/components/iswd/charts/funnel-chart.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-gauge",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Medidor circular SVG de porcentaje. Soporta colores, semicírculo, custom min/max, unidad, formato y tamaño.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswdt/data/gauge.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswdt/data/gauge.md",
       "modulo": "dist/cdn/js/components/iswdt/data/gauge.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-heatmap",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Mapa de calor en SVG: una matriz de celdas coloreadas según su valor numérico, con etiquetas de eje X/Y y una leyenda de gradiente vertical. Dibuja todo a mano (sin librería de…",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswd/data-viz/heatmap.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswd/data-viz/heatmap.md",
       "modulo": "dist/cdn/js/components/iswd/data-viz/heatmap.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-kanban",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Tablero kanban con columnas y tarjetas. Cada columna tiene un accent color, badge automático con el conteo, slots de header-actions y cards con cover, heading, meta, tag y footer.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswdt/data/kanban.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswdt/data/kanban.md",
       "modulo": "dist/cdn/js/components/iswdt/data/kanban.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-kanban-card",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Tablero kanban con columnas y tarjetas. Cada columna tiene un accent color, badge automático con el conteo, slots de header-actions y cards con cover, heading, meta, tag y footer.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswdt/data/kanban.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswdt/data/kanban.md",
       "modulo": "dist/cdn/js/components/iswdt/data/kanban.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-kanban-column",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Tablero kanban con columnas y tarjetas. Cada columna tiene un accent color, badge automático con el conteo, slots de header-actions y cards con cover, heading, meta, tag y footer.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswdt/data/kanban.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswdt/data/kanban.md",
       "modulo": "dist/cdn/js/components/iswdt/data/kanban.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-kpi-dashboard",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Tablero de indicadores: una fila de KPIs con la variación contra el periodo anterior y un gráfico por indicador. Es un Web Component vanilla con Shadow DOM.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswdt/data/kpi-dashboard.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswdt/data/kpi-dashboard.md",
       "modulo": "dist/cdn/js/components/iswdt/data/kpi-dashboard.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-line-chart",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Wrapper tipado de `<iswc-chart>` con `type` fijo en `line`. Misma API de configuración Chart.js (`config` / `<script type=\"application/json\">`); el atributo `type` no se cambia.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswd/charts/line-chart.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswd/charts/line-chart.md",
       "modulo": "dist/cdn/js/components/iswd/charts/line-chart.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-map-marker",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Visualizador geográfico sin dependencias. En modo `svg` (por defecto) dibuja una rejilla de meridianos y paralelos con proyección equirectangular y coloca marcadores por…",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswd/data-viz/maps.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswd/data-viz/maps.md",
       "modulo": "dist/cdn/js/components/iswd/data-viz/maps.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-maps",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Visualizador geográfico sin dependencias. En modo `svg` (por defecto) dibuja una rejilla de meridianos y paralelos con proyección equirectangular y coloca marcadores por…",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswd/data-viz/maps.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswd/data-viz/maps.md",
       "modulo": "dist/cdn/js/components/iswd/data-viz/maps.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-meta-list",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Lista de metadatos clave → valor, agrupada por secciones con título (ubicación, autor, estado, etiquetas, ruta…). Es la estructura de los modales de información, fichas y…",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswdt/data/meta-list.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswdt/data/meta-list.md",
       "modulo": "dist/cdn/js/components/iswdt/data/meta-list.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-permission-matrix",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Matriz de roles por permiso, editable y auditable, en un Web Component vanilla con Shadow DOM.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswdt/data/permission-matrix.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswdt/data/permission-matrix.md",
       "modulo": "dist/cdn/js/components/iswdt/data/permission-matrix.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-pie-chart",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Wrapper tipado de `<iswc-chart>` con `type` fijo en `pie`. Misma API de configuración Chart.js (`config` / `<script type=\"application/json\">`); el atributo `type` no se cambia.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswd/charts/pie-chart.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswd/charts/pie-chart.md",
       "modulo": "dist/cdn/js/components/iswd/charts/pie-chart.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-pivot-table",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "La tabla dinámica (pivot) toma una colección JSON, la agrupa por un campo de filas × un campo de columnas, agrega una medida numérica y arma la tabla con totales por fila, por…",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswdt/data/pivot-table.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswdt/data/pivot-table.md",
       "modulo": "dist/cdn/js/components/iswdt/data/pivot-table.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-polar-area-chart",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Wrapper tipado de `<iswc-chart>` con `type` fijo en `polarArea`. Misma API de configuración Chart.js (`config` / `<script type=\"application/json\">`); el atributo `type` no se…",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswd/charts/polar-area-chart.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswd/charts/polar-area-chart.md",
       "modulo": "dist/cdn/js/components/iswd/charts/polar-area-chart.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-purchase-order",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Orden de compra con sus lineas, el proveedor y el total, en un Web Component vanilla con Shadow DOM.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswdt/data/purchase-order.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswdt/data/purchase-order.md",
       "modulo": "dist/cdn/js/components/iswdt/data/purchase-order.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-radar-chart",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Wrapper tipado de `<iswc-chart>` con `type` fijo en `radar`. Misma API de configuración Chart.js (`config` / `<script type=\"application/json\">`); el atributo `type` no se cambia.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswd/charts/radar-chart.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswd/charts/radar-chart.md",
       "modulo": "dist/cdn/js/components/iswd/charts/radar-chart.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-receiving-sheet",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "El ingreso de una factura o de la mercadería: reparte las líneas entre bodegas y calcula el stock que queda en cada una. Es un Web Component vanilla con Shadow DOM.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswdt/data/receiving-sheet.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswdt/data/receiving-sheet.md",
       "modulo": "dist/cdn/js/components/iswdt/data/receiving-sheet.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-recipe-editor",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "El escandallo de una receta: los insumos que la llevan, el rendimiento (cuántas porciones rinde), el costo total, el costo por porción y el margen del plato.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswdt/data/recipe-editor.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswdt/data/recipe-editor.md",
       "modulo": "dist/cdn/js/components/iswdt/data/recipe-editor.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-report-filters",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Barra de filtros de los reportes: el rango de fechas, el local, el canal, el usuario y el turno. Emite el conjunto de filtros aplicados para que quien muestra los datos los…",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswdt/data/report-filters.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswdt/data/report-filters.md",
       "modulo": "dist/cdn/js/components/iswdt/data/report-filters.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-scatter-chart",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Wrapper tipado de `<iswc-chart>` con `type` fijo en `scatter`. Misma API de configuración Chart.js (`config` / `<script type=\"application/json\">`); el atributo `type` no se cambia.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswd/charts/scatter-chart.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswd/charts/scatter-chart.md",
       "modulo": "dist/cdn/js/components/iswd/charts/scatter-chart.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-sparkline",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Este módulo registra `<iswc-sparkline>`.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswd/charts/sparkline.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswd/charts/sparkline.md",
       "modulo": "dist/cdn/js/components/iswd/charts/sparkline.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-spreadsheet",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Hoja de cálculo online completa en un web component: varias hojas, más de 380 funciones con alias en español, referencias relativas y absolutas, nombres definidos, matrices…",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswdt/data/spreadsheet.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswdt/data/spreadsheet.md",
       "modulo": "dist/cdn/js/components/iswdt/data/spreadsheet.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-stat",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Tarjeta KPI para dashboards: label, número principal, helper text, trend (subida/bajada) e icono. Detecta automáticamente la dirección del trend según el signo del valor.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswdt/data/stat.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswdt/data/stat.md",
       "modulo": "dist/cdn/js/components/iswdt/data/stat.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-stat-group",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Fila de indicadores: `iswc-stat` en una rejilla que se acomoda al ancho. Con `items: null` pinta esqueletos, y un refresco con los mismos `id` solo actualiza las cifras, sin…",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswdt/data/stat-group.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswdt/data/stat-group.md",
       "modulo": "dist/cdn/js/components/iswdt/data/stat-group.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-stock-count",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Toma de inventario por insumo, con la diferencia y el ajuste, en un Web Component vanilla con Shadow DOM.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswdt/data/stock-count.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswdt/data/stock-count.md",
       "modulo": "dist/cdn/js/components/iswdt/data/stock-count.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-stock-level",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "El nivel de stock de un insumo: la cantidad que hay, el mínimo, el aviso y la unidad de medida. Es un Web Component vanilla con Shadow DOM.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswdt/data/stock-level.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswdt/data/stock-level.md",
       "modulo": "dist/cdn/js/components/iswdt/data/stock-level.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-trace-log",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Log de un proceso: cabecera plegable con el resumen y, desplegada, cada paso con su tiempo, nivel, etapa, mensaje, duración y datos. Sirve para ver qué hizo, cuánto tardó y…",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswdt/data/trace-log.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswdt/data/trace-log.md",
       "modulo": "dist/cdn/js/components/iswdt/data/trace-log.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-transfer",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Doble lista de selección tipo Material/Ant. Mueve elementos entre origen y destino con botones, click individual, filtro de búsqueda y límite máximo configurable. Además, puede…",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswdt/data/transfer.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswdt/data/transfer.md",
       "modulo": "dist/cdn/js/components/iswdt/data/transfer.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-transfer-item",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Doble lista de selección tipo Material/Ant. Mueve elementos entre origen y destino con botones, click individual, filtro de búsqueda y límite máximo configurable. Además, puede…",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswdt/data/transfer.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswdt/data/transfer.md",
       "modulo": "dist/cdn/js/components/iswdt/data/transfer.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-treemap",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Treemap anidado en SVG, con el algoritmo squarified (Bruls/Huizing/ van Wijk): rectángulos con aspect-ratio cercano a 1, sin huecos ni solapes.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswd/charts/treemap.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswd/charts/treemap.md",
       "modulo": "dist/cdn/js/components/iswd/charts/treemap.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-unit-converter",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Convierte una cantidad entre las unidades de un mismo insumo (de gramos a kilos, de litros a mililitros) y aplica el rendimiento de la receta: cuántas unidades rinde el escandallo.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswdt/data/unit-converter.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswdt/data/unit-converter.md",
       "modulo": "dist/cdn/js/components/iswdt/data/unit-converter.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-warehouse-tree",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Arbol de bodegas con las existencias de cada una y el traspaso entre bodegas, en un Web Component vanilla con Shadow DOM.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswdt/data/warehouse-tree.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswdt/data/warehouse-tree.md",
       "modulo": "dist/cdn/js/components/iswdt/data/warehouse-tree.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswc-waterfall-chart",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Wrapper tipado de `<iswc-chart>` con `type` fijo en `waterfall`. Misma API de configuración Chart.js (`config` / `<script type=\"application/json\">`); el atributo `type` no se…",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswd/charts/waterfall-chart.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswd/charts/waterfall-chart.md",
       "modulo": "dist/cdn/js/components/iswd/charts/waterfall-chart.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswd-block-diagram",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Diagrama de bloques en SVG, sin Mermaid.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswd/vistas/iswd-block-diagram.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswd/vistas/iswd-block-diagram.md",
       "modulo": "dist/cdn/js/components/iswd/vistas/iswd-block-diagram.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswd-class-diagram",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Diagrama de clases UML en SVG, sin Mermaid.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswd/vistas/iswd-class-diagram.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswd/vistas/iswd-class-diagram.md",
       "modulo": "dist/cdn/js/components/iswd/vistas/iswd-class-diagram.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswd-component-diagram",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Diagrama de **componentes UML** en SVG, sin Mermaid.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswd/vistas/iswd-component-diagram.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswd/vistas/iswd-component-diagram.md",
       "modulo": "dist/cdn/js/components/iswd/vistas/iswd-component-diagram.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswd-diagram-lightbox",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Visor a pantalla completa pensado para diagramas: hereda del <iswc-lightbox> genérico el zoom anclado al cursor, el pan y el dialog top-layer, y le suma la barra de la…",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswd/vistas/iswd-diagram-lightbox.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswd/vistas/iswd-diagram-lightbox.md",
       "modulo": "dist/cdn/js/components/iswd/vistas/iswd-diagram-lightbox.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswd-er-diagram",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Diagrama entidad-relación en SVG, sin Mermaid.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswd/vistas/iswd-er-diagram.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswd/vistas/iswd-er-diagram.md",
       "modulo": "dist/cdn/js/components/iswd/vistas/iswd-er-diagram.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswd-er-editor",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Editor visual del diagrama entidad-relación.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswd/editores/iswd-er-editor.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswd/editores/iswd-er-editor.md",
       "modulo": "dist/cdn/js/components/iswd/editores/iswd-er-editor.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswd-flowchart",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Diagrama de flujo en SVG, sin Mermaid.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswd/vistas/iswd-flowchart.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswd/vistas/iswd-flowchart.md",
       "modulo": "dist/cdn/js/components/iswd/vistas/iswd-flowchart.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswd-gantt",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Diagrama de Gantt en SVG, sin Mermaid.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswd/vistas/iswd-gantt.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswd/vistas/iswd-gantt.md",
       "modulo": "dist/cdn/js/components/iswd/vistas/iswd-gantt.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswd-journey-map",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Mapa de **recorrido de usuario** en SVG, sin Mermaid: fases arriba, pasos en orden y la curva de satisfacción que los atraviesa.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswd/vistas/iswd-journey-map.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswd/vistas/iswd-journey-map.md",
       "modulo": "dist/cdn/js/components/iswd/vistas/iswd-journey-map.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswd-mindmap",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Mapa mental en SVG, sin Mermaid.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswd/vistas/iswd-mindmap.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswd/vistas/iswd-mindmap.md",
       "modulo": "dist/cdn/js/components/iswd/vistas/iswd-mindmap.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswd-org-chart",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Organigrama jerárquico dibujado en SVG a partir de una lista plana de nodos con `parent`.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswd/vistas/iswd-org-chart.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswd/vistas/iswd-org-chart.md",
       "modulo": "dist/cdn/js/components/iswd/vistas/iswd-org-chart.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswd-quadrant-chart",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Matriz **2×2** en SVG, sin Mermaid.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswd/vistas/iswd-quadrant-chart.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswd/vistas/iswd-quadrant-chart.md",
       "modulo": "dist/cdn/js/components/iswd/vistas/iswd-quadrant-chart.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswd-sankey-diagram",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Diagrama de **Sankey** en SVG, sin Mermaid.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswd/vistas/iswd-sankey-diagram.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswd/vistas/iswd-sankey-diagram.md",
       "modulo": "dist/cdn/js/components/iswd/vistas/iswd-sankey-diagram.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswd-sequence-diagram",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Diagrama de secuencia en SVG, sin Mermaid.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswd/vistas/iswd-sequence-diagram.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswd/vistas/iswd-sequence-diagram.md",
       "modulo": "dist/cdn/js/components/iswd/vistas/iswd-sequence-diagram.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswd-state-diagram",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Diagrama de estados en SVG, sin Mermaid.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswd/vistas/iswd-state-diagram.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswd/vistas/iswd-state-diagram.md",
       "modulo": "dist/cdn/js/components/iswd/vistas/iswd-state-diagram.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswd-swimlane-diagram",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Diagrama de **carriles** (cross-functional flowchart) en SVG, sin Mermaid: cada fila es un responsable y cada columna un momento del proceso.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswd/vistas/iswd-swimlane-diagram.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswd/vistas/iswd-swimlane-diagram.md",
       "modulo": "dist/cdn/js/components/iswd/vistas/iswd-swimlane-diagram.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswd-timeline",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Línea de tiempo de hitos en SVG, sin Mermaid.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswd/vistas/iswd-timeline.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswd/vistas/iswd-timeline.md",
       "modulo": "dist/cdn/js/components/iswd/vistas/iswd-timeline.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswd-use-case-diagram",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Diagrama de **casos de uso UML** en SVG, sin Mermaid: actores fuera del límite del sistema, casos en elipses dentro, y relaciones con su estereotipo (`«include»`, `«extend»`) o…",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswd/vistas/iswd-use-case-diagram.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswd/vistas/iswd-use-case-diagram.md",
       "modulo": "dist/cdn/js/components/iswd/vistas/iswd-use-case-diagram.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswd-venn-diagram",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Diagrama de **Venn** de dos o tres conjuntos en SVG, sin Mermaid, con las posiciones canónicas y las regiones etiquetadas.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswd/vistas/iswd-venn-diagram.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswd/vistas/iswd-venn-diagram.md",
       "modulo": "dist/cdn/js/components/iswd/vistas/iswd-venn-diagram.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "iswdt-panel",
       "repo": "Jeff-Aporta/iswc-data-kit",
       "app": "iswc-data-kit",
       "prefijo": "iswdt-",
-      "sha": "967c27060439d75033681f0ac0ce92b626561dbf",
+      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
       "resumen": "Shell de la vista `panel`: indicadores, tabla y metadatos con los componentes de la LIB.",
-      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/967c27060439d75033681f0ac0ce92b626561dbf/src/js/components/iswdt/panel/iswdt-panel.md",
+      "ficha": "https://github.com/Jeff-Aporta/iswc-data-kit/blob/c3e2f4f79e9058fd74be9cd10bca1895c6100148/src/js/components/iswdt/panel/iswdt-panel.md",
       "modulo": "dist/cdn/js/components/iswdt/panel/iswdt-panel.min.mjs",
-      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"967c27060439d75033681f0ac0ce92b626561dbf\",\"tipo\":\"componentes\"}</script>"
+      "carga": "<script type=\"application/json\" data-iswc-plugin>{\"usuario\":\"Jeff-Aporta\",\"repo\":\"iswc-data-kit\",\"sha\":\"c3e2f4f79e9058fd74be9cd10bca1895c6100148\",\"tipo\":\"componentes\"}</script>"
     },
     {
       "tag": "docs-app",
