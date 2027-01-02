@@ -218,4 +218,25 @@ denoTest('nomenclatura: N9 el barrido salta lo que git ignora (worktrees, copias
   assertEquals(readFileSync(join(app, 'artefactos', 'bueno.mjs'), 'utf8'), viejo, 'lo ignorado no se barre');
 });
 
+denoTest('nomenclatura: N10 el barrido no entra en la carpeta de worktrees de otros encargos', () => {
+  // La carpeta `.worktrees/` del repo guarda el trabajo de OTROS encargos (una rama distinta): no es
+  // fuente del kit. Si el barrido entra, el guardián reproba por el código de otra rama y el rojo
+  // aparece y desaparece según quién esté trabajando en ese momento. Se salta por NOMBRE (no solo
+  // por `.gitignore`): el repo puede no declarar esa regla.
+  const app = Deno.makeTempDirSync({ prefix: 'nomenclatura-worktrees-' });
+  const escribir = (rel: string, texto: string) => {
+    mkdirSync(dirname(join(app, rel)), { recursive: true });
+    writeFileSync(join(app, rel), texto);
+  };
+  const viejo = "const REPO = 'is-webcomponents';\n";
+  const ajeno = "const L = 'iswc-root';\n";
+  escribir('src/propio.mjs', viejo);
+  escribir('.worktrees/otro/agents/scripts/codemods/x.mjs', ajeno);
+  // Repo git de mentira: sin `.gitignore` (el `main` de otra máquina puede no tener la regla).
+  execFileSync('git', ['init', '-q'], { cwd: app, stdio: 'ignore' });
+  codemodEn(app);
+  assertEquals(readFileSync(join(app, 'src', 'propio.mjs'), 'utf8'), "const REPO = 'iswc-base';\n", 'lo versionado sí se barre');
+  assertEquals(readFileSync(join(app, '.worktrees', 'otro', 'agents', 'scripts', 'codemods', 'x.mjs'), 'utf8'), ajeno, 'el worktree de otro encargo no se barre');
+});
+
 export default lista();
