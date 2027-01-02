@@ -1,6 +1,6 @@
 {
   "name": "@jeff-aporta/iswc-base",
-  "version": "0.0.0-20261230.6e2c8cc",
+  "version": "0.0.0-20270102.833abd9",
   "description": "iswc-base: web components del kit ISWC, un módulo ES por tag (dist/cdn).",
   "type": "module",
   "license": "UNLICENSED",
@@ -69,6 +69,7 @@
     "./core/ranuras": "./dist/cdn/core/ranuras.min.mjs",
     "./core/reemitir": "./dist/cdn/core/reemitir.min.mjs",
     "./core/schemas": "./dist/cdn/core/schemas.min.mjs",
+    "./core/seleccion-menu": "./dist/cdn/core/seleccion-menu.min.mjs",
     "./core/seleccion": "./dist/cdn/core/seleccion.min.mjs",
     "./core/seleccion.schemas": "./dist/cdn/core/seleccion.schemas.min.mjs",
     "./core/svg-chart-engine": "./dist/cdn/core/svg-chart-engine.min.mjs",
