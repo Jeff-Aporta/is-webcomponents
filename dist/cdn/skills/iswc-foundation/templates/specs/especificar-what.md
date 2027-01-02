@@ -77,5 +77,5 @@ export default definirPruebas([
 
 ## 6. Gate
 
-`deno task test:all` = build → check → pin → test:health → test:e2e, con cooldown (x600). Hecho =
+`deno task test:all` = build → check → pin → test:health → test:e2e, con cooldown (x1440). Hecho =
 verde. Nada en rojo al cerrar un cambio.
