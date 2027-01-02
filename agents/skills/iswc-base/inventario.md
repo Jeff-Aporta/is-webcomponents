@@ -6,7 +6,7 @@ aliases: [inventario]
 
 # Inventario de componentes ISWC
 
-Antes de crear una pieza, búscala aquí: kit base y plugins, 556 en total. Se genera con
+Antes de crear una pieza, búscala aquí: kit base y plugins, 562 en total. Se genera con
 `node agents/scripts/inventario.mjs [carpeta de los repos]`; no lo edites a mano. Cómo se usa cada una está en su ficha.
 
 ## Jeff-Aporta/is-webcomponents (22)
@@ -36,7 +36,7 @@ Antes de crear una pieza, búscala aquí: kit base y plugins, 556 en total. Se g
 | `iswc-ui` | Utilidad IswcUi: html, adoptCss y define para apps consumidoras del kit. | [ficha](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/helpers/ui.md) |
 | `iswc-wake-lock` | Mantiene la pantalla encendida con Screen Wake Lock mientras `active` está puesto. | [ficha](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/helpers/wake-lock.md) |
 
-## Jeff-Aporta/muestralo-crm (99)
+## Jeff-Aporta/muestralo-crm (105)
 
 Repo privado: solo los nombres.
 
@@ -50,6 +50,7 @@ Repo privado: solo los nombres.
 - `crm-booking-settings`
 - `crm-bot-profile`
 - `crm-cart-view`
+- `crm-charge-settings`
 - `crm-chat`
 - `crm-chat-adjuntos`
 - `crm-chat-attachments`
@@ -124,21 +125,26 @@ Repo privado: solo los nombres.
 - `crm-pagos-transacciones`
 - `crm-pagos-wompi`
 - `crm-payment-gateways`
+- `crm-payment-split`
+- `crm-payment-totals`
 - `crm-payment-view`
 - `crm-payments-transactions`
 - `crm-payments-wompi`
 - `crm-phone-access`
+- `crm-prep-groups`
 - `crm-profile-advice`
 - `crm-queue`
 - `crm-rates`
 - `crm-resources`
 - `crm-salud`
+- `crm-split-editor`
 - `crm-spot-grid`
 - `crm-texture-editor`
 - `crm-ticket-history`
 - `crm-ticket-sheet`
 - `crm-tickets`
 - `crm-tiquetes`
+- `crm-transfer-accounts`
 
 ## Jeff-Aporta/muestralo-cli (43)
 
