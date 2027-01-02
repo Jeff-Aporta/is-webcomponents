@@ -228,15 +228,15 @@ denoTest('nomenclatura: N10 el barrido no entra en la carpeta de worktrees de ot
     mkdirSync(dirname(join(app, rel)), { recursive: true });
     writeFileSync(join(app, rel), texto);
   };
-  const viejo = "const REPO = 'is-webcomponents';\n";
-  const ajeno = "const L = 'iswc-root';\n";
-  escribir('src/propio.mjs', viejo);
-  escribir('.worktrees/otro/agents/scripts/codemods/x.mjs', ajeno);
+  const old = "const REPO = 'is-webcomponents';\n";
+  const other = "const L = 'iswc-root';\n";
+  escribir('src/propio.mjs', old);
+  escribir('.worktrees/otro/agents/scripts/codemods/x.mjs', other);
   // Repo git de mentira: sin `.gitignore` (el `main` de otra máquina puede no tener la regla).
   execFileSync('git', ['init', '-q'], { cwd: app, stdio: 'ignore' });
   codemodEn(app);
   assertEquals(readFileSync(join(app, 'src', 'propio.mjs'), 'utf8'), "const REPO = 'iswc-base';\n", 'lo versionado sí se barre');
-  assertEquals(readFileSync(join(app, '.worktrees', 'otro', 'agents', 'scripts', 'codemods', 'x.mjs'), 'utf8'), ajeno, 'el worktree de otro encargo no se barre');
+  assertEquals(readFileSync(join(app, '.worktrees', 'otro', 'agents', 'scripts', 'codemods', 'x.mjs'), 'utf8'), other, 'el worktree de otro encargo no se barre');
 });
 
 export default lista();

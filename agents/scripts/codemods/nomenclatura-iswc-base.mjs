@@ -40,14 +40,15 @@ const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 
 /**
  * Carpetas que no se barren (por nombre, en cualquier nivel).
- * `WT`, `.workspaces` y `.worktrees`: los worktrees del repo (estrategia admin-is-dsh y encargos
- * `dsh/<id>`). Son copia local de otra rama: el `.gitignore` ya los declara "nunca versionar", y el
- * barrido tiene que saltarlos igual que salta `dist/` (si no, el codemod y el guardián de otra rama
- * se tachan a si mismos por citar los nombres viejos a propósito). `.worktrees` se salta por NOMBRE
- * y no solo por `.gitignore`: el repo puede no tener esa regla (el `main` de otra máquina) y el
- * barrido entraría al worktree de otro agente vivo.
+ * `WT` y `.workspaces`: los worktrees scratch del repo (estrategia admin-is-dsh). Son copia local de otra
+ * rama: el `.gitignore` ya los declara "nunca versionar", y el barrido tiene que saltarlos igual que
+ * salta `dist/` (si no, el codemod y el guardián de otra rama se tachan a si mismos por citar los
+ * nombres viejos a propósito).
  */
-export const SALTAR_CARPETAS = new Set(['node_modules', '.git', 'dist', '.shots', '.iswc-render-tmp', 'WT', '.workspaces', '.worktrees']);
+export const SALTAR_CARPETAS = new Set(['node_modules', '.git', 'dist', '.shots', '.iswc-render-tmp', 'WT', '.workspaces']);
+
+/** Carpeta de los worktrees de los encargos (`dsh/<id>`): el trabajo de otro encargo no es fuente del kit. */
+const WORKTREES_FOLDER = '.worktrees';
 
 /** Archivos o carpetas (ruta desde la raíz, con `/`) que citan los nombres viejos a propósito. */
 export const EXCEPCIONES = {
@@ -76,7 +77,9 @@ export function esExcepcion(rel) {
 
 /** true si la carpeta no se barre. */
 export function saltarCarpeta(nombre) {
-  return SALTAR_CARPETAS.has(nombre) || nombre.startsWith('.tmp');
+  // `.worktrees` se salta por NOMBRE y no solo por `.gitignore`: el repo puede no declarar esa regla
+  // (el `main` de otra máquina) y el barrido entraría al worktree de otro agente vivo.
+  return SALTAR_CARPETAS.has(nombre) || nombre === WORKTREES_FOLDER || nombre.startsWith('.tmp');
 }
 
 /** true si el archivo no se barre (salidas de auditoría, el `.git` cuando es FICHERO). */
