@@ -38,6 +38,14 @@ export function readDenoJunit(path: string): Record<string, { ms: number; ok: bo
 }
 
 /**
+ * El runtime REAL, no el lanzador: el lanzador de los agentes rechaza las pruebas a mano (`deno test` a secas)
+ * y el hijo de este runner las tiene que CORRER. En Deno, el binario de este proceso; en Node, «deno».
+ */
+export function runtimeDeno(): string {
+    return process.versions.deno ? process.execPath : "deno";
+}
+
+/**
  * Corre `deno test` sobre `files` salvo los que están en cooldown, con la
  * cola estándar, y registra el resultado de cada archivo. Un archivo rojo a la
  * primera se reintenta `reintentos` veces (1 por defecto, `TEST_REINTENTOS`),
@@ -69,7 +77,7 @@ export async function denoTest(files: string[], opts: DenoTestOptions = {}): Pro
         const junit = join(tmpdir(), `deno-test-${process.pid}-${Date.now()}-${intento}.xml`);
         const args = [...(opts.args ?? []), ...(serial ? [] : ["--parallel"]), `--junit-path=${junit}`];
         const env = { ...(opts.env ?? process.env), DENO_JOBS: String(serial ? 1 : testConcurrency()) };
-        const child = spawn(opts.deno ?? "deno", ["test", ...args, ...correr], { stdio: "inherit", env });
+        const child = spawn(opts.deno ?? runtimeDeno(), ["test", ...args, ...correr], { stdio: "inherit", env });
         codigo = await new Promise<number | null>((res) => child.on("exit", res));
         const suites = readDenoJunit(junit);
         // Sin suite en el JUnit (no cargó, crash): rojo.

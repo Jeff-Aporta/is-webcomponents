@@ -1,6 +1,6 @@
 // @contexto INDICE.md · agents/scripts/README.md
 // Regenera el índice de la skill general y completa guías o páginas que falten.
-import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 const root = join(import.meta.dirname, '..', '..', '..');
@@ -133,10 +133,14 @@ for (const [rel, data] of pages) {
     continue;
   }
   const file = join(comp, rel);
+  // Si la ficha ya existe NO se pisa: la escribe una persona (los eventos, por ejemplo) y este
+  // guion solo COMPLETA las que faltan.
+  if (existsSync(file)) continue;
   writeFileSync(file, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
   const dist = join(root, 'dist', 'previews', rel);
   mkdirSync(dirname(dist), { recursive: true });
-  copyFileSync(file, dist);
+  // Lo que se publica va MINIFICADO (el guardián `json-minificado` lo exige).
+  writeFileSync(dist, JSON.stringify(JSON.parse(readFileSync(file, 'utf8'))), 'utf8');
   console.log('page', rel);
 }
 

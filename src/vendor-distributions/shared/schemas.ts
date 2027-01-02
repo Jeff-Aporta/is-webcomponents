@@ -131,7 +131,7 @@ export type OpcionesCola = { /** Trabajadores a la vez; default `testConcurrency
 
 // ===== @seccion deno-test [requiere: test-cooldown] =====
 /** Contratos de `deno-test.ts` (`deno test` por archivo con cola + cooldown). */
-export type DenoTestOptions = { /** Flags de `deno test` (p. ej. `-A`, `--no-check`). */ args?: string[]; /** Entorno del proceso hijo. Default `process.env`. */ env?: Record<string, string | undefined>; /** `true`: un archivo a la vez (estado compartido). Default: cola de `testConcurrency()`. */ serial?: boolean; /** Cooldown a usar. Default `testCooldownFromEnv()`. */ cooldown?: TestCooldown; /** Ejecutable de Deno. Default `"deno"`. */ deno?: string; /** Reintentos (de a uno) de los archivos rojos a la primera. Default 1, o `TEST_REINTENTOS`. */ reintentos?: number; }
+export type DenoTestOptions = { /** Flags de `deno test` (p. ej. `-A`, `--no-check`). */ args?: string[]; /** Entorno del proceso hijo. Default `process.env`. */ env?: Record<string, string | undefined>; /** `true`: un archivo a la vez (estado compartido). Default: cola de `testConcurrency()`. */ serial?: boolean; /** Cooldown a usar. Default `testCooldownFromEnv()`. */ cooldown?: TestCooldown; /** Ejecutable de Deno. Default: el runtime de este proceso (el binario real, no el lanzador). */ deno?: string; /** Reintentos (de a uno) de los archivos rojos a la primera. Default 1, o `TEST_REINTENTOS`. */ reintentos?: number; }
 // ===== @fin deno-test =====
 
 // ===== @seccion pruebas =====

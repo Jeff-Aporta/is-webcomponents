@@ -54,13 +54,13 @@ async function correr(cmd: string[], cwd: string, env: Record<string, string> = 
  */
 async function herramientaDeIconosLocal(app: string): Promise<number> {
   const dl = join(app, 'assets', 'dl.js');
-  const texto = await Deno.readTextFile(dl);
-  const url = texto.match(/from '([^']+)'/)?.[1];
+  const content = await Deno.readTextFile(dl);
+  const url = content.match(/from '([^']+)'/)?.[1];
   if (!url) return 1;
   const ok = await fetch(url, { method: 'HEAD' }).then((r) => r.ok).catch(() => false);
   if (ok) return 0;
   const local = pathToFileURL(join(AQUI, '..', '..', '..', 'src', 'vendor-distributions', 'client', 'tools', 'download-iconify.ts')).href;
-  await Deno.writeTextFile(dl, texto.replace(url, local));
+  await Deno.writeTextFile(dl, content.replace(url, local));
   console.log(`[probar-foundation] la herramienta online no responde → assets/dl.js usa ${local}`);
   return 0;
 }
