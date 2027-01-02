@@ -4,7 +4,7 @@
 // están en agents/tests/navegador/seleccion.test.ts.
 import assert from 'node:assert/strict';
 import { coleccionPruebas } from '../../../src/vendor-distributions/shared/testing/pruebas.ts';
-import { accionesPara, seleccion } from '../../../src/core/seleccion.ts';
+import { accionesPara, idPorNodo, seleccion } from '../../../src/core/seleccion.ts';
 import { AccionSeleccionSchema, OpcionesSeleccionSchema, type MenuSeleccion } from '../../../src/core/seleccion.schemas.ts';
 
 const { test, lista } = coleccionPruebas({ categoria: 'what' });
@@ -272,6 +272,76 @@ test('seleccion S9: Escape y el clic fuera sueltan; la barra y los diálogos no'
   sel.elegir('a');
   emitir(pagina.body, 'keydown', { key: 'Escape' });
   assert.deepEqual(sel.elegidos, [], 'Escape con el foco en la página');
+});
+
+test('seleccion: donde el clic elige, deja solo ese; con ctrl, mayús o tras mantener pulsado, suma', async () => {
+  const { filas, sel, avisos } = montar({ clic: 'elige' });
+  assert.equal(emitir(filas[0]!, 'click').defaultPrevented, false, 'la lista recibe su clic');
+  emitir(filas[2]!, 'click');
+  assert.deepEqual(sel.elegidos, ['c'], 'el segundo sustituye al primero');
+  assert.deepEqual(avisos, [['a'], ['c']], 'un aviso por clic');
+  const conCtrl = emitir(filas[3]!, 'click', { ctrlKey: true });
+  assert.equal(conCtrl.parado, false, 'con ctrl también la recibe');
+  assert.deepEqual(sel.elegidos, ['c', 'd']);
+  emitir(filas[0]!, 'click');
+  assert.deepEqual(sel.elegidos, ['a']);
+  emitir(filas[1]!, 'pointerdown', { pointerType: 'touch' });
+  await esperar(500);
+  emitir(filas[1]!, 'pointerup', { pointerType: 'touch' });
+  emitir(filas[1]!, 'click');
+  emitir(filas[4]!, 'click');
+  assert.deepEqual(sel.elegidos, ['a', 'b', 'e'], 'tras mantener pulsado, cada toque suma');
+  sel.soltar();
+  emitir(filas[4]!, 'click');
+  emitir(filas[0]!, 'click');
+  assert.deepEqual(sel.elegidos, ['a'], 'al soltar vuelve a sustituir');
+});
+
+test('seleccion: donde el clic es libre, ni elige ni suma', () => {
+  const { filas, sel } = montar({ clic: 'libre' });
+  emitir(filas[0]!, 'click');
+  assert.deepEqual(sel.elegidos, []);
+  emitir(filas[1]!, 'click', { ctrlKey: true });
+  assert.equal(emitir(filas[0]!, 'click').defaultPrevented, false);
+  assert.deepEqual(sel.elegidos, ['b']);
+});
+
+test('seleccion: una lista controlada pone su pintura, su teclado y cuándo suelta', () => {
+  const { host, fuera, filas, sel, avisos, marcadas } = montar({ controlada: true, clic: 'libre', ids: () => ['a', 'b', 'c', 'd', 'e', 'f'] });
+  sel.fijar(['b', 'f']);
+  assert.deepEqual(avisos, [], '`fijar` no avisa');
+  emitir(filas[2]!, 'click', { ctrlKey: true });
+  assert.deepEqual(avisos, [['b', 'c', 'f']], 'parte de lo que fijó la lista');
+  emitir(fuera, 'click');
+  emitir(host, 'click');
+  emitir(filas[2]!, 'keydown', { key: 'Escape' });
+  emitir(filas[2]!, 'keydown', { key: ' ' });
+  assert.deepEqual(sel.elegidos, ['b', 'c', 'f']);
+  const conTeclado = montar({ controlada: true, teclado: true });
+  emitir(conTeclado.filas[1]!, 'keydown', { key: ' ' });
+  assert.equal(emitir(conTeclado.filas[1]!, 'keydown', { key: 'Escape' }).defaultPrevented, false, 'Escape sigue siendo de quien contiene la lista');
+  assert.deepEqual(conTeclado.sel.elegidos, ['b']);
+  assert.deepEqual(marcadas(), []);
+  assert.equal(filas[0]!.hasAttribute('tabindex') || host.hasAttribute('aria-multiselectable'), false);
+});
+
+test('seleccion: el tramo solo pasa por el recorrido, y la tecla de «todos» se puede cambiar', () => {
+  const { filas, sel } = montar({ recorrido: () => ['a', 'b', 'e'], teclaTodos: 'e' });
+  emitir(filas[0]!, 'click', { ctrlKey: true });
+  emitir(filas[4]!, 'click', { shiftKey: true });
+  assert.deepEqual(sel.elegidos, ['a', 'b', 'e'], 'lo plegado no entra');
+  sel.soltar();
+  emitir(filas[0]!, 'keydown', { key: 'a', ctrlKey: true });
+  assert.deepEqual(sel.elegidos, []);
+  emitir(filas[0]!, 'keydown', { key: 'E', ctrlKey: true });
+  assert.deepEqual(sel.elegidos, ['a', 'b', 'c', 'd', 'e']);
+});
+
+test('seleccion: un elemento sin id propio recibe uno estable', () => {
+  const idDe = idPorNodo();
+  const [uno, otro] = [new Nodo('p'), new Nodo('p')] as unknown as Element[];
+  assert.equal(idDe(uno!), idDe(uno!));
+  assert.notEqual(idDe(uno!), idDe(otro!));
 });
 
 test('seleccion: los modos «uno» y «ninguno», y desconectar limpia', () => {

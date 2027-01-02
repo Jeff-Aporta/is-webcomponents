@@ -6,7 +6,7 @@ aliases: [inventario]
 
 # Inventario de componentes ISWC
 
-Antes de crear una pieza, búscala aquí: kit base y plugins, 513 en total. Se genera con
+Antes de crear una pieza, búscala aquí: kit base y plugins, 565 en total. Se genera con
 `node agents/scripts/inventario.mjs [carpeta de los repos]`; no lo edites a mano. Cómo se usa cada una está en su ficha.
 
 ## Jeff-Aporta/is-webcomponents (22)
@@ -36,16 +36,21 @@ Antes de crear una pieza, búscala aquí: kit base y plugins, 513 en total. Se g
 | `iswc-ui` | Utilidad IswcUi: html, adoptCss y define para apps consumidoras del kit. | [ficha](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/helpers/ui.md) |
 | `iswc-wake-lock` | Mantiene la pantalla encendida con Screen Wake Lock mientras `active` está puesto. | [ficha](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/src/components/helpers/wake-lock.md) |
 
-## Jeff-Aporta/muestralo-crm (77)
+## Jeff-Aporta/muestralo-crm (105)
 
 Repo privado: solo los nombres.
 
 - `crm-acceso-telefono`
+- `crm-agenda`
 - `crm-ai-field`
 - `crm-app`
+- `crm-app-brand`
+- `crm-assistant-rules`
 - `crm-assistants`
+- `crm-booking-settings`
 - `crm-bot-profile`
 - `crm-cart-view`
+- `crm-charge-settings`
 - `crm-chat`
 - `crm-chat-adjuntos`
 - `crm-chat-attachments`
@@ -53,6 +58,7 @@ Repo privado: solo los nombres.
 - `crm-chat-borrador`
 - `crm-chat-buscar`
 - `crm-chat-carrito`
+- `crm-chat-charge`
 - `crm-chat-composer`
 - `crm-chat-compositor`
 - `crm-chat-contact`
@@ -78,9 +84,22 @@ Repo privado: solo los nombres.
 - `crm-chat-recomendaciones`
 - `crm-chat-variaciones`
 - `crm-client-avatar`
+- `crm-companies`
 - `crm-company`
+- `crm-company-accounts`
+- `crm-company-catalog`
+- `crm-company-channels`
+- `crm-company-data`
 - `crm-company-filter`
 - `crm-company-look`
+- `crm-company-modules`
+- `crm-company-new`
+- `crm-company-notifications`
+- `crm-company-orders`
+- `crm-company-profiles`
+- `crm-company-retention`
+- `crm-company-settings`
+- `crm-company-team`
 - `crm-contactos`
 - `crm-contacts`
 - `crm-creator`
@@ -95,6 +114,7 @@ Repo privado: solo los nombres.
 - `crm-infinity`
 - `crm-inline-image`
 - `crm-legal`
+- `crm-list-query`
 - `crm-notificaciones`
 - `crm-notifications`
 - `crm-order-pad`
@@ -104,42 +124,67 @@ Repo privado: solo los nombres.
 - `crm-pagos-saldo`
 - `crm-pagos-transacciones`
 - `crm-pagos-wompi`
+- `crm-payment-gateways`
+- `crm-payment-split`
+- `crm-payment-totals`
 - `crm-payment-view`
 - `crm-payments-transactions`
 - `crm-payments-wompi`
 - `crm-phone-access`
+- `crm-prep-groups`
+- `crm-profile-advice`
 - `crm-queue`
 - `crm-rates`
 - `crm-resources`
-- `crm-reviews`
 - `crm-salud`
+- `crm-split-editor`
 - `crm-spot-grid`
 - `crm-texture-editor`
+- `crm-ticket-history`
+- `crm-ticket-sheet`
 - `crm-tickets`
 - `crm-tiquetes`
+- `crm-transfer-accounts`
 
-## Jeff-Aporta/muestralo-cli (25)
+## Jeff-Aporta/muestralo-cli (43)
 
 Sin descripción propia (piezas internas o de una app):
 
 - `m2-app`
-- `m2-asistencia`
+- `m2-booking`
+- `m2-booking-view`
 - `m2-boton-whatsapp`
 - `m2-calificar`
 - `m2-carrito`
+- `m2-cart`
+- `m2-cart-view`
+- `m2-catalog`
+- `m2-catalog-view`
 - `m2-catalogo`
 - `m2-chat`
 - `m2-checkout`
+- `m2-checkout-view`
+- `m2-collection-view`
 - `m2-estado-pedido`
 - `m2-fuera-servicio`
 - `m2-hero`
 - `m2-item-card`
+- `m2-item-detail`
 - `m2-item-detalle`
+- `m2-order-status`
+- `m2-order-view`
+- `m2-out-of-service`
 - `m2-pago`
+- `m2-payment`
+- `m2-payment-view`
 - `m2-perfil`
+- `m2-profile`
+- `m2-rating`
 - `m2-recomendados`
+- `m2-recommended`
 - `m2-reserva`
 - `m2-seccion`
+- `m2-section`
 - `m2-vista-carrito`
 - `m2-vista-catalogo`
 - `m2-vista-checkout`
@@ -147,8 +192,9 @@ Sin descripción propia (piezas internas o de una app):
 - `m2-vista-pago`
 - `m2-vista-pedido`
 - `m2-vista-reserva`
+- `m2-whatsapp-button`
 
-## Jeff-Aporta/iswc-ui-kit (191)
+## Jeff-Aporta/iswc-ui-kit (197)
 
 | Pieza | Para qué | Ficha |
 | --- | --- | --- |
@@ -337,10 +383,16 @@ Sin descripción propia (piezas internas o de una app):
 
 - `iswc-adaptive-menu`
 - `iswc-angle-dial`
+- `iswc-balance-bars`
+- `iswc-batch-bar`
 - `iswc-btn-ref`
 - `iswc-color-range`
 - `iswc-file-explorer`
+- `iswc-list-query`
+- `iswc-motion-toggle`
+- `iswc-node-card`
 - `iswc-palette-adjust`
+- `iswc-price`
 - `iswc-shortcut-bar`
 - `iswc-shortcut-editor`
 - `iswc-split-button`

@@ -1,5 +1,5 @@
 // @contexto INDICE.md · demos/README.md
-await import('../../../dist/cdn/helpers/format-bytes.min.mjs?v=rpnrid');
+await import('../../../dist/cdn/helpers/format-bytes.min.mjs?v=5bgzj3');
 await customElements.whenDefined('iswc-format-bytes');
 
 const cases = [

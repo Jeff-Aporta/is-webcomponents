@@ -2,7 +2,7 @@
 // @contexto INDICE.md · agents/skills/README.md
 // run-test-all.mjs — bateria completa (`deno task test:all`; la usa tambien el gate del sync).
 //
-// Pasos, todos con el cooldown del kit (x600: un verde reciente no se repite, un rojo corre siempre):
+// Pasos, todos con el cooldown del kit (x1440: un verde reciente no se repite, un rojo corre siempre):
 //   1. build       - `deno task build`. Cooldown por tiempo Y huella de sus entradas: si cambio
 //                    src/, view/, deno.json o el build de estilos, corre aunque este en cooldown.
 //   2. check       - typecheck (`deno task check`). Mismo criterio de huella.

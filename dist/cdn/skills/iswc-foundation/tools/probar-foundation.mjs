@@ -144,13 +144,11 @@ function createTestCooldown(opts) {
     if (db) db[id] = entrada;
   };
   const check = (id) => {
-    if (opts.disabled) return { skip: false };
     const e = load()[id];
     const t = now();
     return e && e.until > t ? { skip: true, until: e.until, remainingMs: e.until - t } : { skip: false };
   };
   const record = (id, durationMs, ok, factorCooldown = 1) => {
-    if (opts.disabled) return;
     const t = now();
     const ms = cooldownMs(durationMs, factor * factorCooldown);
     grabar(id, ok ? { durationMs, okAt: t, until: t + ms, cooldownMin: Math.round(ms / 600) / 100, ...factorCooldown !== 1 ? { factorCooldown } : {} } : { durationMs, okAt: null, until: -1, failAt: t });
@@ -190,14 +188,12 @@ function createTestCooldownSqlite(opts) {
     };
   };
   const check = (id) => {
-    if (opts.disabled) return { skip: false };
     const e = leer(id);
     const t = now();
     if (e && e.until > t) return { skip: true, until: e.until, remainingMs: e.until - t };
     return { skip: false };
   };
   const record = (id, durationMs, ok, factorCooldown = 1) => {
-    if (opts.disabled) return;
     const t = now();
     const ms = cooldownMs(durationMs, factor * factorCooldown);
     db.prepare("INSERT INTO salud_cooldowns (app, contexto, clave, duracion_ms, ok_at, until, fail_at, registrado) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (app, contexto, clave) DO UPDATE SET duracion_ms = excluded.duracion_ms, ok_at = excluded.ok_at, until = excluded.until, fail_at = excluded.fail_at, registrado = excluded.registrado").run(
@@ -246,7 +242,7 @@ function createTestCooldownSqlite(opts) {
 function testCooldownFromEnv(opts = {}) {
   const dbPath = opts.dbPath ?? process.env.TEST_COOLDOWN_DB ?? join(process.cwd(), ".tmp", "test-cooldown.sqlite");
   if (process.env.TEST_COOLDOWN === "0" || process.argv.includes("--sin-cooldown")) {
-    throw new Error("El cooldown no se salta jam\xE1s: quita --sin-cooldown o TEST_COOLDOWN=0. Lo que pas\xF3 en verde hace poco se pausa y ya volver\xE1 a probarse; para probar lo que acabas de cambiar, suelta solo esas pruebas (until: -1).");
+    throw new Error("El cooldown no se salta jam\xE1s: quita --sin-cooldown o TEST_COOLDOWN=0. Lo que pas\xF3 en verde hace poco se pausa y ya volver\xE1 a probarse; un rojo s\xED corre siempre.");
   }
   const base = opts;
   if (dbPath.endsWith(".json")) return createTestCooldown({ ...base, dbPath });

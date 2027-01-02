@@ -124,7 +124,7 @@ contrato estricto, va como HOW fuerte en el spec y su guardián lo cita.
   (`deno-test.ts`, `pruebas.ts` o `test-cooldown.ts` directo); ninguna corre `deno test` suelto.
 - Ningún script del kit lanza `deno test`/`node --test` sin pasar por el cooldown.
 - Un archivo verde no se repite durante duración × 1440; uno rojo no entra en cooldown (queda `until: -1`) y corre
-  en la siguiente corrida; `--sin-cooldown`/`TEST_COOLDOWN=0` paran la corrida: el cooldown no se salta jamás.
+  en la siguiente corrida; `--sin-cooldown`/`TEST_COOLDOWN=0` paran la corrida, y no hay opción ni script que lo apague: el cooldown no se salta jamás.
 - La memoria es una por equipo y proyecto (`~/.cooldown/<app>.sqlite`), común a todas las carpetas y agentes; la guarda el plugin
   `iswc-salud` con DER, sin SQL a mano. Solo el proceso que lanza las pruebas la abre; los hijos reciben qué está en pausa.
 - Cada vuelta queda apuntada con su duración, sus pausas y el tiempo ahorrado (`deno task salud tiempos --app <app>`);
@@ -152,7 +152,7 @@ Guardián: [`agents/tests/gobernanza/cooldown-guardian.test.ts`](../tests/gobern
 | Rojo intermitente → reintento verde; rojo persistente → rojo con `until: -1` | Implementado | C4 |
 | Una tarea compone una tarea inexistente | Implementado | C1 |
 | Las suites de `src/utils/testing/` (meta/domain/diagrams) entran al gate | Descartado | hoy se corren aparte (`run-all.ts`, con cooldown); 66 de sus casos están en rojo desde antes y no son parte del gate: migrarlas es una tarea propia |
-| El cooldown de una prueba cuyo archivo cambió se invalida solo | Implementado | el verde guarda la huella del archivo de la prueba; si el archivo cambia, la prueba corre (sin banderas ni tocar la memoria) |
+| El cooldown de una prueba cuyo archivo cambió se invalida solo | Implementado | el verde guarda la huella del archivo de la prueba; si el archivo cambia, la prueba corre (sin banderas ni tocar la memoria): no es soltar un verde a mano, es que ese verde ya no vale |
 | `test:foundation` con id por SHA del pin | Descartado | el id fijo es predecible; un pin nuevo se prueba soltando el archivo que cambió (su huella) |
 
 ## S-T8 Suites y comandos

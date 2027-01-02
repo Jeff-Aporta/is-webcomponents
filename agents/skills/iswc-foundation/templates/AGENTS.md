@@ -23,7 +23,7 @@ deno task build              # icons + src/ + view/ → dist/cdn/ (SCSS, ?v=<has
 deno task dev                # build en vigilancia
 deno task serve              # http://127.0.0.1:__PUERTO__/
 deno task check              # typecheck
-deno task test:all           # build → check → pin → test:health → test:e2e (cooldown x600)
+deno task test:all           # build → check → pin → test:health → test:e2e (cooldown x1440)
 deno task test:all --trigger # como el anterior; si sale rojo escribe el contexto y llama a dsh-trigger
 deno task pin                # inventario de pines (un SHA, sin refs mutables)
 deno task pin --nuevo=<sha40|ultimo> && deno task vendor:ISWC   # subir el kit

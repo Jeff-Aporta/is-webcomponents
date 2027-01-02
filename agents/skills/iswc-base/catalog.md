@@ -82,6 +82,7 @@ Skill general: [SKILL.md](SKILL.md) · Runtime sin tag: [tools/runtime.md](tools
 | --- | --- |
 | [actions/button.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/button.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-button>` |
 | [actions/button-group.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/button-group.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-button-group>` |
+| [actions/batch-bar.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/batch-bar.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-batch-bar>` |
 | [actions/copy-button.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/copy-button.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-copy-button>` |
 | [actions/share-button.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/share-button.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-share-button>` |
 | [actions/check-icon-button.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/check-icon-button.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-check-icon-button>` |
@@ -140,6 +141,8 @@ Skill general: [SKILL.md](SKILL.md) · Runtime sin tag: [tools/runtime.md](tools
 | [feedback/status-pill.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/status-pill.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-status-pill>` |
 | [feedback/loading.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/loading.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-loading>` |
 | [feedback/empty-state.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/empty-state.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-empty-state>` |
+| [feedback/price.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/price.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-price>` |
+| [feedback/balance-bars.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/balance-bars.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-balance-bars>` |
 | [feedback/palette-selector.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/palette-selector.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-palette-selector>` |
 | [feedback/palette-adjust.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/palette-adjust.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-palette-adjust>` |
 | [offline/offline-indicator.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/offline/offline-indicator.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-offline-indicator>` |

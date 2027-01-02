@@ -10,9 +10,9 @@
 // 13 ms -> 18.720 ms (casi inmediato). Solo el verde actualiza el cooldown: un
 // test en rojo guarda `until: -1` (queda auditado que falló y no aplica
 // cooldown) y corre siempre hasta que pase. Calibración WT-2026-10-07 (Jeff): antes era
-// 30 min por hora (x0,5); x60 (2026-10-07), x360, x600 (WT-2026-10-08) y x1440 (Jeff 2026-10-12: un dia por minuto; los lentos
+// 30 min por hora (x0,5); x60 (2026-10-07), x360, x1440 (WT-2026-10-08) y x1440 (Jeff 2026-10-12: un dia por minuto; los lentos
 // retrasaban los sync y el CI/CD): un verde es senal de que en un buen rato no hace falta repetirlo;
-// si un test cambio y hay que probarlo ya, se pone su `until` en -1 a mano.
+// no hay forma de soltar una prueba en pausa: espera a que venza.
 //
 // Transversal (Node y Deno): depende de `node:fs`/`node:path`/`node:process`
 // y del MÓDULO COMPARTIDO `deno-utils` (la escritura atómica vive allí, una sola
@@ -95,14 +95,12 @@ export function createTestCooldown(opts: TestCooldownOptions): TestCooldown {
     };
 
     const check = (id: string): TestCooldownCheck => {
-        if (opts.disabled) return { skip: false };
         const e = load()[id];
         const t = now();
         return e && e.until > t ? { skip: true, until: e.until, remainingMs: e.until - t } : { skip: false };
     };
 
     const record = (id: string, durationMs: number, ok: boolean, factorCooldown = 1): void => {
-        if (opts.disabled) return;
         const t = now();
         const ms = cooldownMs(durationMs, factor * factorCooldown);
         grabar(id, ok
@@ -154,7 +152,6 @@ export function createTestCooldownSqlite(opts: TestCooldownOptions & { app?: str
     };
 
     const check = (id: string): TestCooldownCheck => {
-        if (opts.disabled) return { skip: false };
         const e = leer(id);
         const t = now();
         if (e && e.until > t) return { skip: true, until: e.until, remainingMs: e.until - t };
@@ -162,7 +159,6 @@ export function createTestCooldownSqlite(opts: TestCooldownOptions & { app?: str
     };
 
     const record = (id: string, durationMs: number, ok: boolean, factorCooldown = 1): void => {
-        if (opts.disabled) return;
         const t = now();
         const ms = cooldownMs(durationMs, factor * factorCooldown);
         db.prepare("INSERT INTO salud_cooldowns (app, contexto, clave, duracion_ms, ok_at, until, fail_at, registrado) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (app, contexto, clave) DO UPDATE SET duracion_ms = excluded.duracion_ms, ok_at = excluded.ok_at, until = excluded.until, fail_at = excluded.fail_at, registrado = excluded.registrado").run(
@@ -217,7 +213,7 @@ export function createTestCooldownSqlite(opts: TestCooldownOptions & { app?: str
  *   TEST_COOLDOWN_DB  ruta del SQLite de logs (default `<cwd>/.tmp/test-cooldown.sqlite`)
  *
  * REGLA DURA (autor, 2026-12-30): el cooldown no se salta JAMÁS, ni a mano ni un agente. `TEST_COOLDOWN=0` y `--sin-cooldown` no lo
- * apagan: paran la corrida con un error. Para probar lo que acabas de cambiar, suelta SOLO esas pruebas (`until: -1`).
+ * apagan: paran la corrida con un error. No hay opción ni script que lo apague.
  *
  * Si `TEST_COOLDOWN_DB` apunta a un `.json`, se usa la memoria legacy en JSON (compatibilidad).
  * Si el consumidor no ha registrado el motor SQLite (`globalThis.__iswcAbrirSqlite`), se usa la
@@ -228,7 +224,7 @@ export function createTestCooldownSqlite(opts: TestCooldownOptions & { app?: str
 export function testCooldownFromEnv(opts: Partial<TestCooldownOptions> = {}): TestCooldown {
     const dbPath = opts.dbPath ?? process.env.TEST_COOLDOWN_DB ?? join(process.cwd(), ".tmp", "test-cooldown.sqlite");
     if (process.env.TEST_COOLDOWN === "0" || process.argv.includes("--sin-cooldown")) {
-        throw new Error("El cooldown no se salta jamás: quita --sin-cooldown o TEST_COOLDOWN=0. Lo que pasó en verde hace poco se pausa y ya volverá a probarse; para probar lo que acabas de cambiar, suelta solo esas pruebas (until: -1).");
+        throw new Error("El cooldown no se salta jamás: quita --sin-cooldown o TEST_COOLDOWN=0. Lo que pasó en verde hace poco se pausa y ya volverá a probarse; un rojo sí corre siempre.");
     }
     const base = opts;
     if (dbPath.endsWith(".json")) return createTestCooldown({ ...base, dbPath });

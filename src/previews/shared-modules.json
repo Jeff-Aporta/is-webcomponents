@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-30T19:32:25.084Z",
-  "count": 45,
+  "generatedAt": "2027-01-02T09:06:46.430Z",
+  "count": 46,
   "modules": [
     {
       "file": "animar.ts",
@@ -558,13 +558,24 @@
       ]
     },
     {
+      "file": "seleccion-menu.ts",
+      "id": "seleccion-menu",
+      "path": "src/core/seleccion-menu.ts",
+      "summary": "Módulo compartido `seleccion-menu.ts`.",
+      "bytes": 1583,
+      "exports": [
+        "menuSeleccion"
+      ]
+    },
+    {
       "file": "seleccion.schemas.ts",
       "id": "seleccion.schemas",
       "path": "src/core/seleccion.schemas.ts",
       "summary": "Módulo compartido `seleccion.schemas.ts`.",
-      "bytes": 3127,
+      "bytes": 4282,
       "exports": [
         "ModoSeleccionSchema",
+        "ClicSeleccionSchema",
         "AccionSeleccionSchema",
         "OpcionesSeleccionSchema"
       ]
@@ -574,11 +585,13 @@
       "id": "seleccion",
       "path": "src/core/seleccion.ts",
       "summary": "Módulo compartido `seleccion.ts`.",
-      "bytes": 14361,
+      "bytes": 16106,
       "exports": [
         "PULSACION_MS",
         "HOLGURA_PX",
         "accionesPara",
+        "idPorNodo",
+        "conservaSeleccion",
         "seleccion"
       ]
     },

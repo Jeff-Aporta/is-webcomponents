@@ -24,7 +24,19 @@ const sel = seleccion(host, {
 barra.addEventListener('iswc-batch-release', () => sel.soltar());
 ```
 
-Devuelve `{ elegidos, elegir, quitar, alternar, todos, soltar, actualizar, desconectar }`.
+Devuelve `{ elegidos, elegir, quitar, alternar, todos, soltar, actualizar, fijar, desconectar }`. `fijar(ids)` deja exactamente esos sin avisar.
+
+| Opción | Para qué |
+| --- | --- |
+| `clic` | qué hace un clic sin teclas: `abre` (por defecto: lo de la lista; con algo elegido, suma o quita), `elige` (queda solo ese, como en un explorador de archivos) o `libre` (no toca lo elegido). Tras mantener pulsado o «Seleccionar», cada toque suma en los tres |
+| `controlada` | la lista ya lleva su estado y su pintura y decide cuándo suelta (una rejilla virtual, un árbol con casillas): aquí solo los gestos; ella avisa de sus cambios con `fijar` |
+| `teclado` | una lista controlada pone su propio teclado; con `true` usa el común, salvo Escape |
+| `recorrido` | los ids por los que pasan mayús+clic y mayús+flechas, si no son todos (un árbol con ramas cerradas) |
+| `teclaTodos` | la tecla que con ctrl elige todo (`a`) |
+
+`idPorNodo()` da un `idDe` para elementos sin id propio: dura lo que dura el nodo. `conservaSeleccion(el)` dice si ir a ese
+elemento no debe soltar (una barra de lote, un menú, un diálogo). `core/seleccion-menu.ts` trae `menuSeleccion(shadowRoot)`: el `menu` ya
+pintado con `<iswc-context-menu>`, el mismo en todas las listas.
 
 ## Gestos
 

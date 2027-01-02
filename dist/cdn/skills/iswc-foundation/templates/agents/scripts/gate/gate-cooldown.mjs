@@ -3,7 +3,7 @@
 // agents/scripts/gate/gate-cooldown.mjs
 //
 // Pasos del gate (guardianes, vigilantes, build, tests) con el MISMO cooldown
-// que los tests (vendor iswc `test-cooldown.ts`, factor x600): un paso que
+// que los tests (vendor iswc `test-cooldown.ts`, factor x1440): un paso que
 // paso en verde hace poco no se repite. Un rojo corre siempre.
 //
 // Dos clases de paso:

@@ -32,11 +32,26 @@ export function accionesPara(acciones: AccionSeleccion[], n: number): AccionSele
   return acciones.filter((a) => n >= (a.minimo ?? 0) && n <= (a.maximo ?? Infinity));
 }
 
+/** El id de elementos que no traen uno propio: dura lo que dura el nodo. */
+export function idPorNodo(): (el: Element) => string {
+  const ids = new WeakMap<Element, string>();
+  let siguiente = 0;
+  return (el) => {
+    const id = ids.get(el) ?? `n${siguiente++}`;
+    ids.set(el, id);
+    return id;
+  };
+}
+
 const casa = (n: unknown, selector: string): boolean => !!(n as Element)?.matches?.(selector);
+
+/** Si ese elemento (o lo que lo contiene) es donde se usa lo elegido: una barra de lote, un menú, un diálogo. Ir a él no suelta. */
+export const conservaSeleccion = (el: Element): boolean => !!el.closest?.(CONSERVA);
 
 export function seleccion(host: HTMLElement, opciones: OpcionesSeleccion): Seleccion {
   const o = OpcionesSeleccionSchema.parse(opciones);
   const activa = o.modo !== 'ninguno';
+  const teclado = o.teclado ?? !o.controlada;
   const elegidos = new Set<string>();
   const control = new AbortController();
   const marcados = new Set<Element>();
@@ -46,11 +61,14 @@ export function seleccion(host: HTMLElement, opciones: OpcionesSeleccion): Selec
   let pulsacion: { temporizador: ReturnType<typeof setTimeout>; x: number; y: number; soltarEstilo: () => void } | null = null;
   let tragarClic = false;
   let puntero = 'mouse';
+  /** Se empezó a sumar con el dedo o con el menú: desde ahí un clic sin teclas suma o quita, aunque la lista elija al clic. */
+  let sumando = false;
 
   const items = (): Element[] => typeof o.items === 'function'
     ? [...o.items()]
     : [...(host.shadowRoot?.querySelectorAll(o.items) ?? []), ...host.querySelectorAll(o.items)];
   const existentes = (): string[] => o.ids?.() ?? items().map(o.idDe);
+  const recorrido = (): string[] => o.recorrido?.() ?? existentes();
   const enOrden = (): string[] => existentes().filter((id) => elegidos.has(id));
 
   /** El elemento de la lista por el que pasa el evento, y si antes pasó por algo interactivo de dentro. */
@@ -66,6 +84,7 @@ export function seleccion(host: HTMLElement, opciones: OpcionesSeleccion): Selec
   }
 
   function marcar(): void {
+    if (o.controlada) return;
     const lista = items();
     for (const el of lista) {
       const id = o.idDe(el);
@@ -90,6 +109,7 @@ export function seleccion(host: HTMLElement, opciones: OpcionesSeleccion): Selec
   function cambiar(hacer: () => void): void {
     const antes = [...elegidos].sort().join('\n');
     hacer();
+    if (!elegidos.size) sumando = false;
     marcar();
     if (antes !== [...elegidos].sort().join('\n')) avisar(enOrden());
   }
@@ -107,6 +127,12 @@ export function seleccion(host: HTMLElement, opciones: OpcionesSeleccion): Selec
   const quitar = (id: string | string[]) => cambiar(() => { for (const i of [id].flat()) elegidos.delete(i); });
   const alternar = (id: string) => (elegidos.has(id) ? quitar(id) : elegir(id));
   const soltar = () => { ancla = null; base = null; cambiar(() => elegidos.clear()); };
+  const fijar = (ids: string[]) => {
+    elegidos.clear();
+    poner(ids);
+    if (!elegidos.size) sumando = false;
+    marcar();
+  };
   const todos = () => { if (o.modo === 'multiple') cambiar(() => poner(existentes())); };
 
   function actualizar(): void {
@@ -118,7 +144,7 @@ export function seleccion(host: HTMLElement, opciones: OpcionesSeleccion): Selec
   }
 
   function tramo(desde: string, hasta: string): string[] {
-    const todosIds = existentes();
+    const todosIds = recorrido();
     const a = todosIds.indexOf(desde);
     const b = todosIds.indexOf(hasta);
     if (a < 0 || b < 0) return [hasta];
@@ -169,6 +195,7 @@ export function seleccion(host: HTMLElement, opciones: OpcionesSeleccion): Selec
         tragarClic = true;
         ancla = item.id;
         base = null;
+        sumando = true;
         elegir(item.id);
         (globalThis.navigator as Navigator | undefined)?.vibrate?.(15);
       }, PULSACION_MS),
@@ -194,23 +221,25 @@ export function seleccion(host: HTMLElement, opciones: OpcionesSeleccion): Selec
     const mod = e.ctrlKey || e.metaKey;
     if (!item) {
       // El fondo de la lista suelta; sus botones, barras y menús no.
-      if (!mod && !e.shiftKey && !e.composedPath().some((n) => casa(n, INTERACTIVO) || casa(n, CONSERVA))) soltar();
+      if (!o.controlada && !mod && !e.shiftKey && !e.composedPath().some((n) => casa(n, INTERACTIVO) || casa(n, CONSERVA))) soltar();
       return;
     }
     if (item.dentro) return;
     base = null;
+    // Donde el clic no abre nada, sus avisos (`…-click`) salen igual: no se le quita el clic a la lista.
+    const reservar = () => { if (o.clic === 'abre' || sumando) consumir(e); };
     if (e.shiftKey && o.modo === 'multiple') {
-      consumir(e);
+      reservar();
       const desde = ancla ?? item.id;
       ancla = desde;
       elegir(tramo(desde, item.id));
       return;
     }
     ancla = item.id;
-    if (mod || e.shiftKey || elegidos.size) {
-      consumir(e);
+    if (mod || e.shiftKey || sumando || (o.clic === 'abre' && elegidos.size)) {
+      reservar();
       alternar(item.id);
-    }
+    } else if (o.clic === 'elige') cambiar(() => { elegidos.clear(); poner([item.id]); });
   });
 
   oir(host, 'contextmenu', (e: MouseEvent) => {
@@ -241,6 +270,7 @@ export function seleccion(host: HTMLElement, opciones: OpcionesSeleccion): Selec
       ejecutar: (accion) => {
         if (accion === 'seleccionar') {
           ancla = item.id;
+          sumando = true;
           elegir(item.id);
         } else if (accion === 'quitar') quitar(item.id);
         else host.dispatchEvent(new CustomEvent('iswc-seleccion-accion', { bubbles: true, composed: true, detail: { accion, ids } }));
@@ -255,9 +285,9 @@ export function seleccion(host: HTMLElement, opciones: OpcionesSeleccion): Selec
   }
 
   oir(host, 'keydown', (e: KeyboardEvent) => {
-    if (!activa || casa(e.composedPath()[0], EDITABLE)) return;
-    if (e.key === 'Escape') return escapar(e);
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') {
+    if (!activa || !teclado || casa(e.composedPath()[0], EDITABLE)) return;
+    if (e.key === 'Escape') return o.controlada ? undefined : escapar(e);
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === o.teclaTodos.toLowerCase()) {
       if (o.modo !== 'multiple') return;
       consumir(e);
       todos();
@@ -275,7 +305,7 @@ export function seleccion(host: HTMLElement, opciones: OpcionesSeleccion): Selec
     const paso = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
     if (!paso || !e.shiftKey || o.modo !== 'multiple') return;
     consumir(e);
-    const todosIds = existentes();
+    const todosIds = recorrido();
     const destino = todosIds[todosIds.indexOf(item.id) + paso];
     if (destino === undefined) return;
     if (!base) {
@@ -292,7 +322,7 @@ export function seleccion(host: HTMLElement, opciones: OpcionesSeleccion): Selec
   });
 
   const pagina = globalThis.document as Document | undefined;
-  if (pagina) {
+  if (pagina && !o.controlada) {
     oir(pagina, 'click', (e: MouseEvent) => {
       if (!elegidos.size || e.ctrlKey || e.metaKey || e.shiftKey) return;
       const camino = e.composedPath();
@@ -312,13 +342,15 @@ export function seleccion(host: HTMLElement, opciones: OpcionesSeleccion): Selec
   }
 
   let observador: MutationObserver | null = null;
-  if (typeof MutationObserver !== 'undefined') {
+  if (!o.controlada && typeof MutationObserver !== 'undefined') {
     observador = new MutationObserver(actualizar);
     observador.observe(host, { childList: true, subtree: true });
     if (host.shadowRoot) observador.observe(host.shadowRoot, { childList: true, subtree: true });
   }
 
-  if (o.modo === 'multiple') host.setAttribute('aria-multiselectable', 'true');
+  // Solo en los roles que lo admiten; una lista suelta (`role="list"`) no.
+  const admite = /^(listbox|grid|tree|treegrid|tablist)$/.test(host.getAttribute?.('role') ?? 'listbox');
+  if (o.modo === 'multiple' && !o.controlada && admite) host.setAttribute('aria-multiselectable', 'true');
   marcar();
 
   return {
@@ -329,6 +361,7 @@ export function seleccion(host: HTMLElement, opciones: OpcionesSeleccion): Selec
     todos,
     soltar,
     actualizar,
+    fijar,
     desconectar() {
       cancelarPulsacion();
       control.abort();
@@ -340,7 +373,7 @@ export function seleccion(host: HTMLElement, opciones: OpcionesSeleccion): Selec
         if (typeof marcable.estado === 'function') marcable.estado('selected', false);
         else el.removeAttribute('data-selected');
       }
-      host.removeAttribute('aria-multiselectable');
+      if (!o.controlada) host.removeAttribute('aria-multiselectable');
     },
   };
 }

@@ -21,7 +21,7 @@ Sin IA de pago en las pruebas (ni Stagehand ni jueces LLM). El juez semántico l
 - Prueba: `{ nombre (id único, incluye su [W-*]), categoria: 'what'|'how', correr(ctx), timeoutMs?, nivel?: 'error'|'aviso', saltar? }`.
 - `ctx`: `expect(etiqueta, ok, detalle?)`, `eq(etiqueta, actual, esperado)`, `aviso`, `diag`, `saltar(motivo)`, `signal`.
 - Corren una por una; un id repetido aborta antes de correr; un archivo que no carga es rojo.
-- **Cooldown x1440** (un día por minuto, 2026-12-12): verde de 1 min → 24 h sin repetirse, 30 s → 12 h; rojo corre siempre.
+- **Cooldown x1440** (un día por minuto, 2026-10-12): verde de 1 min → 24 h sin repetirse, 30 s → 12 h; rojo corre siempre.
   **REGLA DURA, sin excepciones: el cooldown no se salta jamás** (ni una persona ni un agente). `TEST_COOLDOWN=0` y `--sin-cooldown` paran la corrida
   con un error, y no hay ninguna bandera ni variable que lo apague.
 - **La memoria** (cooldown y tiempos) es el plugin `iswc-salud` del kit, guardado con DER: un SQLite por equipo y repo
