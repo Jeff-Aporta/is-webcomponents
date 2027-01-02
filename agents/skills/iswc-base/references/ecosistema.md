@@ -31,7 +31,7 @@ aliases: [catalogo-ecosistema, ecosistema]
 | `iswc-ui-kit` | [Jeff-Aporta/iswc-ui-kit](https://github.com/Jeff-Aporta/iswc-ui-kit) | `iswu-` | `7d1ba0b161117da3c1edcc57aac7a5f3ff5c43c0` | 193 |
 | `iswc-data-kit` | [Jeff-Aporta/iswc-data-kit](https://github.com/Jeff-Aporta/iswc-data-kit) | `iswdt-` | `967c27060439d75033681f0ac0ce92b626561dbf` | 64 |
 | `iswc-docs-kit` | [Jeff-Aporta/iswc-docs-kit](https://github.com/Jeff-Aporta/iswc-docs-kit) | `docs-` | `a8bc2df3efb9287d1e24fd6be829f2018f52f02e` | 26 |
-| `cola-agentes` | [Jeff-Aporta/cola-agentes](https://github.com/Jeff-Aporta/cola-agentes) | `cola-` | `c95f6a59382621d51e894e49e408fcbc971078e3` | 1 |
+| `cola-agentes` | [Jeff-Aporta/cola-agentes](https://github.com/Jeff-Aporta/cola-agentes) | `cola-` | `adb6a261ab815f86201f0309e5c8a75d3a625a80` | 1 |
 | `frontend-avatar` | [Jeff-Aporta/frontend-avatar](https://github.com/Jeff-Aporta/frontend-avatar) | `av-` | `a92cbec36a5cee7203eb3354a9596c2c3fe586f1` | 94 |
 | `front-cocontable` | [Jeff-Aporta/front-cocontable](https://github.com/Jeff-Aporta/front-cocontable) | `coco-` | `95f96ef7dd463604394e226fe544122f50b39d20` | 13 |
 
@@ -530,15 +530,15 @@ Repo [Jeff-Aporta/iswc-docs-kit](https://github.com/Jeff-Aporta/iswc-docs-kit) @
 
 ## cola-agentes (`cola-*`, 1)
 
-Repo [Jeff-Aporta/cola-agentes](https://github.com/Jeff-Aporta/cola-agentes) @ `c95f6a59382621d51e894e49e408fcbc971078e3`. Carga como plugin:
+Repo [Jeff-Aporta/cola-agentes](https://github.com/Jeff-Aporta/cola-agentes) @ `adb6a261ab815f86201f0309e5c8a75d3a625a80`. Carga como plugin:
 
 ```html
-<script type="application/json" data-iswc-plugin>{"usuario":"Jeff-Aporta","repo":"cola-agentes","sha":"c95f6a59382621d51e894e49e408fcbc971078e3","tipo":"componentes"}</script>
+<script type="application/json" data-iswc-plugin>{"usuario":"Jeff-Aporta","repo":"cola-agentes","sha":"adb6a261ab815f86201f0309e5c8a75d3a625a80","tipo":"componentes"}</script>
 ```
 
 | Tag | Repo | Prefijo | SHA | Resumen | Ficha | Carga |
 | --- | --- | --- | --- | --- | --- | --- |
-| `cola-panel` | Jeff-Aporta/cola-agentes | `cola-` | `c95f6a59382621d51e894e49e408fcbc971078e3` | El panel del 4399 (la cola de agentes) como **componente del plugin `cola-agentes`**: control, franja horaria, encolado, llaves, nodos, cola y API. La vista… | [queue-panel.md](https://github.com/Jeff-Aporta/cola-agentes/blob/c95f6a59382621d51e894e49e408fcbc971078e3/src/js/components/queue/panel/queue-panel.md) | `<script type="application/json" data-iswc-plugin>{"usuario":"Jeff-Aporta","repo":"cola-agentes","sha":"c95f6a59382621d51e894e49e408fcbc971078e3","tipo":"componentes"}</script>` |
+| `cola-panel` | Jeff-Aporta/cola-agentes | `cola-` | `adb6a261ab815f86201f0309e5c8a75d3a625a80` | El panel del 4399 (la cola de agentes) como **componente del plugin `cola-agentes`**: control, franja horaria, encolado, llaves, nodos, cola y API. La vista… | [queue-panel.md](https://github.com/Jeff-Aporta/cola-agentes/blob/adb6a261ab815f86201f0309e5c8a75d3a625a80/src/js/components/queue/panel/queue-panel.md) | `<script type="application/json" data-iswc-plugin>{"usuario":"Jeff-Aporta","repo":"cola-agentes","sha":"adb6a261ab815f86201f0309e5c8a75d3a625a80","tipo":"componentes"}</script>` |
 
 ## frontend-avatar (`av-*`, 94)
 
