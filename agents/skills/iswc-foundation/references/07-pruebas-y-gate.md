@@ -46,7 +46,7 @@ Sin IA de pago en las pruebas (ni Stagehand ni jueces LLM). El juez semántico l
 La memoria la pone el plugin `iswc-salud` del kit (DER + SQLite), por CDN y con el SHA pineado. No hay SQL en la app,
 ni copias en `vendor/`, ni banderas: el cooldown no se salta jamás.
 
-Copia estas **8 líneas**: las seis primeras en el `deno.json` de la app (en `imports`; los `__SHA__` los pone la
+Copia estas **7 líneas**: las cinco primeras en el `deno.json` de la app (en `imports`; los `__SHA__` los pone la
 herramienta al crear la app) y las dos últimas en `agents/scripts/memoria.ts`.
 
 ```json
