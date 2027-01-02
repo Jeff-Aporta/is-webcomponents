@@ -4,8 +4,9 @@
  *   P1 el PIN queda declarado: repo, SHA de 40 caracteres y los módulos que se consumen (`reintentos`, `ficheros`).
  *   P2 NO hay copia en este repo (el módulo se consume por CDN): no existe carpeta `vendor/` y los tipos
  *      del módulo están declarados aparte (`src/types/deno-utils.d.ts`).
- *   P3 el reintento con espera creciente y la escritura atómica NO se duplican aquí: el código importa el
- *      módulo compartido por CDN con su pin y no queda copia propia (ni espera a mano ni temporal con `renameSync`).
+ *   P3 el reintento con espera creciente y la escritura atómica NO se duplican aquí: no queda copia propia
+ *      (ni espera a mano ni temporal con `renameSync`). El cooldown ya no escribe ficheros (la memoria la guarda
+ *      el plugin, en SQLite), así que el módulo queda solo declarado para los consumidores que lo necesiten.
  */
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -23,10 +24,8 @@ const { test, lista } = coleccionPruebas({ categoria: 'how' });
 
 const RAIZ = join(import.meta.dirname ?? '.', '..', '..', '..');
 const TIPOS = join(RAIZ, 'src', 'types', 'deno-utils.d.ts');
-/** Los ficheros del kit que consumen el módulo compartido. */
-const USOS = [
-  { archivo: join(RAIZ, 'src/vendor-distributions/shared/testing/test-cooldown.ts'), modulo: 'ficheros' },
-];
+/** El corredor de pruebas: ya no escribe ficheros (la memoria la guarda el plugin, en SQLite). */
+const COOLDOWN = join(RAIZ, 'src/vendor-distributions/shared/testing/test-cooldown.ts');
 
 /** Todos los `.ts`/`.mjs` de una carpeta (recursivo). */
 function codigoDe(carpeta: string): string[] {
@@ -64,12 +63,12 @@ test('gobernanza/deno-utils-pin: P2 no hay copia del módulo en este repo (se co
 });
 
 test('gobernanza/deno-utils-pin: P3 el reintento y la escritura atómica NO se duplican (viven en el módulo)', () => {
-  const cooldown = readFileSync(USOS[0]!.archivo, 'utf8');
-  // El cooldown usa la escritura atómica del módulo compartido, por CDN con su pin.
-  assert(cooldown.includes(`${DENO_UTILS_BASE}ficheros/atomico.mjs`), 'el cooldown importa el módulo compartido por CDN');
-  assert(cooldown.includes('escribirAtomico('), 'el cooldown llama a `escribirAtomico`');
+  const cooldown = readFileSync(COOLDOWN, 'utf8');
+  // El cooldown no escribe ficheros: la memoria la guarda el plugin (SQLite) y el JSON viejo solo se renombra.
+  assert(!/\bwriteFileSync\b/.test(cooldown), 'el cooldown no escribe ficheros');
+  assert(!/\bescribirAtomico\(/.test(cooldown), 'el cooldown no escribe ficheros a mano');
   assert(!/\brenameSync\b/.test(cooldown), 'no queda la escritura atómica propia en el cooldown');
-  assert(!/\bwriteFileSync\(tmp\b/.test(cooldown), 'no queda el temporal propio en el cooldown');
+  assert(!cooldown.includes(DENO_UTILS_BASE), 'el corredor ya no consume el módulo: la memoria la guarda el plugin');
   // Una sola implementación: nadie más define el reintento ni la escritura atómica en el repo.
   // (Los tipos del módulo NO cuentan: `src/types/deno-utils.d.ts` solo declara su API.)
   const definiciones: string[] = [];

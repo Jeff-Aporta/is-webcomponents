@@ -337,6 +337,9 @@ const manifest: ComponentManifestItem[] = [
   { tag: 'iswc-split-button', title: 'Split Button', category: 'actions', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
   { tag: 'iswc-sticky-board', title: 'Sticky Board', category: 'layout', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
   { tag: 'iswc-sticky-note', title: 'Sticky Note', category: 'layout', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
+  { tag: 'iswc-list-query', title: 'List Query', category: 'navigation', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
+  { tag: 'iswc-motion-toggle', title: 'Motion Toggle', category: 'feedback', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
+  { tag: 'iswc-node-card', title: 'Node Card', category: 'feedback', plugin: { repo: 'Jeff-Aporta/iswc-ui-kit', url: 'https://github.com/Jeff-Aporta/iswc-ui-kit' } },
 ];
 
 export default manifest;

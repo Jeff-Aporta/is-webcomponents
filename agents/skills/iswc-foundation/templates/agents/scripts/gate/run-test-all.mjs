@@ -54,7 +54,7 @@ let peor = 0;
 for (const p of pasos) {
   banner(`[test:all] ${p.label}`);
   const t0 = Date.now();
-  const code = paso({ ...p, capturar: TRIGGER });
+  const code = await paso({ ...p, capturar: TRIGGER });
   salidas.push(paso.ultimaSalida ?? '');
   resumen.push({ name: p.label, code, ms: Date.now() - t0 });
   if (code !== 0) {

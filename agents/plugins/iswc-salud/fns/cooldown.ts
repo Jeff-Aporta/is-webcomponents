@@ -1,64 +1,68 @@
 // @contexto INDICE.md · agents/specs/testing.md
 /**
- * fns/cooldown.ts — el cooldown sobre SQLite y la migración del JSON legacy.
- *
- * El cooldown deja de vivir en un JSON: vive en la tabla `salud_cooldowns` del SQLite de logs, con
- * la columna `contexto` (`e2e` | `consistencia`). El JSON legacy (`.tmp/test-cooldown.json`) se
- * migra UNA vez: los cooldowns VIGENTES se conservan tal cual (mismo `until`), así que el gate
- * respeta el cooldown que ya tenía.
+ * fns/cooldown.ts — el cooldown de un contexto sobre el almacén, y la entrada de lo que antes se guardaba en JSON.
  */
-import type { TAlmacenSalud, TCooldown, Contexto, TCooldownSqlite, TDecisionCooldown, TEntradaCooldownLegacy, TResultadoMigracion } from "../schemas.ts";
-import { FACTOR_COOLDOWN } from "../schemas.ts";
-import { migrarCooldownsJsonSqlite } from "../../../../src/vendor-distributions/shared/testing/salud-sqlite.ts";
+import { existsSync, readFileSync, renameSync } from "node:fs";
+import type { Contexto, TAlmacenSalud, TCooldown, TCooldownContexto, TResultadoMigracion } from "../schemas.ts";
+import { FACTOR_COOLDOWN, ZEntradaCooldownLegacy } from "../schemas.ts";
 
-/**
- * Crea el cooldown de un contexto (`e2e` o `consistencia`) sobre el SQLite de logs.
- * `factor` es el multiplicador del cooldown (1440 por defecto: 1 min de verde -> 24 h).
- */
-export function crearCooldownSqlite(
-    almacen: TAlmacenSalud,
-    opciones: { app: string; contexto: Contexto; factor?: number; now?: () => number },
-): TCooldownSqlite {
+/** El cooldown de un contexto (`e2e` o `consistencia`). `factor`: 1440 por defecto (1 min de verde -> 24 h). */
+export function createCooldown(almacen: TAlmacenSalud, opciones: { app: string; contexto: Contexto; factor?: number; now?: () => number }): TCooldownContexto {
     const factor = opciones.factor ?? FACTOR_COOLDOWN;
     const ahora = opciones.now ?? (() => Date.now());
-
-    const check = (clave: string): TDecisionCooldown => {
-        const fila = almacen.leerCooldown(opciones.app, opciones.contexto, clave);
-        const t = ahora();
-        if (fila && fila.until > t) return { skip: true, until: fila.until, remainingMs: fila.until - t };
-        return { skip: false, until: fila?.until ?? -1, remainingMs: 0 };
+    const read = (clave: string): Promise<TCooldown | null> => almacen.readCooldown(opciones.app, opciones.contexto, clave);
+    return {
+        read,
+        async check(clave, huella) {
+            const f = await read(clave);
+            const t = ahora();
+            if (!f || f.until <= t) return { skip: false, until: f?.until ?? -1, remainingMs: 0 };
+            // El verde vale mientras el archivo de la prueba sea el mismo: si cambió, la prueba corre.
+            // Una fila vieja (sin huella) no vale: no se sabe si su archivo cambió, así que la prueba corre una vez más.
+            if (huella !== undefined && huella !== "" && f.huella !== huella) return { skip: false, until: f.until, remainingMs: 0 };
+            return { skip: true, until: f.until, remainingMs: f.until - t };
+        },
+        record(clave, duracionMs, ok, factorCooldown = 1, huella) {
+            const t = ahora();
+            const dura = Math.max(0, Math.round(duracionMs));
+            const until = ok ? t + Math.round(dura * factor * factorCooldown) : -1;
+            return almacen.saveCooldown({ app: opciones.app, contexto: opciones.contexto, clave, duracionMs: dura, okAt: ok ? t : null, until, failAt: ok ? null : t, huella: huella ?? null });
+        },
     };
-
-    const record = (clave: string, duracionMs: number, ok: boolean, factorCooldown = 1): void => {
-        const t = ahora();
-        const ms = Math.max(0, Math.round(duracionMs * factor * factorCooldown));
-        almacen.guardarCooldown({
-            app: opciones.app,
-            contexto: opciones.contexto,
-            clave,
-            duracionMs: ms,
-            okAt: ok ? t : null,
-            until: ok ? t + ms : -1,
-            failAt: ok ? null : t,
-        });
-    };
-
-    const leer = (clave: string): TCooldown | null => almacen.leerCooldown(opciones.app, opciones.contexto, clave);
-
-    return { check, record, leer };
 }
 
 /**
- * Migra el cooldown legacy (JSON) al SQLite de logs.
+ * Trae del JSON de antes los cooldowns VIGENTES, con su `until` intacto: lo que estaba en pausa sigue en pausa. Lo vencido y lo rojo
+ * no se trae. Repetirla no cambia nada.
  *
- * - Los cooldowns VIGENTES se conservan con su `until` intacto: el gate sigue saltándose lo que ya
- *   se había saltado (y solo eso).
- * - Una entrada con `until` vencido no se importa (ya no aplica): se cuenta como omitida.
- * - La migración es idempotente: repetirla no cambia nada.
+ * El JSON se lee UNA vez: después se renombra a `<fichero>.migrado`, así que no queda ningún JSON de cooldown vivo.
  */
-export function migrarCooldownsJson(
-    almacen: TAlmacenSalud,
-    opciones: { rutaJson: string; app: string; contexto?: Contexto; now?: () => number },
-): TResultadoMigracion {
-    return migrarCooldownsJsonSqlite(almacen.db, { rutaJson: opciones.rutaJson, app: opciones.app, contexto: opciones.contexto, now: opciones.now });
+export async function migrarCooldownsJson(almacen: TAlmacenSalud, opciones: { jsonPath: string; app: string; contexto?: Contexto; now?: () => number }): Promise<TResultadoMigracion> {
+    const res: TResultadoMigracion = { importados: 0, omitidos: 0 };
+    if (!existsSync(opciones.jsonPath)) return res;
+    let crudo: unknown;
+    try {
+        crudo = JSON.parse(readFileSync(opciones.jsonPath, "utf8"));
+    } catch {
+        return res;
+    }
+    if (!crudo || typeof crudo !== "object" || Array.isArray(crudo)) return res;
+    const t = (opciones.now ?? (() => Date.now()))();
+    for (const [clave, valor] of Object.entries(crudo)) {
+        const e = ZEntradaCooldownLegacy.safeParse(valor);
+        if (!e.success || e.data.until <= t) {
+            res.omitidos += 1;
+            continue;
+        }
+        const { durationMs, okAt, until } = e.data;
+        await almacen.saveCooldown({ app: opciones.app, contexto: opciones.contexto ?? "e2e", clave, duracionMs: Math.round(durationMs ?? 0), okAt: okAt ?? null, until, failAt: null });
+        res.importados += 1;
+    }
+    // El JSON viejo ya no se escribe: se aparta con su nombre de migrado.
+    try {
+        renameSync(opciones.jsonPath, `${opciones.jsonPath}.migrado`);
+    } catch {
+        // Si no se puede renombrar (permisos), el JSON queda como estaba: la memoria ya está en SQLite.
+    }
+    return res;
 }

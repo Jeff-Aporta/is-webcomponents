@@ -38,7 +38,7 @@ Los pasos se corren en un worktree propio de la app. La segunda es el kit, de do
 3. Ejecuta: `grep -n '"salud"' deno.json`
    - Verifica: existe la tarea `salud`.
    - Si falla: añádela: `"salud": "deno run -A --no-check agents/scripts/salud.ts"`.
-4. Ejecuta: solo si hay un JSON antiguo: `deno task salud migrar --json .tmp/test-cooldown.json --sqlite agents/salud/logs.sqlite --app <app>`
+4. Ejecuta: solo si hay un JSON antiguo: `deno task salud migrar --json ~/.cooldown/<app>.json --sqlite agents/salud/logs.sqlite --app <app>`
    - Verifica: «migracion: N cooldowns importados».
    - Si falla: si no existe ese JSON, sáltate este paso.
 5. Ejecuta: `deno task salud correr --suite agents/salud/<api>.json --sqlite agents/salud/logs.sqlite`

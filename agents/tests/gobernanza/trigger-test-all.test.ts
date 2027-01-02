@@ -41,14 +41,13 @@ function appDeEjemplo(dir: string, { rojo = true }: { rojo?: boolean } = {}): st
   writeFileSync(
     join(dir, 'src', 'vendor', 'iswc-base', 'tools', 'test-cooldown.ts'),
     [
-      'export function testCooldownFromEnv() {',
-      '  return { check: () => ({ skip: false }), record: () => {} };',
-      '}',
       'export function formatMs(ms: number) { return `${ms}ms`; }',
       '',
     ].join('\n'),
     'utf8',
   );
+  mkdirSync(join(dir, 'agents', 'scripts'), { recursive: true });
+  writeFileSync(join(dir, 'agents', 'scripts', 'memoria.ts'), 'export const memoria = { check: async () => ({ skip: false }), record: async () => {} };\n', 'utf8');
   // Los pasos del gate de la app de ejemplo.
   writeFileSync(join(dir, 'build.ts'), "console.log('build ok');\n", 'utf8');
   writeFileSync(join(dir, 'check.ts'), "console.log('check ok');\n", 'utf8');
@@ -271,13 +270,6 @@ for (const caso of [
             .replaceAll('__PREFIJO__', 'app')
             .replaceAll('__SHA__', 'a'.repeat(40));
           writeFileSync(destino, texto, 'utf8');
-        }
-        // El gate de la app usa el driver de SQLite (lo importa gate-cooldown.mjs): sin el, el gate ni arranca.
-        {
-          const origen = join(TEMPLATES, '..', 'sqlite-driver.ts');
-          const destino = join(dir, 'agents', 'scripts', 'sqlite-driver.ts');
-          mkdirSync(join(dir, 'agents', 'scripts'), { recursive: true });
-          writeFileSync(destino, readFileSync(origen, 'utf8'), 'utf8');
         }
         // El paso de e2e de la app de ejemplo (no es lo que se prueba aqui).
         mkdirSync(join(dir, 'agents', 'scripts', 'gate', 'e2e'), { recursive: true });

@@ -100,7 +100,7 @@ export type TOpcionesResolver = { /** Lector del JSON de cada `path` (ya resuelt
 export type TCodigoObj = "consulta" | "no-existe" | "varios" | "ninguno" | "ref" | "ciclo" | "carga";
 // ===== @fin obj =====
 
-// ===== @seccion test-cooldown [requiere: salud-sqlite] =====
+// ===== @seccion test-cooldown [requiere: nada] =====
 /**
  * Contratos del cooldown de tests y de la cola estándar (`test-cooldown.ts`).
  * Doc: https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/07-pruebas-y-gate.md
@@ -108,51 +108,30 @@ export type TCodigoObj = "consulta" | "no-existe" | "varios" | "ninguno" | "ref"
 
 export type TestCooldownEntry = { /** Duración de la última corrida (verde o roja), en ms. */ durationMs: number; /** Epoch ms en que pasó en verde; `null` si la última corrida fue roja. */ okAt: number | null; /** Epoch ms hasta el que el test se salta; `-1` = la última corrida fue roja (no aplica cooldown). */ until: number; /** Minutos de cooldown aplicados (`until - okAt`, 2 decimales). Solo informativo para quien lee el JSON. */ cooldownMin?: number; /** Epoch ms del último rojo (solo cuando `until === -1`). */ failAt?: number; /** Multiplicador por prueba aplicado a este verde (solo si no es 1; p. ej. 3 para las que gastan tokens de OpenAI). */ factorCooldown?: number; }
 
-export type TestCooldownOptions = { /** Ruta del JSON que guarda la memoria. */ dbPath: string; /** Factor cooldown/duración (proporcional). Default 1440: 1 min verde -> 24 h de skip. */ factor?: number; /** Reloj inyectable para tests. Default `Date.now`. */ now?: () => number; }
-
 export type TestCooldownCheck = { skip: false } | { skip: true; until: number; remainingMs: number };
 
 export type TestCooldownRun<T> = | { skipped: true; until: number; remainingMs: number } | { skipped: false; durationMs: number; value: T };
 
-/** Lo que devuelve `createTestCooldown`. */
-export type TestCooldown = { /** ¿Se salta `id`? Con `until` y lo que falta si sí. */ check(id: string): TestCooldownCheck; /** Registra una corrida: el verde fija el cooldown proporcional (`× factorCooldown`, default 1); el rojo guarda `until: -1`. */ record(id: string, durationMs: number, ok: boolean, factorCooldown?: number): void; /** Corre `fn` si no está en cooldown; mide, registra y relanza si falla. */ run<T>(id: string, fn: () => T | Promise<T>): Promise<TestCooldownRun<T>>; /** Copia de la memoria. */ entries(): Record<string, TestCooldownEntry>; }
+/** Lo que devuelve la memoria de pruebas (el plugin `iswc-salud`). */
+export type TestCooldown = { /** ¿Se salta `id`? Con `until` y lo que falta si sí. Si se pasa la `huella` del archivo de la prueba y no coincide con la guardada, no se salta: la prueba corrió porque su archivo cambió. */ check(id: string, huella?: string): TestCooldownCheck | Promise<TestCooldownCheck>; /** Registra una corrida: el verde fija el cooldown proporcional (`× factorCooldown`, default 1) y guarda la `huella` del archivo; el rojo guarda `until: -1`. */ record(id: string, durationMs: number, ok: boolean, factorCooldown?: number, huella?: string): void | Promise<void>; /** Corre `fn` si no está en cooldown; mide, registra y relanza si falla. La `huella` del archivo manda: si cambió, corre. */ run<T>(id: string, fn: () => T | Promise<T>, huella?: string): Promise<TestCooldownRun<T>>; /** Copia de la memoria. */ entries(): Record<string, TestCooldownEntry> | Promise<Record<string, TestCooldownEntry>>; /** Guarda lo que tardó una vuelta entera, para comparar con y sin pausas. */ corrida?(c: TestCorrida): Promise<void>; }
+
+/** Una vuelta entera de una suite; `enPausa` son los ids que no se corrieron. */
+export type TestCorrida = { suite: string; inicio: number; fin: number; total: number; rojos: number; enPausa: string[] };
+
+declare global {
+  /** La memoria de pruebas del proyecto, si la app la puso (`usarMemoria` del plugin `iswc-salud`). */
+  var __iswcCooldown: (() => TestCooldown) | undefined;
+  /** Abre la memoria con el nombre del repo: lo registra el plugin `iswc-salud` al importarse. Sin ella no hay memoria. */
+  var __iswcOpenMemory: ((app?: string, subproyecto?: string) => TestCooldown) | undefined;
+}
 
 /** Opciones de `runQueue` (cola estándar de N trabajadores). */
 export type OpcionesCola = { /** Trabajadores a la vez; default `testConcurrency()` (env `TEST_CONCURRENCY` o 3). */ concurrency?: number; }
 // ===== @fin test-cooldown =====
 
-// ===== @seccion salud-sqlite [requiere: nada] =====
-/** Resultado de migrar los cooldowns del JSON legacy al SQLite de logs. */
-export type ResultadoMigracionCooldown = { /** Cuántos cooldowns vigentes se importaron. */ importados: number; /** Cuántos se omitieron (vencidos o inválidos). */ omitidos: number; /** Las claves importadas. */ rutas: string[]; }
-
-/** La entrada del cooldown legacy (JSON): lo que hace falta para migrarla. */
-export type EntradaCooldownLegacy = { durationMs?: number; okAt?: number | null; until: number; cooldownMin?: number; failAt?: number | null; }
-
-/** Los valores que una sentencia SQLite puede leer o escribir. */
-export type TSqliteValor = null | number | bigint | string | Uint8Array;
-
-/** Una sentencia preparada (la parte que usa el kit). */
-export type TSqliteSentencia = { all(...params: TSqliteValor[]): Record<string, TSqliteValor>[]; get(...params: TSqliteValor[]): Record<string, TSqliteValor> | undefined; run(...params: TSqliteValor[]): { changes: number | bigint; lastInsertRowid: number | bigint }; }
-
-/** La base de datos SQLite (la parte que usa el kit). */
-export type TSqliteDb = { exec(sql: string): void; prepare(sql: string): TSqliteSentencia; close(): void; }
-
-/** Como se abre la base SQLite (la pone el consumidor: Node 22.5+ o Deno 2.2+). */
-export type TAbrirSqlite = (rutaSqlite: string) => TSqliteDb;
-
-declare global {
-  /**
-   * El motor SQLite del consumidor. Lo registra el guion de arranque (`prueba-hijo.ts`) ANTES de
-   * importar el runner: el codigo compartido NO importa `node:sqlite` (para que el typecheck de
-   * un consumidor con muchos modulos no se rompa) y usa este global.
-   */
-  var __iswcAbrirSqlite: TAbrirSqlite | undefined;
-}
-// ===== @fin salud-sqlite =====
-
 // ===== @seccion deno-test [requiere: test-cooldown] =====
 /** Contratos de `deno-test.ts` (`deno test` por archivo con cola + cooldown). */
-export type DenoTestOptions = { /** Flags de `deno test` (p. ej. `-A`, `--no-check`). */ args?: string[]; /** Entorno del proceso hijo. Default `process.env`. */ env?: Record<string, string | undefined>; /** `true`: un archivo a la vez (estado compartido). Default: cola de `testConcurrency()`. */ serial?: boolean; /** Cooldown a usar. Default `testCooldownFromEnv()`. */ cooldown?: TestCooldown; /** Ejecutable de Deno. Default `"deno"`. */ deno?: string; /** Reintentos (de a uno) de los archivos rojos a la primera. Default 1, o `TEST_REINTENTOS`. */ reintentos?: number; }
+export type DenoTestOptions = { /** Flags de `deno test` (p. ej. `-A`, `--no-check`). */ args?: string[]; /** Entorno del proceso hijo. Default `process.env`. */ env?: Record<string, string | undefined>; /** `true`: un archivo a la vez (estado compartido). Default: cola de `testConcurrency()`. */ serial?: boolean; /** Cooldown a usar. Default `testCooldownFromEnv()`. */ cooldown?: TestCooldown; /** Ejecutable de Deno. Default: el runtime de este proceso (el binario real, no el lanzador). */ deno?: string; /** Reintentos (de a uno) de los archivos rojos a la primera. Default 1, o `TEST_REINTENTOS`. */ reintentos?: number; }
 // ===== @fin deno-test =====
 
 // ===== @seccion pruebas =====
@@ -192,7 +171,7 @@ export type ResultadoPrueba = { archivo: string; nombre: string; ok: boolean; ni
 
 export type ReportePruebas = { kind: 'iswc.pruebas'; version: 2; resumen: { total: number; ok: number; rojos: number; avisos: number; saltadas: number; cooldown: number; durationMs: number }; resultados: ResultadoPrueba[]; }
 
-export type OpcionesCorrida = { /** Archivos `*.test.ts` (rutas absolutas), en el orden en que corren. */ archivos: string[]; /** Raíz del proyecto (rutas del reporte relativas a ella). */ raiz: string; /** Solo pruebas cuyo nombre contenga alguno de estos textos (sin distinguir mayúsculas). */ solo?: string[]; categoria?: CategoriaPrueba; /** Ruta de la base de cooldown (SQLite de logs; un `.json` usa la memoria legacy). Default `.tmp/test-cooldown.sqlite`. */ cooldownDb?: string; /* Reintentos de una prueba roja antes de darla por roja (default 1; `TEST_REINTENTOS` lo cambia). Si pasa al reintentar queda verde con el aviso `intermitente`: una prueba de red o de LLM inestable no tumba el gate, pero queda a la vista. Un fallo real falla las dos veces. */ reintentos?: number; /** Importador inyectable (tests del runner y adaptadores). Default `import(url)`. */ importar?: (url: string) => Promise<unknown>; log?: (linea: string) => void; /* Corre cada archivo en su propio proceso (uno tras otro): los archivos que instalan globales (DOM, localStorage, fetch) no se pisan. La carga, los ids únicos y el cooldown se validan igual en el proceso padre. `comando` es el runtime con sus flags, p. ej. `[Deno.execPath(), 'run', '-A', '--no-check']` o `[process.execPath, '--import', 'tsx']`; el hijo es el mismo `pruebas.ts` con `--hijo <json>`. */ aislar?: { comando: string[] }; /** Cuántos archivos aislados corren A LA VEZ (default 1 = uno tras otro). Cada archivo va en su proceso, así que los globales no se pisan: el paralelismo solo acelera el gate. El orden del reporte se conserva. */ concurrencia?: number; }
+export type OpcionesCorrida = { /** Archivos `*.test.ts` (rutas absolutas), en el orden en que corren. */ archivos: string[]; /** Raíz del proyecto (rutas del reporte relativas a ella). */ raiz: string; /** Nombre de la suite con el que se guardan sus tiempos (p. ej. `e2e`). Default `pruebas`. */ suite?: string; /** Lo que ya está decidido que se pausa (solo en el proceso de un archivo aislado). */ enPausa?: Record<string, number>; /** Solo pruebas cuyo nombre contenga alguno de estos textos (sin distinguir mayúsculas). */ solo?: string[]; categoria?: CategoriaPrueba; /** La memoria que se usa (por defecto, la del proyecto: `usarMemoria` o la que abre el corredor). */ cooldown?: TestCooldown; /* Reintentos de una prueba roja antes de darla por roja (default 1; `TEST_REINTENTOS` lo cambia). Si pasa al reintentar queda verde con el aviso `intermitente`: una prueba de red o de LLM inestable no tumba el gate, pero queda a la vista. Un fallo real falla las dos veces. */ reintentos?: number; /** Importador inyectable (tests del runner y adaptadores). Default `import(url)`. */ importar?: (url: string) => Promise<unknown>; log?: (linea: string) => void; /* Corre cada archivo en su propio proceso (uno tras otro): los archivos que instalan globales (DOM, localStorage, fetch) no se pisan. La carga, los ids únicos y el cooldown se validan igual en el proceso padre. `comando` es el runtime con sus flags, p. ej. `[Deno.execPath(), 'run', '-A', '--no-check']` o `[process.execPath, '--import', 'tsx']`; el hijo es el mismo `pruebas.ts` con `--hijo <json>`. */ aislar?: { comando: string[] }; /** Cuántos archivos aislados corren A LA VEZ (default 1 = uno tras otro). Cada archivo va en su proceso, así que los globales no se pisan: el paralelismo solo acelera el gate. El orden del reporte se conserva. */ concurrencia?: number; }
 
 export type OpcionesCarpeta = Omit<OpcionesCorrida, 'archivos'> & { /** Carpeta a recorrer (recursiva). Se toman SOLO los `*.test.ts`. */ carpeta: string; /** Nombres de subcarpetas que no se recorren (p. ej. `e2e` en la batería de salud). */ excluir?: string[]; }
 
@@ -202,7 +181,7 @@ export type CuerpoT = (t: TPrueba) => unknown;
 export type OpcionesT = { timeout?: number; skip?: boolean | string };
 
 /** Lo que el padre le pasa al hijo (`pruebas.ts --hijo <json>`: un archivo, sin funciones). */
-export type OpcionesHijo = Omit<OpcionesCorrida, 'archivos' | 'aislar' | 'importar' | 'log'> & { archivo: string };
+export type OpcionesHijo = Omit<OpcionesCorrida, 'archivos' | 'aislar' | 'importar' | 'log' | 'cooldown'> & { archivo: string; /** Lo que está en pausa (id -> ms que faltan): lo decide el padre, que es quien lleva la memoria. */ enPausa: Record<string, number> };
 // ===== @fin pruebas =====
 
 

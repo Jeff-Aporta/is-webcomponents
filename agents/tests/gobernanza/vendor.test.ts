@@ -276,24 +276,26 @@ denoTest('vendor: V11 el mismo schemas.ts en dos carpetas se poda a lo que cada 
       { desde: `${VDS}/lib/obj.ts`, hacia: 'base/ISU/obj.ts' },
       { desde: `${VDS}/schemas.ts`, hacia: 'base/ISU/schemas.ts' },
       { desde: `${VDS}/testing/test-cooldown.ts`, hacia: 'tests/ISU/test-cooldown.ts' },
-      { desde: `${VDS}/testing/salud-sqlite.ts`, hacia: 'tests/ISU/salud-sqlite.ts' },
       { desde: `${VDS}/testing/deno-test.ts`, hacia: 'tests/ISU/deno-test.ts' },
       { desde: `${VDS}/schemas.ts`, hacia: 'tests/ISU/schemas.ts' },
     ],
   });
   assert(res.every((r) => r.estado === 'actualizado' && !r.faltan), JSON.stringify(res));
   assertEquals(res[1]!.secciones, ['comun', 'obj']);
-  assertEquals(res[5]!.secciones, ['comun', 'test-cooldown', 'salud-sqlite', 'deno-test']);
+  assertEquals(res[4]!.secciones, ['comun', 'test-cooldown', 'deno-test']);
   const obj = await Deno.readTextFile(join(app, 'base/ISU/obj.ts'));
   assert(obj.includes('from "./schemas.js"'), 'obj importa la copia de SU carpeta (.js: tsc de Node)');
   await Deno.remove(app, { recursive: true });
 });
 
 denoTest('vendor: V20 los imports por CDN con pin se materializan en la carpeta `vendor/` del consumidor', async () => {
-  const kit = Deno.cwd();
+  // Un kit de mentira con UN archivo que importa el módulo compartido por CDN (el mecanismo va en el archivo, no en el kit).
+  const kit = await Deno.makeTempDir({ prefix: 'kit-falso-' });
   const app = await Deno.makeTempDir({ prefix: 'cdn-' });
-  const VDS = 'src/vendor-distributions/shared';
   const modulo = 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@6d23b28c6b0793446ad641e262a9498e27037fce/ficheros/atomico.mjs';
+  const from = 'src/vendor-distributions/shared/testing/x.ts';
+  await Deno.mkdir(join(kit, 'src', 'vendor-distributions', 'shared', 'testing'), { recursive: true });
+  await Deno.writeTextFile(join(kit, from), `// @vendor 2026-01-01T00:00:00.000Z Jeff-Aporta/is-webcomponents@main ${from}\nimport { escribirAtomico } from '${modulo}';\nexport const escribir = escribirAtomico;\n`);
   // La web falsa sirve SOLO el módulo compartido: lo demás responde 404 (el repo de pruebas no existe).
   const fetchFn = async (entrada: string | URL | Request): Promise<Response> => {
     const url = String(entrada);
@@ -302,23 +304,19 @@ denoTest('vendor: V20 los imports por CDN con pin se materializan en la carpeta 
   };
   const res = await vendorizar({
     repo: 'nadie/no-existe-iswc-test', local: kit, raiz: app, perfil: 'server',
-    archivos: [
-      { desde: `${VDS}/lib/obj.ts`, hacia: 'src/vendor/iswc-base/tools/obj.ts' },
-      { desde: `${VDS}/schemas.ts`, hacia: 'src/vendor/iswc-base/tools/schemas.ts' },
-      { desde: `${VDS}/testing/salud-sqlite.ts`, hacia: 'src/vendor/iswc-base/tools/salud-sqlite.ts' },
-      { desde: `${VDS}/testing/test-cooldown.ts`, hacia: 'src/vendor/iswc-base/tools/test-cooldown.ts' },
-    ],
+    archivos: [{ desde: from, hacia: 'src/vendor/iswc-base/tools/x.ts' }],
   }, { raiz: app, fetchFn });
   assert(res.every((r) => r.estado === 'actualizado' && !r.faltan), JSON.stringify(res));
   // Node no importa URLs `https`: el módulo se materializa en la carpeta `vendor/` del consumidor.
   const local = join(app, 'src/vendor/deno-utils/ficheros/atomico.mjs');
   assert(existsSync(local), `el módulo compartido se materializa en la carpeta vendor/ del consumidor: ${local}`);
-  const copia = await Deno.readTextFile(join(app, 'src/vendor/iswc-base/tools/test-cooldown.ts'));
+  const copia = await Deno.readTextFile(join(app, 'src/vendor/iswc-base/tools/x.ts'));
   assert(copia.includes('../../deno-utils/ficheros/atomico.mjs'), `el import por CDN pasa a ser relativo:\n${copia.slice(0, 400)}`);
   const manifiesto = JSON.parse(await Deno.readTextFile(join(app, 'src/vendor/deno-utils/vendor.json'))) as { repo?: string; sha?: string };
   assertEquals(manifiesto.repo, 'Jeff-Aporta/deno-utils', 'el manifiesto deja el repo');
   assertEquals(manifiesto.sha, '6d23b28c6b0793446ad641e262a9498e27037fce', 'el manifiesto deja el pin por SHA');
   await Deno.remove(app, { recursive: true });
+  await Deno.remove(kit, { recursive: true });
 });
 
 // ── Fase 2 (2026-10-13): barrido por cabecera, formatos por tipo, pin estático como fuente web, skills ──

@@ -62,6 +62,7 @@ HANDOFF-*.md
 # Worktrees scratch (admin-is-dsh strategy): carpeta local, nunca versionar.
 WT/
 /.workspaces/
+/.worktrees/
 
 
 # ── Peso del repo (2026-10-09): jsDelivr rechaza paquetes de más de 50 MB ──────────────

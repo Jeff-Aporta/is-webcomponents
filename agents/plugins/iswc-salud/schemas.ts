@@ -15,8 +15,6 @@
 // `npm:` con la version fijada (no el `zod` del import map del kit): el plugin se consume
 // por CDN, donde el import map del consumidor no gobierna el `zod` del kit.
 import { z } from "npm:zod@^4.4.3";
-import type { TSqliteDb } from "../../../src/vendor-distributions/shared/schemas.ts";
-import { DIAS_RETENCION } from "../../../src/vendor-distributions/shared/testing/salud-sqlite.ts";
 
 /** Los dos contextos del sistema de pruebas. */
 export const CONTEXTOS = ["e2e", "consistencia"] as const;
@@ -33,10 +31,8 @@ export const ESTADOS = ["verde", "rojo", "omitido", "pendiente"] as const;
 /** Estado validado. */
 export const ZEstado = z.enum(ESTADOS);
 
-export { DIAS_RETENCION };
-
-/** Retención por defecto (días) de los registros del SQLite de logs. */
-export const RETENCION_DEFECTO = DIAS_RETENCION;
+/** Días que vive un registro antes de purgarse. */
+export const RETENTION_DAYS = 30;
 
 /** Factor estándar de cooldown (mismo que el de los tests: 1 min de verde -> 24 h). */
 export const FACTOR_COOLDOWN = 1440;
@@ -114,6 +110,11 @@ export const ZCorrida = z.strictObject({
     inicio: z.number().int(),
     fin: z.number().int(),
     duracionMs: z.number().int().nonnegative(),
+    total: z.number().int().nonnegative().optional(),
+    enPausa: z.number().int().nonnegative().optional(),
+    rojos: z.number().int().nonnegative().optional(),
+    /** Lo que habrían tardado las que estaban en pausa. */
+    ahorroMs: z.number().int().nonnegative().optional(),
     detalle: z.string().optional(),
 });
 
@@ -148,6 +149,8 @@ export const ZCooldown = z.strictObject({
     okAt: z.number().int().nullable(),
     until: z.number().int(),
     failAt: z.number().int().nullable(),
+    /** La huella del archivo de la prueba con su verde (si cambió, la prueba corre). */
+    huella: z.string().nullable().optional(),
 });
 
 /** Cooldown validado. */
@@ -192,17 +195,42 @@ export const ZResumenConsistencia = z.strictObject({
 /** Resumen validado. */
 export type TResumenConsistencia = z.infer<typeof ZResumenConsistencia>;
 
-/** El almacén de logs de tests (SQLite): las dos tablas de contexto y las de soporte. */
-export type TAlmacenSalud = { /** La base SQLite subyacente (la usan los que migran o consultan directo). */ db: TSqliteDb; /** Registra una corrida y devuelve su id. */ registrarCorrida(corrida: TCorrida): number; /** Registra el resultado de un caso base y devuelve su id. */ registrarChequeo(chequeo: TFilaChequeo, corrida?: number): number; /** Registra un intento de reconfirmación. */ registrarReconfirmacion(fila: TReconfirmacionFila): number; /** Guarda (o replaces) el cooldown de una clave. */ guardarCooldown(cooldown: TCooldown): void; /** El cooldown vigente de una clave (o `null`). */ leerCooldown(app: string, contexto: Contexto, clave: string): TCooldown | null; /** Todos los cooldowns de una app y un contexto. */ cooldowns(app: string, contexto: Contexto): TCooldown[]; /** El último resultado de un caso base (para saber si toca correr). */ ultimoChequeo(app: string, contexto: Contexto, caso: string): TFilaChequeo | null; /** Los resultados de un caso base (historial). */ historialChequeo(app: string, contexto: Contexto, caso: string, limite?: number): TFilaChequeo[]; /** Purga los registros con más de `dias` días; devuelve cuántos se fueron. */ purgar(dias: number, ahora?: number): number; /** Cuántas filas hay en una tabla. */ contar(tabla: string): number; /** Cuántas filas hay en una tabla de un contexto (`e2e` | `consistencia`). */ contarContexto(tabla: string, contexto: Contexto): number; /** Cierra la base. */ cerrar(): void; };
+/** Las tablas del plugin y una fila suya tal como la da DER. */
+export type TTablaSalud = "corridas" | "chequeos" | "cooldowns" | "reconfirmaciones";
+export type TFilaSalud = Record<string, unknown>;
+
+/** El almacén de los registros de pruebas (`fns/almacen.ts`), sobre los controladores de DER. */
+export type TAlmacenSalud = Awaited<ReturnType<typeof import("./fns/almacen.ts").openStore>>;
 
 /** Decision de cooldown para una clave. */
 export type TDecisionCooldown = { skip: boolean; until: number; remainingMs: number };
 
 /** El cooldown de un contexto sobre el almacén. */
-export type TCooldownSqlite = { /** ¿Toca correr esta clave? */ check(clave: string): TDecisionCooldown; /** Registra el resultado de una corrida (verde: cooldown; rojo: sin cooldown). */ record(clave: string, duracionMs: number, ok: boolean, factorCooldown?: number): void; /** El cooldown vigente de una clave (o `null`). */ leer(clave: string): TCooldown | null; };
+export type TCooldownContexto = { /** ¿Está en pausa? Si la `huella` del archivo cambió, no: la prueba corre. */ check(clave: string, huella?: string): Promise<TDecisionCooldown>; /** Apunta la corrida: el verde fija el cooldown proporcional y guarda la `huella` del archivo. */ record(clave: string, duracionMs: number, ok: boolean, factorCooldown?: number, huella?: string): Promise<void>; read(clave: string): Promise<TCooldown | null> };
 
-/** Resultado de migrar los cooldowns del JSON legacy al SQLite. */
-export type TResultadoMigracion = { importados: number; omitidos: number; rutas: string[] };
+/** Lo que resume la memoria de un repo: qué está en pausa, cuánto se ahorra y qué falla. */
+export const ZResumenRepo = z.strictObject({
+    app: z.string().min(1),
+    /** Pruebas en pausa ahora mismo. */
+    enPausa: z.number().int().nonnegative(),
+    /** Vueltas de prueba de hoy. */
+    corridasHoy: z.number().int().nonnegative(),
+    /** Minutos ahorrados por las pausas (suma de lo que habrían tardado). */
+    ahorroMin: z.number().int().nonnegative(),
+    /** Las 10 más lentas. */
+    masLentas: z.array(z.strictObject({ clave: z.string(), duracionMs: z.number().int().nonnegative() })),
+    /** Las rojas de ahora (la última corrida falló: corren siempre). */
+    rojas: z.array(z.strictObject({ clave: z.string(), failAt: z.number().int().nonnegative() })),
+});
+
+/** Resumen validado. */
+export type TResumenRepo = z.infer<typeof ZResumenRepo>;
+
+/** Cuántas entradas del JSON de antes se trajeron. */
+export type TResultadoMigracion = { importados: number; omitidos: number };
+
+/** Lo que tardan las vueltas de una suite, enteras y con pruebas en pausa. */
+export type TResumenTiempos = { app: string; suite: string; enteras: number; conPausa: number; mediaEnteraMs: number | null; mediaConPausaMs: number | null; ahorroMs: number };
 
 /** Cómo se ejecuta un caso base (lo aporta el consumidor: comando, endpoint o función). */
 export type TEjecutorChequeo = (chequeo: TChequeo) => Promise<TResultadoChequeo> | TResultadoChequeo;

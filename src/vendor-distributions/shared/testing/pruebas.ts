@@ -26,7 +26,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawn } from 'node:child_process';
 import process from 'node:process';
 import type { Buffer } from 'node:buffer';
-import { formatMs, runQueue, testCooldownFromEnv } from './test-cooldown.ts';
+import { formatMs, fileFingerprint, runQueue, testCooldownFromEnv } from './test-cooldown.ts';
 import type { CtxPrueba, CuerpoT, HooksPruebas, ListaPruebas, OpcionesCarpeta, OpcionesCorrida, OpcionesHijo, OpcionesT, Prueba, ReportePruebas, ResultadoPrueba, TPrueba } from '../schemas.ts';
 
 const TIMEOUT_DEFAULT = 30_000;
@@ -57,7 +57,7 @@ export function esSaltada(e: unknown): boolean {
 }
 
 /**
- * Registrador con la forma de `node:test` (`test(nombre, [opciones], fn)`,
+ * Registrador con la forma de `node:test` (`test(nombre, [opts], fn)`,
  * `before`, `after`) que arma la lista del formato comun:
  *
  *   const { test, before, after, lista } = coleccionPruebas();
@@ -69,11 +69,11 @@ export function coleccionPruebas(defaults: { timeoutMs?: number; categoria?: Pru
   const antes: Array<() => void | Promise<void>> = [];
   const despues: Array<() => void | Promise<void>> = [];
   function test(nombre: string, a?: OpcionesT | CuerpoT, b?: CuerpoT): void {
-    const opciones: OpcionesT = typeof a === 'function' ? {} : (a ?? {});
+    const opts: OpcionesT = typeof a === 'function' ? {} : (a ?? {});
     const cuerpo = typeof a === 'function' ? a : b;
     if (!cuerpo) throw new Error(`coleccionPruebas: "${nombre}" sin cuerpo`);
-    const saltar = opciones.skip ? (typeof opciones.skip === 'string' ? opciones.skip : 'skip') : undefined;
-    const timeoutMs = opciones.timeout ?? defaults.timeoutMs;
+    const saltar = opts.skip ? (typeof opts.skip === 'string' ? opts.skip : 'skip') : undefined;
+    const timeoutMs = opts.timeout ?? defaults.timeoutMs;
     pruebas.push({
       nombre,
       ...(defaults.categoria ? { categoria: defaults.categoria } : {}),
@@ -176,17 +176,19 @@ export async function correrPruebas(o: OpcionesCorrida): Promise<ReportePruebas>
   const t0 = Date.now();
   const log = o.log ?? ((l: string) => console.log(l));
   const importar = o.importar ?? ((url: string) => import(url));
-  const cooldown = testCooldownFromEnv(o.cooldownDb ? { dbPath: o.cooldownDb } : {});
+  // Un archivo aislado no lleva memoria: el padre ya le dijo qué está en pausa (`enPausa`) y es quien apunta el resultado.
+  const cooldown = o.enPausa ? null : (o.cooldown ?? testCooldownFromEnv());
   const envReintentos = process.env.TEST_REINTENTOS;
   const reintentos = Math.max(0, o.reintentos ?? (envReintentos ? Number(envReintentos) || 0 : 1));
-  const grupos: Array<{ archivo: string; lista: ListaPruebas }> = [];
+  const grupos: Array<{ archivo: string; lista: ListaPruebas; huella: string }> = [];
   const resultados: ResultadoPrueba[] = [];
 
   for (const abs of o.archivos) {
     const archivo = relative(o.raiz, abs).replace(/\\/g, '/');
     try {
       const lista = pruebasDe(await importar(pathToFileURL(abs).href));
-      if (lista) grupos.push({ archivo, lista });
+      // La huella del archivo: si cambia, sus pruebas vuelven a correr (el verde guardado ya no vale).
+      if (lista) grupos.push({ archivo, lista, huella: fileFingerprint(abs) });
       else resultados.push({ archivo, nombre: `(sin lista) ${archivo}`, ok: false, nivel: 'error', categoria: null, durationMs: 0, error: 'el archivo no exporta por defecto su lista de pruebas (definirPruebas)', avisos: [], diag: [] });
     } catch (e) {
       resultados.push({ archivo, nombre: `(carga) ${archivo}`, ok: false, nivel: 'error', categoria: null, durationMs: 0, error: `no carga: ${e instanceof Error ? e.message : String(e)}`, avisos: [], diag: [] });
@@ -201,6 +203,16 @@ export async function correrPruebas(o: OpcionesCorrida): Promise<ReportePruebas>
     throw new Error(`ids de prueba repetidos (cada prueba necesita un nombre unico):\n${repetidos.map(([id, a]) => `  - "${id}" en ${a.join(', ')}`).join('\n')}`);
   }
 
+  /**
+   * Lo que le falta a una prueba en pausa, en ms (0 = toca probarla). La huella del archivo manda: si el archivo de la prueba
+   * cambió, su verde ya no vale y la prueba corre (nada de banderas ni de editar la memoria).
+   */
+  const falta = async (huella: string, nombre: string): Promise<number> => {
+    if (o.enPausa) return o.enPausa[nombre] ?? 0;
+    const c = await cooldown?.check(nombre, huella);
+    return c?.skip ? c.remainingMs : 0;
+  };
+
   const solo = (o.solo ?? []).map(normalizar).filter(Boolean);
   const elegida = (p: Prueba) => (!o.categoria || p.categoria === o.categoria) && (!solo.length || solo.some((s) => normalizar(p.nombre).includes(s)));
 
@@ -209,29 +221,35 @@ export async function correrPruebas(o: OpcionesCorrida): Promise<ReportePruebas>
   // dice cuántos van a la vez (1 = uno tras otro, como antes). El orden del reporte se conserva.
   if (o.aislar) {
     const porArchivo = new Map<string, ResultadoPrueba[]>();
-    const pendientes: Array<{ archivo: string; lista: ListaPruebas }> = [];
-    for (const { archivo, lista } of grupos) {
+    const pendientes: Array<{ archivo: string; lista: ListaPruebas; huella: string; enPausa: Record<string, number> }> = [];
+    for (const { archivo, lista, huella } of grupos) {
       const elegidas = lista.filter(elegida);
+      const enPausa: Record<string, number> = {};
+      for (const p of elegidas) {
+        const ms = p.saltar ? 0 : await falta(huella, p.nombre);
+        if (ms) enPausa[p.nombre] = ms;
+      }
       // Sin nada que correr (todo saltado o en cooldown) no se lanza el proceso.
-      if (!elegidas.some((p) => !p.saltar && !cooldown.check(p.nombre).skip)) {
-        const saltadas: ResultadoPrueba[] = [];
-        for (const p of elegidas) {
-          const c = cooldown.check(p.nombre);
-          const r: ResultadoPrueba = { archivo, nombre: p.nombre, nivel: p.nivel ?? 'error', categoria: p.categoria ?? null, ok: true, durationMs: 0, avisos: [], diag: [] };
-          if (p.saltar) r.saltada = p.saltar;
-          else if (c.skip) r.cooldown = formatMs(c.remainingMs);
-          saltadas.push(r);
-        }
-        porArchivo.set(archivo, saltadas);
+      if (elegidas.some((p) => !p.saltar && !enPausa[p.nombre])) {
+        pendientes.push({ archivo, lista, huella, enPausa });
         continue;
       }
-      pendientes.push({ archivo, lista });
+      porArchivo.set(archivo, elegidas.map((p) => ({
+        archivo, nombre: p.nombre, nivel: p.nivel ?? 'error', categoria: p.categoria ?? null, ok: true, durationMs: 0, avisos: [], diag: [],
+        ...(p.saltar ? { saltada: p.saltar } : { cooldown: formatMs(enPausa[p.nombre] ?? 0) }),
+      })));
     }
     const hechos = await runQueue(
       pendientes,
-      async ({ archivo }) => {
+      async ({ archivo, lista, huella, enPausa }) => {
         try {
-          return await correrAislado(o, archivo, log);
+          const suyos = await correrAislado(o, archivo, enPausa, log);
+          // Se apunta al acabar cada archivo: un corte a media corrida no pierde lo que ya pasó.
+          for (const r of suyos) {
+            const p = lista.find((x) => x.nombre === r.nombre);
+            if (p && !r.saltada && !r.cooldown) await cooldown?.record(r.nombre, r.durationMs, r.ok && !(r.nivel === 'aviso' && r.avisos.length), p.factorCooldown, huella);
+          }
+          return suyos;
         } catch (e) {
           const error = e instanceof Error ? e.message : String(e);
           log(`✗ ${archivo} — ${error.slice(0, 300)}`);
@@ -245,15 +263,15 @@ export async function correrPruebas(o: OpcionesCorrida): Promise<ReportePruebas>
     for (const { archivo } of grupos) resultados.push(...(porArchivo.get(archivo) ?? []));
   }
 
-  for (const { archivo, lista } of grupos) {
+  for (const { archivo, lista, huella } of grupos) {
     if (o.aislar) continue;
     let preparado = false;
     try {
       for (const prueba of lista.filter(elegida)) {
         const base = { archivo, nombre: prueba.nombre, nivel: prueba.nivel ?? 'error', categoria: prueba.categoria ?? null } as const;
         if (prueba.saltar) { resultados.push({ ...base, ok: true, durationMs: 0, saltada: prueba.saltar, avisos: [], diag: [] }); continue; }
-        const c = cooldown.check(prueba.nombre);
-        if (c.skip) { resultados.push({ ...base, ok: true, durationMs: 0, cooldown: formatMs(c.remainingMs), avisos: [], diag: [] }); continue; }
+        const pausa = await falta(huella, prueba.nombre);
+        if (pausa) { resultados.push({ ...base, ok: true, durationMs: 0, cooldown: formatMs(pausa), avisos: [], diag: [] }); continue; }
         if (!preparado && lista.hooks?.antes) {
           try {
             await lista.hooks.antes();
@@ -277,7 +295,7 @@ export async function correrPruebas(o: OpcionesCorrida): Promise<ReportePruebas>
         // Una prueba de nivel `aviso` nunca pone rojo: su falla queda como aviso.
         const ok = !r.error || base.nivel === 'aviso';
         const avisos = r.error && base.nivel === 'aviso' ? [r.error, ...r.avisos] : r.avisos;
-        cooldown.record(prueba.nombre, durationMs, !r.error, prueba.factorCooldown);
+        await cooldown?.record(prueba.nombre, durationMs, !r.error, prueba.factorCooldown, huella);
         const res: ResultadoPrueba = { ...base, ok, durationMs, avisos, diag: r.diag, ...(r.error && base.nivel === 'error' ? { error: r.error } : {}) };
         log(`${ok ? (avisos.length ? '!' : '✓') : '✗'} ${prueba.nombre} (${formatMs(durationMs)})${res.error ? ` — ${res.error.slice(0, 300)}` : ''}`);
         resultados.push(res);
@@ -287,6 +305,12 @@ export async function correrPruebas(o: OpcionesCorrida): Promise<ReportePruebas>
         try { await lista.hooks.despues(); } catch (e) { log(`! despues() de ${archivo} fallo: ${e instanceof Error ? e.message : String(e)}`); }
       }
     }
+  }
+
+  // Solo la vuelta entera sirve para comparar tiempos: con `solo` o `categoria` no se guarda.
+  if (cooldown?.corrida && !solo.length && !o.categoria) {
+    const enPausa = resultados.filter((r) => r.cooldown).map((r) => r.nombre);
+    await cooldown.corrida({ suite: o.suite ?? 'pruebas', inicio: t0, fin: Date.now(), total: resultados.length, rojos: resultados.filter((r) => !r.ok).length, enPausa });
   }
 
   return {
@@ -321,19 +345,19 @@ function esReporte(v: unknown): v is ReportePruebas {
 }
 
 /** Corre un archivo en un proceso hijo (este mismo `pruebas.ts` con `--hijo <json>`) y devuelve sus resultados. */
-function correrAislado(o: OpcionesCorrida, archivo: string, log: (l: string) => void): Promise<ResultadoPrueba[]> {
+function correrAislado(o: OpcionesCorrida, archivo: string, enPausa: Record<string, number>, log: (l: string) => void): Promise<ResultadoPrueba[]> {
   // Sin `new URL`: un archivo de pruebas puede reemplazar el URL global al importarse.
   // El runner puede ser LOCAL (`file:`) o REMOTO (el kit por CDN, `https:`): con un URL remoto no hay
   // ruta en disco, asi que se relanza el propio URL.
   const hijo = import.meta.url.startsWith('file:') ? fileURLToPath(import.meta.url) : import.meta.url;
-  const opciones: OpcionesHijo = { archivo: join(o.raiz, archivo), raiz: o.raiz, solo: o.solo, categoria: o.categoria, cooldownDb: o.cooldownDb, reintentos: o.reintentos };
+  const opts: OpcionesHijo = { archivo: join(o.raiz, archivo), raiz: o.raiz, solo: o.solo, categoria: o.categoria, reintentos: o.reintentos, enPausa };
   const [cmd, ...flags] = o.aislar?.comando ?? [];
   if (!cmd) return Promise.reject(new Error('pruebas: `aislar.comando` vacío; se necesita el ejecutable (p. ej. ["node", "--import", "tsx"])'));
   return new Promise((resolver) => {
     // La entrada del hijo puede ser OTRA (el consumidor): `ISWC_TEST_ENTRY` la pone. Asi el consumidor
-  // registra su motor (SQLite) antes de que el codigo compartido lo use, sin que este lo importe.
+  // prepara su proceso antes de correr el archivo.
   const entrada = process.env.ISWC_TEST_ENTRY ?? hijo;
-  const p = spawn(cmd, [...flags, entrada, '--hijo', JSON.stringify(opciones)], { cwd: o.raiz, env: process.env, stdio: ['ignore', 'pipe', 'pipe'] });
+  const p = spawn(cmd, [...flags, entrada, '--hijo', JSON.stringify(opts)], { cwd: o.raiz, env: process.env, stdio: ['ignore', 'pipe', 'pipe'] });
     // En un objeto: el narrowing de TS no sigue asignaciones hechas dentro de los callbacks.
     const estado: { reporte: ReportePruebas | null } = { reporte: null };
     let resto = '';
@@ -382,7 +406,7 @@ export function resumirReporte(r: ReportePruebas): string {
   return lineas.join('\n');
 }
 
-/** `process.argv` -> opciones comunes (`--solo=a,b`, `--categoria=what`). */
+/** `process.argv` -> opts comunes (`--solo=a,b`, `--categoria=what`). */
 export function opcionesDeArgv(argv: string[] = process.argv.slice(2)): Pick<OpcionesCorrida, 'solo' | 'categoria'> {
   const valor = (k: string) => argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3);
   const cat = valor('categoria');
@@ -399,7 +423,7 @@ export function opcionesDeArgv(argv: string[] = process.argv.slice(2)): Pick<Opc
 function esHijo(): boolean {
   const i = process.argv.indexOf('--hijo');
   if (i < 0 || !process.argv[i + 1] || !process.argv[1]) return false;
-  // Con `ISWC_TEST_ENTRY` la entrada es el envoltorio del consumidor (el que registra su motor):
+  // Con `ISWC_TEST_ENTRY` la entrada es el envoltorio del consumidor (el que prepara su proceso):
   // entonces el hijo es este proceso aunque la entrada no sea este fichero.
   if (process.env.ISWC_TEST_ENTRY) return true;
   try {
