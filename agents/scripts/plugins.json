@@ -10,7 +10,7 @@
       "rama": "main",
       "prefijo": "crm-",
       "privado": true,
-      "sha": "6694d1c4d83070037eb6aced0c9d2f6bcaf0ccd6",
+      "sha": "0b7297856ff7172fdcf26083bb51175dd2841179",
       "tags": [
         "crm-acceso-telefono",
         "crm-agenda",
@@ -496,7 +496,7 @@
       "repo": "Jeff-Aporta/iswc-ui-kit",
       "rama": "main",
       "prefijo": "iswu-",
-      "sha": "8cdf3a5a3a478d5156c5b2e26bdea8d8c4b8ad71",
+      "sha": "aca32e41d1018f4319300762e34dd53751d5fdd3",
       "tags": [
         "iswc-adaptive-menu",
         "iswc-ai-chat-panel",
