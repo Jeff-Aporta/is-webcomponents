@@ -10,7 +10,7 @@
       "rama": "main",
       "prefijo": "crm-",
       "privado": true,
-      "sha": "e866dce4dda911c249472295e613bc8bf1f65b0d",
+      "sha": "6694d1c4d83070037eb6aced0c9d2f6bcaf0ccd6",
       "tags": [
         "crm-acceso-telefono",
         "crm-agenda",
@@ -910,7 +910,7 @@
       "repo": "Jeff-Aporta/iswc-data-kit",
       "rama": "main",
       "prefijo": "iswdt-",
-      "sha": "c3e2f4f79e9058fd74be9cd10bca1895c6100148",
+      "sha": "6331242e3040d7d3da42f5d0f78f87a1ab398f1e",
       "tags": [
         "iswc-ag-grid",
         "iswc-audit-trail",
